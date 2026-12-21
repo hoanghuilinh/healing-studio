@@ -1,0 +1,28 @@
+// Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
+import { STYLES } from './styles';
+
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'styles';
+
+export interface ToolCard {
+  slug: ToolSlug;
+  name: string;
+  href: string;
+  image: string;
+  text: string;
+  cta: string;
+}
+
+export const TOOLS: ToolCard[] = [
+  { slug: 'gradient', name: 'Gradient generator', href: '/tools/gradient', image: '/gradients/aurora-gradient.webp', cta: 'Open the gradient generator',
+    text: `${STYLES.length} styles, from mesh and aurora to Rang and Melt. Export PNG up to 5K (true 16-bit for Pro styles), SVG, CSS, HTML, React or video.` },
+  { slug: 'screenshot', name: 'Screenshot studio', href: '/tools/screenshot', image: '/tools/screenshot.webp', cta: 'Open the screenshot studio',
+    text: 'Your screenshot on a gradient with a browser or phone frame, or a share card and banner from your logo and a title.' },
+  { slug: 'logo-grid', name: 'Logo grid', href: '/tools/logo-grid', image: '/tools/logo-grid.webp', cta: 'Open the logo grid',
+    text: 'Golden circles, a golden spiral, grids and icon keylines over your logo. Export a vector SVG or a PNG.' },
+  { slug: 'app-icon', name: 'Favicon and app icon', href: '/tools/app-icon', image: '/tools/app-icon.webp', cta: 'Open the icon maker',
+    text: 'Your logo on a gradient, as favicon.ico and every web, iOS, Android and macOS icon size, in one ZIP.' },
+  { slug: 'styles', name: 'Gradient styles', href: '/gradients', image: '/gradients/rang-gradient.webp', cta: `Browse ${STYLES.length} styles`,
+    text: 'Every style with examples and tips. Pick one and open it ready to edit.' },
+];
+
+export const toolBySlug = (slug: ToolSlug) => TOOLS.find((t) => t.slug === slug)!;

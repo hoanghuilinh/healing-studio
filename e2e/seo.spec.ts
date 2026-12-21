@@ -54,7 +54,7 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Healing Studio' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Gradient generator/ })).toHaveAttribute('href', '/tools/gradient');
-  await expect(page.getByRole('link', { name: 'Tools' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Tools', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'On the way' })).toBeVisible();
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/gradient<\/loc>/);
@@ -129,4 +129,28 @@ for (const theme of ['light', 'dark'] as const) {
       }
     });
   }
+}
+
+test('collection pages list the tools for one job; unknown ones are 404', async ({ page, request }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Free design tools for app makers' }).click();
+  await expect(page).toHaveURL(/\/for\/app-makers$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Free design tools for app makers' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Favicon and app icon/ })).toHaveAttribute('href', '/tools/app-icon');
+  expect((await request.get('/for/nobody')).status()).toBe(404);
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toMatch(/<loc>[^<]*\/for\/brand-designers<\/loc>/);
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`collection page: no axe violations, ${theme}`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/for/brand-designers');
+      const { violations } = await axe(page);
+      expect(violations.map((v) => `${width} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+    }
+  });
 }

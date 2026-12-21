@@ -1,0 +1,69 @@
+// Pages that gather the tools for one kind of maker, at /for/<slug>. Each names a search people
+// make ("free design tools for app developers") and walks through the tools in the order of the job.
+import type { ToolSlug } from './tools';
+
+export interface Collection {
+  slug: string;
+  /** Short name, for links. */
+  name: string;
+  title: string;
+  description: string;
+  intro: string;
+  /** The tools, in order, each with a line on what it does for this job. */
+  steps: { tool: ToolSlug; why: string }[];
+  faq: { q: string; a: string }[];
+}
+
+export const COLLECTIONS: Collection[] = [
+  {
+    slug: 'app-makers',
+    name: 'App makers',
+    title: 'Free design tools for app makers',
+    description: 'Everything to launch an app without a designer: an app icon and favicon in every size, App Store and launch screenshots, and share images. Free, in your browser.',
+    intro: 'Shipping an app means a pile of small design jobs: the icon in a dozen sizes, store screenshots, a launch post. These free tools do each in a minute, and your files never leave your device.',
+    steps: [
+      { tool: 'app-icon', why: 'Make the icon once: favicon.ico, web manifest icons, the iOS 1024, Android launcher and macOS sizes, in one ZIP.' },
+      { tool: 'screenshot', why: 'Put your app screens in a phone or browser frame on a gradient, sized for a story, X or LinkedIn.' },
+      { tool: 'gradient', why: 'Make the gradient behind it all, and use it in your app as CSS, React or a 16-bit PNG.' },
+    ],
+    faq: [
+      { q: 'Do these tools work for iOS and Android?', a: 'Yes. The icon maker exports the 1024 App Store icon without an alpha channel, the 512 Play Store icon and Android launcher icons for every density.' },
+      { q: 'Do I need an account?', a: 'No. Everything runs in your browser, with no sign-up and no watermark.' },
+    ],
+  },
+  {
+    slug: 'brand-designers',
+    name: 'Brand designers',
+    title: 'Free tools for logo and brand designers',
+    description: 'Free tools for brand work: a logo grid with golden ratio circles, brand gradients, app icons and presentation images for a case study. In your browser.',
+    intro: 'From the first mark to the case study: check a logo on a construction grid, build the brand gradient, make the icons and present it all. Free, open source, in your browser.',
+    steps: [
+      { tool: 'logo-grid', why: 'Put the mark on golden circles, a golden spiral or keylines, and export the grid as a vector SVG.' },
+      { tool: 'gradient', why: 'Build the brand gradient from your colours, in 34 styles, and export it at 5K or as CSS.' },
+      { tool: 'app-icon', why: 'Turn the mark into a favicon and app icons on the brand gradient.' },
+      { tool: 'screenshot', why: 'Present the work: the grid or the icon on a gradient, sized for Dribbble or a case study.' },
+    ],
+    faq: [
+      { q: 'Can I edit the logo grid afterwards?', a: 'Yes. The SVG keeps every guide as a vector with your logo inside, ready for Figma or Illustrator.' },
+      { q: 'Are my files private?', a: 'Yes. Logos and pictures are read and drawn in your browser and never sent anywhere.' },
+    ],
+  },
+  {
+    slug: 'social-media',
+    name: 'Social media',
+    title: 'Free tools for social media images',
+    description: 'Make share cards, X headers, LinkedIn banners and post images on beautiful gradients. Free, no sign-up, in your browser.',
+    intro: 'Posts look better with a little care: a gradient, your screenshot framed, a clean title. These tools make share cards, headers and posts at the right size for each network.',
+    steps: [
+      { tool: 'screenshot', why: 'Share cards (1200×630), X headers, LinkedIn covers, YouTube banners and framed screenshots for posts.' },
+      { tool: 'gradient', why: 'A gradient for any background, or a short looping video for a story.' },
+      { tool: 'styles', why: 'Ideas: every gradient style with examples, ready to open and edit.' },
+    ],
+    faq: [
+      { q: 'Which sizes are included?', a: 'Share card 1200×630, X header 1500×500, LinkedIn cover 1584×396, YouTube banner 2560×1440, Dribbble 1600×1200, X post 1600×900, square 1080×1080 and story 1080×1920.' },
+      { q: 'Is there a watermark?', a: 'No. A small "Made with Healing Studio" label is available, but off unless you choose it.' },
+    ],
+  },
+];
+
+export const collectionBySlug = (slug: string) => COLLECTIONS.find((c) => c.slug === slug);
