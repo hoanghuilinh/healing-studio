@@ -134,7 +134,7 @@
 
 /* ---------- Studio canvas: rings and ramp handles sit on user colours ---------- */
 .stage { touch-action: none; }
-.stage:fullscreen { border-radius: 0; }
+.stage:fullscreen { inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; }
 .stage:fullscreen .stage-ring { display: none; }
 
 .stage-ring {

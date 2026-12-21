@@ -58,3 +58,37 @@ export function contrast(a: string, b: string): number {
 
 /** True when white text reads better than near-black text on this colour. */
 export const wantsLightText = (bg: string) => contrast(bg, '#FFFFFF') > contrast(bg, '#17141F');
+
+/* ---------- HSV, for the colour picker (h 0..360, s and v 0..1) ---------- */
+
+export type Hsv = { h: number; s: number; v: number };
+
+export function hexToHsv(hex: string): Hsv {
+  const [r, g, b] = hexToRgb(hex);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  return { h, s: max ? d / max : 0, v: max };
+}
+
+export function hsvToHex({ h, s, v }: Hsv): string {
+  const f = (n: number) => {
+    const k = (n + h / 60) % 6;
+    return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+  };
+  return rgbToHex([f(5), f(3), f(1)]);
+}
+
+/** "#abc", "abc", "#AABBCC" or "aabbcc" as "#AABBCC"; anything else gives null. */
+export function normaliseHex(text: string): string | null {
+  const t = text.trim().replace(/^#/, '');
+  if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(t)) return null;
+  const six = t.length === 3 ? t.split('').map((c) => c + c).join('') : t;
+  return `#${six.toUpperCase()}`;
+}

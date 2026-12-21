@@ -2,8 +2,8 @@
 
 ## Trạng thái (14/12/2026)
 
-**v2, bước 2 xong (nhánh `claude/v2`, chưa lên `main`):** Studio làm lại bằng Tailwind theo mockup (`src/components/`, gốc là `app.tsx`). Máy tính: 3 cột (Style 264px, canvas, Inspector 320px gồm Colours, Adjust, Effects), cao đúng một màn hình. Điện thoại: canvas dính trên cùng, 3 tab Style / Colours / Adjust, thanh Save, Share, Export dưới đáy. Gallery, Palettes, Saved, What's new chuyển sang Tailwind, vẫn là trang riêng theo `#hash` (bước 4 làm lại). Đã xoá `src/legacy/`. Thêm ô tìm kiểu và nút "Reset sliders" riêng. Sửa lỗi canvas mất WebGL khi chạy `npm run dev` (React dev mount 2 lần, `dispose()` làm mất context). `--muted-foreground` bản sáng đậm hơn preset để đạt 4.5:1. e2e trên máy: Chromium và WebKit qua, thêm test axe cho từng tab điện thoại. Mockup v2: https://claude.ai/artifact/2tANU3KAued33hvJTcSjzW
-**Tiếp theo:** Linh duyệt rồi đưa `claude/v2` lên `main`; sau đó bước 3 (Color picker, Slider shadcn, thanh điều khiển trên canvas, Export dialog, Toast có Undo).
+**v2, bước 1 và 2 đã lên `main` (PR #11). Bước 3 xong trên nhánh `claude/v2-buoc-3`:** bảng chọn màu riêng (Popover: vùng màu, hue, hex, ống hút màu, màu gần đây; mở từ ô màu hoặc bấm vòng màu trên canvas), Slider shadcn có số, thanh điều khiển nổi trên canvas (Play/Pause, tốc độ 0.5× / 1× / 2×, khung 16:9 / 1:1 / 9:16 / Free, toàn màn hình; phím Space để chạy hoặc dừng), hộp thoại Export 3 tab (Image: cỡ, PNG / JPG / WebP, tên file, khung xem trước, Copy image; Video; CSS), toast Sonner có Undo. Production vẫn là bản 1.0 (deploy tự động đã tắt).
+**Tiếp theo:** bước 4 (Gallery, Palettes, Saved thành Sheet, What's new thành Popover).
 **Chạy ở máy Linh** (không còn phiên cloud): cài trình duyệt cho e2e một lần bằng `npx playwright install chromium webkit`.
 
 
@@ -35,6 +35,7 @@
 | 11/12 | Commit bằng email noreply GitHub của Linh | Gắn với tài khoản GitHub, không lộ email công việc |
 | 11/12 | Thêm `fix-webm-duration` (tải khi cần) | MediaRecorder không ghi thời lượng vào WebM; thư viện nhỏ (4 kB gzip), chỉ tải lúc xuất video |
 | 11/12 | Host trên Vercel | Linh chọn; preview cho mỗi PR |
+| 14/12 | Thêm `sonner` (qua shadcn) | Toast có nút Undo theo kế hoạch v2; bỏ `next-themes` mà shadcn kéo theo vì app tự quản sáng tối |
 | 14/12 | Tắt deploy tự động của Vercel, xem thử ở `localhost` | Hobby giới hạn 100 lần deploy; chỉ deploy khi Linh yêu cầu để chia sẻ |
 | 11/12 | Thêm `@vercel/analytics` (tải khi cần, chỉ trên Vercel) | Biết lượng người dùng; không cookie nên không cần banner đồng ý |
 | 11/12 | v2: Next.js 16, Tailwind 4, shadcn (preset `b27MIq36`, Base UI, Neutral, vàng), icon HL thay Lucide | Cần trang SEO, đã ở Vercel, chung stack với Healing Icons. Xem `docs/ke-hoach-v2.md` |

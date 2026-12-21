@@ -40,40 +40,66 @@ test('every style draws a non-blank picture and opens without errors', async ({ 
   expect(errors).toEqual([]);
 });
 
-test('PNG export downloads a file', async ({ page }) => {
+const exportDialog = async (page: import('@playwright/test').Page) => {
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Export' });
+  await expect(dialog).toBeVisible();
+  return dialog;
+};
+const toasts = (page: import('@playwright/test').Page) => page.locator('[data-sonner-toast]');
+
+test('image export downloads PNG and JPG at the chosen size', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Export/ }).click();
-  const [download] = await Promise.all([
+  const dialog = await exportDialog(page);
+  await dialog.getByRole('radio', { name: /Desktop/ }).check();
+  const [png] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('menuitem', { name: /Desktop/ }).click(),
+    dialog.getByRole('button', { name: 'Download PNG' }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/-1920x1080\.png$/);
+  expect(png.suggestedFilename()).toMatch(/-1920x1080\.png$/);
+
+  await dialog.getByRole('radio', { name: /Square/ }).check();
+  await dialog.getByText('JPG', { exact: true }).click();
+  const [jpg] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'Download JPG' }).click(),
+  ]);
+  expect(jpg.suggestedFilename()).toMatch(/-2048x2048\.jpg$/);
 });
 
-test('copy image puts a PNG on the clipboard, by menu and by shortcut', async ({ page, context, browserName }) => {
+test('copy image puts a PNG on the clipboard, by button and by shortcut', async ({ page, context, browserName }) => {
   test.skip(browserName === 'webkit', 'WebKit does not let tests read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
+  // null while the clipboard holds no image yet, so expect.poll keeps trying.
   const clip = () => page.evaluate(async () => {
     const [item] = await navigator.clipboard.read();
+    if (!item?.types.includes('image/png')) return null;
     const bmp = await createImageBitmap(await item.getType('image/png'));
     return [bmp.width, bmp.height];
   });
 
-  await page.getByRole('button', { name: /Export/ }).click();
-  await page.getByRole('menuitem', { name: /Wide/ }).click();
-  await expect(page.locator('.toast')).toContainText('Image copied');
-  expect(await clip()).toEqual([1920, 1080]);
+  const dialog = await exportDialog(page);
+  await dialog.getByRole('button', { name: 'Copy image' }).click();
+  await expect(toasts(page).first()).toContainText('Image copied');
+  await expect.poll(clip).toEqual([1920, 1080]);
 
-  // Picking a size makes it the one the shortcut copies.
-  await page.getByRole('button', { name: /Export/ }).click();
-  await page.getByRole('menuitem', { name: /Square/ }).nth(1).click();
-  await expect.poll(clip).toEqual([1080, 1080]);
+  // The size copied last is the one the shortcut copies.
+  await dialog.getByRole('radio', { name: /Square/ }).check();
+  await dialog.getByRole('button', { name: 'Copy image' }).click();
+  await expect.poll(clip, { timeout: 30_000 }).toEqual([2048, 2048]); // 2048² on software WebGL is slow
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
   await page.evaluate(() => navigator.clipboard.writeText('x'));
-  await expect(page.locator('.toast')).toHaveCount(0);
   await page.locator('body').press('Control+c');
-  await expect(page.locator('.toast')).toContainText('Image copied');
-  await expect.poll(clip).toEqual([1080, 1080]);
+  await expect.poll(clip, { timeout: 30_000 }).toEqual([2048, 2048]); // 2048² on software WebGL is slow
+});
+
+test('CSS tab shows code to copy', async ({ page }) => {
+  await page.goto('/');
+  const dialog = await exportDialog(page);
+  await dialog.getByRole('tab', { name: 'CSS' }).click();
+  await expect(dialog.getByLabel('CSS code')).toContainText('gradient');
 });
 
 test('share link round-trips the design', async ({ page, context, browserName }) => {

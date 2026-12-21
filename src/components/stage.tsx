@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { colourName } from '@/data/palettes';
 import { styleById } from '@/data/styles';
 import { Renderer } from '@/engine/renderer';
@@ -12,14 +12,23 @@ export interface StageHandle {
   element(): HTMLElement | null;
 }
 
+/** Canvas shape: width / height, or null to fill the space. */
+export type Ratio = number | null;
+
 interface Props {
   design: Design;
+  ratio: Ratio;
   onColours: (colours: Colour[]) => void;
   onCenter: (center: { x: number; y: number }) => void;
+  /** A ring was clicked without dragging: edit that colour. */
+  onEditColour: (index: number, anchor: HTMLElement) => void;
+  /** Controls floating over the bottom of the canvas. */
+  overlay?: ReactNode;
 }
 
 interface Ring {
   key: string;
+  index?: number;
   x: number;
   y: number;
   hex: string;
@@ -30,7 +39,18 @@ interface Ring {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onColours, onCenter }, ref) {
+/** Largest box of the given ratio that fits the room, centred; or the whole room. */
+function fit(ratio: Ratio, room: { w: number; h: number }) {
+  if (!ratio || !room.w || !room.h) return { inset: 0 };
+  const w = Math.min(room.w, room.h * ratio);
+  const h = w / ratio;
+  return { width: w, height: h, left: (room.w - w) / 2, top: (room.h - h) / 2 };
+}
+
+export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, ratio, onColours, onCenter, onEditColour, overlay }, ref) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState({ w: 0, h: 0 });
+  const moved = useRef(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -75,6 +95,14 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
     canvasRef.current?.setAttribute('aria-label', `${style.name} gradient preview`);
   }, [style.name]);
 
+  // Track the space the canvas can use, to fit a fixed ratio inside it.
+  useEffect(() => {
+    const el = outerRef.current!;
+    const ro = new ResizeObserver(([entry]) => setRoom({ w: entry.contentRect.width, h: entry.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // Track the canvas size.
   useEffect(() => {
     const el = wrapRef.current!;
@@ -113,7 +141,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
   const rings: Ring[] =
     style.placement === 'spots'
       ? design.colours.map((c, i) => ({
-          key: `c${i}`, x: c.x, y: c.y, hex: c.hex, label: colourName(c.hex) ?? 'Custom', hexLabel: c.hex,
+          key: `c${i}`, index: i, x: c.x, y: c.y, hex: c.hex, label: colourName(c.hex) ?? 'Custom', hexLabel: c.hex,
           move: (x, y) => onColours(design.colours.map((cc, k) => (k === i ? { ...cc, x, y } : cc))),
         }))
       : style.placement === 'center'
@@ -127,7 +155,12 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2.5">
-      <div className="stage relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-muted shadow-[0_0_0_1px_var(--border)]" ref={wrapRef}>
+      <div className="relative min-h-0 flex-1" ref={outerRef}>
+      <div
+        className="stage absolute overflow-hidden rounded-2xl bg-muted shadow-[0_0_0_1px_var(--border)]"
+        ref={wrapRef}
+        style={fit(ratio, room)}
+      >
         <div ref={canvasHostRef} className="absolute inset-0" />
         {error && <div className="absolute inset-0 grid place-items-center p-6 text-center text-muted-foreground">Your browser could not start WebGL: {error}</div>}
         {rings.map((r) => (
@@ -135,12 +168,19 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
             key={r.key}
             className={`stage-ring ${drag === r.key ? 'is-drag' : ''} ${r.key === 'center' ? 'is-center' : ''}`}
             style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, ['--c' as string]: r.hex }}
-            aria-label={`Move ${r.label}`}
+            aria-label={r.index !== undefined ? `${r.label}: drag to move, Enter to edit` : `Move ${r.label}`}
             onPointerDown={(e) => {
               (e.target as HTMLElement).setPointerCapture(e.pointerId);
+              moved.current = false;
               setDrag(r.key);
             }}
-            onPointerMove={(e) => drag === r.key && pointTo(r, e)}
+            onPointerMove={(e) => {
+              if (drag !== r.key) return;
+              moved.current = true;
+              pointTo(r, e);
+            }}
+            onClick={(e) => { if (!moved.current && r.index !== undefined) onEditColour(r.index, e.currentTarget); }}
+            aria-haspopup={r.index !== undefined ? 'dialog' : undefined}
             onPointerUp={() => setDrag(null)}
             onKeyDown={(e) => {
               const step = e.shiftKey ? 0.05 : 0.01;
@@ -155,6 +195,8 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, onC
             </span>
           </button>
         ))}
+      </div>
+      {overlay}
       </div>
       {style.placement !== 'spots' && <RampBar colours={design.colours} onColours={onColours} />}
       <p className="m-0 hidden text-xs text-muted-foreground lg:block">

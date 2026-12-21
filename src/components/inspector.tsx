@@ -3,6 +3,7 @@ import { PALETTES, colourName } from '@/data/palettes';
 import { styleById } from '@/data/styles';
 import { MAX_COLOURS, MIN_COLOURS, paramsOf, type Design } from '@/state/design';
 import { Icon } from './icon';
+import { Slider as UiSlider } from '@/components/ui/slider';
 import { focusRing, iconBtn } from '@/lib/ui';
 
 export function Section({ title, actions, className = '', children }: { title: string; actions?: ReactNode; className?: string; children: ReactNode }) {
@@ -22,7 +23,10 @@ export function Section({ title, actions, className = '', children }: { title: s
 interface ColoursProps {
   design: Design;
   className?: string;
-  onColour: (index: number, hex: string) => void;
+  /** Opens the colour picker for colour i, anchored to the swatch. */
+  onEdit: (index: number, anchor: HTMLElement) => void;
+  /** Index of the colour open in the picker, if any. */
+  editing: number | null;
   onAdd: () => void;
   onRemove: (index: number) => void;
   onPreset: (id: string) => void;
@@ -30,7 +34,7 @@ interface ColoursProps {
   onTidy: () => void;
 }
 
-export function ColoursSection({ design, className, onColour, onAdd, onRemove, onPreset, onShuffle, onTidy }: ColoursProps) {
+export function ColoursSection({ design, className, onEdit, editing, onAdd, onRemove, onPreset, onShuffle, onTidy }: ColoursProps) {
   const [presetsOpen, setPresetsOpen] = useState(false);
   const { colours } = design;
   return (
@@ -53,20 +57,16 @@ export function ColoursSection({ design, className, onColour, onAdd, onRemove, o
           const name = colourName(c.hex) ?? `Colour ${i + 1}`;
           return (
             <li key={i} className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-muted">
-              {/* Step 3 replaces the browser's colour input with the shared colour picker. */}
-              <label
-                className={`relative size-7 flex-none cursor-pointer rounded-full border-2 border-border shadow-[inset_0_0_0_2px_var(--card)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring`}
+              <button
+                type="button"
+                className={`size-7 flex-none rounded-full border-2 shadow-[inset_0_0_0_2px_var(--card)] ${editing === i ? 'border-foreground' : 'border-border'} ${focusRing}`}
                 style={{ background: c.hex }}
-                title={`Change ${name}`}
-              >
-                <input
-                  type="color"
-                  className="absolute inset-0 size-full cursor-pointer opacity-0"
-                  value={c.hex.toLowerCase()}
-                  onChange={(e) => onColour(i, e.target.value.toUpperCase())}
-                  aria-label={`Change ${name}, ${c.hex}`}
-                />
-              </label>
+                onClick={(e) => onEdit(i, e.currentTarget)}
+                aria-label={`Edit ${name}, ${c.hex}`}
+                aria-haspopup="dialog"
+                aria-expanded={editing === i}
+                title={`Edit ${name}`}
+              />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{name}</span>
                 <span className="font-mono text-xs text-muted-foreground">{c.hex}</span>
@@ -123,6 +123,7 @@ export function ColoursSection({ design, className, onColour, onAdd, onRemove, o
 
 /* ---------- Adjust and Effects ---------- */
 
+/** Labelled slider with its value. Double-click to reset; Shift + arrow keys take bigger steps. */
 function Slider({ label, value, onChange, format, defaultValue }: {
   label: string;
   value: number; // 0..1
@@ -132,24 +133,22 @@ function Slider({ label, value, onChange, format, defaultValue }: {
 }) {
   const text = format ? format(value) : `${Math.round(value * 100)}%`;
   return (
-    <label className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5" onDoubleClick={() => defaultValue !== undefined && onChange(defaultValue)} title={defaultValue !== undefined ? "Double-click to reset" : undefined}>
       <span className="flex justify-between text-[13px]">
         <span>{label}</span>
         <span className="text-muted-foreground tabular-nums">{text}</span>
       </span>
-      <input
-        type="range"
+      <UiSlider
         min={0}
         max={1}
         step={0.005}
-        value={value}
-        aria-valuetext={text}
-        className={`h-4 w-full cursor-pointer accent-foreground ${focusRing}`}
-        onChange={(e) => onChange(+e.target.value)}
-        onDoubleClick={() => defaultValue !== undefined && onChange(defaultValue)}
-        title={defaultValue !== undefined ? 'Double-click to reset' : undefined}
+        largeStep={0.1}
+        value={[value]}
+        thumbLabel={label}
+        valueText={text}
+        onValueChange={(v) => onChange(Array.isArray(v) ? v[0] : (v as number))}
       />
-    </label>
+    </div>
   );
 }
 
@@ -178,21 +177,7 @@ export function AdjustSection({ design, className, onParam, onChange, onResetPar
         {style.params.map((p, i) => (
           <Slider key={`${style.id}-${p.key}`} label={p.label} value={values[i]} defaultValue={p.def} format={p.format} onChange={(v) => onParam(i, v)} />
         ))}
-        <div className="flex items-center justify-between gap-3 text-[13px]">
-          <span id="motion-label">Motion</span>
-          <button
-            className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${design.motion ? 'bg-foreground text-background' : 'bg-muted text-foreground hover:bg-accent'} ${focusRing}`}
-            onClick={() => onChange({ motion: !design.motion })}
-            aria-pressed={design.motion}
-            aria-describedby="motion-label"
-          >
-            <Icon name={design.motion ? 'media-pause' : 'media-play'} size={14} />
-            {design.motion ? 'Moving' : 'Still'}
-          </button>
-        </div>
-        {design.motion && (
-          <Slider label="Motion speed" value={design.speed} defaultValue={0.35} onChange={(v) => onChange({ speed: v })} />
-        )}
+        <Slider label="Motion speed" value={design.speed} defaultValue={0.35} onChange={(v) => onChange({ speed: v })} />
       </div>
     </Section>
   );

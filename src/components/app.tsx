@@ -1,20 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import type { GalleryItem } from '@/data/gallery';
-import { PALETTES } from '@/data/palettes';
+import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, defaultParams, styleById, type StyleId } from '@/data/styles';
 import { toCss } from '@/engine/css';
-import { renderThumb, renderToBlob, renderVideo, videoFormat } from '@/engine/renderer';
+import { renderThumb, renderToBlob, renderVideo, videoFormat, type ImageType } from '@/engine/renderer';
 import {
   addColour, decodeShare, defaultDesign, encodeShare, fromPalette, loadDraft, loadSaved, paramsOf,
   removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from '@/state/design';
 import { useUndoable } from '@/state/history';
-import { btn, focusRing, iconBtn } from '@/lib/ui';
-import { CssDialog, Dialog } from './dialog';
-import { COPY_SIZES, ExportMenu, type ExportSize, type VideoSize } from './export-menu';
+import { addRecent, loadRecent } from '@/state/recent';
+import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Popover, PopoverContent } from '@/components/ui/popover';
+import { Toaster } from '@/components/ui/sonner';
+import { ColorPicker } from './color-picker';
+import { ExportDialog, IMAGE_SIZES, type ExportSize, type VideoSize } from './export-dialog';
 import { Icon } from './icon';
 import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
-import { Stage, type StageHandle } from './stage';
+import { Stage, type Ratio, type StageHandle } from './stage';
 import { StylePanel } from './style-panel';
 import { GalleryView, NewsView, PaletteView, SavedView } from './views';
 
@@ -26,12 +31,14 @@ const COPY_KEY = `${MOD}C`;
 const SHORTCUTS: [string, string][] = [
   [UNDO_KEY, 'Undo'],
   [REDO_KEY, 'Redo'],
-  [COPY_KEY, 'Copy the image (size last picked in Export)'],
-  ['Arrow keys', 'Nudge the focused ring or stop'],
+  [COPY_KEY, 'Copy the image (size last copied in Export)'],
+  ['Space', 'Play or pause the motion'],
+  ['Arrow keys', 'Nudge the focused ring, stop or slider'],
   ['Shift + arrow keys', 'Nudge further'],
   ['?', 'Show these shortcuts'],
 ];
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+const VIDEO = videoFormat();
 
 function initialDesign(): Design {
   const m = location.hash.match(/^#d=(.+)$/);
@@ -64,22 +71,50 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: 'adjust', label: 'Adjust' },
 ];
 
+/* ---------- canvas bar: shape and speed ---------- */
+
+const RATIOS: { id: string; label: string; ratio: Ratio }[] = [
+  { id: '16:9', label: '16:9', ratio: 16 / 9 },
+  { id: '1:1', label: '1:1', ratio: 1 },
+  { id: '9:16', label: '9:16', ratio: 9 / 16 },
+  { id: 'free', label: 'Free', ratio: null },
+];
+const RATIO_KEY = 'gs-ratio-v1';
+const loadRatio = () => {
+  try {
+    const v = localStorage.getItem(RATIO_KEY);
+    return RATIOS.some((r) => r.id === v) ? v! : 'free';
+  } catch { return 'free'; }
+};
+
+// Playback rate is 0.2 + speed * 2.3 (see Stage), so these land on 0.5x, 1x and 2x.
+const SPEEDS = [
+  { label: '0.5×', speed: 0.13 },
+  { label: '1×', speed: 0.35 },
+  { label: '2×', speed: 0.78 },
+];
+const nearestSpeed = (s: number) => SPEEDS.reduce((a, b) => (Math.abs(b.speed - s) < Math.abs(a.speed - s) ? b : a));
+
 export function App() {
   const [design, setDesign, hist] = useUndoable<Design>(initialDesign);
   const [view, setView] = useState<View>(() => viewFromHash());
   const [panel, setPanel] = useState<Panel>('style');
   const [saved, setSaved] = useState<SavedItem[]>(loadSaved);
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('gs-theme') as Theme) || 'light');
-  const [css, setCss] = useState<{ css: string; exact: boolean } | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [copySize, setCopySize] = useState<ExportSize>(COPY_SIZES[1]);
+  const [copySize, setCopySize] = useState<ExportSize>(IMAGE_SIZES[1]);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [ratioId, setRatioId] = useState(loadRatio);
+  const [picker, setPicker] = useState<{ index: number; anchor: HTMLElement } | null>(null);
+  const [recent, setRecent] = useState<string[]>(loadRecent);
   const stageRef = useRef<StageHandle>(null);
 
   const style = styleById(design.style);
+  const ratio = RATIOS.find((r) => r.id === ratioId)!.ratio;
 
   useEffect(() => { saveDraft(design); }, [design]);
+  useEffect(() => { try { localStorage.setItem(RATIO_KEY, ratioId); } catch { /* blocked */ } }, [ratioId]);
   useEffect(() => {
     const target = view === 'studio' ? location.pathname + location.search : `#${view}`;
     if ((view === 'studio' && location.hash) || (view !== 'studio' && location.hash !== `#${view}`)) history.pushState(null, '', target);
@@ -94,11 +129,6 @@ export function App() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('gs-theme', theme);
   }, [theme]);
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2200);
-    return () => clearTimeout(t);
-  }, [toast]);
 
   /* ---------- style thumbnails, redrawn (debounced) when colours change ---------- */
   const [thumbs, setThumbs] = useState<Partial<Record<StyleId, string>>>({});
@@ -133,6 +163,12 @@ export function App() {
     setDesign((d) => ({ ...d, ...fromPalette(p) }));
   };
 
+  // Changes that are easy to make by mistake say so, with a way back.
+  const withUndo = (message: string, change: (d: Design) => Design) => {
+    setDesign(change);
+    toast(message, { action: { label: 'Undo', onClick: () => hist.undo() } });
+  };
+
   const galleryDesign = useCallback((it: GalleryItem): Design => {
     const p = PALETTES.find((x) => x.id === it.palette) ?? PALETTES[0];
     const base = defaultDesign();
@@ -147,16 +183,30 @@ export function App() {
     };
   }, []);
 
+  /* ---------- colour picker ---------- */
+  const editColour = (index: number, anchor: HTMLElement) => {
+    if (picker?.index === index) { closePicker(); return; }
+    setPicker({ index, anchor });
+  };
+  const closePicker = () => {
+    if (picker) {
+      const hex = design.colours[picker.index]?.hex;
+      if (hex) setRecent((r) => addRecent(r, hex));
+    }
+    setPicker(null);
+  };
+  const pickerColour = picker ? design.colours[picker.index] : undefined;
+
   /* ---------- actions ---------- */
   const title = design.paletteName === 'Custom' ? 'Custom colours' : design.paletteName;
   const fileBase = `${title.toLowerCase().replace(/\s+/g, '-')}-${design.style}`;
 
-  const pixelsOf = (size: ExportSize) => {
-    if (size.w) return { w: size.w, h: size.h };
+  const canvasPixels = () => {
     const el = stageRef.current?.element();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     return { w: Math.round((el?.clientWidth ?? 1600) * dpr), h: Math.round((el?.clientHeight ?? 1000) * dpr) };
   };
+  const pixelsOf = (size: ExportSize) => (size.w ? { w: size.w, h: size.h } : canvasPixels());
 
   // Paste straight into Figma, Notion, Slides or chat. The ClipboardItem gets a
   // promise so Safari still sees the click as the user gesture while we render.
@@ -167,9 +217,9 @@ export function App() {
     try {
       const png = renderToBlob(design, w, h, stageRef.current?.time() ?? 0);
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-      setToast('Image copied. Paste it anywhere');
+      toast(`Image copied (${w}×${h}). Paste it anywhere`);
     } catch {
-      setToast('Copy failed. Your browser blocked the clipboard.');
+      toast('Copy failed. Your browser blocked the clipboard.');
     } finally {
       setBusy(null);
     }
@@ -183,42 +233,48 @@ export function App() {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
-  const exportPng = async (size: ExportSize) => {
-    const { w, h } = pixelsOf(size);
+  const exportImage = async (w: number, h: number, type: ImageType, name: string) => {
     setBusy('Rendering…');
     try {
-      download(await renderToBlob(design, w, h, stageRef.current?.time() ?? 0), `${fileBase}-${w}x${h}.png`);
-      setToast('PNG downloaded');
+      const blob = await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, type);
+      const ext = type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png';
+      download(blob, `${name}.${ext}`);
+      toast(`${ext.toUpperCase()} downloaded`);
     } catch (e) {
-      setToast(`Export failed: ${(e as Error).message}`);
+      toast(`Export failed: ${(e as Error).message}`);
     } finally {
       setBusy(null);
     }
   };
 
-  const exportVideo = async (size: VideoSize) => {
+  const exportVideo = async (size: VideoSize, name: string) => {
     if (busy) return;
-    setBusy('Recording video… 0%');
+    setBusy('Recording… 0%');
     try {
       const { blob, ext } = await renderVideo({ ...design, motion: true }, size.w, size.h, size.seconds, stageRef.current?.time() ?? 0,
-        (f) => setBusy(`Recording video… ${Math.round(f * 100)}%`));
-      download(blob, `${fileBase}-${size.w}x${size.h}.${ext}`);
-      setToast('Video downloaded');
+        (f) => setBusy(`Recording… ${Math.round(f * 100)}%`));
+      download(blob, `${name}.${ext}`);
+      toast('Video downloaded');
     } catch (e) {
-      setToast(`Video failed: ${(e as Error).message}`);
+      toast(`Video failed: ${(e as Error).message}`);
     } finally {
       setBusy(null);
     }
   };
 
-  const showCss = () => setCss(toCss(design, stageRef.current?.aspect() ?? 16 / 10));
+  // The dialog is modal, so the design cannot change while it is open.
+  const [css, setCss] = useState({ css: '', exact: false });
+  const openExport = () => {
+    setCss(toCss(design, stageRef.current?.aspect() ?? 16 / 10));
+    setExportOpen(true);
+  };
 
   const copy = async (text: string, msg: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setToast(msg);
+      toast(msg);
     } catch {
-      setToast('Copy failed. Your browser blocked the clipboard.');
+      toast('Copy failed. Your browser blocked the clipboard.');
     }
   };
 
@@ -229,7 +285,7 @@ export function App() {
     const next = [item, ...saved];
     setSaved(next);
     storeSaved(next);
-    setToast('Saved');
+    toast('Saved', { action: { label: 'Open Saved', onClick: () => setView('saved') } });
   };
 
   const share = () => copy(`${location.origin}${location.pathname}#d=${encodeShare(design)}`, 'Link copied');
@@ -238,23 +294,24 @@ export function App() {
     const el = stageRef.current?.element();
     if (!el) return;
     if (document.fullscreenElement) document.exitFullscreen();
-    else el.requestFullscreen?.().catch(() => setToast('Full screen is not available here'));
+    else el.requestFullscreen?.().catch(() => toast('Full screen is not available here'));
   };
 
   // Studio shortcuts. Cmd/Ctrl+C copies the picture when no text is selected, using
-  // the size last picked in the menu (Cmd/Ctrl+Shift+C opens the browser's inspector).
-  // Inside text fields and dialogs the browser's own shortcuts win.
-  const keys = useRef({ copy: copyImage, hist, copySize });
-  useEffect(() => { keys.current = { copy: copyImage, hist, copySize }; });
+  // the size last copied (Cmd/Ctrl+Shift+C opens the browser's inspector).
+  // Inside text fields, dialogs and popovers the browser's own shortcuts win.
+  const keys = useRef({ copy: copyImage, hist, copySize, update, motion: design.motion });
+  useEffect(() => { keys.current = { copy: copyImage, hist, copySize, update, motion: design.motion }; });
   useEffect(() => {
     if (view !== 'studio') return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (t?.closest('input, textarea, select, [contenteditable], [role=dialog]')) return;
+      if (t?.closest('input, textarea, select, [contenteditable], [role=dialog], [data-slot=popover-content]')) return;
       const k = e.key.toLowerCase();
       const mod = e.metaKey || e.ctrlKey;
-      const { copy: copyNow, hist: h, copySize: size } = keys.current;
+      const { copy: copyNow, hist: h, copySize: size, update: patch, motion } = keys.current;
       if (!mod && !e.altKey && e.key === '?') { e.preventDefault(); setKeysOpen(true); return; }
+      if (!mod && !e.altKey && e.key === ' ' && !t?.closest('button, a')) { e.preventDefault(); patch({ motion: !motion }); return; }
       if (!mod || e.altKey) return;
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); h.undo(); }
       else if ((k === 'z' && e.shiftKey) || (k === 'y' && !e.shiftKey)) { e.preventDefault(); h.redo(); }
@@ -264,22 +321,57 @@ export function App() {
     return () => document.removeEventListener('keydown', onKey);
   }, [view]);
 
-  const exportMenu = (side: 'down' | 'up') => (
-    <ExportMenu
-      side={side}
-      canVideo={!!videoFormat()}
-      canCopyImage={canCopyImage}
-      copySize={copySize.id}
-      shortcut={COPY_KEY}
-      onCopyImage={copyImage}
-      onPng={exportPng}
-      onVideo={exportVideo}
-      onCss={showCss}
-    />
-  );
-
   const navItem = (on: boolean) =>
     `inline-flex h-8 items-center rounded-full px-3.5 text-sm font-medium ${on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'} ${focusRing}`;
+
+  const exportButton = (
+    <button className={btnPrimary} onClick={openExport} aria-haspopup="dialog">
+      <Icon name="download" /> Export
+    </button>
+  );
+
+  const speed = nearestSpeed(design.speed);
+  const barBtn = 'inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
+  const canvasBar = (
+    <div
+      className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1 rounded-full bg-neutral-950/75 p-1 text-white shadow-lg backdrop-blur-md"
+      role="toolbar"
+      aria-label="Canvas"
+    >
+      <button
+        className={`${barBtn} size-8 justify-center bg-white px-0 text-neutral-950`}
+        onClick={() => update({ motion: !design.motion })}
+        aria-label={design.motion ? 'Pause motion' : 'Play motion'}
+        title={design.motion ? 'Pause (Space)' : 'Play (Space)'}
+      >
+        <Icon name={design.motion ? 'media-pause' : 'media-play'} />
+      </button>
+      <button
+        className={`${barBtn} bg-white/15 hover:bg-white/25`}
+        onClick={() => update({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length].speed })}
+        aria-label={`Speed ${speed.label}. Change speed`}
+        title="Change speed"
+      >
+        Speed {speed.label}
+      </button>
+      <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/25" />
+      <div role="group" aria-label="Canvas shape" className="flex gap-0.5">
+        {RATIOS.map((r) => (
+          <button
+            key={r.id}
+            className={`${barBtn} ${ratioId === r.id ? 'bg-white text-neutral-950' : 'hover:bg-white/15'}`}
+            onClick={() => setRatioId(r.id)}
+            aria-pressed={ratioId === r.id}
+          >
+            {r.label}
+          </button>
+        ))}
+      </div>
+      <button className={`${barBtn} size-8 justify-center px-0 hover:bg-white/15`} onClick={fullScreen} aria-label="Full screen preview" title="Full screen preview">
+        <Icon name="expand" />
+      </button>
+    </div>
+  );
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
@@ -318,7 +410,7 @@ export function App() {
         >
           <Icon name={theme === 'light' ? 'moon' : 'sun'} />
         </button>
-        {view === 'studio' && <div className="max-lg:hidden">{exportMenu('down')}</div>}
+        {view === 'studio' && <div className="max-lg:hidden">{exportButton}</div>}
       </header>
 
       {view === 'news' ? (
@@ -332,7 +424,7 @@ export function App() {
           <PaletteView
             current={design.paletteName}
             onCopy={copy}
-            onUse={(p) => { setDesign((d) => ({ ...d, ...fromPalette(p) })); setView('studio'); setToast(`${p.name} in use`); }}
+            onUse={(p) => { setDesign((d) => ({ ...d, ...fromPalette(p) })); setView('studio'); toast(`${p.name} in use`, { action: { label: 'Undo', onClick: () => hist.undo() } }); }}
           />
         </main>
       ) : view === 'saved' ? (
@@ -342,9 +434,11 @@ export function App() {
             onBack={() => setView('studio')}
             onOpen={(it) => { setDesign(it.design); setView('studio'); }}
             onDelete={(id) => {
+              const before = saved;
               const next = saved.filter((s) => s.id !== id);
               setSaved(next);
               storeSaved(next);
+              toast('Deleted', { action: { label: 'Undo', onClick: () => { setSaved(before); storeSaved(before); } } });
             }}
           />
         </main>
@@ -353,7 +447,7 @@ export function App() {
           {/* Canvas column. On phones it sticks to the top so the picture stays in view while editing. */}
           <section
             aria-label="Canvas"
-            className="z-20 flex flex-col gap-3 bg-background p-3 max-lg:sticky max-lg:top-0 max-lg:h-[46svh] max-lg:border-b max-lg:border-border lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4"
+            className="z-20 flex flex-col gap-3 bg-background p-3 max-lg:sticky max-lg:top-0 max-lg:h-[46svh] lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4"
           >
             <div className="flex items-center gap-2 max-lg:order-last">
               <p className="bar-title flex min-w-0 flex-1 items-baseline gap-2">
@@ -369,18 +463,23 @@ export function App() {
               <button className={`${iconBtn} max-lg:hidden`} onClick={() => setKeysOpen(true)} aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">
                 <Icon name="keyboard" />
               </button>
-              <button className={iconBtn} onClick={fullScreen} aria-label="Full screen preview" title="Full screen preview">
-                <Icon name="expand" />
-              </button>
               <div className="flex gap-2 max-lg:hidden">
                 <button className={btn} onClick={save}><Icon name="bookmark" /> Save</button>
                 <button className={btn} onClick={share}><Icon name="link" /> Share</button>
               </div>
             </div>
-            <Stage ref={stageRef} design={design} onColours={setColours} onCenter={(center) => update({ center })} />
+            <Stage
+              ref={stageRef}
+              design={design}
+              ratio={ratio}
+              onColours={setColours}
+              onCenter={(center) => update({ center })}
+              onEditColour={editColour}
+              overlay={canvasBar}
+            />
           </section>
 
-          <div className="sticky top-[46svh] z-20 flex gap-1 border-b border-border bg-background px-3 py-2.5 lg:hidden" role="group" aria-label="Panels">
+          <div className="sticky top-[46svh] z-20 flex gap-1 border-y border-border bg-background px-3 py-2.5 lg:hidden" role="group" aria-label="Panels">
             {PANELS.map((p) => (
               <button
                 key={p.id}
@@ -407,19 +506,20 @@ export function App() {
             <ColoursSection
               design={design}
               className={panel === 'colours' ? '' : 'max-lg:hidden'}
-              onColour={setColour}
+              editing={picker?.index ?? null}
+              onEdit={editColour}
               onAdd={() => setDesign(addColour)}
-              onRemove={(i) => setDesign((d) => removeColour(d, i))}
+              onRemove={(i) => withUndo(`${colourName(design.colours[i].hex) ?? 'Colour'} removed`, (d) => removeColour(d, i))}
               onPreset={pickPreset}
-              onShuffle={() => setDesign(shuffle)}
-              onTidy={() => setDesign(resetLayout)}
+              onShuffle={() => withUndo('Shuffled', shuffle)}
+              onTidy={() => withUndo('Layout tidied', resetLayout)}
             />
             <AdjustSection
               design={design}
               className={panel === 'adjust' ? '' : 'max-lg:hidden'}
               onParam={setParam}
               onChange={update}
-              onResetParams={() => setDesign(resetParams)}
+              onResetParams={() => withUndo('Sliders reset', resetParams)}
             />
             <EffectsSection design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onChange={update} />
           </aside>
@@ -433,13 +533,47 @@ export function App() {
               <Icon name="link" />
             </button>
             <div className="flex-1" />
-            {exportMenu('up')}
+            {exportButton}
           </div>
         </main>
       )}
 
-      {keysOpen && (
-        <Dialog title="Keyboard shortcuts" onClose={() => setKeysOpen(false)}>
+      <Popover open={!!picker && !!pickerColour} onOpenChange={(open) => { if (!open) closePicker(); }}>
+        <PopoverContent anchor={picker?.anchor} side="left" align="start" sideOffset={12} className="w-auto rounded-2xl p-3.5" aria-label="Edit colour">
+          {picker && pickerColour && (
+            <ColorPicker
+              key={picker.index}
+              name={colourName(pickerColour.hex) ?? `Colour ${picker.index + 1}`}
+              hex={pickerColour.hex}
+              recent={recent}
+              onChange={(hex) => setColour(picker.index, hex)}
+            />
+          )}
+        </PopoverContent>
+      </Popover>
+
+      {view === 'studio' && (
+        <ExportDialog
+          open={exportOpen}
+          onOpenChange={setExportOpen}
+          design={design}
+          canvasPixels={canvasPixels}
+          fileBase={fileBase}
+          busy={busy}
+          canCopyImage={canCopyImage}
+          copyShortcut={COPY_KEY}
+          videoExt={VIDEO?.ext ?? null}
+          css={css}
+          onImage={exportImage}
+          onCopyImage={copyImage}
+          onVideo={exportVideo}
+          onCopyCss={() => copy(css.css, 'CSS copied')}
+        />
+      )}
+
+      <Dialog open={keysOpen} onOpenChange={setKeysOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogTitle className="text-lg font-semibold">Keyboard shortcuts</DialogTitle>
           <dl className="flex flex-col gap-2">
             {SHORTCUTS.map(([k, what]) => (
               <div key={k} className="flex items-center gap-3 text-sm">
@@ -448,17 +582,10 @@ export function App() {
               </div>
             ))}
           </dl>
-        </Dialog>
-      )}
-      {css && <CssDialog css={css.css} exact={css.exact} onClose={() => setCss(null)} onCopy={() => copy(css.css, 'CSS copied')} />}
-      {(toast || busy) && (
-        <div
-          className="toast fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-foreground px-4 py-2.5 text-sm font-medium text-background shadow-lg lg:bottom-6"
-          role="status"
-        >
-          {busy ?? toast}
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
+
+      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
     </div>
   );
 }

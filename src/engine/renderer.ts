@@ -110,15 +110,17 @@ export class Renderer {
   }
 }
 
-/** Renders off-screen and returns a PNG blob (or data URL for thumbnails). */
-export async function renderToBlob(d: Design, width: number, height: number, time = 0): Promise<Blob> {
+export type ImageType = 'image/png' | 'image/jpeg' | 'image/webp';
+
+/** Renders off-screen and returns an image blob (PNG unless asked otherwise). */
+export async function renderToBlob(d: Design, width: number, height: number, time = 0, type: ImageType = 'image/png'): Promise<Blob> {
   const canvas = document.createElement('canvas');
   const r = new Renderer(canvas, { preserve: true });
   try {
     const max = r.maxSize;
     const k = Math.min(1, max / Math.max(width, height));
     r.render(d, Math.round(width * k), Math.round(height * k), time);
-    return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), 'image/png'));
+    return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
   } finally {
     r.dispose();
   }
