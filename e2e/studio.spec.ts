@@ -11,6 +11,8 @@ test('colour picker edits a colour, and undo brings it back', async ({ page }) =
   await hex.fill('#FF0055');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Edit Colour 2, #FF0055' })).toBeVisible();
+  // Shortcuts are ignored while focus is still inside the closing popover.
+  await expect(page.locator('[data-slot=popover-content]')).toHaveCount(0);
   await page.waitForTimeout(500);
   await page.locator('body').press('ControlOrMeta+z');
   await expect(page.getByRole('button', { name: /^Edit Lapis/ })).toBeVisible();

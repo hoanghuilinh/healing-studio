@@ -9,6 +9,9 @@ let worker: Worker | null | undefined;
 let nextId = 0;
 let urls: string[] = [];
 
+/** A worker that fails or stays silent this long is given up for the page. */
+const WORKER_TIMEOUT_MS = 8000;
+
 // One worker for the page; null when the browser cannot draw WebGL off-screen.
 function getWorker(): Worker | null {
   if (worker !== undefined) return worker;
@@ -21,19 +24,33 @@ function getWorker(): Worker | null {
   return worker;
 }
 
+function giveUpOnWorker() {
+  worker?.terminate();
+  worker = null;
+}
+
+function drawHere(design: Design, width: number, height: number): Thumbs {
+  const out: Thumbs = {};
+  STYLES.forEach((s) => { out[s.id] = renderThumb({ ...design, style: s.id, params: { [s.id]: defaultParams(s.id) }, grain: 0.08 }, width, height); });
+  return out;
+}
+
 /** All 34 style thumbnails in the design's colours: in a worker when possible, else here. */
 export function drawThumbs(design: Design, width: number, height: number): Promise<Thumbs> {
   const w = getWorker();
-  if (!w) {
-    const out: Thumbs = {};
-    STYLES.forEach((s) => { out[s.id] = renderThumb({ ...design, style: s.id, params: { [s.id]: defaultParams(s.id) }, grain: 0.08 }, width, height); });
-    return Promise.resolve(out);
-  }
+  if (!w) return Promise.resolve(drawHere(design, width, height));
   const id = ++nextId;
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
+    const fallBack = () => {
+      cleanup();
+      giveUpOnWorker();
+      resolve(drawHere(design, width, height));
+    };
+    const timer = setTimeout(fallBack, WORKER_TIMEOUT_MS);
     const onMessage = (e: MessageEvent<ThumbReply>) => {
       if (e.data.id !== id) return;
-      w.removeEventListener('message', onMessage);
+      if ('error' in e.data) { fallBack(); return; }
+      cleanup();
       // Free the previous set: only the latest thumbnails are on screen.
       urls.forEach((u) => URL.revokeObjectURL(u));
       urls = [];
@@ -45,8 +62,13 @@ export function drawThumbs(design: Design, width: number, height: number): Promi
       }
       resolve(out);
     };
+    function cleanup() {
+      clearTimeout(timer);
+      w!.removeEventListener('message', onMessage);
+      w!.removeEventListener('error', fallBack);
+    }
     w.addEventListener('message', onMessage);
-    w.addEventListener('error', reject, { once: true });
+    w.addEventListener('error', fallBack);
     w.postMessage({ id, design, width, height } satisfies ThumbRequest);
   });
 }
