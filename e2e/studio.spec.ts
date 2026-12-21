@@ -236,3 +236,20 @@ test('Kasane: the original Pro dials and colour sets', async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
 });
+
+test('Finish: Soften for every Pro style, Noise for Melt only', async ({ page }) => {
+  await page.goto('/?style=melt');
+  const inspector = page.getByRole('complementary', { name: 'Inspector' });
+  const soften = inspector.getByRole('slider', { name: /^Soften,/ });
+  await expect(soften).toHaveAttribute('aria-valuetext', '0px');
+  await expect(inspector.getByRole('slider', { name: /^Noise,/ })).toHaveAttribute('aria-valuetext', '0%');
+  await soften.focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+  await expect(soften).toHaveAttribute('aria-valuetext', '12px');
+  // The Effects grain belongs to the other styles.
+  await expect(inspector.getByRole('heading', { name: 'Effects' })).toHaveCount(0);
+
+  await page.goto('/?style=kasane');
+  await expect(inspector.getByRole('slider', { name: /^Soften,/ })).toBeVisible();
+  await expect(inspector.getByRole('slider', { name: /^Noise,/ })).toHaveCount(0);
+});

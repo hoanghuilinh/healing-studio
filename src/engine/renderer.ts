@@ -1,7 +1,7 @@
 import { buildFrag, VERT } from './shader';
 import { hexToLab, lightness } from './color';
 import type { StyleId } from '../data/styles';
-import { centerOf, paramsOf, type Design } from '../state/design';
+import { centerOf, finishOf, paramsOf, type Design } from '../state/design';
 import { isProStyle, loadProPaint, proPaint, whenProPaint, type ProPaint } from './pro/load';
 
 // Copies a picture onto the canvas (Rang is drawn by the original code on a 2D canvas first).
@@ -79,7 +79,8 @@ export class Renderer {
     const { gl } = this;
     const stops = d.colours.map((c) => c.hex);
     const melt = d.style === 'melt';
-    const key = JSON.stringify(melt ? [d.style, width, height, stops, d.melt, time] : [d.style, width, height, stops, d.divs, d.style === 'kasane' ? d.kasane : d.rang]);
+    const finish = finishOf(d);
+    const key = JSON.stringify(melt ? [d.style, width, height, stops, d.melt, finish, time] : [d.style, width, height, stops, d.divs, d.style === 'kasane' ? d.kasane : d.rang, finish]);
     if (!this.rang) {
       const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
       this.rang = { canvas: c, key: '' };
@@ -89,9 +90,13 @@ export class Renderer {
       pic.canvas.width = width;
       pic.canvas.height = height;
       const ctx = pic.canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-      if (melt) pro.paintMelt(ctx, width, height, stops, d.melt ?? {}, time);
-      else if (d.style === 'kasane') pro.paintKasane(ctx, width, height, stops, d.divs, d.kasane ?? {});
-      else pro.paintRang(ctx, width, height, stops, d.divs, d.rang ?? {});
+      // The original picture, then the original Finish: Soften for all three, Noise for Melt.
+      pro.withSoften(ctx, width, height, finish.soften, (c) => {
+        if (melt) pro.paintMelt(c, width, height, stops, d.melt ?? {}, time);
+        else if (d.style === 'kasane') pro.paintKasane(c, width, height, stops, d.divs, d.kasane ?? {});
+        else pro.paintRang(c, width, height, stops, d.divs, d.rang ?? {});
+      });
+      if (melt) pro.addNoise(ctx, width, height, finish.noise);
       pic.key = key;
       this.uploadBlit(pic.canvas);
     }

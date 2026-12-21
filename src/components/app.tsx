@@ -30,6 +30,7 @@ import { StylePanel } from './style-panel';
 import { RangPanel } from './rang-panel';
 import { MeltPanel } from './melt-panel';
 import { KasanePanel } from './kasane-panel';
+import { FinishSection } from './finish-section';
 import { KASANE_PALETTES, type KasaneParams } from '@/engine/pro/kasane';
 import { MELT_PALETTES, type MeltParams } from '@/engine/pro/melt';
 import { RANG_PALETTES, type RangParams } from '@/engine/pro/rang';
@@ -225,6 +226,7 @@ export function App() {
   };
   const setRang = (patch: Partial<RangParams>) => setDesign((d) => ({ ...d, rang: { ...d.rang, ...patch } }));
   const setKasane = (patch: Partial<KasaneParams>) => setDesign((d) => ({ ...d, kasane: { ...d.kasane, ...patch } }));
+  const setFinish = (patch: { soften?: number; noise?: number }) => setDesign((d) => ({ ...d, finish: { ...d.finish, ...patch } }));
   const setMelt = (patch: Partial<MeltParams>) => setDesign((d) => ({ ...d, melt: { ...d.melt, ...patch } }));
 
   // Changes that are easy to make by mistake say so, with a way back.
@@ -685,8 +687,9 @@ export function App() {
                 onResetParams={() => withUndo('Sliders reset', resetParams)}
               />
             )}
-            {/* Rang and Kasane have their own grain dials and Melt paints its own picture, so Effects stays out of their way. */}
-            {design.style !== 'rang' && design.style !== 'melt' && design.style !== 'kasane' && <EffectsSection design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onChange={update} />}
+            {/* Rang, Melt and Kasane take the original Finish instead of Effects. */}
+            {isProStyle(design.style) && <FinishSection design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onFinish={setFinish} />}
+            {!isProStyle(design.style) && <EffectsSection design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onChange={update} />}
           </aside>
 
           {/* Phone action bar */}
