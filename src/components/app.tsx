@@ -5,6 +5,7 @@ import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, styleById, type StyleId } from '@/data/styles';
 import { toCss } from '@/engine/css';
 import { toHtml, toJson, toReact, toSvg } from '@/engine/code-export';
+import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { drawThumbs } from '@/engine/thumbs';
 import { renderThumb, renderToBlob, renderVideo, videoFormat, type ImageType } from '@/engine/renderer';
 import {
@@ -137,6 +138,14 @@ export function App() {
   const ratio = RATIOS.find((r) => r.id === ratioId)!.ratio;
 
   useEffect(() => { saveDraft(design); }, [design]);
+  // The original Rang, Melt and Kasane drawing code stays out of the first load; fetch it once
+  // the page is idle, so switching to one of those styles later draws at once.
+  useEffect(() => {
+    const load = () => { loadProPaint().catch(() => {}); };
+    if ('requestIdleCallback' in window) { const id = requestIdleCallback(load, { timeout: 4000 }); return () => cancelIdleCallback(id); }
+    const id = setTimeout(load, 2000);
+    return () => clearTimeout(id);
+  }, []);
   useEffect(() => { try { localStorage.setItem(RATIO_KEY, ratioId); } catch { /* blocked */ } }, [ratioId]);
   useEffect(() => {
     const target = view === 'studio' ? location.pathname + location.search : `#${view}`;
@@ -177,13 +186,17 @@ export function App() {
   /* ---------- style thumbnails, redrawn (debounced) when colours change ---------- */
   const [thumbs, setThumbs] = useState<Partial<Record<StyleId, string>>>({});
   const thumbKey = JSON.stringify([design.colours, design.seed]);
+  const firstThumbs = useRef(true);
   useEffect(() => {
     let stale = false;
+    // The first set draws at once (the cards are what people see first); later ones wait for
+    // a pause in colour edits.
     const t = setTimeout(() => {
-      drawThumbs(design, 192, 128)
+      drawThumbs(design, 192, 128, (part) => { if (!stale) setThumbs((cur) => ({ ...cur, ...part })); })
         .then((next) => { if (!stale) setThumbs(next); })
         .catch(() => { /* WebGL unavailable: cards show names only */ });
-    }, 120);
+    }, firstThumbs.current ? 0 : 120);
+    firstThumbs.current = false;
     return () => { stale = true; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thumbKey]);
@@ -370,7 +383,8 @@ export function App() {
     }
   };
 
-  const save = () => {
+  const save = async () => {
+    if (isProStyle(design.style)) await loadProPaint().catch(() => {});
     let thumb = '';
     try { thumb = renderThumb(design, 480, 300); } catch { /* no WebGL */ }
     const item: SavedItem = { id: crypto.randomUUID(), name: `${title} · ${style.name}`, design, thumb, savedAt: Date.now() };

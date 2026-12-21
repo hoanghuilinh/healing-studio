@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Instrument_Serif } from 'next/font/google';
 import { Renderer, renderToBlob } from '@/engine/renderer';
+import { loadProPaint } from '@/engine/pro/load';
 import { designFor, isStyleId } from '@/lib/design-for';
 import { STYLE_PAGES } from '@/data/style-pages';
 
@@ -44,8 +45,11 @@ export function Capture() {
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
     hostRef.current!.appendChild(canvas);
     const r = new Renderer(canvas);
-    r.render({ ...designFor(card.style, card.palette), grain: 0.1 }, 1200, 630, 2.5);
-    document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+    // Rang, Melt and Kasane wait for the original drawing code before the picture counts as ready.
+    loadProPaint().then(() => {
+      r.render({ ...designFor(card.style, card.palette), grain: 0.1 }, 1200, 630, 2.5);
+      return document.fonts.ready;
+    }).then(() => { document.body.dataset.ready = '1'; });
     return () => { r.dispose(); canvas.remove(); };
   }, [card]);
 

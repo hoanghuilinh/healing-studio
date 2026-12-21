@@ -1,7 +1,8 @@
-// Typed entry point for Kasane (the original's Bokashi), the original Gradient Builder drawing code
-// (kasane-original.js). Pictures match feralui.dev/gradients pixel for pixel; data comes from the same bundle.
+// Typed entry point for Kasane (the original's Bokashi), from the original Gradient Builder code:
+// data and dials here (kasane-data-original.js), drawing in paint.ts (kasane-original.js), loaded
+// only when needed. Pictures match feralui.dev/gradients pixel for pixel.
 import data from '@/data/kasane-pro.json';
-import { paintKasane as paintOriginal, kasaneNorm as normOriginal, KASANE_DEFAULTS as DEFAULTS } from './kasane-original.js';
+import { kasaneNorm as normOriginal, KASANE_DEFAULTS as DEFAULTS } from './kasane-data-original.js';
 
 export type KasaneKey = 'blend' | 'hand' | 'tooth' | 'tilt' | 'curve' | 'melt' | 'shift' | 'glow' | 'vivid' | 'grit';
 export type KasaneParams = Record<KasaneKey, number>;
@@ -33,7 +34,3 @@ export const KASANE_DIALS: { group: string; items: { key: KasaneKey; label: stri
 /** Fills in and clamps every dial, like the original. Use it on anything read from storage or links. */
 export const kasaneNorm = (p: unknown): KasaneParams => normOriginal(p) as KasaneParams;
 
-/** Draws Kasane onto a 2D context; `divs` (one fewer than the colours, 0..1) set where each colour ends. */
-export function paintKasane(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, width: number, height: number, stops: string[], divs: number[] | undefined, params: Partial<KasaneParams>) {
-  paintOriginal(ctx, width, height, stops, divs, params);
-}

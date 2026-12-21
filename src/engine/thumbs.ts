@@ -1,6 +1,7 @@
 import { STYLES, defaultParams, type StyleId } from '@/data/styles';
 import type { Design } from '@/state/design';
 import { renderThumb } from './renderer';
+import { loadProPaint } from './pro/load';
 import type { ThumbReply, ThumbRequest } from './thumbs.worker';
 
 type Thumbs = Partial<Record<StyleId, string>>;
@@ -29,37 +30,51 @@ function giveUpOnWorker() {
   worker = null;
 }
 
-function drawHere(design: Design, width: number, height: number): Thumbs {
+async function drawHere(design: Design, width: number, height: number): Promise<Thumbs> {
+  await loadProPaint();
   const out: Thumbs = {};
   STYLES.forEach((s) => { out[s.id] = renderThumb({ ...design, style: s.id, params: { [s.id]: defaultParams(s.id) }, grain: 0.08 }, width, height); });
   return out;
 }
 
-/** All 34 style thumbnails in the design's colours: in a worker when possible, else here. */
-export function drawThumbs(design: Design, width: number, height: number): Promise<Thumbs> {
+/**
+ * All 34 style thumbnails in the design's colours: in a worker when possible, else here.
+ * `onPart` gets each batch as soon as it is drawn (the worker sends a few at a time, in panel
+ * order); the promise resolves with the full set.
+ */
+export function drawThumbs(design: Design, width: number, height: number, onPart?: (part: Thumbs) => void): Promise<Thumbs> {
   const w = getWorker();
   if (!w) return Promise.resolve(drawHere(design, width, height));
   const id = ++nextId;
   return new Promise((resolve) => {
+    const out: Thumbs = {};
+    const fresh: string[] = [];
     const fallBack = () => {
       cleanup();
       giveUpOnWorker();
+      fresh.forEach((u) => URL.revokeObjectURL(u));
       resolve(drawHere(design, width, height));
     };
-    const timer = setTimeout(fallBack, WORKER_TIMEOUT_MS);
+    let timer = setTimeout(fallBack, WORKER_TIMEOUT_MS);
     const onMessage = (e: MessageEvent<ThumbReply>) => {
       if (e.data.id !== id) return;
       if ('error' in e.data) { fallBack(); return; }
-      cleanup();
-      // Free the previous set: only the latest thumbnails are on screen.
-      urls.forEach((u) => URL.revokeObjectURL(u));
-      urls = [];
-      const out: Thumbs = {};
+      // Progress: give the worker a fresh allowance for the next batch.
+      clearTimeout(timer);
+      timer = setTimeout(fallBack, WORKER_TIMEOUT_MS);
+      const part: Thumbs = {};
       for (const [style, blob] of e.data.thumbs) {
         const u = URL.createObjectURL(blob);
-        urls.push(u);
-        out[style as StyleId] = u;
+        fresh.push(u);
+        part[style as StyleId] = u;
       }
+      Object.assign(out, part);
+      onPart?.(part);
+      if (!e.data.done) return;
+      cleanup();
+      // Free the previous set now that every card shows the new one.
+      urls.forEach((u) => URL.revokeObjectURL(u));
+      urls = fresh;
       resolve(out);
     };
     function cleanup() {

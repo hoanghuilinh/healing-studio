@@ -83,4 +83,4 @@ function g4(e,t,s,o,a=0){const i=s*(.05+.145*o)*255;if(a>0){const l=1+3*a;return
 
 // Wd
 function Wd(e,t,s,o,a,i,l=!1){const d=Hd(o,a,i),{lut:r,dark:h}=d,u=l?0:d.tooth,f=f4(t,d),p=ro(e,t,s),g=p.data;for(let m=0;m<s;m++){const C=P1((m+.5)/s);for(let x=0;x<t;x++){const F=f.moving?P1(p4(x,m,t,s,d,f)):C,E=F*3;let j=r[E],O=r[E+1],T=r[E+2];if(u>0){const S=g4(x,m,u,h[F],d.grit);j+=S,O+=S,T+=S}const y=(m*t+x)*4;g[y]=j,g[y+1]=O,g[y+2]=T,g[y+3]=255}}e.putImageData(p,0,0)}
-export { Wd as paintKasane, ls as kasaneNorm, Us as KASANE_DEFAULTS };
+export { Wd as paintKasane };
