@@ -140,3 +140,37 @@ test('share link round-trips the design', async ({ page, context, browserName })
   await other.goto(link);
   await expect(other.locator('.bar-title')).toContainText('Mist');
 });
+
+test('16-bit PNG for Rang, Melt and Kasane; Soften falls back to 8-bit', async ({ page }) => {
+  const { inflateSync } = await import('node:zlib');
+  for (const style of ['rang', 'kasane', 'melt']) {
+    await page.goto(`/?style=${style}`);
+    const dialog = await exportDialog(page);
+    await dialog.getByRole('radio', { name: /Desktop/ }).check();
+    await expect(dialog.getByText('16-bit', { exact: true })).toBeVisible();
+    const [file] = await Promise.all([
+      page.waitForEvent('download', { timeout: 60_000 }),
+      dialog.getByRole('button', { name: 'Download 16-bit PNG' }).click(),
+    ]);
+    const png = Buffer.concat(await (await file.createReadStream()).toArray());
+    // IHDR: 1920 × 1080, 16 bits per channel, RGB.
+    expect([png.readUInt32BE(16), png.readUInt32BE(20), png[24], png[25]], style).toEqual([1920, 1080, 16, 2]);
+    const idat: Buffer[] = [];
+    for (let at = 8; at < png.length;) {
+      const len = png.readUInt32BE(at);
+      if (png.toString('latin1', at + 4, at + 8) === 'IDAT') idat.push(png.subarray(at + 8, at + 8 + len));
+      at += 12 + len;
+    }
+    expect(inflateSync(Buffer.concat(idat)).length, style).toBe(1080 * (1920 * 6 + 1));
+    await expect(toasts(page).first()).toContainText('16-bit PNG downloaded');
+  }
+
+  // Soften is an 8-bit step, so the dialog says so and offers no depth choice.
+  await page.keyboard.press('Escape');
+  const soften = page.getByRole('complementary', { name: 'Inspector' }).getByRole('slider', { name: /^Soften,/ });
+  await soften.focus();
+  await page.keyboard.press('ArrowRight');
+  const dialog = await exportDialog(page);
+  await expect(dialog.getByText('Soften is an 8-bit finish')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Download PNG' })).toBeVisible();
+});
