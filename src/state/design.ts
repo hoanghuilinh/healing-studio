@@ -38,6 +38,8 @@ export interface Design {
   kasane?: Partial<KasaneParams>;
   /** Rang and Kasane: where each colour ends, 0..1, one fewer than the colours. Missing means even bands. */
   divs?: number[];
+  /** Rang, Melt and Kasane: the original Finish. Soften 0..80 (all three), Noise 0..100 (Melt). Missing means 0. */
+  finish?: { soften?: number; noise?: number };
   /** Melt dials (bands, seams, colour, motion). Older saves lack it; missing dials take the defaults. */
   melt?: Partial<MeltParams>;
 }
@@ -60,6 +62,11 @@ export function fromPalette(p: Palette): Pick<Design, 'colours' | 'paletteName'>
 }
 
 /** A Rang colour set: its colours in order and its band ends. The dials stay as they are. */
+const clampNum = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : 0);
+
+/** The Finish of a design, filled in and clamped to the original's ranges. */
+export const finishOf = (d: Pick<Design, 'finish'>) => ({ soften: clampNum(d.finish?.soften, 80), noise: clampNum(d.finish?.noise, 100) });
+
 /** A Melt colour set: its colours, front band first and the ground last. The dials stay as they are. */
 export function fromMeltPalette(p: MeltPalette): Pick<Design, 'colours' | 'paletteName' | 'divs'> {
   return { colours: coloursFromHex(p.stops), paletteName: p.name, divs: undefined };
@@ -135,6 +142,7 @@ const isDesign = (v: unknown): v is Design => {
   // Rang parts are optional; clean them in place rather than refusing the whole design.
   if (d.rang !== undefined) d.rang = typeof d.rang === 'object' && d.rang ? rangNorm(d.rang) : undefined;
   if (d.kasane !== undefined) d.kasane = typeof d.kasane === 'object' && d.kasane ? kasaneNorm(d.kasane) : undefined;
+  if (d.finish !== undefined) d.finish = typeof d.finish === 'object' && d.finish ? finishOf(d) : undefined;
   if (d.melt !== undefined) d.melt = typeof d.melt === 'object' && d.melt ? meltNorm(d.melt) : undefined;
   if (d.divs !== undefined && !(Array.isArray(d.divs) && d.divs.length === d.colours.length - 1 && d.divs.every((x) => typeof x === 'number' && x >= 0 && x <= 1))) d.divs = undefined;
   return true;
