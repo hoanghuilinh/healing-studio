@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
+import { axe } from './axe';
 import { expect, test } from '@playwright/test';
 
 test('colour picker edits a colour, and undo brings it back', async ({ page }) => {
@@ -57,7 +57,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto('/');
     await page.getByRole('button', { name: /^Edit Lapis/ }).click();
     await expect(page.getByRole('textbox', { name: 'Hex code of Lapis' })).toBeVisible();
-    let { violations } = await new AxeBuilder({ page }).analyze();
+    let { violations } = await axe(page);
     expect(violations.map((v) => `picker ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.keyboard.press('Escape');
 
@@ -65,7 +65,7 @@ for (const theme of ['light', 'dark'] as const) {
     const dialog = page.getByRole('dialog', { name: 'Export' });
     for (const tab of ['Image', 'Video', 'Code']) {
       await dialog.getByRole('tab', { name: tab }).click();
-      ({ violations } = await new AxeBuilder({ page }).analyze());
+      ({ violations } = await axe(page));
       expect(violations.map((v) => `${tab} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     }
   });
@@ -128,7 +128,7 @@ test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await search.fill('lagoon');
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
   await page.getByRole('option', { name: 'Lagoon', exact: true }).click();
   await expect(page.locator('.bar-title')).toContainText('Lagoon');
@@ -183,7 +183,7 @@ test('Rang: the original forms, presets and colour sets', async ({ page, context
   await expect(page.locator('.bar-title')).toContainText('9 colours');
   await expect(page.locator('.band-handle')).toHaveCount(8);
 
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
 
   // A share link keeps the form and dials.
@@ -214,7 +214,7 @@ test('Melt: the original dials, direction and colour sets', async ({ page }) => 
   await expect(page.locator('.bar-title')).toContainText('8 colours');
   await expect(inspector.getByRole('button', { name: 'Add colour' })).toBeDisabled();
 
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
 });
 
@@ -233,7 +233,7 @@ test('Kasane: the original Pro dials and colour sets', async ({ page }) => {
   await expect(page.locator('.band-handle')).toHaveCount(7);
   await expect(inspector.getByRole('button', { name: 'Add colour' })).toBeDisabled();
 
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
 });
 

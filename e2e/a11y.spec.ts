@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
+import { axe } from './axe';
 import { expect, test } from '@playwright/test';
 
 const PAGES = ['', '#gallery', '#palettes'];
@@ -13,7 +13,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.reload();
         await page.locator('nav').first().waitFor(); // the studio renders in the browser only
         if (hash === '#gallery') await expect(page.locator('.g-card img')).toHaveCount(24, { timeout: 30_000 });
-        const { violations } = await new AxeBuilder({ page }).analyze();
+        const { violations } = await axe(page);
         const summary = violations.map((v) => `${hash || '#studio'} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`);
         expect(summary).toEqual([]);
       }
@@ -25,14 +25,14 @@ for (const theme of ['light', 'dark'] as const) {
       await page.waitForTimeout(600);
       await page.getByRole('button', { name: /^Saved/ }).click();
       await expect(page.getByRole('dialog', { name: 'Saved' })).toBeVisible();
-      let { violations } = await new AxeBuilder({ page }).analyze();
+      let { violations } = await axe(page);
       expect(violations.map((v) => `saved ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
       await page.keyboard.press('Escape');
       // Wait for the Saved toast to go, or axe measures it while it fades out.
       await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10_000 });
       await page.getByRole('button', { name: /^What's new/ }).click();
       await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
-      ({ violations } = await new AxeBuilder({ page }).analyze());
+      ({ violations } = await axe(page));
       expect(violations.map((v) => `news ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     });
   }
@@ -49,7 +49,7 @@ for (const theme of ['light', 'dark'] as const) {
       await panels.getByRole('button', { name }).click();
       await expect(panels.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
       if (name !== 'Style') await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await axe(page);
       expect(violations.map((v) => `${name} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     }
   });
@@ -62,7 +62,7 @@ for (const theme of ['light', 'dark'] as const) {
     const res = await page.goto('/this-page-does-not-exist');
     expect(res?.status()).toBe(404);
     await expect(page.getByRole('link', { name: 'Back to the studio' })).toHaveAttribute('href', '/');
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const { violations } = await axe(page);
     expect(violations.map((v) => v.id)).toEqual([]);
   });
 }
