@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
+import { templateBySlug } from '@/data/screenshot-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
@@ -53,7 +54,14 @@ const field = `h-9 w-full rounded-lg border border-border bg-background px-3 tex
 
 export function ScreenshotTool() {
   const [theme, setTheme] = useTheme();
-  const [shot, setShot] = useState<Shot>(() => readStored(DRAFT_KEY, isShot) ?? defaultShot());
+  // A template page opens the tool with ?template=<slug>: its settings over the person's own.
+  const [template] = useState(() => templateBySlug(new URLSearchParams(location.search).get('template')));
+  const [shot, setShot] = useState<Shot>(() => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot }));
+  useEffect(() => {
+    if (!location.search) return;
+    history.replaceState(null, '', location.pathname);
+    if (template) toast(`${template.title} template ready`);
+  }, [template]);
   const [shotImage, setShotImage] = useState<LoadedImage | null>(null);
   const [logo, setLogo] = useState<LoadedImage | null>(null);
   const [format, setFormat] = useState<ImageType>('image/png');

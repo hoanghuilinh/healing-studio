@@ -106,3 +106,32 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('template pages open the tool with their settings; unknown ones are 404', async ({ page, request }) => {
+  await page.goto('/tools/screenshot/linkedin-banner-maker');
+  await expect(page.getByRole('heading', { level: 1, name: 'LinkedIn banner maker' })).toBeVisible();
+  const link = page.getByRole('link', { name: 'Use this template' });
+  await expect(link).toHaveAttribute('href', '/tools/screenshot?template=linkedin-banner-maker');
+  await page.goto((await link.getAttribute('href'))!);
+  await expect(page.getByRole('button', { name: 'LinkedIn cover' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Social image' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('We build tools for designers');
+  await expect(page).toHaveURL(/\/tools\/screenshot$/);
+
+  expect((await request.get('/tools/screenshot/no-such-template')).status()).toBe(404);
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toMatch(/<loc>[^<]*\/tools\/screenshot\/open-graph-image-maker<\/loc>/);
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`template page: no axe violations, ${theme}`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/tools/screenshot/dribbble-shot-mockup');
+      const { violations } = await axe(page);
+      expect(violations.map((v) => `${width} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+    }
+  });
+}

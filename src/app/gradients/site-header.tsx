@@ -9,7 +9,7 @@ export const GRADIENT_TOOL = '/tools/gradient';
 export const SCREENSHOT_TOOL = '/tools/screenshot';
 
 /** Header for the server-rendered pages: the home page and the pages under /gradients. */
-export function SiteHeader({ current }: { current?: 'tools' | 'styles' }) {
+export function SiteHeader({ current }: { current?: 'tools' | 'styles' | 'screenshot' }) {
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5">
       <Link href="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
@@ -19,11 +19,13 @@ export function SiteHeader({ current }: { current?: 'tools' | 'styles' }) {
       <nav aria-label="Main" className="flex gap-0.5 rounded-full bg-muted p-[3px] max-sm:order-last max-sm:w-full">
         <Link href="/" aria-current={current === 'tools' ? 'page' : undefined} className={tab(current === 'tools')}>Tools</Link>
         <a href={GRADIENT_TOOL} className={tab(false)}>Gradient</a>
-        <a href={SCREENSHOT_TOOL} className={tab(false)}>Screenshot</a>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- tools start in the browser; a full load, like the gradient link */}
+        <a href={SCREENSHOT_TOOL} aria-current={current === 'screenshot' ? 'page' : undefined} className={tab(current === 'screenshot')}>Screenshot</a>
         <Link href="/gradients" aria-current={current === 'styles' ? 'page' : undefined} className={tab(current === 'styles')}>Styles</Link>
       </nav>
       <div className="flex-1" />
-      {current !== 'tools' && (
+      {/* The one yellow button: not where the page has its own (home, screenshot templates). */}
+      {current !== 'tools' && current !== 'screenshot' && (
         <a href={GRADIENT_TOOL} className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-sm:hidden">
           Make a gradient
         </a>
