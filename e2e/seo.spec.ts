@@ -1,6 +1,7 @@
 import { axe } from './axe';
 import { expect, test } from '@playwright/test';
-import { STYLES } from '../src/data/styles';
+import { STYLES, styleSlug } from '../src/data/styles';
+import { maxColours } from '../src/state/design';
 
 test('every style has a page with its own title, picture, share card and FAQ data', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
@@ -22,6 +23,31 @@ test('every style has a page with its own title, picture, share card and FAQ dat
   expect((await request.get('/gradients/not-a-style')).status(), 'unknown style').toBe(404);
   expect((await request.get('/capture')).status(), 'capture is dev only').toBe(404);
   expect(await (await request.get('/robots.txt')).text()).toContain('sitemap.xml');
+});
+
+test('How to make it: four steps true to each style, and every example picture exists', async ({ page, request }) => {
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const pro = ['rang', 'melt', 'kasane'];
+  for (const s of STYLES) {
+    const slug = styleSlug(s);
+    await page.goto(`/gradients/${slug}`);
+    const steps = await page.getByRole('heading', { name: 'How to make it' }).locator('xpath=following-sibling::ol[1]/li').allTextContents();
+    expect(steps, slug).toHaveLength(4);
+    for (const step of steps) {
+      // No gaps left by an empty list (the old "Fine-tune  and grain").
+      expect(step, slug).not.toMatch(/ {2}|Fine-tune (and|on)\b| and [a-z]+ and /);
+    }
+    expect(steps[1], slug).toContain(`up to ${words[maxColours({ style: s.id })]} colours`);
+    if (pro.includes(s.id)) {
+      expect(steps[2], slug).toContain('Finish: Soften');
+      expect(steps[3], slug).toContain('16-bit');
+    }
+    // Example pictures go through next/image; ask for each original file.
+    const files = await page.locator('main img').evaluateAll((imgs) => imgs.map((i) => decodeURIComponent((i as HTMLImageElement).currentSrc || (i as HTMLImageElement).src)));
+    const examples = [...new Set(files.flatMap((u) => u.match(new RegExp(`/gradients/${slug}[a-z0-9-]*\\.webp`)) ?? []))];
+    expect(examples.length, slug).toBe(4);
+    for (const e of examples) expect((await request.get(e)).status(), e).toBe(200);
+  }
 });
 
 test('a style page opens that style and palette in the Studio', async ({ page }) => {
