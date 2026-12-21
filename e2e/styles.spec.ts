@@ -71,12 +71,17 @@ test('copy image puts a PNG on the clipboard, by button and by shortcut', async 
   test.skip(browserName === 'webkit', 'WebKit does not let tests read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  // null while the clipboard holds no image yet, so expect.poll keeps trying.
+  // null while the clipboard holds no image yet, so expect.poll keeps trying. Reading while the
+  // copy is still being written throws "Clipboard data has changed": that also means "not yet".
   const clip = () => page.evaluate(async () => {
-    const [item] = await navigator.clipboard.read();
-    if (!item?.types.includes('image/png')) return null;
-    const bmp = await createImageBitmap(await item.getType('image/png'));
-    return [bmp.width, bmp.height];
+    try {
+      const [item] = await navigator.clipboard.read();
+      if (!item?.types.includes('image/png')) return null;
+      const bmp = await createImageBitmap(await item.getType('image/png'));
+      return [bmp.width, bmp.height];
+    } catch {
+      return null;
+    }
   });
 
   const dialog = await exportDialog(page);
