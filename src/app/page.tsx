@@ -8,7 +8,7 @@ import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
 
 export const metadata: Metadata = {
   title: 'Healing Studio: free design tools in your browser',
-  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid, an app icon maker, image effects, a showcase video maker and a logo intro maker. No sign-up, your files never leave your device.',
+  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid, an app icon maker, image effects, a showcase video maker, a logo intro maker and a mockup studio. No sign-up, your files never leave your device.',
   alternates: { canonical: '/' },
 };
 
@@ -17,9 +17,12 @@ export const metadata: Metadata = {
 // before the page paints. /?style= links move on the server (next.config.ts).
 const forwardOldLinks = `if(location.hash.length>1)location.replace('${GRADIENT_TOOL}'+location.hash)`;
 
-/** Tools on the way, in the order of docs/ke-hoach-v3.md. */
+/** Ideas kept for later in docs/ke-hoach-v3.md: shown as ideas, not promises. */
 const NEXT = [
-  { name: 'Mockups', text: 'Your design placed in a scene: phone, laptop, poster.' },
+  { name: 'Palette from a picture', text: 'The colours of any picture, as a palette and design tokens.' },
+  { name: 'Accessible colour scales', text: 'Even steps of a colour in OKLCH, with contrast checked.' },
+  { name: 'Wallpapers', text: 'A gradient sized for every phone, tablet and desktop at once.' },
+  { name: 'Patterns and textures', text: 'Grain, noise and repeating patterns to download as tiles.' },
 ];
 
 // Tells search engines this is a set of tools, and which ones are ready.
@@ -66,8 +69,8 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="next" className="mt-14">
-          <h2 id="next" className="text-2xl font-semibold tracking-tight">On the way</h2>
-          <p className="mt-1 text-sm text-muted-foreground">More tools for designers, built the same way: free, in your browser, ready to export.</p>
+          <h2 id="next" className="text-2xl font-semibold tracking-tight">Ideas we are exploring</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Tools we may build next, the same way: free and in your browser. Tell us which one you want with Report an issue.</p>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {NEXT.map((t) => (
               <li key={t.name} className="flex flex-col gap-1 rounded-2xl bg-muted p-4">

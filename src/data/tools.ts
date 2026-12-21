@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'showcase-video' | 'logo-intro' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export interface ToolCard {
   slug: ToolSlug;
@@ -27,6 +27,8 @@ export const TOOLS: ToolCard[] = [
     text: 'Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles and a moving gradient.' },
   { slug: 'logo-intro', name: 'Logo intro', href: '/tools/logo-intro', image: '/tools/logo-intro.webp', cta: 'Open the logo intro maker',
     text: 'Your logo animated into a short intro or outro: it pops, wipes, shines or spins in, with its name, on a moving gradient.' },
+  { slug: 'mockup', name: 'Mockup studio', href: '/tools/mockup', image: '/tools/mockup.webp', cta: 'Open the mockup studio',
+    text: 'Your designs on a phone, laptop, tablet, poster or business card, tilted in real 3D perspective on a gradient.' },
   { slug: 'styles', name: 'Gradient styles', href: '/gradients', image: '/gradients/rang-gradient.webp', cta: `Browse ${STYLES.length} styles`,
     text: 'Every style with examples and tips. Pick one and open it ready to edit.' },
 ];

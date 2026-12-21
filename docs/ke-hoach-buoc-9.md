@@ -1,6 +1,6 @@
 # Kế hoạch bước 9: Mockup scene
 
-Trạng thái: **chờ Linh duyệt** (viết 21/12/2026). Bước cuối của v3 (`docs/ke-hoach-v3.md`).
+Trạng thái: **đã làm** (Linh duyệt 21/12/2026 theo cả 3 đề xuất: vẽ bằng code, không thư viện 3D, tên "Mockup studio"). PR 9.1 đến 9.3 gộp một PR. Bước cuối của v3 (`docs/ke-hoach-v3.md`).
 
 ## 1. Mục tiêu
 

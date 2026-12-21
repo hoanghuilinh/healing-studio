@@ -1,0 +1,280 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { mockupTemplateBySlug } from '@/data/mockup-templates';
+import { Icon } from '@/components/icon';
+import { Slider } from '@/components/slider-row';
+import { BackgroundPicker } from '@/components/background-picker';
+import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { renderToBlob, type ImageType } from '@/engine/renderer';
+import { BACKGROUNDS, draftBackground, type Background } from '@/lib/backgrounds';
+import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
+import { Perspective } from '@/lib/mockup/perspective';
+import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, isMockup, pictureFor, type MockupSettings } from '@/lib/mockup/scene';
+import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { useTheme } from '@/lib/theme';
+import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+
+const DRAFT_KEY = toolKey('mockup', 'draft');
+const PREVIEW_MAX = 1200;
+const MAX_PICTURES = 3;
+const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+const FORMATS: { id: ImageType; label: string; ext: string }[] = [
+  { id: 'image/png', label: 'PNG', ext: 'png' }, { id: 'image/jpeg', label: 'JPG', ext: 'jpg' }, { id: 'image/webp', label: 'WebP', ext: 'webp' },
+];
+
+async function gradientBitmap(bg: Background, w: number, h: number) {
+  return createImageBitmap(await renderToBlob(bg.design(), w, h));
+}
+async function sample(src: string): Promise<Picture> {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  return { image: img, width: img.naturalWidth, height: img.naturalHeight };
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return <div className="flex flex-col gap-2.5"><h3 className="text-[13px] text-muted-foreground">{title}</h3>{children}</div>;
+}
+function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+      {options.map((o) => <button key={o.id} className={chip(value === o.id)} aria-pressed={value === o.id} onClick={() => onChange(o.id)}>{o.label}</button>)}
+    </div>
+  );
+}
+
+/** -45..45 degrees on a 0..1 slider. */
+const toDeg = (v: number) => Math.round((v - 0.5) * 90);
+const fromDeg = (d: number) => d / 90 + 0.5;
+
+export function MockupTool() {
+  const [theme, setTheme] = useTheme();
+  // A scene page opens the tool with ?template=<slug>: its scene, the person's other settings.
+  const [template] = useState(() => mockupTemplateBySlug(new URLSearchParams(location.search).get('template')));
+  const [m, setM] = useState<MockupSettings>(() => {
+    const saved = readStored(DRAFT_KEY, isMockup) ?? defaultMockup();
+    return template ? { ...saved, scene: template.scene, tilt: 0, turn: 0, spin: 0 } : saved;
+  });
+  useEffect(() => {
+    if (!location.search) return;
+    history.replaceState(null, '', location.pathname);
+    if (template) toast(`${template.title.replace(/ generator$/, '')} ready`);
+  }, [template]);
+  const [uploads, setUploads] = useState<LoadedImage[]>([]);
+  const [samples, setSamples] = useState<{ desktop: Picture | null; phone: Picture | null }>({ desktop: null, phone: null });
+  const [format, setFormat] = useState<ImageType>('image/png');
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [draft] = useState(draftBackground);
+  const backgrounds = useMemo(() => (draft ? [draft, ...BACKGROUNDS] : BACKGROUNDS), [draft]);
+  const bg = backgrounds.find((b) => b.id === m.bg) ?? BACKGROUNDS[0];
+  const size = OUTPUT_SIZES[m.size];
+  const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
+  const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const glRef = useRef<Perspective | null>(null);
+  const [preview, setPreview] = useState<{ key: string; bitmap: ImageBitmap } | null>(null);
+  const previewKey = `${bg.id}|${pw}x${ph}`;
+
+  const update = (patch: Partial<MockupSettings>) => setM((x) => ({ ...x, ...patch }));
+  useEffect(() => { writeStored(DRAFT_KEY, m); }, [m]);
+  useEffect(() => {
+    glRef.current = new Perspective();
+    Promise.all([sample('/tools/sample-desktop.webp'), sample('/tools/sample-phone.webp')])
+      .then(([desktop, phone]) => setSamples({ desktop, phone })).catch(() => undefined);
+    return () => { glRef.current?.dispose(); glRef.current = null; };
+  }, []);
+  useEffect(() => {
+    let live = true;
+    gradientBitmap(bg, Math.round(pw / 2), Math.round(ph / 2)).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [bg, pw, ph, previewKey]);
+
+  const added: Picture[] = uploads;
+  useEffect(() => {
+    const c = canvasRef.current, gl = glRef.current;
+    if (!c || !gl) return;
+    c.width = pw; c.height = ph;
+    drawMockup(c.getContext('2d')!, pw, ph, m, preview?.key === previewKey ? preview.bitmap : null, (it) => pictureFor(it, added, samples), gl);
+  }, [m, preview, previewKey, pw, ph, added, samples]);
+
+  const takeFile = useCallback(async (file: File) => {
+    try {
+      const loaded = await loadImageFile(file);
+      setUploads((u) => (u.length >= MAX_PICTURES ? [...u.slice(1), loaded] : [...u, loaded]));
+      toast('Picture added');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'That file could not be opened');
+    }
+  }, []);
+  useImageDrop(takeFile, setDragging);
+
+  const renderFull = async (type: ImageType) => {
+    const gl = glRef.current!;
+    const c = document.createElement('canvas');
+    c.width = size.w; c.height = size.h;
+    const ctx = c.getContext('2d')!;
+    if (type === 'image/jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size.w, size.h); }
+    const bitmap = await gradientBitmap(bg, Math.round(size.w / 2), Math.round(size.h / 2));
+    drawMockup(ctx, size.w, size.h, m, bitmap, (it) => pictureFor(it, added, samples), gl);
+    bitmap.close();
+    return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
+  };
+  const fileName = () => `mockup-${m.scene}`;
+  const download = async () => {
+    setBusy(true);
+    try {
+      const f = FORMATS.find((x) => x.id === format)!;
+      const blob = await renderFull(format);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${fileName()}.${f.ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast(`Downloaded ${size.w}×${size.h} ${f.label}`);
+    } catch {
+      toast('Export failed. Try another format.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const copyImage = async () => {
+    setBusy(true);
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderFull('image/png') })]);
+      toast('Image copied. Paste it anywhere');
+    } catch {
+      toast('Copy failed. Your browser blocked the clipboard.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const sendToShowcase = async () => {
+    setBusy(true);
+    try {
+      if (!(await handOffImage(await renderFull('image/png'), `${fileName()}.png`))) { toast('The picture is too large to pass on. Download it instead.'); return; }
+      window.location.assign(new URL('/tools/showcase-video?from=mockup', window.location.href));
+    } catch {
+      toast('Could not pass the picture on. Download it instead.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const chooseButton = (short: boolean) => (
+    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short ? 'Add a picture' : undefined}>
+      <Icon name="image" />{short ? 'Add' : 'Add picture'}
+    </button>
+  );
+  const copyButton = canCopyImage && (
+    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image">
+      <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
+    </button>
+  );
+  const downloadButton = <button className={btnPrimary} onClick={download} disabled={busy}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
+
+  const scenesPanel = (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Scene</h2>
+      <ul className="flex flex-col gap-1">
+        {SCENES.map((s) => (
+          <li key={s.id}>
+            <button className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm ${m.scene === s.id ? 'bg-foreground font-medium text-background' : 'hover:bg-muted'} ${focusRing}`}
+              aria-pressed={m.scene === s.id} onClick={() => update({ scene: s.id, tilt: 0, turn: 0, spin: 0 })}>
+              {s.name}
+              <span className={`text-xs ${m.scene === s.id ? '' : 'text-muted-foreground'}`}>{s.items.length > 1 ? `${s.items.length} devices` : ''}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
+  const picturesPanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Pictures</h2>
+      <div className="flex flex-wrap items-center gap-2">{chooseButton(false)}</div>
+      <p className="text-xs text-muted-foreground">
+        {uploads.length ? `${uploads.length} of ${MAX_PICTURES}. Each device shows the next one.` : 'Showing samples. Add up to three screenshots or designs: drop, paste or choose.'} They never leave your device.
+      </p>
+      {uploads.length > 0 && (
+        <ul className="flex flex-col gap-1">
+          {uploads.map((u, i) => (
+            <li key={u.url} className="flex items-center gap-2 text-xs">
+              <span className="min-w-0 flex-1 truncate">{i + 1}. {u.name}, {u.width}×{u.height}</span>
+              <button className={iconBtn} onClick={() => setUploads((x) => { URL.revokeObjectURL(x[i].url); return x.filter((_, j) => j !== i); })} aria-label={`Remove ${u.name}`} title="Remove"><Icon name="xmark" /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+
+  const devicePanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Device</h2>
+      <Group title="Colour"><Chips label="Device colour" value={m.colour} onChange={(colour) => update({ colour })} options={DEVICE_COLOURS.map((c) => ({ id: c.id, label: c.label }))} /></Group>
+      <Slider label="Turn" value={fromDeg(m.turn)} defaultValue={0.5} format={() => `${m.turn}°`} onChange={(v) => update({ turn: toDeg(v) })} />
+      <Slider label="Tilt" value={fromDeg(m.tilt)} defaultValue={0.5} format={() => `${m.tilt}°`} onChange={(v) => update({ tilt: toDeg(v) })} />
+      <Slider label="Spin" value={fromDeg(m.spin)} defaultValue={0.5} format={() => `${m.spin}°`} onChange={(v) => update({ spin: toDeg(v) })} />
+      <Slider label="Depth" value={m.depth / 100} defaultValue={0.4} onChange={(v) => update({ depth: Math.round(v * 100) })} />
+      <Slider label="Shadow" value={m.shadow / 100} defaultValue={0.55} onChange={(v) => update({ shadow: Math.round(v * 100) })} />
+    </div>
+  );
+
+  const exportPanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <Group title="Shape"><Chips label="Picture shape" value={m.size} onChange={(s) => update({ size: s })} options={Object.entries(OUTPUT_SIZES).map(([id, v]) => ({ id: id as MockupSettings['size'], label: v.label }))} /></Group>
+      <p className="text-xs text-muted-foreground tabular-nums">{size.w}×{size.h} px</p>
+      <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={FORMATS} /></Group>
+      <Group title="Post it">
+        <button className={`${btn} self-start`} onClick={sendToShowcase} disabled={busy}><Icon name="video" />Send to Showcase video</button>
+      </Group>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
+      <ToolHeader name="Mockup studio">
+        <ThemeButton theme={theme} onTheme={setTheme} />
+        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+      </ToolHeader>
+      <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
+      <ToolLayout
+        canvas={
+          <>
+            <p className="flex items-baseline gap-2 max-lg:order-last">
+              <strong className="text-base font-semibold tracking-tight lg:text-lg">{SCENES.find((s) => s.id === m.scene)?.name}</strong>
+              <span className="text-[13px] text-muted-foreground tabular-nums">{size.w}×{size.h}</span>
+            </p>
+            <div className="relative min-h-0 flex-1">
+              <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Mockup preview"
+                className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+            </div>
+          </>
+        }
+        left={{ id: 'scene', label: 'Scene', node: scenesPanel }}
+        right={[
+          { id: 'pictures', label: 'Pictures', node: picturesPanel },
+          { id: 'device', label: 'Device', node: devicePanel },
+          { id: 'background', label: 'Background', node: <BackgroundPicker backgrounds={backgrounds} value={m.bg} onPick={(id) => update({ bg: id })} hasDraft={!!draft} /> },
+          { id: 'export', label: 'Export', node: exportPanel },
+        ]}
+        actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
+      />
+      {dragging && (
+        <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">
+          Drop to add a picture
+        </div>
+      )}
+      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+    </div>
+  );
+}

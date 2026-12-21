@@ -21,14 +21,18 @@ test('logo intro: logo motions only, each (Draw too) draws its own frame; GIF ex
 
   const time = page.getByRole('slider', { name: 'Time' });
   const seen = new Set<number>();
-  // The sample logo is an SVG: Draw has its outline frames (drawn ahead), so it differs from Wipe.
-  for (const m of ['Draw', 'Pop', 'Wipe', 'Shine', 'Focus', 'Spin']) {
+  for (const m of ['Pop', 'Wipe', 'Shine', 'Focus', 'Spin']) {
     await motions.getByRole('button', { name: m }).click();
     await time.fill('0.6');
     await page.waitForTimeout(250);
     seen.add(await lit(page));
   }
-  expect(seen.size).toBe(6);
+  expect(seen.size).toBe(5);
+  // The sample logo is an SVG: Draw draws its outlines once their frames are made (in the
+  // background; until then it falls back to Wipe), so it ends up unlike every other motion.
+  await motions.getByRole('button', { name: 'Draw' }).click();
+  await time.fill('0.6');
+  await expect.poll(async () => seen.has(await lit(page)), { timeout: 15_000 }).toBe(false);
 
   if (browserName === 'webkit') return; // encoding runs once, in Chromium
   await page.getByRole('group', { name: 'Export format' }).getByRole('button', { name: 'GIF' }).click();
