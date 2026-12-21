@@ -1,0 +1,72 @@
+import { axe } from './axe';
+import { expect, test, type Page } from '@playwright/test';
+
+const download = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Download' });
+
+/** A small PNG made in the page, standing in for a photo. */
+async function samplePng(page: Page, w: number, h: number) {
+  const b64 = await page.evaluate(([ww, hh]) => {
+    const c = document.createElement('canvas');
+    c.width = ww; c.height = hh;
+    const g = c.getContext('2d')!;
+    const grad = g.createLinearGradient(0, 0, ww, 0);
+    grad.addColorStop(0, '#000'); grad.addColorStop(1, '#fff');
+    g.fillStyle = grad; g.fillRect(0, 0, ww, hh);
+    return c.toDataURL('image/png').split(',')[1];
+  }, [w, h]);
+  return Buffer.from(b64, 'base64');
+}
+
+test('image effects: a picture, a duotone, halftone; export keeps the size, or scales it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/image-effects');
+  await expect(page.getByRole('heading', { level: 1, name: 'Image effects' })).toBeVisible();
+  await expect(page.getByText('Showing a sample.')).toBeVisible();
+
+  await page.locator('input[type=file]').setInputFiles({ name: 'Beach Day.png', mimeType: 'image/png', buffer: await samplePng(page, 1200, 800) });
+  await expect(page.getByText('Beach Day, 1200×800.')).toBeVisible();
+  await page.getByRole('button', { name: 'Ink and lime' }).click();
+  await page.getByRole('slider', { name: 'Halftone' }).focus();
+  await page.keyboard.press('Shift+ArrowRight');
+
+  const [file] = await Promise.all([page.waitForEvent('download'), download(page).click()]);
+  const png = Buffer.concat(await (await file.createReadStream()).toArray());
+  expect([file.suggestedFilename(), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['beach-day-effects.png', 1200, 800]);
+
+  // The duotone's dark colour is in the picture: read one pixel back from the preview.
+  const corner = await page.evaluate(() => {
+    const c = document.querySelector('canvas[aria-label="Preview with effects"]') as HTMLCanvasElement;
+    return Array.from(c.getContext('2d')!.getImageData(2, Math.floor(c.height / 2), 1, 1).data.slice(0, 3));
+  });
+  expect(corner[1]).toBeGreaterThan(corner[0]); // ink and lime: green leads red in the shadows too
+
+  await page.getByRole('group', { name: 'Longest side' }).getByRole('button', { name: '1080px' }).click();
+  const [small] = await Promise.all([page.waitForEvent('download'), download(page).click()]);
+  const s = Buffer.concat(await (await small.createReadStream()).toArray());
+  expect([s.readUInt32BE(16), s.readUInt32BE(20)]).toEqual([1080, 720]);
+
+  // The effect settings come back; the picture does not (it is never stored).
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Ink and lime' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Showing a sample.')).toBeVisible();
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`image effects: no axe violations, ${theme}`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/tools/image-effects');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    let { violations } = await axe(page);
+    expect(violations.map((v) => `1280 ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+    await page.setViewportSize({ width: 375, height: 812 });
+    const panels = page.getByRole('group', { name: 'Panels' });
+    for (const name of ['Picture', 'Texture', 'Export', 'Colour']) {
+      await panels.getByRole('button', { name }).click();
+      await expect(page.getByRole('heading', { name, level: 2, exact: true })).toBeVisible();
+      ({ violations } = await axe(page));
+      expect(violations.map((v) => `375 ${name} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+    }
+  });
+}

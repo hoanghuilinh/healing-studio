@@ -1,0 +1,263 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { Icon } from '@/components/icon';
+import { Slider } from '@/components/slider-row';
+import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { PALETTES } from '@/data/palettes';
+import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { useTheme } from '@/lib/theme';
+import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { DUOTONES, applyEffects, defaultEffects, isEffects, type Effects } from './effects';
+
+const DRAFT_KEY = toolKey('image-effects', 'draft');
+const PREVIEW_MAX = 1200;
+const SAMPLE = '/tools/screenshot.webp';
+const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+type Format = 'image/png' | 'image/jpeg' | 'image/webp';
+const FORMATS: { id: Format; label: string; ext: string }[] = [
+  { id: 'image/png', label: 'PNG', ext: 'png' },
+  { id: 'image/jpeg', label: 'JPG', ext: 'jpg' },
+  { id: 'image/webp', label: 'WebP', ext: 'webp' },
+];
+const SIZES = [{ id: 0, label: 'Original' }, { id: 2048, label: '2048px' }, { id: 1080, label: '1080px' }];
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+function Chips<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.id} className={chip(value === o.id)} aria-pressed={value === o.id} onClick={() => onChange(o.id)}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** A row of colour chips, as a picture of the colours (the colours are the choice's content). */
+function Swatch({ colours }: { colours: string[] }) {
+  return <span aria-hidden="true" className="h-6 w-full rounded-md" style={{ background: `linear-gradient(90deg, ${colours.join(', ')})` }} />;
+}
+
+export function ImageEffectsTool() {
+  const [theme, setTheme] = useTheme();
+  const [fx, setFx] = useState<Effects>(() => readStored(DRAFT_KEY, isEffects) ?? defaultEffects());
+  const [picture, setPicture] = useState<LoadedImage | null>(null);
+  const [sample, setSample] = useState<HTMLImageElement | null>(null);
+  const [format, setFormat] = useState<Format>('image/png');
+  const [maxSize, setMaxSize] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const update = (patch: Partial<Effects>) => setFx((e) => ({ ...e, ...patch }));
+  useEffect(() => { writeStored(DRAFT_KEY, fx); }, [fx]);
+
+  // Until a picture is added, effects show on a sample: the screenshot studio's own picture.
+  useEffect(() => {
+    const img = new Image();
+    img.src = SAMPLE;
+    img.decode().then(() => setSample(img)).catch(() => undefined);
+  }, []);
+
+  const source = useMemo(() => (picture ? { image: picture.image as CanvasImageSource, w: picture.width, h: picture.height }
+    : sample ? { image: sample as CanvasImageSource, w: sample.naturalWidth, h: sample.naturalHeight } : null), [picture, sample]);
+  const k = source ? Math.min(1, PREVIEW_MAX / Math.max(source.w, source.h)) : 1;
+  const pw = source ? Math.round(source.w * k) : 800, ph = source ? Math.round(source.h * k) : 500;
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c || !source) return;
+    c.width = pw;
+    c.height = ph;
+    c.getContext('2d')!.drawImage(applyEffects(source.image, pw, ph, fx), 0, 0);
+  }, [fx, source, pw, ph]);
+
+  const takeFile = useCallback(async (file: File) => {
+    try {
+      const loaded = await loadImageFile(file);
+      setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
+      toast('Picture added');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'That file could not be opened');
+    }
+  }, []);
+  useImageDrop(takeFile, setDragging);
+
+  const renderFull = async (type: Format) => {
+    if (!source) throw new Error('no picture');
+    const s = maxSize ? Math.min(1, maxSize / Math.max(source.w, source.h)) : Math.min(1, 6000 / Math.max(source.w, source.h));
+    const w = Math.round(source.w * s), h = Math.round(source.h * s);
+    let c = applyEffects(source.image, w, h, fx);
+    if (type === 'image/jpeg') {
+      const flat = document.createElement('canvas');
+      flat.width = w; flat.height = h;
+      const g = flat.getContext('2d')!;
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.drawImage(c, 0, 0);
+      c = flat;
+    }
+    const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
+    return { blob, w, h };
+  };
+  const baseName = () => (picture?.name ?? 'sample').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'image';
+
+  const download = async () => {
+    setBusy(true);
+    try {
+      const f = FORMATS.find((x) => x.id === format)!;
+      const { blob, w, h } = await renderFull(format);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${baseName()}-effects.${f.ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast(`Downloaded ${w}×${h} ${f.label}`);
+    } catch {
+      toast('Export failed. Try a smaller size.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const copyImage = async () => {
+    setBusy(true);
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderFull('image/png').then((r) => r.blob) })]);
+      toast('Image copied. Paste it anywhere');
+    } catch {
+      toast('Copy failed. Your browser blocked the clipboard.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const chooseButton = (short: boolean) => (
+    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short && !picture ? 'Add a picture' : undefined}>
+      <Icon name="image" />{picture ? 'Replace' : short ? 'Add' : 'Choose picture'}
+    </button>
+  );
+  const copyButton = canCopyImage && (
+    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy || !source} aria-label="Copy image" title="Copy image">
+      <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
+    </button>
+  );
+  const downloadButton = (
+    <button className={btnPrimary} onClick={download} disabled={busy || !source}>
+      <Icon name="download" />{busy ? 'Working…' : 'Download'}
+    </button>
+  );
+
+  const colourPanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Colour</h2>
+      <Chips label="Colour effect" value={fx.colour} onChange={(colour) => update({ colour })}
+        options={[{ id: 'none', label: 'None' }, { id: 'duotone', label: 'Duotone' }, { id: 'map', label: 'Gradient map' }]} />
+      {fx.colour === 'duotone' && (
+        <ul className="grid grid-cols-2 gap-2.5" aria-label="Duotone colours">
+          {DUOTONES.map((d) => (
+            <li key={d.id}>
+              <button className={`flex w-full flex-col gap-1.5 rounded-lg p-1.5 text-left ${fx.duo === d.id ? 'bg-muted outline-2 outline-foreground' : 'hover:bg-muted'} ${focusRing}`}
+                aria-pressed={fx.duo === d.id} onClick={() => update({ duo: d.id })}>
+                <Swatch colours={[d.dark, d.light]} />
+                <span className="truncate text-xs">{d.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {fx.colour === 'map' && (
+        <ul className="grid grid-cols-2 gap-2.5" aria-label="Gradient map palettes">
+          {PALETTES.map((p) => (
+            <li key={p.id}>
+              <button className={`flex w-full flex-col gap-1.5 rounded-lg p-1.5 text-left ${fx.palette === p.id ? 'bg-muted outline-2 outline-foreground' : 'hover:bg-muted'} ${focusRing}`}
+                aria-pressed={fx.palette === p.id} onClick={() => update({ palette: p.id })}>
+                <Swatch colours={p.colours.map((c) => c.hex)} />
+                <span className="truncate text-xs">{p.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {fx.colour === 'none' && <p className="text-xs text-muted-foreground">The picture keeps its own colours.</p>}
+    </div>
+  );
+
+  const picturePanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Picture</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        {chooseButton(false)}
+        {picture && <button className={iconBtn} onClick={() => setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return null; })} aria-label={`Remove ${picture.name}`} title="Remove"><Icon name="xmark" /></button>}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {picture ? `${picture.name}, ${picture.width}×${picture.height}.` : 'Showing a sample. Drop a picture anywhere, or paste with Cmd/Ctrl+V.'} It never leaves your device.
+      </p>
+    </div>
+  );
+
+  const texturePanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Texture</h2>
+      <Slider label="Blur" value={fx.blur / 100} defaultValue={0} onChange={(v) => update({ blur: Math.round(v * 100) })} />
+      <Slider label="Colour split" value={fx.chroma / 100} defaultValue={0} onChange={(v) => update({ chroma: Math.round(v * 100) })} />
+      <Slider label="Halftone" value={fx.halftone / 100} defaultValue={0} onChange={(v) => update({ halftone: Math.round(v * 100) })} />
+      <Slider label="Grain" value={fx.grain / 100} defaultValue={0.25} onChange={(v) => update({ grain: Math.round(v * 100) })} />
+    </div>
+  );
+
+  const exportPanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={FORMATS.map((f) => ({ id: f.id, label: f.label }))} /></Group>
+      <Group title="Longest side"><Chips label="Longest side" value={maxSize} onChange={setMaxSize} options={SIZES} /></Group>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
+      <ToolHeader name="Image effects">
+        <ThemeButton theme={theme} onTheme={setTheme} />
+        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+      </ToolHeader>
+      <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
+      <ToolLayout
+        canvas={
+          <>
+            <p className="flex items-baseline gap-2 max-lg:order-last">
+              <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{picture ? picture.name : 'Sample'}</strong>
+              {source && <span className="text-[13px] text-muted-foreground tabular-nums">{source.w}×{source.h}</span>}
+            </p>
+            <div className="relative min-h-0 flex-1">
+              <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Preview with effects"
+                className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+            </div>
+          </>
+        }
+        left={{ id: 'colour', label: 'Colour', node: colourPanel }}
+        right={[
+          { id: 'picture', label: 'Picture', node: picturePanel },
+          { id: 'texture', label: 'Texture', node: texturePanel },
+          { id: 'export', label: 'Export', node: exportPanel },
+        ]}
+        actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
+      />
+      {dragging && (
+        <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">
+          Drop to add your picture
+        </div>
+      )}
+      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+    </div>
+  );
+}
