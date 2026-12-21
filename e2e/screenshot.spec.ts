@@ -1,6 +1,9 @@
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 
+/** The tool itself, not the poster shown before its script runs (both have the h1). */
+const toolReady = (page: Page) => page.getByRole('group', { name: 'Panels', includeHidden: true }).waitFor({ state: 'attached' });
+
 const toasts = (page: Page) => page.locator('[data-sonner-toast]');
 const download = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Download' });
 
@@ -53,7 +56,7 @@ test('screenshot: add a picture, export it at the chosen size, settings stay', a
 
 test('screenshot: a dropped file is taken from anywhere on the page', async ({ page }) => {
   await page.goto('/tools/screenshot');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await toolReady(page);
   const b64 = (await samplePng(page, 300, 200)).toString('base64');
   await page.evaluate((data) => {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
