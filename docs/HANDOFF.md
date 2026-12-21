@@ -1,13 +1,13 @@
 # HANDOFF
 
-## Trạng thái (21/12/2026)
+## Trạng thái (21/12/2026, cuối ngày)
 
 **Đã ra mắt v2 (21/12): https://healingstudio.vercel.app** (2 lần deploy: bản đầu, rồi bản có `SITE_URL` đúng). Lighthouse: Studio SEO 100, A11y 100, Best 100, Perf 85; `/gradients` và trang kiểu SEO 100, A11y 100, Best 100, Perf 99.
 **v2, bước 6 đã lên `main` (PR #17):** đổi kiểu thì canvas mờ dần 200ms; thẻ kiểu trong Studio chạy khi rê chuột (một canvas WebGL dùng chung, WebKit không còn báo quá nhiều context); bảng lệnh Cmd/Ctrl+K và nút Search trên header (kiểu, palette, mẫu Gallery, lệnh); 34 ảnh kiểu vẽ trong Web Worker bằng OffscreenCanvas (`src/engine/thumbs.ts`, tự quay về luồng chính nếu trình duyệt không hỗ trợ). Sửa lỗi: đóng bảng chọn màu từng thêm một bước Undo thừa. Chưa làm: video vòng lặp liền.
 **v2, bước 5 (SEO) đã lên `main` (PR #16):** 34 trang `/gradients/<tên>-gradient` dựng sẵn thành HTML tĩnh (giới thiệu riêng từng kiểu, ảnh lớn, 3 ví dụ bảng màu, cách làm, câu hỏi thường gặp, JSON-LD `WebApplication` và `FAQPage`, canonical, ảnh chia sẻ riêng), trang `/gradients`, `sitemap.xml`, `robots.txt`. Ảnh vẽ bằng chính renderer qua `npm run images`; `og.jpg` vẽ lại với tên Healing Studio. Studio mở được từ link `/?style=conic&palette=lagoon`. `src/proxy.ts` trả 404 ngay cho kiểu không có. Lighthouse chưa chạy (cần bản deploy).
 **v2, bước 1 đến 4 đã lên `main` (PR #11, #12, #13). Bước 4:** Gallery chạy chuyển động khi rê chuột, có nút Copy CSS và Open in Studio; Saved thành ngăn kéo; What's new thành popover cạnh logo, chấm vàng tới khi đọc; thêm ghi chú bản 2.0 vào What's new. **Bước 3:** bảng chọn màu riêng (Popover: vùng màu, hue, hex, ống hút màu, màu gần đây; mở từ ô màu hoặc bấm vòng màu trên canvas), Slider shadcn có số, thanh điều khiển nổi trên canvas (Play/Pause, tốc độ 0.5× / 1× / 2×, khung 16:9 / 1:1 / 9:16 / Free, toàn màn hình; phím Space để chạy hoặc dừng), hộp thoại Export 3 tab (Image: cỡ, PNG / JPG / WebP, tên file, khung xem trước, Copy image; Video; CSS), toast Sonner có Undo. Production vẫn là bản 1.0 (deploy tự động đã tắt).
-**Kế hoạch v2 đã xong hết** (nhánh `claude/video-loop`: video "Seamless loop", bật sẵn trong tab Video; thẻ xác minh Google đọc từ biến `GOOGLE_SITE_VERIFICATION`). Web Analytics đã bật (21/12).
-**Tiếp theo:** Linh lấy mã xác minh Google Search Console (xem "Việc Linh cần làm"); Claude đặt biến trên Vercel rồi deploy một lần, đưa lên cùng lúc chuyển hướng địa chỉ cũ và video lặp liền. Sau đó gửi `sitemap.xml` trong Search Console.
+**Kế hoạch v2 đã xong hết và đã lên production** (PR #19 đến #21, deploy 21/12): video "Seamless loop", chuyển hướng địa chỉ cũ, README tiếng Anh. Web Analytics đã bật. **Google Search Console đã xác minh** (21/12) bằng tệp `public/googlee20fee7ccd1d8107.html`: **không xoá tệp này**, Google cần nó để giữ quyền sở hữu.
+**Tiếp theo:** chờ Google lập chỉ mục (vài ngày đến 2 tuần), rồi xem mục Hiệu suất trong Search Console để chọn kiểu gradient mới nên làm. Linh thử bản thật trên điện thoại theo `docs/kiem-tra-dien-thoai.md` và nhắn số mục lỗi.
 **Repo:** GitHub đã đổi tên thành `hoanghuilinh/healing-studio` (Public). Link cũ `gradient-studio` vẫn tự chuyển hướng.
 **Chạy ở máy Linh** (không còn phiên cloud): cài trình duyệt cho e2e một lần bằng `npx playwright install chromium webkit`.
 
@@ -53,7 +53,7 @@
 ## Việc Linh cần làm
 
 **Nên làm sớm**
-- Gửi sitemap cho Google: mở https://search.google.com/search-console , thêm property loại "URL prefix" là `https://healingstudio.vercel.app`, chọn xác minh bằng "HTML tag" và gửi Claude phần `content="..."` (chỉ mã, không cần cả thẻ). Claude đặt `GOOGLE_SITE_VERIFICATION` trên Vercel và deploy; sau đó Linh bấm Verify rồi vào Sitemaps, nhập `sitemap.xml`.
+- Search Console: https://search.google.com/search-console (property `https://healingstudio.vercel.app/`, đã xác minh). Nếu chưa gửi `sitemap.xml` thì vào Sơ đồ trang web để gửi.
 - Thử bản thật trên điện thoại theo `docs/kiem-tra-dien-thoai.md`.
 - Tên miền riêng (nếu sau này mua): gắn tại https://vercel.com/hoanghuilinhs-projects/healing-studio/settings/domains rồi đổi `SITE_URL` và chuyển hướng trong `next.config.ts`.
 
