@@ -65,14 +65,14 @@ export function ScreenshotTool() {
     const from = new URLSearchParams(location.search).get('from');
     history.replaceState(null, '', location.pathname);
     if (template) toast(`${template.title} template ready`);
-    // Another tool sent a picture (the logo grid's "Send to Screenshot studio").
+    // Another tool sent a picture ("Send to Screenshot studio" in the logo grid or image effects).
     if (from) {
       takeHandOff().then(async (file) => {
         if (!file) return;
         const loaded = await loadImageFile(file);
         setShot((s) => ({ ...s, mode: 'screenshot', size: 'dribbble', frame: 'none' }));
         setShotImage((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
-        toast('Picture from the logo grid added');
+        toast(`Picture from ${from === 'image-effects' ? 'image effects' : 'the logo grid'} added`);
       }).catch(() => toast('The picture could not be opened'));
     }
   }, [template]);

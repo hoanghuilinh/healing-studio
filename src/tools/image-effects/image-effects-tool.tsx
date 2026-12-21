@@ -10,7 +10,7 @@ import { PALETTES } from '@/data/palettes';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
-import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { DUOTONES, applyEffects, defaultEffects, isEffects, type Effects } from './effects';
 
 const DRAFT_KEY = toolKey('image-effects', 'draft');
@@ -141,6 +141,24 @@ export function ImageEffectsTool() {
     }
   };
 
+  // Opens the screenshot studio with this picture, ready to frame and post (at most 2048 px, to fit the tab's storage).
+  const sendToScreenshot = async () => {
+    if (!source) return;
+    setBusy(true);
+    try {
+      const s = Math.min(1, 2048 / Math.max(source.w, source.h));
+      const c = applyEffects(source.image, Math.round(source.w * s), Math.round(source.h * s), fx);
+      const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), 'image/png'));
+      if (!(await handOffImage(blob, `${baseName()}-effects.png`))) { toast('The picture is too large to pass on. Download it instead.'); return; }
+      // A full load: the screenshot studio reads ?from= when it starts.
+      window.location.assign(new URL('/tools/screenshot?from=image-effects', window.location.href));
+    } catch {
+      toast('Could not pass the picture on. Download it instead.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const chooseButton = (short: boolean) => (
     <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short && !picture ? 'Add a picture' : undefined}>
       <Icon name="image" />{picture ? 'Replace' : short ? 'Add' : 'Choose picture'}
@@ -220,6 +238,12 @@ export function ImageEffectsTool() {
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={FORMATS.map((f) => ({ id: f.id, label: f.label }))} /></Group>
       <Group title="Longest side"><Chips label="Longest side" value={maxSize} onChange={setMaxSize} options={SIZES} /></Group>
+      <Group title="Post it">
+        <button className={`${btn} self-start`} onClick={sendToScreenshot} disabled={busy || !source}>
+          <Icon name="image" />Send to Screenshot studio
+        </button>
+        <p className="text-xs text-muted-foreground">Opens the picture on a gradient, with a frame and a title if you like.</p>
+      </Group>
     </div>
   );
 
