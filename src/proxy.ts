@@ -1,17 +1,19 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { STYLES, styleSlug } from '@/data/styles';
 import { SCREENSHOT_TEMPLATES } from '@/data/screenshot-templates';
+import { COLLECTIONS } from '@/data/collections';
 
 // Unknown style pages answer 404 straight away. Without this, the first visit to an
 // unknown /gradients/<slug> gets a 200 while Next renders it in the background
 // (cacheComponents), which search engines would read as a real page.
-// The same for screenshot templates under /tools/screenshot.
+// The same for screenshot templates under /tools/screenshot and collections under /for.
 const SLUGS = new Set(STYLES.map(styleSlug));
 const TEMPLATES = new Set(SCREENSHOT_TEMPLATES.map((t) => t.slug));
+const FOR = new Set(COLLECTIONS.map((c) => c.slug));
 
 export function proxy(request: NextRequest) {
   const parts = request.nextUrl.pathname.split('/');
-  const known = parts[1] === 'tools' ? TEMPLATES : SLUGS;
+  const known = parts[1] === 'tools' ? TEMPLATES : parts[1] === 'for' ? FOR : SLUGS;
   const slug = parts[1] === 'tools' ? parts[3] : parts[2];
   // Pictures live under /gradients too (flow-gradient.webp): leave files alone.
   if (slug && !slug.includes('.') && !known.has(slug)) {
@@ -20,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/gradients/:slug', '/tools/screenshot/:slug'],
+  matcher: ['/gradients/:slug', '/tools/screenshot/:slug', '/for/:slug'],
 };
