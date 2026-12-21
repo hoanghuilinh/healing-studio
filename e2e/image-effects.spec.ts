@@ -70,3 +70,13 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('image effects: Send to Screenshot studio opens the picture there', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/image-effects');
+  await page.locator('input[type=file]').setInputFiles({ name: 'Beach Day.png', mimeType: 'image/png', buffer: await samplePng(page, 600, 400) });
+  await expect(page.getByText('Beach Day, 600×400.')).toBeVisible();
+  await page.getByRole('button', { name: 'Send to Screenshot studio' }).click();
+  await expect(page).toHaveURL(/\/tools\/screenshot$/);
+  await expect(page.getByText('beach-day-effects, 600×400.')).toBeVisible();
+});

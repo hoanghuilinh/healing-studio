@@ -47,7 +47,7 @@ Link cũ phải chạy tiếp:
 | **4** (Logo grid, `/tools/logo-grid`) | **Logo grid**: lưới mẫu (vòng tròn vàng, lưới chéo, keyline), vẽ đường và hình, xuất SVG, PNG | | Vừa |
 | **5** (App icon, `/tools/app-icon`) | **Favicon và app icon**: logo SVG, nền gradient, squircle, bóng, kính; xuất đủ cỡ iOS, Android, macOS, web (`favicon.ico`, `manifest.json`) | Bộ vẽ gradient | Vừa |
 | **6** (Image effects, `/tools/image-effects`) | **Effect cho ảnh**: grain, duotone, halftone, chromatic, blur, gradient map | WebGL, Effects | Thấp đến vừa |
-| 7 | **Bộ máy chuyển động**, rồi **video showcase** (ảnh thiết kế thành video, GIF) | Video export | Khó |
+| 7 (kế hoạch chi tiết: `docs/ke-hoach-buoc-7.md`, chờ duyệt) | **Bộ máy chuyển động**, rồi **video showcase** (ảnh thiết kế thành video, GIF) | Video export | Khó |
 | 8 | **Video thương hiệu**: logo SVG thành intro, outro | Bộ máy chuyển động | Khó |
 | 9 | **Mockup scene**: thiết kế đặt vào cảnh (điện thoại, laptop, poster), có phối cảnh và ánh sáng | | Vừa đến khó; cần ảnh nền có bản quyền rõ |
 
