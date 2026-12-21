@@ -37,7 +37,7 @@ async function toBitmap(svg: string) {
 }
 
 /** The draw-on frames of an SVG logo, from nothing (first) to every line drawn (last). */
-export async function strokeFrames(svg: string, colour: string, size = 1024, steps = 30): Promise<ImageBitmap[]> {
+export async function strokeFrames(svg: string, colour: string, size = 768, steps = 20): Promise<ImageBitmap[]> {
   const frames: ImageBitmap[] = [];
   for (let i = 0; i <= steps; i++) frames.push(await toBitmap(outlineSvg(svg, i / steps, colour, size)));
   return frames;

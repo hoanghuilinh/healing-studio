@@ -223,6 +223,38 @@ export async function renderToBlob(d: Design, width: number, height: number, tim
   }
 }
 
+/**
+ * Renders off-screen straight onto a 2D canvas: no PNG to encode and decode, so it is much
+ * cheaper than renderToBlob when the picture is only drawn again (a tool's background).
+ */
+export async function renderToCanvas(d: Design, width: number, height: number, time = 0): Promise<HTMLCanvasElement> {
+  if (isProStyle(d.style)) await loadProPaint();
+  const gl = document.createElement('canvas');
+  const r = new Renderer(gl, { preserve: true });
+  try {
+    const k = Math.min(1, r.maxSize / Math.max(width, height));
+    const w = Math.round(width * k), h = Math.round(height * k);
+    r.render(d, w, h, time);
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    out.getContext('2d')!.drawImage(gl, 0, 0);
+    return out;
+  } finally {
+    r.dispose();
+  }
+}
+
+/** Runs work once the browser is idle (or after `timeout` ms), so it does not hold up the page appearing. */
+export function whenIdle(work: () => void, timeout = 600): () => void {
+  if (typeof requestIdleCallback === 'function') {
+    const id = requestIdleCallback(work, { timeout });
+    return () => cancelIdleCallback(id);
+  }
+  const id = setTimeout(work, 200);
+  return () => clearTimeout(id);
+}
+
 let thumbRenderer: Renderer | null = null;
 /**
  * Small preview image, drawn with one shared off-screen context. Rang, Melt and Kasane show a

@@ -85,9 +85,21 @@ const canFilter = () => {
   return filters;
 };
 
+const shadows = new Map<string, HTMLCanvasElement>();
+function shadowCanvas(w: number, h: number) {
+  const key = `${w}x${h}`;
+  let c = shadows.get(key);
+  if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; shadows.set(key, c); }
+  return c;
+}
+
+/**
+ * The whole scene. `detail` sizes each device's flat picture against its size on screen: 1.5 for
+ * exports (sharp when tilted), about 1.1 for the preview (much less to upload to the GPU).
+ */
 export function drawMockup(
   ctx: CanvasRenderingContext2D, W: number, H: number, m: MockupSettings,
-  background: CanvasImageSource | null, picture: (it: SceneItem) => Picture | null, gl: Perspective,
+  background: CanvasImageSource | null, picture: (it: SceneItem) => Picture | null, gl: Perspective, detail = 1.5,
 ) {
   ctx.clearRect(0, 0, W, H);
   if (background) {
@@ -98,17 +110,23 @@ export function drawMockup(
   const S = Math.min(W, H);
   for (const it of sceneById(m.scene).items) {
     const longest = it.size * S;
-    const flat = drawDevice(it.device, m.colour, picture(it), Math.min(2400, Math.round(longest * 1.5)));
+    const flat = drawDevice(it.device, m.colour, picture(it), Math.min(2400, Math.round(longest * detail)));
     const width = longest * (flat.width / Math.max(flat.width, flat.height));
     gl.begin(W, H);
     gl.draw(flat, { cx: it.x * W, cy: it.y * H, width, tilt: it.tilt + m.tilt, turn: it.turn + m.turn, spin: it.spin + m.spin, depth: m.depth / 100 });
     if (m.shadow > 0 && canFilter()) {
-      // A soft shadow: the tilted device itself, black, blurred and dropped a little.
+      // A soft shadow: the tilted device itself, black, blurred and dropped a little. Blurred at
+      // a quarter of the size, then scaled up: it is soft anyway, and that is 16 times less work.
       const k = m.shadow / 100;
+      const sc = shadowCanvas(Math.ceil(W / 4), Math.ceil(H / 4));
+      const sx = sc.getContext('2d')!;
+      sx.clearRect(0, 0, sc.width, sc.height);
+      sx.filter = `blur(${((S * 0.035 * k) / 4).toFixed(2)}px) brightness(0)`;
+      sx.drawImage(gl.canvas, 0, 0, sc.width, sc.height);
+      sx.filter = 'none';
       ctx.save();
       ctx.globalAlpha = 0.2 + 0.35 * k;
-      ctx.filter = `blur(${(S * 0.035 * k).toFixed(1)}px) brightness(0)`;
-      ctx.drawImage(gl.canvas, 0, S * 0.035 * k);
+      ctx.drawImage(sc, 0, S * 0.035 * k, W, H);
       ctx.restore();
     }
     ctx.drawImage(gl.canvas, 0, 0);

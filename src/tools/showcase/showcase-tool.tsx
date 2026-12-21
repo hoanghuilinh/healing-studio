@@ -8,7 +8,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { Renderer, videoFormat } from '@/engine/renderer';
+import { Renderer, videoFormat, whenIdle } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
 import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
 import { encodableFormats, encodeGif, encodeVideo, type VideoFormat } from '@/lib/motion/export';
@@ -106,12 +106,14 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   }, [template]);
   const [selected, setSelected] = useState(0);
   const [samples, setSamples] = useState<Picture[]>([]);
-  const [time, setTime] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [time, setTime] = useState(() => motion.scenes[0].duration * 0.6);
+  // Opens paused on a good still (into the first scene), like a video player: playing draws every
+  // frame, which is heavy while the page is still opening, and some people want no motion at all.
+  const [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [format, setFormat] = useState<VideoFormat | 'gif'>('mp4');
-  /** Formats this browser encodes frame by frame; null while checking, empty means real-time recording only. */
-  const [encodable, setEncodable] = useState<VideoFormat[] | null>(null);
+  /** Formats this browser encodes frame by frame, per size; empty means real-time recording only. */
+  const [checked, setChecked] = useState<{ key: string; formats: VideoFormat[] } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [font, setFont] = useState<string | null>(null);
   const [draft] = useState(draftBackground);
@@ -130,11 +132,10 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2));
 
   useEffect(() => { writeStored(DRAFT_KEY, motion); }, [motion, DRAFT_KEY]);
-  useEffect(() => {
-    let live = true;
-    encodableFormats(size.w, size.h).then((f) => { if (live) setEncodable(f); }).catch(() => { if (live) setEncodable([]); });
-    return () => { live = false; };
-  }, [size.w, size.h]);
+  // Which formats WebCodecs can encode is asked when exporting (per size): the check costs half a
+  // second of work on slow machines, too much while the page is opening.
+  const sizeKey = `${size.w}x${size.h}`;
+  const encodable = checked?.key === sizeKey ? checked.formats : null;
   useEffect(() => {
     const family = fontFamily();
     Promise.all([document.fonts.load(`700 40px ${family}`), document.fonts.load(`500 40px ${family}`)]).catch(() => undefined).then(() => setFont(family));
@@ -158,7 +159,9 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       const key = `${p.url}|${inkColour}`;
       if (!p.svg || strokes[key] || pendingStrokes.current.has(key)) continue;
       pendingStrokes.current.add(key);
-      strokeFrames(p.svg, inkColour).then((frames) => setStrokes((s) => ({ ...s, [key]: frames }))).catch(() => undefined);
+      // Made once the page has appeared: until then Draw falls back to Wipe.
+      const svg = p.svg;
+      whenIdle(() => { strokeFrames(svg, inkColour).then((frames) => setStrokes((s) => ({ ...s, [key]: frames }))).catch(() => undefined); }, 2000);
     }
   }, [variant, pictures, inkColour, strokes]);
   const images = useMemo(() => pictures.map((p) => ({ image: p.image, width: p.width, height: p.height, strokes: strokes[`${p.url}|${inkColour}`] })), [pictures, strokes, inkColour]);
@@ -166,24 +169,32 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     background, images, font: font ?? fontFamily(),
   }), [images, font]);
 
-  // Preview: draw the frame at `time`; while playing, move time on every animation frame.
+  // Preview: the frame at `time`. While playing, the loop draws straight onto the canvas and only
+  // tells React the time a few times a second (the time label and slider), instead of rendering
+  // every panel 60 times a second.
+  const draw = useRef<(t: number) => void>(() => {});
   useEffect(() => {
     const c = canvasRef.current;
     if (!c || !font) return;
     const ctx = c.getContext('2d')!;
-    drawMotionFrame(ctx, pw, ph, motion, Math.min(time, total), art(gradient));
+    draw.current = (t: number) => drawMotionFrame(ctx, pw, ph, motion, Math.min(t, total), art(gradient));
+    draw.current(time);
   }, [motion, time, total, art, gradient, pw, ph, font]);
   useEffect(() => {
     if (!playing || busy) return;
-    let raf = 0, last = performance.now();
+    let raf = 0, last = performance.now(), t = time, shown = performance.now();
     const tick = (now: number) => {
-      const dt = (now - last) / 1000;
+      t += (now - last) / 1000;
+      if (t >= total) t = 0;
       last = now;
-      setTime((t) => (t + dt >= total ? 0 : t + dt));
+      draw.current(t);
+      if (now - shown > 120) { shown = now; setTime(t); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); setTime(t); };
+    // The loop starts from the time at Play; it keeps its own time afterwards.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, total, busy]);
 
   const update = (patch: Partial<Motion>) => setMotion((m) => ({ ...m, ...patch }));
@@ -237,7 +248,12 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
 
   /** Draws every frame and encodes it: MP4 or WebM through WebCodecs, or a GIF. */
   const exportVideo = async () => {
-    if (format !== 'gif' && !encodable?.includes(format)) return recordRealtime();
+    let formats = encodable;
+    if (formats === null) {
+      formats = await encodableFormats(size.w, size.h).catch(() => []);
+      setChecked({ key: sizeKey, formats });
+    }
+    if (format !== 'gif' && !formats.includes(format)) return recordRealtime();
     setPlaying(false);
     cancelRef.current = false;
     const label = format === 'gif' ? 'Making GIF' : 'Exporting';

@@ -14,7 +14,7 @@ test('logo intro: logo motions only, each (Draw too) draws its own frame; GIF ex
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/logo-intro');
   await expect(page.getByRole('heading', { level: 1, name: 'Logo intro' })).toBeVisible();
-  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible(); // opens paused
   const motions = page.getByRole('group', { name: 'Motion' });
   // Only the logo motions and the title card; the screenshot motions belong to the showcase video.
   await expect(motions.getByRole('button')).toHaveText(['Draw', 'Pop', 'Wipe', 'Shine', 'Focus', 'Spin', 'Title card']);
@@ -48,7 +48,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/logo-intro');
-    await page.getByRole('button', { name: 'Pause' }).click();
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible(); // opens paused
     const { violations } = await axe(page);
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
   });

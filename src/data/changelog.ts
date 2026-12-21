@@ -22,7 +22,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Mockup studio: your designs on a phone, laptop, tablet, poster or business cards, tilted in real 3D perspective on a gradient. Eight ready scenes.' },
       { tag: 'new', text: 'Tools work together: send a logo grid or an effect straight to the screenshot studio, and use the gradient you made as a background anywhere.' },
       { tag: 'new', text: 'Pages that gather the tools for app makers, brand designers and social media.' },
-      { tag: 'improved', text: 'Tools show their name and a picture at once while they load.' },
+      { tag: 'improved', text: 'Tools show their name and a picture at once while they load, and the video tools open faster, paused on a still until you press Play.' },
       { tag: 'improved', text: 'Old links still work: shared designs, saved gradients and style links open here as before.' },
     ],
   },
