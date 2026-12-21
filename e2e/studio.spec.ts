@@ -63,7 +63,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Export' });
-    for (const tab of ['Image', 'Video', 'CSS']) {
+    for (const tab of ['Image', 'Video', 'Code']) {
       await dialog.getByRole('tab', { name: tab }).click();
       ({ violations } = await new AxeBuilder({ page }).analyze());
       expect(violations.map((v) => `${tab} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);

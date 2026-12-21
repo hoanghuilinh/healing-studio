@@ -20,6 +20,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Search everything with Cmd or Ctrl+K: styles, palettes, gallery picks and actions.' },
       { tag: 'new', text: 'A page for each of the 34 styles, with examples and tips, at /gradients.' },
       { tag: 'new', text: 'Seamless loop for videos: the end flows into the start, ready for website backgrounds.' },
+      { tag: 'new', text: 'More ways to export: SVG, Instagram post and story sizes, and the gradient as an HTML page, a React component or JSON.' },
       { tag: 'new', text: 'Kasane, from Gradient Builder Pro: painted bokashi layers with ten dials and thirty-two colour sets, now free.' },
       { tag: 'new', text: 'Melt, from Gradient Builder Pro: liquid bands with thirteen dials and twenty-nine colour sets, now free.' },
       { tag: 'new', text: 'Rang, from Gradient Builder Pro: eight forms of light, sixteen presets and twenty-nine colour sets, now free.' },

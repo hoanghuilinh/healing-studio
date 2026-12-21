@@ -21,6 +21,8 @@ export const IMAGE_SIZES: ExportSize[] = [
   { id: 'square', label: 'Square', w: 2048, h: 2048 },
   { id: '4k', label: '4K', w: 3840, h: 2160 },
   { id: '5k', label: '5K', w: 5120, h: 2880 },
+  { id: 'igpost', label: 'Instagram post', w: 1080, h: 1350 },
+  { id: 'igstory', label: 'Instagram story', w: 1080, h: 1920 },
 ];
 
 export interface VideoSize extends ExportSize { seconds: number }
@@ -31,10 +33,22 @@ export const VIDEO_SIZES: VideoSize[] = [
   { id: 'vphone', label: 'Phone, 10 seconds', w: 1080, h: 1920, seconds: 10 },
 ];
 
-const FORMATS: { type: ImageType; label: string; ext: string }[] = [
+/** `svg` wraps the rendered PNG in an SVG file. */
+export type ImageFormat = ImageType | 'image/svg+xml';
+
+const FORMATS: { type: ImageFormat; label: string; ext: string }[] = [
   { type: 'image/png', label: 'PNG', ext: 'png' },
   { type: 'image/jpeg', label: 'JPG', ext: 'jpg' },
   { type: 'image/webp', label: 'WebP', ext: 'webp' },
+  { type: 'image/svg+xml', label: 'SVG', ext: 'svg' },
+];
+
+export type CodeKind = 'css' | 'html' | 'react' | 'json';
+const CODES: { id: CodeKind; label: string; ext: string; text: string }[] = [
+  { id: 'css', label: 'CSS', ext: 'css', text: '' },
+  { id: 'html', label: 'HTML', ext: 'html', text: 'A ready web page: the gradient fills the window, picture included, nothing else to host.' },
+  { id: 'react', label: 'React', ext: 'tsx', text: 'One component with no dependencies. It paints the gradient as a background and holds whatever you put inside it.' },
+  { id: 'json', label: 'JSON', ext: 'json', text: 'The design as data: style, dials, and every colour in hex, RGB and OKLCH, with a link to open it again.' },
 ];
 
 // Safari cannot encode WebP from a canvas; it would silently hand back a PNG.
@@ -53,7 +67,8 @@ interface Props {
   /** Video format the browser can record, or null when it cannot. */
   videoExt: string | null;
   css: { css: string; exact: boolean };
-  onImage: (w: number, h: number, type: ImageType, name: string) => void;
+  onImage: (w: number, h: number, type: ImageFormat, name: string) => void;
+  onCode: (kind: Exclude<CodeKind, 'css'>, name: string) => void;
   onCopyImage: (size: ExportSize) => void;
   onVideo: (size: VideoSize, name: string, loop: boolean) => void;
   onCopyCss: () => void;
@@ -111,7 +126,9 @@ function Actions({ children }: { children: ReactNode }) {
 }
 
 export function ExportDialog(p: Props) {
-  const [tab, setTab] = useState<'image' | 'video' | 'css'>('image');
+  const [tab, setTab] = useState<'image' | 'video' | 'code'>('image');
+  const [code, setCode] = useState(CODES[0]);
+  const [codeName, setCodeName] = useState<string | null>(null);
   const [size, setSize] = useState<ExportSize>(IMAGE_SIZES[1]);
   const [format, setFormat] = useState(FORMATS[0]);
   const [video, setVideo] = useState<VideoSize>(VIDEO_SIZES[0]);
@@ -131,13 +148,13 @@ export function ExportDialog(p: Props) {
       <DialogContent className="gap-4 sm:max-w-xl">
         <div className="flex flex-col gap-1">
           <DialogTitle className="text-lg font-semibold">Export</DialogTitle>
-          <DialogDescription>Download an image or video, or copy CSS.</DialogDescription>
+          <DialogDescription>Download an image or video, or take the gradient as code.</DialogDescription>
         </div>
         <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
           <TabsList className="w-full">
             <TabsTrigger value="image"><Icon name="image" /> Image</TabsTrigger>
             <TabsTrigger value="video"><Icon name="video" /> Video</TabsTrigger>
-            <TabsTrigger value="css"><Icon name="code" /> CSS</TabsTrigger>
+            <TabsTrigger value="code"><Icon name="code" /> Code</TabsTrigger>
           </TabsList>
 
           <TabsContent value="image" className="flex flex-col gap-4 pt-2">
@@ -199,7 +216,19 @@ export function ExportDialog(p: Props) {
             )}
           </TabsContent>
 
-          <TabsContent value="css" className="flex flex-col gap-4 pt-2">
+          <TabsContent value="code" className="flex flex-col gap-4 pt-2">
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Format</legend>
+              <div className="flex gap-1 rounded-full bg-muted p-[3px]">
+                {CODES.map((c) => (
+                  <label key={c.id} className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-xs font-medium text-muted-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
+                    <input type="radio" name="code" className="sr-only" checked={code.id === c.id} onChange={() => setCode(c)} />
+                    {c.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {code.id === 'css' ? (<>
             <p className="text-sm text-muted-foreground">
               {p.css.exact
                 ? 'This CSS draws exactly what you see on the canvas.'
@@ -211,6 +240,15 @@ export function ExportDialog(p: Props) {
                 <Icon name="copy" /> Copy CSS
               </button>
             </Actions>
+            </>) : (<>
+              <p className="text-sm text-muted-foreground">{code.text}</p>
+              <NameField value={codeName ?? p.fileBase} ext={code.ext} onChange={setCodeName} />
+              <Actions>
+                <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onCode(code.id as Exclude<CodeKind, 'css'>, (codeName ?? p.fileBase).trim() || p.fileBase)}>
+                  <Icon name="download" /> {p.busy ?? `Download ${code.label}`}
+                </button>
+              </Actions>
+            </>)}
           </TabsContent>
         </Tabs>
       </DialogContent>
