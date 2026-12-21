@@ -13,6 +13,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet), What's new là popover, không còn là trang riêng.
 - Gallery: rê chuột (hoặc focus) vào thẻ thì thẻ chạy chuyển động thật và hiện 2 nút "Copy CSS", "Open in Studio". Màn hình cảm ứng luôn hiện 2 nút. Mỗi lúc chỉ một thẻ chạy, tắt khi bật giảm chuyển động.
 - Cấp tiêu đề: h1 là tên app; mỗi trang và mỗi khối trong Studio (Style, Colours, Adjust, Effects) là h2; mục con là h3. Không nhảy cấp. Tiêu đề bị ẩn trên điện thoại dùng `sr-only`, không `hidden`.
+- Trang SEO `/gradients` và `/gradients/<tên>-gradient` (HTML tĩnh): header riêng (logo, Studio, Gallery, Styles, nút vàng "Open the Studio"), h1 là tên trang, ảnh lớn, 3 ví dụ bảng màu khác, cách làm, câu hỏi (`<details>`), kiểu cùng nhóm. Rộng tối đa 1024px (trang kiểu) và 1360px (danh sách).
 - Điều hướng bằng `#hash` (`#gallery`, `#palettes`); Studio không có hash. Link cũ `#saved`, `#news` mở ngăn kéo hoặc popover tương ứng. Nút quay lại của trình duyệt phải đúng.
 
 ## Màu và chữ

@@ -28,6 +28,8 @@ for (const theme of ['light', 'dark'] as const) {
       let { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `saved ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
       await page.keyboard.press('Escape');
+      // Wait for the Saved toast to go, or axe measures it while it fades out.
+      await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10_000 });
       await page.getByRole('button', { name: /^What's new/ }).click();
       await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
       ({ violations } = await new AxeBuilder({ page }).analyze());

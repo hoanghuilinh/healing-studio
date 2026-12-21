@@ -118,6 +118,9 @@ export const STYLES: StyleDef[] = [
     params: [P('size', 'Curve', 0.4), P('blur', 'Blur', 0.5), P('glow', 'Glow', 0.6)] },
 ];
 
+/** Address of the style page: /gradients/<slug>, e.g. mesh-gradient. */
+export const styleSlug = (s: Pick<StyleDef, 'name'>) => `${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-gradient`;
+
 export const styleById = (id: StyleId) => STYLES.find((s) => s.id === id) ?? STYLES[0];
 
 export const defaultParams = (id: StyleId) => styleById(id).params.map((p) => p.def);

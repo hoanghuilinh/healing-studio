@@ -10,6 +10,7 @@ import {
   removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from '@/state/design';
 import { useUndoable } from '@/state/history';
+import { designFor, isStyleId } from '@/lib/design-for';
 import { addRecent, loadRecent } from '@/state/recent';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -41,14 +42,16 @@ const SHORTCUTS: [string, string][] = [
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 const VIDEO = videoFormat();
 
+// No side effects here: React may call it twice in development. The address is
+// tidied up after mount (see the effect in App).
 function initialDesign(): Design {
+  // Links from the style pages: /?style=aurora&palette=electric
+  const q = new URLSearchParams(location.search);
+  const style = q.get('style');
+  if (isStyleId(style)) return designFor(style, q.get('palette') ?? undefined);
   const m = location.hash.match(/^#d=(.+)$/);
-  if (m) {
-    const shared = decodeShare(m[1]);
-    history.replaceState(null, '', location.pathname + location.search);
-    if (shared) return shared;
-  }
-  return loadDraft() ?? defaultDesign();
+  const shared = m ? decodeShare(m[1]) : null;
+  return shared ?? loadDraft() ?? defaultDesign();
 }
 
 type Theme = 'light' | 'dark';
@@ -124,7 +127,9 @@ export function App() {
   useEffect(() => { try { localStorage.setItem(RATIO_KEY, ratioId); } catch { /* blocked */ } }, [ratioId]);
   useEffect(() => {
     const target = view === 'studio' ? location.pathname + location.search : `#${view}`;
-    if ((view === 'studio' && location.hash) || (view !== 'studio' && location.hash !== `#${view}`)) history.pushState(null, '', target);
+    // Only real page hashes count; #d=, #saved and #news are tidied by the effect below.
+    const onPage = /^#(gallery|palettes)$/.test(location.hash);
+    if ((view === 'studio' && onPage) || (view !== 'studio' && location.hash !== `#${view}`)) history.pushState(null, '', target);
   }, [view]);
   useEffect(() => {
     const on = () => {
@@ -149,8 +154,11 @@ export function App() {
     setNewsSeen(LATEST_VERSION);
     try { localStorage.setItem(NEWS_KEY, LATEST_VERSION); } catch { /* blocked */ }
   };
+  // Drop one-off parts of the address once they have been used: ?style= links,
+  // #d= share links and the old #saved / #news pages.
   useEffect(() => {
-    if (location.hash === '#saved' || location.hash === '#news') history.replaceState(null, '', location.pathname + location.search);
+    const keepHash = /^#(gallery|palettes)$/.test(location.hash) ? location.hash : '';
+    if (location.search || (location.hash && !keepHash)) history.replaceState(null, '', location.pathname + keepHash);
   }, []);
 
   /* ---------- style thumbnails, redrawn (debounced) when colours change ---------- */
@@ -481,8 +489,9 @@ export function App() {
                 <Icon name="keyboard" />
               </button>
               <div className="flex gap-2 max-lg:hidden">
-                <button className={btn} onClick={save}><Icon name="bookmark" /> Save</button>
-                <button className={btn} onClick={share}><Icon name="link" /> Share</button>
+                {/* Icon only from 1024 to 1279px, where the title needs the room. */}
+                <button className={`${btn} max-xl:w-9 max-xl:justify-center max-xl:px-0`} onClick={save} title="Save"><Icon name="bookmark" /><span className="max-xl:sr-only">Save</span></button>
+                <button className={`${btn} max-xl:w-9 max-xl:justify-center max-xl:px-0`} onClick={share} title="Share"><Icon name="link" /><span className="max-xl:sr-only">Share</span></button>
               </div>
             </div>
             <Stage
