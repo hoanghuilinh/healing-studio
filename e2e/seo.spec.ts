@@ -65,6 +65,8 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   expect(tool).toContain('"@type":"FAQPage"');
   await expect(page.getByRole('link', { name: /Screenshot studio/ })).toHaveAttribute('href', '/tools/screenshot');
   await expect(page.getByRole('link', { name: /Logo grid/ })).toHaveAttribute('href', '/tools/logo-grid');
+  await expect(page.getByRole('link', { name: /Image effects/ })).toHaveAttribute('href', '/tools/image-effects');
+  expect(sitemap).toMatch(/<loc>[^<]*\/tools\/image-effects<\/loc>/);
   await expect(page.getByRole('link', { name: /Favicon and app icon/ })).toHaveAttribute('href', '/tools/app-icon');
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/app-icon<\/loc>/);
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/logo-grid<\/loc>/);

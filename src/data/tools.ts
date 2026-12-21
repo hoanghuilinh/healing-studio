@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'styles';
 
 export interface ToolCard {
   slug: ToolSlug;
@@ -21,6 +21,8 @@ export const TOOLS: ToolCard[] = [
     text: 'Golden circles, a golden spiral, grids and icon keylines over your logo. Export a vector SVG or a PNG.' },
   { slug: 'app-icon', name: 'Favicon and app icon', href: '/tools/app-icon', image: '/tools/app-icon.webp', cta: 'Open the icon maker',
     text: 'Your logo on a gradient, as favicon.ico and every web, iOS, Android and macOS icon size, in one ZIP.' },
+  { slug: 'image-effects', name: 'Image effects', href: '/tools/image-effects', image: '/tools/image-effects.webp', cta: 'Open image effects',
+    text: 'Duotone, gradient map, halftone, grain and colour split on your own pictures. Export PNG, JPG or WebP.' },
   { slug: 'styles', name: 'Gradient styles', href: '/gradients', image: '/gradients/rang-gradient.webp', cta: `Browse ${STYLES.length} styles`,
     text: 'Every style with examples and tips. Pick one and open it ready to edit.' },
 ];

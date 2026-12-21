@@ -8,7 +8,7 @@ import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
 
 export const metadata: Metadata = {
   title: 'Healing Studio: free design tools in your browser',
-  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid and a favicon and app icon maker. No sign-up, your files never leave your device.',
+  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid, an app icon maker and image effects. No sign-up, your files never leave your device.',
   alternates: { canonical: '/' },
 };
 
@@ -19,7 +19,6 @@ const forwardOldLinks = `if(location.hash.length>1)location.replace('${GRADIENT_
 
 /** Tools on the way, in the order of docs/ke-hoach-v3.md. */
 const NEXT = [
-  { name: 'Image effects', text: 'Grain, duotone, halftone and more on your own pictures.' },
   { name: 'Showcase videos', text: 'Your designs moving in a short video or GIF, from a template.' },
   { name: 'Brand intros', text: 'Your SVG logo animated into an intro or outro.' },
   { name: 'Mockups', text: 'Your design placed in a scene: phone, laptop, poster.' },

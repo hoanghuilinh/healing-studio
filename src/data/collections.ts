@@ -56,6 +56,7 @@ export const COLLECTIONS: Collection[] = [
     intro: 'Posts look better with a little care: a gradient, your screenshot framed, a clean title. These tools make share cards, headers and posts at the right size for each network.',
     steps: [
       { tool: 'screenshot', why: 'Share cards (1200×630), X headers, LinkedIn covers, YouTube banners and framed screenshots for posts.' },
+      { tool: 'image-effects', why: 'One look for every picture you post: duotone, halftone or grain in your colours.' },
       { tool: 'gradient', why: 'A gradient for any background, or a short looping video for a story.' },
       { tool: 'styles', why: 'Ideas: every gradient style with examples, ready to open and edit.' },
     ],

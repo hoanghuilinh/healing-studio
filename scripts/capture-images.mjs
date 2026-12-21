@@ -11,6 +11,8 @@
 //   public/og/logo-grid-tool.jpg             1200x630 share card for the logo grid
 //   public/tools/app-icon.webp               1600x900 picture of the app icon maker (home page card)
 //   public/og/app-icon-tool.jpg              1200x630 share card for the app icon maker
+//   public/tools/image-effects.webp          1600x900 picture of image effects (home page card)
+//   public/og/image-effects-tool.jpg         1200x630 share card for image effects
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -203,6 +205,18 @@ if (!only.length || only.includes('tools')) {
     }, [icons, w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
+
+  // Image effects: its own sample (the screenshot studio picture, drawn above) in duotone with halftone.
+  await shot.evaluate(() => localStorage.clear());
+  await shot.goto(`${BASE}/tools/image-effects`);
+  await shot.getByRole('button', { name: 'Night and pink' }).click();
+  await shot.getByRole('slider', { name: 'Halftone' }).focus();
+  for (let i = 0; i < 3; i++) await shot.keyboard.press('Shift+ArrowRight');
+  await shot.waitForTimeout(1500);
+  await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'WebP' }).click();
+  const [fxDl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+  await fxDl.saveAs('public/tools/image-effects.webp');
+  await ogFrom('public/og/image-effects-tool.jpg');
   await ctx.close();
 }
 

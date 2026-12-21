@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/`, lastModified: now, changeFrequency: 'monthly', priority: 1 },
     { url: `${siteUrl}/tools/gradient`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/screenshot`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${siteUrl}/tools/image-effects`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/app-icon`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/logo-grid`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     ...COLLECTIONS.map((c) => ({ url: `${siteUrl}/for/${c.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.8 })),
