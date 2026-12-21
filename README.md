@@ -1,77 +1,69 @@
 # Healing Studio
 
-Trình tạo gradient miễn phí, mã nguồn mở (MIT). 34 kiểu vẽ bằng WebGL, xuất PNG, CSS và video.
+A free, open-source gradient generator. Pick one of 34 WebGL styles, set your colours, and export a PNG, JPG or WebP up to 5K, a looping video, or CSS. No sign-up, no paywall.
 
-Bản dựng lại toàn bộ trình tạo gradient (thay cho Gradient Builder cũ), theo phản hồi của khách hàng:
-bỏ chức năng Text và Image, làm lại cách phân loại kiểu cho dễ hiểu.
+**Live:** https://healingstudio.vercel.app · **Style pages:** https://healingstudio.vercel.app/gradients
 
-## Chạy thử
+## Features
+
+- **34 styles** in four groups (Soft, Lines, Shapes, Scenes): mesh, aurora, waves, grain, glass, skyline and more. Each has its own page with examples.
+- **Colour that behaves:** colours blend in OKLab, so mixes stay bright instead of turning grey. Drag rings on the canvas or handles on the colour bar; a built-in colour picker has a hex field, an eyedropper and recent colours.
+- **Motion:** play the gradient, pick the speed and the canvas shape (16:9, 1:1, 9:16 or free).
+- **Export:** images in PNG, JPG or WebP up to 5120×2880, copy an image straight to the clipboard, videos in 720p, 1080p or phone size with a seamless loop for website backgrounds, and CSS (exact for Linear, Radial and Conic, close for the rest).
+- **Save and share:** saves stay on your device; a share link carries the whole design.
+- **Gallery and palettes:** 24 ready-made starting points and 12 named palettes.
+- **Keyboard first:** Cmd/Ctrl+K to find any style, palette or action, Cmd/Ctrl+Z to undo, `?` for all shortcuts.
+- **Accessible:** checked with axe on every page, light and dark, phone and desktop.
+
+## Run it locally
+
+Needs Node.js 20 or newer (CI uses 22).
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm run dev            # http://localhost:3000
 ```
 
-Build bản production: `npm run build`, chạy thử bản build: `npm start`.
+| Command | What it does |
+|---|---|
+| `npm run check` | Lint, type check and production build |
+| `npm run test:e2e` | Playwright tests on the production build (run `npm run build` first; first time: `npx playwright install chromium webkit`) |
+| `npm run images` | Redraws the style page pictures and social cards with the real renderer (run `npm run dev` first) |
 
-Kiểm tra tự động (Playwright, chạy trên bản build): `npm run build && npm run test:e2e`. Lần đầu trên máy mới cần `npx playwright install chromium`.
+## How it is built
 
-Các trang: Studio (mặc định), `#gallery`, `#palettes`. Saved mở thành ngăn kéo, What's new thành popover cạnh logo.
-
-## Thay đổi so với bản cũ
-
-| Bản cũ | Bản mới | Lý do |
-|---|---|---|
-| 3 tab Design / Text / Image | Một bảng duy nhất | Khách hàng không dùng Text và Image |
-| 2 tầng phân loại: Popular, Pro, Fields, Strips, Objects, Scenes, rồi mới tới kiểu | 1 tầng: lưới ảnh xem trước của từng kiểu, lọc nhanh bằng All / Soft / Lines / Shapes / Scenes | Người dùng chọn bằng mắt, không phải đoán tên nhóm |
-| Gói Pro khoá một số kiểu và cỡ xuất | Miễn phí toàn bộ, mã nguồn mở MIT | Dự án chuyển sang miễn phí |
-| "Popular" trùng lặp với các nhóm khác | Bỏ | Trùng lặp gây rối |
-| Tên nhóm khó hiểu (Fields, Strips, Objects, Scenes) | Soft (mềm, mờ), Lines (dải, sọc), Shapes (hình, ô), Scenes (phong cảnh) | Từ thông dụng, mô tả đúng cái nhìn thấy |
-| Thứ tự bảng không theo luồng làm việc | 3 bước đánh số: 1 Style, 2 Colours, 3 Adjust | Đi từ trên xuống là xong một gradient |
-| Hộp "Pick up where you left off?" che canvas | Tự khôi phục bản nháp, không hỏi | Bớt một quyết định thừa |
-| Nhãn màu luôn hiện, che canvas | Nhãn chỉ hiện khi rê chuột hoặc kéo vòng | Canvas sạch hơn |
-| Thanh dải màu hiện với mọi kiểu | Kiểu dạng trường màu dùng vòng trên canvas; kiểu dạng dải dùng thanh dải | Mỗi kiểu chỉ có một cách đặt màu, không nhầm |
-
-## Cấu trúc
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 and shadcn/ui on Base UI. The canvas is drawn with WebGL in the browser; the style pages under `/gradients` are static HTML for search engines.
 
 ```
 src/
-  data/styles.ts      34 kiểu: tên, nhóm, cách đặt màu, thanh trượt
-  data/palettes.ts    12 bộ màu có sẵn kèm tên màu
-  engine/shader.ts    Phần chung + một đoạn GLSL cho mỗi kiểu; mỗi kiểu dịch thành chương trình riêng khi cần. Trộn màu trong OKLab
-  engine/renderer.ts  Vẽ lên canvas, xuất PNG, ảnh thu nhỏ
-  engine/css.ts       Xuất CSS (chính xác cho Linear, Radial, Conic; gần đúng cho kiểu khác)
-  state/design.ts     Dữ liệu thiết kế, bản nháp, mục đã lưu, link chia sẻ
-  data/gallery.ts     24 mẫu dựng sẵn cho trang Gallery
-  data/changelog.ts   Nội dung trang What's new (thêm bản mới lên đầu)
-  components/         Giao diện (Studio, Gallery, Palettes, Saved)
-  sprite.ts           Icon từ bộ [HL] Icons
+  app/                 Routes: the Studio (/), style pages (/gradients), sitemap, robots
+  components/          Studio interface (app.tsx is the root), dialogs, colour picker
+  components/ui/       shadcn components
+  engine/shader.ts     Shared GLSL plus one body per style, compiled on first use
+  engine/renderer.ts   Drawing, image and video export
+  engine/thumbs.ts     Style thumbnails, drawn in a Web Worker when the browser allows
+  data/styles.ts       The 34 styles: name, group, how colours are placed, sliders
+  data/style-pages.ts  Copy for the style pages
+  data/palettes.ts     Palettes and colour names
+  state/design.ts      The design model, drafts, saves and share links
 ```
 
-### Thêm một kiểu mới
+### Adding a style
 
-1. Thêm id vào `StyleId` và một mục vào `STYLES` trong `src/data/styles.ts`.
-2. Thêm đoạn GLSL cùng id vào `BODIES` trong `src/engine/shader.ts`; đoạn này gán màu OKLab cho `c`. Các thanh trượt đến shader qua `u_p.x`, `u_p.y`, `u_p.z`, `u_p.w` (giá trị 0..1). TypeScript báo lỗi nếu thiếu một trong hai.
+1. Add an id to `StyleId` and an entry to `STYLES` in `src/data/styles.ts`.
+2. Add a GLSL body with the same id to `BODIES` in `src/engine/shader.ts`. It sets the OKLab colour `c`; sliders arrive as `u_p.x` to `u_p.w` (0 to 1).
+3. Add a short introduction to `COPY` in `src/data/style-pages.ts`, then run `npm run images`.
 
-## Đưa lên hosting
+TypeScript reports anything missing.
 
-Từ v2 app chạy trên Next.js.
+## Self-hosting
 
-Bản chính thức chạy trên **Vercel**: mỗi lần đẩy lên `main` tự deploy, mỗi PR có bản preview. Vercel tự nhận Next.js (`vercel.json` ghi rõ), tự điền tên miền vào thẻ ảnh chia sẻ (`og:image`) và bật đếm lượt xem (Vercel Web Analytics, không cookie).
+`npm ci && npm run build && npm start` on any Node host, or connect the repo to Vercel or Netlify. Set `SITE_URL` to your address so canonical links, social cards and the sitemap use it.
 
-Muốn tự host ở nơi khác:
+## Contributing
 
-- **Netlify:** kết nối repo, Netlify tự nhận Next.js.
-- **Server riêng:** `npm ci && npm run build && npm start` (Node 20 trở lên). Đặt trong thư mục con như `feralui.dev/gradients` cần thêm `basePath` vào `next.config.ts`.
+Issues and pull requests are welcome. Please run `npm run check` and `npm run test:e2e` before opening a pull request.
 
-Ngoài Vercel, đặt biến `SITE_URL` (ví dụ `SITE_URL=https://example.com npm run build`) để ảnh xem trước khi chia sẻ link có đường dẫn đầy đủ.
+## Licence
 
-GitHub Actions (`.github/workflows/ci.yml`) build lại mỗi lần đẩy code, để biết sớm nếu có lỗi.
-
-## Việc còn lại
-
-- Video xuất ra WebM (MP4 trên Safari) bằng MediaRecorder và được ghi theo thời gian thực, nên máy yếu có thể ít khung hình hơn.
-
-## Giấy phép
-
-MIT. Xem [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
