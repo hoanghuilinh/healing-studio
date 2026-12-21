@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { STYLES } from '@/data/styles';
+import { siteUrl } from '@/lib/site';
 import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
 
 export const metadata: Metadata = {
@@ -25,6 +26,26 @@ const NEXT = [
   { name: 'Showcase videos', text: 'Your designs moving in a short video or GIF, from a template.' },
   { name: 'Brand intros', text: 'Your SVG logo animated into an intro or outro.' },
   { name: 'Mockups', text: 'Your design placed in a scene: phone, laptop, poster.' },
+];
+
+// Tells search engines this is a set of tools, and which ones are ready.
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Healing Studio',
+    url: `${siteUrl}/`,
+    description: 'Free, open source design tools that run in your browser.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Healing Studio tools',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Gradient generator', url: `${siteUrl}${GRADIENT_TOOL}` },
+      { '@type': 'ListItem', position: 2, name: 'Gradient styles', url: `${siteUrl}/gradients` },
+    ],
+  },
 ];
 
 const card = 'group flex flex-col overflow-hidden rounded-2xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring';
@@ -82,6 +103,7 @@ export default function Home() {
         </section>
       </main>
       <SiteFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     </>
   );
 }

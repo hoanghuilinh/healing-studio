@@ -60,6 +60,11 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/gradient<\/loc>/);
   const tool = await (await request.get('/tools/gradient')).text();
   expect(tool).toMatch(/rel="canonical" href="[^"]*\/tools\/gradient"/);
+  // The studio renders in the browser only, so the page carries plain text and FAQ data for search engines.
+  expect(tool).toContain('About the gradient generator');
+  expect(tool).toContain('"@type":"FAQPage"');
+  const home = await (await request.get('/')).text();
+  expect(home).toContain('"@type":"ItemList"');
 });
 
 test('old links to the gradient tool still work', async ({ page, request, context, browserName }) => {

@@ -8,6 +8,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.1',
+    date: '2026-12-21',
+    title: 'Healing Studio is growing',
+    items: [
+      { tag: 'new', text: 'Healing Studio is becoming a set of free design tools. The gradient generator now lives at /tools/gradient, and the home page lists every tool.' },
+      { tag: 'improved', text: 'Old links still work: shared designs, saved gradients and style links open here as before.' },
+    ],
+  },
+  {
     version: '2.0',
     date: '2026-12-21',
     title: 'A calmer, faster studio',
