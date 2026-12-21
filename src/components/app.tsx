@@ -401,7 +401,7 @@ export function App() {
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <span aria-hidden="true" className="size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
-          <h1 className="text-[15px] font-bold tracking-tight">Gradient Studio</h1>
+          <h1 className="text-[15px] font-bold tracking-tight">Healing Studio</h1>
           <Popover open={newsOpen} onOpenChange={(open) => { setNewsOpen(open); if (open) markNewsSeen(); }}>
             <PopoverTrigger
               className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}

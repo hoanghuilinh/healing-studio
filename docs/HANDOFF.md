@@ -47,7 +47,7 @@
 ## Việc Linh cần làm
 
 **Nên làm sớm**
-- Chốt tên: repo GitHub giờ là `healing-studio`, còn app, Vercel và tài liệu vẫn là "Gradient Studio" / `gradient-studio`. Báo Claude nếu muốn đổi tên ở cả app (cần trước bước 5 SEO).
+- Tên đã chốt (21/12): app là **Healing Studio**, tên miền dùng tên miền Vercel miễn phí. Nếu muốn địa chỉ là `healing-studio.vercel.app` thay vì `gradient-studio...`, đổi tên project ở https://vercel.com/hoanghuilinhs-projects/gradient-studio/settings (mục Project Name) trước khi deploy bản SEO.
 - Chọn tên miền riêng (nếu có) trước khi làm SEO; gắn tại https://vercel.com/hoanghuilinhs-projects/gradient-studio/settings/domains
 - Xem lại phần SEO tạm chốt trong `docs/ke-hoach-v2.md` (tiếng Anh, `/gradients/mesh-gradient`, tên miền Vercel).
 - Thử trên điện thoại thật theo `docs/kiem-tra-dien-thoai.md` (mở `localhost` qua mạng nội bộ, hoặc khi deploy).

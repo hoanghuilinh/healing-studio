@@ -1,4 +1,6 @@
-# Gradient Studio: hướng dẫn cho Claude
+# Healing Studio: hướng dẫn cho Claude
+
+(Trước đây tên là Gradient Studio. Thư mục trên máy, project Vercel và khoá `gs-` trong localStorage vẫn giữ tên cũ.)
 
 Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Router) + React 19 + TypeScript, Tailwind 4, shadcn (preset `b27MIq36`, Base UI), vẽ bằng WebGL. Chủ dự án: Linh.
 
