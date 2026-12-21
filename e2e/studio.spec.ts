@@ -154,3 +154,12 @@ test('video export records a seamless loop by default', async ({ page, browserNa
   // On CI the software renderer nearly freezes the clip, so it is small; it must still be a real file.
   expect(size).toBeGreaterThan(1_000);
 });
+
+test('people can report an issue from the app and the style pages', async ({ page }) => {
+  const url = 'https://github.com/hoanghuilinh/healing-studio/issues/new/choose';
+  await page.goto('/');
+  await page.getByRole('button', { name: /^What's new/ }).click();
+  await expect(page.getByRole('link', { name: 'Report an issue' })).toHaveAttribute('href', url);
+  await page.goto('/gradients/aurora-gradient');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Report an issue' })).toHaveAttribute('href', url);
+});

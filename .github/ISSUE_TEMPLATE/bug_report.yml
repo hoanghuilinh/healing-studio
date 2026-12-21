@@ -1,0 +1,29 @@
+name: Something is wrong
+description: A style draws wrong, an export fails, or something does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead?
+      placeholder: I picked Aurora, pressed Play, and the canvas turned black.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Share link (optional)
+      description: In the Studio, press Share and paste the link here, so we can open your exact design.
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari 18 / Windows 11, Chrome 131
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots or screen recordings help a lot. Drag them in here.
