@@ -3,6 +3,7 @@
 //   public/gradients/<slug>.webp            1600x900 main picture
 //   public/gradients/<slug>-<key>.webp      640x360 examples (3 per style)
 //   public/og/<slug>.jpg                     1200x630 share card with the style name
+//   public/og/gradient-tool.jpg              1200x630 share card for the gradient tool
 //   public/og.jpg                            1200x630 share card for the home page
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
@@ -45,7 +46,10 @@ for (const p of todo) {
   const line = pro ? 'Free gradient generator by Healing Studio. True 16-bit PNG.' : 'Free gradient generator by Healing Studio';
   await card(`public/og/${p.slug}.jpg`, { style: p.style, palette: p.heroPalette, title: p.title, line });
 }
-if (!only.length) await card('public/og.jpg', { style: 'aurora', palette: 'electric', title: 'Healing Studio', line: 'Free gradient generator. 34 styles. PNG, CSS and video.' });
+if (!only.length) {
+  await card('public/og/gradient-tool.jpg', { style: 'aurora', palette: 'electric', title: 'Healing Studio', line: 'Free gradient generator. 34 styles. PNG, CSS and video.' });
+  await card('public/og.jpg', { style: 'melt', palette: 'd-melt', title: 'Healing Studio', line: 'Free design tools in your browser. No sign-up.' });
+}
 
 await browser.close();
 console.log(`\nDone: ${todo.length} styles.`);

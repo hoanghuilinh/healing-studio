@@ -9,7 +9,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
       for (const hash of PAGES) {
-        await page.goto(`/${hash}`);
+        await page.goto(`/tools/gradient${hash}`);
         await page.reload();
         await page.locator('nav').first().waitFor(); // the studio renders in the browser only
         if (hash === '#gallery') await expect(page.locator('.g-card img')).toHaveCount(24, { timeout: 30_000 });
@@ -19,7 +19,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
 
       // Saved drawer (with one item) and the What's new popover.
-      await page.goto('/');
+      await page.goto('/tools/gradient');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       // Let the "Saved" toast finish fading in, or axe measures it half transparent.
       await page.waitForTimeout(600);
@@ -43,7 +43,7 @@ for (const theme of ['light', 'dark'] as const) {
   test(`phone panels: switch and no axe violations, ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
-    await page.goto('/');
+    await page.goto('/tools/gradient');
     const panels = page.getByRole('group', { name: 'Panels' });
     for (const name of ['Colours', 'Adjust', 'Style']) {
       await panels.getByRole('button', { name }).click();
