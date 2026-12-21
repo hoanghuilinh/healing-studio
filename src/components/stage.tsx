@@ -222,10 +222,16 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
       </div>
       {(style.placement === 'ramp' || style.placement === 'center') && <RampBar colours={design.colours} onColours={onColours} />}
       {style.placement === 'bands' && <BandBar colours={design.colours} divs={design.divs} onDivs={(d) => onDivs?.(d)} />}
+      {style.placement === 'stack' && (
+        <div className="ramp flex overflow-hidden" aria-hidden="true">
+          {design.colours.slice(0, 8).map((c, i) => <span key={i} className="flex-1" style={{ background: c.hex }} />)}
+        </div>
+      )}
       <p className="m-0 hidden text-xs text-muted-foreground lg:block">
         {style.placement === 'spots' && 'Drag a ring to move a colour. Arrow keys nudge a focused ring.'}
         {style.placement === 'ramp' && 'Drag the handles on the bar to set where each colour sits.'}
         {style.placement === 'center' && 'Drag the ring to move the centre, and the handles to set where each colour sits.'}
+        {style.placement === 'stack' && 'The first colour is the front band, the last is the ground behind the stack. Reorder the colours to restack the bands.'}
         {style.placement === 'bands' && 'The first colour is the deep end of the light, the last the bright end. Drag the lines on the bar to set how far each colour reaches.'}
       </p>
     </div>

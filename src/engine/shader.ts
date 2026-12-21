@@ -234,16 +234,9 @@ const BODIES: Record<StyleId, string> = {
     c = mix(ramp(idx / (layers - 1.0) - 0.5/layers), ramp((idx + 1.0) / (layers - 1.0) - 0.5/layers), k);
     c.x += 0.03 * (1.0 - abs(f - 0.5) * 2.0);`,
 
+  // Melt is drawn by the original Gradient Builder code (engine/pro/melt); this body is never used.
   melt: `
-    float bands = floor(3.0 + u_p.x * 10.0);
-    float drip = (fbm3(vec2(uv.x*asp*mix(1.5, 5.0, u_p.z), t*0.05 + u_seed*4.0)) - 0.5);
-    float y = uv.y + u_p.y * 0.22 * drip + 0.04 * sin(uv.x*asp*mix(2.0, 9.0, u_p.z) + t*0.3);
-    float s = clamp(y, 0.0, 1.0) * bands;
-    float k = floor(s) + smoothstep(0.35, 1.0, fract(s));
-    c = ramp(k / bands);
-    vec2 g = (uv - vec2(0.5, 0.72)) * vec2(asp * 0.55, 1.6);
-    c.x += u_p.w * 0.22 * exp(-dot(g, g) * 3.0);
-    c.yz *= 1.0 + u_p.w * 0.25;`,
+    c = ramp(uv.y);`,
 
   aurora: `
     float x = uv.x + u_p.y * 0.18 * sin(uv.y*2.5 + fbm3(uv*1.5 + u_seed*7.0 + t*0.06)*5.0);

@@ -4,7 +4,7 @@ export type Family = 'soft' | 'lines' | 'shapes' | 'scenes';
 
 /** How colours are placed: rings on the canvas, stops on the ramp bar, a centre ring + ramp,
  * or bands in list order whose ends are dragged on the bar (Rang). */
-export type Placement = 'spots' | 'ramp' | 'center' | 'bands';
+export type Placement = 'spots' | 'ramp' | 'center' | 'bands' | 'stack';
 
 export interface Param {
   key: string;
@@ -61,8 +61,9 @@ export const STYLES: StyleDef[] = [
     params: [P('tilt', 'Tilt', 0.5), P('curve', 'Curve', 0.55), P('brush', 'Brush', 0.5)] },
   { id: 'kasane', name: 'Kasane', family: 'soft', placement: 'ramp', hint: 'Soft layers stacked like folded silk.',
     params: [P('layers', 'Layers', 0.3, int(3, 12)), P('blend', 'Blend', 0.6), P('melt', 'Melt', 0.5), P('tilt', 'Tilt', 0.5)] },
-  { id: 'melt', name: 'Melt', family: 'soft', placement: 'ramp', hint: 'Bands that drip into each other, with a glow.',
-    params: [P('bands', 'Bands', 0.3, int(3, 13)), P('melt', 'Melt', 0.6), P('peaks', 'Peaks', 0.4), P('glow', 'Glow', 0.6)] },
+  // Drawn by the original Gradient Builder code (engine/pro/melt), with its own dials.
+  { id: 'melt', name: 'Melt', family: 'soft', placement: 'stack', hint: 'Liquid bands of colour that swell, hang and fuse, with a glow at every seam.',
+    params: [] },
   { id: 'aurora', name: 'Aurora', family: 'soft', placement: 'ramp', hint: 'Glowing curtains over the darkest colour.',
     params: [P('height', 'Height', 0.5), P('wave', 'Wave', 0.5), P('glow', 'Glow', 0.6)] },
   { id: 'silk', name: 'Silk', family: 'soft', placement: 'ramp', hint: 'Folded fabric with a soft sheen.',

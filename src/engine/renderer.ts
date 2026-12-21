@@ -3,6 +3,7 @@ import { hexToLab, lightness } from './color';
 import type { StyleId } from '../data/styles';
 import { centerOf, paramsOf, type Design } from '../state/design';
 import { paintRang } from './pro/rang';
+import { paintMelt } from './pro/melt';
 
 // Copies a picture onto the canvas (Rang is drawn by the original code on a 2D canvas first).
 const BLIT = `precision mediump float;
@@ -22,6 +23,7 @@ export class Renderer {
   private buf: WebGLBuffer;
   private programs = new Map<StyleId, { prog: WebGLProgram; u: Uniforms }>();
   private blit: { prog: WebGLProgram; tex: WebGLTexture; res: WebGLUniformLocation | null } | null = null;
+  /** The 2D picture the original Gradient Builder code paints (Rang, Melt), and what it was painted from. */
   private rang: { canvas: HTMLCanvasElement | OffscreenCanvas; key: string } | null = null;
 
   constructor(canvas: HTMLCanvasElement | OffscreenCanvas, opts: { preserve?: boolean } = {}) {
@@ -69,11 +71,12 @@ export class Renderer {
     return this.gl.getParameter(this.gl.MAX_RENDERBUFFER_SIZE) as number;
   }
 
-  /** Rang: the original drawing, cached until its inputs change (it does not move). */
-  private renderRang(d: Design, width: number, height: number) {
+  /** Rang and Melt: the original drawing, painted again only when its inputs (or, for Melt, the time) change. */
+  private renderRang(d: Design, width: number, height: number, time = 0) {
     const { gl } = this;
     const stops = d.colours.map((c) => c.hex);
-    const key = JSON.stringify([width, height, stops, d.divs, d.rang]);
+    const melt = d.style === 'melt';
+    const key = JSON.stringify(melt ? [width, height, stops, d.melt, time] : [width, height, stops, d.divs, d.rang]);
     if (!this.rang) {
       const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
       this.rang = { canvas: c, key: '' };
@@ -83,7 +86,8 @@ export class Renderer {
       pic.canvas.width = width;
       pic.canvas.height = height;
       const ctx = pic.canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-      paintRang(ctx, width, height, stops, d.divs, d.rang ?? {});
+      if (melt) paintMelt(ctx, width, height, stops, d.melt ?? {}, time);
+      else paintRang(ctx, width, height, stops, d.divs, d.rang ?? {});
       pic.key = key;
       this.uploadBlit(pic.canvas);
     }
@@ -121,12 +125,12 @@ export class Renderer {
 
   render(d: Design, width: number, height: number, time = 0) {
     const { gl } = this;
-    if (d.style === 'rang') {
+    if (d.style === 'rang' || d.style === 'melt') {
       if (this.canvas.width !== width || this.canvas.height !== height) {
         this.canvas.width = width;
         this.canvas.height = height;
       }
-      this.renderRang(d, width, height);
+      this.renderRang(d, width, height, time);
       return;
     }
     const { prog, u } = this.program(d.style);
