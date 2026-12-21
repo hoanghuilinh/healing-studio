@@ -85,7 +85,7 @@ Mức: **Cao** ảnh hưởng việc chính; **Vừa** gây chậm hoặc khó h
 | 3 | Color picker, Slider có số, thanh điều khiển trên canvas, Export dialog, Toast có Undo | Test mới cho từng thứ |
 | 4 | Gallery, Palettes, Saved (Sheet), What's new (Popover), trang 404 | axe 0 lỗi |
 | 5 | SEO: `/gradients/[slug]` 34 trang, ảnh OG từng kiểu, sitemap (theo `ke-hoach-seo.md`). **Xong 21/12**: tên Healing Studio, tên miền Vercel, tiếng Anh | Lighthouse SEO 100 (chạy khi deploy) |
-| 6 | Chuyển động, bảng lệnh Cmd/Ctrl+K, worker cho ảnh kiểu. **Xong 21/12**, trừ video vòng lặp liền (#18): cần sửa thời gian trong từng shader, để làm riêng | Không giật khi kéo trên máy tầm trung |
+| 6 | Chuyển động, bảng lệnh Cmd/Ctrl+K, worker cho ảnh kiểu. **Xong 21/12**, cả video vòng lặp liền (#18): trộn hình ở t và t trừ độ dài clip, không phải sửa shader | Không giật khi kéo trên máy tầm trung |
 
 Ước lượng 4 đến 6 phiên. Bản 1.0 vẫn chạy trên Vercel tới khi bước 2 xong; làm trên nhánh dài `claude/v2`, merge từng bước vào nhánh đó, xong bước 2 mới đưa lên `main`.
 

@@ -6,7 +6,8 @@
 **v2, bước 6 đã lên `main` (PR #17):** đổi kiểu thì canvas mờ dần 200ms; thẻ kiểu trong Studio chạy khi rê chuột (một canvas WebGL dùng chung, WebKit không còn báo quá nhiều context); bảng lệnh Cmd/Ctrl+K và nút Search trên header (kiểu, palette, mẫu Gallery, lệnh); 34 ảnh kiểu vẽ trong Web Worker bằng OffscreenCanvas (`src/engine/thumbs.ts`, tự quay về luồng chính nếu trình duyệt không hỗ trợ). Sửa lỗi: đóng bảng chọn màu từng thêm một bước Undo thừa. Chưa làm: video vòng lặp liền.
 **v2, bước 5 (SEO) đã lên `main` (PR #16):** 34 trang `/gradients/<tên>-gradient` dựng sẵn thành HTML tĩnh (giới thiệu riêng từng kiểu, ảnh lớn, 3 ví dụ bảng màu, cách làm, câu hỏi thường gặp, JSON-LD `WebApplication` và `FAQPage`, canonical, ảnh chia sẻ riêng), trang `/gradients`, `sitemap.xml`, `robots.txt`. Ảnh vẽ bằng chính renderer qua `npm run images`; `og.jpg` vẽ lại với tên Healing Studio. Studio mở được từ link `/?style=conic&palette=lagoon`. `src/proxy.ts` trả 404 ngay cho kiểu không có. Lighthouse chưa chạy (cần bản deploy).
 **v2, bước 1 đến 4 đã lên `main` (PR #11, #12, #13). Bước 4:** Gallery chạy chuyển động khi rê chuột, có nút Copy CSS và Open in Studio; Saved thành ngăn kéo; What's new thành popover cạnh logo, chấm vàng tới khi đọc; thêm ghi chú bản 2.0 vào What's new. **Bước 3:** bảng chọn màu riêng (Popover: vùng màu, hue, hex, ống hút màu, màu gần đây; mở từ ô màu hoặc bấm vòng màu trên canvas), Slider shadcn có số, thanh điều khiển nổi trên canvas (Play/Pause, tốc độ 0.5× / 1× / 2×, khung 16:9 / 1:1 / 9:16 / Free, toàn màn hình; phím Space để chạy hoặc dừng), hộp thoại Export 3 tab (Image: cỡ, PNG / JPG / WebP, tên file, khung xem trước, Copy image; Video; CSS), toast Sonner có Undo. Production vẫn là bản 1.0 (deploy tự động đã tắt).
-**Tiếp theo:** Linh gửi sitemap cho Google Search Console (xem "Việc Linh cần làm"). Lần deploy sau sẽ đưa chuyển hướng từ địa chỉ cũ lên mạng. Việc còn lại của v2: video vòng lặp liền.
+**Kế hoạch v2 đã xong hết** (nhánh `claude/video-loop`: video "Seamless loop", bật sẵn trong tab Video; thẻ xác minh Google đọc từ biến `GOOGLE_SITE_VERIFICATION`). Web Analytics đã bật (21/12).
+**Tiếp theo:** Linh lấy mã xác minh Google Search Console (xem "Việc Linh cần làm"); Claude đặt biến trên Vercel rồi deploy một lần, đưa lên cùng lúc chuyển hướng địa chỉ cũ và video lặp liền. Sau đó gửi `sitemap.xml` trong Search Console.
 **Repo:** GitHub đã đổi tên thành `hoanghuilinh/healing-studio` (Public). Link cũ `gradient-studio` vẫn tự chuyển hướng.
 **Chạy ở máy Linh** (không còn phiên cloud): cài trình duyệt cho e2e một lần bằng `npx playwright install chromium webkit`.
 
@@ -52,8 +53,7 @@
 ## Việc Linh cần làm
 
 **Nên làm sớm**
-- Gửi sitemap cho Google: mở https://search.google.com/search-console , thêm property loại "URL prefix" là `https://healingstudio.vercel.app`, xác minh bằng thẻ HTML (gửi mã cho Claude để gắn vào trang, cần 1 lần deploy) rồi vào Sitemaps, nhập `sitemap.xml`.
-- Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/healing-studio/analytics (nút Enable).
+- Gửi sitemap cho Google: mở https://search.google.com/search-console , thêm property loại "URL prefix" là `https://healingstudio.vercel.app`, chọn xác minh bằng "HTML tag" và gửi Claude phần `content="..."` (chỉ mã, không cần cả thẻ). Claude đặt `GOOGLE_SITE_VERIFICATION` trên Vercel và deploy; sau đó Linh bấm Verify rồi vào Sitemaps, nhập `sitemap.xml`.
 - Thử bản thật trên điện thoại theo `docs/kiem-tra-dien-thoai.md`.
 - Tên miền riêng (nếu sau này mua): gắn tại https://vercel.com/hoanghuilinhs-projects/healing-studio/settings/domains rồi đổi `SITE_URL` và chuyển hướng trong `next.config.ts`.
 

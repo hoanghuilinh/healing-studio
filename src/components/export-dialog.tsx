@@ -55,7 +55,7 @@ interface Props {
   css: { css: string; exact: boolean };
   onImage: (w: number, h: number, type: ImageType, name: string) => void;
   onCopyImage: (size: ExportSize) => void;
-  onVideo: (size: VideoSize, name: string) => void;
+  onVideo: (size: VideoSize, name: string, loop: boolean) => void;
   onCopyCss: () => void;
 }
 
@@ -118,6 +118,7 @@ export function ExportDialog(p: Props) {
   // null = follow the size; a string = the person typed their own name.
   const [imageName, setImageName] = useState<string | null>(null);
   const [videoName, setVideoName] = useState<string | null>(null);
+  const [loop, setLoop] = useState(true);
 
   const px = (s: ExportSize) => (s.w ? { w: s.w, h: s.h } : p.canvasPixels());
   const img = px(size);
@@ -179,9 +180,16 @@ export function ExportDialog(p: Props) {
                 <p className="text-sm text-muted-foreground">
                   Records the gradient moving, as {p.videoExt === 'mp4' ? 'MP4' : 'WebM'}. Keep this tab open while it records.
                 </p>
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
+                  <input type="checkbox" className="mt-0.5 accent-foreground" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
+                  <span className="flex flex-col">
+                    <span className="font-medium">Seamless loop</span>
+                    <span className="text-xs text-muted-foreground">The end flows into the start, so it repeats without a jump. Best for website backgrounds.</span>
+                  </span>
+                </label>
                 <NameField value={videoName ?? defaultVideoName} ext={p.videoExt} onChange={setVideoName} />
                 <Actions>
-                  <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onVideo(video, (videoName ?? defaultVideoName).trim() || defaultVideoName)}>
+                  <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onVideo(video, (videoName ?? defaultVideoName).trim() || defaultVideoName, loop)}>
                     <Icon name="download" /> {p.busy ?? 'Record video'}
                   </button>
                 </Actions>
