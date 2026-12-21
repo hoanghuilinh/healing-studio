@@ -50,16 +50,57 @@ test('How to make it: four steps true to each style, and every example picture e
   }
 });
 
+test('home page lists the tools and is in the sitemap', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Healing Studio' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Gradient generator/ })).toHaveAttribute('href', '/tools/gradient');
+  await expect(page.getByRole('link', { name: 'Tools' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: 'On the way' })).toBeVisible();
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toMatch(/<loc>[^<]*\/tools\/gradient<\/loc>/);
+  const tool = await (await request.get('/tools/gradient')).text();
+  expect(tool).toMatch(/rel="canonical" href="[^"]*\/tools\/gradient"/);
+});
+
+test('old links to the gradient tool still work', async ({ page, request, context, browserName }) => {
+  // ?style= links move on the server, keeping the query.
+  const res = await request.get('/?style=conic&palette=lagoon', { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers().location).toBe('/tools/gradient?style=conic&palette=lagoon');
+  await page.goto('/?style=conic&palette=lagoon');
+  await expect(page.locator('.bar-title')).toContainText('Lagoon', { timeout: 20_000 });
+
+  // # views move on in the browser.
+  await page.goto('/#gallery');
+  await expect(page).toHaveURL(/\/tools\/gradient#gallery$/);
+  await expect(page.getByRole('heading', { name: 'Gallery' })).toBeVisible();
+
+  // Share links made before the move (/#d=...) open the shared design.
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/tools/gradient?style=conic&palette=lagoon');
+    await expect(page.locator('.bar-title')).toContainText('Lagoon', { timeout: 20_000 });
+    await page.getByRole('button', { name: 'Share' }).click();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(link).toContain('/tools/gradient#d=');
+    const other = await context.newPage();
+    await other.goto(link.replace('/tools/gradient#d=', '/#d='));
+    await expect(other).toHaveURL(/\/tools\/gradient/);
+    await expect(other.locator('.bar-title')).toContainText('Lagoon', { timeout: 20_000 });
+    await expect(other.locator('.bar-title')).toContainText('Conic');
+  }
+});
+
 test('a style page opens that style and palette in the Studio', async ({ page }) => {
   await page.goto('/gradients/conic-gradient');
   const link = page.getByRole('link', { name: 'Conic in Lagoon' });
-  await expect(link).toHaveAttribute('href', '/?style=conic&palette=lagoon');
+  await expect(link).toHaveAttribute('href', '/tools/gradient?style=conic&palette=lagoon');
   // Open the address the way a visitor would land on it: a full page load.
   await page.goto((await link.getAttribute('href'))!);
   // A cold load of the Studio (WebGL, 34 thumbnails) can take a while on CI.
   await expect(page.locator('.bar-title')).toContainText('Conic', { timeout: 20_000 });
   await expect(page.locator('.bar-title')).toContainText('Lagoon');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/tools\/gradient$/);
 });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -67,7 +108,7 @@ for (const theme of ['light', 'dark'] as const) {
     test(`style pages: no axe violations, ${theme}, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
-      for (const path of ['/gradients', '/gradients/aurora-gradient']) {
+      for (const path of ['/', '/gradients', '/gradients/aurora-gradient']) {
         await page.goto(path);
         const { violations } = await axe(page);
         expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);

@@ -8,7 +8,7 @@ import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
-const description = 'Free, open source gradient generator. Pick from 34 styles such as mesh, aurora, waves and grain, set your colours, then export PNG up to 5K, CSS or video.';
+const description = 'Free, open source design tools that run in your browser. Start with the gradient generator: 34 styles, PNG up to 5K, SVG, CSS and video.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -22,9 +22,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'Healing Studio',
-    title: 'Healing Studio: free gradient generator',
-    description: '34 styles, from mesh and aurora to waves and grain. Export PNG up to 5K, CSS or video. Free and open source.',
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Healing Studio over a violet aurora gradient' }],
+    title: 'Healing Studio: free design tools in your browser',
+    description: 'Free, open source design tools for designers, starting with a gradient generator. No sign-up, your files stay on your device.',
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Healing Studio over a gradient' }],
   },
   twitter: { card: 'summary_large_image' },
   other: {

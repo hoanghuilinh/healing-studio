@@ -2,7 +2,7 @@ import { axe } from './axe';
 import { expect, test } from '@playwright/test';
 
 test('colour picker edits a colour, and undo brings it back', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   const swatch = page.getByRole('button', { name: /^Edit Lapis/ });
   await swatch.click();
   // The name follows the colour (Lapis becomes "Colour 2"), so find the field by its start.
@@ -19,13 +19,13 @@ test('colour picker edits a colour, and undo brings it back', async ({ page }) =
 });
 
 test('clicking a ring on the canvas opens the picker for that colour', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   await page.getByRole('button', { name: /^Lapis: drag to move/ }).click();
   await expect(page.getByRole('textbox', { name: 'Hex code of Lapis' })).toHaveValue('#1E50A2');
 });
 
 test('shuffle shows a toast whose Undo puts the rings back', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   const ring = page.getByRole('button', { name: /^Lapis: drag to move/ });
   const before = await ring.getAttribute('style');
   await page.getByRole('button', { name: 'Shuffle' }).click();
@@ -36,7 +36,7 @@ test('shuffle shows a toast whose Undo puts the rings back', async ({ page }) =>
 
 test('canvas bar: shape, play and speed', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   const bar = page.getByRole('toolbar', { name: 'Canvas' });
   await bar.getByRole('button', { name: '1:1' }).click();
   const canvas = page.locator('.stage');
@@ -54,7 +54,7 @@ test('canvas bar: shape, play and speed', async ({ page }) => {
 for (const theme of ['light', 'dark'] as const) {
   test(`colour picker and Export dialog: no axe violations, ${theme}`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
-    await page.goto('/');
+    await page.goto('/tools/gradient');
     await page.getByRole('button', { name: /^Edit Lapis/ }).click();
     await expect(page.getByRole('textbox', { name: 'Hex code of Lapis' })).toBeVisible();
     let { violations } = await axe(page);
@@ -72,7 +72,7 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 test('gallery: card actions copy CSS and open the design in the Studio', async ({ page, context, browserName }) => {
-  await page.goto('/#gallery');
+  await page.goto('/tools/gradient#gallery');
   const card = page.locator('.g-card').first();
   await expect(card.locator('img')).toHaveCount(1, { timeout: 30_000 });
   await card.hover();
@@ -87,7 +87,7 @@ test('gallery: card actions copy CSS and open the design in the Studio', async (
 });
 
 test('saved drawer: save, open from the drawer, delete with undo; old #saved links open it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   await page.locator('.style-card', { hasText: 'Mist' }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.locator('.style-card', { hasText: 'Aurora' }).click();
@@ -98,7 +98,7 @@ test('saved drawer: save, open from the drawer, delete with undo; old #saved lin
   await expect(drawer).toHaveCount(0);
   await expect(page.locator('.bar-title')).toContainText('Mist');
 
-  await page.goto('/#saved');
+  await page.goto('/tools/gradient#saved');
   await expect(drawer).toBeVisible();
   await drawer.getByRole('button', { name: /^Delete/ }).click();
   await expect(drawer).toContainText('Nothing saved yet');
@@ -107,7 +107,7 @@ test('saved drawer: save, open from the drawer, delete with undo; old #saved lin
 });
 
 test("what's new: the dot goes once read", async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   await page.getByRole('button', { name: "What's new, unread" }).click();
   await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -116,7 +116,7 @@ test("what's new: the dot goes once read", async ({ page }) => {
 });
 
 test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {
-  await page.goto('/#palettes');
+  await page.goto('/tools/gradient#palettes');
   // The app renders in the browser; wait for it before pressing keys.
   await page.getByRole('button', { name: 'Search', exact: true }).waitFor();
   await page.locator('body').press('ControlOrMeta+k');
@@ -139,7 +139,7 @@ test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {
 test('video export records a seamless loop by default', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Recording runs once, in Chromium');
   test.setTimeout(120_000);
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Export' });
   await dialog.getByRole('tab', { name: 'Video' }).click();
@@ -157,7 +157,7 @@ test('video export records a seamless loop by default', async ({ page, browserNa
 
 test('people can report an issue from the app and the style pages', async ({ page }) => {
   const url = 'https://github.com/hoanghuilinh/healing-studio/issues/new/choose';
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   await page.getByRole('button', { name: /^What's new/ }).click();
   await expect(page.getByRole('link', { name: 'Report an issue' })).toHaveAttribute('href', url);
   await page.goto('/gradients/aurora-gradient');
@@ -165,7 +165,7 @@ test('people can report an issue from the app and the style pages', async ({ pag
 });
 
 test('Rang: the original forms, presets and colour sets', async ({ page, context, browserName }) => {
-  await page.goto('/?style=rang');
+  await page.goto('/tools/gradient?style=rang');
   await expect(page.locator('.bar-title')).toContainText('Ocaso');
   const form = page.getByRole('group', { name: 'Form' });
   await expect(form.getByRole('button', { name: 'Lens' })).toHaveAttribute('aria-pressed', 'true');
@@ -198,7 +198,7 @@ test('Rang: the original forms, presets and colour sets', async ({ page, context
 });
 
 test('Melt: the original dials, direction and colour sets', async ({ page }) => {
-  await page.goto('/?style=melt');
+  await page.goto('/tools/gradient?style=melt');
   await expect(page.locator('.bar-title')).toContainText('Molten');
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
   await expect(inspector.getByRole('slider', { name: /^Melt,/ })).toHaveAttribute('aria-valuetext', '52%');
@@ -219,7 +219,7 @@ test('Melt: the original dials, direction and colour sets', async ({ page }) => 
 });
 
 test('Kasane: the original Pro dials and colour sets', async ({ page }) => {
-  await page.goto('/?style=kasane');
+  await page.goto('/tools/gradient?style=kasane');
   await expect(page.locator('.bar-title')).toContainText('January sunrise');
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
   await expect(inspector.getByRole('slider', { name: /^Blend,/ })).toHaveAttribute('aria-valuetext', '85%');
@@ -238,7 +238,7 @@ test('Kasane: the original Pro dials and colour sets', async ({ page }) => {
 });
 
 test('Finish: Soften for every Pro style, Noise for Melt only', async ({ page }) => {
-  await page.goto('/?style=melt');
+  await page.goto('/tools/gradient?style=melt');
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
   const soften = inspector.getByRole('slider', { name: /^Soften,/ });
   await expect(soften).toHaveAttribute('aria-valuetext', '0px');
@@ -249,14 +249,14 @@ test('Finish: Soften for every Pro style, Noise for Melt only', async ({ page })
   // The Effects grain belongs to the other styles.
   await expect(inspector.getByRole('heading', { name: 'Effects' })).toHaveCount(0);
 
-  await page.goto('/?style=kasane');
+  await page.goto('/tools/gradient?style=kasane');
   await expect(inspector.getByRole('slider', { name: /^Soften,/ })).toBeVisible();
   await expect(inspector.getByRole('slider', { name: /^Noise,/ })).toHaveCount(0);
 });
 
 test('phone: Adjust sliders show their thumbs, and Export fits on screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto('/?style=melt');
+  await page.goto('/tools/gradient?style=melt');
   // The Adjust tab is hidden while the page loads; its sliders must still show a thumb once opened.
   await page.getByRole('button', { name: 'Adjust', exact: true }).click();
   const soften = page.getByRole('slider', { name: /^Soften,/ });

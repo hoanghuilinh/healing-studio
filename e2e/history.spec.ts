@@ -4,7 +4,7 @@ const pick = (page: import('@playwright/test').Page, name: string) =>
   page.locator('.style-card', { has: page.locator('.style-name', { hasText: new RegExp(`^${name}$`) }) }).click();
 
 test('undo and redo, by button and by keyboard', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   const title = page.locator('.bar-title');
   const undo = page.getByRole('button', { name: /^Undo/ });
   const redo = page.getByRole('button', { name: /^Redo/ });
@@ -28,7 +28,7 @@ test('undo and redo, by button and by keyboard', async ({ page }) => {
 });
 
 test('? opens the keyboard shortcuts', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   await page.locator('.bar-title').waitFor();
   await page.locator('body').press('?');
   const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });

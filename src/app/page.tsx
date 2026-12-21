@@ -1,5 +1,87 @@
-import { StudioLoader } from './studio-loader';
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { STYLES } from '@/data/styles';
+import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
+
+export const metadata: Metadata = {
+  title: 'Healing Studio: free design tools in your browser',
+  description: 'Free, open source design tools that run in your browser. Start with the gradient generator: 34 styles, PNG up to 5K, 16-bit PNG, SVG, CSS and video. No sign-up, your files never leave your device.',
+  alternates: { canonical: '/' },
+};
+
+// The gradient tool used to live here. Its share links (/#d=...) and views (#gallery, #palettes,
+// #saved, #news) only exist after the #, which the server never sees, so they move on here,
+// before the page paints. /?style= links move on the server (next.config.ts).
+const forwardOldLinks = `if(location.hash.length>1)location.replace('${GRADIENT_TOOL}'+location.hash)`;
+
+/** Tools on the way, in the order of docs/ke-hoach-v3.md. */
+const NEXT = [
+  { name: 'Screenshot studio', text: 'Your UI on a gradient, with rounded corners, a shadow and a browser or phone frame.' },
+  { name: 'Social images', text: 'Share cards and banners from your logo, a title and a gradient.' },
+  { name: 'Logo grid', text: 'Golden circles, diagonals and keylines to draw a logo on, exported as SVG.' },
+  { name: 'App icons', text: 'Your SVG logo as iOS, Android, macOS and web icons, with gradient, glass and shadow.' },
+  { name: 'Image effects', text: 'Grain, duotone, halftone and more on your own pictures.' },
+  { name: 'Showcase videos', text: 'Your designs moving in a short video or GIF, from a template.' },
+  { name: 'Brand intros', text: 'Your SVG logo animated into an intro or outro.' },
+  { name: 'Mockups', text: 'Your design placed in a scene: phone, laptop, poster.' },
+];
+
+const card = 'group flex flex-col overflow-hidden rounded-2xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring';
 
 export default function Home() {
-  return <StudioLoader />;
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: forwardOldLinks }} />
+      <SiteHeader current="tools" />
+      <main className="mx-auto w-full max-w-[1360px] px-4 pt-8 sm:px-6 lg:pt-12">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Healing Studio</h1>
+        <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
+          Free design tools that run in your browser. No sign-up, nothing to install, and your files never leave your device.
+        </p>
+
+        <section aria-labelledby="tools" className="mt-10">
+          <h2 id="tools" className="sr-only">Tools</h2>
+          <ul className="grid gap-5 md:grid-cols-2">
+            <li>
+              <a href={GRADIENT_TOOL} className={card}>
+                <Image src="/gradients/aurora-gradient.webp" alt="" width={1600} height={900} priority sizes="(min-width: 768px) 50vw, 100vw" className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
+                <span className="flex flex-col gap-1 p-5">
+                  <span className="text-xl font-semibold tracking-tight">Gradient generator</span>
+                  <span className="text-[15px] text-muted-foreground">
+                    {STYLES.length} styles, from mesh and aurora to Rang and Melt. Export PNG up to 5K (true 16-bit for Pro styles), SVG, CSS, HTML, React or video.
+                  </span>
+                  <span className="mt-2 text-sm font-semibold underline-offset-4 group-hover:underline">Open the gradient generator</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <Link href="/gradients" className={card}>
+                <Image src="/gradients/rang-gradient.webp" alt="" width={1600} height={900} sizes="(min-width: 768px) 50vw, 100vw" className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
+                <span className="flex flex-col gap-1 p-5">
+                  <span className="text-xl font-semibold tracking-tight">Gradient styles</span>
+                  <span className="text-[15px] text-muted-foreground">Every style with examples and tips. Pick one and open it ready to edit.</span>
+                  <span className="mt-2 text-sm font-semibold underline-offset-4 group-hover:underline">Browse {STYLES.length} styles</span>
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="next" className="mt-14">
+          <h2 id="next" className="text-2xl font-semibold tracking-tight">On the way</h2>
+          <p className="mt-1 text-sm text-muted-foreground">More tools for designers, built the same way: free, in your browser, ready to export.</p>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {NEXT.map((t) => (
+              <li key={t.name} className="flex flex-col gap-1 rounded-2xl bg-muted p-4">
+                <span className="text-[15px] font-semibold">{t.name}</span>
+                <span className="text-sm text-muted-foreground">{t.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
+  );
 }
