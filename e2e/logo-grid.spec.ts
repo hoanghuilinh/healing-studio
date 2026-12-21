@@ -1,6 +1,9 @@
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 
+/** The tool itself, not the poster shown before its script runs (both have the h1). */
+const toolReady = (page: Page) => page.getByRole('group', { name: 'Panels', includeHidden: true }).waitFor({ state: 'attached' });
+
 const download = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Download' });
 const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" onload="alert(1)"><script>alert(2)</script><circle cx="100" cy="100" r="60" fill="#2F6BFF"/></svg>';
 
@@ -46,7 +49,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/logo-grid');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await toolReady(page);
     let { violations } = await axe(page);
     expect(violations.map((v) => `1280 ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.setViewportSize({ width: 375, height: 812 });

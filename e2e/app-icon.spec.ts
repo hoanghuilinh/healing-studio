@@ -1,6 +1,9 @@
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 
+/** The tool itself, not the poster shown before its script runs (both have the h1). */
+const toolReady = (page: Page) => page.getByRole('group', { name: 'Panels', includeHidden: true }).waitFor({ state: 'attached' });
+
 /** Files in a stored (uncompressed) ZIP, by path. */
 function unzip(buf: Buffer) {
   const files = new Map<string, Buffer>();
@@ -57,7 +60,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/app-icon');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await toolReady(page);
     let { violations } = await axe(page);
     expect(violations.map((v) => `1280 ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.setViewportSize({ width: 375, height: 812 });

@@ -17,7 +17,8 @@ import { BACKGROUNDS, draftBackground, type Background } from '@/lib/backgrounds
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
-const PREVIEW_MAX = 1600;
+// The preview shows at most about 650 css px wide: 1200 stays sharp on 2x screens and draws faster on opening.
+const PREVIEW_MAX = 1200;
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 const FORMATS: { type: ImageType; label: string; ext: string }[] = [
   { type: 'image/png', label: 'PNG', ext: 'png' },

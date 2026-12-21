@@ -7,6 +7,8 @@ import type { Page } from '@playwright/test';
  * Endless animations (spinners, the moving canvas) are not waited for.
  */
 export async function axe(page: Page) {
+  // Two frames first: WebKit starts an opening animation a frame late, and would look settled.
+  await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
   await page.waitForFunction(() =>
     document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity),
   );

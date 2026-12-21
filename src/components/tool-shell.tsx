@@ -98,3 +98,24 @@ export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode
     </main>
   );
 }
+
+/**
+ * What a tool shows before its script runs (the tools render in the browser only): its header
+ * and a picture of what it makes. It is in the first HTML, so people and search engines see
+ * the tool's name and something to look at straight away; the tool replaces it once loaded.
+ */
+export function ToolPoster({ name, image }: { name: string; image: string }) {
+  return (
+    <div className="flex min-h-svh flex-col bg-background text-foreground" aria-busy="true">
+      <header className="flex h-[57px] items-center gap-3 border-b border-border bg-card px-4">
+        <Brand compact />
+        <span aria-hidden="true" className="text-muted-foreground">/</span>
+        <h1 className="min-w-0 truncate text-[15px] font-medium">{name}</h1>
+      </header>
+      <div className="flex flex-1 items-start justify-center p-3 lg:items-center lg:p-5">
+        { }
+        <img src={image} alt="" width={1600} height={900} fetchPriority="high" className="h-auto max-h-[40svh] w-auto max-w-full rounded-lg lg:max-h-[70svh]" />
+      </div>
+    </div>
+  );
+}

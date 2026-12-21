@@ -206,12 +206,16 @@ if (!only.length || only.includes('tools')) {
     await writeFile(file, Buffer.from(out, 'base64'));
   }
 
-  // Image effects: its own sample (the screenshot studio picture, drawn above) in duotone with halftone.
+  // Image effects: its own sample (the screenshot studio picture, drawn above) in duotone.
   await shot.evaluate(() => localStorage.clear());
   await shot.goto(`${BASE}/tools/image-effects`);
   await shot.getByRole('button', { name: 'Night and pink' }).click();
-  await shot.getByRole('slider', { name: 'Halftone' }).focus();
-  for (let i = 0; i < 3; i++) await shot.keyboard.press('Shift+ArrowRight');
+  // Duotone and a light colour split only: grain and halftone dots do not compress (over 500 kB),
+  // and this picture is shown on the home page and as the tool's poster.
+  await shot.getByRole('slider', { name: 'Colour split' }).focus();
+  await shot.keyboard.press('Shift+ArrowRight');
+  await shot.getByRole('slider', { name: 'Grain' }).focus();
+  await shot.keyboard.press('Home');
   await shot.waitForTimeout(1500);
   await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'WebP' }).click();
   const [fxDl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
