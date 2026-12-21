@@ -159,7 +159,7 @@ test('people can report an issue from the app and the style pages', async ({ pag
   const url = 'https://github.com/hoanghuilinh/healing-studio/issues/new/choose';
   await page.goto('/tools/gradient');
   await page.getByRole('button', { name: /^What's new/ }).click();
-  await expect(page.getByRole('link', { name: 'Report an issue' })).toHaveAttribute('href', url);
+  await expect(page.locator('[data-slot=popover-content]').getByRole('link', { name: 'Report an issue' })).toHaveAttribute('href', url);
   await page.goto('/gradients/aurora-gradient');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Report an issue' })).toHaveAttribute('href', url);
 });
