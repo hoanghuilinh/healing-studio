@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { STYLES } from '@/data/styles';
 import { siteUrl } from '@/lib/site';
-import { GRADIENT_TOOL, LOGO_GRID_TOOL, SCREENSHOT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
+import { APP_ICON_TOOL, GRADIENT_TOOL, LOGO_GRID_TOOL, SCREENSHOT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
 
 export const metadata: Metadata = {
   title: 'Healing Studio: free design tools in your browser',
@@ -18,7 +18,6 @@ const forwardOldLinks = `if(location.hash.length>1)location.replace('${GRADIENT_
 
 /** Tools on the way, in the order of docs/ke-hoach-v3.md. */
 const NEXT = [
-  { name: 'App icons', text: 'Your SVG logo as iOS, Android, macOS and web icons, with gradient, glass and shadow.' },
   { name: 'Image effects', text: 'Grain, duotone, halftone and more on your own pictures.' },
   { name: 'Showcase videos', text: 'Your designs moving in a short video or GIF, from a template.' },
   { name: 'Brand intros', text: 'Your SVG logo animated into an intro or outro.' },
@@ -42,7 +41,8 @@ const jsonLd = [
       { '@type': 'ListItem', position: 1, name: 'Gradient generator', url: `${siteUrl}${GRADIENT_TOOL}` },
       { '@type': 'ListItem', position: 2, name: 'Screenshot studio', url: `${siteUrl}${SCREENSHOT_TOOL}` },
       { '@type': 'ListItem', position: 3, name: 'Logo grid', url: `${siteUrl}${LOGO_GRID_TOOL}` },
-      { '@type': 'ListItem', position: 4, name: 'Gradient styles', url: `${siteUrl}/gradients` },
+      { '@type': 'ListItem', position: 4, name: 'Favicon and app icon', url: `${siteUrl}${APP_ICON_TOOL}` },
+      { '@type': 'ListItem', position: 5, name: 'Gradient styles', url: `${siteUrl}/gradients` },
     ],
   },
 ];
@@ -96,6 +96,18 @@ export default function Home() {
                     Golden circles, a golden spiral, grids and icon keylines over your logo. Export a vector SVG or a PNG.
                   </span>
                   <span className="mt-2 text-sm font-semibold underline-offset-4 group-hover:underline">Open the logo grid</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href={APP_ICON_TOOL} className={card}>
+                <Image src="/tools/app-icon.webp" alt="" width={1600} height={900} sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
+                <span className="flex flex-col gap-1 p-5">
+                  <span className="text-xl font-semibold tracking-tight">Favicon and app icon</span>
+                  <span className="text-[15px] text-muted-foreground">
+                    Your logo on a gradient, as favicon.ico and every web, iOS, Android and macOS icon size, in one ZIP.
+                  </span>
+                  <span className="mt-2 text-sm font-semibold underline-offset-4 group-hover:underline">Open the icon maker</span>
                 </span>
               </a>
             </li>

@@ -4,7 +4,7 @@
 
 Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Router) + React 19 + TypeScript, Tailwind 4, shadcn (preset `b27MIq36`, Base UI), vẽ bằng WebGL. Chủ dự án: Linh.
 
-v2 đã xong; đang làm v3 (studio nhiều công cụ) theo `docs/ke-hoach-v3.md`. Công cụ gradient: `src/components/` (`app.tsx` là gốc), trang `/tools/gradient`. Công cụ khác: `src/tools/<tên>/`, trang `/tools/<tên>`. Phần dùng chung: khung `src/components/tool-shell.tsx` (`Brand`, `ToolHeader`, `ToolLayout`), sáng tối `src/lib/theme.ts`, tải file `src/lib/upload.ts`, lưu trữ `src/lib/storage.ts`, class `src/lib/ui.ts`.
+v2 đã xong; đang làm v3 (studio nhiều công cụ) theo `docs/ke-hoach-v3.md`. Công cụ gradient: `src/components/` (`app.tsx` là gốc), trang `/tools/gradient`. Công cụ khác: `src/tools/<tên>/`, trang `/tools/<tên>`. Phần dùng chung: khung `src/components/tool-shell.tsx` (`Brand`, `ToolHeader`, `ToolLayout`), sáng tối `src/lib/theme.ts`, tải file `src/lib/upload.ts`, lưu trữ `src/lib/storage.ts`, nền gradient `src/lib/backgrounds.ts` + `src/components/background-picker.tsx`, ghi ZIP, ICO, PNG RGB `src/lib/files.ts`, class `src/lib/ui.ts`.
 
 ## Mở đầu mỗi phiên
 

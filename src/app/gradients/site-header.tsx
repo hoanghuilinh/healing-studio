@@ -8,6 +8,7 @@ const tab = (on: boolean) => `${link} ${on ? 'bg-card text-foreground shadow-sm'
 export const GRADIENT_TOOL = '/tools/gradient';
 export const SCREENSHOT_TOOL = '/tools/screenshot';
 export const LOGO_GRID_TOOL = '/tools/logo-grid';
+export const APP_ICON_TOOL = '/tools/app-icon';
 
 /** Header for the server-rendered pages. Tools are listed on the home page, so the nav stays short as tools are added. */
 export function SiteHeader({ current, cta = true }: { current?: 'tools' | 'styles'; cta?: boolean }) {
