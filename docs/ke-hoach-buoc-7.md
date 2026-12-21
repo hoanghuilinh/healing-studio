@@ -1,6 +1,6 @@
 # Kế hoạch bước 7: bộ máy chuyển động và video showcase
 
-Trạng thái: **Linh đã duyệt** (21/12/2026, "Duyệt tất cả theo đề xuất của bạn"). PR 7.1 và 7.2 đã làm (gộp một PR): bộ máy `src/lib/motion/`, công cụ `/tools/showcase-video`, xuất video bằng `MediaRecorder` theo thời gian thật. **Còn chờ Linh chọn thư viện ghép video** (mục 5.1): khi kiểm tra thì `mediabunny` dùng giấy phép **MPL-2.0**, không phải MIT như bản kế hoạch đầu ghi.
+Trạng thái: **Linh đã duyệt** (21/12/2026, "Duyệt tất cả theo đề xuất của bạn"). PR 7.1 và 7.2 đã làm (gộp một PR): bộ máy `src/lib/motion/`, công cụ `/tools/showcase-video`, xuất video bằng `MediaRecorder` theo thời gian thật. Linh chọn `mediabunny` (MPL-2.0) sau khi được báo giấy phép (21/12). PR 7.3 và 7.4 đã làm: xuất MP4 và WebM từng khung qua WebCodecs + `mediabunny`, GIF qua `gifenc`, quay về `MediaRecorder` khi trình duyệt thiếu WebCodecs.
 
 ## 1. Mục tiêu
 
@@ -71,8 +71,8 @@ Ghi theo thời gian thật có hai nhược điểm: máy yếu thì giật khu
 |---|---|---|
 | 7.1 (xong) | `src/lib/motion/`: easing, mô hình `Motion`, hàm vẽ một khung tại thời điểm t, 5 template; e2e vẽ khung ở t = 0, 0.5, 1 không trống | Chưa có giao diện |
 | 7.2 (xong, gộp với 7.1) | Công cụ `/tools/showcase-video`: thêm nhiều ảnh, danh sách cảnh (thêm, xoá, kéo đổi thứ tự), xem trước chạy thật, nền gradient chuyển động | Dùng `ToolLayout` |
-| 7.3 | Xuất MP4 và WebM qua WebCodecs + `mediabunny`, quay về `MediaRecorder` khi thiếu; thanh tiến độ, huỷ được | Thêm thư viện 1 |
-| 7.4 | Xuất GIF qua `gifenc` trong Web Worker | Thêm thư viện 2 |
+| 7.3 (xong) | Xuất MP4 và WebM qua WebCodecs + `mediabunny`, quay về `MediaRecorder` khi thiếu; thanh tiến độ, huỷ được | Thêm thư viện 1 |
+| 7.4 (xong, chạy trên luồng chính có nghỉ giữa các khung; Worker để sau nếu cần) | Xuất GIF qua `gifenc` trong Web Worker | Thêm thư viện 2 |
 | 7.5 | Trang SEO, 3 trang mẫu (product launch, app walkthrough, portfolio reel), ảnh thẻ, vào trang tổng hợp | |
 
 Mỗi PR có e2e và axe như các công cụ trước. Ước lượng: 7.1 và 7.2 mỗi cái một phiên, 7.3 đến 7.5 một phiên.

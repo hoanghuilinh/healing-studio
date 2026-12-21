@@ -46,28 +46,36 @@ test('showcase video: scenes draw over time; add, move and remove scenes; settin
   await expect(page.getByRole('complementary', { name: 'Scenes' }).getByRole('listitem').first()).toContainText('Every page, scrolled');
 });
 
-test('showcase video: export records a video of the whole length', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Recording runs once, in Chromium');
+test('showcase video: exports MP4 and GIF frame by frame', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Encoding runs once, in Chromium');
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/showcase-video');
-  // One short scene keeps the real-time recording quick.
+  // One short scene keeps the test quick.
   const scenes = page.getByRole('complementary', { name: 'Scenes' });
-  await scenes.getByRole('button', { name: /^2\. / }).click();
-  await page.getByRole('button', { name: 'Remove scene' }).click();
-  await scenes.getByRole('button', { name: /^2\. / }).click();
-  await page.getByRole('button', { name: 'Remove scene' }).click();
+  for (let i = 0; i < 2; i++) {
+    await scenes.getByRole('button', { name: /^2\. / }).click();
+    await page.getByRole('button', { name: 'Remove scene' }).click();
+  }
   await page.getByRole('slider', { name: 'Length' }).focus();
   await page.keyboard.press('Home');
   await expect(scenes).toContainText('1.0 s');
-  const [file] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60_000 }),
-    page.getByRole('banner').getByRole('button', { name: 'Export video' }).click(),
-  ]);
-  expect(file.suggestedFilename()).toBe('showcase-landscape.webm');
-  const data = Buffer.concat(await (await file.createReadStream()).toArray());
-  expect(data.length).toBeGreaterThan(10_000);
-  expect(data.subarray(0, 4).toString('hex')).toBe('1a45dfa3'); // WebM (EBML)
+  await expect(page.getByText(/Drawn frame by frame, usually faster/)).toBeVisible();
+
+  const save = async () => {
+    const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.getByRole('banner').getByRole('button', { name: 'Export video' }).click()]);
+    return { name: file.suggestedFilename(), data: Buffer.concat(await (await file.createReadStream()).toArray()) };
+  };
+  const mp4 = await save();
+  expect(mp4.name).toBe('showcase-landscape.mp4');
+  expect(mp4.data.subarray(4, 8).toString()).toBe('ftyp'); // an MP4 file
+  expect(mp4.data.length).toBeGreaterThan(10_000);
+
+  await page.getByRole('group', { name: 'Export format' }).getByRole('button', { name: 'GIF' }).click();
+  const gif = await save();
+  expect(gif.name).toBe('showcase-landscape.gif');
+  expect(gif.data.subarray(0, 6).toString()).toBe('GIF89a');
+  expect([gif.data.readUInt16LE(6), gif.data.readUInt16LE(8)]).toEqual([720, 405]);
 });
 
 for (const theme of ['light', 'dark'] as const) {

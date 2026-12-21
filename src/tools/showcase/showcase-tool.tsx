@@ -10,6 +10,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { Renderer, videoFormat } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
 import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
+import { encodableFormats, encodeGif, encodeVideo, type VideoFormat } from '@/lib/motion/export';
 import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -76,6 +77,9 @@ export function ShowcaseTool() {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [format, setFormat] = useState<VideoFormat | 'gif'>('mp4');
+  /** Formats this browser encodes frame by frame; null while checking, empty means real-time recording only. */
+  const [encodable, setEncodable] = useState<VideoFormat[] | null>(null);
   const [dragging, setDragging] = useState(false);
   const [font, setFont] = useState<string | null>(null);
   const [draft] = useState(draftBackground);
@@ -94,6 +98,11 @@ export function ShowcaseTool() {
   const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2));
 
   useEffect(() => { writeStored(DRAFT_KEY, motion); }, [motion]);
+  useEffect(() => {
+    let live = true;
+    encodableFormats(size.w, size.h).then((f) => { if (live) setEncodable(f); }).catch(() => { if (live) setEncodable([]); });
+    return () => { live = false; };
+  }, [size.w, size.h]);
   useEffect(() => {
     const family = fontFamily();
     Promise.all([document.fonts.load(`700 40px ${family}`), document.fonts.load(`500 40px ${family}`)]).catch(() => undefined).then(() => setFont(family));
@@ -165,8 +174,40 @@ export function ShowcaseTool() {
     setMotion((m) => ({ ...m, scenes: m.scenes.map((s) => ({ ...s, image: s.image === i ? -1 : s.image > i ? s.image - 1 : s.image })) }));
   };
 
-  /** Records the video in real time with MediaRecorder: as long to make as to watch. */
+  const save = (blob: Blob, ext: string) => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `showcase-${motion.size}.${ext}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  };
+
+  /** Draws every frame and encodes it: MP4 or WebM through WebCodecs, or a GIF. */
   const exportVideo = async () => {
+    if (format !== 'gif' && !encodable?.includes(format)) return recordRealtime();
+    setPlaying(false);
+    cancelRef.current = false;
+    const label = format === 'gif' ? 'Making GIF' : 'Exporting';
+    setBusy(`${label} 0%`);
+    const job = {
+      motion, design, width: size.w, height: size.h,
+      art: { images: pictures.map((p) => ({ image: p.image, width: p.width, height: p.height })), font: font ?? fontFamily() },
+      onProgress: (f: number) => setBusy(`${label} ${Math.round(f * 100)}%`),
+      cancelled: () => cancelRef.current,
+    };
+    try {
+      const blob = format === 'gif' ? await encodeGif(job) : await encodeVideo(job, format);
+      save(blob, format);
+      toast(`Downloaded ${format.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`);
+    } catch (e) {
+      toast(e instanceof DOMException && e.name === 'AbortError' ? 'Export stopped' : 'Export failed. Try another format.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /** Fallback where WebCodecs is missing: records in real time with MediaRecorder (as long to make as to watch). */
+  const recordRealtime = async () => {
     if (!VIDEO) { toast('This browser cannot record video. Try Chrome, Edge or Safari.'); return; }
     setPlaying(false);
     cancelRef.current = false;
@@ -206,11 +247,7 @@ export function ShowcaseTool() {
       const { default: fixWebmDuration } = await import('fix-webm-duration');
       blob = await fixWebmDuration(blob, total * 1000, { logger: false });
     }
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `showcase-${motion.size}.${VIDEO.ext}`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    save(blob, VIDEO.ext);
     setBusy(null);
     toast(`Downloaded ${W}×${H} ${VIDEO.ext.toUpperCase()}, ${total.toFixed(1)} s`);
   };
@@ -307,7 +344,16 @@ export function ShowcaseTool() {
       <Group title="Shape"><Chips label="Video shape" value={motion.size} onChange={(s) => update({ size: s })} options={Object.entries(VIDEO_SIZES).map(([id, v]) => ({ id: id as Motion['size'], label: v.label }))} /></Group>
       <Group title="Text colour"><Chips label="Text colour" value={motion.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} /></Group>
       <Group title="Frame colour"><Chips label="Frame colour" value={motion.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Group>
-      <p className="text-xs text-muted-foreground tabular-nums">Exports at {size.w}×{size.h}, 30 fps, {VIDEO ? VIDEO.ext.toUpperCase() : 'video'}. Recording takes as long as the video.</p>
+      <Group title="Export as">
+        <Chips label="Export format" value={format} onChange={setFormat} options={[{ id: 'mp4', label: 'MP4' }, { id: 'webm', label: 'WebM' }, { id: 'gif', label: 'GIF' }]} />
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {format === 'gif'
+            ? `GIF at 15 fps, ${Math.round(size.w * Math.min(1, 720 / Math.max(size.w, size.h)))}×${Math.round(size.h * Math.min(1, 720 / Math.max(size.w, size.h)))}, loops forever. Best for README files, docs and email.`
+            : encodable === null || encodable.includes(format)
+              ? `${size.w}×${size.h}, 30 fps. Drawn frame by frame, usually faster than the video itself.`
+              : `This browser cannot make ${format.toUpperCase()} frame by frame: it records ${VIDEO ? VIDEO.ext.toUpperCase() : 'video'} in real time instead.`}
+        </p>
+      </Group>
     </div>
   );
 

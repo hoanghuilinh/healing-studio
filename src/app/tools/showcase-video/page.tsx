@@ -4,7 +4,7 @@ import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
 import { ShowcaseLoader } from './loader';
 
-const description = 'Free showcase video maker: turn screenshots and designs into a short video with smooth motion, titles and a moving gradient. Scenes, transitions, 16:9, square or story. In your browser.';
+const description = 'Free showcase video maker: turn screenshots and designs into a short video with smooth motion, titles and a moving gradient. Export MP4, WebM or GIF in 16:9, square or story. In your browser.';
 
 export const metadata: Metadata = {
   title: 'Showcase video maker: screenshots to video · Healing Studio',
@@ -22,13 +22,13 @@ const STEPS = [
   'Add your screenshots or designs: drop them on the page, paste them, or press Add picture. Until then the video uses samples.',
   'Build the scenes on the left: each has a motion (rise, slow zoom, scroll, tilt or a title card), a picture, a title and a length.',
   'Pick how each scene comes in (fade, slide, zoom or cut), the shape of the video and the moving gradient behind it.',
-  'Press Export video for a 30 fps video at 1920×1080, 1080×1080 or 1080×1920, ready for X, LinkedIn or a story.',
+  'Press Export video for MP4 or WebM at 1920×1080, 1080×1080 or 1080×1920, or a looping GIF for docs and email.',
 ];
 
 const FAQ = [
   { q: 'What can I make with it?', a: 'Launch videos, product walkthroughs, portfolio reels and short clips of new features: anything that starts as screenshots or designs.' },
-  { q: 'Which format is the video?', a: 'WebM in Chrome, Edge and Firefox, MP4 in Safari. Both play on X and LinkedIn; for Instagram, MP4 from Safari is the safest.' },
-  { q: 'Why does exporting take as long as the video?', a: 'The video is recorded as it plays, in your browser. A faster export that draws frame by frame is on the way.' },
+  { q: 'Which formats can I export?', a: 'MP4 (H.264 where your browser has it) and WebM at 30 fps, drawn frame by frame so no frame is ever dropped, or a looping GIF at 15 fps for README files, docs and email.' },
+  { q: 'How long does exporting take?', a: 'Usually less than the length of the video. Browsers without WebCodecs record in real time instead, which takes as long as the video.' },
   { q: 'Are my pictures uploaded?', a: 'No. Everything is drawn in your browser and your pictures never leave your device. Only the scene settings are kept, on this device.' },
   { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
 ];
