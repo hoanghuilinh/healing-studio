@@ -2,9 +2,10 @@
 import { PALETTES } from './palettes';
 import { GALLERY } from './gallery';
 import { FAMILIES, STYLES, styleSlug, type StyleDef, type StyleId } from './styles';
-import { RANG_PALETTES } from '../engine/pro/rang';
-import { MELT_PALETTES } from '../engine/pro/melt';
-import { KASANE_PALETTES } from '../engine/pro/kasane';
+import { RANG_DIALS, RANG_PALETTES } from '../engine/pro/rang';
+import { MELT_GROUPS, MELT_PALETTES } from '../engine/pro/melt';
+import { KASANE_DIALS, KASANE_PALETTES } from '../engine/pro/kasane';
+import { maxColours } from '../state/design';
 import { isProStyle } from '../engine/pro/load';
 
 interface Copy {
@@ -100,11 +101,35 @@ export const placeText = (s: StyleDef) =>
         ? 'Colours run from the deep end of the light to the bright end in list order; drag the lines on the colour bar to set how far each one reaches.'
         : 'Drag the handles on the colour bar under the canvas to set where each colour sits.';
 
+const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** Most colours this style takes, in words ("six", "eight", "ten"). */
+const maxText = (s: StyleDef) => COUNT[maxColours({ style: s.id })];
+
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/** The four steps of "How to make it", true to what the Studio offers for this style. */
+export function howToSteps(s: StyleDef): string[] {
+  const groups = s.id === 'rang' ? RANG_DIALS.map((g) => g.group) : s.id === 'melt' ? [...MELT_GROUPS] : s.id === 'kasane' ? KASANE_DIALS.map((g) => g.group) : null;
+  const tune = groups
+    ? `Fine-tune the ${list(groups.map((g) => g.toLowerCase()))} dials on the right, then the Finish: Soften${s.id === 'melt' ? ' and Noise' : ''}.`
+    : s.params.length
+      ? `Fine-tune ${list(s.params.map((x) => x.label.toLowerCase()))} on the right, plus the grain.`
+      : 'Fine-tune the grain and colour effects on the right.';
+  return [
+    `Open ${s.name} in the Studio. It starts with a palette that suits it.`,
+    `Pick a palette or up to ${maxText(s)} colours of your own. ${placeText(s)}`,
+    tune,
+    isProStyle(s.id)
+      ? 'Export a PNG (true 16-bit if you like), JPG, WebP or SVG up to 5K, a video, or the code as CSS, HTML, React or JSON.'
+      : 'Export a PNG, JPG, WebP or SVG up to 5K, a video, or the code as CSS, HTML, React or JSON.',
+  ];
+}
+
 function faqFor(s: StyleDef): StylePage['faq'] {
   const name = s.name.toLowerCase();
   const place = placeText(s);
   return [
-    { q: `How do I make a ${name} gradient?`, a: `Open the ${s.name} style in Healing Studio, pick a palette or set up to ${s.id === 'rang' ? 'ten' : s.id === 'melt' || s.id === 'kasane' ? 'eight' : 'six'} colours of your own. ${place} Then fine-tune the sliders.` },
+    { q: `How do I make a ${name} gradient?`, a: `Open the ${s.name} style in Healing Studio, pick a palette or set up to ${maxText(s)} colours of your own. ${place} Then fine-tune the sliders.` },
     { q: `Can I use the ${name} gradient as CSS?`, a: exactCss(s)
       ? `Yes. ${s.name} exports as exact CSS: the code draws exactly what you see on the canvas.`
       : `Yes, Export gives you CSS that comes close. ${s.name} is drawn with WebGL, so for the exact look export a PNG, JPG or WebP image up to 5K.` },

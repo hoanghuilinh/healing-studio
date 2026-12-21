@@ -40,7 +40,10 @@ for (const p of todo) {
 }
 
 for (const p of todo) {
-  await card(`public/og/${p.slug}.jpg`, { style: p.style, palette: p.heroPalette, title: p.title, line: 'Free gradient generator by Healing Studio' });
+  // Rang, Melt and Kasane export true 16-bit PNG, which few gradient tools do: say so on the card.
+  const pro = ['rang', 'melt', 'kasane'].includes(p.style);
+  const line = pro ? 'Free gradient generator by Healing Studio. True 16-bit PNG.' : 'Free gradient generator by Healing Studio';
+  await card(`public/og/${p.slug}.jpg`, { style: p.style, palette: p.heroPalette, title: p.title, line });
 }
 if (!only.length) await card('public/og.jpg', { style: 'aurora', palette: 'electric', title: 'Healing Studio', line: 'Free gradient generator. 34 styles. PNG, CSS and video.' });
 
