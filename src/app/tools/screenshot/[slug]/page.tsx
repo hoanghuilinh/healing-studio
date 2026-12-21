@@ -39,7 +39,7 @@ const open = (slug: string) => `${SCREENSHOT_TOOL}?template=${slug}`;
 export default async function TemplatePage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <>
-      <SiteHeader current="screenshot" />
+      <SiteHeader cta={false} />
       <TemplateContent params={params} />
       <SiteFooter />
     </>

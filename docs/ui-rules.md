@@ -11,11 +11,12 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
   - Phải 320px (Inspector): Colours, Adjust, Effects, luôn hiện.
 - **Studio, dưới 1024px**: canvas dính trên cùng (46svh), dòng tiêu đề nằm dưới canvas. Ngay dưới là 3 tab Style / Colours / Adjust (cũng dính), chỉ hiện một bảng. Thanh hành động dính dưới đáy: Save, Share (nút icon), Export.
 - **Công cụ khác** (`/tools/<tên>`, dùng `ToolHeader` và `ToolLayout` trong `src/components/tool-shell.tsx`): header gồm logo (về `/`; trên điện thoại chỉ còn ô logo), dấu `/`, h1 là tên công cụ, nút sáng tối, rồi hành động của công cụ (nút vàng là hành động chính, ví dụ Download). Bố cục giống Studio: từ 1024px 3 cột (trái 264px, canvas, phải 320px gồm các khối xếp chồng); dưới 1024px canvas dính trên (46svh), mỗi khối một tab, thanh hành động dính đáy. Mỗi khối có h2; nhóm con h3. Dưới công cụ là phần giới thiệu tĩnh (h2 "About...", cách làm, câu hỏi) cho người cuộn xuống và cho Google.
+- **Header trang tĩnh** (trang chủ, `/gradients`, trang mẫu): logo, nav Tools / Styles, nút vàng "Make a gradient" trừ khi trang đã có nút chính riêng (trang chủ, trang mẫu). Công cụ mới chỉ thêm vào trang chủ, không thêm tab.
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
 - Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet), What's new là popover, không còn là trang riêng.
 - Gallery: rê chuột (hoặc focus) vào thẻ thì thẻ chạy chuyển động thật và hiện 2 nút "Copy CSS", "Open in Studio". Màn hình cảm ứng luôn hiện 2 nút. Mỗi lúc chỉ một thẻ chạy, tắt khi bật giảm chuyển động.
 - Cấp tiêu đề: h1 là tên app; mỗi trang và mỗi khối trong Studio (Style, Colours, Adjust, Effects) là h2; mục con là h3. Không nhảy cấp. Tiêu đề bị ẩn trên điện thoại dùng `sr-only`, không `hidden`.
-- Trang SEO `/gradients` và `/gradients/<tên>-gradient` (HTML tĩnh): header riêng (logo, Studio, Gallery, Styles, nút vàng "Open the Studio"), h1 là tên trang, ảnh lớn, 3 ví dụ bảng màu khác, cách làm, câu hỏi (`<details>`), kiểu cùng nhóm. Rộng tối đa 1024px (trang kiểu) và 1360px (danh sách).
+- Trang SEO `/gradients` và `/gradients/<tên>-gradient` (HTML tĩnh): header trang tĩnh (xem trên), h1 là tên trang, ảnh lớn, 3 ví dụ bảng màu khác, cách làm, câu hỏi (`<details>`), kiểu cùng nhóm. Rộng tối đa 1024px (trang kiểu) và 1360px (danh sách).
 - Điều hướng bằng `#hash` (`#gallery`, `#palettes`); Studio không có hash. Link cũ `#saved`, `#news` mở ngăn kéo hoặc popover tương ứng. Nút quay lại của trình duyệt phải đúng.
 
 ## Màu và chữ

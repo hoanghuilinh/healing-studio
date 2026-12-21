@@ -64,6 +64,8 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   expect(tool).toContain('About the gradient generator');
   expect(tool).toContain('"@type":"FAQPage"');
   await expect(page.getByRole('link', { name: /Screenshot studio/ })).toHaveAttribute('href', '/tools/screenshot');
+  await expect(page.getByRole('link', { name: /Logo grid/ })).toHaveAttribute('href', '/tools/logo-grid');
+  expect(sitemap).toMatch(/<loc>[^<]*\/tools\/logo-grid<\/loc>/);
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/screenshot<\/loc>/);
   const shots = await (await request.get('/tools/screenshot')).text();
   expect(shots).toMatch(/rel="canonical" href="[^"]*\/tools\/screenshot"/);
