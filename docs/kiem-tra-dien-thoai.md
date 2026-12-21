@@ -27,4 +27,5 @@ Như trên; mục 9 ra file WebM.
 
 | Ngày | Máy | Trình duyệt | Lỗi (số mục) | Ghi chú |
 |---|---|---|---|---|
+| 21/12/2026 | Giả lập iPhone 13 và Pixel 7 (Playwright, không phải máy thật) | WebKit, Chromium | Tab Adjust: thanh trượt mất nút kéo ở mọi kiểu; hộp Export cao hơn màn hình, không bấm được Download | Đã sửa ở PR #40. Finish và PNG 16-bit cỡ Phone chạy đúng. Vẫn cần thử trên máy thật |
 | | | | | |

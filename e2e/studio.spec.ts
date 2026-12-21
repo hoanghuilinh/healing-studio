@@ -253,3 +253,26 @@ test('Finish: Soften for every Pro style, Noise for Melt only', async ({ page })
   await expect(inspector.getByRole('slider', { name: /^Soften,/ })).toBeVisible();
   await expect(inspector.getByRole('slider', { name: /^Noise,/ })).toHaveCount(0);
 });
+
+test('phone: Adjust sliders show their thumbs, and Export fits on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/?style=melt');
+  // The Adjust tab is hidden while the page loads; its sliders must still show a thumb once opened.
+  await page.getByRole('button', { name: 'Adjust', exact: true }).click();
+  const soften = page.getByRole('slider', { name: /^Soften,/ });
+  await soften.scrollIntoViewIfNeeded();
+  await expect(soften).toBeVisible();
+  const hidden = await page.locator('[data-slot="slider-thumb"]').evaluateAll((ts) => ts.filter((t) => getComputedStyle(t).visibility === 'hidden').length);
+  expect(hidden).toBe(0);
+
+  // The Export dialog is taller than a small phone: it scrolls, so its button is reachable.
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Export' });
+  await dialog.getByRole('radio', { name: /Phone/ }).first().check();
+  const button = dialog.getByRole('button', { name: 'Download 16-bit PNG' });
+  await button.scrollIntoViewIfNeeded();
+  await expect(button).toBeInViewport();
+  const box = (await dialog.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(667);
+});

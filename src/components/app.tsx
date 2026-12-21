@@ -672,7 +672,11 @@ export function App() {
             <StylePanel design={design} value={design.style} thumbs={thumbs} onPick={(id) => update({ style: id })} />
           </aside>
 
+          {/* On phones the Colours and Adjust tabs hide the other one with display: none. Base UI
+              measures a slider thumb when it mounts and keeps it hidden when that gives no size, so
+              the inspector mounts afresh for each tab: its sliders then measure while visible. */}
           <aside
+            key={panel === 'style' ? 'colours' : panel}
             aria-label="Inspector"
             className={`bg-card lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l lg:border-border ${panel === 'style' ? 'max-lg:hidden' : ''}`}
           >

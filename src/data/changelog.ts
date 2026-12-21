@@ -26,6 +26,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Kasane, from Gradient Builder Pro: painted bokashi layers with ten dials and thirty-two colour sets, now free.' },
       { tag: 'new', text: 'Melt, from Gradient Builder Pro: liquid bands with thirteen dials and twenty-nine colour sets, now free.' },
       { tag: 'new', text: 'Rang, from Gradient Builder Pro: eight forms of light, sixteen presets and twenty-nine colour sets, now free.' },
+      { tag: 'improved', text: 'On phones the sliders in the Adjust tab show their handles again, and the Export window scrolls to fit the screen.' },
       { tag: 'improved', text: 'On phones the canvas stays in view while you edit, with Style, Colours and Adjust as tabs.' },
       { tag: 'improved', text: 'Gallery cards move when you point at them, and copy their CSS in one click.' },
       { tag: 'improved', text: 'Saved opens as a drawer next to your work.' },
