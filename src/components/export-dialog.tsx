@@ -208,7 +208,7 @@ export function ExportDialog(p: Props) {
             <NameField value={imageName ?? defaultImageName} ext={format.ext} onChange={setImageName} />
             <Actions>
               {p.canCopyImage && (
-                <button className={btn} disabled={!!p.busy} onClick={() => p.onCopyImage(size)} title={`Copies a PNG. ${p.copyShortcut} copies this size again later.`}>
+                <button className={btn} disabled={!!p.busy} onClick={() => p.onCopyImage(size)} title={`Copies a PNG${depth === 16 ? ' (8-bit: the clipboard keeps 8 bits per channel; download for 16-bit)' : ''}. ${p.copyShortcut} copies this size again later.`}>
                   <Icon name="copy" /> Copy image
                 </button>
               )}
