@@ -3,14 +3,10 @@ import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SPRITE } from '@/sprite';
 import { cn } from '@/lib/utils';
+import { siteUrl } from '@/lib/site';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
-
-// Social previews need an absolute image URL: Vercel knows the production domain at
-// build time; elsewhere set SITE_URL.
-const siteUrl = process.env.SITE_URL
-  ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
 
 const description = 'Free, open source gradient generator. Pick from 34 styles such as mesh, aurora, waves and grain, set your colours, then export PNG up to 5K, CSS or video.';
 
@@ -18,6 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: 'Healing Studio',
   description,
+  alternates: { canonical: '/' },
   icons: { icon: '/favicon.svg' },
   openGraph: {
     type: 'website',

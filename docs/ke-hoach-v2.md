@@ -84,7 +84,7 @@ Mức: **Cao** ảnh hưởng việc chính; **Vừa** gây chậm hoặc khó h
 | 2 | Studio bố cục mới (desktop 3 cột, điện thoại sheet 3 tab), nối engine cũ | Làm được mọi việc bản 1.0 làm được; e2e cũ qua |
 | 3 | Color picker, Slider có số, thanh điều khiển trên canvas, Export dialog, Toast có Undo | Test mới cho từng thứ |
 | 4 | Gallery, Palettes, Saved (Sheet), What's new (Popover), trang 404 | axe 0 lỗi |
-| 5 | SEO: `/gradients/[slug]` 34 trang, ảnh OG từng kiểu, sitemap (theo `ke-hoach-seo.md`) | Lighthouse SEO 100 |
+| 5 | SEO: `/gradients/[slug]` 34 trang, ảnh OG từng kiểu, sitemap (theo `ke-hoach-seo.md`). **Xong 21/12**: tên Healing Studio, tên miền Vercel, tiếng Anh | Lighthouse SEO 100 (chạy khi deploy) |
 | 6 | Chuyển động, bảng lệnh Cmd/Ctrl+K, worker cho ảnh kiểu | Không giật khi kéo trên máy tầm trung |
 
 Ước lượng 4 đến 6 phiên. Bản 1.0 vẫn chạy trên Vercel tới khi bước 2 xong; làm trên nhánh dài `claude/v2`, merge từng bước vào nhánh đó, xong bước 2 mới đưa lên `main`.

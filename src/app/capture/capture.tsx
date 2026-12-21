@@ -1,0 +1,65 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Instrument_Serif } from 'next/font/google';
+import { Renderer, renderToBlob } from '@/engine/renderer';
+import { designFor, isStyleId } from '@/lib/design-for';
+import { STYLE_PAGES } from '@/data/style-pages';
+
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400' });
+
+declare global {
+  interface Window {
+    /** Renders a style and palette off-screen; resolves to a base64 WebP. */
+    captureImage?: (style: string, palette: string, w: number, h: number) => Promise<string>;
+    /** What to draw, from src/data/style-pages.ts. */
+    capturePages?: { slug: string; style: string; title: string; heroPalette: string; variantPalettes: string[] }[];
+  }
+}
+
+/**
+ * ?style=aurora&palette=electric&title=...&line=... draws a 1200x630 share card:
+ * the gradient full-bleed with the title and line over it.
+ */
+export function Capture() {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [card] = useState(() => {
+    const q = new URLSearchParams(location.search);
+    const style = q.get('style');
+    return isStyleId(style) ? { style, palette: q.get('palette') ?? '', title: q.get('title') ?? '', line: q.get('line') ?? '' } : null;
+  });
+
+  useEffect(() => {
+    window.capturePages = STYLE_PAGES.map((p) => ({ slug: p.slug, style: p.style.id, title: p.title, heroPalette: p.heroPalette, variantPalettes: p.variantPalettes }));
+    window.captureImage = async (style, palette, w, h) => {
+      if (!isStyleId(style)) throw new Error(`unknown style ${style}`);
+      const blob = await renderToBlob(designFor(style, palette), w, h, 2.5, 'image/webp');
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      return btoa(bin);
+    };
+    if (!card) { document.body.dataset.ready = '1'; return; }
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    hostRef.current!.appendChild(canvas);
+    const r = new Renderer(canvas);
+    r.render({ ...designFor(card.style, card.palette), grain: 0.1 }, 1200, 630, 2.5);
+    document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+    return () => { r.dispose(); canvas.remove(); };
+  }, [card]);
+
+  if (!card) return <p style={{ padding: 24 }}>Capture helper ready.</p>;
+  return (
+    <div ref={hostRef} style={{ position: 'fixed', top: 0, left: 0, width: 1200, height: 630, overflow: 'hidden', background: '#000' }}>
+      {/* Hide the Next.js dev badge so it does not end up in the pictures. */}
+      <style>{'nextjs-portal{display:none!important}'}</style>
+      {/* A soft dark wash at the bottom keeps white text readable on any colour. */}
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0) 55%)', zIndex: 1 }} />
+      <div style={{ position: 'absolute', left: 72, right: 72, bottom: 64, color: '#fff', zIndex: 2, fontFamily: 'Inter, system-ui, sans-serif' }}>
+        <div className={serif.className} style={{ fontSize: 88, lineHeight: 1, letterSpacing: '-0.01em' }}>{card.title}</div>
+        {card.line && <div style={{ fontSize: 30, marginTop: 20, opacity: 0.95 }}>{card.line}</div>}
+      </div>
+    </div>
+  );
+}

@@ -21,14 +21,16 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Route
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run build` | `next build` |
 | `npm run check` | Cả ba lệnh trên, chạy trước khi commit |
-| `npm run test:e2e` | Playwright trên bản build: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi (cần `npm run build` trước) |
+| `npm run test:e2e` | Playwright trên bản build: 34 kiểu vẽ được, xuất ảnh, link chia sẻ, 34 trang SEO, axe 0 lỗi (cần `npm run build` trước) |
+| `npm run images` | Vẽ lại ảnh trang SEO và ảnh chia sẻ (`public/gradients`, `public/og`, `public/og.jpg`) bằng chính renderer. Chạy `npm run dev` trước |
 
 ## Quy tắc lâu dài
 
 - **Icon:** chỉ dùng [HL] Icons của Linh, qua sprite `src/sprite.ts` (sinh bằng skill hl-icons, không sửa tay; gắn vào trang trong `src/app/layout.tsx`). Thêm icon: sinh lại sprite với đủ tên đang dùng, cập nhật `IconName`. Bỏ icon không còn dùng. Không Lucide, Heroicons, Font Awesome, Material, emoji.
 - **shadcn:** thêm component bằng `npx shadcn@latest add <tên>`. Component sinh ra có `lucide-react`: thay ngay bằng icon HL trước khi commit; CI chặn mọi chỗ còn `lucide-react`.
 - **Không dùng dấu gạch ngang dài** (U+2014) ở code, tài liệu, giao diện.
-- **Thêm kiểu gradient:** id vào `StyleId` và mục vào `STYLES` (`src/data/styles.ts`), đoạn GLSL cùng id vào `BODIES` (`src/engine/shader.ts`). Đoạn GLSL gán màu OKLab cho `c`; thanh trượt là `u_p.xyzw` (0..1), tối đa 4.
+- **Thêm kiểu gradient:** id vào `StyleId` và mục vào `STYLES` (`src/data/styles.ts`), đoạn GLSL cùng id vào `BODIES` (`src/engine/shader.ts`), đoạn giới thiệu tiếng Anh vào `COPY` (`src/data/style-pages.ts`), rồi `npm run images`. Đoạn GLSL gán màu OKLab cho `c`; thanh trượt là `u_p.xyzw` (0..1), tối đa 4.
+- **Trang SEO** `/gradients/<tên>-gradient`: HTML tĩnh, nội dung ở `src/data/style-pages.ts`. Link vào Studio dùng `<a>` thường (Studio chỉ chạy ở trình duyệt, đọc `?style=&palette=` lúc mở). `src/proxy.ts` trả 404 ngay cho tên kiểu không có.
 - **Khoá localStorage** có tiền tố `gs-` và hậu tố phiên bản (`gs-draft-v1`). Đổi cấu trúc thì đọc được dữ liệu cũ hoặc chuyển đổi, không làm mất bản lưu của người dùng.
 - **Dữ liệu ngoài** (link chia sẻ, localStorage) luôn qua hàm kiểm tra `isDesign` trước khi dùng.
 - **Thư viện mới:** chỉ thêm khi thật cần, ghi lý do vào bảng "Quyết định đã chốt" trong HANDOFF.
