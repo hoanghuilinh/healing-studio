@@ -95,11 +95,37 @@ test('copy image puts a PNG on the clipboard, by button and by shortcut', async 
   await expect.poll(clip, { timeout: 30_000 }).toEqual([2048, 2048]); // 2048² on software WebGL is slow
 });
 
-test('CSS tab shows code to copy', async ({ page }) => {
+test('Code tab: CSS to copy, and HTML, React, JSON and SVG files', async ({ page }) => {
   await page.goto('/');
   const dialog = await exportDialog(page);
-  await dialog.getByRole('tab', { name: 'CSS' }).click();
+  await dialog.getByRole('tab', { name: 'Code' }).click();
   await expect(dialog.getByLabel('CSS code')).toContainText('gradient');
+
+  const grab = async (format: string, button: string) => {
+    await dialog.getByText(format, { exact: true }).click();
+    const [file] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), dialog.getByRole('button', { name: button }).click()]);
+    return { name: file.suggestedFilename(), text: Buffer.concat(await (await file.createReadStream()).toArray()).toString() };
+  };
+  const json = await grab('JSON', 'Download JSON');
+  expect(json.name).toMatch(/\.json$/);
+  const data = JSON.parse(json.text);
+  expect(data.colours[0].hex).toMatch(/^#[0-9A-F]{6}$/);
+  expect(data.colours[0].oklch).toHaveLength(3);
+  expect(data.link).toContain('#d=');
+
+  const html = await grab('HTML', 'Download HTML');
+  expect(html.name).toMatch(/\.html$/);
+  expect(html.text).toMatch(/^<!doctype html>/);
+  expect(html.text).toContain('url("data:image/');
+
+  const react = await grab('React', 'Download React');
+  expect(react.name).toMatch(/\.tsx$/);
+  expect(react.text).toMatch(/export function \w+Gradient\(/);
+
+  await dialog.getByRole('tab', { name: 'Image' }).click();
+  const svg = await grab('SVG', 'Download SVG');
+  expect(svg.name).toMatch(/\.svg$/);
+  expect(svg.text).toContain('<image href="data:image/png;base64,');
 });
 
 test('share link round-trips the design', async ({ page, context, browserName }) => {

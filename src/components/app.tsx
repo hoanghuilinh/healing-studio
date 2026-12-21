@@ -4,6 +4,7 @@ import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, styleById, type StyleId } from '@/data/styles';
 import { toCss } from '@/engine/css';
+import { toHtml, toJson, toReact, toSvg } from '@/engine/code-export';
 import { drawThumbs } from '@/engine/thumbs';
 import { renderThumb, renderToBlob, renderVideo, videoFormat, type ImageType } from '@/engine/renderer';
 import {
@@ -20,7 +21,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 import { ColorPicker } from './color-picker';
-import { ExportDialog, IMAGE_SIZES, type ExportSize, type VideoSize } from './export-dialog';
+import { ExportDialog, IMAGE_SIZES, type CodeKind, type ExportSize, type ImageFormat, type VideoSize } from './export-dialog';
 import { Icon } from './icon';
 import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
 import { Stage, type Ratio, type StageHandle } from './stage';
@@ -287,13 +288,50 @@ export function App() {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
-  const exportImage = async (w: number, h: number, type: ImageType, name: string) => {
+  const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result as string);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(b);
+  });
+
+  const exportImage = async (w: number, h: number, type: ImageFormat, name: string) => {
     setBusy('Rendering…');
     try {
+      if (type === 'image/svg+xml') {
+        const png = await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, 'image/png');
+        download(new Blob([toSvg(await blobToDataUrl(png), w, h, design.paletteName)], { type: 'image/svg+xml' }), `${name}.svg`);
+        toast('SVG downloaded');
+        return;
+      }
       const blob = await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, type);
       const ext = type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png';
       download(blob, `${name}.${ext}`);
       toast(`${ext.toUpperCase()} downloaded`);
+    } catch (e) {
+      toast(`Export failed: ${(e as Error).message}`, { action: reportAction });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /** HTML, React and JSON. The picture in HTML and React is the canvas shape at 1920 pixels on its long side. */
+  const exportCode = async (kind: CodeKind, name: string) => {
+    setBusy('Rendering…');
+    try {
+      const link = `${location.origin}${location.pathname}#d=${encodeShare(design)}`;
+      if (kind === 'json') {
+        download(new Blob([toJson(design, design.paletteName, link)], { type: 'application/json' }), `${name}.json`);
+        toast('JSON downloaded');
+        return;
+      }
+      const aspect = stageRef.current?.aspect() ?? 16 / 10;
+      const w = aspect >= 1 ? 1920 : Math.round(1920 * aspect), h = aspect >= 1 ? Math.round(1920 / aspect) : 1920;
+      const type: ImageType = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+      const url = await blobToDataUrl(await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, type));
+      const text = kind === 'html' ? toHtml(url, design.paletteName, css.css) : toReact(url, design.paletteName, css.css);
+      download(new Blob([text], { type: 'text/plain' }), `${name}.${kind === 'html' ? 'html' : 'tsx'}`);
+      toast(`${kind === 'html' ? 'HTML' : 'React component'} downloaded`);
     } catch (e) {
       toast(`Export failed: ${(e as Error).message}`, { action: reportAction });
     } finally {
@@ -678,6 +716,7 @@ export function App() {
           videoExt={VIDEO?.ext ?? null}
           css={css}
           onImage={exportImage}
+          onCode={exportCode}
           onCopyImage={copyImage}
           onVideo={exportVideo}
           onCopyCss={() => copy(css.css, 'CSS copied')}
