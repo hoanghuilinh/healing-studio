@@ -68,3 +68,47 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('gallery: card actions copy CSS and open the design in the Studio', async ({ page, context, browserName }) => {
+  await page.goto('/#gallery');
+  const card = page.locator('.g-card').first();
+  await expect(card.locator('img')).toHaveCount(1, { timeout: 30_000 });
+  await card.hover();
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await card.getByRole('button', { name: /^Copy CSS/ }).click();
+    await expect(page.locator('[data-sonner-toast]').first()).toContainText('CSS of');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('gradient');
+  }
+  await card.getByRole('button', { name: /in Studio$/ }).click();
+  await expect(page.locator('.bar-title')).toBeVisible();
+});
+
+test('saved drawer: save, open from the drawer, delete with undo; old #saved links open it', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.style-card', { hasText: 'Mist' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.locator('.style-card', { hasText: 'Aurora' }).click();
+
+  await page.getByRole('button', { name: /^Saved/ }).click();
+  const drawer = page.getByRole('dialog', { name: 'Saved' });
+  await drawer.getByRole('button', { name: /^Open .*Mist/ }).click();
+  await expect(drawer).toHaveCount(0);
+  await expect(page.locator('.bar-title')).toContainText('Mist');
+
+  await page.goto('/#saved');
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole('button', { name: /^Delete/ }).click();
+  await expect(drawer).toContainText('Nothing saved yet');
+  await page.locator('[data-sonner-toast]').getByRole('button', { name: 'Undo' }).click();
+  await expect(drawer.getByRole('button', { name: /^Open .*Mist/ })).toBeVisible();
+});
+
+test("what's new: the dot goes once read", async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: "What's new, unread" }).click();
+  await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.getByRole('button', { name: "What's new", exact: true })).toBeVisible();
+});
