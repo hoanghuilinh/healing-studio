@@ -38,10 +38,16 @@ test('screenshot: add a picture, export it at the chosen size, settings stay', a
   await page.getByRole('button', { name: 'Phone' }).click();
   expect(await savePng(page)).toEqual({ name: 'my-app-x-post.png', w: 1600, h: 900 });
 
+  // A title above the screenshot uses the same text fields as social images.
+  await page.getByRole('checkbox', { name: 'Add a title above the screenshot' }).check();
+  await page.getByRole('textbox', { name: 'Title', exact: true }).fill('New dashboard');
+  expect(await savePng(page)).toEqual({ name: 'my-app-x-post.png', w: 1600, h: 900 });
+
   // Settings come back on the next visit; the picture does not (it is never stored).
   await page.reload();
   await expect(page.getByRole('button', { name: 'X post' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Phone' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('checkbox', { name: 'Add a title above the screenshot' })).toBeChecked();
   await expect(page.getByText('my app, 640×400.')).toHaveCount(0);
 });
 

@@ -9,7 +9,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
-import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BOX, GUIDES, LINE_COLOURS, PAPER, defaultGrid, guideShapes, isGrid, strokeOf, type GridSettings, type Shape } from './grid';
 
 const DRAFT_KEY = toolKey('logo-grid', 'draft');
@@ -152,6 +152,20 @@ export function LogoGridTool() {
     }
   };
 
+  // Opens the screenshot studio with this picture, ready to set on a gradient and post.
+  const sendToScreenshot = async () => {
+    setBusy(true);
+    try {
+      if (!(await handOffImage(await toPng(2048), `${baseName()}-grid.png`))) { toast('The picture is too large to pass on. Download it instead.'); return; }
+      // A full load: the screenshot studio reads ?from= when it starts.
+      window.location.assign(new URL('/tools/screenshot?from=logo-grid', window.location.href));
+    } catch {
+      toast('Could not pass the picture on. Download it instead.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const chooseButton = (short: boolean) => (
     <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short && !logo ? 'Add a logo' : undefined}>
       <Icon name="image" />{logo ? 'Replace' : short ? 'Add' : 'Choose logo'}
@@ -234,6 +248,12 @@ export function LogoGridTool() {
         <Chips label="PNG size" value={pngSize} onChange={setPngSize} options={PNG_SIZES.map((s) => ({ id: s, label: `${s}px` }))} />
       </Group>
       <p className="text-xs text-muted-foreground">SVG keeps every guide as a vector, with your logo inside, ready for Figma or Illustrator.</p>
+      <Group title="Post it">
+        <button className={`${btn} self-start`} onClick={sendToScreenshot} disabled={busy}>
+          <Icon name="image" />Send to Screenshot studio
+        </button>
+        <p className="text-xs text-muted-foreground">Opens the picture on a gradient, ready for Dribbble or a case study.</p>
+      </Group>
     </div>
   );
 

@@ -11,7 +11,7 @@ import { renderThumb, renderToBlob, type ImageType } from '@/engine/renderer';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
-import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS, draftBackground, type Background } from './backgrounds';
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
@@ -54,16 +54,27 @@ const field = `h-9 w-full rounded-lg border border-border bg-background px-3 tex
 
 export function ScreenshotTool() {
   const [theme, setTheme] = useTheme();
+  const [shotImage, setShotImage] = useState<LoadedImage | null>(null);
+  const [logo, setLogo] = useState<LoadedImage | null>(null);
   // A template page opens the tool with ?template=<slug>: its settings over the person's own.
   const [template] = useState(() => templateBySlug(new URLSearchParams(location.search).get('template')));
   const [shot, setShot] = useState<Shot>(() => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot }));
   useEffect(() => {
     if (!location.search) return;
+    const from = new URLSearchParams(location.search).get('from');
     history.replaceState(null, '', location.pathname);
     if (template) toast(`${template.title} template ready`);
+    // Another tool sent a picture (the logo grid's "Send to Screenshot studio").
+    if (from) {
+      takeHandOff().then(async (file) => {
+        if (!file) return;
+        const loaded = await loadImageFile(file);
+        setShot((s) => ({ ...s, mode: 'screenshot', size: 'dribbble', frame: 'none' }));
+        setShotImage((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
+        toast('Picture from the logo grid added');
+      }).catch(() => toast('The picture could not be opened'));
+    }
   }, [template]);
-  const [shotImage, setShotImage] = useState<LoadedImage | null>(null);
-  const [logo, setLogo] = useState<LoadedImage | null>(null);
   const [format, setFormat] = useState<ImageType>('image/png');
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -240,7 +251,13 @@ export function ScreenshotTool() {
           {image ? `${image.name}, ${image.width}×${image.height}.` : 'Or drop a file anywhere, or paste with Cmd/Ctrl+V. PNG, JPG, WebP, GIF or SVG.'} It never leaves your device.
         </p>
       </Group>
-      {shot.mode === 'social' && (
+      {shot.mode === 'screenshot' && (
+        <label className="flex items-center gap-2.5 text-[13px]">
+          <input type="checkbox" className={`size-4 accent-foreground ${focusRing}`} checked={!!shot.heading} onChange={(e) => update({ heading: e.target.checked })} />
+          Add a title above the screenshot
+        </label>
+      )}
+      {(shot.mode === 'social' || shot.heading) && (
         <>
           <label className="flex flex-col gap-1.5 text-[13px]">
             <span className="text-muted-foreground">Title</span>
@@ -251,7 +268,7 @@ export function ScreenshotTool() {
             <input className={field} value={shot.subtitle} maxLength={160} onChange={(e) => update({ subtitle: e.target.value })} />
           </label>
           <Group title="Text">
-            <Chips label="Text position" value={shot.align} onChange={(align) => update({ align })} options={[{ id: 'left', label: 'Left' }, { id: 'center', label: 'Centre' }]} />
+            {shot.mode === 'social' && <Chips label="Text position" value={shot.align} onChange={(align) => update({ align })} options={[{ id: 'left', label: 'Left' }, { id: 'center', label: 'Centre' }]} />}
             <Chips label="Text colour" value={shot.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} />
           </Group>
         </>
