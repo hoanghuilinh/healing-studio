@@ -12,9 +12,9 @@ const serif = Instrument_Serif({ subsets: ['latin'], weight: '400' });
 declare global {
   interface Window {
     /** Renders a style and palette off-screen; resolves to a base64 WebP. */
-    captureImage?: (style: string, palette: string, w: number, h: number) => Promise<string>;
+    captureImage?: (style: string, palette: string, w: number, h: number, soften?: number) => Promise<string>;
     /** What to draw, from src/data/style-pages.ts. */
-    capturePages?: { slug: string; style: string; title: string; heroPalette: string; variantPalettes: string[] }[];
+    capturePages?: { slug: string; style: string; title: string; heroPalette: string; variants: { key: string; palette: string; soften?: number }[] }[];
   }
 }
 
@@ -31,10 +31,10 @@ export function Capture() {
   });
 
   useEffect(() => {
-    window.capturePages = STYLE_PAGES.map((p) => ({ slug: p.slug, style: p.style.id, title: p.title, heroPalette: p.heroPalette, variantPalettes: p.variantPalettes }));
-    window.captureImage = async (style, palette, w, h) => {
+    window.capturePages = STYLE_PAGES.map((p) => ({ slug: p.slug, style: p.style.id, title: p.title, heroPalette: p.heroPalette, variants: p.variants }));
+    window.captureImage = async (style, palette, w, h, soften) => {
       if (!isStyleId(style)) throw new Error(`unknown style ${style}`);
-      const blob = await renderToBlob(designFor(style, palette), w, h, 2.5, 'image/webp');
+      const blob = await renderToBlob({ ...designFor(style, palette), ...(soften ? { finish: { soften } } : {}) }, w, h, 2.5, 'image/webp');
       const buf = new Uint8Array(await blob.arrayBuffer());
       let bin = '';
       for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));

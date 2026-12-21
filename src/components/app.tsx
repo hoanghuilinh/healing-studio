@@ -62,7 +62,12 @@ function initialDesign(): Design {
   // Links from the style pages: /?style=aurora&palette=electric
   const q = new URLSearchParams(location.search);
   const style = q.get('style');
-  if (isStyleId(style)) return designFor(style, q.get('palette') ?? undefined);
+  if (isStyleId(style)) {
+    const d = designFor(style, q.get('palette') ?? undefined);
+    // Style pages link a softened example with &soften=; finishOf keeps it in range.
+    const soften = Number(q.get('soften'));
+    return soften > 0 && isProStyle(style) ? { ...d, finish: finishOf({ finish: { soften } }) } : d;
+  }
   const m = location.hash.match(/^#d=(.+)$/);
   const shared = m ? decodeShare(m[1]) : null;
   return shared ?? loadDraft() ?? defaultDesign();

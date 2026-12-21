@@ -55,13 +55,19 @@ const COPY: Record<StyleId, Copy> = {
 const VARIANT_PALETTES = ['lagoon', 'sunset', 'orchid', 'mint', 'midnight', 'peach'];
 /** Rang uses the original Rang colour sets: Ocaso for the main picture, then three other forms. */
 const RANG_HERO = 'd-rang';
-const RANG_VARIANTS = ['rg22', 'rg15', 'rg2'];
+const RANG_VARIANTS = ['rg22', 'rg15'];
 /** Melt uses the original Melt colour sets: Molten (the original's default), then three more. */
 const MELT_HERO = 'd-melt';
-const MELT_VARIANTS = ['ml10', 'ml3', 'ml5'];
+const MELT_VARIANTS = ['ml10', 'ml3'];
 /** Kasane uses the original Kasane colour sets: January sunrise (the original's default), then three Pro sets. */
 const KASANE_HERO = 'd-bokashi';
-const KASANE_VARIANTS = ['bk2', 'bk20', 'bk42'];
+const KASANE_VARIANTS = ['bk2', 'bk20'];
+/** The third example of Rang, Melt and Kasane is the main picture with the original Soften, to show the Finish. */
+const PRO_SOFTEN = 24;
+
+export interface Variant { key: string; palette: string; soften?: number }
+
+const plain = (palette: string): Variant => ({ key: palette, palette });
 
 export interface StylePage {
   style: StyleDef;
@@ -72,7 +78,8 @@ export interface StylePage {
   uses: string;
   /** Palette of the main picture (the gallery pick for this style when there is one). */
   heroPalette: string;
-  variantPalettes: string[];
+  /** Three examples: a palette, and for Rang, Melt and Kasane one softened (Finish). `key` names the picture. */
+  variants: Variant[];
   familyLabel: string;
   faq: { q: string; a: string }[];
 }
@@ -110,6 +117,12 @@ function faqFor(s: StyleDef): StylePage['faq'] {
   ];
 }
 
+function proVariants(id: StyleDef['id']): Variant[] | null {
+  const [hero, list] = id === 'rang' ? [RANG_HERO, RANG_VARIANTS] : id === 'melt' ? [MELT_HERO, MELT_VARIANTS] : id === 'kasane' ? [KASANE_HERO, KASANE_VARIANTS] : [null, null];
+  if (!hero || !list) return null;
+  return [...list.map(plain), { key: `${hero}-soft`, palette: hero, soften: PRO_SOFTEN }];
+}
+
 export const STYLE_PAGES: StylePage[] = STYLES.map((s) => {
   const fromGallery = GALLERY.find((g) => g.style === s.id)?.palette ?? 'iridescent';
   const copy = COPY[s.id];
@@ -121,7 +134,7 @@ export const STYLE_PAGES: StylePage[] = STYLES.map((s) => {
     intro: copy.intro,
     uses: copy.uses,
     heroPalette: s.id === 'rang' ? RANG_HERO : s.id === 'melt' ? MELT_HERO : s.id === 'kasane' ? KASANE_HERO : fromGallery,
-    variantPalettes: s.id === 'rang' ? RANG_VARIANTS : s.id === 'melt' ? MELT_VARIANTS : s.id === 'kasane' ? KASANE_VARIANTS : VARIANT_PALETTES.filter((p) => p !== fromGallery).slice(0, 3),
+    variants: proVariants(s.id) ?? VARIANT_PALETTES.filter((p) => p !== fromGallery).slice(0, 3).map(plain),
     familyLabel: FAMILIES.find((f) => f.id === s.family)!.label,
     faq: faqFor(s),
   };

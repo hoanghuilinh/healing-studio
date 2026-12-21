@@ -148,6 +148,7 @@ test('16-bit PNG for Rang, Melt and Kasane; Soften falls back to 8-bit', async (
     const dialog = await exportDialog(page);
     await dialog.getByRole('radio', { name: /Desktop/ }).check();
     await expect(dialog.getByText('16-bit', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('can be up to about 12 MB')).toBeVisible(); // 1920 x 1080 x 6 bytes
     const [file] = await Promise.all([
       page.waitForEvent('download', { timeout: 60_000 }),
       dialog.getByRole('button', { name: 'Download 16-bit PNG' }).click(),
@@ -173,4 +174,12 @@ test('16-bit PNG for Rang, Melt and Kasane; Soften falls back to 8-bit', async (
   const dialog = await exportDialog(page);
   await expect(dialog.getByText('Soften is an 8-bit finish')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Download PNG' })).toBeVisible();
+});
+
+test('style page link with &soften= opens the softened example', async ({ page }) => {
+  await page.goto('/gradients/melt-gradient');
+  const link = page.getByRole('link', { name: /softened/ });
+  await expect(link).toHaveAttribute('href', '/?style=melt&palette=d-melt&soften=24');
+  await link.click();
+  await expect(page.getByRole('complementary', { name: 'Inspector' }).getByRole('slider', { name: /^Soften,/ })).toHaveAttribute('aria-valuetext', '24px');
 });
