@@ -8,6 +8,21 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.0',
+    date: '2026-12-21',
+    title: 'A calmer, faster studio',
+    items: [
+      { tag: 'new', text: 'Three columns on large screens: styles on the left, the canvas in the middle, colours and sliders always on the right.' },
+      { tag: 'new', text: 'Our own colour picker with a hex field, an eyedropper and your recent colours. Click a ring on the canvas to open it.' },
+      { tag: 'new', text: 'Controls on the canvas: play or pause, speed, and the shape (16:9, 1:1, 9:16 or free).' },
+      { tag: 'new', text: 'Export window with image, video and CSS tabs. Images in PNG, JPG or WebP, with your own file name.' },
+      { tag: 'new', text: 'Undo right in the message after Shuffle, Tidy or removing a colour.' },
+      { tag: 'improved', text: 'On phones the canvas stays in view while you edit, with Style, Colours and Adjust as tabs.' },
+      { tag: 'improved', text: 'Gallery cards move when you point at them, and copy their CSS in one click.' },
+      { tag: 'improved', text: 'Saved opens as a drawer next to your work.' },
+    ],
+  },
+  {
     version: '1.0',
     date: '2026-12-11',
     title: 'A fresh studio',

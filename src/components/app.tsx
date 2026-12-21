@@ -13,7 +13,8 @@ import { useUndoable } from '@/state/history';
 import { addRecent, loadRecent } from '@/state/recent';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Popover, PopoverContent } from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 import { ColorPicker } from './color-picker';
 import { ExportDialog, IMAGE_SIZES, type ExportSize, type VideoSize } from './export-dialog';
@@ -21,7 +22,7 @@ import { Icon } from './icon';
 import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
 import { Stage, type Ratio, type StageHandle } from './stage';
 import { StylePanel } from './style-panel';
-import { GalleryView, NewsView, PaletteView, SavedView } from './views';
+import { GalleryView, LATEST_VERSION, NewsList, PaletteView, SavedList } from './views';
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const MOD = IS_MAC ? '⌘' : 'Ctrl+';
@@ -51,8 +52,8 @@ function initialDesign(): Design {
 }
 
 type Theme = 'light' | 'dark';
-type View = 'studio' | 'gallery' | 'palettes' | 'saved' | 'news';
-const VIEWS: View[] = ['studio', 'gallery', 'palettes', 'saved', 'news'];
+type View = 'studio' | 'gallery' | 'palettes';
+const VIEWS: View[] = ['studio', 'gallery', 'palettes'];
 const NAV: { id: View; label: string }[] = [
   { id: 'studio', label: 'Studio' },
   { id: 'gallery', label: 'Gallery' },
@@ -62,6 +63,9 @@ const viewFromHash = (): View => {
   const h = location.hash.replace('#', '') as View;
   return VIEWS.includes(h) ? h : 'studio';
 };
+// Saved and What's new used to be pages; old links open the drawer or popover instead.
+const openFromHash = (name: 'saved' | 'news') => location.hash === `#${name}`;
+const NEWS_KEY = 'gs-news-seen-v1';
 
 /** Phone layout shows one panel at a time under the canvas; desktop shows all three columns. */
 type Panel = 'style' | 'colours' | 'adjust';
@@ -98,6 +102,9 @@ const nearestSpeed = (s: number) => SPEEDS.reduce((a, b) => (Math.abs(b.speed - 
 export function App() {
   const [design, setDesign, hist] = useUndoable<Design>(initialDesign);
   const [view, setView] = useState<View>(() => viewFromHash());
+  const [savedOpen, setSavedOpen] = useState(() => openFromHash('saved'));
+  const [newsOpen, setNewsOpen] = useState(() => openFromHash('news'));
+  const [newsSeen, setNewsSeen] = useState(() => { try { return localStorage.getItem(NEWS_KEY); } catch { return null; } });
   const [panel, setPanel] = useState<Panel>('style');
   const [saved, setSaved] = useState<SavedItem[]>(loadSaved);
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('gs-theme') as Theme) || 'light');
@@ -120,15 +127,31 @@ export function App() {
     if ((view === 'studio' && location.hash) || (view !== 'studio' && location.hash !== `#${view}`)) history.pushState(null, '', target);
   }, [view]);
   useEffect(() => {
-    const on = () => setView(viewFromHash());
+    const on = () => {
+      setView(viewFromHash());
+      if (openFromHash('saved')) setSavedOpen(true);
+      if (openFromHash('news')) setNewsOpen(true);
+    };
     window.addEventListener('popstate', on);
-    return () => window.removeEventListener('popstate', on);
+    window.addEventListener('hashchange', on);
+    return () => {
+      window.removeEventListener('popstate', on);
+      window.removeEventListener('hashchange', on);
+    };
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('gs-theme', theme);
   }, [theme]);
+
+  const markNewsSeen = () => {
+    setNewsSeen(LATEST_VERSION);
+    try { localStorage.setItem(NEWS_KEY, LATEST_VERSION); } catch { /* blocked */ }
+  };
+  useEffect(() => {
+    if (location.hash === '#saved' || location.hash === '#news') history.replaceState(null, '', location.pathname + location.search);
+  }, []);
 
   /* ---------- style thumbnails, redrawn (debounced) when colours change ---------- */
   const [thumbs, setThumbs] = useState<Partial<Record<StyleId, string>>>({});
@@ -285,7 +308,7 @@ export function App() {
     const next = [item, ...saved];
     setSaved(next);
     storeSaved(next);
-    toast('Saved', { action: { label: 'Open Saved', onClick: () => setView('saved') } });
+    toast('Saved', { action: { label: 'Open Saved', onClick: () => setSavedOpen(true) } });
   };
 
   const share = () => copy(`${location.origin}${location.pathname}#d=${encodeShare(design)}`, 'Link copied');
@@ -379,15 +402,22 @@ export function App() {
         <div className="flex items-center gap-2.5">
           <span aria-hidden="true" className="size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
           <h1 className="text-[15px] font-bold tracking-tight">Gradient Studio</h1>
-          <button
-            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium ${view === 'news' ? 'bg-foreground text-background' : 'bg-muted text-foreground hover:bg-accent'} ${focusRing}`}
-            onClick={() => setView('news')}
-            aria-label="What's new"
-            aria-current={view === 'news' ? 'page' : undefined}
-          >
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-            New
-          </button>
+          <Popover open={newsOpen} onOpenChange={(open) => { setNewsOpen(open); if (open) markNewsSeen(); }}>
+            <PopoverTrigger
+              className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}
+              aria-label={newsSeen === LATEST_VERSION ? "What's new" : "What's new, unread"}
+            >
+              {newsSeen !== LATEST_VERSION && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />}
+              New
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-[min(92vw,380px)] gap-0 rounded-2xl p-0" aria-label="What's new">
+              <h2 className="border-b border-border px-4 py-3 text-base font-semibold">What&apos;s new</h2>
+              {/* Focusable so keyboard users can scroll the list. */}
+              <div className={`max-h-[min(60svh,500px)] overflow-y-auto p-4 ${focusRing} focus-visible:-outline-offset-2`} tabIndex={0} role="region" aria-label="Release notes">
+                <NewsList />
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
         <nav aria-label="Main" className="flex gap-0.5 rounded-full bg-muted p-[3px] max-lg:order-last max-lg:w-full">
           {NAV.map((n) => (
@@ -397,7 +427,7 @@ export function App() {
           ))}
         </nav>
         <div className="flex-1" />
-        <button className={`${btn} max-sm:w-9 max-sm:justify-center max-sm:px-0`} onClick={() => setView('saved')} aria-current={view === 'saved' ? 'page' : undefined}>
+        <button className={`${btn} max-sm:w-9 max-sm:justify-center max-sm:px-0`} onClick={() => setSavedOpen(true)} aria-haspopup="dialog">
           <Icon name="bookmark" />
           <span className="max-sm:sr-only">Saved</span>
           {saved.length > 0 && <span className="text-xs text-muted-foreground max-sm:sr-only">{saved.length}</span>}
@@ -413,11 +443,13 @@ export function App() {
         {view === 'studio' && <div className="max-lg:hidden">{exportButton}</div>}
       </header>
 
-      {view === 'news' ? (
-        <main className="flex-1 overflow-y-auto"><NewsView /></main>
-      ) : view === 'gallery' ? (
+      {view === 'gallery' ? (
         <main className="flex-1 overflow-y-auto">
-          <GalleryView toDesign={galleryDesign} onOpen={(it) => { setDesign(galleryDesign(it)); setView('studio'); }} />
+          <GalleryView
+            toDesign={galleryDesign}
+            onOpen={(it) => { setDesign(galleryDesign(it)); setView('studio'); }}
+            onCopyCss={(it) => copy(toCss(galleryDesign(it), 16 / 9).css, `CSS of ${it.name} copied`)}
+          />
         </main>
       ) : view === 'palettes' ? (
         <main className="flex-1 overflow-y-auto">
@@ -425,21 +457,6 @@ export function App() {
             current={design.paletteName}
             onCopy={copy}
             onUse={(p) => { setDesign((d) => ({ ...d, ...fromPalette(p) })); setView('studio'); toast(`${p.name} in use`, { action: { label: 'Undo', onClick: () => hist.undo() } }); }}
-          />
-        </main>
-      ) : view === 'saved' ? (
-        <main className="flex-1 overflow-y-auto">
-          <SavedView
-            items={saved}
-            onBack={() => setView('studio')}
-            onOpen={(it) => { setDesign(it.design); setView('studio'); }}
-            onDelete={(id) => {
-              const before = saved;
-              const next = saved.filter((s) => s.id !== id);
-              setSaved(next);
-              storeSaved(next);
-              toast('Deleted', { action: { label: 'Undo', onClick: () => { setSaved(before); storeSaved(before); } } });
-            }}
           />
         </main>
       ) : (
@@ -570,6 +587,28 @@ export function App() {
           onCopyCss={() => copy(css.css, 'CSS copied')}
         />
       )}
+
+      <Sheet open={savedOpen} onOpenChange={setSavedOpen}>
+        <SheetContent className="gap-0 data-[side=right]:w-[min(92vw,380px)]">
+          <div className="flex flex-col gap-1 border-b border-border p-4 pr-14">
+            <SheetTitle className="text-base font-semibold">Saved</SheetTitle>
+            <SheetDescription>Gradients you saved on this device.</SheetDescription>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4">
+            <SavedList
+              items={saved}
+              onOpen={(it) => { setDesign(it.design); setView('studio'); setSavedOpen(false); }}
+              onDelete={(id) => {
+                const before = saved;
+                const next = saved.filter((x) => x.id !== id);
+                setSaved(next);
+                storeSaved(next);
+                toast('Deleted', { action: { label: 'Undo', onClick: () => { setSaved(before); storeSaved(before); } } });
+              }}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <Dialog open={keysOpen} onOpenChange={setKeysOpen}>
         <DialogContent className="sm:max-w-md">

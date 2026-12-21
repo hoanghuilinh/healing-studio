@@ -1,16 +1,17 @@
 # HANDOFF
 
-## Trạng thái (14/12/2026)
+## Trạng thái (21/12/2026)
 
-**v2, bước 1 và 2 đã lên `main` (PR #11). Bước 3 xong trên nhánh `claude/v2-buoc-3`:** bảng chọn màu riêng (Popover: vùng màu, hue, hex, ống hút màu, màu gần đây; mở từ ô màu hoặc bấm vòng màu trên canvas), Slider shadcn có số, thanh điều khiển nổi trên canvas (Play/Pause, tốc độ 0.5× / 1× / 2×, khung 16:9 / 1:1 / 9:16 / Free, toàn màn hình; phím Space để chạy hoặc dừng), hộp thoại Export 3 tab (Image: cỡ, PNG / JPG / WebP, tên file, khung xem trước, Copy image; Video; CSS), toast Sonner có Undo. Production vẫn là bản 1.0 (deploy tự động đã tắt).
-**Tiếp theo:** bước 4 (Gallery, Palettes, Saved thành Sheet, What's new thành Popover).
+**v2, bước 1 đến 3 đã lên `main` (PR #11, #12). Bước 4 xong trên nhánh `claude/v2-buoc-4`:** Gallery chạy chuyển động khi rê chuột, có nút Copy CSS và Open in Studio; Saved thành ngăn kéo; What's new thành popover cạnh logo, chấm vàng tới khi đọc; thêm ghi chú bản 2.0 vào What's new. **Bước 3:** bảng chọn màu riêng (Popover: vùng màu, hue, hex, ống hút màu, màu gần đây; mở từ ô màu hoặc bấm vòng màu trên canvas), Slider shadcn có số, thanh điều khiển nổi trên canvas (Play/Pause, tốc độ 0.5× / 1× / 2×, khung 16:9 / 1:1 / 9:16 / Free, toàn màn hình; phím Space để chạy hoặc dừng), hộp thoại Export 3 tab (Image: cỡ, PNG / JPG / WebP, tên file, khung xem trước, Copy image; Video; CSS), toast Sonner có Undo. Production vẫn là bản 1.0 (deploy tự động đã tắt).
+**Tiếp theo:** bước 5 (SEO: `/gradients/[slug]` cho 34 kiểu, ảnh OG, sitemap). Cần Linh chốt tên miền và tên sản phẩm trước (xem "Việc Linh cần làm").
+**Repo:** GitHub đã đổi tên thành `hoanghuilinh/healing-studio` (Public). Link cũ `gradient-studio` vẫn tự chuyển hướng.
 **Chạy ở máy Linh** (không còn phiên cloud): cài trình duyệt cho e2e một lần bằng `npx playwright install chromium webkit`.
 
 
 - Bản 1.0 đã xong và nằm trên `main`: 34 kiểu trong 4 nhóm (Soft, Lines, Shapes, Scenes), Gallery 24 mẫu, Palettes 12 bộ, Saved, What's new, xuất PNG (tới 5K), copy ảnh vào clipboard (3 cỡ, phím tắt Cmd/Ctrl+C ở Studio khi không chọn chữ; không dùng Cmd/Ctrl+Shift+C vì trùng phím mở DevTools), CSS, video (WebM, MP4 trên Safari), link chia sẻ, sáng và tối.
 - Miễn phí hoàn toàn, giấy phép MIT. Không còn gói Pro.
 - Undo/Redo (nút ở mục Colours, Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z hoặc Ctrl+Y), gom thao tác kéo liên tục thành một bước. Bảng phím tắt: bấm `?` hoặc nút bàn phím.
-- CI: job `check` (lint, typecheck, build) và job `e2e` chạy Chromium và WebKit (Safari) (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 5 trang, 375px và 1280px, sáng và tối).
+- CI: job `check` (lint, typecheck, build) và job `e2e` chạy Chromium và WebKit (Safari) (Playwright: 34 kiểu vẽ được, xuất PNG, link chia sẻ, axe 0 lỗi ở 3 trang, ngăn kéo, popover, bảng chọn màu và Export, 375px và 1280px, sáng và tối).
 - Video WebM có thời lượng đúng (trước đây trình phát báo không rõ, không tua được).
 - **Host: Vercel** (project `gradient-studio` trong hoanghuilinh's projects). **Deploy tự động đã tắt** (`"git": {"deploymentEnabled": false}` trong `vercel.json`): gói Hobby giới hạn 100 lần deploy, Linh xem thử ở `localhost`. Push hay merge PR không deploy nữa; production vẫn là bản trước đó. Chỉ deploy khi Linh yêu cầu (xem mục "Deploy khi Linh yêu cầu" trong `CLAUDE.md`). Hobby chỉ deploy commit do Linh làm tác giả: luôn commit bằng email noreply của Linh.
 - Vercel Web Analytics: mã đã gắn (chỉ chạy khi build trên Vercel). Gói Hobby chỉ đếm lượt xem trang; đếm sự kiện (kiểu nào được chọn, xuất định dạng nào) cần gói Pro.
@@ -45,18 +46,16 @@
 ## Việc Linh cần làm
 
 **Nên làm sớm**
-- Xoá các nhánh `claude/...` đã merge (proxy chặn Claude xoá; bật mục "Automatically delete head branches" bên dưới thì về sau tự xoá): https://github.com/hoanghuilinh/gradient-studio/branches
-- Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/gradient-studio/analytics (nút Enable).
-- Thử trên điện thoại thật theo `docs/kiem-tra-dien-thoai.md`.
-- Gửi Claude tên miền production (ví dụ `gradient-studio-xxx.vercel.app`), để Claude xin mở mạng cho đúng tên miền đó và tự kiểm tra trang thật sau mỗi lần deploy. Link preview của từng PR có khoá đăng nhập Vercel nên không dùng được.
+- Chốt tên: repo GitHub giờ là `healing-studio`, còn app, Vercel và tài liệu vẫn là "Gradient Studio" / `gradient-studio`. Báo Claude nếu muốn đổi tên ở cả app (cần trước bước 5 SEO).
 - Chọn tên miền riêng (nếu có) trước khi làm SEO; gắn tại https://vercel.com/hoanghuilinhs-projects/gradient-studio/settings/domains
-- Duyệt mockup v2 (để lại comment trên từng artboard): https://claude.ai/artifact/2tANU3KAued33hvJTcSjzW . Duyệt xong Claude bắt đầu bước 1 của `docs/ke-hoach-v2.md`.
 - Xem lại phần SEO tạm chốt trong `docs/ke-hoach-v2.md` (tiếng Anh, `/gradients/mesh-gradient`, tên miền Vercel).
-- Chuyển repo sang Public: https://github.com/hoanghuilinh/gradient-studio/settings (cuối trang, Danger Zone, Change visibility).
-- Bật "Automatically delete head branches": https://github.com/hoanghuilinh/gradient-studio/settings (mục Pull Requests).
+- Thử trên điện thoại thật theo `docs/kiem-tra-dien-thoai.md` (mở `localhost` qua mạng nội bộ, hoặc khi deploy).
+- Bật "Automatically delete head branches": https://github.com/hoanghuilinh/healing-studio/settings (mục Pull Requests). Còn 10 nhánh `claude/...` cũ đã merge; Claude xoá được khi Linh đồng ý.
+- Bật Web Analytics khi deploy bản thật: https://vercel.com/hoanghuilinhs-projects/gradient-studio/analytics (nút Enable).
 
 **Ghi nhớ**
 - Tên trong LICENSE là "Linh Hoang". Báo Claude nếu muốn đổi.
+- Deploy chỉ khi Linh yêu cầu (xem `CLAUDE.md`).
 
 ## Việc tiếp theo
 

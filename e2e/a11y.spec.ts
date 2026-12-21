@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['', '#gallery', '#palettes', '#saved', '#news'];
+const PAGES = ['', '#gallery', '#palettes'];
 
 for (const theme of ['light', 'dark'] as const) {
   for (const width of [1280, 375]) {
@@ -17,6 +17,21 @@ for (const theme of ['light', 'dark'] as const) {
         const summary = violations.map((v) => `${hash || '#studio'} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`);
         expect(summary).toEqual([]);
       }
+
+      // Saved drawer (with one item) and the What's new popover.
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      // Let the "Saved" toast finish fading in, or axe measures it half transparent.
+      await page.waitForTimeout(600);
+      await page.getByRole('button', { name: /^Saved/ }).click();
+      await expect(page.getByRole('dialog', { name: 'Saved' })).toBeVisible();
+      let { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => `saved ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: /^What's new/ }).click();
+      await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
+      ({ violations } = await new AxeBuilder({ page }).analyze());
+      expect(violations.map((v) => `news ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     });
   }
 }

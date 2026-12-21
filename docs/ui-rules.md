@@ -4,15 +4,16 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 
 ## Bố cục
 
-- **Header** (mọi trang): logo + h1 "Gradient Studio", nút "New" (mở What's new), nav Studio / Gallery / Palettes, nút Saved, nút đổi sáng tối. Ở Studio trên máy tính có thêm nút Export (vàng) ở cuối header.
+- **Header** (mọi trang): logo + h1 "Gradient Studio", nút "New" (mở popover What's new; chấm vàng khi có bản mới chưa đọc, nhớ bằng `gs-news-seen-v1`), nav Studio / Gallery / Palettes, nút Saved (mở ngăn kéo bên phải), nút đổi sáng tối. Ở Studio trên máy tính có thêm nút Export (vàng) ở cuối header.
 - **Studio, từ 1024px (`lg`)**: 3 cột, cao đúng một màn hình, mỗi cột tự cuộn.
   - Trái 264px: Style (ô tìm, chip lọc nhóm, lưới ảnh 2 cột theo nhóm).
   - Giữa: dòng tiêu đề (tên bộ màu, kiểu, số màu; Undo, Redo, phím tắt, Save, Share), canvas theo khung đã chọn (16:9, 1:1, 9:16 hoặc Free lấp đầy), thanh dải màu nếu kiểu dùng dải, 1 dòng gợi ý. Thanh điều khiển nổi dưới canvas (nền tối mờ): Play/Pause, tốc độ, khung, toàn màn hình.
   - Phải 320px (Inspector): Colours, Adjust, Effects, luôn hiện.
 - **Studio, dưới 1024px**: canvas dính trên cùng (46svh), dòng tiêu đề nằm dưới canvas. Ngay dưới là 3 tab Style / Colours / Adjust (cũng dính), chỉ hiện một bảng. Thanh hành động dính dưới đáy: Save, Share (nút icon), Export.
-- Trang khác (Gallery, Palettes, Saved, What's new): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px.
+- Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet), What's new là popover, không còn là trang riêng.
+- Gallery: rê chuột (hoặc focus) vào thẻ thì thẻ chạy chuyển động thật và hiện 2 nút "Copy CSS", "Open in Studio". Màn hình cảm ứng luôn hiện 2 nút. Mỗi lúc chỉ một thẻ chạy, tắt khi bật giảm chuyển động.
 - Cấp tiêu đề: h1 là tên app; mỗi trang và mỗi khối trong Studio (Style, Colours, Adjust, Effects) là h2; mục con là h3. Không nhảy cấp. Tiêu đề bị ẩn trên điện thoại dùng `sr-only`, không `hidden`.
-- Điều hướng bằng `#hash` (`#gallery`, `#palettes`, `#saved`, `#news`); Studio không có hash. Nút quay lại của trình duyệt phải đúng.
+- Điều hướng bằng `#hash` (`#gallery`, `#palettes`); Studio không có hash. Link cũ `#saved`, `#news` mở ngăn kéo hoặc popover tương ứng. Nút quay lại của trình duyệt phải đúng.
 
 ## Màu và chữ
 
@@ -46,5 +47,5 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 
 ## Kiểm tra mỗi lần đổi giao diện
 
-- Chụp 375px và 1280px, sáng và tối, cả 5 trang; ở 375px xem cả 3 tab của Studio.
-- axe-core trên cả 5 trang ở 4 tổ hợp trên, và từng tab Studio ở 375px: 0 lỗi. Đã tự động trong `e2e/a11y.spec.ts`, chạy ở CI (job `e2e`).
+- Chụp 375px và 1280px, sáng và tối, cả 3 trang, ngăn kéo Saved và popover What's new; ở 375px xem cả 3 tab của Studio.
+- axe-core trên 3 trang, ngăn kéo Saved và popover What's new ở 4 tổ hợp trên, từng tab Studio ở 375px, bảng chọn màu và 3 tab Export: 0 lỗi. Đã tự động trong `e2e/a11y.spec.ts`, chạy ở CI (job `e2e`).
