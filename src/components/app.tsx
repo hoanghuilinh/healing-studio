@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { toast } from 'sonner';
+import { useTheme } from '@/lib/theme';
+import { Brand } from './tool-shell';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, styleById, type StyleId } from '@/data/styles';
@@ -74,7 +75,6 @@ function initialDesign(): Design {
   return shared ?? loadDraft() ?? defaultDesign();
 }
 
-type Theme = 'light' | 'dark';
 type View = 'studio' | 'gallery' | 'palettes';
 const VIEWS: View[] = ['studio', 'gallery', 'palettes'];
 const NAV: { id: View; label: string }[] = [
@@ -130,7 +130,7 @@ export function App() {
   const [newsSeen, setNewsSeen] = useState(() => { try { return localStorage.getItem(NEWS_KEY); } catch { return null; } });
   const [panel, setPanel] = useState<Panel>('style');
   const [saved, setSaved] = useState<SavedItem[]>(loadSaved);
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('gs-theme') as Theme) || 'light');
+  const [theme, setTheme] = useTheme();
   const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [copySize, setCopySize] = useState<ExportSize>(IMAGE_SIZES[1]);
@@ -173,11 +173,6 @@ export function App() {
       window.removeEventListener('hashchange', on);
     };
   }, []);
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('gs-theme', theme);
-  }, [theme]);
 
   const markNewsSeen = () => {
     setNewsSeen(LATEST_VERSION);
@@ -540,11 +535,7 @@ export function App() {
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5">
         <div className="flex items-center gap-2.5">
-          {/* The logo goes home, to the list of tools. */}
-          <Link href="/" className={`flex items-center gap-2.5 rounded-lg ${focusRing}`} aria-label="Healing Studio, all tools">
-            <span aria-hidden="true" className="size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
-            <h1 className="text-[15px] font-bold tracking-tight">Healing Studio</h1>
-          </Link>
+          <Brand as="h1" />
           <Popover open={newsOpen} onOpenChange={(open) => { setNewsOpen(open); if (open) markNewsSeen(); }}>
             <PopoverTrigger
               className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}

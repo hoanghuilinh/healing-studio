@@ -63,6 +63,11 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   // The studio renders in the browser only, so the page carries plain text and FAQ data for search engines.
   expect(tool).toContain('About the gradient generator');
   expect(tool).toContain('"@type":"FAQPage"');
+  await expect(page.getByRole('link', { name: /Screenshot studio/ })).toHaveAttribute('href', '/tools/screenshot');
+  expect(sitemap).toMatch(/<loc>[^<]*\/tools\/screenshot<\/loc>/);
+  const shots = await (await request.get('/tools/screenshot')).text();
+  expect(shots).toMatch(/rel="canonical" href="[^"]*\/tools\/screenshot"/);
+  expect(shots).toContain('About the screenshot studio');
   const home = await (await request.get('/')).text();
   expect(home).toContain('"@type":"ItemList"');
 });

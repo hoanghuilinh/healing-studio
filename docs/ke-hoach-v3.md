@@ -31,8 +31,8 @@ Link cũ phải chạy tiếp:
 
 | Phần | Việc | Ghi chú |
 |---|---|---|
-| Khung giao diện | Header chung (logo về `/`, danh sách công cụ), bố cục 3 cột như Studio | Bước 1 làm header của trang tĩnh; khung 3 cột tách ra khi có công cụ thứ hai |
-| Tải file lên | SVG, PNG, JPG, WebP; kéo thả, dán từ clipboard; đọc ngay trong trình duyệt | SVG phải được làm sạch (bỏ script, link ngoài) trước khi vẽ |
+| Khung giao diện | Header chung (logo về `/`, danh sách công cụ), bố cục 3 cột như Studio | Đã có: `src/components/tool-shell.tsx`. Screenshot studio dùng `ToolLayout`; Studio gradient dùng chung `Brand` và `useTheme`, bố cục riêng giữ nguyên (nhiều chi tiết riêng, chuyển khi cần) |
+| Tải file lên | SVG, PNG, JPG, WebP, GIF; kéo thả, dán từ clipboard; đọc ngay trong trình duyệt | Đã có: `src/lib/upload.ts` (`loadImageFile`, `sanitizeSvg`, `useImageDrop`) |
 | Hộp Export | PNG (cả 16-bit), JPG, WebP, SVG, video đã có | Thêm GIF: cần thư viện ghi GIF, xin duyệt khi tới |
 | Hệ template | Template là JSON (tên, cỡ, lớp, tham số), có ảnh xem trước vẽ bằng `npm run images` | Mỗi template một trang SEO |
 | Bộ máy chuyển động | Timeline, keyframe, easing; xuất video và GIF | Dùng chung cho app icon có hiệu ứng, video showcase, video thương hiệu |
@@ -41,9 +41,9 @@ Link cũ phải chạy tiếp:
 
 | Bước | Việc | Dùng lại | Độ khó |
 |---|---|---|---|
-| **1** | Trang chủ công cụ; Studio sang `/tools/gradient`; chuyển hướng link cũ; header chung trỏ đúng | | Thấp |
-| 2 | **Làm đẹp ảnh chụp màn hình**: ảnh UI trên nền gradient, bo góc, bóng, khung trình duyệt hoặc điện thoại; cỡ Dribbble, X, LinkedIn | Bộ vẽ gradient, Export | Thấp đến vừa |
-| 3 | **Ảnh chia sẻ và banner**: logo, tiêu đề, gradient; 1200×630, bìa LinkedIn, X, YouTube | Bộ vẽ gradient, `capture` | Thấp |
+| **1** (xong, PR #42, #43) | Trang chủ công cụ; Studio sang `/tools/gradient`; chuyển hướng link cũ; header chung trỏ đúng | | Thấp |
+| **2 + 3** (gộp: Screenshot studio, `/tools/screenshot`) | **Làm đẹp ảnh chụp màn hình**: ảnh UI trên nền gradient, bo góc, bóng, khung trình duyệt hoặc điện thoại; cỡ Dribbble, X, LinkedIn | Bộ vẽ gradient, Export | Thấp đến vừa |
+| | **Ảnh chia sẻ và banner**: logo, tiêu đề, gradient; 1200×630, bìa LinkedIn, X, YouTube. Chế độ "Social image" của cùng công cụ (chung bố cục "ảnh trên nền gradient") | Bộ vẽ gradient, `capture` | Thấp |
 | 4 | **Logo grid**: lưới mẫu (vòng tròn vàng, lưới chéo, keyline), vẽ đường và hình, xuất SVG, PNG | | Vừa |
 | 5 | **Favicon và app icon**: logo SVG, nền gradient, squircle, bóng, kính; xuất đủ cỡ iOS, Android, macOS, web (`favicon.ico`, `manifest.json`) | Bộ vẽ gradient | Vừa |
 | 6 | **Effect cho ảnh**: grain, duotone, halftone, chromatic, blur, gradient map | WebGL, Effects | Thấp đến vừa |

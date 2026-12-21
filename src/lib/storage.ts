@@ -1,0 +1,22 @@
+// Every tool keeps its own localStorage keys: gs-<tool>-<what>-v<n>. The gradient tool keeps the
+// keys it had before tools existed (gs-draft-v1, gs-saved-v1...), so nobody loses their work.
+// Data read back always goes through a check, since it may be old, edited or from another version.
+
+export type ToolId = 'screenshot';
+
+/** The key a tool stores one kind of data under, e.g. toolKey('screenshot', 'draft') is gs-screenshot-draft-v1. */
+export const toolKey = (tool: ToolId, what: string, version = 1) => `gs-${tool}-${what}-v${version}`;
+
+/** Reads JSON stored under key; null when missing, unreadable or refused by the check. */
+export function readStored<T>(key: string, check: (v: unknown) => v is T): T | null {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+    return check(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeStored(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full or blocked */ }
+}

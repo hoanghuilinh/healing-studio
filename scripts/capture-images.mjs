@@ -5,6 +5,8 @@
 //   public/og/<slug>.jpg                     1200x630 share card with the style name
 //   public/og/gradient-tool.jpg              1200x630 share card for the gradient tool
 //   public/og.jpg                            1200x630 share card for the home page
+//   public/tools/screenshot.webp             1600x900 picture of the screenshot studio (home page card)
+//   public/og/screenshot-tool.jpg            1200x630 share card for the screenshot studio
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
@@ -26,7 +28,7 @@ await page.goto(`${BASE}/capture`);
 await page.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
 // The style list comes from the app itself (src/data/style-pages.ts).
 const pages = await page.evaluate(() => window.capturePages);
-// Only some styles: `npm run images -- rang melt` redraws just those.
+// Only some styles: `npm run images -- rang melt` redraws just those (`tools`: the tool pictures).
 const only = process.argv.slice(2);
 const todo = only.length ? pages.filter((p) => only.includes(p.style)) : pages;
 const image = async (file, style, palette, w, h, soften) => {
@@ -49,6 +51,47 @@ for (const p of todo) {
 if (!only.length) {
   await card('public/og/gradient-tool.jpg', { style: 'aurora', palette: 'electric', title: 'Healing Studio', line: 'Free gradient generator. 34 styles. PNG, CSS and video.' });
   await card('public/og.jpg', { style: 'melt', palette: 'd-melt', title: 'Healing Studio', line: 'Free design tools in your browser. No sign-up.' });
+}
+
+// `npm run images -- tools` redraws only these.
+if (!only.length || only.includes('tools')) {
+  // The screenshot studio, showing what it does: the gradient tool's own screenshot in a browser frame.
+  await mkdir('public/tools', { recursive: true });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
+  const shot = await ctx.newPage();
+  await shot.goto(`${BASE}/tools/gradient`);
+  await shot.locator('.bar-title').waitFor();
+  await shot.addStyleTag({ content: 'nextjs-portal { display: none !important; }' }); // the dev server's badge
+  await shot.waitForTimeout(4000); // thumbnails and the canvas settle
+  const studio = await shot.screenshot({ type: 'png' });
+  await shot.goto(`${BASE}/tools/screenshot`);
+  await shot.locator('input[type=file]').setInputFiles({ name: 'healing-studio.png', mimeType: 'image/png', buffer: studio });
+  await shot.getByRole('button', { name: 'X post' }).click();
+  await shot.getByRole('button', { name: 'Mesh, Sunset' }).click();
+  const save = async (format, file) => {
+    await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: format }).click();
+    const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('button', { name: 'Download' }).first().click()]);
+    await dl.saveAs(file);
+  };
+  await save('WebP', 'public/tools/screenshot.webp');
+  // Share card: the same picture, cropped to 1200x630.
+  const png = 'public/tools/.screenshot.png';
+  await save('PNG', png);
+  const { readFile, rm } = await import('node:fs/promises');
+  const b64 = (await readFile(png)).toString('base64');
+  await rm(png);
+  const jpg = await shot.evaluate(async (src) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${src}`;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = 1200; c.height = 630;
+    const k = Math.max(1200 / img.width, 630 / img.height);
+    c.getContext('2d').drawImage(img, (1200 - img.width * k) / 2, (630 - img.height * k) / 2, img.width * k, img.height * k);
+    return c.toDataURL('image/jpeg', 0.86).split(',')[1];
+  }, b64);
+  await writeFile('public/og/screenshot-tool.jpg', Buffer.from(jpg, 'base64'));
+  await ctx.close();
 }
 
 await browser.close();
