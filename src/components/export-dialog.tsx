@@ -6,6 +6,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { Icon } from './icon';
 
+/**
+ * Upper bound of a 16-bit RGB PNG: 6 bytes a pixel before compression. Smooth gradients
+ * compress only a little at 16 bits (2048 x 2048 Kasane: 21 MB of 25), so this is close.
+ */
+const deepMb = (w: number, h: number) => {
+  const mb = (w * h * 6) / 1e6;
+  return mb < 10 ? `${mb.toFixed(1)} MB` : `${Math.round(mb)} MB`;
+};
+
 export interface ExportSize {
   id: string;
   label: string;
@@ -190,7 +199,10 @@ export function ExportDialog(p: Props) {
                 <legend className="sr-only">Colour depth</legend>
                 <span className="text-sm">
                   Depth
-                  <span className="block text-xs text-muted-foreground">16-bit keeps smooth ramps free of banding when you edit the file.</span>
+                  <span className="block text-xs text-muted-foreground">
+                    16-bit keeps smooth ramps free of banding when you edit the file.
+                    {bits === 16 && ` At this size the file can be up to about ${deepMb(img.w, img.h)}.`}
+                  </span>
                 </span>
                 <div className="flex w-[148px] shrink-0 gap-1 rounded-full bg-muted p-[3px]">
                   {([16, 8] as const).map((b) => (

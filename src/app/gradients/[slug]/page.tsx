@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 // Plain links into the Studio: a full load, so it reads ?style= before it starts.
-const studio = (style: string, palette?: string) => `/?style=${style}${palette ? `&palette=${palette}` : ''}`;
+const studio = (style: string, palette?: string, soften?: number) => `/?style=${style}${palette ? `&palette=${palette}` : ''}${soften ? `&soften=${soften}` : ''}`;
 
 // Every slug is prerendered in full by generateStaticParams, so the content is in the
 // first HTML (best for search engines). Only unknown slugs, which 404, would block.
@@ -102,13 +102,13 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
 
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">More {s.name.toLowerCase()} gradients</h2>
-          <p className="mt-1 text-sm text-muted-foreground">The same style with other palettes. Open one to edit every colour.</p>
+          <p className="mt-1 text-sm text-muted-foreground">The same style with other palettes{p.variants.some((v) => v.soften) ? ', and one with Soften from the Finish dials' : ''}. Open one to edit every colour.</p>
           <ul className="mt-5 grid gap-5 sm:grid-cols-3">
-            {p.variantPalettes.map((v) => (
-              <li key={v}>
-                <a href={studio(s.id, v)} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                  <Image src={`/gradients/${p.slug}-${v}.webp`} alt="" width={640} height={360} sizes="(min-width: 640px) 320px, 100vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)] transition-transform group-hover:scale-[1.02] motion-reduce:transition-none" />
-                  <span className="text-sm font-medium">{s.name} in {paletteName(v)}</span>
+            {p.variants.map((v) => (
+              <li key={v.key}>
+                <a href={studio(s.id, v.palette, v.soften)} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+                  <Image src={`/gradients/${p.slug}-${v.key}.webp`} alt="" width={640} height={360} sizes="(min-width: 640px) 320px, 100vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)] transition-transform group-hover:scale-[1.02] motion-reduce:transition-none" />
+                  <span className="text-sm font-medium">{s.name} in {paletteName(v.palette)}{v.soften ? ', softened' : ''}</span>
                 </a>
               </li>
             ))}
