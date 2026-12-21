@@ -197,10 +197,25 @@ function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: 
     return;
   }
 
-  const f = layoutFrame(s.frame, img.width / img.height, boxW, boxH, s.radius);
-  const x = (W - f.fw) / 2, y = top + (boxH - f.fh) / 2;
-  const dark = s.chrome === 'dark';
+  drawFramed(ctx, img, pad, top, boxW, boxH, S, s);
+}
 
+export interface FrameStyle { frame: Frame; chrome: Ink; radius: number; shadow: number }
+
+/**
+ * A picture in its frame (browser, phone or none), with corners and shadow, as large as fits the
+ * box and centred in it. With `view`, the frame shows only part of a tall picture: a window of
+ * the given shape (width / height), `y` from 0 (top) to 1 (bottom); the showcase video scrolls it.
+ * Returns where the frame went.
+ */
+export function drawFramed(
+  ctx: CanvasRenderingContext2D, img: NonNullable<Art['image']>, bx: number, by: number, boxW: number, boxH: number, S: number,
+  s: FrameStyle, view?: { aspect: number; y: number },
+) {
+  const shape = view ? Math.max(view.aspect, img.width / img.height) : img.width / img.height;
+  const f = layoutFrame(s.frame, shape, boxW, boxH, s.radius);
+  const x = bx + (boxW - f.fw) / 2, y = by + (boxH - f.fh) / 2;
+  const dark = s.chrome === 'dark';
   // Shadow: drawn under the frame's shape, before anything is clipped.
   if (s.shadow > 0) {
     const k = s.shadow / 100;
@@ -238,7 +253,12 @@ function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: 
   ctx.save();
   rounded(ctx, x + f.content.x, y + f.content.y, f.content.w, f.content.h, f.contentR);
   ctx.clip();
-  ctx.drawImage(img.image, x + f.content.x, y + f.content.y, f.content.w, f.content.h);
+  if (view && shape !== img.width / img.height) {
+    const sh = img.width / shape;
+    ctx.drawImage(img.image, 0, (img.height - sh) * Math.min(1, Math.max(0, view.y)), img.width, sh, x + f.content.x, y + f.content.y, f.content.w, f.content.h);
+  } else {
+    ctx.drawImage(img.image, x + f.content.x, y + f.content.y, f.content.w, f.content.h);
+  }
   ctx.restore();
 
   if (s.frame === 'phone') {
@@ -248,10 +268,11 @@ function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: 
     rounded(ctx, x + (f.fw - iw) / 2, y + f.content.y + f.fw * 0.03, iw, ih, ih / 2);
     ctx.fill();
   }
+  return { x, y, w: f.fw, h: f.fh };
 }
 
 /** Title and line centred above the screenshot. Returns the height it took. */
-function drawHeading(ctx: CanvasRenderingContext2D, W: number, top: number, maxW: number, S: number, s: Shot, font: string) {
+export function drawHeading(ctx: CanvasRenderingContext2D, W: number, top: number, maxW: number, S: number, s: Shot, font: string) {
   ctx.save();
   ctx.fillStyle = INK[s.ink];
   ctx.textAlign = 'center';
@@ -266,7 +287,7 @@ function drawHeading(ctx: CanvasRenderingContext2D, W: number, top: number, maxW
   if (s.subtitle.trim()) {
     const px = S * 0.036;
     ctx.font = `500 ${px}px ${font}`;
-    ctx.globalAlpha = 0.88;
+    ctx.globalAlpha *= 0.88; // multiplied, so a fading heading fades its line too
     const lines = wrap(ctx, s.subtitle.trim(), maxW).slice(0, 2);
     lines.forEach((l, i) => ctx.fillText(l, W / 2, y + px * (1.4 + i * 1.3)));
     y += lines.length * px * 1.3 + px * 0.5;

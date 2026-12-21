@@ -1,0 +1,109 @@
+// Exports a showcase video frame by frame: every frame is drawn, then encoded. Faster than
+// recording in real time on most machines, and never drops a frame on slow ones.
+// MP4 and WebM use WebCodecs through mediabunny; GIF uses gifenc. Both load only when exporting.
+import { Renderer } from '@/engine/renderer';
+import type { Design } from '@/state/design';
+import { drawMotionFrame, type MotionArt } from './draw';
+import { totalSeconds, type Motion } from './model';
+
+export type VideoFormat = 'mp4' | 'webm';
+
+export interface ExportJob {
+  motion: Motion;
+  design: Design;
+  /** Pictures and font, as for the preview; the background is drawn here. */
+  art: Omit<MotionArt, 'background'>;
+  width: number;
+  height: number;
+  /** 0 to 1. */
+  onProgress: (fraction: number) => void;
+  /** Set to true to stop; the export then throws an AbortError. */
+  cancelled: () => boolean;
+}
+
+const gradientTime = (d: Design, seconds: number) => seconds * (0.2 + d.speed * 2.3);
+const aborted = () => new DOMException('Export stopped', 'AbortError');
+/** Lets the page paint (progress) and stay responsive between frames. */
+const breathe = () => new Promise((res) => setTimeout(res, 0));
+
+/** A frame drawer at a size, with its own WebGL renderer for the moving gradient. */
+function framer(job: ExportJob, w: number, h: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  const glCanvas = document.createElement('canvas');
+  const gl = new Renderer(glCanvas, { preserve: true });
+  // The gradient is soft: a third of the size is enough and much faster.
+  const bw = Math.max(64, Math.round(w / 3)), bh = Math.max(64, Math.round(h / 3));
+  const art: MotionArt = { ...job.art, background: (t) => { gl.render(job.design, bw, bh, gradientTime(job.design, t)); return glCanvas; } };
+  return { canvas, ctx, draw: (t: number) => drawMotionFrame(ctx, w, h, job.motion, t, art), dispose: () => gl.dispose() };
+}
+
+/** Which formats this browser can encode frame by frame (WebCodecs); empty means record in real time instead. */
+export async function encodableFormats(width: number, height: number): Promise<VideoFormat[]> {
+  if (typeof VideoEncoder === 'undefined') return [];
+  const { getFirstEncodableVideoCodec } = await import('mediabunny');
+  const out: VideoFormat[] = [];
+  if (await getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width, height })) out.push('mp4');
+  if (await getFirstEncodableVideoCodec(['vp9', 'vp8', 'av1'], { width, height })) out.push('webm');
+  return out;
+}
+
+/** MP4 (H.264 where the browser has it) or WebM (VP9), 30 frames a second. */
+export async function encodeVideo(job: ExportJob, format: VideoFormat): Promise<Blob> {
+  const { Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource, QUALITY_HIGH, getFirstEncodableVideoCodec } = await import('mediabunny');
+  const { width: w, height: h } = job;
+  const codec = await getFirstEncodableVideoCodec(format === 'mp4' ? ['avc', 'vp9', 'av1'] : ['vp9', 'vp8', 'av1'], { width: w, height: h });
+  if (!codec) throw new Error(`This browser cannot make ${format.toUpperCase()} files.`);
+  const fps = 30;
+  const total = totalSeconds(job.motion);
+  const frames = Math.round(total * fps);
+  const f = framer(job, w, h);
+  const output = new Output({ format: format === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new WebMOutputFormat(), target: new BufferTarget() });
+  const source = new CanvasSource(f.canvas, { codec, quality: QUALITY_HIGH, keyFrameInterval: 1 });
+  output.addVideoTrack(source, { frameRate: fps });
+  try {
+    await output.start();
+    for (let i = 0; i < frames; i++) {
+      if (job.cancelled()) { await output.cancel(); throw aborted(); }
+      f.draw(i / fps);
+      await source.add(i / fps, 1 / fps);
+      job.onProgress((i + 1) / frames);
+      if (i % 5 === 0) await breathe();
+    }
+    await output.finalize();
+  } finally {
+    f.dispose();
+  }
+  return new Blob([output.target.buffer!], { type: format === 'mp4' ? 'video/mp4' : 'video/webm' });
+}
+
+/**
+ * A looping GIF. GIFs are large, so it is smaller (longest side `maxSide`) and slower (15 fps)
+ * than the video; each frame gets its own 256 colours.
+ */
+export async function encodeGif(job: ExportJob, maxSide = 720): Promise<Blob> {
+  const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
+  const k = Math.min(1, maxSide / Math.max(job.width, job.height));
+  const w = Math.round(job.width * k), h = Math.round(job.height * k);
+  const fps = 15;
+  const frames = Math.round(totalSeconds(job.motion) * fps);
+  const f = framer(job, w, h);
+  const gif = GIFEncoder();
+  try {
+    for (let i = 0; i < frames; i++) {
+      if (job.cancelled()) throw aborted();
+      f.draw(i / fps);
+      const { data } = f.ctx.getImageData(0, 0, w, h);
+      const palette = quantize(data, 256);
+      gif.writeFrame(applyPalette(data, palette), w, h, { palette, delay: 1000 / fps, repeat: 0 });
+      job.onProgress((i + 1) / frames);
+      await breathe();
+    }
+  } finally {
+    f.dispose();
+  }
+  gif.finish();
+  return new Blob([gif.bytes() as BlobPart], { type: 'image/gif' });
+}

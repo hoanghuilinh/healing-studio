@@ -1,0 +1,402 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { Icon } from '@/components/icon';
+import { Slider } from '@/components/slider-row';
+import { BackgroundPicker } from '@/components/background-picker';
+import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { Renderer, videoFormat } from '@/engine/renderer';
+import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
+import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
+import { encodableFormats, encodeGif, encodeVideo, type VideoFormat } from '@/lib/motion/export';
+import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
+import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { useTheme } from '@/lib/theme';
+import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import type { Design } from '@/state/design';
+
+const DRAFT_KEY = toolKey('showcase', 'draft');
+const PREVIEW_MAX = 960;
+const MAX_PICTURES = 10;
+/** Shown until the person adds pictures: what the other tools make. */
+const SAMPLES = ['/tools/screenshot.webp', '/tools/logo-grid.webp', '/tools/app-icon.webp'];
+const VIDEO = typeof window !== 'undefined' ? videoFormat() : null;
+
+const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
+const gradientTime = (d: Design, seconds: number) => seconds * (0.2 + d.speed * 2.3);
+
+interface Picture { image: CanvasImageSource; width: number; height: number; name: string; url?: string }
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+function Chips<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.id} className={chip(value === o.id)} aria-pressed={value === o.id} onClick={() => onChange(o.id)}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+const field = `h-9 w-full rounded-lg border border-border bg-background px-3 text-sm ${focusRing}`;
+
+/** The moving gradient, drawn with WebGL at a small size (it is soft, so it scales up well). */
+function useGradient(design: Design | null, w: number, h: number) {
+  const ref = useRef<{ r: Renderer; canvas: HTMLCanvasElement } | null>(null);
+  useEffect(() => {
+    const canvas = document.createElement('canvas');
+    const r = new Renderer(canvas, { preserve: true });
+    ref.current = { r, canvas };
+    return () => { r.dispose(); ref.current = null; };
+  }, []);
+  return useCallback((seconds: number) => {
+    const g = ref.current;
+    if (!g || !design) return null;
+    g.r.render(design, w, h, gradientTime(design, seconds));
+    return g.canvas;
+  }, [design, w, h]);
+}
+
+export function ShowcaseTool() {
+  const [theme, setTheme] = useTheme();
+  const [motion, setMotion] = useState<Motion>(() => readStored(DRAFT_KEY, isMotion) ?? defaultMotion());
+  const [selected, setSelected] = useState(0);
+  const [uploads, setUploads] = useState<LoadedImage[]>([]);
+  const [samples, setSamples] = useState<Picture[]>([]);
+  const [time, setTime] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [format, setFormat] = useState<VideoFormat | 'gif'>('mp4');
+  /** Formats this browser encodes frame by frame; null while checking, empty means real-time recording only. */
+  const [encodable, setEncodable] = useState<VideoFormat[] | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [font, setFont] = useState<string | null>(null);
+  const [draft] = useState(draftBackground);
+  const backgrounds = useMemo(() => (draft ? [draft, ...BACKGROUNDS] : BACKGROUNDS), [draft]);
+  const bg = backgrounds.find((b) => b.id === motion.bg) ?? BACKGROUNDS[0];
+  const design = useMemo(() => bg.design(), [bg]);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const cancelRef = useRef(false);
+
+  const size = VIDEO_SIZES[motion.size];
+  const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
+  const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
+  const total = totalSeconds(motion);
+  const scene = motion.scenes[Math.min(selected, motion.scenes.length - 1)];
+  const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2));
+
+  useEffect(() => { writeStored(DRAFT_KEY, motion); }, [motion]);
+  useEffect(() => {
+    let live = true;
+    encodableFormats(size.w, size.h).then((f) => { if (live) setEncodable(f); }).catch(() => { if (live) setEncodable([]); });
+    return () => { live = false; };
+  }, [size.w, size.h]);
+  useEffect(() => {
+    const family = fontFamily();
+    Promise.all([document.fonts.load(`700 40px ${family}`), document.fonts.load(`500 40px ${family}`)]).catch(() => undefined).then(() => setFont(family));
+    Promise.all(SAMPLES.map(async (src) => { const i = new Image(); i.src = src; await i.decode(); return { image: i, width: i.naturalWidth, height: i.naturalHeight, name: 'sample' }; }))
+      .then(setSamples).catch(() => undefined);
+  }, []);
+
+  const pictures: Picture[] = uploads.length ? uploads : samples;
+  const art = useCallback((background: MotionArt['background']): MotionArt => ({
+    background, images: pictures.map((p) => ({ image: p.image, width: p.width, height: p.height })), font: font ?? fontFamily(),
+  }), [pictures, font]);
+
+  // Preview: draw the frame at `time`; while playing, move time on every animation frame.
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c || !font) return;
+    const ctx = c.getContext('2d')!;
+    drawMotionFrame(ctx, pw, ph, motion, Math.min(time, total), art(gradient));
+  }, [motion, time, total, art, gradient, pw, ph, font]);
+  useEffect(() => {
+    if (!playing || busy) return;
+    let raf = 0, last = performance.now();
+    const tick = (now: number) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      setTime((t) => (t + dt >= total ? 0 : t + dt));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, total, busy]);
+
+  const update = (patch: Partial<Motion>) => setMotion((m) => ({ ...m, ...patch }));
+  const updateScene = (patch: Partial<Scene>) => setMotion((m) => ({ ...m, scenes: m.scenes.map((s, i) => (i === selected ? { ...s, ...patch } : s)) }));
+  const startOf = (i: number) => motion.scenes.slice(0, i).reduce((s, x) => s + x.duration, 0);
+  const pick = (i: number) => { setSelected(i); setTime(startOf(i) + 0.01); };
+  const addScene = () => {
+    if (motion.scenes.length >= 20) return;
+    const next = newScene({ image: pictures.length ? (scene.image + 1) % pictures.length : -1 });
+    setMotion((m) => ({ ...m, scenes: [...m.scenes.slice(0, selected + 1), next, ...m.scenes.slice(selected + 1)] }));
+    setSelected(selected + 1);
+  };
+  const removeScene = (i: number) => {
+    if (motion.scenes.length <= 1) return;
+    const before = motion;
+    setMotion((m) => ({ ...m, scenes: m.scenes.filter((_, j) => j !== i) }));
+    setSelected(Math.max(0, Math.min(i, motion.scenes.length - 2)));
+    toast('Scene removed', { action: { label: 'Undo', onClick: () => setMotion(before) } });
+  };
+  const moveScene = (i: number, by: -1 | 1) => {
+    const j = i + by;
+    if (j < 0 || j >= motion.scenes.length) return;
+    setMotion((m) => { const s = [...m.scenes]; [s[i], s[j]] = [s[j], s[i]]; return { ...m, scenes: s }; });
+    setSelected(j);
+  };
+
+  const takeFile = useCallback(async (file: File) => {
+    try {
+      const loaded = await loadImageFile(file);
+      setUploads((u) => (u.length >= MAX_PICTURES ? u : [...u, loaded]));
+      toast('Picture added');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'That file could not be opened');
+    }
+  }, []);
+  useImageDrop(takeFile, setDragging);
+  const removePicture = (i: number) => {
+    setUploads((u) => { URL.revokeObjectURL(u[i].url); return u.filter((_, j) => j !== i); });
+    setMotion((m) => ({ ...m, scenes: m.scenes.map((s) => ({ ...s, image: s.image === i ? -1 : s.image > i ? s.image - 1 : s.image })) }));
+  };
+
+  const save = (blob: Blob, ext: string) => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `showcase-${motion.size}.${ext}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  };
+
+  /** Draws every frame and encodes it: MP4 or WebM through WebCodecs, or a GIF. */
+  const exportVideo = async () => {
+    if (format !== 'gif' && !encodable?.includes(format)) return recordRealtime();
+    setPlaying(false);
+    cancelRef.current = false;
+    const label = format === 'gif' ? 'Making GIF' : 'Exporting';
+    setBusy(`${label} 0%`);
+    const job = {
+      motion, design, width: size.w, height: size.h,
+      art: { images: pictures.map((p) => ({ image: p.image, width: p.width, height: p.height })), font: font ?? fontFamily() },
+      onProgress: (f: number) => setBusy(`${label} ${Math.round(f * 100)}%`),
+      cancelled: () => cancelRef.current,
+    };
+    try {
+      const blob = format === 'gif' ? await encodeGif(job) : await encodeVideo(job, format);
+      save(blob, format);
+      toast(`Downloaded ${format.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`);
+    } catch (e) {
+      toast(e instanceof DOMException && e.name === 'AbortError' ? 'Export stopped' : 'Export failed. Try another format.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /** Fallback where WebCodecs is missing: records in real time with MediaRecorder (as long to make as to watch). */
+  const recordRealtime = async () => {
+    if (!VIDEO) { toast('This browser cannot record video. Try Chrome, Edge or Safari.'); return; }
+    setPlaying(false);
+    cancelRef.current = false;
+    setBusy('Recording 0%');
+    const W = size.w, H = size.h;
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const ctx = out.getContext('2d')!;
+    const glCanvas = document.createElement('canvas');
+    const gl = new Renderer(glCanvas, { preserve: true });
+    const background = (t: number) => { gl.render(design, Math.round(W / 3), Math.round(H / 3), gradientTime(design, t)); return glCanvas; };
+    const a = art(background);
+    drawMotionFrame(ctx, W, H, motion, 0, a);
+    const stream = out.captureStream(30);
+    const rec = new MediaRecorder(stream, { mimeType: VIDEO.mime, videoBitsPerSecond: Math.round(W * H * 30 * 0.15) });
+    const chunks: Blob[] = [];
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise<void>((res) => { rec.onstop = () => res(); });
+    rec.start(250);
+    const t0 = performance.now();
+    await new Promise<void>((res) => {
+      const tick = (now: number) => {
+        const el = (now - t0) / 1000;
+        drawMotionFrame(ctx, W, H, motion, Math.min(el, total), a);
+        setBusy(`Recording ${Math.round(Math.min(1, el / total) * 100)}%`);
+        if (el < total && !cancelRef.current) requestAnimationFrame(tick); else res();
+      };
+      requestAnimationFrame(tick);
+    });
+    rec.stop();
+    await stopped;
+    stream.getTracks().forEach((t) => t.stop());
+    gl.dispose();
+    if (cancelRef.current) { setBusy(null); toast('Recording stopped'); return; }
+    let blob = new Blob(chunks, { type: VIDEO.mime.split(';')[0] });
+    if (VIDEO.ext === 'webm') {
+      const { default: fixWebmDuration } = await import('fix-webm-duration');
+      blob = await fixWebmDuration(blob, total * 1000, { logger: false });
+    }
+    save(blob, VIDEO.ext);
+    setBusy(null);
+    toast(`Downloaded ${W}×${H} ${VIDEO.ext.toUpperCase()}, ${total.toFixed(1)} s`);
+  };
+
+  const downloadButton = busy
+    ? <button className={btn} onClick={() => { cancelRef.current = true; }}><Icon name="xmark" />{busy}</button>
+    : <button className={btnPrimary} onClick={exportVideo}><Icon name="video" />Export video</button>;
+  const chooseButton = (short: boolean) => (
+    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} disabled={uploads.length >= MAX_PICTURES} aria-label={short ? 'Add a picture' : undefined}>
+      <Icon name="image" />{short ? 'Add' : 'Add picture'}
+    </button>
+  );
+
+  const scenesPanel = (
+    <div className="flex flex-col gap-3">
+      <div className="flex min-h-9 items-center justify-between">
+        <h2 className="text-[13px] font-semibold tracking-[0.02em]">Scenes</h2>
+        <button className={iconBtn} onClick={addScene} aria-label="Add a scene after this one" title="Add scene" disabled={motion.scenes.length >= 20}><Icon name="plus" /></button>
+      </div>
+      <ol className="flex flex-col gap-1.5">
+        {motion.scenes.map((s, i) => (
+          <li key={s.id} className={`flex items-center gap-1 rounded-xl ${i === selected ? 'bg-muted' : ''}`}>
+            <button className={`flex min-w-0 flex-1 flex-col items-start rounded-xl px-3 py-2 text-left ${focusRing}`} aria-pressed={i === selected} onClick={() => pick(i)}>
+              <span className="text-sm font-medium">{i + 1}. {TEMPLATES.find((t) => t.id === s.template)!.label}</span>
+              <span className="w-full truncate text-xs text-muted-foreground">{s.title.trim() || (s.image >= 0 ? `Picture ${s.image + 1}` : 'No picture')} · {s.duration.toFixed(1)} s</span>
+            </button>
+            {i === selected && (
+              <span className="flex flex-none pr-1">
+                <button className={iconBtn} onClick={() => moveScene(i, -1)} disabled={i === 0} aria-label="Move scene earlier" title="Earlier"><span className="rotate-180"><Icon name="chevron-down" /></span></button>
+                <button className={iconBtn} onClick={() => moveScene(i, 1)} disabled={i === motion.scenes.length - 1} aria-label="Move scene later" title="Later"><Icon name="chevron-down" /></button>
+                <button className={iconBtn} onClick={() => removeScene(i)} disabled={motion.scenes.length <= 1} aria-label="Remove scene" title="Remove"><Icon name="trash" /></button>
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-muted-foreground tabular-nums">{motion.scenes.length} scenes · {total.toFixed(1)} s</p>
+    </div>
+  );
+
+  const scenePanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Scene {selected + 1}</h2>
+      <Group title="Motion">
+        <Chips label="Motion" value={scene.template} onChange={(template) => updateScene({ template })} options={TEMPLATES.map((t) => ({ id: t.id, label: t.label }))} />
+        <p className="text-xs text-muted-foreground">{TEMPLATES.find((t) => t.id === scene.template)!.hint}.</p>
+      </Group>
+      {scene.template !== 'title' && (
+        <Group title="Picture">
+          <Chips label="Picture" value={scene.image} onChange={(image) => updateScene({ image })}
+            options={[{ id: -1, label: 'None' }, ...pictures.map((_, i) => ({ id: i, label: `${i + 1}` }))]} />
+          <div className="flex flex-wrap items-center gap-2">{chooseButton(false)}</div>
+          <p className="text-xs text-muted-foreground">
+            {uploads.length ? `${uploads.length} of ${MAX_PICTURES} pictures. ` : 'Showing samples until you add your own. '}They never leave your device.
+          </p>
+          {uploads.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {uploads.map((u, i) => (
+                <li key={u.url} className="flex items-center gap-2 text-xs">
+                  <span className="min-w-0 flex-1 truncate">{i + 1}. {u.name}</span>
+                  <button className={iconBtn} onClick={() => removePicture(i)} aria-label={`Remove ${u.name}`} title="Remove"><Icon name="xmark" /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Group>
+      )}
+      <label className="flex flex-col gap-1.5 text-[13px]">
+        <span className="text-muted-foreground">Title</span>
+        <input className={field} value={scene.title} maxLength={120} onChange={(e) => updateScene({ title: e.target.value })} />
+      </label>
+      <label className="flex flex-col gap-1.5 text-[13px]">
+        <span className="text-muted-foreground">Line under the title</span>
+        <input className={field} value={scene.subtitle} maxLength={160} onChange={(e) => updateScene({ subtitle: e.target.value })} />
+      </label>
+      <Slider label="Length" value={(scene.duration - 1) / 9} defaultValue={2 / 9} format={() => `${scene.duration.toFixed(1)} s`}
+        onChange={(v) => updateScene({ duration: Math.round((1 + v * 9) * 2) / 2 })} />
+      {scene.template !== 'title' && (
+        <Group title="Frame">
+          <Chips label="Frame" value={scene.frame} onChange={(frame) => updateScene({ frame })} options={[{ id: 'none', label: 'None' }, { id: 'browser', label: 'Browser' }, { id: 'phone', label: 'Phone' }]} />
+        </Group>
+      )}
+      {selected > 0 && (
+        <Group title="Comes in with">
+          <Chips label="Transition" value={scene.transition} onChange={(transition) => updateScene({ transition })} options={TRANSITIONS} />
+        </Group>
+      )}
+    </div>
+  );
+
+  const stylePanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Style</h2>
+      <Group title="Shape"><Chips label="Video shape" value={motion.size} onChange={(s) => update({ size: s })} options={Object.entries(VIDEO_SIZES).map(([id, v]) => ({ id: id as Motion['size'], label: v.label }))} /></Group>
+      <Group title="Text colour"><Chips label="Text colour" value={motion.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} /></Group>
+      <Group title="Frame colour"><Chips label="Frame colour" value={motion.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Group>
+      <Group title="Export as">
+        <Chips label="Export format" value={format} onChange={setFormat} options={[{ id: 'mp4', label: 'MP4' }, { id: 'webm', label: 'WebM' }, { id: 'gif', label: 'GIF' }]} />
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {format === 'gif'
+            ? `GIF at 15 fps, ${Math.round(size.w * Math.min(1, 720 / Math.max(size.w, size.h)))}×${Math.round(size.h * Math.min(1, 720 / Math.max(size.w, size.h)))}, loops forever. Best for README files, docs and email.`
+            : encodable === null || encodable.includes(format)
+              ? `${size.w}×${size.h}, 30 fps. Drawn frame by frame, usually faster than the video itself.`
+              : `This browser cannot make ${format.toUpperCase()} frame by frame: it records ${VIDEO ? VIDEO.ext.toUpperCase() : 'video'} in real time instead.`}
+        </p>
+      </Group>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
+      <ToolHeader name="Showcase video">
+        <ThemeButton theme={theme} onTheme={setTheme} />
+        <div className="max-lg:hidden">{downloadButton}</div>
+      </ToolHeader>
+      <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
+      <ToolLayout
+        canvas={
+          <>
+            <div className="flex items-center gap-3 max-lg:order-last">
+              <button className={iconBtn} onClick={() => setPlaying((p) => !p)} disabled={!!busy} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause' : 'Play'}>
+                <Icon name={playing ? 'media-pause' : 'media-play'} />
+              </button>
+              <input type="range" min={0} max={total} step={0.01} value={Math.min(time, total)} aria-label="Time" disabled={!!busy}
+                onChange={(e) => { setPlaying(false); setTime(Number(e.target.value)); }}
+                className={`min-w-0 flex-1 accent-foreground ${focusRing}`} />
+              <span className="w-20 text-right text-[13px] text-muted-foreground tabular-nums">{Math.min(time, total).toFixed(1)} / {total.toFixed(1)} s</span>
+            </div>
+            <div className="relative min-h-0 flex-1">
+              <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Video preview"
+                className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+            </div>
+          </>
+        }
+        left={{ id: 'scenes', label: 'Scenes', node: scenesPanel }}
+        right={[
+          { id: 'scene', label: 'Scene', node: scenePanel },
+          { id: 'style', label: 'Style', node: stylePanel },
+          { id: 'background', label: 'Background', node: <BackgroundPicker backgrounds={backgrounds} value={motion.bg} onPick={(id) => update({ bg: id })} hasDraft={!!draft} /> },
+        ]}
+        actions={<>{chooseButton(true)}<div className="flex-1" />{downloadButton}</>}
+      />
+      {dragging && (
+        <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">
+          Drop to add a picture
+        </div>
+      )}
+      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+    </div>
+  );
+}

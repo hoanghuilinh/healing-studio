@@ -24,6 +24,7 @@ export const COLLECTIONS: Collection[] = [
     steps: [
       { tool: 'app-icon', why: 'Make the icon once: favicon.ico, web manifest icons, the iOS 1024, Android launcher and macOS sizes, in one ZIP.' },
       { tool: 'screenshot', why: 'Put your app screens in a phone or browser frame on a gradient, sized for a story, X or LinkedIn.' },
+      { tool: 'showcase-video', why: 'Turn the same screens into a short launch video: each one scrolls, rises or tilts in with a title.' },
       { tool: 'gradient', why: 'Make the gradient behind it all, and use it in your app as CSS, React or a 16-bit PNG.' },
     ],
     faq: [
@@ -57,6 +58,7 @@ export const COLLECTIONS: Collection[] = [
     steps: [
       { tool: 'screenshot', why: 'Share cards (1200×630), X headers, LinkedIn covers, YouTube banners and framed screenshots for posts.' },
       { tool: 'image-effects', why: 'One look for every picture you post: duotone, halftone or grain in your colours.' },
+      { tool: 'showcase-video', why: 'Short videos for posts and stories from your screenshots, with titles and a moving gradient.' },
       { tool: 'gradient', why: 'A gradient for any background, or a short looping video for a story.' },
       { tool: 'styles', why: 'Ideas: every gradient style with examples, ready to open and edit.' },
     ],
