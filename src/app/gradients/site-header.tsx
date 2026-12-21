@@ -6,6 +6,7 @@ const tab = (on: boolean) => `${link} ${on ? 'bg-card text-foreground shadow-sm'
 
 /** Where the gradient tool lives. Links to it are plain <a>: it reads ?style= and #d= when it starts. */
 export const GRADIENT_TOOL = '/tools/gradient';
+export const SCREENSHOT_TOOL = '/tools/screenshot';
 
 /** Header for the server-rendered pages: the home page and the pages under /gradients. */
 export function SiteHeader({ current }: { current?: 'tools' | 'styles' }) {
@@ -18,6 +19,7 @@ export function SiteHeader({ current }: { current?: 'tools' | 'styles' }) {
       <nav aria-label="Main" className="flex gap-0.5 rounded-full bg-muted p-[3px] max-sm:order-last max-sm:w-full">
         <Link href="/" aria-current={current === 'tools' ? 'page' : undefined} className={tab(current === 'tools')}>Tools</Link>
         <a href={GRADIENT_TOOL} className={tab(false)}>Gradient</a>
+        <a href={SCREENSHOT_TOOL} className={tab(false)}>Screenshot</a>
         <Link href="/gradients" aria-current={current === 'styles' ? 'page' : undefined} className={tab(current === 'styles')}>Styles</Link>
       </nav>
       <div className="flex-1" />

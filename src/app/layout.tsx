@@ -8,7 +8,7 @@ import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
-const description = 'Free, open source design tools that run in your browser. Start with the gradient generator: 34 styles, PNG up to 5K, SVG, CSS and video.';
+const description = 'Free, open source design tools that run in your browser: a gradient generator with 34 styles, and a screenshot studio for posts, share cards and banners.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

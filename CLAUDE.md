@@ -4,7 +4,7 @@
 
 Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Router) + React 19 + TypeScript, Tailwind 4, shadcn (preset `b27MIq36`, Base UI), vẽ bằng WebGL. Chủ dự án: Linh.
 
-Đang làm v2 theo `docs/ke-hoach-v2.md`: bước 1 đến 4 đã lên `main`, mỗi bước tiếp theo một nhánh `claude/v2-buoc-<n>` và một PR vào `main`. Giao diện nằm ở `src/components/` (`app.tsx` là gốc), class dùng chung ở `src/lib/ui.ts`.
+v2 đã xong; đang làm v3 (studio nhiều công cụ) theo `docs/ke-hoach-v3.md`. Công cụ gradient: `src/components/` (`app.tsx` là gốc), trang `/tools/gradient`. Công cụ khác: `src/tools/<tên>/`, trang `/tools/<tên>`. Phần dùng chung: khung `src/components/tool-shell.tsx` (`Brand`, `ToolHeader`, `ToolLayout`), sáng tối `src/lib/theme.ts`, tải file `src/lib/upload.ts`, lưu trữ `src/lib/storage.ts`, class `src/lib/ui.ts`.
 
 ## Mở đầu mỗi phiên
 
@@ -22,7 +22,7 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Route
 | `npm run build` | `next build` |
 | `npm run check` | Cả ba lệnh trên, chạy trước khi commit |
 | `npm run test:e2e` | Playwright trên bản build: 34 kiểu vẽ được, xuất ảnh, link chia sẻ, 34 trang SEO, axe 0 lỗi (cần `npm run build` trước) |
-| `npm run images` | Vẽ lại ảnh trang SEO và ảnh chia sẻ (`public/gradients`, `public/og`, `public/og.jpg`) bằng chính renderer. Chạy `npm run dev` trước |
+| `npm run images` | Vẽ lại ảnh trang SEO, ảnh chia sẻ và ảnh công cụ (`public/gradients`, `public/og`, `public/og.jpg`, `public/tools`) bằng chính renderer. `npm run images -- tools` chỉ vẽ ảnh công cụ. Chạy `npm run dev` trước |
 
 ## Quy tắc lâu dài
 
@@ -32,8 +32,9 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Route
 - **Thêm kiểu gradient:** id vào `StyleId` và mục vào `STYLES` (`src/data/styles.ts`), đoạn GLSL cùng id vào `BODIES` (`src/engine/shader.ts`), đoạn giới thiệu tiếng Anh vào `COPY` (`src/data/style-pages.ts`), rồi `npm run images`. Đoạn GLSL gán màu OKLab cho `c`; thanh trượt là `u_p.xyzw` (0..1), tối đa 4.
 - **Kiểu gốc từ Gradient Builder** (`src/engine/pro/`): Linh đồng sở hữu Gradient Builder (feralui.dev/gradients) với Sarthak Navalekar; repo gốc đã mất nên mã được khôi phục từ bundle production của trang. `rang-original.js`, `melt-original.js` và `kasane-original.js` (mã vẽ, tải khi cần qua `pro/load.ts`) cùng `*-data-original.js` (dial và hàm chuẩn hoá, tải ngay), `finish-original.js` (Soften, Noise) và `png16-original.js` (PNG 16-bit thật, tải khi xuất) là mã gốc giữ nguyên, **không định dạng lại hay "dọn" công thức**; muốn sửa thì so điểm ảnh với feralui.dev trước (script so sánh: load module gốc và bản trong repo trên cùng trang, vẽ cùng đầu vào, độ lệch phải bằng 0). `rang.ts` là lớp TypeScript bọc ngoài; dữ liệu palette và preset ở `src/data/rang-pro.json`, lấy thẳng từ module gốc. Rang vẽ qua `Renderer.renderRang` (canvas 2D rồi đưa lên WebGL), tham số ở `Design.rang`, vị trí dải màu ở `Design.divs`, tối đa 10 màu. Melt cũng vẽ qua đường này (WebGL riêng của bản gốc), tham số ở `Design.melt`, palette lấy thẳng từ `MELT_PALETTES` trong mã gốc, tối đa 8 màu; `meltTime` đổi thời gian của Studio sang thời gian gốc. Kasane (bản gốc gọi là Bokashi) vẽ bằng CPU, tham số ở `Design.kasane`, dải màu ở `Design.divs`, palette Pro ở `src/data/kasane-pro.json` (chọn palette thì lấy cả dial), tối đa 8 màu.
 - **Trang SEO** `/gradients/<tên>-gradient`: HTML tĩnh, nội dung ở `src/data/style-pages.ts`. Link vào Studio dùng `<a>` thường (Studio chỉ chạy ở trình duyệt, đọc `?style=&palette=` lúc mở). `src/proxy.ts` trả 404 ngay cho tên kiểu không có.
-- **Khoá localStorage** có tiền tố `gs-` và hậu tố phiên bản (`gs-draft-v1`). Đổi cấu trúc thì đọc được dữ liệu cũ hoặc chuyển đổi, không làm mất bản lưu của người dùng.
-- **Dữ liệu ngoài** (link chia sẻ, localStorage) luôn qua hàm kiểm tra `isDesign` trước khi dùng.
+- **Khoá localStorage** có tiền tố `gs-` và hậu tố phiên bản (`gs-draft-v1`). Mỗi công cụ mới có khoá riêng qua `toolKey('<công cụ>', '<loại>')` (`gs-screenshot-draft-v1`), đọc bằng `readStored` kèm hàm kiểm tra; công cụ gradient giữ khoá cũ. Đổi cấu trúc thì đọc được dữ liệu cũ hoặc chuyển đổi, không làm mất bản lưu của người dùng.
+- **File người dùng** (ảnh, logo) chỉ đọc và vẽ trong trình duyệt, không gửi đi, không lưu vào localStorage. Luôn qua `loadImageFile` (`src/lib/upload.ts`): SVG được làm sạch (bỏ script, foreignObject, thuộc tính `on*`, link ra ngoài) trước khi vẽ.
+- **Dữ liệu ngoài** (link chia sẻ, localStorage) luôn qua hàm kiểm tra (`isDesign`, `isShot`...) trước khi dùng.
 - **Thư viện mới:** chỉ thêm khi thật cần, ghi lý do vào bảng "Quyết định đã chốt" trong HANDOFF.
 
 ## Quy trình

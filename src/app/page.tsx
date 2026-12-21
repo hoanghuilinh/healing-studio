@@ -3,11 +3,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { STYLES } from '@/data/styles';
 import { siteUrl } from '@/lib/site';
-import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
+import { GRADIENT_TOOL, SCREENSHOT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
 
 export const metadata: Metadata = {
   title: 'Healing Studio: free design tools in your browser',
-  description: 'Free, open source design tools that run in your browser. Start with the gradient generator: 34 styles, PNG up to 5K, 16-bit PNG, SVG, CSS and video. No sign-up, your files never leave your device.',
+  description: 'Free, open source design tools that run in your browser: a gradient generator with 34 styles, and a screenshot studio for posts, share cards and banners. No sign-up, your files never leave your device.',
   alternates: { canonical: '/' },
 };
 
@@ -18,8 +18,6 @@ const forwardOldLinks = `if(location.hash.length>1)location.replace('${GRADIENT_
 
 /** Tools on the way, in the order of docs/ke-hoach-v3.md. */
 const NEXT = [
-  { name: 'Screenshot studio', text: 'Your UI on a gradient, with rounded corners, a shadow and a browser or phone frame.' },
-  { name: 'Social images', text: 'Share cards and banners from your logo, a title and a gradient.' },
   { name: 'Logo grid', text: 'Golden circles, diagonals and keylines to draw a logo on, exported as SVG.' },
   { name: 'App icons', text: 'Your SVG logo as iOS, Android, macOS and web icons, with gradient, glass and shadow.' },
   { name: 'Image effects', text: 'Grain, duotone, halftone and more on your own pictures.' },
@@ -43,7 +41,8 @@ const jsonLd = [
     name: 'Healing Studio tools',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Gradient generator', url: `${siteUrl}${GRADIENT_TOOL}` },
-      { '@type': 'ListItem', position: 2, name: 'Gradient styles', url: `${siteUrl}/gradients` },
+      { '@type': 'ListItem', position: 2, name: 'Screenshot studio', url: `${siteUrl}${SCREENSHOT_TOOL}` },
+      { '@type': 'ListItem', position: 3, name: 'Gradient styles', url: `${siteUrl}/gradients` },
     ],
   },
 ];
@@ -63,10 +62,10 @@ export default function Home() {
 
         <section aria-labelledby="tools" className="mt-10">
           <h2 id="tools" className="sr-only">Tools</h2>
-          <ul className="grid gap-5 md:grid-cols-2">
+          <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             <li>
               <a href={GRADIENT_TOOL} className={card}>
-                <Image src="/gradients/aurora-gradient.webp" alt="" width={1600} height={900} priority sizes="(min-width: 768px) 50vw, 100vw" className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
+                <Image src="/gradients/aurora-gradient.webp" alt="" width={1600} height={900} priority sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
                 <span className="flex flex-col gap-1 p-5">
                   <span className="text-xl font-semibold tracking-tight">Gradient generator</span>
                   <span className="text-[15px] text-muted-foreground">
@@ -77,8 +76,20 @@ export default function Home() {
               </a>
             </li>
             <li>
+              <a href={SCREENSHOT_TOOL} className={card}>
+                <Image src="/tools/screenshot.webp" alt="" width={1600} height={900} sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
+                <span className="flex flex-col gap-1 p-5">
+                  <span className="text-xl font-semibold tracking-tight">Screenshot studio</span>
+                  <span className="text-[15px] text-muted-foreground">
+                    Your screenshot on a gradient with a browser or phone frame, or a share card and banner from your logo and a title.
+                  </span>
+                  <span className="mt-2 text-sm font-semibold underline-offset-4 group-hover:underline">Open the screenshot studio</span>
+                </span>
+              </a>
+            </li>
+            <li>
               <Link href="/gradients" className={card}>
-                <Image src="/gradients/rang-gradient.webp" alt="" width={1600} height={900} sizes="(min-width: 768px) 50vw, 100vw" className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
+                <Image src="/gradients/rang-gradient.webp" alt="" width={1600} height={900} sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
                 <span className="flex flex-col gap-1 p-5">
                   <span className="text-xl font-semibold tracking-tight">Gradient styles</span>
                   <span className="text-[15px] text-muted-foreground">Every style with examples and tips. Pick one and open it ready to edit.</span>
