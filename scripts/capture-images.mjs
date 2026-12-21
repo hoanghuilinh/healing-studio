@@ -7,6 +7,8 @@
 //   public/og.jpg                            1200x630 share card for the home page
 //   public/tools/screenshot.webp             1600x900 picture of the screenshot studio (home page card)
 //   public/og/screenshot-tool.jpg            1200x630 share card for the screenshot studio
+//   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
+//   public/og/screenshot-<template>.jpg      1200x630 share card of each template
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
@@ -55,42 +57,78 @@ if (!only.length) {
 
 // `npm run images -- tools` redraws only these.
 if (!only.length || only.includes('tools')) {
-  // The screenshot studio, showing what it does: the gradient tool's own screenshot in a browser frame.
+  // The screenshot studio, showing what it does with the gradient tool's own screenshot.
   await mkdir('public/tools', { recursive: true });
+  const { readFile, rm } = await import('node:fs/promises');
+  const hideDevBadge = (p) => p.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
+  const studioShot = async (viewport, scale) => {
+    const c = await browser.newContext({ viewport, deviceScaleFactor: scale });
+    const p = await c.newPage();
+    await p.goto(`${BASE}/tools/gradient`);
+    await p.locator('.bar-title').waitFor();
+    await hideDevBadge(p);
+    await p.waitForTimeout(4000); // thumbnails and the canvas settle
+    const png = await p.screenshot({ type: 'png' });
+    await c.close();
+    return png;
+  };
+  const desktop = await studioShot({ width: 1440, height: 900 }, 1);
+  const phone = await studioShot({ width: 390, height: 844 }, 2);
+  const logo = await readFile('public/favicon.svg');
+
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
   const shot = await ctx.newPage();
-  await shot.goto(`${BASE}/tools/gradient`);
-  await shot.locator('.bar-title').waitFor();
-  await shot.addStyleTag({ content: 'nextjs-portal { display: none !important; }' }); // the dev server's badge
-  await shot.waitForTimeout(4000); // thumbnails and the canvas settle
-  const studio = await shot.screenshot({ type: 'png' });
-  await shot.goto(`${BASE}/tools/screenshot`);
-  await shot.locator('input[type=file]').setInputFiles({ name: 'healing-studio.png', mimeType: 'image/png', buffer: studio });
-  await shot.getByRole('button', { name: 'X post' }).click();
-  await shot.getByRole('button', { name: 'Mesh, Sunset' }).click();
   const save = async (format, file) => {
     await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: format }).click();
-    const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('button', { name: 'Download' }).first().click()]);
+    const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
     await dl.saveAs(file);
   };
+  // Share card from the picture: blurred to fill, the whole picture on top, 1200x630.
+  const ogFrom = async (file) => {
+    const png = 'public/tools/.og.png';
+    await save('PNG', png);
+    const b64 = (await readFile(png)).toString('base64');
+    await rm(png);
+    const jpg = await shot.evaluate(async (src) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = 1200; c.height = 630;
+      const g = c.getContext('2d');
+      const cover = Math.max(1200 / img.width, 630 / img.height);
+      g.filter = 'blur(40px)';
+      g.drawImage(img, (1200 - img.width * cover) / 2, (630 - img.height * cover) / 2, img.width * cover, img.height * cover);
+      g.filter = 'none';
+      const fit = Math.min(1200 / img.width, 630 / img.height);
+      g.drawImage(img, (1200 - img.width * fit) / 2, (630 - img.height * fit) / 2, img.width * fit, img.height * fit);
+      return c.toDataURL('image/jpeg', 0.86).split(',')[1];
+    }, b64);
+    await writeFile(file, Buffer.from(jpg, 'base64'));
+  };
+
+  // The tool's own pictures: the home page card and its share card.
+  await shot.goto(`${BASE}/tools/screenshot`);
+  await shot.locator('input[type=file]').setInputFiles({ name: 'healing-studio.png', mimeType: 'image/png', buffer: desktop });
+  await shot.getByRole('button', { name: 'X post' }).click();
+  await shot.getByRole('button', { name: 'Mesh, Sunset' }).click();
   await save('WebP', 'public/tools/screenshot.webp');
-  // Share card: the same picture, cropped to 1200x630.
-  const png = 'public/tools/.screenshot.png';
-  await save('PNG', png);
-  const { readFile, rm } = await import('node:fs/promises');
-  const b64 = (await readFile(png)).toString('base64');
-  await rm(png);
-  const jpg = await shot.evaluate(async (src) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${src}`;
-    await img.decode();
-    const c = document.createElement('canvas');
-    c.width = 1200; c.height = 630;
-    const k = Math.max(1200 / img.width, 630 / img.height);
-    c.getContext('2d').drawImage(img, (1200 - img.width * k) / 2, (630 - img.height * k) / 2, img.width * k, img.height * k);
-    return c.toDataURL('image/jpeg', 0.86).split(',')[1];
-  }, b64);
-  await writeFile('public/og/screenshot-tool.jpg', Buffer.from(jpg, 'base64'));
+  await ogFrom('public/og/screenshot-tool.jpg');
+
+  // One example per template (src/data/screenshot-templates.ts), opened the way its page opens it.
+  const templates = await page.evaluate(() => window.captureTemplates);
+  for (const t of templates) {
+    await shot.evaluate(() => localStorage.clear());
+    await shot.goto(`${BASE}/tools/screenshot?template=${t.slug}`);
+    const file = t.sample === 'logo'
+      ? { name: 'healing-studio.svg', mimeType: 'image/svg+xml', buffer: logo }
+      : t.phone ? { name: 'healing-studio.png', mimeType: 'image/png', buffer: phone } : { name: 'healing-studio.png', mimeType: 'image/png', buffer: desktop };
+    await shot.locator('input[type=file]').setInputFiles(file);
+    await shot.waitForTimeout(1500); // the background is drawn
+    await save('WebP', `public/tools/screenshot-${t.slug}.webp`);
+    await ogFrom(`public/og/screenshot-${t.slug}.jpg`);
+    process.stdout.write(`${t.slug} `);
+  }
   await ctx.close();
 }
 
