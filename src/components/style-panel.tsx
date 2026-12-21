@@ -1,15 +1,27 @@
-import { useState } from 'react';
-import { FAMILIES, STYLES, type Family, type StyleDef, type StyleId } from '@/data/styles';
+import { useMemo, useState } from 'react';
+import { FAMILIES, STYLES, defaultParams, type Family, type StyleDef, type StyleId } from '@/data/styles';
+import type { Design } from '@/state/design';
+import { LivePreview, reducedMotion } from './live-preview';
 import { chip, focusRing } from '@/lib/ui';
 
 interface Props {
+  /** Current design: a pointed-at card plays this design in its style. */
+  design: Design;
   value: StyleId;
   thumbs: Partial<Record<StyleId, string>>;
   onPick: (id: StyleId) => void;
 }
 
-export function StylePanel({ value, thumbs, onPick }: Props) {
+export function StylePanel({ design, value, thumbs, onPick }: Props) {
   const [family, setFamily] = useState<Family | 'all'>('all');
+  const [live, setLive] = useState<StyleId | null>(null);
+  // Only restart the preview when the card or the colours change, not on every slider move.
+  const coloursKey = JSON.stringify(design.colours);
+  const liveDesign = useMemo(
+    () => (live ? { ...design, style: live, params: { [live]: defaultParams(live) }, grain: 0.08 } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [live, coloursKey, design.seed],
+  );
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const groups = FAMILIES.filter((f) => family === 'all' || f.id === family)
@@ -23,13 +35,16 @@ export function StylePanel({ value, thumbs, onPick }: Props) {
         key={s.id}
         className={`style-card group flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`}
         onClick={() => onPick(s.id)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setLive(s.id)}
+        onPointerLeave={() => setLive((cur) => (cur === s.id ? null : cur))}
         aria-pressed={on}
         title={s.hint}
       >
         <span
-          className={`block aspect-[3/2] w-full overflow-hidden rounded-[10px] bg-muted ${on ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : 'group-hover:ring-1 group-hover:ring-border'}`}
+          className={`relative block aspect-[3/2] w-full overflow-hidden rounded-[10px] bg-muted ${on ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : 'group-hover:ring-1 group-hover:ring-border'}`}
         >
           {thumbs[s.id] ? <img src={thumbs[s.id]} alt="" draggable={false} className="block size-full object-cover" /> : null}
+          {live === s.id && liveDesign && !reducedMotion() && <LivePreview design={liveDesign} />}
         </span>
         <span className={`style-name text-[13px] ${on ? 'font-semibold' : ''}`}>{s.name}</span>
       </button>

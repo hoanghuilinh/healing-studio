@@ -8,15 +8,16 @@ const NAMES = ['u_res', 'u_time', 'u_n', 'u_light', 'u_center', 'u_lab', 'u_pos'
 
 /** Draws a Design onto a canvas with WebGL. One instance per canvas; one program per style, compiled on first use. */
 export class Renderer {
-  readonly canvas: HTMLCanvasElement;
+  // An OffscreenCanvas works too, so style thumbnails can be drawn in a worker.
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas;
   private gl: WebGLRenderingContext;
   private vert: WebGLShader;
   private buf: WebGLBuffer;
   private programs = new Map<StyleId, { prog: WebGLProgram; u: Uniforms }>();
 
-  constructor(canvas: HTMLCanvasElement, opts: { preserve?: boolean } = {}) {
+  constructor(canvas: HTMLCanvasElement | OffscreenCanvas, opts: { preserve?: boolean } = {}) {
     this.canvas = canvas;
-    const gl = canvas.getContext('webgl', {
+    const gl = (canvas as HTMLCanvasElement).getContext('webgl', {
       antialias: false,
       alpha: false,
       premultipliedAlpha: false,
@@ -131,7 +132,7 @@ let thumbRenderer: Renderer | null = null;
 export function renderThumb(d: Design, width: number, height: number): string {
   if (!thumbRenderer) thumbRenderer = new Renderer(document.createElement('canvas'), { preserve: true });
   thumbRenderer.render(d, width, height, 0);
-  return thumbRenderer.canvas.toDataURL('image/png');
+  return (thumbRenderer.canvas as HTMLCanvasElement).toDataURL('image/png');
 }
 
 /** Best video format this browser can record: WebM where supported, MP4 on Safari. */

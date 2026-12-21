@@ -1,11 +1,12 @@
 // Gallery and Palettes pages, the Saved drawer and the What's new list.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CHANGELOG } from '@/data/changelog';
 import { GALLERY, type GalleryItem } from '@/data/gallery';
 import { PALETTES, type Palette } from '@/data/palettes';
 import { FAMILIES, styleById, type Family } from '@/data/styles';
 import { wantsLightText } from '@/engine/color';
-import { Renderer, renderThumb } from '@/engine/renderer';
+import { renderThumb } from '@/engine/renderer';
+import { LivePreview, reducedMotion } from './live-preview';
 import type { Design, SavedItem } from '@/state/design';
 import { Icon } from './icon';
 import { btn, chip, focusRing, iconBtn } from '@/lib/ui';
@@ -26,41 +27,6 @@ function Page({ title, lead, side, children }: { title: string; lead: string; si
 }
 
 /* ---------- Gallery ---------- */
-
-const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/**
- * The card's design, moving, drawn only while the card is pointed at or focused.
- * One at a time, so phones never hold more than one extra WebGL context.
- */
-function LivePreview({ design }: { design: Design }) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const host = hostRef.current!;
-    // A fresh canvas per mount: dispose() loses the context for good.
-    const canvas = document.createElement('canvas');
-    canvas.className = 'absolute inset-0 block size-full';
-    host.appendChild(canvas);
-    let r: Renderer | null = null;
-    try { r = new Renderer(canvas); } catch { canvas.remove(); return; }
-    const w = host.clientWidth, h = host.clientHeight;
-    let raf = 0, t = 0, last = performance.now();
-    const rate = 0.2 + design.speed * 2.3;
-    const tick = (now: number) => {
-      t += ((now - last) / 1000) * rate;
-      last = now;
-      r!.render({ ...design, motion: true }, w, h, t);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      r?.dispose();
-      canvas.remove();
-    };
-  }, [design]);
-  return <div ref={hostRef} aria-hidden="true" className="absolute inset-0" />;
-}
 
 function GalleryCard({ item, design, thumb, live, onLive, onOpen, onCopyCss }: {
   item: GalleryItem;

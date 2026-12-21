@@ -78,7 +78,8 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
     canvasHostRef.current!.appendChild(canvas);
     canvasRef.current = canvas;
     try {
-      rendererRef.current = new Renderer(canvas);
+      // preserve: the last frame stays readable, so a style change can fade from it.
+      rendererRef.current = new Renderer(canvas, { preserve: true });
     } catch (e) {
       // WebGL can only be tried once the canvas exists; this runs once, on mount.
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -114,10 +115,29 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
     return () => ro.disconnect();
   }, []);
 
+  // Changing style fades the old picture out over 200ms instead of jumping.
+  const lastStyle = useRef(design.style);
+  const fadeFromCurrent = () => {
+    const from = canvasRef.current;
+    if (!from || !from.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const snap = document.createElement('canvas');
+    snap.width = from.width;
+    snap.height = from.height;
+    snap.getContext('2d')?.drawImage(from, 0, 0);
+    snap.className = 'pointer-events-none absolute inset-0 block size-full transition-opacity duration-200 ease-out';
+    canvasHostRef.current?.appendChild(snap);
+    requestAnimationFrame(() => requestAnimationFrame(() => { snap.style.opacity = '0'; }));
+    setTimeout(() => snap.remove(), 260);
+  };
+
   // Draw: once per change when still, every frame when moving.
   useEffect(() => {
     const r = rendererRef.current;
     if (!r || !size.w || !size.h) return;
+    if (lastStyle.current !== design.style) {
+      lastStyle.current = design.style;
+      fadeFromCurrent();
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(size.w * dpr), h = Math.round(size.h * dpr);
     if (!design.motion) {

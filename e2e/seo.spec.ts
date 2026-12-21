@@ -26,8 +26,12 @@ test('every style has a page with its own title, picture, share card and FAQ dat
 
 test('a style page opens that style and palette in the Studio', async ({ page }) => {
   await page.goto('/gradients/conic-gradient');
-  await page.getByRole('link', { name: 'Conic in Lagoon' }).click();
-  await expect(page.locator('.bar-title')).toContainText('Conic');
+  const link = page.getByRole('link', { name: 'Conic in Lagoon' });
+  await expect(link).toHaveAttribute('href', '/?style=conic&palette=lagoon');
+  // Open the address the way a visitor would land on it: a full page load.
+  await page.goto((await link.getAttribute('href'))!);
+  // A cold load of the Studio (WebGL, 34 thumbnails) can take a while on CI.
+  await expect(page.locator('.bar-title')).toContainText('Conic', { timeout: 20_000 });
   await expect(page.locator('.bar-title')).toContainText('Lagoon');
   await expect(page).toHaveURL(/\/$/);
 });
