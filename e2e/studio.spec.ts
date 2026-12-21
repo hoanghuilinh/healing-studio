@@ -196,3 +196,24 @@ test('Rang: the original forms, presets and colour sets', async ({ page, context
     await expect(other.getByRole('group', { name: 'Presets for the drip' }).getByRole('button', { name: 'Hanging' })).toHaveAttribute('aria-pressed', 'true');
   }
 });
+
+test('Melt: the original dials, direction and colour sets', async ({ page }) => {
+  await page.goto('/?style=melt');
+  await expect(page.locator('.bar-title')).toContainText('Molten');
+  const inspector = page.getByRole('complementary', { name: 'Inspector' });
+  await expect(inspector.getByRole('slider', { name: /^Melt,/ })).toHaveAttribute('aria-valuetext', '52%');
+  await expect(inspector.getByRole('slider', { name: /^Tilt,/ })).toHaveAttribute('aria-valuetext', '0');
+
+  const dir = page.getByRole('group', { name: 'Which way the bands rise' });
+  await dir.getByRole('button', { name: 'Left' }).click();
+  await expect(dir.getByRole('button', { name: 'Left' })).toHaveAttribute('aria-pressed', 'true');
+
+  // Melt colour sets carry up to 8 colours.
+  await inspector.getByRole('button', { name: 'Palettes' }).click();
+  await page.getByRole('group', { name: 'Colour presets' }).getByRole('button', { name: 'Prism' }).click();
+  await expect(page.locator('.bar-title')).toContainText('8 colours');
+  await expect(inspector.getByRole('button', { name: 'Add colour' })).toBeDisabled();
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+});

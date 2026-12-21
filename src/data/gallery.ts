@@ -21,7 +21,8 @@ export const GALLERY: GalleryItem[] = [
   { id: 'g5', name: 'Rose silk', style: 'silk', palette: 'rosegold', params: [0.35, 0.1, 0.6] },
   { id: 'g6', name: 'Night city', style: 'skyline', palette: 'solar', params: [0.55, 0.55, 0.4] },
   { id: 'g7', name: 'Mint glass', style: 'glassy', palette: 'mint', params: [0.3, 0.55, 0.7] },
-  { id: 'g8', name: 'Orchid melt', style: 'melt', palette: 'orchid', params: [0.35, 0.7, 0.45, 0.7] },
+  // Melt picks are original Melt colour sets (see engine/pro/melt).
+  { id: 'g8', name: 'Iris melt', style: 'melt', palette: 'ml5' },
   { id: 'g9', name: 'Quiet ranges', style: 'mist', palette: 'peach', params: [0.5, 0.45, 0.65, 0.55] },
   { id: 'g10', name: 'Emerald hive', style: 'beehive', palette: 'emerald', params: [0.55, 0.5, 0.7] },
   { id: 'g11', name: 'Rainbow arch', style: 'forms', palette: 'opal', params: [0, 0.6, 0.1], center: { x: 0.5, y: 0.6 } },

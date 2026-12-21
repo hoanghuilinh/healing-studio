@@ -20,6 +20,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Search everything with Cmd or Ctrl+K: styles, palettes, gallery picks and actions.' },
       { tag: 'new', text: 'A page for each of the 34 styles, with examples and tips, at /gradients.' },
       { tag: 'new', text: 'Seamless loop for videos: the end flows into the start, ready for website backgrounds.' },
+      { tag: 'new', text: 'Melt, from Gradient Builder Pro: liquid bands with thirteen dials and twenty-nine colour sets, now free.' },
       { tag: 'new', text: 'Rang, from Gradient Builder Pro: eight forms of light, sixteen presets and twenty-nine colour sets, now free.' },
       { tag: 'improved', text: 'On phones the canvas stays in view while you edit, with Style, Colours and Adjust as tabs.' },
       { tag: 'improved', text: 'Gallery cards move when you point at them, and copy their CSS in one click.' },
