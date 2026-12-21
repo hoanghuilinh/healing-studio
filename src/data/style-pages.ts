@@ -2,6 +2,7 @@
 import { PALETTES } from './palettes';
 import { GALLERY } from './gallery';
 import { FAMILIES, STYLES, styleSlug, type StyleDef, type StyleId } from './styles';
+import { RANG_PALETTES } from '../engine/pro/rang';
 
 interface Copy {
   /** Two or three sentences, unique per style. */
@@ -44,11 +45,14 @@ const COPY: Record<StyleId, Copy> = {
   mist: { intro: 'Mist draws ranges of mountains fading into the haze, nearer ridges darker and farther ones lighter. Your colours become the light of the hour, from dawn pink to blue dusk.', uses: 'Outdoor and travel brands, calm wallpapers and book covers.' },
   skyline: { intro: 'Skyline sets a city in silhouette under your gradient, as if the sky is lit at dusk. Bright colours give a sunset; deep ones give a night city.', uses: 'Urban events, property and travel pages, music artwork.' },
   glint: { intro: 'Glint shows sunlight sparkling on water, with the glitter moving across gentle waves. Your colours set the sea, from tropical teal to a silver morning.', uses: 'Summer campaigns, ocean and travel visuals, calm video loops.' },
-  rang: { intro: 'Rang paints light breaking over a curved horizon, like a sunrise seen from orbit. It is dramatic and wide, with a bright edge where the light meets the dark.', uses: 'Launch announcements, space and tech themes, title slides.' },
+  rang: { intro: 'Rang shapes light into a form, a lens, drop, drip, wave, ribbon, eye, aura or pull, and lets it glow over its ground. Your colours run from the deep end of the light to the bright end, and every dial, from the angle of the light to how far the ground sinks into night, is yours to set.', uses: 'Album and book covers, dark mode heroes, keynote and launch visuals.' },
 };
 
 /** Palettes for the three small examples on each page: picked to differ from the hero. */
 const VARIANT_PALETTES = ['lagoon', 'sunset', 'orchid', 'mint', 'midnight', 'peach'];
+/** Rang uses the original Rang colour sets: Ocaso for the main picture, then three other forms. */
+const RANG_HERO = 'd-rang';
+const RANG_VARIANTS = ['rg22', 'rg15', 'rg2'];
 
 export interface StylePage {
   style: StyleDef;
@@ -72,7 +76,9 @@ export const placeText = (s: StyleDef) =>
     ? 'Drag the rings on the canvas: each ring is one colour and sets where that colour sits.'
     : s.placement === 'center'
       ? 'Drag the centre ring to move the middle of the pattern, and drag the handles on the colour bar to set where each colour sits.'
-      : 'Drag the handles on the colour bar under the canvas to set where each colour sits.';
+      : s.placement === 'bands'
+        ? 'Colours run from the deep end of the light to the bright end in list order; drag the lines on the colour bar to set how far each one reaches.'
+        : 'Drag the handles on the colour bar under the canvas to set where each colour sits.';
 
 function faqFor(s: StyleDef): StylePage['faq'] {
   const name = s.name.toLowerCase();
@@ -97,12 +103,12 @@ export const STYLE_PAGES: StylePage[] = STYLES.map((s) => {
     description: `${copy.intro.split('. ')[0]}. Free online ${s.name.toLowerCase()} gradient maker: export PNG up to 5K, CSS or video.`,
     intro: copy.intro,
     uses: copy.uses,
-    heroPalette: fromGallery,
-    variantPalettes: VARIANT_PALETTES.filter((p) => p !== fromGallery).slice(0, 3),
+    heroPalette: s.id === 'rang' ? RANG_HERO : fromGallery,
+    variantPalettes: s.id === 'rang' ? RANG_VARIANTS : VARIANT_PALETTES.filter((p) => p !== fromGallery).slice(0, 3),
     familyLabel: FAMILIES.find((f) => f.id === s.family)!.label,
     faq: faqFor(s),
   };
 });
 
 export const pageBySlug = (slug: string) => STYLE_PAGES.find((p) => p.slug === slug);
-export const paletteName = (id: string) => PALETTES.find((p) => p.id === id)?.name ?? id;
+export const paletteName = (id: string) => PALETTES.find((p) => p.id === id)?.name ?? RANG_PALETTES.find((p) => p.id === id)?.name ?? id;

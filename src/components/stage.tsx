@@ -20,6 +20,8 @@ interface Props {
   ratio: Ratio;
   onColours: (colours: Colour[]) => void;
   onCenter: (center: { x: number; y: number }) => void;
+  /** Rang: band ends, one fewer than the colours. */
+  onDivs?: (divs: number[]) => void;
   /** A ring was clicked without dragging: edit that colour. */
   onEditColour: (index: number, anchor: HTMLElement) => void;
   /** Controls floating over the bottom of the canvas. */
@@ -47,7 +49,7 @@ function fit(ratio: Ratio, room: { w: number; h: number }) {
   return { width: w, height: h, left: (room.w - w) / 2, top: (room.h - h) / 2 };
 }
 
-export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, ratio, onColours, onCenter, onEditColour, overlay }, ref) {
+export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, ratio, onColours, onCenter, onDivs, onEditColour, overlay }, ref) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ w: 0, h: 0 });
   const moved = useRef(false);
@@ -218,11 +220,13 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
       </div>
       {overlay}
       </div>
-      {style.placement !== 'spots' && <RampBar colours={design.colours} onColours={onColours} />}
+      {(style.placement === 'ramp' || style.placement === 'center') && <RampBar colours={design.colours} onColours={onColours} />}
+      {style.placement === 'bands' && <BandBar colours={design.colours} divs={design.divs} onDivs={(d) => onDivs?.(d)} />}
       <p className="m-0 hidden text-xs text-muted-foreground lg:block">
         {style.placement === 'spots' && 'Drag a ring to move a colour. Arrow keys nudge a focused ring.'}
         {style.placement === 'ramp' && 'Drag the handles on the bar to set where each colour sits.'}
         {style.placement === 'center' && 'Drag the ring to move the centre, and the handles to set where each colour sits.'}
+        {style.placement === 'bands' && 'The first colour is the deep end of the light, the last the bright end. Drag the lines on the bar to set how far each colour reaches.'}
       </p>
     </div>
   );
@@ -258,6 +262,51 @@ function RampBar({ colours, onColours }: { colours: Colour[]; onColours: (c: Col
             const step = e.shiftKey ? 0.05 : 0.01;
             if (e.key === 'ArrowLeft') { e.preventDefault(); setStop(i, c.stop - step); }
             if (e.key === 'ArrowRight') { e.preventDefault(); setStop(i, c.stop + step); }
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Even band ends, as the original uses when none are set: (i + 1) / n. */
+export const evenDivs = (n: number) => Array.from({ length: Math.max(0, n - 1) }, (_, i) => (i + 1) / n);
+
+/** Rang's colour bar: one band per colour in list order; the lines between them set where each ends. */
+function BandBar({ colours, divs, onDivs }: { colours: Colour[]; divs?: number[]; onDivs: (d: number[]) => void }) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  const ends = divs && divs.length === colours.length - 1 ? divs : evenDivs(colours.length);
+  const edges = [0, ...ends, 1];
+  // Keep each line between its neighbours, with a little room so no band disappears.
+  const move = (i: number, v: number) => {
+    const lo = edges[i] + 0.01, hi = edges[i + 2] - 0.01;
+    const next = [...ends];
+    next[i] = Math.min(hi, Math.max(lo, v));
+    onDivs(next);
+  };
+  return (
+    <div className="ramp flex overflow-hidden" ref={barRef}>
+      {colours.map((c, i) => (
+        <span key={i} aria-hidden="true" style={{ background: c.hex, width: `${(edges[i + 1] - edges[i]) * 100}%` }} />
+      ))}
+      {ends.map((e, i) => (
+        <button
+          key={i}
+          className={`band-handle ${drag === i ? 'is-drag' : ''}`}
+          style={{ left: `${e * 100}%` }}
+          aria-label={`Where colour ${i + 1} ends and colour ${i + 2} begins: ${Math.round(e * 100)}%`}
+          onPointerDown={(ev) => { (ev.target as HTMLElement).setPointerCapture(ev.pointerId); setDrag(i); }}
+          onPointerMove={(ev) => {
+            if (drag !== i) return;
+            const r = barRef.current!.getBoundingClientRect();
+            move(i, (ev.clientX - r.left) / r.width);
+          }}
+          onPointerUp={() => setDrag(null)}
+          onKeyDown={(ev) => {
+            const step = ev.shiftKey ? 0.05 : 0.01;
+            if (ev.key === 'ArrowLeft') { ev.preventDefault(); move(i, e - step); }
+            if (ev.key === 'ArrowRight') { ev.preventDefault(); move(i, e + step); }
           }}
         />
       ))}

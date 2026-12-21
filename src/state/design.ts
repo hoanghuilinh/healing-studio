@@ -1,8 +1,12 @@
 import { PALETTES, type Palette } from '../data/palettes';
 import { defaultParams, type StyleId, STYLES } from '../data/styles';
 import { randomHex } from '../engine/color';
+import { rangNorm, type RangPalette, type RangParams } from '../engine/pro/rang';
 
 export const MAX_COLOURS = 6;
+/** Rang palettes carry up to 10 colours; the other styles draw at most 6. */
+export const RANG_MAX_COLOURS = 10;
+export const maxColours = (d: Pick<Design, 'style'>) => (d.style === 'rang' ? RANG_MAX_COLOURS : MAX_COLOURS);
 export const MIN_COLOURS = 2;
 
 export interface Colour {
@@ -26,6 +30,10 @@ export interface Design {
   paletteName: string; // name of the preset the colours came from, or "Custom"
   /** Centre ring for Radial, Conic, Rings, Blocks and Forms, 0..1. Older saves lack it. */
   center?: { x: number; y: number };
+  /** Rang dials (form, light, ground...). Older saves lack it; missing dials take the defaults. */
+  rang?: Partial<RangParams>;
+  /** Rang only: where each colour ends, 0..1, one fewer than the colours. Missing means even bands. */
+  divs?: number[];
 }
 
 export const centerOf = (d: Design) => d.center ?? { x: 0.5, y: 0.5 };
@@ -43,6 +51,11 @@ export function coloursFromHex(hexes: string[]): Colour[] {
 
 export function fromPalette(p: Palette): Pick<Design, 'colours' | 'paletteName'> {
   return { colours: coloursFromHex(p.colours.map((c) => c.hex)), paletteName: p.name };
+}
+
+/** A Rang colour set: its colours in order and its band ends. The dials stay as they are. */
+export function fromRangPalette(p: RangPalette): Pick<Design, 'colours' | 'paletteName' | 'divs'> {
+  return { colours: coloursFromHex(p.stops), paletteName: p.name, divs: p.divs ? [...p.divs] : undefined };
 }
 
 export function defaultDesign(): Design {
@@ -75,23 +88,23 @@ export function shuffle(d: Design): Design {
 /** Rings and stops back to their tidy defaults, sliders back to the style defaults. */
 export function resetLayout(d: Design): Design {
   const fresh = coloursFromHex(d.colours.map((c) => c.hex));
-  return { ...d, colours: fresh, center: { x: 0.5, y: 0.5 }, params: { ...d.params, [d.style]: undefined } };
+  return { ...d, colours: fresh, center: { x: 0.5, y: 0.5 }, params: { ...d.params, [d.style]: undefined }, divs: undefined };
 }
 
 export function addColour(d: Design): Design {
-  if (d.colours.length >= MAX_COLOURS) return d;
+  if (d.colours.length >= maxColours(d)) return d;
   const n = d.colours.length;
   const colours = [...d.colours, { hex: randomHex(), x: SPOTS[n][0], y: SPOTS[n][1], stop: 1 }];
   // Respace stops so the new colour gets room at the end.
   const stops = evenStops(colours.length);
   const sorted = colours.map((c, i) => ({ c, i })).sort((a, b) => a.c.stop - b.c.stop || a.i - b.i);
   sorted.forEach(({ i }, k) => (colours[i] = { ...colours[i], stop: stops[k] }));
-  return { ...d, colours, paletteName: 'Custom' };
+  return { ...d, colours, paletteName: 'Custom', divs: undefined };
 }
 
 export function removeColour(d: Design, index: number): Design {
   if (d.colours.length <= MIN_COLOURS) return d;
-  return { ...d, colours: d.colours.filter((_, i) => i !== index), paletteName: 'Custom' };
+  return { ...d, colours: d.colours.filter((_, i) => i !== index), paletteName: 'Custom', divs: undefined };
 }
 
 /* ---------- persistence ---------- */
@@ -101,8 +114,12 @@ const SAVED_KEY = 'gs-saved-v1';
 
 const isDesign = (v: unknown): v is Design => {
   const d = v as Design;
-  return !!d && typeof d === 'object' && STYLES.some((s) => s.id === d.style) && Array.isArray(d.colours)
-    && d.colours.length >= MIN_COLOURS && d.colours.every((c) => typeof c.hex === 'string');
+  if (!(!!d && typeof d === 'object' && STYLES.some((s) => s.id === d.style) && Array.isArray(d.colours)
+    && d.colours.length >= MIN_COLOURS && d.colours.length <= RANG_MAX_COLOURS && d.colours.every((c) => typeof c.hex === 'string'))) return false;
+  // Rang parts are optional; clean them in place rather than refusing the whole design.
+  if (d.rang !== undefined) d.rang = typeof d.rang === 'object' && d.rang ? rangNorm(d.rang) : undefined;
+  if (d.divs !== undefined && !(Array.isArray(d.divs) && d.divs.length === d.colours.length - 1 && d.divs.every((x) => typeof x === 'number' && x >= 0 && x <= 1))) d.divs = undefined;
+  return true;
 };
 
 export function loadDraft(): Design | null {
@@ -158,5 +175,5 @@ export function decodeShare(s: string): Design | null {
 
 /** Sliders of the current style back to their defaults; colours stay where they are. */
 export function resetParams(d: Design): Design {
-  return { ...d, params: { ...d.params, [d.style]: undefined } };
+  return { ...d, params: { ...d.params, [d.style]: undefined }, ...(d.style === 'rang' ? { rang: undefined } : {}) };
 }

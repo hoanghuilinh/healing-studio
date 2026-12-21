@@ -163,3 +163,36 @@ test('people can report an issue from the app and the style pages', async ({ pag
   await page.goto('/gradients/aurora-gradient');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Report an issue' })).toHaveAttribute('href', url);
 });
+
+test('Rang: the original forms, presets and colour sets', async ({ page, context, browserName }) => {
+  await page.goto('/?style=rang');
+  await expect(page.locator('.bar-title')).toContainText('Ocaso');
+  const form = page.getByRole('group', { name: 'Form' });
+  await expect(form.getByRole('button', { name: 'Lens' })).toHaveAttribute('aria-pressed', 'true');
+
+  // A form brings its own presets.
+  await form.getByRole('button', { name: 'Drip' }).click();
+  const presets = page.getByRole('group', { name: 'Presets for the drip' });
+  await expect(presets.getByRole('button', { name: 'Night drip' })).toHaveAttribute('aria-pressed', 'true');
+  await presets.getByRole('button', { name: 'Hanging' }).click();
+  await expect(presets.getByRole('button', { name: 'Hanging' })).toHaveAttribute('aria-pressed', 'true');
+
+  // Rang colour sets carry up to 10 colours.
+  await page.getByRole('complementary', { name: 'Inspector' }).getByRole('button', { name: 'Palettes' }).click();
+  await page.getByRole('group', { name: 'Colour presets' }).getByRole('button', { name: 'Kai' }).click();
+  await expect(page.locator('.bar-title')).toContainText('9 colours');
+  await expect(page.locator('.band-handle')).toHaveCount(8);
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+
+  // A share link keeps the form and dials.
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Share' }).click();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    const other = await context.newPage();
+    await other.goto(link);
+    await expect(other.getByRole('group', { name: 'Presets for the drip' }).getByRole('button', { name: 'Hanging' })).toHaveAttribute('aria-pressed', 'true');
+  }
+});
