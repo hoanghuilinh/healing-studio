@@ -67,7 +67,12 @@ interface Props {
   /** Video format the browser can record, or null when it cannot. */
   videoExt: string | null;
   css: { css: string; exact: boolean };
-  onImage: (w: number, h: number, type: ImageFormat, name: string) => void;
+  /**
+   * 16-bit PNG: 'ready' when it can be made, the name of the Finish dial that blocks it (Soften,
+   * Noise), or null for styles without it.
+   */
+  png16: 'ready' | 'Soften' | 'Noise' | null;
+  onImage: (w: number, h: number, type: ImageFormat, name: string, bits: 8 | 16) => void;
   onCode: (kind: Exclude<CodeKind, 'css'>, name: string) => void;
   onCopyImage: (size: ExportSize) => void;
   onVideo: (size: VideoSize, name: string, loop: boolean) => void;
@@ -136,12 +141,15 @@ export function ExportDialog(p: Props) {
   const [imageName, setImageName] = useState<string | null>(null);
   const [videoName, setVideoName] = useState<string | null>(null);
   const [loop, setLoop] = useState(true);
+  const [bits, setBits] = useState<8 | 16>(16);
 
   const px = (s: ExportSize) => (s.w ? { w: s.w, h: s.h } : p.canvasPixels());
   const img = px(size);
   const defaultImageName = `${p.fileBase}-${img.w}x${img.h}`;
   const defaultVideoName = `${p.fileBase}-${video.w}x${video.h}`;
   const formats = FORMATS.filter((f) => f.type !== 'image/webp' || canWebp);
+  const isPng = format.type === 'image/png';
+  const depth = isPng && p.png16 === 'ready' ? bits : 8;
 
   return (
     <Dialog open={p.open} onOpenChange={p.onOpenChange}>
@@ -177,6 +185,26 @@ export function ExportDialog(p: Props) {
                 </fieldset>
               </div>
             </div>
+            {isPng && p.png16 === 'ready' && (
+              <fieldset className="flex items-center justify-between gap-3">
+                <legend className="sr-only">Colour depth</legend>
+                <span className="text-sm">
+                  Depth
+                  <span className="block text-xs text-muted-foreground">16-bit keeps smooth ramps free of banding when you edit the file.</span>
+                </span>
+                <div className="flex w-[148px] shrink-0 gap-1 rounded-full bg-muted p-[3px]">
+                  {([16, 8] as const).map((b) => (
+                    <label key={b} className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-xs font-medium text-muted-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
+                      <input type="radio" name="depth" className="sr-only" checked={bits === b} onChange={() => setBits(b)} />
+                      {b}-bit
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            {isPng && (p.png16 === 'Soften' || p.png16 === 'Noise') && (
+              <p className="text-sm text-muted-foreground">{p.png16} is an 8-bit finish, so this PNG is 8-bit. Set {p.png16} to 0 for a true 16-bit file.</p>
+            )}
             <NameField value={imageName ?? defaultImageName} ext={format.ext} onChange={setImageName} />
             <Actions>
               {p.canCopyImage && (
@@ -184,8 +212,8 @@ export function ExportDialog(p: Props) {
                   <Icon name="copy" /> Copy image
                 </button>
               )}
-              <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onImage(img.w, img.h, format.type, (imageName ?? defaultImageName).trim() || defaultImageName)}>
-                <Icon name="download" /> {p.busy ?? `Download ${format.label}`}
+              <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onImage(img.w, img.h, format.type, (imageName ?? defaultImageName).trim() || defaultImageName, depth)}>
+                <Icon name="download" /> {p.busy ?? `Download ${depth === 16 ? '16-bit ' : ''}${format.label}`}
               </button>
             </Actions>
           </TabsContent>

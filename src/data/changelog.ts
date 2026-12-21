@@ -20,6 +20,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Search everything with Cmd or Ctrl+K: styles, palettes, gallery picks and actions.' },
       { tag: 'new', text: 'A page for each of the 34 styles, with examples and tips, at /gradients.' },
       { tag: 'new', text: 'Seamless loop for videos: the end flows into the start, ready for website backgrounds.' },
+      { tag: 'new', text: 'True 16-bit PNG for Rang, Melt and Kasane: smooth ramps stay free of banding when you edit the file.' },
       { tag: 'new', text: 'Finish for Rang, Melt and Kasane: Soften blurs the picture, and Melt gets a film grain, as in Gradient Builder Pro.' },
       { tag: 'new', text: 'More ways to export: SVG, Instagram post and story sizes, and the gradient as an HTML page, a React component or JSON.' },
       { tag: 'new', text: 'Kasane, from Gradient Builder Pro: painted bokashi layers with ten dials and thirty-two colour sets, now free.' },

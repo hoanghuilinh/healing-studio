@@ -10,7 +10,7 @@ import { drawThumbs } from '@/engine/thumbs';
 import { renderThumb, renderToBlob, renderVideo, videoFormat, type ImageType } from '@/engine/renderer';
 import {
   addColour, decodeShare, defaultDesign, encodeShare, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, loadDraft, loadSaved, paramsOf,
-  removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
+  finishOf, removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from '@/state/design';
 import { useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
@@ -310,9 +310,19 @@ export function App() {
     r.readAsDataURL(b);
   });
 
-  const exportImage = async (w: number, h: number, type: ImageFormat, name: string) => {
+  const exportImage = async (w: number, h: number, type: ImageFormat, name: string, bits: 8 | 16 = 8) => {
     setBusy('Rendering…');
     try {
+      if (type === 'image/png' && bits === 16) {
+        const { renderPng16 } = await import('@/engine/pro/png16');
+        const deep = await renderPng16(design, w, h, stageRef.current?.time() ?? 0);
+        if (deep) {
+          download(deep, `${name}.png`);
+          toast('16-bit PNG downloaded');
+          return;
+        }
+        toast('This browser could not make the 16-bit file, so this one is 8-bit.');
+      }
       if (type === 'image/svg+xml') {
         const png = await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, 'image/png');
         download(new Blob([toSvg(await blobToDataUrl(png), w, h, design.paletteName)], { type: 'image/svg+xml' }), `${name}.svg`);
@@ -732,6 +742,7 @@ export function App() {
           copyShortcut={COPY_KEY}
           videoExt={VIDEO?.ext ?? null}
           css={css}
+          png16={!isProStyle(design.style) ? null : finishOf(design).soften > 0 ? 'Soften' : finishOf(design).noise > 0 ? 'Noise' : 'ready'}
           onImage={exportImage}
           onCode={exportCode}
           onCopyImage={copyImage}
