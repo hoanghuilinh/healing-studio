@@ -44,7 +44,7 @@ Link cũ phải chạy tiếp:
 | **1** (xong, PR #42, #43) | Trang chủ công cụ; Studio sang `/tools/gradient`; chuyển hướng link cũ; header chung trỏ đúng | | Thấp |
 | **2 + 3** (gộp: Screenshot studio, `/tools/screenshot`) | **Làm đẹp ảnh chụp màn hình**: ảnh UI trên nền gradient, bo góc, bóng, khung trình duyệt hoặc điện thoại; cỡ Dribbble, X, LinkedIn | Bộ vẽ gradient, Export | Thấp đến vừa |
 | | **Ảnh chia sẻ và banner**: logo, tiêu đề, gradient; 1200×630, bìa LinkedIn, X, YouTube. Chế độ "Social image" của cùng công cụ (chung bố cục "ảnh trên nền gradient") | Bộ vẽ gradient, `capture` | Thấp |
-| 4 | **Logo grid**: lưới mẫu (vòng tròn vàng, lưới chéo, keyline), vẽ đường và hình, xuất SVG, PNG | | Vừa |
+| **4** (Logo grid, `/tools/logo-grid`) | **Logo grid**: lưới mẫu (vòng tròn vàng, lưới chéo, keyline), vẽ đường và hình, xuất SVG, PNG | | Vừa |
 | 5 | **Favicon và app icon**: logo SVG, nền gradient, squircle, bóng, kính; xuất đủ cỡ iOS, Android, macOS, web (`favicon.ico`, `manifest.json`) | Bộ vẽ gradient | Vừa |
 | 6 | **Effect cho ảnh**: grain, duotone, halftone, chromatic, blur, gradient map | WebGL, Effects | Thấp đến vừa |
 | 7 | **Bộ máy chuyển động**, rồi **video showcase** (ảnh thiết kế thành video, GIF) | Video export | Khó |

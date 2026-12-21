@@ -12,6 +12,7 @@ export const CHANGELOG: Release[] = [
     date: '2026-12-21',
     title: 'Healing Studio is growing',
     items: [
+      { tag: 'new', text: 'Logo grid, at /tools/logo-grid: golden circles, a golden spiral, grids and icon keylines over your logo, exported as SVG or PNG.' },
       { tag: 'new', text: 'Five ready templates for the screenshot studio: Open Graph image, Dribbble shot, app screenshot, X header and LinkedIn banner.' },
       { tag: 'new', text: 'Screenshot studio, at /tools/screenshot: your screenshot on a gradient with a browser or phone frame, or a share card and banner from your logo and a title.' },
       { tag: 'new', text: 'Healing Studio is becoming a set of free design tools. The gradient generator now lives at /tools/gradient, and the home page lists every tool.' },

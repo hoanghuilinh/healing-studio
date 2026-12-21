@@ -7,6 +7,8 @@
 //   public/og.jpg                            1200x630 share card for the home page
 //   public/tools/screenshot.webp             1600x900 picture of the screenshot studio (home page card)
 //   public/og/screenshot-tool.jpg            1200x630 share card for the screenshot studio
+//   public/tools/logo-grid.webp              1600x900 picture of the logo grid (home page card)
+//   public/og/logo-grid-tool.jpg             1200x630 share card for the logo grid
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -128,6 +130,41 @@ if (!only.length || only.includes('tools')) {
     await save('WebP', `public/tools/screenshot-${t.slug}.webp`);
     await ogFrom(`public/og/screenshot-${t.slug}.jpg`);
     process.stdout.write(`${t.slug} `);
+  }
+
+  // The logo grid: the Healing Studio logo on golden circles and the spiral, set on a card.
+  await shot.evaluate(() => localStorage.clear());
+  await shot.goto(`${BASE}/tools/logo-grid`);
+  await shot.locator('input[type=file]').setInputFiles({ name: 'healing-studio.svg', mimeType: 'image/svg+xml', buffer: logo });
+  await shot.getByRole('checkbox', { name: /^Golden spiral/ }).check();
+  await shot.getByRole('group', { name: 'PNG size' }).getByRole('button', { name: '1024px' }).click();
+  await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'PNG' }).click();
+  const gridPng = 'public/tools/.grid.png';
+  const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+  await dl.saveAs(gridPng);
+  const grid64 = (await readFile(gridPng)).toString('base64');
+  await rm(gridPng);
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/logo-grid.webp'], [1200, 630, 'image/jpeg', 'public/og/logo-grid-tool.jpg']]) {
+    const out = await shot.evaluate(async ([src, ww, hh, tt]) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = ww; c.height = hh;
+      const g = c.getContext('2d');
+      g.fillStyle = '#F4F4F6';
+      g.fillRect(0, 0, ww, hh);
+      const s = hh * 0.86;
+      g.shadowColor = 'rgba(0,0,0,0.12)'; g.shadowBlur = hh * 0.05; g.shadowOffsetY = hh * 0.015;
+      g.fillStyle = '#FFFFFF';
+      g.beginPath(); g.roundRect((ww - s) / 2, (hh - s) / 2, s, s, s * 0.04); g.fill();
+      g.shadowColor = 'transparent';
+      g.save(); g.beginPath(); g.roundRect((ww - s) / 2, (hh - s) / 2, s, s, s * 0.04); g.clip();
+      g.drawImage(img, (ww - s) / 2, (hh - s) / 2, s, s);
+      g.restore();
+      return c.toDataURL(tt, 0.86).split(',')[1];
+    }, [grid64, w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
   }
   await ctx.close();
 }
