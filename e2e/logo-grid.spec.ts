@@ -59,3 +59,16 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('logo grid: Send to Screenshot studio opens the picture there, once', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/logo-grid');
+  await page.locator('input[type=file]').setInputFiles({ name: 'Acme Mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(LOGO) });
+  await expect(page.getByText('Acme Mark, 1024×1024.')).toBeVisible();
+  await page.getByRole('button', { name: 'Send to Screenshot studio' }).click();
+  await expect(page).toHaveURL(/\/tools\/screenshot$/);
+  await expect(page.getByText('acme-mark-grid, 2048×2048.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'None' })).toHaveAttribute('aria-pressed', 'true');
+  // Taken out of storage as soon as it is read.
+  expect(await page.evaluate(() => sessionStorage.getItem('gs-handoff-v1'))).toBeNull();
+});

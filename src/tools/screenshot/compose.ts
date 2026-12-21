@@ -27,6 +27,8 @@ export interface Shot {
   ink: Ink;
   /** A small "Made with Healing Studio" label in the corner. Off unless chosen. */
   badge: boolean;
+  /** Screenshot mode: the title and line above the screenshot. Missing in settings saved before it existed. */
+  heading?: boolean;
 }
 
 export interface Size { id: string; label: string; w: number; h: number }
@@ -68,7 +70,8 @@ export function isShot(v: unknown): v is Shot {
   const s = v as Shot;
   return !!s && typeof s === 'object' && MODES.includes(s.mode) && typeof s.size === 'string' && typeof s.bg === 'string'
     && pct(s.padding) && pct(s.radius) && pct(s.shadow) && FRAMES.includes(s.frame) && INKS.includes(s.chrome)
-    && text(s.title) && text(s.subtitle) && (s.align === 'left' || s.align === 'center') && INKS.includes(s.ink) && typeof s.badge === 'boolean';
+    && text(s.title) && text(s.subtitle) && (s.align === 'left' || s.align === 'center') && INKS.includes(s.ink) && typeof s.badge === 'boolean'
+    && (s.heading === undefined || typeof s.heading === 'boolean');
 }
 
 export interface Art {
@@ -165,12 +168,19 @@ export function compose(ctx: CanvasRenderingContext2D, W: number, H: number, s: 
 
 function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: number, s: Shot, art: Art) {
   const pad = S * (0.03 + (s.padding / 100) * 0.2);
-  const boxW = W - 2 * pad, boxH = H - 2 * pad;
+  const boxW = W - 2 * pad;
+  let top = pad, boxH = H - 2 * pad;
+  // The heading takes the top of the picture; the screenshot fits the rest.
+  if (s.heading && (s.title.trim() || s.subtitle.trim())) {
+    const used = drawHeading(ctx, W, top, boxW, S, s, art.font);
+    top += used + S * 0.05;
+    boxH -= used + S * 0.05;
+  }
   const img = art.image;
   if (!img) {
     if (!art.hint) return;
     const f = layoutFrame(s.frame, 16 / 10, boxW, boxH, s.radius);
-    const x = (W - f.fw) / 2, y = (H - f.fh) / 2;
+    const x = (W - f.fw) / 2, y = top + (boxH - f.fh) / 2;
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
     ctx.strokeStyle = 'rgba(255,255,255,0.75)';
     ctx.lineWidth = Math.max(2, S * 0.004);
@@ -183,12 +193,12 @@ function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `600 ${S * 0.04}px ${art.font}`;
-    ctx.fillText('Drop, paste or choose a screenshot', W / 2, H / 2);
+    ctx.fillText('Drop, paste or choose a screenshot', W / 2, y + f.fh / 2);
     return;
   }
 
   const f = layoutFrame(s.frame, img.width / img.height, boxW, boxH, s.radius);
-  const x = (W - f.fw) / 2, y = (H - f.fh) / 2;
+  const x = (W - f.fw) / 2, y = top + (boxH - f.fh) / 2;
   const dark = s.chrome === 'dark';
 
   // Shadow: drawn under the frame's shape, before anything is clipped.
@@ -238,6 +248,31 @@ function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: 
     rounded(ctx, x + (f.fw - iw) / 2, y + f.content.y + f.fw * 0.03, iw, ih, ih / 2);
     ctx.fill();
   }
+}
+
+/** Title and line centred above the screenshot. Returns the height it took. */
+function drawHeading(ctx: CanvasRenderingContext2D, W: number, top: number, maxW: number, S: number, s: Shot, font: string) {
+  ctx.save();
+  ctx.fillStyle = INK[s.ink];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  let y = top;
+  if (s.title.trim()) {
+    const t = fitText(ctx, s.title.trim(), (px) => `700 ${px}px ${font}`, S * 0.08, S * 0.035, maxW, 2);
+    ctx.font = `700 ${t.px}px ${font}`;
+    t.lines.forEach((l, i) => ctx.fillText(l, W / 2, y + t.px * (0.9 + i * 1.1)));
+    y += t.lines.length * t.px * 1.1;
+  }
+  if (s.subtitle.trim()) {
+    const px = S * 0.036;
+    ctx.font = `500 ${px}px ${font}`;
+    ctx.globalAlpha = 0.88;
+    const lines = wrap(ctx, s.subtitle.trim(), maxW).slice(0, 2);
+    lines.forEach((l, i) => ctx.fillText(l, W / 2, y + px * (1.4 + i * 1.3)));
+    y += lines.length * px * 1.3 + px * 0.5;
+  }
+  ctx.restore();
+  return y - top;
 }
 
 function drawSocial(ctx: CanvasRenderingContext2D, W: number, H: number, S: number, s: Shot, art: Art) {

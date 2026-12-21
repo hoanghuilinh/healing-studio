@@ -116,3 +116,45 @@ export function useImageDrop(onFile: (file: File) => void, onDragging?: (on: boo
     };
   }, []);
 }
+
+/* ---------- passing a picture from one tool to another ---------- */
+
+// One picture at a time, for this tab only (sessionStorage), and taken out as soon as it is read:
+// people's work never stays stored.
+const HANDOFF_KEY = 'gs-handoff-v1';
+
+/** Keeps a picture for the next tool to open in this tab. Returns false if the browser refused. */
+export async function handOffImage(blob: Blob, name: string): Promise<boolean> {
+  const dataUrl = await new Promise<string>((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result as string);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+  try {
+    sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({ name, dataUrl }));
+    return true;
+  } catch {
+    return false; // too large for this browser, or storage blocked
+  }
+}
+
+/** The picture another tool left, as a file; null when there is none or it is not a picture. */
+export async function takeHandOff(): Promise<File | null> {
+  let raw: string | null = null;
+  try {
+    raw = sessionStorage.getItem(HANDOFF_KEY);
+    sessionStorage.removeItem(HANDOFF_KEY);
+  } catch {
+    return null;
+  }
+  try {
+    const v: unknown = JSON.parse(raw ?? 'null');
+    const { name, dataUrl } = (v ?? {}) as { name?: unknown; dataUrl?: unknown };
+    if (typeof name !== 'string' || typeof dataUrl !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(dataUrl)) return null;
+    const blob = await (await fetch(dataUrl)).blob();
+    return new File([blob], name, { type: blob.type });
+  } catch {
+    return null;
+  }
+}
