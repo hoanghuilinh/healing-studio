@@ -17,7 +17,7 @@ import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, i
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
-import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import type { Design } from '@/state/design';
 
 
@@ -85,16 +85,26 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const cfg = VARIANTS[variant];
   const DRAFT_KEY = cfg.key;
   const [theme, setTheme] = useTheme();
+  const [uploads, setUploads] = useState<LoadedImage[]>([]);
   // A template page opens the tool with ?template=<slug>: the template's video replaces the draft.
   const [template] = useState(() => (variant === 'showcase' ? showcaseTemplateBySlug(new URLSearchParams(location.search).get('template')) : undefined));
   const [motion, setMotion] = useState<Motion>(() => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? cfg.defaults());
   useEffect(() => {
     if (!location.search) return;
+    const from = new URLSearchParams(location.search).get('from');
     history.replaceState(null, '', location.pathname);
     if (template) toast(`${template.title} template ready`);
+    // Another tool sent a picture (the mockup studio's "Send to Showcase video").
+    if (from) {
+      takeHandOff().then(async (file) => {
+        if (!file) return;
+        const loaded = await loadImageFile(file);
+        setUploads((u) => [...u, loaded].slice(-MAX_PICTURES));
+        toast('Picture from the mockup studio added');
+      }).catch(() => toast('The picture could not be opened'));
+    }
   }, [template]);
   const [selected, setSelected] = useState(0);
-  const [uploads, setUploads] = useState<LoadedImage[]>([]);
   const [samples, setSamples] = useState<Picture[]>([]);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(true);

@@ -17,6 +17,12 @@
 //   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
 //   public/tools/logo-intro.webp             1600x900 a frame of the logo intro (home page card)
 //   public/og/logo-intro-tool.jpg            1200x630 share card for the logo intro
+//   public/tools/sample-desktop.webp         samples shown in the mockup studio before pictures are added
+//   public/tools/sample-phone.webp
+//   public/tools/mockup.webp                 1600x900 picture of the mockup studio (home page card)
+//   public/og/mockup-tool.jpg                1200x630 share card for the mockup studio
+//   public/tools/mockup-<scene page>.webp    1200x900 picture of each mockup scene page
+//   public/og/mockup-<scene page>.jpg        1200x630 share card of each scene page
 //   public/tools/showcase-<template>.webp    a frame of each showcase video template
 //   public/og/showcase-<template>.jpg        1200x630 share card of each showcase template
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
@@ -86,6 +92,15 @@ if (!only.length || only.includes('tools')) {
   };
   const desktop = await studioShot({ width: 1440, height: 900 }, 1);
   const phone = await studioShot({ width: 390, height: 844 }, 2);
+  // The mockup studio's samples: the same screenshots, as WebP.
+  for (const [png, file] of [[desktop, 'public/tools/sample-desktop.webp'], [phone, 'public/tools/sample-phone.webp']]) {
+    const webp = await page.evaluate(async (b64) => {
+      const i = new Image(); i.src = `data:image/png;base64,${b64}`; await i.decode();
+      const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0);
+      return c.toDataURL('image/webp', 0.85).split(',')[1];
+    }, png.toString('base64'));
+    await writeFile(file, Buffer.from(webp, 'base64'));
+  }
   const logo = await readFile('public/favicon.svg');
 
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
@@ -250,6 +265,30 @@ if (!only.length || only.includes('tools')) {
       return c.toDataURL(tt, 0.86).split(',')[1];
     }, [frame64, w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
+  }
+
+  // Mockup studio: each scene page's picture (its scene with the samples), and the tool's own card.
+  const mockups = await page.evaluate(() => window.captureMockups);
+  const still = async () => shot.evaluate(() => document.querySelector('canvas[aria-label="Mockup preview"]').toDataURL('image/png').split(',')[1]);
+  const fit = async (b64, ww, hh, type) => shot.evaluate(async ([src, w2, h2, tt]) => {
+    const img = new Image(); img.src = `data:image/png;base64,${src}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = w2; c.height = h2;
+    const k = Math.max(w2 / img.width, h2 / img.height);
+    c.getContext('2d').drawImage(img, (w2 - img.width * k) / 2, (h2 - img.height * k) / 2, img.width * k, img.height * k);
+    return c.toDataURL(tt, 0.86).split(',')[1];
+  }, [b64, ww, hh, type]);
+  for (const slug of mockups) {
+    await shot.evaluate(() => localStorage.clear());
+    await shot.goto(`${BASE}/tools/mockup?template=${slug}`);
+    await shot.waitForTimeout(2500);
+    const b64 = await still();
+    await writeFile(`public/tools/mockup-${slug}.webp`, Buffer.from(await fit(b64, 1200, 900, 'image/webp'), 'base64'));
+    await writeFile(`public/og/mockup-${slug}.jpg`, Buffer.from(await fit(b64, 1200, 630, 'image/jpeg'), 'base64'));
+    if (slug === 'laptop-and-phone-mockup') {
+      await writeFile('public/tools/mockup.webp', Buffer.from(await fit(b64, 1600, 900, 'image/webp'), 'base64'));
+      await writeFile('public/og/mockup-tool.jpg', Buffer.from(await fit(b64, 1200, 630, 'image/jpeg'), 'base64'));
+    }
+    process.stdout.write(`${slug} `);
   }
 
   // Logo intro: its sample (the Healing Studio logo) with the name risen in under it.

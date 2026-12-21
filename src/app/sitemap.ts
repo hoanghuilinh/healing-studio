@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SCREENSHOT_TEMPLATES } from '@/data/screenshot-templates';
 import { COLLECTIONS } from '@/data/collections';
 import { SHOWCASE_TEMPLATES } from '@/data/showcase-templates';
+import { MOCKUP_TEMPLATES } from '@/data/mockup-templates';
 import { STYLE_PAGES } from '@/data/style-pages';
 import { siteUrl } from '@/lib/site';
 
@@ -17,6 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/tools/app-icon`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/logo-grid`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     ...COLLECTIONS.map((c) => ({ url: `${siteUrl}/for/${c.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.8 })),
+    { url: `${siteUrl}/tools/mockup`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    ...MOCKUP_TEMPLATES.map((t) => ({ url: `${siteUrl}/tools/mockup/${t.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...SHOWCASE_TEMPLATES.map((t) => ({ url: `${siteUrl}/tools/showcase-video/${t.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...SCREENSHOT_TEMPLATES.map((t) => ({ url: `${siteUrl}/tools/screenshot/${t.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${siteUrl}/gradients`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },

@@ -1,19 +1,22 @@
 # Healing Studio
 
-A free, open-source gradient generator. Pick one of 34 WebGL styles, set your colours, and export a PNG, JPG or WebP up to 5K, a looping video, or CSS. No sign-up, no paywall.
+Free, open-source design tools that run in your browser. Make gradients, frame screenshots, build logo grids and app icons, add effects to pictures, and turn designs and logos into short videos. No sign-up, no paywall, and your files never leave your device.
 
-**Live:** https://healingstudio.vercel.app · **Style pages:** https://healingstudio.vercel.app/gradients
+**Live:** https://healingstudio.vercel.app
 
-## Features
+## The tools
 
-- **34 styles** in four groups (Soft, Lines, Shapes, Scenes): mesh, aurora, waves, grain, glass, skyline and more. Each has its own page with examples.
-- **Colour that behaves:** colours blend in OKLab, so mixes stay bright instead of turning grey. Drag rings on the canvas or handles on the colour bar; a built-in colour picker has a hex field, an eyedropper and recent colours.
-- **Motion:** play the gradient, pick the speed and the canvas shape (16:9, 1:1, 9:16 or free).
-- **Export:** images in PNG, JPG or WebP up to 5120×2880, copy an image straight to the clipboard, videos in 720p, 1080p or phone size with a seamless loop for website backgrounds, and CSS (exact for Linear, Radial and Conic, close for the rest).
-- **Save and share:** saves stay on your device; a share link carries the whole design.
-- **Gallery and palettes:** 24 ready-made starting points and 12 named palettes.
-- **Keyboard first:** Cmd/Ctrl+K to find any style, palette or action, Cmd/Ctrl+Z to undo, `?` for all shortcuts.
-- **Accessible:** checked with axe on every page, light and dark, phone and desktop.
+| Tool | What it makes |
+|---|---|
+| [Gradient generator](https://healingstudio.vercel.app/tools/gradient) | 34 WebGL styles (mesh, aurora, waves, grain, Rang, Melt, Kasane and more). PNG up to 5K, true 16-bit PNG for the Pro styles, SVG, CSS, HTML, React, JSON and looping video. Every style has its own page under [/gradients](https://healingstudio.vercel.app/gradients). |
+| [Screenshot studio](https://healingstudio.vercel.app/tools/screenshot) | Screenshots on a gradient with a browser or phone frame, corners, shadow and a title; share cards and banners from a logo and a title. Sizes for Dribbble, X, LinkedIn, YouTube and stories, and five ready templates. |
+| [Logo grid](https://healingstudio.vercel.app/tools/logo-grid) | Golden circles, a golden spiral, square grids, diagonals, icon keylines and thirds over your logo. Export a vector SVG or a PNG. |
+| [Favicon and app icon](https://healingstudio.vercel.app/tools/app-icon) | A logo or letters on a gradient, as favicon.ico and every web, iOS, Android and macOS size, with a web manifest, in one ZIP. |
+| [Image effects](https://healingstudio.vercel.app/tools/image-effects) | Duotone, gradient map, halftone, grain, colour split and blur on your own pictures. |
+| [Showcase video](https://healingstudio.vercel.app/tools/showcase-video) | Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles, transitions and a moving gradient. MP4, WebM or GIF, with three ready templates. |
+| [Logo intro](https://healingstudio.vercel.app/tools/logo-intro) | An SVG logo drawn line by line, or popping, wiping, shining or spinning in with its name. MP4, WebM or GIF. |
+
+The tools work together: the gradient you make is a background in every other tool, and the logo grid and image effects send their picture straight to the screenshot studio.
 
 ## Run it locally
 
@@ -27,34 +30,42 @@ npm run dev            # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `npm run check` | Lint, type check and production build |
-| `npm run test:e2e` | Playwright tests on the production build (run `npm run build` first; first time: `npx playwright install chromium webkit`) |
-| `npm run images` | Redraws the style page pictures and social cards with the real renderer (run `npm run dev` first) |
+| `npm run test:e2e` | Playwright tests on the production build, in Chromium and WebKit (run `npm run build` first; first time: `npx playwright install chromium webkit`) |
+| `npm run images` | Redraws the style pictures, social cards and tool pictures with the real renderer (run `npm run dev` first; `npm run images -- tools` for the tool pictures only) |
 
 ## How it is built
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 and shadcn/ui on Base UI. The canvas is drawn with WebGL in the browser; the style pages under `/gradients` are static HTML for search engines.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 and shadcn/ui on Base UI. Every tool is drawn in the browser (WebGL and canvas); the home page, the style pages, the template pages and the text under each tool are static HTML for search engines.
 
 ```
 src/
-  app/                 Routes: the Studio (/), style pages (/gradients), sitemap, robots
-  components/          Studio interface (app.tsx is the root), dialogs, colour picker
-  components/ui/       shadcn components
-  engine/shader.ts     Shared GLSL plus one body per style, compiled on first use
-  engine/renderer.ts   Drawing, image and video export
-  engine/thumbs.ts     Style thumbnails, drawn in a Web Worker when the browser allows
-  data/styles.ts       The 34 styles: name, group, how colours are placed, sliders
-  data/style-pages.ts  Copy for the style pages
-  data/palettes.ts     Palettes and colour names
-  state/design.ts      The design model, drafts, saves and share links
+  app/                   Routes: home, /tools/<tool>, /gradients, /for/<group>, sitemap, robots
+  components/            The gradient tool (app.tsx is its root) and shared parts:
+    tool-shell.tsx         header, three-column layout and loading poster of every tool
+    background-picker.tsx  gradient backgrounds, shared by the tools
+    template-page.tsx      the page of one template of a tool
+  tools/<tool>/          The other tools: screenshot, logo-grid, app-icon, image-effects, showcase
+  engine/                WebGL renderer, shaders, image and video export; pro/ holds the Pro styles
+  lib/
+    motion/              The motion engine: scenes, easing, drawing a frame, MP4/WebM/GIF export
+    upload.ts            Reading files (SVGs are cleaned first), drag and drop, paste
+    files.ts             ZIP, ICO and RGB PNG writers
+    storage.ts           Per-tool local storage
+  data/                  Styles, palettes, tools, templates, collections and page copy
+  state/design.ts        The gradient design model, drafts, saves and share links
 ```
 
-### Adding a style
+### Adding a gradient style
 
 1. Add an id to `StyleId` and an entry to `STYLES` in `src/data/styles.ts`.
 2. Add a GLSL body with the same id to `BODIES` in `src/engine/shader.ts`. It sets the OKLab colour `c`; sliders arrive as `u_p.x` to `u_p.w` (0 to 1).
 3. Add a short introduction to `COPY` in `src/data/style-pages.ts`, then run `npm run images`.
 
 TypeScript reports anything missing.
+
+### Adding a tool
+
+Put it in `src/tools/<name>/`, give it a page at `src/app/tools/<name>/` with a loader and its static text, add it to `src/data/tools.ts` (the home page, the collection pages and the structured data read from there), the sitemap and What's new, and draw its picture with `npm run images -- tools`.
 
 ## Self-hosting
 
@@ -64,6 +75,12 @@ TypeScript reports anything missing.
 
 Issues and pull requests are welcome. Please run `npm run check` and `npm run test:e2e` before opening a pull request.
 
+## Credits
+
+- **Rang, Melt and Kasane**, with their Finish dials and true 16-bit PNG export, come from **Gradient Builder** ([feralui.dev/gradients](https://feralui.dev/gradients)), created by **Linh Hoang and Sarthak Navalekar**. Their drawing code is kept exactly as in Gradient Builder, in `src/engine/pro/`.
+- Libraries loaded when you export: [mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0) to write MP4 and WebM files, [gifenc](https://github.com/mattdesl/gifenc) (MIT) for GIFs, and [fix-webm-duration](https://github.com/yusitnikov/fix-webm-duration) (MIT) for recorded WebM files.
+- Icons: [HL] Icons by Linh Hoang. Typeface: [Inter](https://rsms.me/inter/) and Instrument Serif (SIL Open Font License).
+
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The libraries above keep their own licences.

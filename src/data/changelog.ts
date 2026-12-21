@@ -19,6 +19,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Image effects: duotone, gradient map, halftone, grain and colour split on your own pictures.' },
       { tag: 'new', text: 'Showcase video: screenshots and designs into a short video with scenes, titles and a moving gradient, as MP4, WebM or GIF. Three ready templates.' },
       { tag: 'new', text: 'Logo intro: your logo is drawn line by line, or pops, wipes, shines, focuses or spins in with its name, as MP4, WebM or GIF.' },
+      { tag: 'new', text: 'Mockup studio: your designs on a phone, laptop, tablet, poster or business cards, tilted in real 3D perspective on a gradient. Eight ready scenes.' },
       { tag: 'new', text: 'Tools work together: send a logo grid or an effect straight to the screenshot studio, and use the gradient you made as a background anywhere.' },
       { tag: 'new', text: 'Pages that gather the tools for app makers, brand designers and social media.' },
       { tag: 'improved', text: 'Tools show their name and a picture at once while they load.' },

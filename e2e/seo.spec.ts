@@ -55,7 +55,7 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   await expect(page.getByRole('heading', { level: 1, name: 'Healing Studio' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Gradient generator/ })).toHaveAttribute('href', '/tools/gradient');
   await expect(page.getByRole('link', { name: 'Tools', exact: true })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { name: 'On the way' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ideas we are exploring' })).toBeVisible();
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/gradient<\/loc>/);
   const tool = await (await request.get('/tools/gradient')).text();
@@ -68,6 +68,8 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   await expect(page.getByRole('link', { name: /Image effects/ })).toHaveAttribute('href', '/tools/image-effects');
   await expect(page.getByRole('link', { name: /Showcase video/ })).toHaveAttribute('href', '/tools/showcase-video');
   await expect(page.getByRole('link', { name: /Logo intro/ })).toHaveAttribute('href', '/tools/logo-intro');
+  await expect(page.getByRole('link', { name: /Mockup studio/ })).toHaveAttribute('href', '/tools/mockup');
+  expect(sitemap).toMatch(/<loc>[^<]*\/tools\/mockup<\/loc>/);
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/logo-intro<\/loc>/);
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/showcase-video<\/loc>/);
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/image-effects<\/loc>/);

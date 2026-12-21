@@ -24,6 +24,7 @@ export const COLLECTIONS: Collection[] = [
     steps: [
       { tool: 'app-icon', why: 'Make the icon once: favicon.ico, web manifest icons, the iOS 1024, Android launcher and macOS sizes, in one ZIP.' },
       { tool: 'screenshot', why: 'Put your app screens in a phone or browser frame on a gradient, sized for a story, X or LinkedIn.' },
+      { tool: 'mockup', why: 'Put the screens on a phone and a laptop in 3D for the store page and the website.' },
       { tool: 'showcase-video', why: 'Turn the same screens into a short launch video: each one scrolls, rises or tilts in with a title.' },
       { tool: 'gradient', why: 'Make the gradient behind it all, and use it in your app as CSS, React or a 16-bit PNG.' },
     ],
@@ -43,6 +44,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'gradient', why: 'Build the brand gradient from your colours, in 34 styles, and export it at 5K or as CSS.' },
       { tool: 'app-icon', why: 'Turn the mark into a favicon and app icons on the brand gradient.' },
       { tool: 'screenshot', why: 'Present the work: the grid or the icon on a gradient, sized for Dribbble or a case study.' },
+      { tool: 'mockup', why: 'Show the identity in use: posters and business cards in 3D for the case study.' },
       { tool: 'logo-intro', why: 'Bring the mark to life: a short animated intro for the brand\u2019s videos and the case study.' },
     ],
     faq: [
