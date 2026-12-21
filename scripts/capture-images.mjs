@@ -9,6 +9,8 @@
 //   public/og/screenshot-tool.jpg            1200x630 share card for the screenshot studio
 //   public/tools/logo-grid.webp              1600x900 picture of the logo grid (home page card)
 //   public/og/logo-grid-tool.jpg             1200x630 share card for the logo grid
+//   public/tools/app-icon.webp               1600x900 picture of the app icon maker (home page card)
+//   public/og/app-icon-tool.jpg              1200x630 share card for the app icon maker
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -164,6 +166,41 @@ if (!only.length || only.includes('tools')) {
       g.restore();
       return c.toDataURL(tt, 0.86).split(',')[1];
     }, [grid64, w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
+  }
+
+  // The app icon maker: three letter icons on three gradients and shapes.
+  const icons = [];
+  for (const [bg, shape, letters] of [['Aurora, Sunset', 'Squircle', 'Hs'], ['Mesh, Sunset', 'Circle', 'A'], ['Silk, Orchid', 'Rounded', 'Ok']]) {
+    await shot.evaluate(() => localStorage.clear());
+    await shot.goto(`${BASE}/tools/app-icon`);
+    await shot.getByRole('textbox', { name: /Letters/ }).fill(letters);
+    await shot.getByRole('button', { name: bg }).click();
+    await shot.getByRole('group', { name: 'Shape' }).getByRole('button', { name: shape }).click();
+    await shot.waitForTimeout(1500);
+    const iconFile = 'public/tools/.icon.png';
+    const [d] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('button', { name: 'PNG 1024' }).click()]);
+    await d.saveAs(iconFile);
+    icons.push((await readFile(iconFile)).toString('base64'));
+    await rm(iconFile);
+  }
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/app-icon.webp'], [1200, 630, 'image/jpeg', 'public/og/app-icon-tool.jpg']]) {
+    const out = await shot.evaluate(async ([srcs, ww, hh, tt]) => {
+      const c = document.createElement('canvas');
+      c.width = ww; c.height = hh;
+      const g = c.getContext('2d');
+      g.fillStyle = '#F4F4F6';
+      g.fillRect(0, 0, ww, hh);
+      const s = hh * 0.4, gap = s * 0.25, x0 = (ww - 3 * s - 2 * gap) / 2;
+      for (let i = 0; i < srcs.length; i++) {
+        const img = new Image();
+        img.src = `data:image/png;base64,${srcs[i]}`;
+        await img.decode();
+        g.shadowColor = 'rgba(0,0,0,0.18)'; g.shadowBlur = s * 0.12; g.shadowOffsetY = s * 0.05;
+        g.drawImage(img, x0 + i * (s + gap), (hh - s) / 2, s, s);
+      }
+      return c.toDataURL(tt, 0.86).split(',')[1];
+    }, [icons, w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
   await ctx.close();

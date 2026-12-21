@@ -12,6 +12,7 @@ export const CHANGELOG: Release[] = [
     date: '2026-12-21',
     title: 'Healing Studio is growing',
     items: [
+      { tag: 'new', text: 'Favicon and app icon maker, at /tools/app-icon: your logo on a gradient, as favicon.ico and every web, iOS, Android and macOS size in one ZIP.' },
       { tag: 'new', text: 'Send a logo grid straight to the screenshot studio, and add a title above any screenshot.' },
       { tag: 'new', text: 'Logo grid, at /tools/logo-grid: golden circles, a golden spiral, grids and icon keylines over your logo, exported as SVG or PNG.' },
       { tag: 'new', text: 'Five ready templates for the screenshot studio: Open Graph image, Dribbble shot, app screenshot, X header and LinkedIn banner.' },

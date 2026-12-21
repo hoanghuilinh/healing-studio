@@ -7,12 +7,13 @@ import { templateBySlug } from '@/data/screenshot-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { renderThumb, renderToBlob, type ImageType } from '@/engine/renderer';
+import { renderToBlob, type ImageType } from '@/engine/renderer';
+import { BackgroundPicker } from '@/components/background-picker';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
-import { BACKGROUNDS, draftBackground, type Background } from './backgrounds';
+import { BACKGROUNDS, draftBackground, type Background } from '@/lib/backgrounds';
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
@@ -217,25 +218,7 @@ export function ScreenshotTool() {
     </button>
   );
 
-  const backgroundPanel = (
-    <div className="flex flex-col gap-3">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Background</h2>
-      <ul className="grid grid-cols-2 gap-2.5">
-        {backgrounds.map((b) => (
-          <li key={b.id}>
-            <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={shot.bg === b.id} onClick={() => update({ bg: b.id })}>
-              {b.thumb
-                // eslint-disable-next-line @next/next/no-img-element -- small static pictures, already sized
-                ? <img src={b.thumb} alt="" width={640} height={360} loading="lazy" className={`aspect-video w-full rounded-lg object-cover ${shot.bg === b.id ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />
-                : <DraftThumb bg={b} on={shot.bg === b.id} />}
-              <span className="truncate text-xs">{b.name}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {!draft && <p className="text-xs text-muted-foreground">Gradients you make in the <a className="underline underline-offset-2" href="/tools/gradient">gradient tool</a> show here too.</p>}
-    </div>
-  );
+  const backgroundPanel = <BackgroundPicker backgrounds={backgrounds} value={shot.bg} onPick={(id) => update({ bg: id })} hasDraft={!!draft} />;
 
   const contentPanel = (
     <div className="flex flex-col gap-4">
@@ -349,11 +332,3 @@ export function ScreenshotTool() {
     </div>
   );
 }
-
-/** The gradient-tool draft has no picture on disk: draw a small one. */
-function DraftThumb({ bg, on }: { bg: Background; on: boolean }) {
-  const [src] = useState(() => { try { return renderThumb(bg.design(), 192, 108); } catch { return ''; } });
-  // eslint-disable-next-line @next/next/no-img-element -- a data URL drawn here
-  return <img src={src} alt="" width={192} height={108} className={`aspect-video w-full rounded-lg object-cover ${on ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />;
-}
-
