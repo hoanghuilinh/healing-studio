@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { preload } from 'react-dom';
 import { GUIDES } from '@/tools/logo-grid/grid';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
@@ -53,6 +54,7 @@ const jsonLd = [
 ];
 
 export default function LogoGridPage() {
+  preload('/tools/logo-grid.webp', { as: 'image', fetchPriority: 'high' }); // the poster shown until the tool loads
   return (
     <>
       {/* The tool renders in the browser only; keep the space so the text below never jumps. */}

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { preload } from 'react-dom';
+import { BACKGROUNDS } from '@/lib/backgrounds';
 import { siteUrl } from '@/lib/site';
 import { GRADIENT_TOOL, SiteFooter } from '../../gradients/site-header';
 import { AppIconLoader } from './loader';
@@ -51,7 +53,14 @@ const jsonLd = [
   },
 ];
 
+// The tool renders in the browser only: the poster picture and its first backgrounds load with the page.
+function preloadBackgrounds() {
+  preload('/tools/app-icon.webp', { as: 'image', fetchPriority: 'high' });
+  for (const b of BACKGROUNDS.slice(0, 2)) if (b.thumb) preload(b.thumb, { as: 'image' });
+}
+
 export default function AppIconPage() {
+  preloadBackgrounds();
   return (
     <>
       {/* The tool renders in the browser only; keep the space so the text below never jumps. */}

@@ -5,18 +5,21 @@ import { renderThumb } from '@/engine/renderer';
 import type { Background } from '@/lib/backgrounds';
 import { focusRing } from '@/lib/ui';
 
-/** The gradient backgrounds a tool can sit its work on: the 34 styles, and the person's own gradient if any. */
+/**
+ * The gradient backgrounds a tool can sit its work on: the 34 styles, and the person's own gradient if any.
+ * The first pictures load at once: on phones they are the largest thing on screen (LCP).
+ */
 export function BackgroundPicker({ backgrounds, value, onPick, hasDraft }: { backgrounds: Background[]; value: string; onPick: (id: string) => void; hasDraft: boolean }) {
   return (
     <div className="flex flex-col gap-3">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Background</h2>
       <ul className="grid grid-cols-2 gap-2.5">
-        {backgrounds.map((b) => (
+        {backgrounds.map((b, i) => (
           <li key={b.id}>
             <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={value === b.id} onClick={() => onPick(b.id)}>
               {b.thumb
                  
-                ? <img src={b.thumb} alt="" width={640} height={360} loading="lazy" className={`aspect-video w-full rounded-lg object-cover ${value === b.id ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />
+                ? <img src={b.thumb} alt="" width={640} height={360} loading={i < 4 ? 'eager' : 'lazy'} fetchPriority={i < 2 ? 'high' : 'auto'} className={`aspect-video w-full rounded-lg object-cover ${value === b.id ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />
                 : <DraftThumb bg={b} on={value === b.id} />}
               <span className="truncate text-xs">{b.name}</span>
             </button>

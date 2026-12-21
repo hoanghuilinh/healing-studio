@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { preload } from 'react-dom';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
 import { ImageEffectsLoader } from './loader';
@@ -52,6 +53,7 @@ const jsonLd = [
 ];
 
 export default function ImageEffectsPage() {
+  preload('/tools/image-effects.webp', { as: 'image', fetchPriority: 'high' }); // the poster shown until the tool loads
   return (
     <>
       {/* The tool renders in the browser only; keep the space so the text below never jumps. */}
