@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { STYLE_PAGES, pageBySlug, paletteName, placeText } from '@/data/style-pages';
+import { STYLE_PAGES, howToSteps, pageBySlug, paletteName } from '@/data/style-pages';
 import { SiteFooter, SiteHeader } from '../site-header';
 
 
@@ -119,10 +119,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">How to make it</h2>
             <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[15px] leading-relaxed">
-              <li>Open {s.name} in the Studio. It starts with a palette that suits it.</li>
-              <li>Pick a palette or up to six colours of your own. {placeText(s)}</li>
-              <li>Fine-tune {s.params.map((x) => x.label.toLowerCase()).join(', ')} and grain on the right.</li>
-              <li>Export a PNG, JPG or WebP up to 5K, a video, or CSS.</li>
+              {howToSteps(s).map((step) => <li key={step}>{step}</li>)}
             </ol>
           </div>
           <div>

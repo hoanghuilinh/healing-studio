@@ -15,6 +15,7 @@
 **Sau deploy (PR #33):** GitHub Actions lên v7 (Node 24); trang SEO Rang, Melt, Kasane thêm câu hỏi về PNG 16-bit và Soften. Đã thử Copy image 16-bit: Chromium tự đổi ảnh trên clipboard về 8-bit, WebKit không cho ghi trong test, nên Copy vẫn 8-bit (tooltip nói rõ), muốn 16-bit thì Download.
 **PR #34:** trang SEO Rang, Melt, Kasane có ví dụ thứ ba là ảnh chính với Soften 24 (link `/?style=…&palette=…&soften=24`, Studio đọc `soften` lúc mở); `npm run images -- rang melt` vẽ lại riêng vài kiểu. Hộp Export ghi dung lượng tối đa của PNG 16-bit (6 byte mỗi điểm ảnh).
 **Đã deploy lần nữa sau PR #34** (21/12): bản thật có câu hỏi 16-bit và ví dụ Soften trên trang Pro. Lighthouse: `/` Perf 90, còn lại 100; `/gradients` 100 cả bốn; `/gradients/aurora-gradient` Perf 99, còn lại 100. Canonical, sitemap 36 địa chỉ, 404, tệp Google đều đúng.
+**PR #36 (chưa deploy):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 **Tiếp theo:** chờ Google lập chỉ mục (vài ngày đến 2 tuần), rồi xem mục Hiệu suất trong Search Console để chọn kiểu gradient mới nên làm. Linh thử bản thật trên điện thoại theo `docs/kiem-tra-dien-thoai.md` và nhắn số mục lỗi.
 **Repo:** GitHub đã đổi tên thành `hoanghuilinh/healing-studio` (Public). Link cũ `gradient-studio` vẫn tự chuyển hướng.
 **Chạy ở máy Linh** (không còn phiên cloud): cài trình duyệt cho e2e một lần bằng `npx playwright install chromium webkit`.
