@@ -12,18 +12,29 @@ import { Renderer, videoFormat } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
 import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
 import { encodableFormats, encodeGif, encodeVideo, type VideoFormat } from '@/lib/motion/export';
-import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
+import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import type { Design } from '@/state/design';
 
-const DRAFT_KEY = toolKey('showcase', 'draft');
+
 const PREVIEW_MAX = 960;
 const MAX_PICTURES = 10;
-/** Shown until the person adds pictures: what the other tools make. */
-const SAMPLES = ['/tools/screenshot.webp', '/tools/logo-grid.webp', '/tools/app-icon.webp'];
+export type ShowcaseVariant = 'showcase' | 'logo';
+/** One tool, two jobs: a showcase video from screenshots, or a short intro from a logo. */
+const VARIANTS = {
+  showcase: {
+    name: 'Showcase video', key: toolKey('showcase', 'draft'), file: 'showcase', kind: 'showcase', defaults: defaultMotion, picture: 'picture',
+    /** Shown until the person adds pictures: what the other tools make. */
+    samples: ['/tools/screenshot.webp', '/tools/logo-grid.webp', '/tools/app-icon.webp'],
+  },
+  logo: {
+    name: 'Logo intro', key: toolKey('logo-intro', 'draft'), file: 'logo-intro', kind: 'logo', defaults: defaultLogoIntro, picture: 'logo',
+    samples: ['/favicon.svg'],
+  },
+} as const;
 const VIDEO = typeof window !== 'undefined' ? videoFormat() : null;
 
 const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
@@ -69,11 +80,13 @@ function useGradient(design: Design | null, w: number, h: number) {
   }, [design, w, h]);
 }
 
-export function ShowcaseTool() {
+export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVariant }) {
+  const cfg = VARIANTS[variant];
+  const DRAFT_KEY = cfg.key;
   const [theme, setTheme] = useTheme();
   // A template page opens the tool with ?template=<slug>: the template's video replaces the draft.
-  const [template] = useState(() => showcaseTemplateBySlug(new URLSearchParams(location.search).get('template')));
-  const [motion, setMotion] = useState<Motion>(() => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? defaultMotion());
+  const [template] = useState(() => (variant === 'showcase' ? showcaseTemplateBySlug(new URLSearchParams(location.search).get('template')) : undefined));
+  const [motion, setMotion] = useState<Motion>(() => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? cfg.defaults());
   useEffect(() => {
     if (!location.search) return;
     history.replaceState(null, '', location.pathname);
@@ -105,7 +118,7 @@ export function ShowcaseTool() {
   const scene = motion.scenes[Math.min(selected, motion.scenes.length - 1)];
   const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2));
 
-  useEffect(() => { writeStored(DRAFT_KEY, motion); }, [motion]);
+  useEffect(() => { writeStored(DRAFT_KEY, motion); }, [motion, DRAFT_KEY]);
   useEffect(() => {
     let live = true;
     encodableFormats(size.w, size.h).then((f) => { if (live) setEncodable(f); }).catch(() => { if (live) setEncodable([]); });
@@ -114,9 +127,13 @@ export function ShowcaseTool() {
   useEffect(() => {
     const family = fontFamily();
     Promise.all([document.fonts.load(`700 40px ${family}`), document.fonts.load(`500 40px ${family}`)]).catch(() => undefined).then(() => setFont(family));
-    Promise.all(SAMPLES.map(async (src) => { const i = new Image(); i.src = src; await i.decode(); return { image: i, width: i.naturalWidth, height: i.naturalHeight, name: 'sample' }; }))
-      .then(setSamples).catch(() => undefined);
-  }, []);
+    // Through loadImageFile, so a sample SVG gets a size like any SVG the person adds.
+    Promise.all(cfg.samples.map(async (src) => {
+      const blob = await (await fetch(src)).blob();
+      const loaded = await loadImageFile(new File([blob], src.split('/').pop() ?? 'sample', { type: blob.type }));
+      return { image: loaded.image, width: loaded.width, height: loaded.height, name: 'sample' };
+    })).then(setSamples).catch(() => undefined);
+  }, [cfg.samples]);
 
   const pictures: Picture[] = uploads.length ? uploads : samples;
   const art = useCallback((background: MotionArt['background']): MotionArt => ({
@@ -149,7 +166,9 @@ export function ShowcaseTool() {
   const pick = (i: number) => { setSelected(i); setTime(startOf(i) + 0.01); };
   const addScene = () => {
     if (motion.scenes.length >= 20) return;
-    const next = newScene({ image: pictures.length ? (scene.image + 1) % pictures.length : -1 });
+    const next = variant === 'logo'
+      ? newScene({ template: 'logo-blur', image: Math.max(0, scene.image), frame: 'none' })
+      : newScene({ image: pictures.length ? (scene.image + 1) % pictures.length : -1 });
     setMotion((m) => ({ ...m, scenes: [...m.scenes.slice(0, selected + 1), next, ...m.scenes.slice(selected + 1)] }));
     setSelected(selected + 1);
   };
@@ -185,7 +204,7 @@ export function ShowcaseTool() {
   const save = (blob: Blob, ext: string) => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `showcase-${motion.size}.${ext}`;
+    link.download = `${cfg.file}-${motion.size}.${ext}`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 2000);
   };
@@ -264,8 +283,8 @@ export function ShowcaseTool() {
     ? <button className={btn} onClick={() => { cancelRef.current = true; }}><Icon name="xmark" />{busy}</button>
     : <button className={btnPrimary} onClick={exportVideo}><Icon name="video" />Export video</button>;
   const chooseButton = (short: boolean) => (
-    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} disabled={uploads.length >= MAX_PICTURES} aria-label={short ? 'Add a picture' : undefined}>
-      <Icon name="image" />{short ? 'Add' : 'Add picture'}
+    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} disabled={uploads.length >= MAX_PICTURES} aria-label={short ? (variant === 'logo' ? 'Add a logo' : 'Add a picture') : undefined}>
+      <Icon name="image" />{short ? 'Add' : variant === 'logo' ? 'Add logo' : 'Add picture'}
     </button>
   );
 
@@ -300,16 +319,16 @@ export function ShowcaseTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Scene {selected + 1}</h2>
       <Group title="Motion">
-        <Chips label="Motion" value={scene.template} onChange={(template) => updateScene({ template })} options={TEMPLATES.map((t) => ({ id: t.id, label: t.label }))} />
+        <Chips label="Motion" value={scene.template} onChange={(template) => updateScene({ template })} options={TEMPLATES.filter((t) => t.kind === cfg.kind || t.kind === 'both').map((t) => ({ id: t.id, label: t.label }))} />
         <p className="text-xs text-muted-foreground">{TEMPLATES.find((t) => t.id === scene.template)!.hint}.</p>
       </Group>
       {scene.template !== 'title' && (
-        <Group title="Picture">
-          <Chips label="Picture" value={scene.image} onChange={(image) => updateScene({ image })}
+        <Group title={variant === 'logo' ? 'Logo' : 'Picture'}>
+          <Chips label={variant === 'logo' ? 'Logo' : 'Picture'} value={scene.image} onChange={(image) => updateScene({ image })}
             options={[{ id: -1, label: 'None' }, ...pictures.map((_, i) => ({ id: i, label: `${i + 1}` }))]} />
           <div className="flex flex-wrap items-center gap-2">{chooseButton(false)}</div>
           <p className="text-xs text-muted-foreground">
-            {uploads.length ? `${uploads.length} of ${MAX_PICTURES} pictures. ` : 'Showing samples until you add your own. '}They never leave your device.
+            {uploads.length ? `${uploads.length} of ${MAX_PICTURES} ${cfg.picture}s. ` : variant === 'logo' ? 'Showing a sample logo until you add yours. SVG works best. ' : 'Showing samples until you add your own. '}They never leave your device.
           </p>
           {uploads.length > 0 && (
             <ul className="flex flex-col gap-1">
@@ -333,7 +352,7 @@ export function ShowcaseTool() {
       </label>
       <Slider label="Length" value={(scene.duration - 1) / 9} defaultValue={2 / 9} format={() => `${scene.duration.toFixed(1)} s`}
         onChange={(v) => updateScene({ duration: Math.round((1 + v * 9) * 2) / 2 })} />
-      {scene.template !== 'title' && (
+      {scene.template !== 'title' && !scene.template.startsWith('logo-') && (
         <Group title="Frame">
           <Chips label="Frame" value={scene.frame} onChange={(frame) => updateScene({ frame })} options={[{ id: 'none', label: 'None' }, { id: 'browser', label: 'Browser' }, { id: 'phone', label: 'Phone' }]} />
         </Group>
@@ -367,7 +386,7 @@ export function ShowcaseTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Showcase video">
+      <ToolHeader name={cfg.name}>
         <ThemeButton theme={theme} onTheme={setTheme} />
         <div className="max-lg:hidden">{downloadButton}</div>
       </ToolHeader>
@@ -401,7 +420,7 @@ export function ShowcaseTool() {
       />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">
-          Drop to add a picture
+          Drop to add {variant === 'logo' ? 'your logo' : 'a picture'}
         </div>
       )}
       <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />

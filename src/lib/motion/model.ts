@@ -2,16 +2,23 @@
 // Pictures are not part of it (they are never stored); a scene points at one by index.
 import type { Frame, Ink } from '@/tools/screenshot/compose';
 
-export type TemplateId = 'rise' | 'kenburns' | 'scroll' | 'tilt' | 'title';
+export type TemplateId = 'rise' | 'kenburns' | 'scroll' | 'tilt' | 'title' | 'logo-pop' | 'logo-wipe' | 'logo-shine' | 'logo-blur' | 'logo-spin';
+/** Which tool offers a motion: the showcase video, the logo intro, or both. */
+export type TemplateKind = 'showcase' | 'logo' | 'both';
 export type Transition = 'cut' | 'fade' | 'slide' | 'zoom';
 export type VideoSize = 'landscape' | 'square' | 'story';
 
-export const TEMPLATES: { id: TemplateId; label: string; hint: string; needsImage: boolean }[] = [
-  { id: 'rise', label: 'Rise', hint: 'The picture rises into place', needsImage: true },
-  { id: 'kenburns', label: 'Slow zoom', hint: 'A slow zoom and drift, like a documentary', needsImage: true },
-  { id: 'scroll', label: 'Scroll', hint: 'A tall page scrolls inside its frame', needsImage: true },
-  { id: 'tilt', label: 'Tilt', hint: 'The picture swings in from an angle', needsImage: true },
-  { id: 'title', label: 'Title card', hint: 'Just the words, line by line', needsImage: false },
+export const TEMPLATES: { id: TemplateId; label: string; hint: string; needsImage: boolean; kind: TemplateKind }[] = [
+  { id: 'rise', label: 'Rise', hint: 'The picture rises into place', needsImage: true, kind: 'showcase' },
+  { id: 'kenburns', label: 'Slow zoom', hint: 'A slow zoom and drift, like a documentary', needsImage: true, kind: 'showcase' },
+  { id: 'scroll', label: 'Scroll', hint: 'A tall page scrolls inside its frame', needsImage: true, kind: 'showcase' },
+  { id: 'tilt', label: 'Tilt', hint: 'The picture swings in from an angle', needsImage: true, kind: 'showcase' },
+  { id: 'logo-pop', label: 'Pop', hint: 'The logo springs in, then the words', needsImage: true, kind: 'logo' },
+  { id: 'logo-wipe', label: 'Wipe', hint: 'The logo is revealed from left to right', needsImage: true, kind: 'logo' },
+  { id: 'logo-shine', label: 'Shine', hint: 'A light sweeps across the logo', needsImage: true, kind: 'logo' },
+  { id: 'logo-blur', label: 'Focus', hint: 'The logo comes into focus', needsImage: true, kind: 'logo' },
+  { id: 'logo-spin', label: 'Spin', hint: 'The logo turns into place', needsImage: true, kind: 'logo' },
+  { id: 'title', label: 'Title card', hint: 'Just the words, line by line', needsImage: false, kind: 'both' },
 ];
 export const TRANSITIONS: { id: Transition; label: string }[] = [
   { id: 'fade', label: 'Fade' }, { id: 'slide', label: 'Slide' }, { id: 'zoom', label: 'Zoom' }, { id: 'cut', label: 'Cut' },
@@ -62,6 +69,17 @@ export function defaultMotion(): Motion {
       newScene({ template: 'title', duration: 2.5, title: 'Introducing your product', subtitle: 'One line about what it does', transition: 'cut' }),
       newScene({ template: 'rise', duration: 3.5, image: 0, title: 'Built for speed' }),
       newScene({ template: 'kenburns', duration: 3, image: 1 }),
+    ],
+  };
+}
+
+/** A short logo intro: the logo pops in with its name, then an end card. */
+export function defaultLogoIntro(): Motion {
+  return {
+    size: 'landscape', bg: 'aurora-gradient', chrome: 'light', ink: 'light',
+    scenes: [
+      newScene({ template: 'logo-pop', duration: 3, image: 0, title: 'Your brand', subtitle: 'A line about what you do', frame: 'none', transition: 'cut' }),
+      newScene({ template: 'logo-shine', duration: 2.5, image: 0, title: 'yourbrand.com', frame: 'none', transition: 'fade' }),
     ],
   };
 }

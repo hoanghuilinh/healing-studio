@@ -56,6 +56,8 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, m: Motio
     return;
   }
 
+  if (sc.template.startsWith('logo-')) { drawLogo(ctx, W, H, S, m, sc, p, img, art.font); return; }
+
   // Pictures: an optional heading at the top, the picture below it.
   let top = pad, boxH = H - 2 * pad;
   if (sc.title.trim() || sc.subtitle.trim()) {
@@ -113,6 +115,112 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, m: Motio
     }
   }
   ctx.restore();
+}
+
+// One more scratch canvas for logo effects that mask or light the logo on its own.
+const logoLayers = new Map<string, HTMLCanvasElement>();
+function logoLayer(W: number, H: number) {
+  const key = `${W}x${H}`;
+  let c = logoLayers.get(key);
+  if (!c) { c = document.createElement('canvas'); c.width = Math.ceil(W); c.height = Math.ceil(H); logoLayers.set(key, c); }
+  const l = c.getContext('2d')!;
+  l.globalCompositeOperation = 'source-over';
+  l.clearRect(0, 0, c.width, c.height);
+  return c;
+}
+
+/**
+ * A logo intro: the logo in the middle (a little above it when there are words), then the name
+ * and line rising in under it once the logo has landed.
+ */
+function drawLogo(ctx: CanvasRenderingContext2D, W: number, H: number, S: number, m: Motion, sc: Scene, p: number, img: NonNullable<MotionArt['images'][number]>, font: string) {
+  const words = !!(sc.title.trim() || sc.subtitle.trim());
+  const box = S * (words ? 0.34 : 0.46);
+  const k = Math.min(box / img.width, box / img.height);
+  const w = img.width * k, h = img.height * k;
+  const cx = W / 2, cy = H / 2 - (words ? S * 0.1 : 0);
+  const x = cx - w / 2, y = cy - h / 2;
+  const t = between(p, 0, 0.45); // the logo's own part of the scene
+
+  ctx.save();
+  switch (sc.template) {
+    case 'logo-pop': {
+      const e = spring(t);
+      ctx.globalAlpha = easeOutCubic(between(p, 0, 0.15));
+      ctx.translate(cx, cy);
+      ctx.scale(0.55 + 0.45 * e, 0.55 + 0.45 * e);
+      ctx.translate(-cx, -cy);
+      ctx.drawImage(img.image, x, y, w, h);
+      break;
+    }
+    case 'logo-wipe': {
+      // A soft-edged reveal: the clip grows from the left, the edge fades over a tenth of the width.
+      const e = easeInOutCubic(t);
+      const edge = w * 0.12;
+      const at = x - edge + (w + 2 * edge) * e;
+      const mask = ctx.createLinearGradient(at - edge, 0, at, 0);
+      mask.addColorStop(0, 'rgba(0,0,0,1)');
+      mask.addColorStop(1, 'rgba(0,0,0,0)');
+      const layer = logoLayer(W, H);
+      const l = layer.getContext('2d')!;
+      l.drawImage(img.image, x, y, w, h);
+      l.globalCompositeOperation = 'destination-in';
+      l.fillStyle = mask;
+      l.fillRect(0, 0, W, H);
+      ctx.drawImage(layer, 0, 0);
+      break;
+    }
+    case 'logo-shine': {
+      // The logo fades in, then a band of light crosses it, only where the logo is.
+      ctx.globalAlpha = easeOutCubic(between(p, 0, 0.2));
+      const layer = logoLayer(W, H);
+      const l = layer.getContext('2d')!;
+      l.drawImage(img.image, x, y, w, h);
+      const s2 = easeInOutSine(between(p, 0.15, 0.7));
+      const band = w * 0.35;
+      const at = x - band + (w + 2 * band) * s2;
+      const g = l.createLinearGradient(at - band, y, at + band, y + h * 0.4);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      l.globalCompositeOperation = 'source-atop';
+      l.fillStyle = g;
+      l.fillRect(x, y, w, h);
+      ctx.drawImage(layer, 0, 0);
+      break;
+    }
+    case 'logo-blur': {
+      const e = easeOutCubic(t);
+      ctx.globalAlpha = e;
+      ctx.filter = `blur(${((1 - e) * S * 0.04).toFixed(2)}px)`;
+      ctx.translate(cx, cy);
+      ctx.scale(1.15 - 0.15 * e, 1.15 - 0.15 * e);
+      ctx.translate(-cx, -cy);
+      ctx.drawImage(img.image, x, y, w, h);
+      ctx.filter = 'none';
+      break;
+    }
+    case 'logo-spin': {
+      const e = spring(t);
+      ctx.globalAlpha = easeOutCubic(between(p, 0, 0.2));
+      ctx.translate(cx, cy);
+      ctx.rotate((1 - Math.min(1.2, e)) * -Math.PI * 0.75);
+      ctx.scale(0.6 + 0.4 * e, 0.6 + 0.4 * e);
+      ctx.translate(-cx, -cy);
+      ctx.drawImage(img.image, x, y, w, h);
+      break;
+    }
+  }
+  ctx.restore();
+
+  if (words) {
+    const a = easeOutCubic(between(p, 0.35, 0.65));
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(0, (1 - a) * S * 0.03);
+    drawHeading(ctx, W, cy + h / 2 + S * 0.06, W - S * 0.16, S * 1.1, shotOf(m, sc), font);
+    ctx.restore();
+  }
 }
 
 // Two scratch canvases per size, reused frame after frame.

@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'showcase-video' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'showcase-video' | 'logo-intro' | 'styles';
 
 export interface ToolCard {
   slug: ToolSlug;
@@ -25,6 +25,8 @@ export const TOOLS: ToolCard[] = [
     text: 'Duotone, gradient map, halftone, grain and colour split on your own pictures. Export PNG, JPG or WebP.' },
   { slug: 'showcase-video', name: 'Showcase video', href: '/tools/showcase-video', image: '/tools/showcase-video.webp', cta: 'Open the video maker',
     text: 'Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles and a moving gradient.' },
+  { slug: 'logo-intro', name: 'Logo intro', href: '/tools/logo-intro', image: '/tools/logo-intro.webp', cta: 'Open the logo intro maker',
+    text: 'Your logo animated into a short intro or outro: it pops, wipes, shines or spins in, with its name, on a moving gradient.' },
   { slug: 'styles', name: 'Gradient styles', href: '/gradients', image: '/gradients/rang-gradient.webp', cta: `Browse ${STYLES.length} styles`,
     text: 'Every style with examples and tips. Pick one and open it ready to edit.' },
 ];

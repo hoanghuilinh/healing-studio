@@ -15,6 +15,8 @@
 //   public/og/image-effects-tool.jpg         1200x630 share card for image effects
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
 //   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
+//   public/tools/logo-intro.webp             1600x900 a frame of the logo intro (home page card)
+//   public/og/logo-intro-tool.jpg            1200x630 share card for the logo intro
 //   public/tools/showcase-<template>.webp    a frame of each showcase video template
 //   public/og/showcase-<template>.jpg        1200x630 share card of each showcase template
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
@@ -247,6 +249,29 @@ if (!only.length || only.includes('tools')) {
       c.getContext('2d').drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
       return c.toDataURL(tt, 0.86).split(',')[1];
     }, [frame64, w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
+  }
+
+  // Logo intro: its sample (the Healing Studio logo) with the name risen in under it.
+  await shot.evaluate(() => localStorage.clear());
+  await shot.goto(`${BASE}/tools/logo-intro`);
+  await shot.getByRole('button', { name: 'Pause' }).click();
+  await shot.getByRole('textbox', { name: 'Title', exact: true }).fill('Healing Studio');
+  await shot.getByRole('textbox', { name: 'Line under the title' }).fill('Free design tools in your browser');
+  await shot.getByRole('slider', { name: 'Time' }).fill('2.4');
+  await shot.waitForTimeout(1500);
+  const intro64 = await shot.evaluate(() => document.querySelector('canvas[aria-label="Video preview"]').toDataURL('image/png').split(',')[1]);
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/logo-intro.webp'], [1200, 630, 'image/jpeg', 'public/og/logo-intro-tool.jpg']]) {
+    const out = await shot.evaluate(async ([src, ww, hh, tt]) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = ww; c.height = hh;
+      const k = Math.max(ww / img.width, hh / img.height);
+      c.getContext('2d').drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
+      return c.toDataURL(tt, 0.86).split(',')[1];
+    }, [intro64, w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
 
