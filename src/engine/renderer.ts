@@ -2,9 +2,7 @@ import { buildFrag, VERT } from './shader';
 import { hexToLab, lightness } from './color';
 import type { StyleId } from '../data/styles';
 import { centerOf, paramsOf, type Design } from '../state/design';
-import { paintRang } from './pro/rang';
-import { paintMelt } from './pro/melt';
-import { paintKasane } from './pro/kasane';
+import { isProStyle, loadProPaint, proPaint, whenProPaint, type ProPaint } from './pro/load';
 
 // Copies a picture onto the canvas (Rang is drawn by the original code on a 2D canvas first).
 const BLIT = `precision mediump float;
@@ -26,6 +24,10 @@ export class Renderer {
   private blit: { prog: WebGLProgram; tex: WebGLTexture; res: WebGLUniformLocation | null } | null = null;
   /** The 2D picture the original Gradient Builder code paints (Rang, Melt), and what it was painted from. */
   private rang: { canvas: HTMLCanvasElement | OffscreenCanvas; key: string } | null = null;
+  /** The last picture asked for, drawn again when the original drawing code arrives. */
+  private last: [Design, number, number, number] | null = null;
+  private waitingForPro = false;
+  private disposed = false;
 
   constructor(canvas: HTMLCanvasElement | OffscreenCanvas, opts: { preserve?: boolean } = {}) {
     this.canvas = canvas;
@@ -73,7 +75,7 @@ export class Renderer {
   }
 
   /** Rang, Melt and Kasane: the original drawing, painted again only when its inputs (or, for Melt, the time) change. */
-  private renderRang(d: Design, width: number, height: number, time = 0) {
+  private renderRang(pro: ProPaint, d: Design, width: number, height: number, time = 0) {
     const { gl } = this;
     const stops = d.colours.map((c) => c.hex);
     const melt = d.style === 'melt';
@@ -87,9 +89,9 @@ export class Renderer {
       pic.canvas.width = width;
       pic.canvas.height = height;
       const ctx = pic.canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-      if (melt) paintMelt(ctx, width, height, stops, d.melt ?? {}, time);
-      else if (d.style === 'kasane') paintKasane(ctx, width, height, stops, d.divs, d.kasane ?? {});
-      else paintRang(ctx, width, height, stops, d.divs, d.rang ?? {});
+      if (melt) pro.paintMelt(ctx, width, height, stops, d.melt ?? {}, time);
+      else if (d.style === 'kasane') pro.paintKasane(ctx, width, height, stops, d.divs, d.kasane ?? {});
+      else pro.paintRang(ctx, width, height, stops, d.divs, d.rang ?? {});
       pic.key = key;
       this.uploadBlit(pic.canvas);
     }
@@ -127,13 +129,27 @@ export class Renderer {
 
   render(d: Design, width: number, height: number, time = 0) {
     const { gl } = this;
-    if (d.style === 'rang' || d.style === 'melt' || d.style === 'kasane') {
-      if (this.canvas.width !== width || this.canvas.height !== height) {
-        this.canvas.width = width;
-        this.canvas.height = height;
+    this.last = [d, width, height, time];
+    if (isProStyle(d.style)) {
+      const pro = proPaint();
+      if (pro) {
+        if (this.canvas.width !== width || this.canvas.height !== height) {
+          this.canvas.width = width;
+          this.canvas.height = height;
+        }
+        this.renderRang(pro, d, width, height, time);
+        return;
       }
-      this.renderRang(d, width, height, time);
-      return;
+      // The original drawing code is still loading: show the colours as a plain ramp for now
+      // (the style's placeholder shader), and draw the real picture the moment it arrives.
+      if (!this.waitingForPro) {
+        this.waitingForPro = true;
+        loadProPaint().catch(() => {});
+        whenProPaint(() => {
+          this.waitingForPro = false;
+          if (!this.disposed && this.last) this.render(...this.last);
+        });
+      }
     }
     const { prog, u } = this.program(d.style);
     gl.useProgram(prog);
@@ -180,6 +196,7 @@ export class Renderer {
   }
 
   dispose() {
+    this.disposed = true;
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 }
@@ -188,6 +205,7 @@ export type ImageType = 'image/png' | 'image/jpeg' | 'image/webp';
 
 /** Renders off-screen and returns an image blob (PNG unless asked otherwise). */
 export async function renderToBlob(d: Design, width: number, height: number, time = 0, type: ImageType = 'image/png'): Promise<Blob> {
+  if (isProStyle(d.style)) await loadProPaint();
   const canvas = document.createElement('canvas');
   const r = new Renderer(canvas, { preserve: true });
   try {
@@ -201,7 +219,10 @@ export async function renderToBlob(d: Design, width: number, height: number, tim
 }
 
 let thumbRenderer: Renderer | null = null;
-/** Small preview image, drawn with one shared off-screen context. */
+/**
+ * Small preview image, drawn with one shared off-screen context. Rang, Melt and Kasane show a
+ * plain ramp until the original drawing code has loaded: await loadProPaint() first if it matters.
+ */
 export function renderThumb(d: Design, width: number, height: number): string {
   if (!thumbRenderer) thumbRenderer = new Renderer(document.createElement('canvas'), { preserve: true });
   thumbRenderer.render(d, width, height, 0);
@@ -236,6 +257,7 @@ export async function renderVideo(
 ): Promise<{ blob: Blob; ext: string }> {
   const fmt = videoFormat();
   if (!fmt) throw new Error('This browser cannot record video.');
+  if (isProStyle(d.style)) await loadProPaint();
   const canvas = document.createElement('canvas');
   const r = new Renderer(canvas, { preserve: true });
   const k = Math.min(1, r.maxSize / Math.max(width, height));

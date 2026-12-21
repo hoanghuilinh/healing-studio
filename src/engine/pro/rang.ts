@@ -1,7 +1,8 @@
-// Typed entry point for Rang, the original Gradient Builder drawing code (rang-original.js).
+// Typed entry point for Rang, from the original Gradient Builder code: data and dials here
+// (rang-data-original.js), drawing in paint.ts (rang-original.js), loaded only when needed.
 // Pictures match feralui.dev/gradients pixel for pixel; data comes from the same bundle.
 import data from '@/data/rang-pro.json';
-import { paintRang as paintOriginal, rangNorm as normOriginal, RANG_DEFAULTS as DEFAULTS } from './rang-original.js';
+import { rangNorm as normOriginal, RANG_DEFAULTS as DEFAULTS } from './rang-data-original.js';
 
 export type RangForm = 'lens' | 'drop' | 'drip' | 'wave' | 'ribbon' | 'eye' | 'aura' | 'pull';
 
@@ -54,10 +55,3 @@ export const RANG_DIALS: { group: string; items: { key: keyof RangParams; label:
 /** Fills in and clamps every dial, like the original. Use it on anything read from storage or links. */
 export const rangNorm = (p: unknown): RangParams => normOriginal(p) as RangParams;
 
-/**
- * Draws Rang onto a 2D context. `stops` run from the first colour to the last; `divs` (optional,
- * one fewer than the colours) set where each colour ends, 0..1. `still` drops the grain.
- */
-export function paintRang(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, width: number, height: number, stops: string[], divs: number[] | undefined, params: Partial<RangParams>, still = false) {
-  paintOriginal(ctx, width, height, stops, divs, params, still);
-}

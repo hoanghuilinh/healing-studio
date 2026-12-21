@@ -6,6 +6,7 @@ import { PALETTES, type Palette } from '@/data/palettes';
 import { FAMILIES, styleById, type Family } from '@/data/styles';
 import { wantsLightText } from '@/engine/color';
 import { renderThumb } from '@/engine/renderer';
+import { loadProPaint } from '@/engine/pro/load';
 import { LivePreview, reducedMotion } from './live-preview';
 import type { Design, SavedItem } from '@/state/design';
 import { Icon } from './icon';
@@ -92,7 +93,8 @@ export function GalleryView({ toDesign, onOpen, onCopyCss }: {
       setThumbs({ ...next });
       if (i < GALLERY.length) requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    // Gallery picks include Rang, Melt and Kasane: wait for their drawing code first.
+    loadProPaint().catch(() => {}).finally(() => requestAnimationFrame(step));
     return () => { cancelled = true; };
   }, [toDesign]);
 

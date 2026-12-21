@@ -1,9 +1,10 @@
-// Typed entry point for Melt, the original Gradient Builder drawing code (melt-original.js).
+// Typed entry point for Melt, from the original Gradient Builder code: data and dials here
+// (melt-data-original.js), drawing in paint.ts (melt-original.js), loaded only when needed.
 // Pictures match feralui.dev/gradients pixel for pixel; palettes and dials come from the same bundle.
 import {
-  paintMelt as paintOriginal, meltNorm as normOriginal, MELT_DIALS as DIALS, MELT_DEFAULTS as DEFAULTS,
+  meltNorm as normOriginal, MELT_DIALS as DIALS, MELT_DEFAULTS as DEFAULTS,
   MELT_PALETTES as PALETTES, MELT_SPEED_DEFAULT, MELT_STILL_T, MELT_MAX_COLOURS as MAX,
-} from './melt-original.js';
+} from './melt-data-original.js';
 
 export type MeltKey = 'scale' | 'distortion' | 'swirl' | 'peaks' | 'tilt' | 'shift' | 'blend' | 'focus' | 'glow' | 'hue' | 'vivid' | 'ground' | 'drift';
 
@@ -34,7 +35,3 @@ export const meltValueText = (d: MeltDial, v: number) => (d.unit === '' ? (v > 0
  */
 export const meltTime = (time: number) => MELT_STILL_T + time * ((MELT_SPEED_DEFAULT / 100) * 1.2) / (0.2 + 0.35 * 2.3);
 
-/** Draws Melt onto a 2D context; colours run from the front band to the ground. */
-export function paintMelt(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, width: number, height: number, stops: string[], params: Partial<MeltParams>, time = 0) {
-  paintOriginal(ctx, width, height, stops, params, meltTime(time));
-}

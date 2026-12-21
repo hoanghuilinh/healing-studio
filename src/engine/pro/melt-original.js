@@ -231,4 +231,4 @@ function _f(){var t;const e=G0();return e?(((t=e.gl.getShaderPrecisionFormat(e.g
 
 // Im
 function Im(e,t){const s=G0();return s?(s.canvas.width!==e&&(s.canvas.width=e),s.canvas.height!==t&&(s.canvas.height=t),s.gl.drawingBufferWidth===e&&s.gl.drawingBufferHeight===t&&!s.gl.isContextLost()):!1}
-export { l4 as paintMelt, td as meltNorm, ed as MELT_DIALS, Gf as MELT_DEFAULTS, Bm as MELT_PALETTES, Jd as MELT_SPEED_DEFAULT, xe as MELT_STILL_T, Nf as MELT_MAX_COLOURS };
+export { l4 as paintMelt };
