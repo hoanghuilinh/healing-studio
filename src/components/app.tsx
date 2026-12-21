@@ -281,12 +281,12 @@ export function App() {
     }
   };
 
-  const exportVideo = async (size: VideoSize, name: string) => {
+  const exportVideo = async (size: VideoSize, name: string, loop: boolean) => {
     if (busy) return;
     setBusy('Recording… 0%');
     try {
       const { blob, ext } = await renderVideo({ ...design, motion: true }, size.w, size.h, size.seconds, stageRef.current?.time() ?? 0,
-        (f) => setBusy(`Recording… ${Math.round(f * 100)}%`));
+        (f) => setBusy(`Recording… ${Math.round(f * 100)}%`), { loop });
       download(blob, `${name}.${ext}`);
       toast('Video downloaded');
     } catch (e) {

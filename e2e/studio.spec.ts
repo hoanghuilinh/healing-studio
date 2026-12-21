@@ -133,3 +133,24 @@ test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {
   await page.getByRole('option', { name: 'Lagoon', exact: true }).click();
   await expect(page.locator('.bar-title')).toContainText('Lagoon');
 });
+
+// Whether the loop really closes was measured by hand with a GPU: CI only has software
+// WebGL, which cannot draw two 720p frames per tick, so the clip stalls there.
+test('video export records a seamless loop by default', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Recording runs once, in Chromium');
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Export' });
+  await dialog.getByRole('tab', { name: 'Video' }).click();
+  await expect(dialog.getByRole('checkbox', { name: /Seamless loop/ })).toBeChecked();
+  await dialog.getByRole('radio', { name: /720p/ }).check();
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 60_000 }),
+    dialog.getByRole('button', { name: 'Record video' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/-1280x720\.(webm|mp4)$/);
+  const size = Buffer.concat(await (await download.createReadStream()).toArray()).length;
+  // On CI the software renderer nearly freezes the clip, so it is small; it must still be a real file.
+  expect(size).toBeGreaterThan(1_000);
+});

@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   title: 'Healing Studio',
   description,
   alternates: { canonical: '/' },
+  // Google Search Console ownership check: set GOOGLE_SITE_VERIFICATION on Vercel to the
+  // content of the meta tag Google gives, then deploy.
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   icons: { icon: '/favicon.svg' },
   openGraph: {
     type: 'website',

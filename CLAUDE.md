@@ -49,7 +49,7 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Route
 - Vercel **không** tự deploy (`vercel.json`: `"git": {"deploymentEnabled": false}`), vì gói Hobby giới hạn 100 lần deploy. Linh xem thử bằng `npm run dev` ở `localhost:3000`. Không gửi link preview Vercel, không tự bật lại deploy.
 - Chỉ deploy khi Linh nói rõ (dự án sẵn sàng publish, hoặc cần link để chia sẻ). Khi Linh đã bảo deploy: chờ PR liên quan merge vào `main`, rồi deploy luôn, không hỏi lại.
 - Cách deploy: project Vercel `healing-studio` (đã `vercel link`; CLI đã đăng nhập tài khoản Linh). Deploy từ một bản sạch của `main` để không gửi `.env.local` lên: `git worktree add --detach <thư mục tạm> origin/main`, chép `.vercel/project.json` vào, chạy `npx vercel deploy --prod --yes` ở đó, xong thì `rm -rf <thư mục> && git worktree remove <thư mục>`.
-- Production: https://healingstudio.vercel.app (biến `SITE_URL` trên Vercel trỏ về đây cho canonical, ảnh chia sẻ, sitemap). Địa chỉ cũ `gradient-studio-eight.vercel.app` chuyển hướng 308 sang địa chỉ mới (`next.config.ts`). `healing-studio.vercel.app` đã có người khác dùng.
+- Production: https://healingstudio.vercel.app (biến `SITE_URL` trên Vercel trỏ về đây cho canonical, ảnh chia sẻ, sitemap; `GOOGLE_SITE_VERIFICATION` cho thẻ xác minh Search Console). Web Analytics đã bật. Địa chỉ cũ `gradient-studio-eight.vercel.app` chuyển hướng 308 sang địa chỉ mới (`next.config.ts`). `healing-studio.vercel.app` đã có người khác dùng.
 - Sau mỗi lần deploy: kiểm tra canonical và sitemap trên bản thật, chạy Lighthouse 3 trang (`/`, `/gradients`, `/gradients/aurora-gradient`) bằng Chromium của Playwright (`--remote-debugging-port`), báo điểm cho Linh.
 
 ## Kiểm tra trước khi commit

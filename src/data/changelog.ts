@@ -19,6 +19,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Undo right in the message after Shuffle, Tidy or removing a colour.' },
       { tag: 'new', text: 'Search everything with Cmd or Ctrl+K: styles, palettes, gallery picks and actions.' },
       { tag: 'new', text: 'A page for each of the 34 styles, with examples and tips, at /gradients.' },
+      { tag: 'new', text: 'Seamless loop for videos: the end flows into the start, ready for website backgrounds.' },
       { tag: 'improved', text: 'On phones the canvas stays in view while you edit, with Style, Colours and Adjust as tabs.' },
       { tag: 'improved', text: 'Gallery cards move when you point at them, and copy their CSS in one click.' },
       { tag: 'improved', text: 'Saved opens as a drawer next to your work.' },

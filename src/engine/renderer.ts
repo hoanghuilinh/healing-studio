@@ -151,9 +151,15 @@ export function videoFormat(): { mime: string; ext: string } | null {
  * Records the moving gradient in real time (a 6 second clip takes 6 seconds).
  * Motion speed follows the design's Speed slider, starting from `startTime`.
  */
+/**
+ * Records the moving gradient. With `loop`, the last frame matches the first, so the video
+ * repeats without a jump (for website backgrounds): each frame mixes the picture at t with
+ * the picture one video-length earlier, fading from the first to the second over the clip.
+ */
 export async function renderVideo(
   d: Design, width: number, height: number, seconds: number, startTime: number,
   onProgress: (fraction: number) => void,
+  opts: { loop?: boolean } = {},
 ): Promise<{ blob: Blob; ext: string }> {
   const fmt = videoFormat();
   if (!fmt) throw new Error('This browser cannot record video.');
@@ -162,7 +168,22 @@ export async function renderVideo(
   const k = Math.min(1, r.maxSize / Math.max(width, height));
   const w = Math.round(width * k / 2) * 2, h = Math.round(height * k / 2) * 2;
   r.render(d, w, h, startTime);
-  const stream = canvas.captureStream(30);
+  // Looping records a 2D canvas where the two moments are mixed; otherwise the WebGL one.
+  const out = opts.loop ? document.createElement('canvas') : null;
+  const ctx = out?.getContext('2d') ?? null;
+  if (out) { out.width = w; out.height = h; }
+  const span = seconds * (0.2 + d.speed * 2.3);
+  const draw = (t: number, fraction: number) => {
+    r.render(d, w, h, t);
+    if (!ctx) return;
+    ctx.globalAlpha = 1;
+    ctx.drawImage(canvas, 0, 0);
+    r.render(d, w, h, t - span);
+    ctx.globalAlpha = fraction;
+    ctx.drawImage(canvas, 0, 0);
+  };
+  draw(startTime, 0);
+  const stream = (out ?? canvas).captureStream(30);
   const rec = new MediaRecorder(stream, { mimeType: fmt.mime, videoBitsPerSecond: Math.round(w * h * 30 * 0.12) });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -173,8 +194,9 @@ export async function renderVideo(
   await new Promise<void>((res) => {
     const tick = (now: number) => {
       const el = (now - t0) / 1000;
-      r.render(d, w, h, startTime + el * rate);
-      onProgress(Math.min(1, el / seconds));
+      const fraction = Math.min(1, el / seconds);
+      draw(startTime + el * rate, fraction);
+      onProgress(fraction);
       if (el < seconds) requestAnimationFrame(tick);
       else res();
     };
