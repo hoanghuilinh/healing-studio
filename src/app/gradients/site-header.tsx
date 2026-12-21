@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- the Studio runs in the browser only; a full load lets it read the address before it starts. */
 import Link from 'next/link';
+import { REPORT_URL } from '@/lib/site';
 
 const link = 'inline-flex h-8 items-center rounded-full px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
@@ -35,6 +36,8 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-border px-4 py-8 text-center text-sm text-muted-foreground">
       Healing Studio is free and open source under the MIT licence.{' '}
       <a className="underline underline-offset-2 hover:text-foreground" href="https://github.com/hoanghuilinh/healing-studio">Source on GitHub</a>
+      {' · '}
+      <a className="underline underline-offset-2 hover:text-foreground" href={REPORT_URL}>Report an issue</a>
     </footer>
   );
 }

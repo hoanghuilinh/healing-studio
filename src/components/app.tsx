@@ -12,6 +12,7 @@ import {
 } from '@/state/design';
 import { useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
+import { REPORT_URL } from '@/lib/site';
 import { addRecent, loadRecent } from '@/state/recent';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -259,6 +260,9 @@ export function App() {
     }
   };
 
+  // Failed exports offer a way to tell us, with the reason already in the message.
+  const reportAction = { label: 'Report', onClick: () => window.open(REPORT_URL, '_blank', 'noreferrer') };
+
   const download = (blob: Blob, name: string) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -275,7 +279,7 @@ export function App() {
       download(blob, `${name}.${ext}`);
       toast(`${ext.toUpperCase()} downloaded`);
     } catch (e) {
-      toast(`Export failed: ${(e as Error).message}`);
+      toast(`Export failed: ${(e as Error).message}`, { action: reportAction });
     } finally {
       setBusy(null);
     }
@@ -290,7 +294,7 @@ export function App() {
       download(blob, `${name}.${ext}`);
       toast('Video downloaded');
     } catch (e) {
-      toast(`Video failed: ${(e as Error).message}`);
+      toast(`Video failed: ${(e as Error).message}`, { action: reportAction });
     } finally {
       setBusy(null);
     }
@@ -384,6 +388,7 @@ export function App() {
     ] : []),
     { id: 'saved', group: 'Actions', label: 'Open Saved', icon: 'bookmark', run: () => setSavedOpen(true) },
     { id: 'theme', group: 'Actions', label: theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme', keywords: 'dark light mode', icon: theme === 'light' ? 'moon' : 'sun', run: () => setTheme(theme === 'light' ? 'dark' : 'light') },
+    { id: 'report', group: 'Actions', label: 'Report an issue or suggest an idea', keywords: 'bug feedback github help', icon: 'link', run: () => { window.open(REPORT_URL, '_blank', 'noreferrer'); } },
     { id: 'keys', group: 'Actions', label: 'Keyboard shortcuts', icon: 'keyboard', shortcut: '?', run: () => setKeysOpen(true) },
     { id: 'go-studio', group: 'Go to', label: 'Studio', icon: 'magic-wand', run: () => setView('studio') },
     { id: 'go-gallery', group: 'Go to', label: 'Gallery', icon: 'image', run: () => setView('gallery') },
@@ -465,6 +470,10 @@ export function App() {
               <div className={`max-h-[min(60svh,500px)] overflow-y-auto p-4 ${focusRing} focus-visible:-outline-offset-2`} tabIndex={0} role="region" aria-label="Release notes">
                 <NewsList />
               </div>
+              <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+                Something not working, or an idea?{' '}
+                <a className="font-medium text-foreground underline underline-offset-2" href={REPORT_URL} target="_blank" rel="noreferrer">Report an issue</a>
+              </p>
             </PopoverContent>
           </Popover>
         </div>

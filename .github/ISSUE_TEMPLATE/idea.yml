@@ -1,0 +1,11 @@
+name: Idea or new style
+description: Suggest a feature, a palette or a new gradient style.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like Healing Studio to do? A picture of the look you want helps.
+    validations:
+      required: true
