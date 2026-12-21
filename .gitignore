@@ -13,3 +13,4 @@ next-env.d.ts
 AGENTS.md
 # Local Claude Code config (launch.json)
 .claude/
+.env*
