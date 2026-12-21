@@ -246,7 +246,7 @@ if (!only.length || only.includes('tools')) {
   // Showcase video: a frame from its sample video (scene 2, the picture risen into place).
   await shot.evaluate(() => localStorage.clear());
   await shot.goto(`${BASE}/tools/showcase-video`);
-  await shot.getByRole('button', { name: 'Pause' }).click();
+  await shot.getByRole('button', { name: 'Play' }).waitFor(); // the tools open paused
   await shot.getByRole('slider', { name: 'Time' }).fill('4.6');
   await shot.waitForTimeout(1500);
   const frame64 = await shot.evaluate(() => {
@@ -294,7 +294,7 @@ if (!only.length || only.includes('tools')) {
   // Logo intro: its sample (the Healing Studio logo) with the name risen in under it.
   await shot.evaluate(() => localStorage.clear());
   await shot.goto(`${BASE}/tools/logo-intro`);
-  await shot.getByRole('button', { name: 'Pause' }).click();
+  await shot.getByRole('button', { name: 'Play' }).waitFor(); // the tools open paused
   await shot.getByRole('textbox', { name: 'Title', exact: true }).fill('Healing Studio');
   await shot.getByRole('textbox', { name: 'Line under the title' }).fill('Free design tools in your browser');
   await shot.getByRole('slider', { name: 'Time' }).fill('2.4');
@@ -321,7 +321,7 @@ if (!only.length || only.includes('tools')) {
   for (const t of showcase) {
     await shot.evaluate(() => localStorage.clear());
     await shot.goto(`${BASE}/tools/showcase-video?template=${t.slug}`);
-    await shot.getByRole('button', { name: 'Pause' }).click();
+    await shot.getByRole('button', { name: 'Play' }).waitFor(); // the tools open paused
     const files = t.phone
       ? [phone, phone, phone].map((buffer, i) => ({ name: `screen-${i + 1}.png`, mimeType: 'image/png', buffer }))
       : [{ name: 'studio.png', mimeType: 'image/png', buffer: desktop }, { name: 'grid.webp', mimeType: 'image/webp', buffer: gridCard }, { name: 'icons.webp', mimeType: 'image/webp', buffer: appIconCard }];

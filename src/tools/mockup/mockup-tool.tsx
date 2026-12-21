@@ -8,7 +8,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { renderToBlob, type ImageType } from '@/engine/renderer';
+import { renderToCanvas, whenIdle, type ImageType } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground, type Background } from '@/lib/backgrounds';
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
@@ -19,16 +19,16 @@ import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 
 const DRAFT_KEY = toolKey('mockup', 'draft');
-const PREVIEW_MAX = 1200;
+// The preview shows at most about 650 css px wide: 1000 stays sharp on 2x screens and opens faster.
+const PREVIEW_MAX = 1000;
 const MAX_PICTURES = 3;
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 const FORMATS: { id: ImageType; label: string; ext: string }[] = [
   { id: 'image/png', label: 'PNG', ext: 'png' }, { id: 'image/jpeg', label: 'JPG', ext: 'jpg' }, { id: 'image/webp', label: 'WebP', ext: 'webp' },
 ];
 
-async function gradientBitmap(bg: Background, w: number, h: number) {
-  return createImageBitmap(await renderToBlob(bg.design(), w, h));
-}
+/** The gradient behind the devices: soft, so a half-size render scales up well. */
+const gradientCanvas = (bg: Background, w: number, h: number) => renderToCanvas(bg.design(), w, h);
 async function sample(src: string): Promise<Picture> {
   const img = new Image();
   img.src = src;
@@ -78,30 +78,42 @@ export function MockupTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const glRef = useRef<Perspective | null>(null);
-  const [preview, setPreview] = useState<{ key: string; bitmap: ImageBitmap } | null>(null);
+  const [preview, setPreview] = useState<{ key: string; bitmap: HTMLCanvasElement } | null>(null);
   const previewKey = `${bg.id}|${pw}x${ph}`;
 
   const update = (patch: Partial<MockupSettings>) => setM((x) => ({ ...x, ...patch }));
   useEffect(() => { writeStored(DRAFT_KEY, m); }, [m]);
+  // The 3D renderer and the samples start once the page has appeared: the poster covers until then.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    glRef.current = new Perspective();
-    Promise.all([sample('/tools/sample-desktop.webp'), sample('/tools/sample-phone.webp')])
-      .then(([desktop, phone]) => setSamples({ desktop, phone })).catch(() => undefined);
-    return () => { glRef.current?.dispose(); glRef.current = null; };
+    let gl: Perspective | null = null;
+    const cancel = whenIdle(() => {
+      gl = new Perspective();
+      glRef.current = gl;
+      setReady(true);
+      Promise.all([sample('/tools/sample-desktop.webp'), sample('/tools/sample-phone.webp')])
+        .then(([desktop, phone]) => setSamples({ desktop, phone })).catch(() => undefined);
+    });
+    return () => { cancel(); gl?.dispose(); glRef.current = null; };
   }, []);
   useEffect(() => {
+    if (!ready) return;
     let live = true;
-    gradientBitmap(bg, Math.round(pw / 2), Math.round(ph / 2)).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => undefined);
+    gradientCanvas(bg, Math.round(pw / 2), Math.round(ph / 2)).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => undefined);
     return () => { live = false; };
-  }, [bg, pw, ph, previewKey]);
+  }, [ready, bg, pw, ph, previewKey]);
 
   const added: Picture[] = uploads;
   useEffect(() => {
     const c = canvasRef.current, gl = glRef.current;
-    if (!c || !gl) return;
+    // Draw once everything is here (the gradient, and the samples unless pictures were added):
+    // each draw of a scene is heavy, and drawing half a scene first is wasted.
+    const bgReady = preview?.key === previewKey;
+    const picturesReady = added.length > 0 || (samples.desktop && samples.phone);
+    if (!c || !gl || !ready || !bgReady || !picturesReady) return;
     c.width = pw; c.height = ph;
-    drawMockup(c.getContext('2d')!, pw, ph, m, preview?.key === previewKey ? preview.bitmap : null, (it) => pictureFor(it, added, samples), gl);
-  }, [m, preview, previewKey, pw, ph, added, samples]);
+    drawMockup(c.getContext('2d')!, pw, ph, m, preview?.key === previewKey ? preview.bitmap : null, (it) => pictureFor(it, added, samples), gl, 1.1);
+  }, [ready, m, preview, previewKey, pw, ph, added, samples]);
 
   const takeFile = useCallback(async (file: File) => {
     try {
@@ -120,9 +132,8 @@ export function MockupTool() {
     c.width = size.w; c.height = size.h;
     const ctx = c.getContext('2d')!;
     if (type === 'image/jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size.w, size.h); }
-    const bitmap = await gradientBitmap(bg, Math.round(size.w / 2), Math.round(size.h / 2));
+    const bitmap = await gradientCanvas(bg, Math.round(size.w / 2), Math.round(size.h / 2));
     drawMockup(ctx, size.w, size.h, m, bitmap, (it) => pictureFor(it, added, samples), gl);
-    bitmap.close();
     return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
   };
   const fileName = () => `mockup-${m.scene}`;

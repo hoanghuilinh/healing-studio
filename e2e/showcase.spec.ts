@@ -14,7 +14,7 @@ test('showcase video: scenes draw over time; add, move and remove scenes; settin
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/showcase-video');
   await expect(page.getByRole('heading', { level: 1, name: 'Showcase video' })).toBeVisible();
-  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible(); // opens paused
   const time = page.getByRole('slider', { name: 'Time' });
 
   // The sample video: a title card, then pictures. Each moment draws something different.
@@ -84,7 +84,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/showcase-video');
-    await page.getByRole('button', { name: 'Pause' }).click();
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible(); // opens paused
     let { violations } = await axe(page);
     expect(violations.map((v) => `1280 ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.setViewportSize({ width: 375, height: 812 });
