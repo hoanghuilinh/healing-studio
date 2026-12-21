@@ -2,7 +2,7 @@
 // Pictures are not part of it (they are never stored); a scene points at one by index.
 import type { Frame, Ink } from '@/tools/screenshot/compose';
 
-export type TemplateId = 'rise' | 'kenburns' | 'scroll' | 'tilt' | 'title' | 'logo-pop' | 'logo-wipe' | 'logo-shine' | 'logo-blur' | 'logo-spin';
+export type TemplateId = 'rise' | 'kenburns' | 'scroll' | 'tilt' | 'title' | 'logo-pop' | 'logo-wipe' | 'logo-shine' | 'logo-blur' | 'logo-spin' | 'logo-draw';
 /** Which tool offers a motion: the showcase video, the logo intro, or both. */
 export type TemplateKind = 'showcase' | 'logo' | 'both';
 export type Transition = 'cut' | 'fade' | 'slide' | 'zoom';
@@ -13,6 +13,7 @@ export const TEMPLATES: { id: TemplateId; label: string; hint: string; needsImag
   { id: 'kenburns', label: 'Slow zoom', hint: 'A slow zoom and drift, like a documentary', needsImage: true, kind: 'showcase' },
   { id: 'scroll', label: 'Scroll', hint: 'A tall page scrolls inside its frame', needsImage: true, kind: 'showcase' },
   { id: 'tilt', label: 'Tilt', hint: 'The picture swings in from an angle', needsImage: true, kind: 'showcase' },
+  { id: 'logo-draw', label: 'Draw', hint: 'The lines of an SVG logo are drawn, then it fills in (other files are wiped in)', needsImage: true, kind: 'logo' },
   { id: 'logo-pop', label: 'Pop', hint: 'The logo springs in, then the words', needsImage: true, kind: 'logo' },
   { id: 'logo-wipe', label: 'Wipe', hint: 'The logo is revealed from left to right', needsImage: true, kind: 'logo' },
   { id: 'logo-shine', label: 'Shine', hint: 'A light sweeps across the logo', needsImage: true, kind: 'logo' },
@@ -78,7 +79,7 @@ export function defaultLogoIntro(): Motion {
   return {
     size: 'landscape', bg: 'aurora-gradient', chrome: 'light', ink: 'light',
     scenes: [
-      newScene({ template: 'logo-pop', duration: 3, image: 0, title: 'Your brand', subtitle: 'A line about what you do', frame: 'none', transition: 'cut' }),
+      newScene({ template: 'logo-draw', duration: 3.5, image: 0, title: 'Your brand', subtitle: 'A line about what you do', frame: 'none', transition: 'cut' }),
       newScene({ template: 'logo-shine', duration: 2.5, image: 0, title: 'yourbrand.com', frame: 'none', transition: 'fade' }),
     ],
   };

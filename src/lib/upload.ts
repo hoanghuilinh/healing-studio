@@ -17,6 +17,8 @@ export interface LoadedImage {
   name: string;
   /** Object URL behind image: revoke it with URL.revokeObjectURL when the image is replaced. */
   url: string;
+  /** For an SVG, its cleaned source: the logo intro draws its strokes from it. */
+  svg?: string;
 }
 
 /**
@@ -58,9 +60,11 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
   if (!IMAGE_TYPES.includes(file.type)) throw new Error('Use a PNG, JPG, WebP, GIF or SVG file');
   if (file.size > MAX_BYTES) throw new Error('That file is over 40 MB');
   let blob: Blob = file;
+  let svg: string | undefined;
   if (file.type === 'image/svg+xml') {
     const clean = sanitizeSvg(await file.text());
     if (!clean) throw new Error('That SVG could not be read');
+    svg = clean;
     blob = new Blob([clean], { type: 'image/svg+xml' });
   }
   const url = URL.createObjectURL(blob);
@@ -73,7 +77,7 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
     URL.revokeObjectURL(url);
     throw new Error('That image could not be opened');
   }
-  return { image, width: image.naturalWidth, height: image.naturalHeight, name: file.name.replace(/\.[^.]+$/, '') || 'image', url };
+  return { image, width: image.naturalWidth, height: image.naturalHeight, name: file.name.replace(/\.[^.]+$/, '') || 'image', url, svg };
 }
 
 /**
