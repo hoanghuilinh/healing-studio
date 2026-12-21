@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { PALETTES, colourName } from '@/data/palettes';
 import { styleById } from '@/data/styles';
-import { MAX_COLOURS, MIN_COLOURS, paramsOf, type Design } from '@/state/design';
+import { MIN_COLOURS, maxColours, paramsOf, type Design } from '@/state/design';
+import { RANG_PALETTES } from '@/engine/pro/rang';
 import { Icon } from './icon';
 import { Slider as UiSlider } from '@/components/ui/slider';
 import { focusRing, iconBtn } from '@/lib/ui';
@@ -84,7 +85,7 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
         <button
           className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-dashed border-border text-[13px] font-medium hover:bg-muted disabled:opacity-50 ${focusRing}`}
           onClick={onAdd}
-          disabled={colours.length >= MAX_COLOURS}
+          disabled={colours.length >= maxColours(design)}
         >
           <Icon name="plus" size={14} /> Add colour
         </button>
@@ -99,7 +100,11 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
       </div>
       {presetsOpen && (
         <div id="colour-presets" className="grid grid-cols-2 gap-2" role="group" aria-label="Colour presets">
-          {PALETTES.map((p) => {
+          {/* Rang shows the original Rang colour sets (8 to 10 colours); the other styles the 12 palettes. */}
+          {(design.style === 'rang'
+            ? RANG_PALETTES.map((p) => ({ id: p.id, name: p.name, hexes: p.stops }))
+            : PALETTES.map((p) => ({ id: p.id, name: p.name, hexes: p.colours.map((c) => c.hex) }))
+          ).map((p) => {
             const on = design.paletteName === p.name;
             return (
               <button
@@ -109,7 +114,7 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
                 aria-pressed={on}
               >
                 <span className={`flex h-6 overflow-hidden rounded-md ${on ? 'ring-2 ring-foreground' : ''}`}>
-                  {p.colours.map((c) => <span key={c.hex} className="flex-1" style={{ background: c.hex }} />)}
+                  {p.hexes.map((h, k) => <span key={k} className="flex-1" style={{ background: h }} />)}
                 </span>
                 <span className="truncate text-xs font-medium">{p.name}</span>
               </button>

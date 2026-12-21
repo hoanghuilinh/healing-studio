@@ -1,0 +1,1298 @@
+{
+ "palettes": [
+  {
+   "id": "rg20",
+   "name": "Kai",
+   "stops": [
+    "#03161A",
+    "#0E4D4A",
+    "#1E8C7A",
+    "#8FD9C8",
+    "#F6E8EC",
+    "#F3C3CF",
+    "#E07A9A",
+    "#8A2E5E",
+    "#2A0A24"
+   ],
+   "ink": "#FFF6FB",
+   "rang": {
+    "form": "pull",
+    "size": 70,
+    "tip": 90,
+    "edge": 85,
+    "light": 0,
+    "dark": 0,
+    "bend": 30,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 55,
+    "grain": 30
+   }
+  },
+  {
+   "id": "rg18",
+   "name": "Perla",
+   "stops": [
+    "#010419",
+    "#003EB4",
+    "#00B1CE",
+    "#C2B1F8",
+    "#FBDEF0",
+    "#FFA5C8",
+    "#FBB08E",
+    "#E36654",
+    "#3F0B19"
+   ],
+   "divs": [
+    0.1147,
+    0.2833,
+    0.398,
+    0.4958,
+    0.575,
+    0.6729,
+    0.7875,
+    0.8853
+   ],
+   "ink": "#FFF6FB",
+   "rang": {
+    "form": "aura",
+    "size": 50,
+    "tip": 50,
+    "edge": 64,
+    "light": 0,
+    "dark": 0,
+    "bend": 50,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 55,
+    "grain": 42
+   }
+  },
+  {
+   "id": "rg19",
+   "name": "Fiesta",
+   "stops": [
+    "#020418",
+    "#1C1FC6",
+    "#7A2DE5",
+    "#D82BC0",
+    "#FB78B0",
+    "#FFDDCA",
+    "#FFB573",
+    "#FD7933",
+    "#C44037",
+    "#55101A"
+   ],
+   "divs": [
+    0.112,
+    0.2545,
+    0.4029,
+    0.5091,
+    0.5847,
+    0.6545,
+    0.7666,
+    0.8727,
+    0.9302
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "aura",
+    "size": 50,
+    "tip": 50,
+    "edge": 64,
+    "light": 0,
+    "dark": 0,
+    "bend": 50,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 55,
+    "grain": 42
+   }
+  },
+  {
+   "id": "rg16",
+   "name": "Lavande",
+   "stops": [
+    "#050314",
+    "#5C3A9A",
+    "#9F81CA",
+    "#EDD5F0",
+    "#F9C2DB",
+    "#EA8DB0",
+    "#AB437B",
+    "#410731"
+   ],
+   "divs": [
+    0.1936,
+    0.3729,
+    0.4986,
+    0.5932,
+    0.6851,
+    0.7966,
+    0.8885
+   ],
+   "ink": "#FFF4FB",
+   "rang": {
+    "form": "aura",
+    "size": 50,
+    "tip": 50,
+    "edge": 64,
+    "light": 0,
+    "dark": 0,
+    "bend": 50,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 55,
+    "grain": 42
+   }
+  },
+  {
+   "id": "rg17",
+   "name": "Shafaq",
+   "stops": [
+    "#040414",
+    "#61429C",
+    "#A98CCE",
+    "#F0D4EC",
+    "#FCC4C1",
+    "#F3A07D",
+    "#C35045",
+    "#17040D"
+   ],
+   "divs": [
+    0.2587,
+    0.4262,
+    0.5538,
+    0.6557,
+    0.7341,
+    0.8197,
+    0.898
+   ],
+   "ink": "#FFF4F0",
+   "rang": {
+    "form": "aura",
+    "size": 50,
+    "tip": 50,
+    "edge": 64,
+    "light": 0,
+    "dark": 0,
+    "bend": 60,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 55,
+    "grain": 42
+   }
+  },
+  {
+   "id": "rg13",
+   "name": "Alba",
+   "stops": [
+    "#02051B",
+    "#072869",
+    "#006A9D",
+    "#44AFC3",
+    "#D5CCE8",
+    "#F1CEC8",
+    "#F5AC69",
+    "#D55A44",
+    "#7B2432",
+    "#23060C"
+   ],
+   "divs": [
+    0.0569,
+    0.2593,
+    0.3532,
+    0.5556,
+    0.6124,
+    0.7407,
+    0.7976,
+    0.9074,
+    0.9087
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "aura",
+    "size": 50,
+    "tip": 50,
+    "edge": 64,
+    "light": 0,
+    "dark": 0,
+    "bend": 60,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 55,
+    "grain": 42
+   }
+  },
+  {
+   "id": "rg14",
+   "name": "Diya",
+   "stops": [
+    "#340810",
+    "#972620",
+    "#E25D1D",
+    "#F8962D",
+    "#F2CB83",
+    "#F4DBD3",
+    "#D5CCE8",
+    "#599FD8",
+    "#224FA7",
+    "#050926"
+   ],
+   "divs": [
+    0.0819,
+    0.2143,
+    0.4033,
+    0.5,
+    0.5819,
+    0.6429,
+    0.689,
+    0.8214,
+    0.8676
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "aura",
+    "size": 50,
+    "tip": 50,
+    "edge": 64,
+    "light": 0,
+    "dark": 0,
+    "bend": 60,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 55,
+    "grain": 42
+   }
+  },
+  {
+   "id": "rg15",
+   "name": "Sakura",
+   "stops": [
+    "#0E021E",
+    "#4D125C",
+    "#A8347F",
+    "#E27A8C",
+    "#EFC7B9",
+    "#D8DEC8",
+    "#7BC9B9",
+    "#087E9B",
+    "#03102C"
+   ],
+   "divs": [
+    0.116,
+    0.26,
+    0.4107,
+    0.5373,
+    0.6187,
+    0.676,
+    0.8267,
+    0.8494
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "aura",
+    "size": 50,
+    "tip": 50,
+    "edge": 64,
+    "light": 0,
+    "dark": 0,
+    "bend": 60,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 55,
+    "grain": 42
+   }
+  },
+  {
+   "id": "d-rang",
+   "name": "Ocaso",
+   "stops": [
+    "#1C0312",
+    "#490724",
+    "#75112C",
+    "#A51C2B",
+    "#D62D1E",
+    "#EC5F27",
+    "#F88A3E",
+    "#FAB46B"
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "lens",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 25,
+    "bend": 50,
+    "ground": -58,
+    "split": 58,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg3",
+   "name": "Sindoor",
+   "stops": [
+    "#130425",
+    "#42062F",
+    "#701034",
+    "#A01B33",
+    "#D2272C",
+    "#EF5326",
+    "#F78344",
+    "#F9A96A"
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "ribbon",
+    "size": 50,
+    "tip": 50,
+    "edge": 40,
+    "light": 0,
+    "dark": 25,
+    "bend": 50,
+    "ground": -163,
+    "split": 75,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg4",
+   "name": "Sera",
+   "stops": [
+    "#050530",
+    "#0B0C6E",
+    "#061AAF",
+    "#104CC0",
+    "#1D6FDF",
+    "#2B91F4",
+    "#58AFF7",
+    "#7FC7F9"
+   ],
+   "ink": "#F2FBFF",
+   "rang": {
+    "form": "eye",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 25,
+    "bend": 50,
+    "ground": 150,
+    "split": 50,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg5",
+   "name": "Azafrán",
+   "stops": [
+    "#1C0312",
+    "#43062A",
+    "#6D1044",
+    "#991A5E",
+    "#C92678",
+    "#F6308F",
+    "#F877A0",
+    "#F9A1B1"
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "drip",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 25,
+    "bend": 50,
+    "ground": 55,
+    "split": 50,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg6",
+   "name": "Rosa",
+   "stops": [
+    "#1B0315",
+    "#410631",
+    "#6A104D",
+    "#971A69",
+    "#C62585",
+    "#F3309C",
+    "#F875AB",
+    "#F99FB8"
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "wave",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 25,
+    "bend": 50,
+    "ground": -70,
+    "split": 35,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg7",
+   "name": "Mora",
+   "stops": [
+    "#0B042C",
+    "#2E0857",
+    "#5C1173",
+    "#8E1B85",
+    "#C4258E",
+    "#F53094",
+    "#F87998",
+    "#F9A2A5"
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "lens",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 25,
+    "bend": 50,
+    "ground": 70,
+    "split": 50,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg2",
+   "name": "Mayura",
+   "stops": [
+    "#030531",
+    "#021764",
+    "#0A3881",
+    "#1556A4",
+    "#2077C4",
+    "#2B9BCB",
+    "#36BCC9",
+    "#3EDAB9"
+   ],
+   "ink": "#F2FBFF",
+   "rang": {
+    "form": "drop",
+    "size": 72,
+    "tip": 55,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 35,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 62,
+    "glow": 45,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg8",
+   "name": "Kawasemi",
+   "stops": [
+    "#0E042A",
+    "#1E0A65",
+    "#1E19A9",
+    "#104CC0",
+    "#2079BF",
+    "#2C9DC2",
+    "#36BCC9",
+    "#3ED7CF"
+   ],
+   "ink": "#F2FBFF",
+   "rang": {
+    "form": "ribbon",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 25,
+    "bend": 50,
+    "ground": 95,
+    "split": 60,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg10",
+   "name": "Sumire",
+   "stops": [
+    "#0C042B",
+    "#261156",
+    "#462083",
+    "#6930B3",
+    "#8C44E1",
+    "#A470E7",
+    "#BA91EC",
+    "#CEADF1"
+   ],
+   "ink": "#F2FBFF",
+   "rang": {
+    "form": "drip",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 25,
+    "bend": 50,
+    "ground": -95,
+    "split": 40,
+    "calm": 30,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg11",
+   "name": "Brasa",
+   "stops": [
+    "#1B0315",
+    "#3C0525",
+    "#5E0C2E",
+    "#83142F",
+    "#AA1E27",
+    "#CC361D",
+    "#E35B25",
+    "#F77E35"
+   ],
+   "ink": "#FFF6EC",
+   "rang": {
+    "form": "wave",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 40,
+    "bend": 50,
+    "ground": -30,
+    "split": 50,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg12",
+   "name": "Yoru",
+   "stops": [
+    "#02042C",
+    "#0D0547",
+    "#21095C",
+    "#3D0E70",
+    "#5C137D",
+    "#821987",
+    "#AD2191",
+    "#D82A97"
+   ],
+   "ink": "#F7F0FF",
+   "rang": {
+    "form": "lens",
+    "size": 50,
+    "tip": 50,
+    "edge": 35,
+    "light": 0,
+    "dark": 40,
+    "bend": 50,
+    "ground": -45,
+    "split": 50,
+    "calm": 0,
+    "night": 0,
+    "glow": 0,
+    "grain": 28
+   }
+  },
+  {
+   "id": "rg21",
+   "name": "Koi",
+   "stops": [
+    "#1A0004",
+    "#800119",
+    "#D73626",
+    "#F29676",
+    "#E8DFDA",
+    "#D9E4E2",
+    "#8CDCD1",
+    "#0EBCB8",
+    "#0A7E83",
+    "#001F24"
+   ],
+   "divs": [
+    0.11,
+    0.22,
+    0.33,
+    0.44,
+    0.49,
+    0.54,
+    0.65,
+    0.76,
+    0.87
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "ribbon",
+    "size": 60,
+    "tip": 50,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg22",
+   "name": "Farol",
+   "stops": [
+    "#020329",
+    "#122CAA",
+    "#3271EE",
+    "#87B4F0",
+    "#E8E4DA",
+    "#F9BE78",
+    "#EE7746",
+    "#BE2327",
+    "#390110"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "eye",
+    "size": 60,
+    "tip": 50,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg23",
+   "name": "Iris",
+   "stops": [
+    "#210006",
+    "#930800",
+    "#DB7206",
+    "#F5B34C",
+    "#F4E3BF",
+    "#D1B6F3",
+    "#AB73E4",
+    "#722DAA",
+    "#1E023B"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "drip",
+    "size": 80,
+    "tip": 55,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg24",
+   "name": "Botan",
+   "stops": [
+    "#18000E",
+    "#79024B",
+    "#D63A80",
+    "#F996A6",
+    "#FEDFBB",
+    "#FFB798",
+    "#F56F57",
+    "#BE222D",
+    "#39010D"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "wave",
+    "size": 50,
+    "tip": 50,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg25",
+   "name": "Uva",
+   "stops": [
+    "#100020",
+    "#630088",
+    "#A948C5",
+    "#D398E0",
+    "#D3E3F5",
+    "#98DCBE",
+    "#3FBE90",
+    "#038268",
+    "#01201D"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "lens",
+    "size": 85,
+    "tip": 65,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg26",
+   "name": "Ajisai",
+   "stops": [
+    "#000623",
+    "#02476B",
+    "#06899D",
+    "#46C6CD",
+    "#D3E3F5",
+    "#D3BEFD",
+    "#B88AF7",
+    "#844CC4",
+    "#220842"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "drop",
+    "size": 80,
+    "tip": 60,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 60,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg27",
+   "name": "Laguna",
+   "stops": [
+    "#00091B",
+    "#02476B",
+    "#0A87AA",
+    "#3BC4E0",
+    "#D6E3EE",
+    "#FEB6A4",
+    "#F9786A",
+    "#C1313C",
+    "#39010D"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "ribbon",
+    "size": 60,
+    "tip": 50,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg28",
+   "name": "Jacaranda",
+   "stops": [
+    "#090028",
+    "#4C10A0",
+    "#8B55DE",
+    "#BF9EF1",
+    "#F5D8EA",
+    "#FEB1C8",
+    "#F97096",
+    "#C22859",
+    "#37001D"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "drip",
+    "size": 80,
+    "tip": 55,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg29",
+   "name": "Agni",
+   "stops": [
+    "#1E0003",
+    "#8A0207",
+    "#DD5403",
+    "#F4A25C",
+    "#FBE0C1",
+    "#C3BCF5",
+    "#8F8CE5",
+    "#4D4FB0",
+    "#0D0F39"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "wave",
+    "size": 50,
+    "tip": 50,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  },
+  {
+   "id": "rg30",
+   "name": "Noor",
+   "stops": [
+    "#020329",
+    "#2726AA",
+    "#6464ED",
+    "#B0A4F8",
+    "#EFD9ED",
+    "#F7B1DF",
+    "#E977BB",
+    "#B43481",
+    "#360120"
+   ],
+   "ink": "#FFF6F0",
+   "rang": {
+    "form": "lens",
+    "size": 85,
+    "tip": 65,
+    "edge": 55,
+    "light": 0,
+    "dark": 0,
+    "bend": 45,
+    "ground": 0,
+    "split": 50,
+    "calm": 0,
+    "night": 100,
+    "glow": 50,
+    "grain": 40
+   }
+  }
+ ],
+ "looks": {
+  "lens": [
+   {
+    "id": "lens-petal",
+    "label": "Petal",
+    "rang": {
+     "form": "lens",
+     "size": 50,
+     "tip": 50,
+     "edge": 35,
+     "light": 0,
+     "dark": 25,
+     "bend": 50,
+     "ground": -58,
+     "split": 58,
+     "calm": 0,
+     "night": 0,
+     "glow": 0,
+     "grain": 28
+    }
+   },
+   {
+    "id": "lens-night",
+    "label": "Night petal",
+    "rang": {
+     "form": "lens",
+     "size": 85,
+     "tip": 65,
+     "edge": 55,
+     "light": 0,
+     "dark": 0,
+     "bend": 45,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 50,
+     "grain": 40
+    }
+   }
+  ],
+  "drop": [
+   {
+    "id": "drop-lit",
+    "label": "Lit drop",
+    "rang": {
+     "form": "drop",
+     "size": 80,
+     "tip": 60,
+     "edge": 55,
+     "light": 0,
+     "dark": 0,
+     "bend": 60,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 50,
+     "grain": 40
+    }
+   },
+   {
+    "id": "drop-fused",
+    "label": "Fused",
+    "rang": {
+     "form": "drop",
+     "size": 50,
+     "tip": 50,
+     "edge": 38,
+     "light": 0,
+     "dark": 20,
+     "bend": 50,
+     "ground": -60,
+     "split": 55,
+     "calm": 0,
+     "night": 0,
+     "glow": 0,
+     "grain": 28
+    }
+   },
+   {
+    "id": "drop-pool",
+    "label": "Deep pool",
+    "rang": {
+     "form": "drop",
+     "size": 72,
+     "tip": 55,
+     "edge": 55,
+     "light": 0,
+     "dark": 0,
+     "bend": 35,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 62,
+     "glow": 45,
+     "grain": 40
+    }
+   }
+  ],
+  "drip": [
+   {
+    "id": "drip-night",
+    "label": "Night drip",
+    "rang": {
+     "form": "drip",
+     "size": 80,
+     "tip": 55,
+     "edge": 55,
+     "light": 0,
+     "dark": 0,
+     "bend": 45,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 50,
+     "grain": 40
+    }
+   },
+   {
+    "id": "drip-hanging",
+    "label": "Hanging",
+    "rang": {
+     "form": "drip",
+     "size": 50,
+     "tip": 50,
+     "edge": 35,
+     "light": 0,
+     "dark": 25,
+     "bend": 50,
+     "ground": -55,
+     "split": 50,
+     "calm": 0,
+     "night": 0,
+     "glow": 0,
+     "grain": 28
+    }
+   }
+  ],
+  "wave": [
+   {
+    "id": "wave-night",
+    "label": "Night tide",
+    "rang": {
+     "form": "wave",
+     "size": 50,
+     "tip": 50,
+     "edge": 55,
+     "light": 0,
+     "dark": 0,
+     "bend": 45,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 50,
+     "grain": 40
+    }
+   },
+   {
+    "id": "wave-horizon",
+    "label": "Horizon",
+    "rang": {
+     "form": "wave",
+     "size": 50,
+     "tip": 50,
+     "edge": 35,
+     "light": 0,
+     "dark": 25,
+     "bend": 50,
+     "ground": -70,
+     "split": 35,
+     "calm": 0,
+     "night": 0,
+     "glow": 0,
+     "grain": 28
+    }
+   }
+  ],
+  "ribbon": [
+   {
+    "id": "ribbon-band",
+    "label": "Band",
+    "rang": {
+     "form": "ribbon",
+     "size": 50,
+     "tip": 50,
+     "edge": 40,
+     "light": 0,
+     "dark": 25,
+     "bend": 50,
+     "ground": -60,
+     "split": 60,
+     "calm": 0,
+     "night": 0,
+     "glow": 0,
+     "grain": 28
+    }
+   },
+   {
+    "id": "ribbon-night",
+    "label": "Night band",
+    "rang": {
+     "form": "ribbon",
+     "size": 60,
+     "tip": 50,
+     "edge": 55,
+     "light": 0,
+     "dark": 0,
+     "bend": 45,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 50,
+     "grain": 40
+    }
+   }
+  ],
+  "eye": [
+   {
+    "id": "eye-open",
+    "label": "Open",
+    "rang": {
+     "form": "eye",
+     "size": 50,
+     "tip": 50,
+     "edge": 35,
+     "light": 0,
+     "dark": 25,
+     "bend": 50,
+     "ground": -60,
+     "split": 50,
+     "calm": 0,
+     "night": 0,
+     "glow": 0,
+     "grain": 28
+    }
+   },
+   {
+    "id": "eye-night",
+    "label": "Night eye",
+    "rang": {
+     "form": "eye",
+     "size": 60,
+     "tip": 50,
+     "edge": 55,
+     "light": 0,
+     "dark": 0,
+     "bend": 45,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 50,
+     "grain": 40
+    }
+   }
+  ],
+  "aura": [
+   {
+    "id": "aura-sky",
+    "label": "Sky",
+    "rang": {
+     "form": "aura",
+     "size": 50,
+     "tip": 50,
+     "edge": 64,
+     "light": 0,
+     "dark": 0,
+     "bend": 50,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 55,
+     "grain": 42
+    }
+   },
+   {
+    "id": "aura-deep",
+    "label": "Deep sky",
+    "rang": {
+     "form": "aura",
+     "size": 50,
+     "tip": 50,
+     "edge": 64,
+     "light": 0,
+     "dark": 0,
+     "bend": 60,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 55,
+     "grain": 42
+    }
+   }
+  ],
+  "pull": [
+   {
+    "id": "pull-stream",
+    "label": "Stream",
+    "rang": {
+     "form": "pull",
+     "size": 70,
+     "tip": 90,
+     "edge": 85,
+     "light": 0,
+     "dark": 0,
+     "bend": 30,
+     "ground": 0,
+     "split": 50,
+     "calm": 0,
+     "night": 100,
+     "glow": 55,
+     "grain": 30
+    }
+   }
+  ]
+ }
+}

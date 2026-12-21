@@ -1,7 +1,11 @@
 import { GALLERY } from '@/data/gallery';
 import { PALETTES } from '@/data/palettes';
 import { STYLES, type StyleId } from '@/data/styles';
-import { defaultDesign, fromPalette, type Design } from '@/state/design';
+import { defaultDesign, fromPalette, fromRangPalette, type Design } from '@/state/design';
+import { RANG_PALETTES } from '@/engine/pro/rang';
+
+/** Rang opens on the original's own default: Ocaso, with its dials (the Petal lens). */
+export const RANG_DEFAULT_PALETTE = 'd-rang';
 
 export const isStyleId = (v: unknown): v is StyleId => typeof v === 'string' && STYLES.some((s) => s.id === v);
 
@@ -10,6 +14,11 @@ export const isStyleId = (v: unknown): v is StyleId => typeof v === 'string' && 
  * gallery has this pairing, otherwise the style's defaults.
  */
 export function designFor(style: StyleId, paletteId?: string): Design {
+  // Rang uses the original Rang colour sets, dark end first, each with its own dials.
+  if (style === 'rang') {
+    const rp = RANG_PALETTES.find((p) => p.id === paletteId) ?? RANG_PALETTES.find((p) => p.id === RANG_DEFAULT_PALETTE)!;
+    return { ...defaultDesign(), ...fromRangPalette(rp), style, rang: { ...rp.rang } };
+  }
   const palette = PALETTES.find((p) => p.id === paletteId)
     ?? PALETTES.find((p) => p.id === GALLERY.find((g) => g.style === style)?.palette)
     ?? PALETTES[0];

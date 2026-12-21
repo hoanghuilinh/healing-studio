@@ -2,8 +2,9 @@
 
 export type Family = 'soft' | 'lines' | 'shapes' | 'scenes';
 
-/** How colours are placed: rings on the canvas, stops on the ramp bar, or a centre ring + ramp. */
-export type Placement = 'spots' | 'ramp' | 'center';
+/** How colours are placed: rings on the canvas, stops on the ramp bar, a centre ring + ramp,
+ * or bands in list order whose ends are dragged on the bar (Rang). */
+export type Placement = 'spots' | 'ramp' | 'center' | 'bands';
 
 export interface Param {
   key: string;
@@ -114,8 +115,9 @@ export const STYLES: StyleDef[] = [
     params: [P('density', 'Density', 0.5), P('height', 'Height', 0.5), P('haze', 'Haze', 0.5)] },
   { id: 'glint', name: 'Glint', family: 'scenes', placement: 'ramp', hint: 'Sunlight sparkling on water.',
     params: [P('amount', 'Sparkles', 0.5), P('size', 'Size', 0.4)] },
-  { id: 'rang', name: 'Rang', family: 'scenes', placement: 'ramp', hint: 'Light breaking over a curved horizon.',
-    params: [P('size', 'Curve', 0.4), P('blur', 'Blur', 0.5), P('glow', 'Glow', 0.6)] },
+  // Rang is drawn by the original Gradient Builder code (src/engine/pro); its dials live in Design.rang.
+  { id: 'rang', name: 'Rang', family: 'scenes', placement: 'bands', hint: 'A form of light, lens, drop, wave or aura, glowing over its ground.',
+    params: [] },
 ];
 
 /** Address of the style page: /gradients/<slug>, e.g. mesh-gradient. */

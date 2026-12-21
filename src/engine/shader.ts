@@ -543,13 +543,7 @@ const BODIES: Record<StyleId, string> = {
     c.x += on * tw * (core * 0.6 + cross_ * 0.18);
     c.yz *= 1.0 - on * tw * core * 0.6;`,
 
+  // Rang is drawn by the original code in engine/pro (Renderer.renderRang); this body is never used.
   rang: `
-    float R = mix(0.6, 3.0, u_p.x);
-    vec2 C = vec2(0.5, 0.58 + R);
-    float dist = length((uv - C) * vec2(asp, 1.0)) - R;
-    float soft = mix(2.0, 9.0, 1.0 - u_p.y);
-    float x = dist > 0.0 ? 0.5 - 0.5 * clamp(dist * soft * 0.35, 0.0, 1.0) : 0.5 + 0.5 * clamp(-dist * soft * 0.5, 0.0, 1.0);
-    c = ramp(x);
-    c.x += u_p.z * 0.25 * exp(-abs(dist) * mix(40.0, 8.0, u_p.y));
-    c.yz *= 1.0 + u_p.z * 0.3 * exp(-abs(dist) * 10.0);`,
+    c = ramp(uv.y);`,
 };

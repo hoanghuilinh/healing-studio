@@ -2,6 +2,13 @@ import { buildFrag, VERT } from './shader';
 import { hexToLab, lightness } from './color';
 import type { StyleId } from '../data/styles';
 import { centerOf, paramsOf, type Design } from '../state/design';
+import { paintRang } from './pro/rang';
+
+// Copies a picture onto the canvas (Rang is drawn by the original code on a 2D canvas first).
+const BLIT = `precision mediump float;
+uniform sampler2D u_tex;
+uniform vec2 u_res;
+void main() { vec2 uv = gl_FragCoord.xy / u_res; gl_FragColor = texture2D(u_tex, vec2(uv.x, 1.0 - uv.y)); }`;
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
 const NAMES = ['u_res', 'u_time', 'u_n', 'u_light', 'u_center', 'u_lab', 'u_pos', 'u_rlab', 'u_stop', 'u_dark', 'u_p', 'u_grain', 'u_seed'];
@@ -14,6 +21,8 @@ export class Renderer {
   private vert: WebGLShader;
   private buf: WebGLBuffer;
   private programs = new Map<StyleId, { prog: WebGLProgram; u: Uniforms }>();
+  private blit: { prog: WebGLProgram; tex: WebGLTexture; res: WebGLUniformLocation | null } | null = null;
+  private rang: { canvas: HTMLCanvasElement | OffscreenCanvas; key: string } | null = null;
 
   constructor(canvas: HTMLCanvasElement | OffscreenCanvas, opts: { preserve?: boolean } = {}) {
     this.canvas = canvas;
@@ -60,8 +69,66 @@ export class Renderer {
     return this.gl.getParameter(this.gl.MAX_RENDERBUFFER_SIZE) as number;
   }
 
+  /** Rang: the original drawing, cached until its inputs change (it does not move). */
+  private renderRang(d: Design, width: number, height: number) {
+    const { gl } = this;
+    const stops = d.colours.map((c) => c.hex);
+    const key = JSON.stringify([width, height, stops, d.divs, d.rang]);
+    if (!this.rang) {
+      const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
+      this.rang = { canvas: c, key: '' };
+    }
+    const pic = this.rang;
+    if (pic.key !== key) {
+      pic.canvas.width = width;
+      pic.canvas.height = height;
+      const ctx = pic.canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+      paintRang(ctx, width, height, stops, d.divs, d.rang ?? {});
+      pic.key = key;
+      this.uploadBlit(pic.canvas);
+    }
+    const b = this.blit!;
+    gl.useProgram(b.prog);
+    const loc = gl.getAttribLocation(b.prog, 'a_pos');
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.viewport(0, 0, width, height);
+    gl.bindTexture(gl.TEXTURE_2D, b.tex);
+    gl.uniform2f(b.res, width, height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  private uploadBlit(source: HTMLCanvasElement | OffscreenCanvas) {
+    const { gl } = this;
+    if (!this.blit) {
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, this.vert);
+      gl.attachShader(prog, this.compile(gl.FRAGMENT_SHADER, BLIT));
+      gl.linkProgram(prog);
+      const tex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.blit = { prog, tex, res: gl.getUniformLocation(prog, 'u_res') };
+    }
+    gl.bindTexture(gl.TEXTURE_2D, this.blit.tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source as TexImageSource);
+  }
+
   render(d: Design, width: number, height: number, time = 0) {
     const { gl } = this;
+    if (d.style === 'rang') {
+      if (this.canvas.width !== width || this.canvas.height !== height) {
+        this.canvas.width = width;
+        this.canvas.height = height;
+      }
+      this.renderRang(d, width, height);
+      return;
+    }
     const { prog, u } = this.program(d.style);
     gl.useProgram(prog);
     const loc = gl.getAttribLocation(prog, 'a_pos');
