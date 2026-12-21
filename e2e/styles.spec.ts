@@ -5,7 +5,7 @@ test('every style draws a non-blank picture and opens without errors', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('/');
+  await page.goto('/tools/gradient');
 
   // All thumbnails are drawn by the same renderer as the canvas.
   await expect(page.locator('.style-card img')).toHaveCount(STYLES.length, { timeout: 30_000 });
@@ -49,7 +49,7 @@ const exportDialog = async (page: import('@playwright/test').Page) => {
 const toasts = (page: import('@playwright/test').Page) => page.locator('[data-sonner-toast]');
 
 test('image export downloads PNG and JPG at the chosen size', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   const dialog = await exportDialog(page);
   await dialog.getByRole('radio', { name: /Desktop/ }).check();
   const [png] = await Promise.all([
@@ -70,7 +70,7 @@ test('image export downloads PNG and JPG at the chosen size', async ({ page }) =
 test('copy image puts a PNG on the clipboard, by button and by shortcut', async ({ page, context, browserName }) => {
   test.skip(browserName === 'webkit', 'WebKit does not let tests read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   // null while the clipboard holds no image yet, so expect.poll keeps trying. Reading while the
   // copy is still being written throws "Clipboard data has changed": that also means "not yet".
   const clip = () => page.evaluate(async () => {
@@ -101,7 +101,7 @@ test('copy image puts a PNG on the clipboard, by button and by shortcut', async 
 });
 
 test('Code tab: CSS to copy, and HTML, React, JSON and SVG files', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   const dialog = await exportDialog(page);
   await dialog.getByRole('tab', { name: 'Code' }).click();
   await expect(dialog.getByLabel('CSS code')).toContainText('gradient');
@@ -136,7 +136,7 @@ test('Code tab: CSS to copy, and HTML, React, JSON and SVG files', async ({ page
 test('share link round-trips the design', async ({ page, context, browserName }) => {
   test.skip(browserName === 'webkit', 'WebKit does not let tests read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/tools/gradient');
   await page.locator('.style-card', { hasText: 'Mist' }).click();
   await page.getByRole('button', { name: 'Share' }).click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -149,7 +149,7 @@ test('share link round-trips the design', async ({ page, context, browserName })
 test('16-bit PNG for Rang, Melt and Kasane; Soften falls back to 8-bit', async ({ page }) => {
   const { inflateSync } = await import('node:zlib');
   for (const style of ['rang', 'kasane', 'melt']) {
-    await page.goto(`/?style=${style}`);
+    await page.goto(`/tools/gradient?style=${style}`);
     const dialog = await exportDialog(page);
     await dialog.getByRole('radio', { name: /Desktop/ }).check();
     await expect(dialog.getByText('16-bit', { exact: true })).toBeVisible();
@@ -184,7 +184,7 @@ test('16-bit PNG for Rang, Melt and Kasane; Soften falls back to 8-bit', async (
 test('style page link with &soften= opens the softened example', async ({ page }) => {
   await page.goto('/gradients/melt-gradient');
   const link = page.getByRole('link', { name: /softened/ });
-  await expect(link).toHaveAttribute('href', '/?style=melt&palette=d-melt&soften=24');
+  await expect(link).toHaveAttribute('href', '/tools/gradient?style=melt&palette=d-melt&soften=24');
   await link.click();
   await expect(page.getByRole('complementary', { name: 'Inspector' }).getByRole('slider', { name: /^Soften,/ })).toHaveAttribute('aria-valuetext', '24px');
 });

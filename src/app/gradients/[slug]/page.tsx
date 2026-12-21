@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { STYLE_PAGES, howToSteps, pageBySlug, paletteName } from '@/data/style-pages';
-import { SiteFooter, SiteHeader } from '../site-header';
+import { GRADIENT_TOOL, SiteFooter, SiteHeader } from '../site-header';
 
 
 export function generateStaticParams() {
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 // Plain links into the Studio: a full load, so it reads ?style= before it starts.
-const studio = (style: string, palette?: string, soften?: number) => `/?style=${style}${palette ? `&palette=${palette}` : ''}${soften ? `&soften=${soften}` : ''}`;
+const studio = (style: string, palette?: string, soften?: number) => `${GRADIENT_TOOL}?style=${style}${palette ? `&palette=${palette}` : ''}${soften ? `&soften=${soften}` : ''}`;
 
 // Every slug is prerendered in full by generateStaticParams, so the content is in the
 // first HTML (best for search engines). Only unknown slugs, which 404, would block.
