@@ -1,4 +1,4 @@
-# Gradient Studio
+# Healing Studio
 
 Trình tạo gradient miễn phí, mã nguồn mở (MIT). 34 kiểu vẽ bằng WebGL, xuất PNG, CSS và video.
 
@@ -16,7 +16,7 @@ Build bản production: `npm run build`, chạy thử bản build: `npm start`.
 
 Kiểm tra tự động (Playwright, chạy trên bản build): `npm run build && npm run test:e2e`. Lần đầu trên máy mới cần `npx playwright install chromium`.
 
-Các trang: `#gallery`, `#palettes`, `#saved`, `#news` (Studio là trang mặc định).
+Các trang: Studio (mặc định), `#gallery`, `#palettes`. Saved mở thành ngăn kéo, What's new thành popover cạnh logo.
 
 ## Thay đổi so với bản cũ
 

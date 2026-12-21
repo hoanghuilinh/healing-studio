@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-export const metadata: Metadata = { title: 'Page not found · Gradient Studio', robots: { index: false } };
+export const metadata: Metadata = { title: 'Page not found · Healing Studio', robots: { index: false } };
 
 export default function NotFound() {
   return (

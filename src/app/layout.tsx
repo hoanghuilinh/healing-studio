@@ -16,15 +16,15 @@ const description = 'Free, open source gradient generator. Pick from 34 styles s
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'Gradient Studio',
+  title: 'Healing Studio',
   description,
   icons: { icon: '/favicon.svg' },
   openGraph: {
     type: 'website',
-    siteName: 'Gradient Studio',
-    title: 'Gradient Studio: free gradient generator',
+    siteName: 'Healing Studio',
+    title: 'Healing Studio: free gradient generator',
     description: '34 styles, from mesh and aurora to waves and grain. Export PNG up to 5K, CSS or video. Free and open source.',
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Gradient Studio over a violet aurora gradient' }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Healing Studio over a violet aurora gradient' }],
   },
   twitter: { card: 'summary_large_image' },
   other: {
