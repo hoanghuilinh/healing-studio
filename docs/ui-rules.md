@@ -4,7 +4,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 
 ## Bố cục
 
-- **Header** (mọi trang): logo + h1 "Healing Studio", nút "New" (mở popover What's new; chấm vàng khi có bản mới chưa đọc, nhớ bằng `gs-news-seen-v1`), nav Studio / Gallery / Palettes, nút Saved (mở ngăn kéo bên phải), nút đổi sáng tối. Ở Studio trên máy tính có thêm nút Export (vàng) ở cuối header.
+- **Header** (mọi trang): logo + h1 "Healing Studio", nút "New" (mở popover What's new; chấm vàng khi có bản mới chưa đọc, nhớ bằng `gs-news-seen-v1`), nav Studio / Gallery / Palettes, nút Search (mở bảng lệnh Cmd/Ctrl+K: kiểu, palette, mẫu Gallery, lệnh), nút Saved (mở ngăn kéo bên phải), nút đổi sáng tối. Ở Studio trên máy tính có thêm nút Export (vàng) ở cuối header.
 - **Studio, từ 1024px (`lg`)**: 3 cột, cao đúng một màn hình, mỗi cột tự cuộn.
   - Trái 264px: Style (ô tìm, chip lọc nhóm, lưới ảnh 2 cột theo nhóm).
   - Giữa: dòng tiêu đề (tên bộ màu, kiểu, số màu; Undo, Redo, phím tắt, Save, Share), canvas theo khung đã chọn (16:9, 1:1, 9:16 hoặc Free lấp đầy), thanh dải màu nếu kiểu dùng dải, 1 dòng gợi ý. Thanh điều khiển nổi dưới canvas (nền tối mờ): Play/Pause, tốc độ, khung, toàn màn hình.
@@ -44,7 +44,8 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 
 - Mọi phần tử bấm được là `button` hoặc `a`, có chữ hoặc `aria-label`. Kích thước chạm tối thiểu 36px trên máy tính, 44px cho thanh hành động điện thoại.
 - Vòng màu và tay nắm thanh dải di chuyển được bằng phím mũi tên (Shift để bước lớn).
-- Tôn trọng `prefers-reduced-motion`: tắt chuyển động trang trí. Canvas chỉ chuyển động khi người dùng bật Motion.
+- Tôn trọng `prefers-reduced-motion`: tắt chuyển động trang trí (mờ dần khi đổi kiểu, thẻ chạy khi rê chuột). Canvas chỉ chuyển động khi người dùng bật Motion.
+- Chuyển động: đổi kiểu thì canvas mờ dần 200ms; rê chuột vào thẻ kiểu (Studio) hoặc thẻ Gallery thì thẻ chạy, dùng chung một canvas WebGL cho cả trang (`live-preview.tsx`).
 
 ## Kiểm tra mỗi lần đổi giao diện
 

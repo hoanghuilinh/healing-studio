@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
-import { STYLES, defaultParams, styleById, type StyleId } from '@/data/styles';
+import { STYLES, styleById, type StyleId } from '@/data/styles';
 import { toCss } from '@/engine/css';
+import { drawThumbs } from '@/engine/thumbs';
 import { renderThumb, renderToBlob, renderVideo, videoFormat, type ImageType } from '@/engine/renderer';
 import {
   addColour, decodeShare, defaultDesign, encodeShare, fromPalette, loadDraft, loadSaved, paramsOf,
@@ -24,6 +25,8 @@ import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
 import { Stage, type Ratio, type StageHandle } from './stage';
 import { StylePanel } from './style-panel';
 import { GalleryView, LATEST_VERSION, NewsList, PaletteView, SavedList } from './views';
+import { CommandPalette, type Command } from './command-palette';
+import { GALLERY } from '@/data/gallery';
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const MOD = IS_MAC ? '⌘' : 'Ctrl+';
@@ -37,6 +40,7 @@ const SHORTCUTS: [string, string][] = [
   ['Space', 'Play or pause the motion'],
   ['Arrow keys', 'Nudge the focused ring, stop or slider'],
   ['Shift + arrow keys', 'Nudge further'],
+  [`${MOD}K`, 'Search styles, palettes and actions'],
   ['?', 'Show these shortcuts'],
 ];
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
@@ -115,6 +119,7 @@ export function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [copySize, setCopySize] = useState<ExportSize>(IMAGE_SIZES[1]);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [ratioId, setRatioId] = useState(loadRatio);
   const [picker, setPicker] = useState<{ index: number; anchor: HTMLElement } | null>(null);
   const [recent, setRecent] = useState<string[]>(loadRecent);
@@ -165,16 +170,13 @@ export function App() {
   const [thumbs, setThumbs] = useState<Partial<Record<StyleId, string>>>({});
   const thumbKey = JSON.stringify([design.colours, design.seed]);
   useEffect(() => {
+    let stale = false;
     const t = setTimeout(() => {
-      const next: Partial<Record<StyleId, string>> = {};
-      try {
-        STYLES.forEach((s) => {
-          next[s.id] = renderThumb({ ...design, style: s.id, params: { [s.id]: defaultParams(s.id) }, grain: 0.08 }, 192, 128);
-        });
-        setThumbs(next);
-      } catch { /* WebGL unavailable: cards show names only */ }
+      drawThumbs(design, 192, 128)
+        .then((next) => { if (!stale) setThumbs(next); })
+        .catch(() => { /* WebGL unavailable: cards show names only */ });
     }, 120);
-    return () => clearTimeout(t);
+    return () => { stale = true; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thumbKey]);
 
@@ -187,8 +189,9 @@ export function App() {
       p[i] = v;
       return { ...d, params: { ...d.params, [d.style]: p } };
     });
+  // Same colour again (the hex field re-applies on blur): no change, so no extra undo step.
   const setColour = (i: number, hex: string) =>
-    setDesign((d) => ({ ...d, paletteName: 'Custom', colours: d.colours.map((c, k) => (k === i ? { ...c, hex } : c)) }));
+    setDesign((d) => (d.colours[i]?.hex === hex ? d : { ...d, paletteName: 'Custom', colours: d.colours.map((c, k) => (k === i ? { ...c, hex } : c)) }));
   const pickPreset = (id: string) => {
     const p = PALETTES.find((x) => x.id === id)!;
     setDesign((d) => ({ ...d, ...fromPalette(p) }));
@@ -336,6 +339,7 @@ export function App() {
   useEffect(() => {
     if (view !== 'studio') return;
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') return; // handled below
       const t = e.target as HTMLElement | null;
       if (t?.closest('input, textarea, select, [contenteditable], [role=dialog], [data-slot=popover-content]')) return;
       const k = e.key.toLowerCase();
@@ -354,6 +358,43 @@ export function App() {
 
   const navItem = (on: boolean) =>
     `inline-flex h-8 items-center rounded-full px-3.5 text-sm font-medium ${on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'} ${focusRing}`;
+
+  useEffect(() => {
+    const onK = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 'k') return;
+      if ((e.target as HTMLElement | null)?.closest('[role=dialog]:not(#cmdk)')) return;
+      e.preventDefault();
+      setCmdOpen((o) => !o);
+    };
+    document.addEventListener('keydown', onK);
+    return () => document.removeEventListener('keydown', onK);
+  }, []);
+
+  /* ---------- Cmd/Ctrl+K entries ---------- */
+  const toStudio = (fn: () => void) => () => { setView('studio'); fn(); };
+  const inStudio = view === 'studio';
+  const commands: Command[] = [
+    ...(inStudio ? [
+      { id: 'export', group: 'Actions', label: 'Export image, video or CSS', keywords: 'download png jpg webp', icon: 'download' as const, run: openExport },
+      { id: 'save', group: 'Actions', label: 'Save this gradient', keywords: 'bookmark', icon: 'bookmark' as const, run: save },
+      { id: 'share', group: 'Actions', label: 'Copy share link', keywords: 'url link', icon: 'link' as const, run: share },
+      { id: 'play', group: 'Actions', label: design.motion ? 'Pause motion' : 'Play motion', keywords: 'animate move', icon: (design.motion ? 'media-pause' : 'media-play') as 'media-pause' | 'media-play', shortcut: 'Space', run: () => update({ motion: !design.motion }) },
+      { id: 'shuffle', group: 'Actions', label: 'Shuffle colours', keywords: 'random', icon: 'shuffle' as const, run: () => withUndo('Shuffled', shuffle) },
+      { id: 'tidy', group: 'Actions', label: 'Tidy layout', keywords: 'reset rings', icon: 'magic-wand' as const, run: () => withUndo('Layout tidied', resetLayout) },
+    ] : []),
+    { id: 'saved', group: 'Actions', label: 'Open Saved', icon: 'bookmark', run: () => setSavedOpen(true) },
+    { id: 'theme', group: 'Actions', label: theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme', keywords: 'dark light mode', icon: theme === 'light' ? 'moon' : 'sun', run: () => setTheme(theme === 'light' ? 'dark' : 'light') },
+    { id: 'keys', group: 'Actions', label: 'Keyboard shortcuts', icon: 'keyboard', shortcut: '?', run: () => setKeysOpen(true) },
+    { id: 'go-studio', group: 'Go to', label: 'Studio', icon: 'magic-wand', run: () => setView('studio') },
+    { id: 'go-gallery', group: 'Go to', label: 'Gallery', icon: 'image', run: () => setView('gallery') },
+    { id: 'go-palettes', group: 'Go to', label: 'Palettes', icon: 'copy', run: () => setView('palettes') },
+    // A full load on purpose: the style pages are a separate, server-rendered part of the site.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    { id: 'go-styles', group: 'Go to', label: 'All style pages', keywords: 'seo guide', icon: 'link', run: () => { location.href = '/gradients'; } },
+    ...STYLES.map((st) => ({ id: `style-${st.id}`, group: 'Styles', label: st.name, keywords: `${st.family} ${st.hint}`, swatch: thumbs[st.id], run: toStudio(() => update({ style: st.id })) })),
+    ...PALETTES.map((p) => ({ id: `palette-${p.id}`, group: 'Palettes', label: p.name, keywords: p.colours.map((c) => c.name).join(' '), swatch: p.colours.map((c) => c.hex), run: toStudio(() => pickPreset(p.id)) })),
+    ...GALLERY.map((g) => ({ id: `gallery-${g.id}`, group: 'Gallery', label: g.name, keywords: styleById(g.style).name, swatch: PALETTES.find((p) => p.id === g.palette)?.colours.map((c) => c.hex), run: toStudio(() => setDesign(galleryDesign(g))) })),
+  ];
 
   const exportButton = (
     <button className={btnPrimary} onClick={openExport} aria-haspopup="dialog">
@@ -435,6 +476,17 @@ export function App() {
           ))}
         </nav>
         <div className="flex-1" />
+        <button
+          className={`${btn} text-muted-foreground lg:w-60 max-lg:w-9 max-lg:justify-center max-lg:px-0`}
+          onClick={() => setCmdOpen(true)}
+          title="Search styles, palettes and actions"
+          aria-haspopup="dialog"
+          aria-keyshortcuts={IS_MAC ? 'Meta+K' : 'Control+K'}
+        >
+          <Icon name="search" />
+          <span className="flex-1 text-left text-sm font-normal max-lg:sr-only">Search</span>
+          <kbd aria-hidden="true" className="rounded-md border border-border bg-card px-1.5 py-0.5 text-xs font-medium max-lg:hidden">{MOD}K</kbd>
+        </button>
         <button className={`${btn} max-sm:w-9 max-sm:justify-center max-sm:px-0`} onClick={() => setSavedOpen(true)} aria-haspopup="dialog">
           <Icon name="bookmark" />
           <span className="max-sm:sr-only">Saved</span>
@@ -522,7 +574,7 @@ export function App() {
             aria-label="Styles"
             className={`bg-card p-4 lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-border ${panel === 'style' ? '' : 'max-lg:hidden'}`}
           >
-            <StylePanel value={design.style} thumbs={thumbs} onPick={(id) => update({ style: id })} />
+            <StylePanel design={design} value={design.style} thumbs={thumbs} onPick={(id) => update({ style: id })} />
           </aside>
 
           <aside
@@ -632,6 +684,8 @@ export function App() {
           </dl>
         </DialogContent>
       </Dialog>
+
+      <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} commands={commands} />
 
       <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
     </div>

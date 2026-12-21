@@ -112,3 +112,22 @@ test("what's new: the dot goes once read", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: "What's new", exact: true })).toBeVisible();
 });
+
+test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {
+  await page.goto('/#palettes');
+  // The app renders in the browser; wait for it before pressing keys.
+  await page.getByRole('button', { name: 'Search', exact: true }).waitFor();
+  await page.locator('body').press('ControlOrMeta+k');
+  const search = page.getByRole('combobox', { name: 'Search styles, palettes and actions' });
+  await expect(search).toBeFocused();
+  await search.fill('mist');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.bar-title')).toContainText('Mist');
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await search.fill('lagoon');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+  await page.getByRole('option', { name: 'Lagoon', exact: true }).click();
+  await expect(page.locator('.bar-title')).toContainText('Lagoon');
+});
