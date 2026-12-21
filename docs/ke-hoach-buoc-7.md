@@ -1,6 +1,6 @@
 # Kế hoạch bước 7: bộ máy chuyển động và video showcase
 
-Trạng thái: **chờ Linh duyệt** (viết 21/12/2026). Đây là bước lớn nhất của v3 (`docs/ke-hoach-v3.md`), cần thêm thư viện nên theo quy trình phải duyệt trước khi làm.
+Trạng thái: **Linh đã duyệt** (21/12/2026, "Duyệt tất cả theo đề xuất của bạn"). PR 7.1 và 7.2 đã làm (gộp một PR): bộ máy `src/lib/motion/`, công cụ `/tools/showcase-video`, xuất video bằng `MediaRecorder` theo thời gian thật. **Còn chờ Linh chọn thư viện ghép video** (mục 5.1): khi kiểm tra thì `mediabunny` dùng giấy phép **MPL-2.0**, không phải MIT như bản kế hoạch đầu ghi.
 
 ## 1. Mục tiêu
 
@@ -54,7 +54,9 @@ Mỗi template là một hàm thuần `(t: 0..1, scene, art) => vẽ lên canvas
 Ghi theo thời gian thật có hai nhược điểm: máy yếu thì giật khung, và phải chờ bằng đúng độ dài video. Đề xuất dựng **từng khung hình** rồi ghép:
 
 - **WebCodecs `VideoEncoder`** (Chrome, Edge, Safari 16.4+, Firefox 130+): mã hoá H.264 hoặc VP9 nhanh hơn thời gian thật, khung hình đều tuyệt đối.
-- Cần một **bộ ghép file** để đóng gói khung đã mã hoá thành MP4 hoặc WebM. Đề xuất thư viện **`mediabunny`** (MIT, của tác giả `mp4-muxer` và `webm-muxer` gộp lại, không phụ thuộc gì, tải khi xuất). Tự viết bộ ghép MP4 là vài trăm dòng và dễ sai trên từng trình phát, nên không nên tự viết.
+- Cần một **bộ ghép file** để đóng gói khung đã mã hoá thành MP4 hoặc WebM. Tự viết bộ ghép MP4 là vài trăm dòng và dễ sai trên từng trình phát, nên không nên tự viết. Hai lựa chọn (đã kiểm tra trên npm 21/12):
+  - **`mediabunny`** (bản 1.x, **MPL-2.0**, còn phát triển): thay cho hai thư viện dưới. MPL-2.0 là copyleft theo từng file: dùng nguyên trong dự án MIT được, chỉ phải giữ mã của chính thư viện mở (nó vốn mở trên npm và GitHub); nếu sửa file của nó thì phần sửa cũng phải mở.
+  - **`mp4-muxer` + `webm-muxer`** (**MIT**, khoảng 150 kB mỗi gói, ổn định nhưng tác giả đã ngừng phát triển và khuyên chuyển sang `mediabunny`).
 - Trình duyệt không có WebCodecs thì quay về `MediaRecorder` như hiện nay.
 
 ### 3.4 GIF
@@ -67,8 +69,8 @@ Ghi theo thời gian thật có hai nhược điểm: máy yếu thì giật khu
 
 | PR | Việc | Ghi chú |
 |---|---|---|
-| 7.1 | `src/lib/motion/`: easing, mô hình `Motion`, hàm vẽ một khung tại thời điểm t, 5 template; e2e vẽ khung ở t = 0, 0.5, 1 không trống | Chưa có giao diện |
-| 7.2 | Công cụ `/tools/showcase-video`: thêm nhiều ảnh, danh sách cảnh (thêm, xoá, kéo đổi thứ tự), xem trước chạy thật, nền gradient chuyển động | Dùng `ToolLayout` |
+| 7.1 (xong) | `src/lib/motion/`: easing, mô hình `Motion`, hàm vẽ một khung tại thời điểm t, 5 template; e2e vẽ khung ở t = 0, 0.5, 1 không trống | Chưa có giao diện |
+| 7.2 (xong, gộp với 7.1) | Công cụ `/tools/showcase-video`: thêm nhiều ảnh, danh sách cảnh (thêm, xoá, kéo đổi thứ tự), xem trước chạy thật, nền gradient chuyển động | Dùng `ToolLayout` |
 | 7.3 | Xuất MP4 và WebM qua WebCodecs + `mediabunny`, quay về `MediaRecorder` khi thiếu; thanh tiến độ, huỷ được | Thêm thư viện 1 |
 | 7.4 | Xuất GIF qua `gifenc` trong Web Worker | Thêm thư viện 2 |
 | 7.5 | Trang SEO, 3 trang mẫu (product launch, app walkthrough, portfolio reel), ảnh thẻ, vào trang tổng hợp | |
@@ -77,7 +79,7 @@ Mỗi PR có e2e và axe như các công cụ trước. Ước lượng: 7.1 và
 
 ## 5. Việc chờ Linh quyết
 
-1. **Thêm `mediabunny`** (ghép MP4, WebM) để xuất nhanh và đều khung? Đề xuất: **có**.
+1. **Thư viện ghép video**: `mediabunny` (MPL-2.0, còn phát triển) hay `mp4-muxer` + `webm-muxer` (MIT, đã ngừng phát triển)? Đề xuất: **`mediabunny`**, vì còn được sửa lỗi và MPL-2.0 không ràng buộc mã của Healing Studio. **Cần Linh chọn lại** vì bản đầu ghi nhầm là MIT.
 2. **Thêm `gifenc`** hay tự viết bộ ghi GIF? Đề xuất: **thêm `gifenc`**.
 3. **Bỏ trình soạn keyframe tự do ở bước này**, chỉ dùng template? Đề xuất: **có**, làm sau nếu người dùng cần.
 4. **Tên công cụ**: "Showcase video" (đề xuất) hay tên khác.

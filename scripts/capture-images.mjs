@@ -13,6 +13,8 @@
 //   public/og/app-icon-tool.jpg              1200x630 share card for the app icon maker
 //   public/tools/image-effects.webp          1600x900 picture of image effects (home page card)
 //   public/og/image-effects-tool.jpg         1200x630 share card for image effects
+//   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
+//   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -221,6 +223,30 @@ if (!only.length || only.includes('tools')) {
   const [fxDl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
   await fxDl.saveAs('public/tools/image-effects.webp');
   await ogFrom('public/og/image-effects-tool.jpg');
+
+  // Showcase video: a frame from its sample video (scene 2, the picture risen into place).
+  await shot.evaluate(() => localStorage.clear());
+  await shot.goto(`${BASE}/tools/showcase-video`);
+  await shot.getByRole('button', { name: 'Pause' }).click();
+  await shot.getByRole('slider', { name: 'Time' }).fill('4.6');
+  await shot.waitForTimeout(1500);
+  const frame64 = await shot.evaluate(() => {
+    const src = document.querySelector('canvas[aria-label="Video preview"]');
+    return src.toDataURL('image/png').split(',')[1];
+  });
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/showcase-video.webp'], [1200, 630, 'image/jpeg', 'public/og/showcase-video-tool.jpg']]) {
+    const out = await shot.evaluate(async ([src, ww, hh, tt]) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = ww; c.height = hh;
+      const k = Math.max(ww / img.width, hh / img.height);
+      c.getContext('2d').drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
+      return c.toDataURL(tt, 0.86).split(',')[1];
+    }, [frame64, w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
+  }
   await ctx.close();
 }
 
