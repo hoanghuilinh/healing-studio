@@ -29,7 +29,8 @@ export const GALLERY: GalleryItem[] = [
   { id: 'g12', name: 'Sea glint', style: 'glint', palette: 'lagoon', params: [0.6, 0.45] },
   // Rang picks are original Rang colour sets (see engine/pro/rang); their dials come with them.
   { id: 'g13', name: 'Fiesta sky', style: 'rang', palette: 'rg19' },
-  { id: 'g14', name: 'Kasane dusk', style: 'kasane', palette: 'midnight', params: [0.35, 0.6, 0.5, 0.45] },
+  // Kasane picks are original Kasane colour sets (see engine/pro/kasane); their dials come with them.
+  { id: 'g14', name: 'Blue hour', style: 'kasane', palette: 'bk8' },
   { id: 'g15', name: 'Candy tubes', style: 'lines', palette: 'peach', params: [0.25, 0.5, 0.6, 0.6] },
   { id: 'g16', name: 'Ultraviolet orbs', style: 'glow', palette: 'electric', params: [0.5, 0.7] },
   { id: 'g17', name: 'Prism garden', style: 'prism', palette: 'emerald', params: [0.45, 0.75, 0.45, 0.5] },

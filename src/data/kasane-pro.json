@@ -1,0 +1,996 @@
+{
+ "palettes": [
+  {
+   "id": "d-bokashi",
+   "name": "January sunrise",
+   "kanji": "一月の朝",
+   "romaji": "ICHIGATSU-NO-ASA",
+   "stops": [
+    "#2B3349",
+    "#405371",
+    "#6E7D99",
+    "#9AA6C3",
+    "#CBA9C8",
+    "#F9A5BD",
+    "#FE7C95",
+    "#FD7256"
+   ],
+   "divs": [
+    0.1,
+    0.235,
+    0.345,
+    0.435,
+    0.53,
+    0.64,
+    0.81
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 20,
+    "tooth": 24,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk2",
+   "name": "Cobalt bloom",
+   "kanji": "瑠璃の花",
+   "romaji": "RURI-NO-HANA",
+   "stops": [
+    "#6078A4",
+    "#1A78FB",
+    "#167FFE",
+    "#3F9EF8",
+    "#BCCBC8",
+    "#FF8AB5",
+    "#FFA4CB",
+    "#FEF0FF"
+   ],
+   "divs": [
+    0.254,
+    0.516,
+    0.609,
+    0.688,
+    0.781,
+    0.859,
+    0.917
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 6,
+    "tooth": 6,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk3",
+   "name": "Pastel morning",
+   "kanji": "淡い朝",
+   "romaji": "AWAI-ASA",
+   "stops": [
+    "#6F92E1",
+    "#7481CB",
+    "#7B7DCE",
+    "#B0BBEF",
+    "#B2D9D4",
+    "#C0C9C5",
+    "#D97AA2"
+   ],
+   "divs": [
+    0.075,
+    0.14,
+    0.31,
+    0.575,
+    0.78,
+    0.91
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 17,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk4",
+   "name": "Tropical noon",
+   "kanji": "南の昼",
+   "romaji": "MINAMI-NO-HIRU",
+   "stops": [
+    "#90DBF0",
+    "#ABE5F0",
+    "#56DAEE",
+    "#0BB9DA",
+    "#85C2BF",
+    "#C6B194",
+    "#E78A68"
+   ],
+   "divs": [
+    0.155,
+    0.375,
+    0.605,
+    0.795,
+    0.89,
+    0.94
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 23,
+    "tooth": 17,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk6",
+   "name": "Spring green",
+   "kanji": "春緑",
+   "romaji": "HARU-MIDORI",
+   "stops": [
+    "#7FCD48",
+    "#CAF15D",
+    "#CFF565",
+    "#C0F04D",
+    "#9BDA50",
+    "#1B8C41",
+    "#07634F"
+   ],
+   "divs": [
+    0.161,
+    0.344,
+    0.5,
+    0.641,
+    0.781,
+    0.902
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 12,
+    "tooth": 7,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk8",
+   "name": "Blue hour",
+   "kanji": "青の刻",
+   "romaji": "AO-NO-TOKI",
+   "stops": [
+    "#303E6F",
+    "#283E8A",
+    "#2A49A5",
+    "#3464CB",
+    "#6695F2",
+    "#8BA8F9",
+    "#A6C0F6",
+    "#C6E0EE"
+   ],
+   "divs": [
+    0.155,
+    0.33,
+    0.435,
+    0.56,
+    0.72,
+    0.845,
+    0.925
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 8,
+    "tooth": 21,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk9",
+   "name": "Violet night",
+   "kanji": "菫の夜",
+   "romaji": "SUMIRE-NO-YORU",
+   "stops": [
+    "#1D0F26",
+    "#1E0D31",
+    "#463291",
+    "#5D49AA",
+    "#7663C0",
+    "#9A88D1",
+    "#D3B9D5",
+    "#E9B8BD"
+   ],
+   "divs": [
+    0.09,
+    0.31,
+    0.515,
+    0.625,
+    0.75,
+    0.845,
+    0.925
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 8,
+    "tooth": 6,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk12",
+   "name": "Crimson flash",
+   "kanji": "紅の閃",
+   "romaji": "BENI-NO-SEN",
+   "stops": [
+    "#B6D1EF",
+    "#E6F2F6",
+    "#F6E4E0",
+    "#F26176",
+    "#E72351",
+    "#79224A",
+    "#39335A",
+    "#08345C"
+   ],
+   "divs": [
+    0.245,
+    0.515,
+    0.64,
+    0.735,
+    0.815,
+    0.89,
+    0.94
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 14,
+    "tooth": 18,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk13",
+   "name": "Dawn steel",
+   "kanji": "鋼の曙",
+   "romaji": "HAGANE-NO-AKEBONO",
+   "stops": [
+    "#AEC1D2",
+    "#C7C7D8",
+    "#D895B5",
+    "#C06667",
+    "#C07A83",
+    "#C93F0C",
+    "#E24B02",
+    "#DE3503"
+   ],
+   "divs": [
+    0.135,
+    0.34,
+    0.575,
+    0.765,
+    0.86,
+    0.92,
+    0.962
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 15,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk14",
+   "name": "Harbour gold",
+   "kanji": "港の金",
+   "romaji": "MINATO-NO-KIN",
+   "stops": [
+    "#8E8DC0",
+    "#414784",
+    "#5D7BBD",
+    "#44477C",
+    "#525385",
+    "#916335",
+    "#F8C21C"
+   ],
+   "divs": [
+    0.111,
+    0.295,
+    0.611,
+    0.67,
+    0.799,
+    0.92
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 20,
+    "tooth": 24,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk17",
+   "name": "Peach dusk",
+   "kanji": "桃暮",
+   "romaji": "MOMO-GURE",
+   "stops": [
+    "#B6D0EA",
+    "#7095BE",
+    "#AACCE2",
+    "#E2C6E3",
+    "#9E3747",
+    "#FC742A",
+    "#FD7C2E"
+   ],
+   "divs": [
+    0.129,
+    0.297,
+    0.484,
+    0.688,
+    0.859,
+    0.938
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 8,
+    "tooth": 11,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk18",
+   "name": "Orange hour",
+   "kanji": "橙の刻",
+   "romaji": "DAIDAI-NO-TOKI",
+   "stops": [
+    "#445869",
+    "#35404E",
+    "#454F5D",
+    "#F4750A",
+    "#FB8705",
+    "#EC8A38",
+    "#535D7A"
+   ],
+   "divs": [
+    0.063,
+    0.172,
+    0.422,
+    0.625,
+    0.719,
+    0.855
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 40,
+    "tooth": 24,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk20",
+   "name": "Sea green",
+   "kanji": "海緑",
+   "romaji": "UMI-MIDORI",
+   "stops": [
+    "#6898CD",
+    "#A5A6DC",
+    "#CFD8DF",
+    "#1F6670",
+    "#0D473B",
+    "#0C634B",
+    "#B2B49F",
+    "#CBC9C5"
+   ],
+   "divs": [
+    0.08,
+    0.32,
+    0.4,
+    0.56,
+    0.72,
+    0.82,
+    0.96
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 8,
+    "tooth": 24,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk22",
+   "name": "Ice blue",
+   "kanji": "氷青",
+   "romaji": "KOORI-AO",
+   "stops": [
+    "#D0DAE9",
+    "#A9DCE5",
+    "#0472CD",
+    "#02378E",
+    "#69B5E4",
+    "#3E90AB",
+    "#7CCCE2"
+   ],
+   "divs": [
+    0.176,
+    0.344,
+    0.438,
+    0.563,
+    0.766,
+    0.917
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 8,
+    "tooth": 8,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk23",
+   "name": "Aurora violet",
+   "kanji": "菫の極光",
+   "romaji": "SUMIRE-NO-KYOKKOU",
+   "stops": [
+    "#191317",
+    "#1D1322",
+    "#2F1F5C",
+    "#8A6CBD",
+    "#D2BCDC",
+    "#D4DCDE",
+    "#C4CDC2",
+    "#D3CA9B"
+   ],
+   "divs": [
+    0.08,
+    0.26,
+    0.34,
+    0.56,
+    0.78,
+    0.88,
+    0.96
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 19,
+    "tooth": 11,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk24",
+   "name": "Fire dawn",
+   "kanji": "火の曙",
+   "romaji": "HI-NO-AKEBONO",
+   "stops": [
+    "#0E1419",
+    "#057DAA",
+    "#036997",
+    "#CFD37C",
+    "#F75B06",
+    "#AE2504",
+    "#DA8C09"
+   ],
+   "divs": [
+    0.12,
+    0.28,
+    0.485,
+    0.67,
+    0.81,
+    0.925
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 8,
+    "tooth": 13,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk26",
+   "name": "Open sea",
+   "kanji": "外海",
+   "romaji": "SOTOUMI",
+   "stops": [
+    "#041C4D",
+    "#02307F",
+    "#07A4F3",
+    "#A3D5F8",
+    "#0281AC",
+    "#C1DCBD",
+    "#78ABCD"
+   ],
+   "divs": [
+    0.129,
+    0.266,
+    0.438,
+    0.641,
+    0.813,
+    0.917
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 8,
+    "tooth": 5,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk29",
+   "name": "Navy ochre",
+   "kanji": "紺黄土",
+   "romaji": "KON-OUDO",
+   "stops": [
+    "#0F1E42",
+    "#293073",
+    "#B1B2D4",
+    "#DCE1E5",
+    "#BEBAD2",
+    "#A86715",
+    "#B05E07"
+   ],
+   "divs": [
+    0.083,
+    0.172,
+    0.297,
+    0.547,
+    0.797,
+    0.902
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 8,
+    "tooth": 24,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk31",
+   "name": "Neon lights",
+   "kanji": "極光",
+   "romaji": "KYOKKOU",
+   "stops": [
+    "#37233B",
+    "#6D1E54",
+    "#9A0D5F",
+    "#E00878",
+    "#F8086A",
+    "#FB723A",
+    "#FBEA14",
+    "#B6FC0A"
+   ],
+   "divs": [
+    0.135,
+    0.28,
+    0.375,
+    0.47,
+    0.58,
+    0.72,
+    0.88
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 24,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk33",
+   "name": "Plum blossom",
+   "kanji": "紅梅",
+   "romaji": "KOUBAI",
+   "stops": [
+    "#C8346E",
+    "#E36A93",
+    "#F6B4C6",
+    "#FBE3EA",
+    "#D6B3D9",
+    "#9A5BA6",
+    "#5B2366"
+   ],
+   "divs": [
+    0.133,
+    0.28,
+    0.427,
+    0.573,
+    0.72,
+    0.867
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk34",
+   "name": "Madder dusk",
+   "kanji": "茜の宵",
+   "romaji": "AKANE-NO-YOI",
+   "stops": [
+    "#9E1B3C",
+    "#D9465E",
+    "#F49AA0",
+    "#FCE3DC",
+    "#C9B6E6",
+    "#6F5AB8",
+    "#2E2468"
+   ],
+   "divs": [
+    0.133,
+    0.28,
+    0.427,
+    0.573,
+    0.72,
+    0.867
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk35",
+   "name": "Coral reef",
+   "kanji": "珊瑚礁",
+   "romaji": "SANGOSHOU",
+   "stops": [
+    "#EE6A55",
+    "#F7A08A",
+    "#FCE0D4",
+    "#CDEFEA",
+    "#6FD0D6",
+    "#1E95A6",
+    "#0F5E6E"
+   ],
+   "divs": [
+    0.133,
+    0.28,
+    0.427,
+    0.573,
+    0.72,
+    0.867
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk36",
+   "name": "Wisteria leaves",
+   "kanji": "藤若葉",
+   "romaji": "FUJI-WAKABA",
+   "stops": [
+    "#6A4FB6",
+    "#9C86D9",
+    "#D2C7F1",
+    "#EEF5D9",
+    "#C6E58A",
+    "#86BE3E",
+    "#3F7D2A"
+   ],
+   "divs": [
+    0.133,
+    0.28,
+    0.427,
+    0.573,
+    0.72,
+    0.867
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk37",
+   "name": "Gold and lapis",
+   "kanji": "山吹と瑠璃",
+   "romaji": "YAMABUKI-TO-RURI",
+   "stops": [
+    "#FFC23A",
+    "#FFE08A",
+    "#FFF4D6",
+    "#CFE6F5",
+    "#6FB0EA",
+    "#2F6CCB",
+    "#18398F"
+   ],
+   "divs": [
+    0.133,
+    0.28,
+    0.427,
+    0.573,
+    0.72,
+    0.867
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk38",
+   "name": "Maple glow",
+   "kanji": "紅葉",
+   "romaji": "MOMIJI",
+   "stops": [
+    "#B81D2C",
+    "#DE3B2C",
+    "#F2702F",
+    "#F8A646",
+    "#FBD07A",
+    "#FDEBC0"
+   ],
+   "divs": [
+    0.148,
+    0.324,
+    0.5,
+    0.676,
+    0.852
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk39",
+   "name": "Dawn clouds",
+   "kanji": "東雲",
+   "romaji": "SHINONOME",
+   "stops": [
+    "#141E6E",
+    "#3D55D4",
+    "#9AA6F5",
+    "#FFD3DD",
+    "#FF8C6B",
+    "#FF5A3C"
+   ],
+   "divs": [
+    0.148,
+    0.324,
+    0.5,
+    0.676,
+    0.852
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk40",
+   "name": "Gardenia dusk",
+   "kanji": "梔子の宵",
+   "romaji": "KUCHINASHI-NO-YOI",
+   "stops": [
+    "#FFD95A",
+    "#FFF0B8",
+    "#E3D4F5",
+    "#9A86DB",
+    "#5A45C0",
+    "#2A1C7A"
+   ],
+   "divs": [
+    0.148,
+    0.324,
+    0.5,
+    0.676,
+    0.852
+   ],
+   "ink": "#2A2622",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk41",
+   "name": "Jade morning",
+   "kanji": "翡翠の朝",
+   "romaji": "HISUI-NO-ASA",
+   "stops": [
+    "#063F4F",
+    "#0E8A7A",
+    "#5CD3B3",
+    "#CFF5E2",
+    "#FFE27A",
+    "#FFB224"
+   ],
+   "divs": [
+    0.148,
+    0.324,
+    0.5,
+    0.676,
+    0.852
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk42",
+   "name": "Azalea sky",
+   "kanji": "躑躅空",
+   "romaji": "TSUTSUJI-ZORA",
+   "stops": [
+    "#8E1060",
+    "#E8338A",
+    "#FF8BC4",
+    "#FFE1EE",
+    "#9CD4FF",
+    "#4F8CF0"
+   ],
+   "divs": [
+    0.148,
+    0.324,
+    0.5,
+    0.676,
+    0.852
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk43",
+   "name": "Amber dusk",
+   "kanji": "琥珀の宵",
+   "romaji": "KOHAKU-NO-YOI",
+   "stops": [
+    "#2B1452",
+    "#6C2470",
+    "#C7366E",
+    "#FF6E5A",
+    "#FFA23A",
+    "#FFC94D"
+   ],
+   "divs": [
+    0.148,
+    0.324,
+    0.5,
+    0.676,
+    0.852
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk44",
+   "name": "Indigo meadow",
+   "kanji": "藍と鶸",
+   "romaji": "AI-TO-HIWA",
+   "stops": [
+    "#0F1A5C",
+    "#2743C9",
+    "#5B8EF0",
+    "#E9F7B0",
+    "#B5E233",
+    "#5C9A1F"
+   ],
+   "divs": [
+    0.148,
+    0.324,
+    0.5,
+    0.676,
+    0.852
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  },
+  {
+   "id": "bk45",
+   "name": "Iris night",
+   "kanji": "杜若の夜",
+   "romaji": "KAKITSUBATA-NO-YORU",
+   "stops": [
+    "#0B1B5A",
+    "#2E7BE0",
+    "#F3FAFF",
+    "#FF6FA8",
+    "#7A1248"
+   ],
+   "divs": [
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ],
+   "ink": "#FBF8F3",
+   "bokashi": {
+    "blend": 85,
+    "hand": 10,
+    "tooth": 14,
+    "tilt": 0,
+    "curve": 0
+   }
+  }
+ ]
+}
