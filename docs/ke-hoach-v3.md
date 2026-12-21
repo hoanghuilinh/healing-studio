@@ -48,7 +48,7 @@ Link cũ phải chạy tiếp:
 | **5** (App icon, `/tools/app-icon`) | **Favicon và app icon**: logo SVG, nền gradient, squircle, bóng, kính; xuất đủ cỡ iOS, Android, macOS, web (`favicon.ico`, `manifest.json`) | Bộ vẽ gradient | Vừa |
 | **6** (Image effects, `/tools/image-effects`) | **Effect cho ảnh**: grain, duotone, halftone, chromatic, blur, gradient map | WebGL, Effects | Thấp đến vừa |
 | 7 (kế hoạch chi tiết: `docs/ke-hoach-buoc-7.md`, chờ duyệt) | **Bộ máy chuyển động**, rồi **video showcase** (ảnh thiết kế thành video, GIF) | Video export | Khó |
-| 8 | **Video thương hiệu**: logo SVG thành intro, outro | Bộ máy chuyển động | Khó |
+| **8** (Logo intro, `/tools/logo-intro`) | **Video thương hiệu**: logo SVG thành intro, outro | Bộ máy chuyển động | Khó |
 | 9 | **Mockup scene**: thiết kế đặt vào cảnh (điện thoại, laptop, poster), có phối cảnh và ánh sáng | | Vừa đến khó; cần ảnh nền có bản quyền rõ |
 
 Ý tưởng để dành (làm khi có số liệu cho thấy người ta tìm): lấy bảng màu từ ảnh và xuất token; thang màu đủ tương phản theo OKLCH; hình nền đủ cỡ cho mọi thiết bị; chữ và hình tô gradient; ảnh nhiễu và hoa văn lặp; squircle; bóng mượt và kính; easing; loader; chia ảnh thành carousel; ảnh trước và sau.

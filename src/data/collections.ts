@@ -43,6 +43,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'gradient', why: 'Build the brand gradient from your colours, in 34 styles, and export it at 5K or as CSS.' },
       { tool: 'app-icon', why: 'Turn the mark into a favicon and app icons on the brand gradient.' },
       { tool: 'screenshot', why: 'Present the work: the grid or the icon on a gradient, sized for Dribbble or a case study.' },
+      { tool: 'logo-intro', why: 'Bring the mark to life: a short animated intro for the brand\u2019s videos and the case study.' },
     ],
     faq: [
       { q: 'Can I edit the logo grid afterwards?', a: 'Yes. The SVG keeps every guide as a vector with your logo inside, ready for Figma or Illustrator.' },
