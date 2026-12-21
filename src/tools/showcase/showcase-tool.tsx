@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
+import { motionOf, showcaseTemplateBySlug } from '@/data/showcase-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
@@ -70,7 +71,14 @@ function useGradient(design: Design | null, w: number, h: number) {
 
 export function ShowcaseTool() {
   const [theme, setTheme] = useTheme();
-  const [motion, setMotion] = useState<Motion>(() => readStored(DRAFT_KEY, isMotion) ?? defaultMotion());
+  // A template page opens the tool with ?template=<slug>: the template's video replaces the draft.
+  const [template] = useState(() => showcaseTemplateBySlug(new URLSearchParams(location.search).get('template')));
+  const [motion, setMotion] = useState<Motion>(() => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? defaultMotion());
+  useEffect(() => {
+    if (!location.search) return;
+    history.replaceState(null, '', location.pathname);
+    if (template) toast(`${template.title} template ready`);
+  }, [template]);
   const [selected, setSelected] = useState(0);
   const [uploads, setUploads] = useState<LoadedImage[]>([]);
   const [samples, setSamples] = useState<Picture[]>([]);

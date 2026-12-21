@@ -15,6 +15,8 @@
 //   public/og/image-effects-tool.jpg         1200x630 share card for image effects
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
 //   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
+//   public/tools/showcase-<template>.webp    a frame of each showcase video template
+//   public/og/showcase-<template>.jpg        1200x630 share card of each showcase template
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -246,6 +248,44 @@ if (!only.length || only.includes('tools')) {
       return c.toDataURL(tt, 0.86).split(',')[1];
     }, [frame64, w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
+  }
+
+  // Showcase templates: each opened the way its page opens it, with real pictures from the tools.
+  const showcase = await page.evaluate(() => window.captureShowcase);
+  const appIconCard = await readFile('public/tools/app-icon.webp');
+  const gridCard = await readFile('public/tools/logo-grid.webp');
+  for (const t of showcase) {
+    await shot.evaluate(() => localStorage.clear());
+    await shot.goto(`${BASE}/tools/showcase-video?template=${t.slug}`);
+    await shot.getByRole('button', { name: 'Pause' }).click();
+    const files = t.phone
+      ? [phone, phone, phone].map((buffer, i) => ({ name: `screen-${i + 1}.png`, mimeType: 'image/png', buffer }))
+      : [{ name: 'studio.png', mimeType: 'image/png', buffer: desktop }, { name: 'grid.webp', mimeType: 'image/webp', buffer: gridCard }, { name: 'icons.webp', mimeType: 'image/webp', buffer: appIconCard }];
+    for (const f of files) {
+      await shot.locator('input[type=file]').setInputFiles(f);
+      await shot.waitForTimeout(300);
+    }
+    await shot.getByRole('slider', { name: 'Time' }).fill(String(t.still));
+    await shot.waitForTimeout(1500);
+    const still = await shot.evaluate(() => document.querySelector('canvas[aria-label="Video preview"]').toDataURL('image/webp', 0.86).split(',')[1]);
+    await writeFile(`public/tools/showcase-${t.slug}.webp`, Buffer.from(still, 'base64'));
+    const jpg = await shot.evaluate(async (src) => {
+      const img = new Image();
+      img.src = `data:image/webp;base64,${src}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = 1200; c.height = 630;
+      const g = c.getContext('2d');
+      const cover = Math.max(1200 / img.width, 630 / img.height);
+      g.filter = 'blur(40px)';
+      g.drawImage(img, (1200 - img.width * cover) / 2, (630 - img.height * cover) / 2, img.width * cover, img.height * cover);
+      g.filter = 'none';
+      const fit = Math.min(1200 / img.width, 630 / img.height);
+      g.drawImage(img, (1200 - img.width * fit) / 2, (630 - img.height * fit) / 2, img.width * fit, img.height * fit);
+      return c.toDataURL('image/jpeg', 0.86).split(',')[1];
+    }, still);
+    await writeFile(`public/og/showcase-${t.slug}.jpg`, Buffer.from(jpg, 'base64'));
+    process.stdout.write(`${t.slug} `);
   }
   await ctx.close();
 }

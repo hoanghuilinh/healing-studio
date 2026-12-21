@@ -96,3 +96,20 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('showcase templates: the page opens the tool with its scenes; unknown ones are 404', async ({ page, request }) => {
+  await page.goto('/tools/showcase-video/app-walkthrough-video');
+  await expect(page.getByRole('heading', { level: 1, name: 'App walkthrough video maker' })).toBeVisible();
+  const link = page.getByRole('link', { name: 'Use this template' });
+  await expect(link).toHaveAttribute('href', '/tools/showcase-video?template=app-walkthrough-video');
+  await page.goto((await link.getAttribute('href'))!);
+  const scenes = page.getByRole('complementary', { name: 'Scenes' });
+  await expect(scenes.getByRole('listitem')).toHaveCount(3);
+  await expect(scenes.getByRole('listitem').nth(1)).toContainText('Scroll');
+  await expect(page.getByRole('button', { name: '9:16' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\/tools\/showcase-video$/);
+
+  expect((await request.get('/tools/showcase-video/no-such-template')).status()).toBe(404);
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toMatch(/<loc>[^<]*\/tools\/showcase-video\/portfolio-reel-maker<\/loc>/);
+});

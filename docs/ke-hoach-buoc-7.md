@@ -73,7 +73,7 @@ Ghi theo thời gian thật có hai nhược điểm: máy yếu thì giật khu
 | 7.2 (xong, gộp với 7.1) | Công cụ `/tools/showcase-video`: thêm nhiều ảnh, danh sách cảnh (thêm, xoá, kéo đổi thứ tự), xem trước chạy thật, nền gradient chuyển động | Dùng `ToolLayout` |
 | 7.3 (xong) | Xuất MP4 và WebM qua WebCodecs + `mediabunny`, quay về `MediaRecorder` khi thiếu; thanh tiến độ, huỷ được | Thêm thư viện 1 |
 | 7.4 (xong, chạy trên luồng chính có nghỉ giữa các khung; Worker để sau nếu cần) | Xuất GIF qua `gifenc` trong Web Worker | Thêm thư viện 2 |
-| 7.5 | Trang SEO, 3 trang mẫu (product launch, app walkthrough, portfolio reel), ảnh thẻ, vào trang tổng hợp | |
+| 7.5 (xong) | Trang SEO, 3 trang mẫu (product launch, app walkthrough, portfolio reel), ảnh thẻ, vào trang tổng hợp | |
 
 Mỗi PR có e2e và axe như các công cụ trước. Ước lượng: 7.1 và 7.2 mỗi cái một phiên, 7.3 đến 7.5 một phiên.
 
