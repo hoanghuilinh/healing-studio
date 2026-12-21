@@ -2,7 +2,7 @@
 
 ## Trạng thái (21/12/2026)
 
-**v2, bước 1 đến 3 đã lên `main` (PR #11, #12). Bước 4 xong trên nhánh `claude/v2-buoc-4`:** Gallery chạy chuyển động khi rê chuột, có nút Copy CSS và Open in Studio; Saved thành ngăn kéo; What's new thành popover cạnh logo, chấm vàng tới khi đọc; thêm ghi chú bản 2.0 vào What's new. **Bước 3:** bảng chọn màu riêng (Popover: vùng màu, hue, hex, ống hút màu, màu gần đây; mở từ ô màu hoặc bấm vòng màu trên canvas), Slider shadcn có số, thanh điều khiển nổi trên canvas (Play/Pause, tốc độ 0.5× / 1× / 2×, khung 16:9 / 1:1 / 9:16 / Free, toàn màn hình; phím Space để chạy hoặc dừng), hộp thoại Export 3 tab (Image: cỡ, PNG / JPG / WebP, tên file, khung xem trước, Copy image; Video; CSS), toast Sonner có Undo. Production vẫn là bản 1.0 (deploy tự động đã tắt).
+**v2, bước 1 đến 4 đã lên `main` (PR #11, #12, #13). Bước 4:** Gallery chạy chuyển động khi rê chuột, có nút Copy CSS và Open in Studio; Saved thành ngăn kéo; What's new thành popover cạnh logo, chấm vàng tới khi đọc; thêm ghi chú bản 2.0 vào What's new. **Bước 3:** bảng chọn màu riêng (Popover: vùng màu, hue, hex, ống hút màu, màu gần đây; mở từ ô màu hoặc bấm vòng màu trên canvas), Slider shadcn có số, thanh điều khiển nổi trên canvas (Play/Pause, tốc độ 0.5× / 1× / 2×, khung 16:9 / 1:1 / 9:16 / Free, toàn màn hình; phím Space để chạy hoặc dừng), hộp thoại Export 3 tab (Image: cỡ, PNG / JPG / WebP, tên file, khung xem trước, Copy image; Video; CSS), toast Sonner có Undo. Production vẫn là bản 1.0 (deploy tự động đã tắt).
 **Tiếp theo:** bước 5 (SEO: `/gradients/[slug]` cho 34 kiểu, ảnh OG, sitemap). Cần Linh chốt tên miền và tên sản phẩm trước (xem "Việc Linh cần làm").
 **Repo:** GitHub đã đổi tên thành `hoanghuilinh/healing-studio` (Public). Link cũ `gradient-studio` vẫn tự chuyển hướng.
 **Chạy ở máy Linh** (không còn phiên cloud): cài trình duyệt cho e2e một lần bằng `npx playwright install chromium webkit`.
@@ -37,6 +37,7 @@
 | 11/12 | Thêm `fix-webm-duration` (tải khi cần) | MediaRecorder không ghi thời lượng vào WebM; thư viện nhỏ (4 kB gzip), chỉ tải lúc xuất video |
 | 11/12 | Host trên Vercel | Linh chọn; preview cho mỗi PR |
 | 14/12 | Thêm `sonner` (qua shadcn) | Toast có nút Undo theo kế hoạch v2; bỏ `next-themes` mà shadcn kéo theo vì app tự quản sáng tối |
+| 21/12 | Ruleset `main`: bắt buộc `check` và `e2e` xanh; mọi PR bật auto-merge | Linh không phải chờ rồi nhắn merge; code chỉ vào `main` khi đã qua CI. Sửa hoặc tắt tại https://github.com/hoanghuilinh/healing-studio/settings/rules |
 | 14/12 | Tắt deploy tự động của Vercel, xem thử ở `localhost` | Hobby giới hạn 100 lần deploy; chỉ deploy khi Linh yêu cầu để chia sẻ |
 | 11/12 | Thêm `@vercel/analytics` (tải khi cần, chỉ trên Vercel) | Biết lượng người dùng; không cookie nên không cần banner đồng ý |
 | 11/12 | v2: Next.js 16, Tailwind 4, shadcn (preset `b27MIq36`, Base UI, Neutral, vàng), icon HL thay Lucide | Cần trang SEO, đã ở Vercel, chung stack với Healing Icons. Xem `docs/ke-hoach-v2.md` |

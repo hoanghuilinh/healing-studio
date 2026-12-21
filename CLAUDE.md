@@ -2,7 +2,7 @@
 
 Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Router) + React 19 + TypeScript, Tailwind 4, shadcn (preset `b27MIq36`, Base UI), vẽ bằng WebGL. Chủ dự án: Linh.
 
-Đang làm v2 theo `docs/ke-hoach-v2.md`: bước 1 đến 3 đã lên `main`, mỗi bước tiếp theo một nhánh `claude/v2-buoc-<n>` và một PR vào `main`. Giao diện nằm ở `src/components/` (`app.tsx` là gốc), class dùng chung ở `src/lib/ui.ts`.
+Đang làm v2 theo `docs/ke-hoach-v2.md`: bước 1 đến 4 đã lên `main`, mỗi bước tiếp theo một nhánh `claude/v2-buoc-<n>` và một PR vào `main`. Giao diện nằm ở `src/components/` (`app.tsx` là gốc), class dùng chung ở `src/lib/ui.ts`.
 
 ## Mở đầu mỗi phiên
 
@@ -35,7 +35,7 @@ Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Route
 
 - Linh duyệt bằng câu "Duyệt tất cả theo đề xuất của bạn": làm hết các mục trong "Đề xuất thêm" gần nhất.
 - Việc lớn (đổi stack, đổi cấu trúc dữ liệu, xoá tính năng): đề xuất kế hoạch, chờ duyệt. Việc nhỏ: cứ làm.
-- Mỗi việc một nhánh `claude/<chủ-đề>`, mở PR. Chờ CI xanh rồi squash merge, xoá nhánh. Claude tự merge.
+- Mỗi việc một nhánh `claude/<chủ-đề>`, mở PR, rồi bật auto-merge ngay: `gh pr merge <số> --auto --squash`. GitHub tự merge khi `check` và `e2e` xanh (ruleset `main` bắt buộc 2 check này, không push thẳng lên `main` được). CI lỗi thì Claude sửa và push lên nhánh. Merge xong thì xoá nhánh.
 - Tác giả commit: `Linh Hoang <hoanghuilinh@users.noreply.github.com>`, cuối commit có dòng `Co-Authored-By` của Claude. Lời commit và PR viết tiếng Việt, ngắn, nói thay đổi gì và vì sao.
 - Claude chạy trên máy Linh (thư mục `Desktop\Vibe Coding\gradient-studio`), `gh` đã đăng nhập: tự mở PR, merge và xoá nhánh. Đổi Settings repo: Linh làm tay, Claude gửi link thẳng tới trang cài đặt.
 - Chạy e2e lần đầu trên máy: `npx playwright install chromium webkit`.
