@@ -9,7 +9,7 @@ const lit = (page: Page) => page.evaluate(() => {
   return h;
 });
 
-test('logo intro: logo motions only, each draws its own frame; GIF export', async ({ page, browserName }) => {
+test('logo intro: logo motions only, each (Draw too) draws its own frame; GIF export', async ({ page, browserName }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/logo-intro');
@@ -17,17 +17,18 @@ test('logo intro: logo motions only, each draws its own frame; GIF export', asyn
   await page.getByRole('button', { name: 'Pause' }).click();
   const motions = page.getByRole('group', { name: 'Motion' });
   // Only the logo motions and the title card; the screenshot motions belong to the showcase video.
-  await expect(motions.getByRole('button')).toHaveText(['Pop', 'Wipe', 'Shine', 'Focus', 'Spin', 'Title card']);
+  await expect(motions.getByRole('button')).toHaveText(['Draw', 'Pop', 'Wipe', 'Shine', 'Focus', 'Spin', 'Title card']);
 
   const time = page.getByRole('slider', { name: 'Time' });
   const seen = new Set<number>();
-  for (const m of ['Pop', 'Wipe', 'Shine', 'Focus', 'Spin']) {
+  // The sample logo is an SVG: Draw has its outline frames (drawn ahead), so it differs from Wipe.
+  for (const m of ['Draw', 'Pop', 'Wipe', 'Shine', 'Focus', 'Spin']) {
     await motions.getByRole('button', { name: m }).click();
     await time.fill('0.6');
     await page.waitForTimeout(250);
     seen.add(await lit(page));
   }
-  expect(seen.size).toBe(5);
+  expect(seen.size).toBe(6);
 
   if (browserName === 'webkit') return; // encoding runs once, in Chromium
   await page.getByRole('group', { name: 'Export format' }).getByRole('button', { name: 'GIF' }).click();

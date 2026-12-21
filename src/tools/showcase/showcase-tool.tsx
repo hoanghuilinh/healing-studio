@@ -12,6 +12,7 @@ import { Renderer, videoFormat } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
 import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
 import { encodableFormats, encodeGif, encodeVideo, type VideoFormat } from '@/lib/motion/export';
+import { strokeFrames } from '@/lib/motion/strokes';
 import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -40,7 +41,7 @@ const VIDEO = typeof window !== 'undefined' ? videoFormat() : null;
 const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
 const gradientTime = (d: Design, seconds: number) => seconds * (0.2 + d.speed * 2.3);
 
-interface Picture { image: CanvasImageSource; width: number; height: number; name: string; url?: string }
+interface Picture { image: CanvasImageSource; width: number; height: number; name: string; url?: string; svg?: string }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -131,14 +132,29 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     Promise.all(cfg.samples.map(async (src) => {
       const blob = await (await fetch(src)).blob();
       const loaded = await loadImageFile(new File([blob], src.split('/').pop() ?? 'sample', { type: blob.type }));
-      return { image: loaded.image, width: loaded.width, height: loaded.height, name: 'sample' };
+      return { image: loaded.image, width: loaded.width, height: loaded.height, name: 'sample', url: src, svg: loaded.svg };
     })).then(setSamples).catch(() => undefined);
   }, [cfg.samples]);
 
   const pictures: Picture[] = uploads.length ? uploads : samples;
+
+  // The Draw motion's frames for each SVG logo, in the text colour: made once per logo and colour.
+  const [strokes, setStrokes] = useState<Record<string, ImageBitmap[]>>({});
+  const inkColour = motion.ink === 'light' ? '#FFFFFF' : '#111114';
+  const pendingStrokes = useRef(new Set<string>());
+  useEffect(() => {
+    if (variant !== 'logo') return;
+    for (const p of pictures) {
+      const key = `${p.url}|${inkColour}`;
+      if (!p.svg || strokes[key] || pendingStrokes.current.has(key)) continue;
+      pendingStrokes.current.add(key);
+      strokeFrames(p.svg, inkColour).then((frames) => setStrokes((s) => ({ ...s, [key]: frames }))).catch(() => undefined);
+    }
+  }, [variant, pictures, inkColour, strokes]);
+  const images = useMemo(() => pictures.map((p) => ({ image: p.image, width: p.width, height: p.height, strokes: strokes[`${p.url}|${inkColour}`] })), [pictures, strokes, inkColour]);
   const art = useCallback((background: MotionArt['background']): MotionArt => ({
-    background, images: pictures.map((p) => ({ image: p.image, width: p.width, height: p.height })), font: font ?? fontFamily(),
-  }), [pictures, font]);
+    background, images, font: font ?? fontFamily(),
+  }), [images, font]);
 
   // Preview: draw the frame at `time`; while playing, move time on every animation frame.
   useEffect(() => {
@@ -218,7 +234,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     setBusy(`${label} 0%`);
     const job = {
       motion, design, width: size.w, height: size.h,
-      art: { images: pictures.map((p) => ({ image: p.image, width: p.width, height: p.height })), font: font ?? fontFamily() },
+      art: { images, font: font ?? fontFamily() },
       onProgress: (f: number) => setBusy(`${label} ${Math.round(f * 100)}%`),
       cancelled: () => cancelRef.current,
     };

@@ -7,8 +7,8 @@ import { TRANSITION_SECONDS, sceneAt, type Motion, type Scene } from './model';
 export interface MotionArt {
   /** The moving gradient at a time, already drawn at the canvas size or larger. */
   background: (time: number) => CanvasImageSource | null;
-  /** Pictures added this visit, by index. */
-  images: (NonNullable<Art['image']> | null)[];
+  /** Pictures added this visit, by index; SVG logos also carry their draw-on frames. */
+  images: ((NonNullable<Art['image']> & { strokes?: CanvasImageSource[] }) | null)[];
   font: string;
 }
 
@@ -143,7 +143,19 @@ function drawLogo(ctx: CanvasRenderingContext2D, W: number, H: number, S: number
   const t = between(p, 0, 0.45); // the logo's own part of the scene
 
   ctx.save();
-  switch (sc.template) {
+  // Draw: the outlines are drawn on, then the logo fills in over them. Without an SVG, a wipe.
+  const template = sc.template === 'logo-draw' && !img.strokes?.length ? 'logo-wipe' : sc.template;
+  switch (template) {
+    case 'logo-draw': {
+      const frames = img.strokes!;
+      const d = easeInOutCubic(between(p, 0, 0.4));
+      const fill = easeOutCubic(between(p, 0.32, 0.5));
+      ctx.globalAlpha = 1 - fill;
+      ctx.drawImage(frames[Math.round(d * (frames.length - 1))], x, y, w, h);
+      ctx.globalAlpha = fill;
+      ctx.drawImage(img.image, x, y, w, h);
+      break;
+    }
     case 'logo-pop': {
       const e = spring(t);
       ctx.globalAlpha = easeOutCubic(between(p, 0, 0.15));
