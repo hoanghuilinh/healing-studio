@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { preload } from 'react-dom';
+import Link from 'next/link';
+import { SHOWCASE_TEMPLATES } from '@/data/showcase-templates';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
 import { ShowcaseLoader } from './loader';
@@ -72,6 +74,12 @@ export default function ShowcaseVideoPage() {
             <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[15px] leading-relaxed">
               {STEPS.map((s) => <li key={s}>{s}</li>)}
             </ol>
+            <h3 className="mt-8 text-lg font-semibold tracking-tight">Templates</h3>
+            <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+              {SHOWCASE_TEMPLATES.map((t) => (
+                <li key={t.slug}><Link href={`/tools/showcase-video/${t.slug}`} className="underline underline-offset-4">{t.title}</Link></li>
+              ))}
+            </ul>
           </div>
           <div>
             <h3 className="text-lg font-semibold tracking-tight">Questions</h3>

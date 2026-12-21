@@ -7,6 +7,7 @@ import { loadProPaint } from '@/engine/pro/load';
 import { designFor, isStyleId } from '@/lib/design-for';
 import { STYLE_PAGES } from '@/data/style-pages';
 import { SCREENSHOT_TEMPLATES } from '@/data/screenshot-templates';
+import { SHOWCASE_TEMPLATES } from '@/data/showcase-templates';
 
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400' });
 
@@ -16,6 +17,8 @@ declare global {
     captureImage?: (style: string, palette: string, w: number, h: number, soften?: number) => Promise<string>;
     /** What to draw, from src/data/style-pages.ts. */
     /** Screenshot templates, from src/data/screenshot-templates.ts. */
+    /** Showcase video templates: slug, the moment of the example picture, and whether it wants phone screens. */
+    captureShowcase?: { slug: string; still: number; phone: boolean }[];
     captureTemplates?: { slug: string; sample: 'screenshot' | 'logo'; phone: boolean }[];
     capturePages?: { slug: string; style: string; title: string; heroPalette: string; variants: { key: string; palette: string; soften?: number }[] }[];
   }
@@ -34,6 +37,7 @@ export function Capture() {
   });
 
   useEffect(() => {
+    window.captureShowcase = SHOWCASE_TEMPLATES.map((t) => ({ slug: t.slug, still: t.still, phone: t.motion.scenes.some((x) => x.frame === 'phone') }));
     window.captureTemplates = SCREENSHOT_TEMPLATES.map((t) => ({ slug: t.slug, sample: t.sample, phone: t.shot.frame === 'phone' }));
     window.capturePages = STYLE_PAGES.map((p) => ({ slug: p.slug, style: p.style.id, title: p.title, heroPalette: p.heroPalette, variants: p.variants }));
     window.captureImage = async (style, palette, w, h, soften) => {

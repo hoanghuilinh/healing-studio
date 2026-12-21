@@ -12,6 +12,7 @@ export const CHANGELOG: Release[] = [
     date: '2026-12-21',
     title: 'Healing Studio is growing',
     items: [
+      { tag: 'new', text: 'Three video templates: product launch, app walkthrough and portfolio reel.' },
       { tag: 'new', text: 'Showcase video, at /tools/showcase-video: screenshots and designs into a short video with scenes, titles, transitions and a moving gradient. Export MP4, WebM or GIF.' },
       { tag: 'new', text: 'Image effects, at /tools/image-effects: duotone, gradient map, halftone, grain and colour split on your own pictures.' },
       { tag: 'new', text: 'Pages that gather the tools for app makers, brand designers and social media.' },
