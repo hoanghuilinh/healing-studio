@@ -217,3 +217,22 @@ test('Melt: the original dials, direction and colour sets', async ({ page }) => 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
 });
+
+test('Kasane: the original Pro dials and colour sets', async ({ page }) => {
+  await page.goto('/?style=kasane');
+  await expect(page.locator('.bar-title')).toContainText('January sunrise');
+  const inspector = page.getByRole('complementary', { name: 'Inspector' });
+  await expect(inspector.getByRole('slider', { name: /^Blend,/ })).toHaveAttribute('aria-valuetext', '85%');
+  await expect(inspector.getByRole('slider', { name: /^Brush,/ })).toHaveAttribute('aria-valuetext', '20%');
+
+  // A Kasane colour set brings its band ends and its dials.
+  await inspector.getByRole('button', { name: 'Palettes' }).click();
+  await page.getByRole('group', { name: 'Colour presets' }).getByRole('button', { name: 'Cobalt bloom' }).click();
+  await expect(page.locator('.bar-title')).toContainText('8 colours');
+  await expect(inspector.getByRole('slider', { name: /^Brush,/ })).toHaveAttribute('aria-valuetext', '6%');
+  await expect(page.locator('.band-handle')).toHaveCount(7);
+  await expect(inspector.getByRole('button', { name: 'Add colour' })).toBeDisabled();
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+});

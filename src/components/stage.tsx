@@ -232,7 +232,9 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
         {style.placement === 'ramp' && 'Drag the handles on the bar to set where each colour sits.'}
         {style.placement === 'center' && 'Drag the ring to move the centre, and the handles to set where each colour sits.'}
         {style.placement === 'stack' && 'The first colour is the front band, the last is the ground behind the stack. Reorder the colours to restack the bands.'}
-        {style.placement === 'bands' && 'The first colour is the deep end of the light, the last the bright end. Drag the lines on the bar to set how far each colour reaches.'}
+        {style.placement === 'bands' && (design.style === 'rang'
+          ? 'The first colour is the deep end of the light, the last the bright end. Drag the lines on the bar to set how far each colour reaches.'
+          : 'The first colour is painted at the top of the sheet, the last at the bottom. Drag the lines on the bar to set how far each colour reaches.')}
       </p>
     </div>
   );

@@ -59,8 +59,9 @@ export const STYLES: StyleDef[] = [
     params: [P('curve', 'Curve', 0.5), P('haze', 'Haze', 0.4)] },
   { id: 'sunrise', name: 'Sunrise', family: 'soft', placement: 'ramp', hint: 'A painted dawn with brushy streaks.',
     params: [P('tilt', 'Tilt', 0.5), P('curve', 'Curve', 0.55), P('brush', 'Brush', 0.5)] },
-  { id: 'kasane', name: 'Kasane', family: 'soft', placement: 'ramp', hint: 'Soft layers stacked like folded silk.',
-    params: [P('layers', 'Layers', 0.3, int(3, 12)), P('blend', 'Blend', 0.6), P('melt', 'Melt', 0.5), P('tilt', 'Tilt', 0.5)] },
+  // Drawn by the original Gradient Builder code (engine/pro/kasane), with its own dials.
+  { id: 'kasane', name: 'Kasane', family: 'soft', placement: 'bands', hint: 'Layers of colour brushed onto paper, each melting into the next like a Japanese bokashi print.',
+    params: [] },
   // Drawn by the original Gradient Builder code (engine/pro/melt), with its own dials.
   { id: 'melt', name: 'Melt', family: 'soft', placement: 'stack', hint: 'Liquid bands of colour that swell, hang and fuse, with a glow at every seam.',
     params: [] },

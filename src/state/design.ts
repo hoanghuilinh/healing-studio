@@ -2,12 +2,13 @@ import { PALETTES, type Palette } from '../data/palettes';
 import { defaultParams, type StyleId, STYLES } from '../data/styles';
 import { randomHex } from '../engine/color';
 import { rangNorm, type RangPalette, type RangParams } from '../engine/pro/rang';
+import { KASANE_MAX, kasaneNorm, type KasanePalette, type KasaneParams } from '../engine/pro/kasane';
 import { MELT_MAX, meltNorm, type MeltPalette, type MeltParams } from '../engine/pro/melt';
 
 export const MAX_COLOURS = 6;
 /** Rang palettes carry up to 10 colours; the other styles draw at most 6. */
 export const RANG_MAX_COLOURS = 10;
-export const maxColours = (d: Pick<Design, 'style'>) => (d.style === 'rang' ? RANG_MAX_COLOURS : d.style === 'melt' ? MELT_MAX : MAX_COLOURS);
+export const maxColours = (d: Pick<Design, 'style'>) => (d.style === 'rang' ? RANG_MAX_COLOURS : d.style === 'melt' ? MELT_MAX : d.style === 'kasane' ? KASANE_MAX : MAX_COLOURS);
 export const MIN_COLOURS = 2;
 
 export interface Colour {
@@ -33,7 +34,9 @@ export interface Design {
   center?: { x: number; y: number };
   /** Rang dials (form, light, ground...). Older saves lack it; missing dials take the defaults. */
   rang?: Partial<RangParams>;
-  /** Rang only: where each colour ends, 0..1, one fewer than the colours. Missing means even bands. */
+  /** Kasane dials (paint, light). Older saves lack it; missing dials take the defaults. */
+  kasane?: Partial<KasaneParams>;
+  /** Rang and Kasane: where each colour ends, 0..1, one fewer than the colours. Missing means even bands. */
   divs?: number[];
   /** Melt dials (bands, seams, colour, motion). Older saves lack it; missing dials take the defaults. */
   melt?: Partial<MeltParams>;
@@ -60,6 +63,11 @@ export function fromPalette(p: Palette): Pick<Design, 'colours' | 'paletteName'>
 /** A Melt colour set: its colours, front band first and the ground last. The dials stay as they are. */
 export function fromMeltPalette(p: MeltPalette): Pick<Design, 'colours' | 'paletteName' | 'divs'> {
   return { colours: coloursFromHex(p.stops), paletteName: p.name, divs: undefined };
+}
+
+/** A Kasane colour set: its colours, band ends and dials, as the original applies them. */
+export function fromKasanePalette(p: KasanePalette): Pick<Design, 'colours' | 'paletteName' | 'divs' | 'kasane'> {
+  return { colours: coloursFromHex(p.stops), paletteName: p.name, divs: p.divs ? [...p.divs] : undefined, kasane: { ...p.bokashi } };
 }
 
 export function fromRangPalette(p: RangPalette): Pick<Design, 'colours' | 'paletteName' | 'divs'> {
@@ -126,6 +134,7 @@ const isDesign = (v: unknown): v is Design => {
     && d.colours.length >= MIN_COLOURS && d.colours.length <= RANG_MAX_COLOURS && d.colours.every((c) => typeof c.hex === 'string'))) return false;
   // Rang parts are optional; clean them in place rather than refusing the whole design.
   if (d.rang !== undefined) d.rang = typeof d.rang === 'object' && d.rang ? rangNorm(d.rang) : undefined;
+  if (d.kasane !== undefined) d.kasane = typeof d.kasane === 'object' && d.kasane ? kasaneNorm(d.kasane) : undefined;
   if (d.melt !== undefined) d.melt = typeof d.melt === 'object' && d.melt ? meltNorm(d.melt) : undefined;
   if (d.divs !== undefined && !(Array.isArray(d.divs) && d.divs.length === d.colours.length - 1 && d.divs.every((x) => typeof x === 'number' && x >= 0 && x <= 1))) d.divs = undefined;
   return true;
@@ -184,5 +193,5 @@ export function decodeShare(s: string): Design | null {
 
 /** Sliders of the current style back to their defaults; colours stay where they are. */
 export function resetParams(d: Design): Design {
-  return { ...d, params: { ...d.params, [d.style]: undefined }, ...(d.style === 'rang' ? { rang: undefined } : {}), ...(d.style === 'melt' ? { melt: undefined } : {}) };
+  return { ...d, params: { ...d.params, [d.style]: undefined }, ...(d.style === 'rang' ? { rang: undefined } : {}), ...(d.style === 'melt' ? { melt: undefined } : {}), ...(d.style === 'kasane' ? { kasane: undefined } : {}) };
 }

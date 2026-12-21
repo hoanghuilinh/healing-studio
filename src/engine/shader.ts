@@ -221,18 +221,9 @@ const BODIES: Record<StyleId, string> = {
     float brush = (fbm3(vec2(uv.x*1.2, uv.y*22.0) + u_seed*5.0 + vec2(t*0.02, 0.0)) - 0.5) * u_p.z * 0.14;
     c = ramp(pow(clamp(y + brush, 0.0, 1.0), mix(0.45, 2.0, u_p.y)));`,
 
+  // Kasane is drawn by the original Gradient Builder code (engine/pro/kasane); this body is never used.
   kasane: `
-    float layers = floor(3.0 + u_p.x * 9.0);
-    float y = uv.y + (uv.x - 0.5) * (u_p.w - 0.5) * 0.6;
-    float s0 = y * layers;
-    float idx0 = floor(s0);
-    y += u_p.z * 0.05 * sin(uv.x*3.0*asp + idx0*2.1 + u_seed*6.0 + t*0.3);
-    float s = clamp(y, 0.0, 0.9999) * layers;
-    float idx = floor(s), f = fract(s);
-    float b = mix(0.04, 0.5, u_p.y);
-    float k = smoothstep(0.5 - b, 0.5 + b, f);
-    c = mix(ramp(idx / (layers - 1.0) - 0.5/layers), ramp((idx + 1.0) / (layers - 1.0) - 0.5/layers), k);
-    c.x += 0.03 * (1.0 - abs(f - 0.5) * 2.0);`,
+    c = ramp(uv.y);`,
 
   // Melt is drawn by the original Gradient Builder code (engine/pro/melt); this body is never used.
   melt: `

@@ -7,7 +7,7 @@ import { toCss } from '@/engine/css';
 import { drawThumbs } from '@/engine/thumbs';
 import { renderThumb, renderToBlob, renderVideo, videoFormat, type ImageType } from '@/engine/renderer';
 import {
-  addColour, decodeShare, defaultDesign, encodeShare, fromMeltPalette, fromPalette, fromRangPalette, loadDraft, loadSaved, paramsOf,
+  addColour, decodeShare, defaultDesign, encodeShare, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, loadDraft, loadSaved, paramsOf,
   removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from '@/state/design';
 import { useUndoable } from '@/state/history';
@@ -27,6 +27,8 @@ import { Stage, type Ratio, type StageHandle } from './stage';
 import { StylePanel } from './style-panel';
 import { RangPanel } from './rang-panel';
 import { MeltPanel } from './melt-panel';
+import { KasanePanel } from './kasane-panel';
+import { KASANE_PALETTES, type KasaneParams } from '@/engine/pro/kasane';
 import { MELT_PALETTES, type MeltParams } from '@/engine/pro/melt';
 import { RANG_PALETTES, type RangParams } from '@/engine/pro/rang';
 import { GalleryView, LATEST_VERSION, NewsList, PaletteView, SavedList } from './views';
@@ -200,12 +202,15 @@ export function App() {
   const pickPreset = (id: string) => {
     const rp = RANG_PALETTES.find((x) => x.id === id);
     if (rp) { setDesign((d) => ({ ...d, ...fromRangPalette(rp) })); return; }
+    const kp = KASANE_PALETTES.find((x) => x.id === id);
+    if (kp) { setDesign((d) => ({ ...d, ...fromKasanePalette(kp) })); return; }
     const mp = MELT_PALETTES.find((x) => x.id === id);
     if (mp) { setDesign((d) => ({ ...d, ...fromMeltPalette(mp) })); return; }
     const p = PALETTES.find((x) => x.id === id)!;
     setDesign((d) => ({ ...d, ...fromPalette(p), divs: undefined }));
   };
   const setRang = (patch: Partial<RangParams>) => setDesign((d) => ({ ...d, rang: { ...d.rang, ...patch } }));
+  const setKasane = (patch: Partial<KasaneParams>) => setDesign((d) => ({ ...d, kasane: { ...d.kasane, ...patch } }));
   const setMelt = (patch: Partial<MeltParams>) => setDesign((d) => ({ ...d, melt: { ...d.melt, ...patch } }));
 
   // Changes that are easy to make by mistake say so, with a way back.
@@ -215,7 +220,7 @@ export function App() {
   };
 
   const galleryDesign = useCallback((it: GalleryItem): Design => {
-    if (it.style === 'rang' || it.style === 'melt') return designFor(it.style, it.palette);
+    if (it.style === 'rang' || it.style === 'melt' || it.style === 'kasane') return designFor(it.style, it.palette);
     const p = PALETTES.find((x) => x.id === it.palette) ?? PALETTES[0];
     const base = defaultDesign();
     return {
@@ -613,7 +618,9 @@ export function App() {
               onShuffle={() => withUndo('Shuffled', shuffle)}
               onTidy={() => withUndo('Layout tidied', resetLayout)}
             />
-            {design.style === 'melt' ? (
+            {design.style === 'kasane' ? (
+              <KasanePanel design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onKasane={setKasane} onReset={() => withUndo('Sliders reset', resetParams)} />
+            ) : design.style === 'melt' ? (
               <MeltPanel design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onMelt={setMelt} onReset={() => withUndo('Sliders reset', resetParams)} />
             ) : design.style === 'rang' ? (
               <RangPanel design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onRang={setRang} onReset={() => withUndo('Sliders reset', resetParams)} />
@@ -626,8 +633,8 @@ export function App() {
                 onResetParams={() => withUndo('Sliders reset', resetParams)}
               />
             )}
-            {/* Rang has its own grain dial and Melt paints its own picture, so Effects stays out of their way. */}
-            {design.style !== 'rang' && design.style !== 'melt' && <EffectsSection design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onChange={update} />}
+            {/* Rang and Kasane have their own grain dials and Melt paints its own picture, so Effects stays out of their way. */}
+            {design.style !== 'rang' && design.style !== 'melt' && design.style !== 'kasane' && <EffectsSection design={design} className={panel === 'adjust' ? '' : 'max-lg:hidden'} onChange={update} />}
           </aside>
 
           {/* Phone action bar */}

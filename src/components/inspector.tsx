@@ -4,6 +4,7 @@ import { styleById } from '@/data/styles';
 import { MIN_COLOURS, maxColours, paramsOf, type Design } from '@/state/design';
 import { RANG_PALETTES } from '@/engine/pro/rang';
 import { MELT_PALETTES } from '@/engine/pro/melt';
+import { KASANE_PALETTES } from '@/engine/pro/kasane';
 import { Icon } from './icon';
 import { Slider as UiSlider } from '@/components/ui/slider';
 import { focusRing, iconBtn } from '@/lib/ui';
@@ -104,6 +105,8 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
           {/* Rang shows the original Rang colour sets (8 to 10 colours); the other styles the 12 palettes. */}
           {(design.style === 'rang'
             ? RANG_PALETTES.map((p) => ({ id: p.id, name: p.name, hexes: p.stops }))
+            : design.style === 'kasane'
+            ? KASANE_PALETTES.map((p) => ({ id: p.id, name: p.name, hexes: p.stops }))
             : design.style === 'melt'
             ? MELT_PALETTES.map((p) => ({ id: p.id, name: p.name, hexes: p.stops }))
             : PALETTES.map((p) => ({ id: p.id, name: p.name, hexes: p.colours.map((c) => c.hex) }))

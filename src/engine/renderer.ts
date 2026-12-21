@@ -4,6 +4,7 @@ import type { StyleId } from '../data/styles';
 import { centerOf, paramsOf, type Design } from '../state/design';
 import { paintRang } from './pro/rang';
 import { paintMelt } from './pro/melt';
+import { paintKasane } from './pro/kasane';
 
 // Copies a picture onto the canvas (Rang is drawn by the original code on a 2D canvas first).
 const BLIT = `precision mediump float;
@@ -71,12 +72,12 @@ export class Renderer {
     return this.gl.getParameter(this.gl.MAX_RENDERBUFFER_SIZE) as number;
   }
 
-  /** Rang and Melt: the original drawing, painted again only when its inputs (or, for Melt, the time) change. */
+  /** Rang, Melt and Kasane: the original drawing, painted again only when its inputs (or, for Melt, the time) change. */
   private renderRang(d: Design, width: number, height: number, time = 0) {
     const { gl } = this;
     const stops = d.colours.map((c) => c.hex);
     const melt = d.style === 'melt';
-    const key = JSON.stringify(melt ? [width, height, stops, d.melt, time] : [width, height, stops, d.divs, d.rang]);
+    const key = JSON.stringify(melt ? [d.style, width, height, stops, d.melt, time] : [d.style, width, height, stops, d.divs, d.style === 'kasane' ? d.kasane : d.rang]);
     if (!this.rang) {
       const c = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
       this.rang = { canvas: c, key: '' };
@@ -87,6 +88,7 @@ export class Renderer {
       pic.canvas.height = height;
       const ctx = pic.canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
       if (melt) paintMelt(ctx, width, height, stops, d.melt ?? {}, time);
+      else if (d.style === 'kasane') paintKasane(ctx, width, height, stops, d.divs, d.kasane ?? {});
       else paintRang(ctx, width, height, stops, d.divs, d.rang ?? {});
       pic.key = key;
       this.uploadBlit(pic.canvas);
@@ -125,7 +127,7 @@ export class Renderer {
 
   render(d: Design, width: number, height: number, time = 0) {
     const { gl } = this;
-    if (d.style === 'rang' || d.style === 'melt') {
+    if (d.style === 'rang' || d.style === 'melt' || d.style === 'kasane') {
       if (this.canvas.width !== width || this.canvas.height !== height) {
         this.canvas.width = width;
         this.canvas.height = height;

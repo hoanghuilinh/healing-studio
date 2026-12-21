@@ -4,6 +4,7 @@ import { GALLERY } from './gallery';
 import { FAMILIES, STYLES, styleSlug, type StyleDef, type StyleId } from './styles';
 import { RANG_PALETTES } from '../engine/pro/rang';
 import { MELT_PALETTES } from '../engine/pro/melt';
+import { KASANE_PALETTES } from '../engine/pro/kasane';
 
 interface Copy {
   /** Two or three sentences, unique per style. */
@@ -21,7 +22,7 @@ const COPY: Record<StyleId, Copy> = {
   watercolor: { intro: 'Watercolors lays washes of pigment on paper, one wash per ring, with wet blooms and dry edges. It brings a hand-made warmth that flat gradients cannot.', uses: 'Wedding stationery, book covers and gentle editorial headers.' },
   sky: { intro: 'Sky runs your colours from top to bottom like a horizon, with a soft haze where they meet. Order the colours on the bar and you have a dawn, a dusk or a clear noon.', uses: 'Website backgrounds behind text, weather and travel visuals.' },
   sunrise: { intro: 'Sunrise paints a dawn with brushy, horizontal streaks of colour. Tilt and curve the light to move from a flat sea horizon to a rolling hill.', uses: 'Event posters, travel banners and warm hero images.' },
-  kasane: { intro: 'Kasane stacks soft layers of colour like folded silk, inspired by the Japanese art of layering robes by season. Set how many layers you want and how much they melt.', uses: 'Seasonal campaigns, packaging and elegant page dividers.' },
+  kasane: { intro: 'Kasane brushes your colours onto paper in layers, each one melting into the next like the sky in a Japanese bokashi woodblock print. Tilt and bow the bands, set how uneven the brush is and how much paper grain shows through, and light the brightest band so it glows into its neighbours.', uses: 'Book and album covers, calm hero backgrounds, posters and prints.' },
   melt: { intro: 'Melt stacks your colours into liquid bands that swell, hang and fuse into each other, with a long glow running from every brighter band into the darker one below. Set how broad the shapes are, how far the seams melt and how high the stack stands, then let it move.', uses: 'Music covers, motion backgrounds, launch and event visuals.' },
   aurora: { intro: 'Aurora draws glowing curtains of light over your darkest colour, like the northern lights. Raise the curtains, add waves and turn up the glow for a night sky that moves.', uses: 'Dark mode heroes, gaming pages and night-themed events.' },
   silk: { intro: 'Silk folds your colours into fabric with a soft sheen running across the folds. Change the angle to let the light catch the cloth from another side.', uses: 'Beauty and fashion visuals, luxury product backdrops.' },
@@ -57,6 +58,9 @@ const RANG_VARIANTS = ['rg22', 'rg15', 'rg2'];
 /** Melt uses the original Melt colour sets: Molten (the original's default), then three more. */
 const MELT_HERO = 'd-melt';
 const MELT_VARIANTS = ['ml10', 'ml3', 'ml5'];
+/** Kasane uses the original Kasane colour sets: January sunrise (the original's default), then three Pro sets. */
+const KASANE_HERO = 'd-bokashi';
+const KASANE_VARIANTS = ['bk2', 'bk20', 'bk42'];
 
 export interface StylePage {
   style: StyleDef;
@@ -80,6 +84,8 @@ export const placeText = (s: StyleDef) =>
     ? 'Drag the rings on the canvas: each ring is one colour and sets where that colour sits.'
     : s.placement === 'center'
       ? 'Drag the centre ring to move the middle of the pattern, and drag the handles on the colour bar to set where each colour sits.'
+      : s.id === 'kasane'
+      ? 'Colours are painted from the top of the sheet to the bottom in list order; drag the lines on the colour bar to set how far each one reaches.'
       : s.placement === 'stack'
         ? 'Colours stack in list order, the first as the front band and the last as the ground behind; reorder them to restack the bands.'
         : s.placement === 'bands'
@@ -90,7 +96,7 @@ function faqFor(s: StyleDef): StylePage['faq'] {
   const name = s.name.toLowerCase();
   const place = placeText(s);
   return [
-    { q: `How do I make a ${name} gradient?`, a: `Open the ${s.name} style in Healing Studio, pick a palette or set up to ${s.id === 'rang' ? 'ten' : s.id === 'melt' ? 'eight' : 'six'} colours of your own. ${place} Then fine-tune the sliders.` },
+    { q: `How do I make a ${name} gradient?`, a: `Open the ${s.name} style in Healing Studio, pick a palette or set up to ${s.id === 'rang' ? 'ten' : s.id === 'melt' || s.id === 'kasane' ? 'eight' : 'six'} colours of your own. ${place} Then fine-tune the sliders.` },
     { q: `Can I use the ${name} gradient as CSS?`, a: exactCss(s)
       ? `Yes. ${s.name} exports as exact CSS: the code draws exactly what you see on the canvas.`
       : `Yes, Export gives you CSS that comes close. ${s.name} is drawn with WebGL, so for the exact look export a PNG, JPG or WebP image up to 5K.` },
@@ -109,12 +115,12 @@ export const STYLE_PAGES: StylePage[] = STYLES.map((s) => {
     description: `${copy.intro.split('. ')[0]}. Free online ${s.name.toLowerCase()} gradient maker: export PNG up to 5K, CSS or video.`,
     intro: copy.intro,
     uses: copy.uses,
-    heroPalette: s.id === 'rang' ? RANG_HERO : s.id === 'melt' ? MELT_HERO : fromGallery,
-    variantPalettes: s.id === 'rang' ? RANG_VARIANTS : s.id === 'melt' ? MELT_VARIANTS : VARIANT_PALETTES.filter((p) => p !== fromGallery).slice(0, 3),
+    heroPalette: s.id === 'rang' ? RANG_HERO : s.id === 'melt' ? MELT_HERO : s.id === 'kasane' ? KASANE_HERO : fromGallery,
+    variantPalettes: s.id === 'rang' ? RANG_VARIANTS : s.id === 'melt' ? MELT_VARIANTS : s.id === 'kasane' ? KASANE_VARIANTS : VARIANT_PALETTES.filter((p) => p !== fromGallery).slice(0, 3),
     familyLabel: FAMILIES.find((f) => f.id === s.family)!.label,
     faq: faqFor(s),
   };
 });
 
 export const pageBySlug = (slug: string) => STYLE_PAGES.find((p) => p.slug === slug);
-export const paletteName = (id: string) => PALETTES.find((p) => p.id === id)?.name ?? RANG_PALETTES.find((p) => p.id === id)?.name ?? MELT_PALETTES.find((p) => p.id === id)?.name ?? id;
+export const paletteName = (id: string) => PALETTES.find((p) => p.id === id)?.name ?? RANG_PALETTES.find((p) => p.id === id)?.name ?? MELT_PALETTES.find((p) => p.id === id)?.name ?? KASANE_PALETTES.find((p) => p.id === id)?.name ?? id;
