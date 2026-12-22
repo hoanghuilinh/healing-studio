@@ -57,7 +57,7 @@ test('home page groups: every tool is in one, and a link to a group stays on the
   for (const name of ['Gradients and backgrounds', 'Screenshots and pictures', 'Interface and motion', 'Logo and icons', 'Video']) {
     await expect(page.getByRole('region', { name }).getByRole('listitem').first()).toBeVisible();
   }
-  await expect(page.locator('main section[aria-labelledby] li a[href^="/tools/"], main section[aria-labelledby] li a[href="/gradients"]')).toHaveCount(18);
+  await expect(page.locator('main section[aria-labelledby] li a[href^="/tools/"], main section[aria-labelledby] li a[href="/gradients"]')).toHaveCount(20);
 });
 
 test('home page search: finds by other words, says when there is nothing, opens the first on Enter', async ({ page }) => {
@@ -105,7 +105,7 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/wallpaper<\/loc>/);
   await expect(page.getByRole('link', { name: /Open patterns/ })).toHaveAttribute('href', '/tools/pattern');
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/pattern<\/loc>/);
-  for (const [name, path] of [[/Open shadows/, '/tools/shadow'], [/Open easing/, '/tools/easing'], [/Open UI sounds/, '/tools/ui-sounds'], [/Open loaders/, '/tools/loader'], [/Open the design kit/, '/tools/design-kit']] as const) {
+  for (const [name, path] of [[/Open shadows/, '/tools/shadow'], [/Open easing/, '/tools/easing'], [/Open shimmer/, '/tools/shimmer'], [/Open frosted glass/, '/tools/glass'], [/Open UI sounds/, '/tools/ui-sounds'], [/Open loaders/, '/tools/loader'], [/Open the design kit/, '/tools/design-kit']] as const) {
     await expect(page.getByRole('link', { name })).toHaveAttribute('href', path);
     expect(sitemap).toContain(`${path}</loc>`);
   }

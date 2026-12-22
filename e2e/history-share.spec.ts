@@ -18,7 +18,7 @@ function control(page: Page, tool: string) {
   return { read: () => slider.inputValue(), change: async () => { await slider.focus(); await page.keyboard.press(Number(await slider.inputValue()) > 0.5 ? 'Home' : 'End'); } };
 }
 
-const TOOLS = ['app-icon', 'color-scale', 'design-kit', 'easing', 'image-effects', 'image-palette', 'loader', 'logo-grid', 'logo-intro', 'mockup', 'pattern', 'screenshot', 'shadow', 'showcase-video', 'ui-sounds', 'wallpaper'];
+const TOOLS = ['app-icon', 'color-scale', 'design-kit', 'easing', 'glass', 'image-effects', 'image-palette', 'loader', 'logo-grid', 'logo-intro', 'mockup', 'pattern', 'screenshot', 'shadow', 'shimmer', 'showcase-video', 'ui-sounds', 'wallpaper'];
 
 for (const tool of TOOLS) {
   test(`undo and redo: ${tool}, with the buttons and the keys`, async ({ page }) => {
@@ -41,7 +41,7 @@ for (const tool of TOOLS) {
   });
 }
 
-for (const tool of ['color-scale', 'easing', 'loader', 'pattern', 'shadow', 'ui-sounds']) {
+for (const tool of ['color-scale', 'easing', 'glass', 'loader', 'pattern', 'shadow', 'shimmer', 'ui-sounds']) {
   test(`share link: ${tool} opens as it was sent; a broken link does no harm`, async ({ page, browser, browserName }) => {
     test.skip(browserName === 'webkit', 'Reading the clipboard is for Chromium only');
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);

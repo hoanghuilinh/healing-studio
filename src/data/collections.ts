@@ -28,6 +28,8 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'showcase-video', why: 'Turn the same screens into a short launch video: each one scrolls, rises or tilts in with a title.' },
       { tool: 'design-kit', why: 'Put colours, shadows, corners and motion in one file your coding assistant can follow.' },
       { tool: 'shadow', why: 'Give cards, menus and dialogs shadows that belong together, in light and dark mode.' },
+      { tool: 'glass', why: 'Bars and players of frosted glass over your content, with text that still reads.' },
+      { tool: 'shimmer', why: 'Skeletons for loading screens and a shimmering line while an answer is on its way.' },
       { tool: 'easing', why: 'Set how things enter, leave and move, as CSS, Motion or SwiftUI springs.' },
       { tool: 'loader', why: 'A loading animation in your colour, as SVG, CSS, a React component or a GIF.' },
       { tool: 'ui-sounds', why: 'A matching set of short sounds for taps, switches, success and errors.' },
