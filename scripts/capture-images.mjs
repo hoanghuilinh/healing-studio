@@ -17,7 +17,7 @@
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
 //   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
-//   public/tools/{shadow,easing}.webp       1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
+//   public/tools/{shadow,easing,design-kit}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
@@ -530,6 +530,24 @@ if (!only.length || only.includes('tools') || only.includes('interface')) {
       }, [png, type]);
       await writeFile(file, Buffer.from(out, 'base64'));
     }
+  }
+  // Design kit: its own sample, light beside dark.
+  await p.setViewportSize({ width: 1600, height: 900 });
+  await p.goto(`${BASE}/tools/design-kit`);
+  await p.getByRole('region', { name: 'Sample, dark' }).waitFor();
+  await p.getByRole('button', { name: 'Violet' }).click();
+  for (const b of await p.getByRole('button', { name: 'Options' }).all()) await b.click();
+  await p.addStyleTag({ content: 'nextjs-portal{display:none}[aria-label="Preview"]{position:fixed!important;inset:0;z-index:99;gap:0!important;border-radius:0!important;flex-direction:row!important;outline:0!important}[aria-label="Preview"]>section{border-radius:0!important;padding:calc((100vw - 1000px) / 16) calc((100vw - 760px) / 8)!important;justify-content:center;zoom:1.25}@media(min-width:1500px){[aria-label="Preview"]>section{zoom:1.7;padding:0 72px!important}}' });
+  for (const [w, h, type, file] of [[1600, 900, 'webp', 'public/tools/design-kit.webp'], [1200, 630, 'jpeg', 'public/og/design-kit-tool.jpg']]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.waitForTimeout(900);
+    const png = (await p.screenshot()).toString('base64');
+    const out = await p.evaluate(async ([b64, tt]) => {
+      const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+      return c.toDataURL(`image/${tt}`, 0.88).split(',')[1];
+    }, [png, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
   }
   await ctx.close();
 }

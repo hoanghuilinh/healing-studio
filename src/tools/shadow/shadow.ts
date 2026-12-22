@@ -1,6 +1,7 @@
 // Five shadows from one light. Every shadow is a stack of layers: the first sits tight under the
 // surface and is the darkest, the last is wide and faint, which is how a soft light falls off.
 import { hexToRgb } from '@/engine/color';
+import { modes } from '@/lib/dark-mode';
 
 export const LEVELS = [
   { id: 'xs', use: 'Buttons and inputs' },
@@ -86,13 +87,28 @@ export const SHADOW_FORMATS: { id: ShadowFormat; label: string; file: string; mi
   { id: 'guide', label: 'AI guide', file: 'md', mime: 'text/markdown', note: 'The values and when to use each, for Claude, Cursor or any coding assistant.' },
 ];
 
-const vars = (s: ShadowSettings, prefix: string, dark: boolean, pad: string) => LEVELS.map((l, i) => `${pad}--${prefix}-${l.id}: ${shadowCss(s, i, dark)};`).join('\n');
-const modes = (s: ShadowSettings, prefix: string) => `:root {\n${vars(s, prefix, false, '  ')}\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n${vars(s, prefix, true, '    ')}\n  }\n}\n`;
+/** The shadows as "name: value" lines, for one mode. */
+export const shadowVars = (s: ShadowSettings, prefix: string, dark: boolean) => LEVELS.map((l, i) => `${prefix}-${l.id}: ${shadowCss(s, i, dark)}`);
+// Tailwind bakes a shadow's value into its class, so the theme points at variables that can change.
+export const shadowTheme = `@theme inline {\n${LEVELS.map((l) => `  --shadow-${l.id}: var(--elevation-${l.id});`).join('\n')}\n}\n`;
+
+export const shadowGuide = (s: ShadowSettings) => `One light, five heights. Use these variables; do not write a new box-shadow.
+
+| Variable | Use it for |
+| --- | --- |
+${LEVELS.map((l) => `| \`var(--shadow-${l.id})\` | ${l.use} |`).join('\n')}
+
+- Higher on the screen means a bigger shadow: a menu over a card takes \`lg\`, the card keeps \`sm\`.
+- A surface has one shadow. Do not nest two raised cards.
+${s.edge ? '- The first layer already draws a hairline edge: do not add a border to the same surface.' : '- These shadows have no edge of their own: on a page of the same colour, add a 1px border.'}
+- In dark mode, also make a raised surface lighter than the page. A shadow alone barely shows there.
+- To animate a hover, fade between \`sm\` and \`md\` in 150 to 200 ms.
+`;
 
 export function shadowCode(s: ShadowSettings, format: ShadowFormat): string {
-  if (format === 'css') return modes(s, 'shadow');
-  // Tailwind bakes a shadow's value into its class, so the theme points at variables that can change.
-  if (format === 'tailwind') return `@import "tailwindcss";\n\n@theme inline {\n${LEVELS.map((l) => `  --shadow-${l.id}: var(--elevation-${l.id});`).join('\n')}\n}\n\n${modes(s, 'elevation')}`;
+  const both = (prefix: string) => modes(shadowVars(s, prefix, false), shadowVars(s, prefix, true));
+  if (format === 'css') return both('shadow');
+  if (format === 'tailwind') return `@import "tailwindcss";\n\n${shadowTheme}\n${both('elevation')}`;
   if (format === 'tokens') {
     const dim = (value: number) => ({ value, unit: 'px' });
     const group = (dark: boolean) => ({
@@ -107,26 +123,5 @@ export function shadowCode(s: ShadowSettings, format: ShadowFormat): string {
     });
     return `${JSON.stringify({ shadow: { light: group(false), dark: group(true) } }, null, 2)}\n`;
   }
-  return `# Shadows
-
-One light, five heights. Use these variables; do not write a new box-shadow.
-
-| Variable | Use it for |
-| --- | --- |
-${LEVELS.map((l) => `| \`var(--shadow-${l.id})\` | ${l.use} |`).join('\n')}
-
-## Rules
-
-- Higher on the screen means a bigger shadow: a menu over a card takes \`lg\`, the card keeps \`sm\`.
-- A surface has one shadow. Do not nest two raised cards.
-${s.edge ? '- The first layer already draws a hairline edge: do not add a border to the same surface.' : '- These shadows have no edge of their own: on a page of the same colour, add a 1px border.'}
-- In dark mode, also make a raised surface lighter than the page. A shadow alone barely shows there.
-- To animate a hover, fade between \`sm\` and \`md\` in 150 to 200 ms.
-
-## CSS
-
-\`\`\`css
-${modes(s, 'shadow').trimEnd()}
-\`\`\`
-`;
+  return `# Shadows\n\n${shadowGuide(s)}\n## CSS\n\n\`\`\`css\n${both('shadow').trimEnd()}\n\`\`\`\n`;
 }

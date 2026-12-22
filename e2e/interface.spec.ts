@@ -1,5 +1,7 @@
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { compile } from 'tailwindcss';
 
 async function save(page: Page) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
@@ -133,8 +135,70 @@ test('easing: waits for Play when the person prefers less motion', async ({ page
   await expect.poll(moving).toBeGreaterThan(0);
 });
 
+test('design kit: takes your work from the other tools, and the sample works', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tools/shadow');
+  await page.getByRole('button', { name: 'Tinted' }).click();
+  await page.goto('/tools/easing');
+  await page.getByRole('button', { name: 'Quick' }).click();
+  await page.goto('/tools/color-scale#c=C2185B');
+  await expect(page.getByRole('list', { name: 'Your colours' }).getByRole('listitem')).toHaveCount(1);
+  await page.goto('/tools/design-kit');
+  const code = page.getByRole('region', { name: 'CSS code' });
+  await expect(code).toContainText('#C2185B');
+  await expect(code).toContainText('58 91 255');
+  await expect(code).toContainText('--duration-enter: 180ms');
+  await page.getByRole('button', { name: 'Green' }).click();
+  await expect(code).not.toContainText('#C2185B');
+
+  const sample = page.getByRole('region', { name: 'Sample, light' });
+  await sample.getByRole('button', { name: 'Options' }).click();
+  await sample.getByRole('button', { name: 'Archive' }).click();
+  await expect(sample.getByRole('button', { name: 'Options' })).toHaveAttribute('aria-expanded', 'false');
+  await sample.getByRole('switch').click();
+  await expect(sample.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+  await sample.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(sample.getByRole('status')).toHaveText('Report sent');
+});
+
+test('design kit: three files in a ZIP, the browser and Tailwind read them', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tools/design-kit');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download all' }).click()]);
+  expect(file.suggestedFilename()).toBe('design-kit.zip');
+  const zip = Buffer.concat(await (await file.createReadStream()).toArray()).toString('latin1');
+  for (const name of ['design-kit.css', 'design-kit.tailwind.css', 'DESIGN.md']) expect(zip).toContain(name);
+
+  // The CSS on an empty page: every variable resolves, in light and in dark.
+  const css = (await page.getByRole('region', { name: 'CSS code' }).textContent())!;
+  await format(page, 'Tailwind');
+  const tw = (await page.getByRole('region', { name: 'Tailwind code' }).textContent())!;
+  await page.getByRole('button', { name: '.dark class' }).click();
+  const twClass = (await page.getByRole('region', { name: 'Tailwind code' }).textContent())!;
+  await format(page, 'AI guide');
+  const guide = (await page.getByRole('region', { name: 'AI guide code' }).textContent())!;
+  for (const [, name] of guide.matchAll(/var\(--([a-z0-9-]+)\)/g)) expect(css, name).toContain(`--${name}: `);
+
+  const theme = async (source: string) => (await compile(source, { loadStylesheet: async () => ({ path: '', base: '', content: readFileSync('node_modules/tailwindcss/index.css', 'utf8') }) }))
+    .build(['bg-page', 'bg-primary', 'text-on-primary', 'shadow-lg', 'rounded-md', 'ease-enter', 'duration-enter', 'dark:bg-fill']);
+  const built = await theme(tw);
+  const show = async () => {
+    await page.setContent(`<style>${built}</style><div class="bg-primary text-on-primary shadow-lg rounded-md ease-enter duration-enter">x</div>`);
+    return page.locator('div').evaluate((d) => { const s = getComputedStyle(d); return { back: s.backgroundColor, shadow: s.boxShadow, radius: s.borderRadius, ease: s.transitionTimingFunction, time: s.transitionDuration }; });
+  };
+  await page.emulateMedia({ colorScheme: 'light' });
+  const light = await show();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const dark = await show();
+  expect(light).toMatchObject({ radius: '7px', ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)', time: '0.26s' });
+  expect(light.back).not.toBe('rgba(0, 0, 0, 0)');
+  expect(dark.back).not.toBe(light.back);
+  expect(dark.shadow).not.toBe(light.shadow);
+  expect(await theme(twClass)).toMatch(/\.dark/);
+});
+
 for (const theme of ['light', 'dark'] as const) {
-  for (const [path, first, views] of [['shadow', 'Shadow', ['Levels', 'Export', 'Shadow']], ['easing', 'Motion', ['Values', 'Export', 'Motion']]] as const) {
+  for (const [path, first, views] of [['shadow', 'Shadow', ['Levels', 'Export', 'Shadow']], ['easing', 'Motion', ['Values', 'Export', 'Motion']], ['design-kit', 'Parts', ['Export', 'Parts']]] as const) {
     test(`${path}: no axe violations, ${theme}`, async ({ page, browserName }) => {
       test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
       await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
@@ -147,7 +211,7 @@ for (const theme of ['light', 'dark'] as const) {
         expect(violations.map((v) => `${where} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
       };
       await check('1280');
-      await page.getByRole('button', { name: path === 'shadow' ? 'In an interface' : 'Springy' }).click();
+      await page.getByRole('button', { name: { shadow: 'In an interface', easing: 'Springy', 'design-kit': 'Orange' }[path] }).click();
       await check('1280 second');
       await page.setViewportSize({ width: 375, height: 812 });
       for (const name of views) {

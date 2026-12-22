@@ -94,6 +94,44 @@ test('colour scales: in an interface, and which text is hard to read', async ({ 
   await expect(page.getByText('All text here can be read.')).toBeVisible();
 });
 
+test('colour scales: roles in light and dark, and in every export', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/color-scale#c=8F70A5');
+  await page.getByRole('button', { name: 'Roles', exact: true }).click();
+  await expect(page.getByText(/^Hard to read: on-primary, light \(4\.1:1\)\./)).toBeVisible();
+  await page.getByRole('checkbox', { name: /Keep my colour/ }).uncheck();
+  await expect(page.getByText('Every role can be read.')).toBeVisible();
+  await expect(page.getByRole('row', { name: /^primary-soft/ })).toContainText('100');
+
+  // Off: the file is the scales alone, as before. On: every role points at a step that is in the file.
+  expect((await save(page)).text).not.toContain('--page');
+  await page.getByRole('checkbox', { name: /Export roles/ }).check();
+  const css = (await save(page)).text;
+  const [light, dark] = css.split('@media (prefers-color-scheme: dark)');
+  const steps = new Set([...light.matchAll(/--([a-z-]+-\d+):/g)].map((m) => m[1]));
+  for (const part of [light, dark]) {
+    expect(part).toMatch(/--on-danger-soft: var\(--danger-\d+\);/);
+    for (const [, name] of part.matchAll(/var\(--([a-z0-9-]+)\)/g)) expect(steps).toContain(name);
+  }
+  // Text on what it sits on, from the file itself.
+  const hex = (part: string, id: string) => { const v = part.match(new RegExp(`--${id}: ([^;]+);`))![1]; return v[0] === '#' ? v : light.match(new RegExp(`${v.slice(4, -1)}: (#[0-9A-F]{6});`))![1]; };
+  const ratio = (a: string, b: string) => { const x = onWhite(a), y = onWhite(b); return Math.max(x, y) / Math.min(x, y); };
+  for (const part of [light, dark]) {
+    for (const [ink, ground] of [['ink', 'page'], ['ink', 'fill'], ['ink-quiet', 'surface'], ['ink-quiet', 'page'], ['link', 'surface'], ...['primary', 'success', 'warning', 'danger', 'info'].flatMap((n) => [[`on-${n}`, n], [`on-${n}`, `${n}-hover`], [`on-${n}-soft`, `${n}-soft`]])]) {
+      expect(ratio(hex(part, ink), hex(part, ground)), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  const format = page.getByRole('group', { name: 'Format' });
+  await format.getByRole('button', { name: 'Tokens' }).click();
+  const tokens = JSON.parse((await save(page)).text);
+  expect(tokens.role.dark.page.$value).toBe('{neutral.950}');
+  expect(tokens.neutral['950'].$value.hex).toMatch(/^#/);
+  await format.getByRole('button', { name: 'AI guide' }).click();
+  expect((await save(page)).text).toContain('| `var(--primary)` |');
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: /Export roles/ })).toBeChecked();
+});
+
 test('colour scales: the image palette sends its colours over', async ({ page }) => {
   await page.goto('/tools/image-palette');
   await expect(page.getByRole('list', { name: 'Colours' }).getByRole('listitem')).toHaveCount(6);
@@ -116,6 +154,9 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'In an interface' }).click();
     ({ violations } = await axe(page));
     expect(violations.map((v) => `1280 interface ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+    await page.getByRole('button', { name: 'Roles', exact: true }).click();
+    ({ violations } = await axe(page));
+    expect(violations.map((v) => `1280 roles ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.setViewportSize({ width: 375, height: 812 });
     const panels = page.getByRole('group', { name: 'Panels' });
     for (const name of ['Contrast', 'Export', 'Colours']) {

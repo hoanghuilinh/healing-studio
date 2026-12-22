@@ -1,6 +1,8 @@
 // How things move in an interface, as three motions: one to enter, one to leave, one to move in
 // place. Each is a cubic Bézier curve or a spring; a spring becomes CSS linear().
 
+import { modes } from '@/lib/dark-mode';
+
 export const ROLES = [
   { id: 'enter', label: 'Enter', use: 'Menus, dialogs and toasts as they appear' },
   { id: 'exit', label: 'Exit', use: 'The same things as they leave' },
@@ -115,7 +117,7 @@ export const EASING_FORMATS: { id: EasingFormat; label: string; file: string; mi
   { id: 'guide', label: 'AI guide', file: 'md', mime: 'text/markdown', note: 'The values and when to use each, for Claude, Cursor or any coding assistant.' },
 ];
 
-const REDUCED = `@media (prefers-reduced-motion: reduce) {
+export const REDUCED = `@media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
@@ -124,11 +126,27 @@ const REDUCED = `@media (prefers-reduced-motion: reduce) {
 }
 `;
 
+/** The motions as "name: value" lines. */
+export const easingVars = (set: MotionSet, duration = 'duration') => ROLES.flatMap((r) => [`ease-${r.id}: ${easingCss(set[r.id])}`, `${duration}-${r.id}: ${lengthOf(set[r.id])}ms`]);
+export const easingTheme = (set: MotionSet) => `@theme {\n${easingVars(set, 'transition-duration').map((l) => `  --${l};`).join('\n')}\n}\n`;
+
+export const easingGuide = (set: MotionSet) => `Three motions for the whole interface. Use these variables; do not write a new duration or easing.
+
+| Motion | Length | Use it for |
+| --- | --- | --- |
+${ROLES.map((r) => `| \`${r.id}\` | ${lengthOf(set[r.id])} ms | ${r.use} |`).join('\n')}
+
+- Write \`transition: transform var(--duration-enter) var(--ease-enter)\`, with the ease and duration of the same motion.
+- Animate \`transform\` and \`opacity\` only. Never \`width\`, \`height\`, \`top\` or \`left\`.
+- What opens with \`enter\` closes with \`exit\`.
+- Things people do many times a minute, such as typing or moving with the arrow keys, do not animate.
+- Keep the \`prefers-reduced-motion\` rule in the CSS.
+`;
+
 export function easingCode(set: MotionSet, format: EasingFormat): string {
-  const lines = (dur: string) => ROLES.map((r) => `  --ease-${r.id}: ${easingCss(set[r.id])};\n  --${dur}-${r.id}: ${lengthOf(set[r.id])}ms;`).join('\n');
-  const css = `:root {\n${lines('duration')}\n}\n`;
+  const css = modes(easingVars(set), []);
   if (format === 'css') return `${css}\n/* transition: transform var(--duration-enter) var(--ease-enter); */\n\n${REDUCED}`;
-  if (format === 'tailwind') return `@import "tailwindcss";\n\n@theme {\n${lines('transition-duration')}\n}\n\n/* <div class="transition-transform duration-enter ease-enter"> */\n`;
+  if (format === 'tailwind') return `@import "tailwindcss";\n\n${easingTheme(set)}\n/* <div class="transition-transform duration-enter ease-enter"> */\n`;
   if (format === 'motion') {
     return `// <motion.div transition={transitions.enter} />\nexport const transitions = {\n${ROLES.map((r) => {
       const m = set[r.id], s = springOf(m);
@@ -141,27 +159,5 @@ export function easingCode(set: MotionSet, format: EasingFormat): string {
       return `    static let ${r.id} = Animation.${m.kind === 'spring' ? `interpolatingSpring(mass: 1, stiffness: ${s.stiffness}, damping: ${s.damping})` : `timingCurve(${m.curve.map((x) => n2(x)).join(', ')}, duration: ${n2(m.ms / 1000, 3)})`}`;
     }).join('\n')}\n}\n`;
   }
-  return `# Motion
-
-Three motions for the whole interface. Use these variables; do not write a new duration or easing.
-
-| Motion | Length | Use it for |
-| --- | --- | --- |
-${ROLES.map((r) => `| \`${r.id}\` | ${lengthOf(set[r.id])} ms | ${r.use} |`).join('\n')}
-
-## Rules
-
-- Write \`transition: transform var(--duration-enter) var(--ease-enter)\`, with the ease and duration of the same motion.
-- Animate \`transform\` and \`opacity\` only. Never \`width\`, \`height\`, \`top\` or \`left\`.
-- What opens with \`enter\` closes with \`exit\`.
-- Things people do many times a minute, such as typing or moving with the arrow keys, do not animate.
-- Keep the \`prefers-reduced-motion\` rule below.
-
-## CSS
-
-\`\`\`css
-${css}
-${REDUCED.trimEnd()}
-\`\`\`
-`;
+  return `# Motion\n\n${easingGuide(set)}\n## CSS\n\n\`\`\`css\n${css}\n${REDUCED.trimEnd()}\n\`\`\`\n`;
 }

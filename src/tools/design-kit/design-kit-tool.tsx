@@ -1,0 +1,112 @@
+'use client';
+
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { Icon } from '@/components/icon';
+import { Slider } from '@/components/slider-row';
+import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
+import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { zip } from '@/lib/files';
+import { readStored, writeStored } from '@/lib/storage';
+import { useTheme } from '@/lib/theme';
+import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import { PRESETS as MOTIONS } from '@/tools/easing/easing';
+import { PRESETS as SHADOWS } from '@/tools/shadow/shadow';
+import { COLOURS, DEFAULTS, DRAFT_KEY, KIT_FORMATS, RADIUS_MAX, isKit, kitCode, kitOf, kitVars, loadOwn, type KitFormat, type KitSettings, type Own } from './kit';
+import { Sample } from './sample';
+
+const DARK = [{ id: 'system', label: 'System' }, { id: 'class', label: '.dark class' }] as const;
+
+function Part({ title, tool, href, own, children }: { title: string; tool: string; href: string; own: boolean; children: ReactNode }) {
+  return (
+    <Group title={title}>
+      {children}
+      <p className="text-xs text-muted-foreground">
+        {own ? 'Yours comes from ' : 'Make your own in '}
+        {/* A plain link: the tool there reads its draft as it opens. */}
+        <a href={href} className={`rounded text-foreground underline underline-offset-2 ${focusRing}`}>{tool}</a>.
+      </p>
+    </Group>
+  );
+}
+
+export function DesignKitTool() {
+  const [theme, setTheme] = useTheme();
+  const [set, setSet] = useState<KitSettings>(() => readStored(DRAFT_KEY, isKit) ?? DEFAULTS);
+  const [own, setOwn] = useState<Own>(loadOwn);
+  const [format, setFormat] = useState<KitFormat>('css');
+  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
+  // Changes made in another tab show here at once.
+  useEffect(() => {
+    const read = () => setOwn(loadOwn());
+    window.addEventListener('storage', read);
+    return () => window.removeEventListener('storage', read);
+  }, []);
+  const update = (patch: Partial<KitSettings>) => setSet((s) => ({ ...s, ...patch }));
+
+  const kit = useMemo(() => kitOf(set, own), [set, own]);
+  const f = KIT_FORMATS.find((x) => x.id === format)!;
+  const code = useMemo(() => kitCode(kit, format), [kit, format]);
+  const light = useMemo(() => kitVars(kit, false), [kit]), dark = useMemo(() => kitVars(kit, true), [kit]);
+  const mine = <T extends { id: string; label: string }>(list: readonly T[]) => [{ id: 'own', label: 'Yours' }, ...list.map(({ id, label }) => ({ id, label }))];
+
+  const downloadAll = () => {
+    const enc = new TextEncoder();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zip(KIT_FORMATS.map((x) => ({ path: x.file, data: enc.encode(kitCode(kit, x.id)) }))));
+    a.download = 'design-kit.zip';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Downloaded the kit: CSS, Tailwind and the AI guide');
+  };
+  const copyButton = (
+    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+      <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
+    </button>
+  );
+  const downloadButton = <button className={btnPrimary} onClick={downloadAll}><Icon name="download" />Download all</button>;
+
+  const partsPanel = (
+    <div className="flex flex-col gap-6">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Parts</h2>
+      <Part title="Colours" tool="Colour scales" href="/tools/color-scale" own={!!own.colour}><Chips label="Colours" value={set.colour} options={mine(COLOURS)} onChange={(colour) => update({ colour })} /></Part>
+      <Part title="Shadows" tool="Shadows" href="/tools/shadow" own={!!own.shadow}><Chips label="Shadows" value={set.shadow} options={mine(SHADOWS)} onChange={(shadow) => update({ shadow })} /></Part>
+      <Part title="Motion" tool="Easing" href="/tools/easing" own={!!own.motion}><Chips label="Motion" value={set.motion} options={mine(MOTIONS)} onChange={(motion) => update({ motion })} /></Part>
+      <Slider label="Corners" value={set.radius / RADIUS_MAX} format={() => `${set.radius} px`} defaultValue={DEFAULTS.radius / RADIUS_MAX} onChange={(x) => update({ radius: Math.round(x * RADIUS_MAX) })} />
+    </div>
+  );
+  const exportPanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <Group title="Dark mode"><Chips label="Dark mode" value={set.dark} options={DARK} onChange={(d) => update({ dark: d })} /></Group>
+      <Group title="Format">
+        <Chips label="Format" value={format} options={KIT_FORMATS} onChange={setFormat} />
+        <p className="text-xs text-muted-foreground">{f.note}</p>
+      </Group>
+      <CodeBlock label={f.label} code={code} />
+      <button className={`${btn} self-start`} onClick={() => { downloadText(code, f.file, f.mime); toast(`Downloaded ${f.file}`); }}><Icon name="download" />{f.file}</button>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
+      <ToolHeader name="Design kit">
+        <ThemeButton theme={theme} onTheme={setTheme} />
+        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+      </ToolHeader>
+      <ToolLayout
+        canvas={
+          <div tabIndex={0} role="region" aria-label="Preview" className={`flex min-h-0 flex-1 gap-3 overflow-y-auto rounded-xl max-md:flex-col lg:flex-col xl:flex-row ${focusRing}`}>
+            <Sample title="Light" vars={light} />
+            <Sample title="Dark" vars={dark} />
+          </div>
+        }
+        left={{ id: 'parts', label: 'Parts', node: partsPanel }}
+        right={[{ id: 'export', label: 'Export', node: exportPanel }]}
+        actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
+      />
+      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+    </div>
+  );
+}

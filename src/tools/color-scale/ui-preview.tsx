@@ -1,21 +1,23 @@
 import { Icon } from '@/components/icon';
 import { contrast } from '@/engine/color';
 import { focusRing } from '@/lib/ui';
-import { ratioText, type Shade, type Step } from './scale';
-
-export interface Scale { name: string; shades: Shade[] }
+import { rolesOf } from './roles';
+import { ratioText } from './scale';
+import type { Scale } from './settings';
 
 /** White where it passes 4.5:1, else black, which then always does. */
 export const inkOn = (hex: string) => (contrast(hex, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#000000');
 
-/** What each part of an interface takes from the scales, in light and in dark. */
-function rolesOf(main: Scale, grey: Scale, dark: boolean) {
-  const m = (s: Step) => main.shades.find((x) => x.step === s)!.hex, g = (s: Step) => grey.shades.find((x) => x.step === s)!.hex;
-  return dark
-    ? { page: g(950), card: g(900), line: g(700), text: g(50), quiet: g(300), solid: m(400), onSolid: '#000000', soft: m(900), onSoft: m(100), link: m(300), track: g(700) }
-    : { page: g(50), card: '#FFFFFF', line: g(200), text: g(900), quiet: g(600), solid: m(600), onSolid: '#FFFFFF', soft: m(100), onSoft: m(700), link: m(700), track: g(200) };
+/** What each part of the sample takes from the roles, in light and in dark. */
+function partsOf(main: Scale, grey: Scale, mode: 'light' | 'dark') {
+  const roles = rolesOf(main, grey);
+  const hex = (id: string) => roles.find((r) => r.id === id)![mode].hex;
+  return {
+    page: hex('page'), card: hex('surface'), line: hex('line'), text: hex('ink'), quiet: hex('ink-quiet'), solid: hex('primary'), onSolid: hex('on-primary'),
+    soft: hex('primary-soft'), onSoft: hex('on-primary-soft'), link: hex('link'), track: hex('line'),
+  };
 }
-type Roles = ReturnType<typeof rolesOf>;
+type Roles = ReturnType<typeof partsOf>;
 
 /** Every text and background that meet in the sample. */
 const pairsOf = (r: Roles): { what: string; ratio: number }[] => [
@@ -67,10 +69,10 @@ function Sample({ r, badges, title }: { r: Roles; badges: { name: string; back: 
 export function UiPreview({ scales, current, hasGrey }: { scales: Scale[]; current: Scale; hasGrey: boolean }) {
   // The matching grey is always last; without one the colour's own scale stands in.
   const grey = hasGrey ? scales[scales.length - 1] : current;
-  const light = rolesOf(current, grey, false), dark = rolesOf(current, grey, true);
+  const light = partsOf(current, grey, 'light'), dark = partsOf(current, grey, 'dark');
   const all = [...pairsOf(light).map((p) => ({ ...p, where: 'light' })), ...pairsOf(dark).map((p) => ({ ...p, where: 'dark' }))];
   const low = all.filter((p) => p.ratio < 4.5);
-  const badges = (d: boolean) => scales.map((s) => { const r = rolesOf(s, grey, d); return { name: s.name, back: r.soft, ink: r.onSoft }; });
+  const badges = (d: boolean) => scales.map((s) => { const r = partsOf(s, grey, d ? 'dark' : 'light'); return { name: s.name, back: r.soft, ink: r.onSoft }; });
   return (
     <div tabIndex={0} role="region" aria-label="Colours in an interface" className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto ${focusRing} focus-visible:-outline-offset-2`}>
       <p className="text-sm" role="status">
