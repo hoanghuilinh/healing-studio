@@ -62,6 +62,22 @@ test('mockup studio: Send to Showcase video adds the picture there', async ({ pa
   await expect(page.getByText(/1\. mockup-/)).toBeVisible();
 });
 
+// The 3D renderer starts when the browser is idle. A press before that used to fail.
+test('mockup studio: the export buttons wait for the renderer and the pictures', async ({ page }) => {
+  await page.addInitScript(() => {
+    const later = (cb: IdleRequestCallback) => window.setTimeout(() => cb({ didTimeout: true, timeRemaining: () => 0 }), 1500);
+    window.requestIdleCallback = later as typeof window.requestIdleCallback;
+    window.cancelIdleCallback = (id) => clearTimeout(id);
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/mockup');
+  await toolReady(page);
+  const send = page.getByRole('button', { name: 'Send to Showcase video' });
+  await expect(send).toBeDisabled();
+  await send.click(); // waits for it to be enabled
+  await expect(page).toHaveURL(/\/tools\/showcase-video$/, { timeout: 15_000 });
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`mockup studio: no axe violations, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');

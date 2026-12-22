@@ -1,7 +1,7 @@
-// Exports a showcase video frame by frame: every frame is drawn, then encoded. Faster than
+// Exports videos (showcase, logo intro, gradient) frame by frame: every frame is drawn, then encoded. Faster than
 // recording in real time on most machines, and never drops a frame on slow ones.
 // MP4 and WebM use WebCodecs through mediabunny; GIF uses gifenc. Both load only when exporting.
-import { Renderer } from '@/engine/renderer';
+import { Renderer, gradientBitrate, gradientClip, recordGradient } from '@/engine/renderer';
 import type { Design } from '@/state/design';
 import { drawMotionFrame, type MotionArt } from './draw';
 import { totalSeconds, type Motion } from './model';
@@ -50,33 +50,70 @@ export async function encodableFormats(width: number, height: number): Promise<V
   return out;
 }
 
+interface FrameJob {
+  canvas: HTMLCanvasElement;
+  /** Draws the canvas as it is `at` seconds in. */
+  draw: (at: number) => void;
+  seconds: number;
+  /** Bits a second; without it, a high quality for the size. */
+  bitrate?: number;
+  onProgress: (fraction: number) => void;
+  cancelled: () => boolean;
+}
+
 /** MP4 (H.264 where the browser has it) or WebM (VP9), 30 frames a second. */
-export async function encodeVideo(job: ExportJob, format: VideoFormat): Promise<Blob> {
+async function encodeFrames(job: FrameJob, format: VideoFormat): Promise<Blob> {
   const { Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource, QUALITY_HIGH, getFirstEncodableVideoCodec } = await import('mediabunny');
-  const { width: w, height: h } = job;
-  const codec = await getFirstEncodableVideoCodec(format === 'mp4' ? ['avc', 'vp9', 'av1'] : ['vp9', 'vp8', 'av1'], { width: w, height: h });
+  const { width, height } = job.canvas;
+  const codec = await getFirstEncodableVideoCodec(format === 'mp4' ? ['avc', 'vp9', 'av1'] : ['vp9', 'vp8', 'av1'], { width, height });
   if (!codec) throw new Error(`This browser cannot make ${format.toUpperCase()} files.`);
   const fps = 30;
-  const total = totalSeconds(job.motion);
-  const frames = Math.round(total * fps);
-  const f = framer(job, w, h);
+  const frames = Math.round(job.seconds * fps);
   const output = new Output({ format: format === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new WebMOutputFormat(), target: new BufferTarget() });
-  const source = new CanvasSource(f.canvas, { codec, quality: QUALITY_HIGH, keyFrameInterval: 1 });
+  const source = new CanvasSource(job.canvas, { codec, ...(job.bitrate ? { bitrate: job.bitrate } : { quality: QUALITY_HIGH }), keyFrameInterval: 1 });
   output.addVideoTrack(source, { frameRate: fps });
+  await output.start();
+  for (let i = 0; i < frames; i++) {
+    if (job.cancelled()) { await output.cancel(); throw aborted(); }
+    job.draw(i / fps);
+    await source.add(i / fps, 1 / fps);
+    job.onProgress((i + 1) / frames);
+    if (i % 5 === 0) await breathe();
+  }
+  await output.finalize();
+  return new Blob([output.target.buffer!], { type: format === 'mp4' ? 'video/mp4' : 'video/webm' });
+}
+
+export async function encodeVideo(job: ExportJob, format: VideoFormat): Promise<Blob> {
+  const f = framer(job, job.width, job.height);
   try {
-    await output.start();
-    for (let i = 0; i < frames; i++) {
-      if (job.cancelled()) { await output.cancel(); throw aborted(); }
-      f.draw(i / fps);
-      await source.add(i / fps, 1 / fps);
-      job.onProgress((i + 1) / frames);
-      if (i % 5 === 0) await breathe();
-    }
-    await output.finalize();
+    return await encodeFrames({ canvas: f.canvas, draw: f.draw, seconds: totalSeconds(job.motion), onProgress: job.onProgress, cancelled: job.cancelled }, format);
   } finally {
     f.dispose();
   }
-  return new Blob([output.target.buffer!], { type: format === 'mp4' ? 'video/mp4' : 'video/webm' });
+}
+
+/**
+ * The gradient tool's video. Frame by frame where the browser has WebCodecs, in the format asked
+ * for or the other one; recorded in real time elsewhere, in the one format that browser records.
+ */
+export async function exportGradientVideo(
+  d: Design, size: { w: number; h: number; seconds: number }, startTime: number, format: VideoFormat,
+  opts: { loop: boolean; onProgress: (fraction: number) => void; cancelled: () => boolean },
+): Promise<{ blob: Blob; ext: string }> {
+  const formats = await encodableFormats(size.w, size.h).catch((): VideoFormat[] => []);
+  const ext = formats.includes(format) ? format : formats[0];
+  if (!ext) return recordGradient(d, size.w, size.h, size.seconds, startTime, opts);
+  const clip = await gradientClip(d, size.w, size.h, size.seconds, startTime, opts.loop);
+  try {
+    const blob = await encodeFrames({
+      canvas: clip.canvas, draw: clip.draw, seconds: size.seconds, bitrate: gradientBitrate(clip.width, clip.height),
+      onProgress: opts.onProgress, cancelled: opts.cancelled,
+    }, ext);
+    return { blob, ext };
+  } finally {
+    clip.dispose();
+  }
 }
 
 /**
