@@ -8,7 +8,8 @@ test('menus that load late: open by keyboard, close with Escape, give the focus 
   await page.keyboard.press('Enter');
   const menu = page.getByRole('dialog', { name: 'Save and share' });
   await expect(menu).toBeVisible();
-  expect(await menu.evaluate((m) => m.contains(document.activeElement))).toBe(true);
+  // Base UI moves the focus one frame after the menu shows.
+  await expect.poll(() => menu.evaluate((m) => m.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(button).toBeFocused();
