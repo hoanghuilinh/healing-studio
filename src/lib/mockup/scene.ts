@@ -1,4 +1,5 @@
 // Mockup scenes: devices placed and tilted on a gradient, drawn onto a 2D canvas.
+import { drawBlurred } from '@/lib/blur';
 import { DEVICE_COLOURS, drawDevice, type DeviceColour, type DeviceKind, type Picture } from './devices';
 import type { Perspective } from './perspective';
 
@@ -74,17 +75,6 @@ export function pictureFor(it: SceneItem, added: Picture[], samples: { desktop: 
   return it.device === 'phone' || it.device === 'tablet' || it.device === 'card' ? samples.phone : samples.desktop;
 }
 
-/** Canvas filters (blur) exist in every current browser but not in Safari before 18. */
-let filters: boolean | null = null;
-const canFilter = () => {
-  if (filters === null) {
-    const t = document.createElement('canvas').getContext('2d')!;
-    t.filter = 'blur(1px)';
-    filters = t.filter === 'blur(1px)';
-  }
-  return filters;
-};
-
 const shadows = new Map<string, HTMLCanvasElement>();
 function shadowCanvas(w: number, h: number) {
   const key = `${w}x${h}`;
@@ -114,16 +104,18 @@ export function drawMockup(
     const width = longest * (flat.width / Math.max(flat.width, flat.height));
     gl.begin(W, H);
     gl.draw(flat, { cx: it.x * W, cy: it.y * H, width, tilt: it.tilt + m.tilt, turn: it.turn + m.turn, spin: it.spin + m.spin, depth: m.depth / 100 });
-    if (m.shadow > 0 && canFilter()) {
+    if (m.shadow > 0) {
       // A soft shadow: the tilted device itself, black, blurred and dropped a little. Blurred at
       // a quarter of the size, then scaled up: it is soft anyway, and that is 16 times less work.
       const k = m.shadow / 100;
       const sc = shadowCanvas(Math.ceil(W / 4), Math.ceil(H / 4));
       const sx = sc.getContext('2d')!;
       sx.clearRect(0, 0, sc.width, sc.height);
-      sx.filter = `blur(${((S * 0.035 * k) / 4).toFixed(2)}px) brightness(0)`;
-      sx.drawImage(gl.canvas, 0, 0, sc.width, sc.height);
-      sx.filter = 'none';
+      drawBlurred(sx, gl.canvas, 0, 0, sc.width, sc.height, (S * 0.035 * k) / 4);
+      sx.globalCompositeOperation = 'source-in';
+      sx.fillStyle = '#000000';
+      sx.fillRect(0, 0, sc.width, sc.height);
+      sx.globalCompositeOperation = 'source-over';
       ctx.save();
       ctx.globalAlpha = 0.2 + 0.35 * k;
       ctx.drawImage(sc, 0, S * 0.035 * k, W, H);

@@ -1,5 +1,6 @@
 // Draws one frame of a showcase video at a given time. Pure drawing on a 2D canvas, so the
 // preview, the video export and the GIF export all show exactly the same frames.
+import { drawBlurred } from '@/lib/blur';
 import { drawFramed, drawHeading, type Art, type Shot } from '@/tools/screenshot/compose';
 import { between, clamp01, easeInOutCubic, easeInOutSine, easeOutCubic, spring } from './easing';
 import { TRANSITION_SECONDS, sceneAt, type Motion, type Scene } from './model';
@@ -204,12 +205,10 @@ function drawLogo(ctx: CanvasRenderingContext2D, W: number, H: number, S: number
     case 'logo-blur': {
       const e = easeOutCubic(t);
       ctx.globalAlpha = e;
-      ctx.filter = `blur(${((1 - e) * S * 0.04).toFixed(2)}px)`;
       ctx.translate(cx, cy);
       ctx.scale(1.15 - 0.15 * e, 1.15 - 0.15 * e);
       ctx.translate(-cx, -cy);
-      ctx.drawImage(img.image, x, y, w, h);
-      ctx.filter = 'none';
+      drawBlurred(ctx, img.image, x, y, w, h, (1 - e) * S * 0.04);
       break;
     }
     case 'logo-spin': {

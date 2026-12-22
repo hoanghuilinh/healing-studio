@@ -1,5 +1,6 @@
 // Effects for a person's picture, drawn on the CPU so the preview and the export match exactly.
 // Order: blur, colour (duotone or gradient map), chromatic split, halftone, grain.
+import { drawBlurred } from '@/lib/blur';
 import { PALETTES } from '@/data/palettes';
 
 export type ColourMode = 'none' | 'duotone' | 'map';
@@ -95,9 +96,7 @@ export function applyEffects(src: CanvasImageSource, w: number, h: number, e: Ef
   c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   const unit = Math.max(w, h) / 1000; // one "pixel" at 1000 px across
-  if (e.blur > 0) ctx.filter = `blur(${(e.blur / 100) * 20 * unit}px)`;
-  ctx.drawImage(src, 0, 0, w, h);
-  ctx.filter = 'none';
+  drawBlurred(ctx, src, 0, 0, w, h, (e.blur / 100) * 20 * unit, true);
 
   const img = ctx.getImageData(0, 0, w, h);
   const px = img.data;
