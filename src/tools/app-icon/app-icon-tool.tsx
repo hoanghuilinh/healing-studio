@@ -16,10 +16,12 @@ import { iconPageBySlug } from '@/data/icon-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
-import { ADAPTIVE_FILES, ADAPTIVE_XML, HEAD_HTML, MANIFEST, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
+import { ADAPTIVE_FILES, ADAPTIVE_XML, HEAD_HTML, MANIFEST, MASKS, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
 
 const DRAFT_KEY = toolKey('app-icon', 'draft');
 const PREVIEW = 512;
+/** Drawn at twice the size it shows at. */
+const MASKED = 128;
 const SMALL = [180, 64, 32, 16];
 
 const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
@@ -49,6 +51,32 @@ function Chips<T extends string>({ label, value, options, onChange }: { label: s
 const field = `h-9 w-full rounded-lg border border-border bg-background px-3 text-sm ${focusRing}`;
 const canvasPng = (c: HTMLCanvasElement) => new Promise<Uint8Array>((res, rej) =>
   c.toBlob((b) => (b ? b.arrayBuffer().then((a) => res(new Uint8Array(a)), rej) : rej(new Error('export failed'))), 'image/png'));
+
+/** The icon as phones cut it. It draws itself, since on a phone the Export panel opens long after the main icon was drawn. */
+function PhoneShapes({ set, art }: { set: IconSettings; art: () => IconArt }) {
+  const refs = useRef<(HTMLCanvasElement | null)[]>([]);
+  useEffect(() => {
+    MASKS.forEach((m, i) => {
+      const ctx = refs.current[i]?.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, MASKED, MASKED);
+      drawMasked(ctx, MASKED, m.id, set, art());
+    });
+  }, [set, art]);
+  return (
+    <Group title="On Android phones">
+      <ul className="flex gap-4">
+        {MASKS.map((m, i) => (
+          <li key={m.id} className="flex flex-col items-center gap-1.5">
+            <canvas ref={(el) => { refs.current[i] = el; }} width={MASKED} height={MASKED} role="img" aria-label={`Icon cut to a ${m.label.toLowerCase()}`} className="size-16" />
+            <span className="text-xs text-muted-foreground">{m.label}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground">Each phone cuts its own shape. If a corner of your logo is missing in one, make the logo smaller.</p>
+    </Group>
+  );
+}
 
 export function AppIconTool() {
   const [theme, setTheme] = useTheme();
@@ -248,6 +276,7 @@ export function AppIconTool() {
           ))}
         </ul>
       </Group>
+      {platforms.includes('android') && font && <PhoneShapes set={set} art={art} />}
       <div className="flex flex-wrap gap-2">
         <button className={btn} onClick={downloadIco} disabled={busy}>favicon.ico</button>
         <button className={btn} onClick={downloadPng} disabled={busy}>PNG 1024</button>

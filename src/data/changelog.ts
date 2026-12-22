@@ -42,6 +42,8 @@ export const CHANGELOG: Release[] = [
       { tag: 'improved', text: 'Your work is safer: a link or example no longer writes over it when there is no room to keep it, and what you made in another tab is kept too. Gradient links pasted into the open page now open.' },
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
       { tag: 'new', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
+      { tag: 'new', text: 'Favicon and app icon shows the Android icon cut to a circle, a squircle and a teardrop, so you see whether your logo fits.' },
+      { tag: 'new', text: 'Pages for each file of the design kit: Tailwind theme, CSS design tokens and DESIGN.md for coding assistants.' },
       { tag: 'new', text: 'Four logo intros to start from: a YouTube intro, a logo reveal, a logo GIF that draws itself, and an outro for vertical video.' },
       { tag: 'new', text: 'Four pages for the image palette: Tailwind colours, CSS variables, the colours of a logo, and muted palettes.' },
       { tag: 'new', text: 'Pages for each kind of icon (favicon, iOS, Android, macOS) and for four logo guides: golden ratio, golden spiral, app icon and square grid.' },
