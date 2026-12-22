@@ -25,10 +25,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Ảnh của thang cỡ chữ để tải về (PNG, SVG) cho tài liệu và bài đăng.
-2. Mở từng công cụ còn lại như người dùng lần đầu, chưa có gì trong bộ nhớ trình duyệt. Lượt vừa rồi (Colour converter, Contrast checker, Type scale, Design kit) thấy ngay hai chỗ sai ở Design kit mà không test nào bắt được.
-3. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
-4. Có issue mới trên GitHub thì đọc ở đầu phiên.
+1. Mở từng công cụ còn lại như người dùng lần đầu, chưa có gì trong bộ nhớ trình duyệt. Lượt vừa rồi (Colour converter, Contrast checker, Type scale, Design kit) thấy ngay hai chỗ sai ở Design kit mà không test nào bắt được.
+2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
+3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
 ## Dễ vấp
 
@@ -41,7 +40,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 **Vẽ và xuất file**
 - Safari: không có `ctx.filter` (làm mờ bằng `drawBlurred`, `src/lib/blur.ts`), không tạo được WebP (`src/lib/image-formats.ts`).
-- Chữ trên canvas: `src/lib/text.ts` (`useCanvasFont`, `loadCanvasFont`, `fitText`, `fillLine`), không thì tiếng Việt lẫn font.
+- Chữ trên canvas: `src/lib/text.ts` (`useCanvasFont`, `loadCanvasFont`, `fitText`, `fillLine`, cắt chữ bằng `pieces` và `split`), không thì tiếng Việt lẫn font.
 - Canvas WebGL giữ lâu phải dùng `whenLost` (`src/lib/context-loss.ts`); máy không có WebGL thì hiện `NO_WEBGL`.
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`.
 - Lưu và chia sẻ file: `src/lib/save.ts`, `src/components/share-button.tsx`.

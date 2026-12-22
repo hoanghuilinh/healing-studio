@@ -7,7 +7,11 @@ import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { ShareButton } from '@/components/share-button';
+import { canCopyPicture, copyPicture } from '@/lib/copy';
+import { whyFailed } from '@/lib/not-loaded';
 import { dropPassedText, passedText } from '@/lib/pass-text';
+import { canvasBlob, saveBlob } from '@/lib/save';
 import { readStored } from '@/lib/storage';
 import { canvasFamily, useCanvasFont } from '@/lib/text';
 import { useTheme } from '@/lib/theme';
@@ -18,6 +22,8 @@ import { TYPE_FORMATS, typeCode, type TypeFormat } from './export';
 import { FileView } from './file-view';
 import { isFontFile, onDevice, openFont, type OpenedFont } from './font-file';
 import { HEADING, ScalePanel, TextPanel, WatchPanel } from './panels';
+import type { Tone } from './picture';
+import { NOT_DRAWN, PicturePanel, makePicture } from './picture-panel';
 import { LONG_WORD, adviceOf, rolesOf, sizeAt, sizeCss, stepsOf, type Step } from './scale';
 import { DEFAULTS, DRAFT_KEY, FONTS, VIEWS, askedFor, cleanName, familyOf, fontOf, isSettings, type Kind, type Settings } from './settings';
 import { fileName, isJson, nearestScale, onScale, readSizes } from './stylesheet';
@@ -28,6 +34,8 @@ const PAGES = { article: ArticlePage, landing: LandingPage, app: AppPage };
 /** The last view is for sizes of one's own. It is not part of the settings, as the file is not kept. */
 const OWN = { id: 'css', label: 'Your CSS' } as const, MAX_FILE = 5 * 1024 * 1024;
 const YOURS = { id: 'file', label: 'Your file' } as const;
+const PICTURE = { id: 'picture', label: 'Picture', file: 'type-scale.png', mime: 'image/png', note: 'Every size with its name and your words, for a document, a review or a post.' } as const;
+type Format = TypeFormat | 'file' | 'picture';
 /** As much of a long file as is worth showing. */
 const SHOWN = 40_000;
 /** Where the name of a font of one's own is kept. */
@@ -53,7 +61,7 @@ export function TypeScaleTool() {
   // The text of a file is a file of the person: it is not kept. A page about type may have passed one on.
   const [source, setSource] = useState<{ text: string; name?: string }>(() => ({ text: passedText() ?? '' }));
   const [ownView, setOwnView] = useState(() => source.text !== '' || location.hash === '#css'), [names, setNames] = useState(true);
-  const [format, setFormat] = useState<TypeFormat | 'file'>(() => (source.text ? 'file' : 'css'));
+  const [format, setFormat] = useState<Format>(() => (source.text ? 'file' : 'css')), [tone, setTone] = useState<Tone>('light');
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
 
   useEffect(() => {
@@ -120,10 +128,10 @@ export function TypeScaleTool() {
   const { reading, fit, json, called } = useMemo(() => { const found = readSizes(late); return { reading: found, fit: nearestScale(found), json: isJson(late), called: fileName(late) }; }, [late]);
   const isFit = !!fit && !set.fluid && set.whole && set.small.base === fit.base && set.small.ratio === fit.ratio && set.up === fit.up && set.down === fit.down;
   const hasFile = reading.sizes.length > 0, as = format === 'file' && !hasFile ? 'css' : format;
-  const f = as === 'file' ? { ...YOURS, file: source.name ?? called, mime: 'text/plain', note: 'Your file with every size from the scale. Line heights stay as they are, and so do em and %.' } : TYPE_FORMATS.find((x) => x.id === as)!;
-  const code = useMemo(() => (as === 'file' ? onScale(late, lateSet, names) : typeCode(lateSet, as)), [as, late, lateSet, names]);
+  const f = as === 'file' ? { ...YOURS, file: source.name ?? called, mime: 'text/plain', note: 'Your file with every size from the scale. Line heights stay as they are, and so do em and %.' } : as === 'picture' ? PICTURE : TYPE_FORMATS.find((x) => x.id === as)!;
+  const code = useMemo(() => (as === 'picture' ? '' : as === 'file' ? onScale(late, lateSet, names) : typeCode(lateSet, as)), [as, late, lateSet, names]);
   /** Not a moment behind what is on the page, as the one on show may be. */
-  const whole = () => (as === 'file' ? onScale(source.text, set, names) : typeCode(set, as));
+  const whole = () => (as === 'picture' ? '' : as === 'file' ? onScale(source.text, set, names) : typeCode(set, as));
   const width = at === 'small' ? set.small.width : at === 'large' ? set.large.width : at, widest = Math.max(WIDEST, set.large.width);
   const sizeOf = (x: Step) => sizeAt(set, x, width);
   /** What a font is called on this page: opened from a file, or Inter as the site has it. */
@@ -141,23 +149,35 @@ export function TypeScaleTool() {
   const wordEm = useMemo(() => wordWidth(LONG_WORD, plainFamily, set.weight), [plainFamily, set.weight]);
   const advice = useMemo(() => adviceOf(set, wordEm), [set, wordEm]);
 
-  const copyButton = (
-    <button className={barIcon} onClick={() => copyText(whole(), `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+  const what = as === 'picture' ? 'picture' : f.label, png = async () => canvasBlob((await makePicture(set, families, tone)).canvas);
+  const copy = () => (as === 'picture' ? copyPicture(png(), 'Picture copied') : copyText(whole(), `${f.label} copied`));
+  const download = async () => {
+    try {
+      if (as === 'picture') saveBlob(await png(), f.file); else downloadText(whole(), f.file, f.mime);
+      toast(`Downloaded ${f.file}`);
+    } catch (e) {
+      toast(whyFailed(e, NOT_DRAWN));
+    }
+  };
+  const copyButton = (as !== 'picture' || canCopyPicture) && (
+    <button className={barIcon} onClick={copy} aria-label={`Copy ${what}`} title={`Copy ${what}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const downloadButton = <button className={btnPrimary} onClick={() => { downloadText(whole(), f.file, f.mime); toast(`Downloaded ${f.file}`); }}><Icon name="download" />Download</button>;
+  const shareButton = as === 'picture' && <ShareButton label="Share picture" make={async () => [{ blob: await png(), name: f.file }]} />;
+  const downloadButton = <button className={btnPrimary} onClick={download}><Icon name="download" />Download</button>;
 
   const { view } = set, Page = view === 'sizes' || ownView ? null : PAGES[view];
   const exportPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={HEADING}>Export</h2>
       <Group title="Format">
-        <Chips<TypeFormat | 'file'> label="Format" value={as} options={hasFile ? [YOURS, ...TYPE_FORMATS] : TYPE_FORMATS} onChange={setFormat} />
+        <Chips<Format> label="Format" value={as} options={[...(hasFile ? [YOURS] : []), ...TYPE_FORMATS, PICTURE]} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       {as === 'file' && !json && <Check checked={names} onChange={setNames} title="Names, not numbers">Write var(--text-lg) for a size, or the variable you have for it already.</Check>}
-      <CodeBlock label={f.label} code={code.length > SHOWN ? `${code.slice(0, code.lastIndexOf('\n', SHOWN) + 1 || SHOWN)}…` : code} />
+      {as === 'picture' ? <PicturePanel set={set} families={families} tone={tone} onTone={setTone} />
+        : <CodeBlock label={f.label} code={code.length > SHOWN ? `${code.slice(0, code.lastIndexOf('\n', SHOWN) + 1 || SHOWN)}…` : code} />}
       {code.length > SHOWN && <p className="text-xs text-muted-foreground">This is the beginning. Copy or download it to get all of it.</p>}
       <InKit part="type" what="this scale" rest="colours, shadows and motion" />
     </div>
@@ -166,7 +186,7 @@ export function TypeScaleTool() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Type scale" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
-        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+        <div className="flex gap-2 max-lg:hidden">{shareButton}{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout
         canvas={
@@ -194,7 +214,7 @@ export function TypeScaleTool() {
           { id: 'check', label: 'Check', node: <WatchPanel advice={advice} /> },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
-        actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
+        actions={<><div className="flex-1" />{shareButton}{copyButton}{downloadButton}</>}
       />
       {dragging && <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">Drop a font or a stylesheet</div>}
       <Toaster theme={theme} />

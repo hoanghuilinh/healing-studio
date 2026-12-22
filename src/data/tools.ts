@@ -62,7 +62,7 @@ export const TOOLS: ToolCard[] = [
     find: 'texture background seamless tile svg noise grain',
     text: 'Dots, waves, honeycomb, cubes, grain and paper in your colours, repeating without a seam. SVG, PNG or CSS.' },
   { slug: 'type-scale', group: 'interface', name: 'Type scale', href: '/tools/type-scale', image: '/tools/type-scale.webp', cta: 'Open the type scale',
-    find: 'typography font size fluid clamp px rem heading modular responsive line height tailwind text css audit stylesheet',
+    find: 'typography font size fluid clamp px rem heading modular responsive line height tailwind text css audit stylesheet specimen',
     text: 'Text sizes from one ratio that grow with the screen. See them on real pages in your own font. CSS or Tailwind.' },
   { slug: 'shadow', group: 'interface', name: 'Shadows', href: '/tools/shadow', image: '/tools/shadow.webp', cta: 'Open shadows',
     find: 'box-shadow elevation depth css tailwind',
