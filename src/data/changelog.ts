@@ -41,6 +41,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Example pages for colours and sounds: blue, green, purple, orange and gray palettes with the contrast of each step, and click, success, error and notification sounds to play and download.' },
       { tag: 'improved', text: 'Your work is safer: a link or example no longer writes over it when there is no room to keep it, and what you made in another tab is kept too. Gradient links pasted into the open page now open.' },
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
+      { tag: 'new', text: 'A page for each picture effect: duotone, halftone, gradient map, film grain and chromatic aberration, with before and after.' },
       { tag: 'new', text: 'Wallpaper pages by screen: iPhone, Android, iPad, MacBook, 4K and ultrawide, each with four gradients that open with the right sizes ticked.' },
       { tag: 'improved', text: 'The design kit has a skeleton in your greys and, if you want it, frosted glass that text always reads on.' },
       { tag: 'improved', text: 'The home page sorts the tools into groups: gradients, pictures, colour, logo and video.' },
