@@ -56,6 +56,19 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 for (const theme of ['light', 'dark'] as const) {
+  test(`a tool that stopped: no axe violations, ${theme}`, async ({ page }) => {
+    await page.addInitScript((t) => {
+      localStorage.setItem('gs-theme', t);
+      window.matchMedia = () => { throw new Error('Made to fail'); };
+    }, theme);
+    await page.goto('/tools/easing');
+    await expect(page.getByRole('heading', { name: 'This tool stopped working' })).toBeVisible();
+    const { violations } = await axe(page);
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
   test(`404 page: links home, no axe violations, ${theme}`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 375, height: 800 });
