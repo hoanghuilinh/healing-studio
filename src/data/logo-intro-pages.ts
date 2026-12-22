@@ -46,7 +46,7 @@ export const LOGO_INTRO_PAGES: LogoIntroPage[] = [
     still: 2, frames: [0.5, 1, 2],
     faq: [
       { q: 'Why are the lines not drawn for my logo?', a: 'Lines can only be found in an SVG. A PNG or JPG is revealed from left to right instead. An SVG that only holds a picture has no lines either.' },
-      { q: 'How do I keep the file small?', a: 'Make it short and choose a calm gradient: a GIF stores every frame, and soft moving colors take the most room. MP4 is many times smaller where it is accepted.' },
+      { q: 'How do I keep the file small?', a: 'Choose the small or medium GIF size, make it short and pick a calm gradient: a GIF stores every frame, and soft moving colors take the most room. MP4 is many times smaller where it is accepted.' },
       { q: 'Can the background be see-through?', a: 'Not in this tool. The GIF includes its gradient.' },
     ],
   },

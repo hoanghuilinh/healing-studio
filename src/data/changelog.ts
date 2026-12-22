@@ -43,6 +43,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
       { tag: 'new', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
       { tag: 'improved', text: 'On a phone held on its side, every tool shows the picture and its controls next to each other.' },
+      { tag: 'new', text: 'GIF size in Showcase video and Logo intro: small, medium or large.' },
       { tag: 'improved', text: 'GIFs from Showcase video and Logo intro show much smoother gradients, and last exactly as long as the video.' },
       { tag: 'improved', text: 'Image palette keeps thin outlines and one-pixel palette strips.' },
       { tag: 'improved', text: 'Turning a tablet or phone keeps an open colour picker by its colour, and the field you are typing in.' },

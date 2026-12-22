@@ -81,6 +81,13 @@ test('showcase video: exports MP4 and GIF frame by frame', async ({ page }) => {
   const delays: number[] = [];
   for (let i = gif.data.indexOf('21f904', 0, 'hex'); i >= 0; i = gif.data.indexOf('21f904', i + 8, 'hex')) if (gif.data[i + 7] === 0) delays.push(gif.data.readUInt16LE(i + 4));
   expect([delays.length, delays.reduce((a, b) => a + b, 0)]).toEqual([15, 100]);
+
+  // A smaller one, for places that take small files only.
+  await page.getByRole('group', { name: 'GIF size' }).getByRole('button', { name: 'Small' }).click();
+  await expect(page.getByText(/GIF at 15 fps, 360×203/)).toBeVisible();
+  const small = await save();
+  expect([small.data.readUInt16LE(6), small.data.readUInt16LE(8)]).toEqual([360, 203]);
+  expect(small.data.length).toBeLessThan(gif.data.length / 2);
 });
 
 for (const theme of ['light', 'dark'] as const) {

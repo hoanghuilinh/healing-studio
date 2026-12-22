@@ -96,19 +96,21 @@ if (!only.length || only.includes('tools')) {
   await mkdir('public/tools', { recursive: true });
   const { rm } = await import('node:fs/promises');
   const hideDevBadge = (p) => p.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
-  const studioShot = async (viewport, scale) => {
+  const studioShot = async (viewport, scale, css) => {
     const c = await browser.newContext({ viewport, deviceScaleFactor: scale });
     const p = await c.newPage();
     await p.goto(`${BASE}/tools/gradient`);
     await p.locator('.bar-title').waitFor();
     await hideDevBadge(p);
+    if (css) await p.addStyleTag({ content: css });
     await p.waitForTimeout(4000); // thumbnails and the canvas settle
     const png = await p.screenshot({ type: 'png' });
     await c.close();
     return png;
   };
   const desktop = await studioShot({ width: 1440, height: 900 }, 1);
-  const phone = await studioShot({ width: 390, height: 844 }, 2);
+  // With room for a status bar, as on a real phone: the camera of the frame covers the top.
+  const phone = await studioShot({ width: 390, height: 844 }, 2, 'body { padding-top: 54px } body::before { content: "9:41"; position: fixed; top: 0; left: 0; right: 0; height: 54px; padding: 16px 0 0 48px; background: var(--card); font-size: 16px; font-weight: 600; z-index: 50 }');
   // The mockup studio's samples: the same screenshots, as WebP.
   for (const [png, file] of [[desktop, 'public/tools/sample-desktop.webp'], [phone, 'public/tools/sample-phone.webp']]) {
     const webp = await page.evaluate(async (b64) => {
