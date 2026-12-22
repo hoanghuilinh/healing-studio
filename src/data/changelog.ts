@@ -39,6 +39,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Example pages for glass and shimmer: a glass card, navigation bar, login form and dark panel, skeleton loading, text shimmer and button shine, each with its CSS.' },
       { tag: 'new', text: 'Example pages for shadows and motion: card, soft, colored and dark mode shadows; spring, ease-out and overshoot curves, and a dialog that opens and closes softly.' },
       { tag: 'new', text: 'Example pages for colours and sounds: blue, green, purple, orange and gray palettes with the contrast of each step, and click, success, error and notification sounds to play and download.' },
+      { tag: 'improved', text: 'Your work is safer: a link or example no longer writes over it when there is no room to keep it, and what you made in another tab is kept too. Gradient links pasted into the open page now open.' },
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
       { tag: 'new', text: 'Wallpaper pages by screen: iPhone, Android, iPad, MacBook, 4K and ultrawide, each with four gradients that open with the right sizes ticked.' },
       { tag: 'improved', text: 'The design kit has a skeleton in your greys and, if you want it, frosted glass that text always reads on.' },

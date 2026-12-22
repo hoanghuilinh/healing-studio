@@ -65,6 +65,16 @@ test('home page search: finds the examples too, and every one is a page', async 
   await page.goto('/');
   const box = page.getByRole('searchbox', { name: 'Find a tool' }), examples = page.getByRole('list', { name: 'Examples' });
   await expect(async () => { await box.fill(''); await box.fill('honeycomb'); await expect(examples.getByRole('link')).toHaveText(['Honeycomb pattern'], { timeout: 500 }); }).toPass({ timeout: 15_000 });
+  // Either spelling, and words that are not in the title.
+  await box.fill('grey palette');
+  await expect(examples.getByRole('link', { name: 'Gray color palette' })).toBeVisible();
+  await box.fill('navbar');
+  await expect(examples.getByRole('link', { name: /navigation bar/i }).first()).toBeVisible();
+  // A long list says how long it is.
+  await box.fill('gradient');
+  await expect(examples.getByRole('link')).toHaveCount(18);
+  await examples.getByRole('button', { name: /^Show all/ }).click();
+  await expect(examples.getByRole('link').nth(30)).toBeVisible();
   await box.fill('ring spin');
   await expect(page.getByRole('heading', { name: 'Examples found' })).toBeVisible();
   await box.fill('notification sound');

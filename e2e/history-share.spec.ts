@@ -253,3 +253,41 @@ test('drafts: examples and links put your own work in Save and share; untouched 
   await page.getByRole('button', { name: /^Before / }).click();
   await expect(page.getByRole('button', { name: 'Clear', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('drafts: with no room to keep your work, a link leaves the draft alone until you change something', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const open = async (url: string) => { await page.goto(url); await page.getByRole('button', { name: 'Save and share' }).waitFor(); };
+  const draft = () => page.evaluate(() => localStorage.getItem('gs-glass-draft-v1'));
+  await open('/tools/glass');
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect.poll(draft).toContain('"fill":16');
+  const own = await draft();
+  // Thirty versions, all different from what is on screen.
+  await page.evaluate(() => {
+    const value = JSON.parse(localStorage.getItem('gs-glass-draft-v1')!);
+    localStorage.setItem('gs-glass-saved-v1', JSON.stringify(Array.from({ length: 30 }, (_, i) => ({ id: `v${i}`, name: `Version ${i}`, at: i + 1, value: { ...value, fill: 30 + i } }))));
+  });
+  await open('/tools/glass?template=glass-card&look=1');
+  await expect(page.getByText(/There is no room to keep what you had/)).toBeVisible();
+  expect(await draft()).toBe(own);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Clear', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('drafts: what another tab made is kept when this one writes over it, once however often they take turns', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const other = await context.newPage();
+  const at = async (p: typeof page) => { await p.goto('/tools/glass'); await p.getByRole('button', { name: 'Save and share' }).waitFor(); };
+  const pick = (p: typeof page, name: string) => p.getByRole('button', { name, exact: true }).click();
+  const names = () => page.evaluate(() => (JSON.parse(localStorage.getItem('gs-glass-saved-v1') ?? '[]') as { name: string; value: { fill: number } }[]).map((s) => `${s.name.slice(0, 9)} ${s.value.fill}`));
+  await at(page);
+  await at(other);
+  await pick(other, 'Clear');
+  await other.waitForTimeout(100);
+  await pick(page, 'Vivid');
+  await expect(page.getByText(/^Another tab had changed this too/)).toBeVisible();
+  expect(await names()).toEqual(['Other tab 16']);
+  await pick(page, 'Clear');
+  await pick(page, 'Vivid');
+  expect(await names()).toEqual(['Other tab 16']);
+});

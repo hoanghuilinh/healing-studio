@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTheme } from '@/lib/theme';
-import { useKept } from '@/state/kept';
+import { writeStored } from '@/lib/storage';
+import { useKeptDraft } from '@/state/kept';
 import { Brand } from './tool-poster';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
@@ -12,10 +13,10 @@ import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { drawThumbs } from '@/engine/thumbs';
 import { renderThumb, renderToBlob, videoFormat, type ImageType } from '@/engine/renderer';
 import {
-  DRAFT_KEY, addColour, decodeShare, defaultDesign, encodeShare, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, loadDraft, loadSaved, paramsOf,
-  finishOf, removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
+  DRAFT_KEY, addColour, decodeShare, defaultDesign, encodeShare, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, isDesign, loadDraft, loadSaved, paramsOf,
+  finishOf, removeColour, resetLayout, resetParams, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from '@/state/design';
-import { isTyping, isWork } from '@/state/draft';
+import { NO_ROOM, OTHER_TAB, isTyping, isWork } from '@/state/draft';
 import { same, useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
 import { exportGradientVideo, type VideoFormat } from '@/lib/motion/export';
@@ -160,24 +161,55 @@ export function App() {
 
   // A link or a style page opened over the work of a person: that work goes to Saved, first
   // without its picture, as they may leave at once.
+  const keepAside = useCallback((work: Design, name: string, id: string = crypto.randomUUID()): boolean => {
+    const now = loadSaved().filter((s) => s.id !== id);
+    if (now.some((s) => same(s.design, work))) return true;
+    if (!storeSaved([{ id, name: `${name} · ${styleById(work.style).name}`, design: work, thumb: '', savedAt: Date.now() }, ...now])) return false;
+    thumbOf(work).then((thumb) => {
+      const next = loadSaved().map((s) => (s.id === id ? { ...s, thumb } : s));
+      storeSaved(next);
+      setSaved(next);
+    });
+    return true;
+  }, []);
+  const holdRef = useRef<Design | null>(null);
+  /** `next` opens over `work`: says what became of it, after `said`. */
+  const openOver = useCallback((work: Design | null, next: Design, said: string) => {
+    const mine = !same(work, next) && isWork(DRAFT_KEY, work, next, isDesign) && work;
+    const kept = mine && keepAside(mine, 'Before');
+    if (mine && !kept) holdRef.current = next;
+    const text = [said, mine && (kept ? 'What you had is under Saved.' : NO_ROOM)].filter(Boolean).join(' ');
+    if (text) toast(text, kept ? { action: { label: 'Open Saved', onClick: () => setSavedOpen(true) } } : undefined);
+  }, [keepAside]);
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (same(old, design) || !isWork(DRAFT_KEY, old, design) || !old) return;
-    const now = loadSaved();
-    if (!now.some((s) => same(s.design, old))) {
-      const id = crypto.randomUUID(), name = `Before · ${styleById(old.style).name}`;
-      if (!storeSaved([{ id, name, design: old, thumb: '', savedAt: Date.now() }, ...now])) return;
-      thumbOf(old).then((thumb) => {
-        const next = loadSaved().map((s) => (s.id === id ? { ...s, thumb } : s));
-        storeSaved(next);
-        setSaved(next);
-      });
-    }
-    toast('What you had is under Saved.', { action: { label: 'Open Saved', onClick: () => setSavedOpen(true) } });
-  }, [old, design]);
-  useKept(design, saveDraft);
+    const shared = location.hash.startsWith('#d=');
+    openOver(old, design, !shared ? '' : decodeShare(location.hash.slice(3)) ? 'Opened from a link.' : 'That link could not be read. This is your own work.');
+  }, [old, design, openOver]);
+  // A link pasted into the same tab does not load the page again.
+  useEffect(() => {
+    const read = (e: HashChangeEvent) => {
+      const { hash } = new URL(e.newURL);
+      if (!hash.startsWith('#d=')) return;
+      const linked = decodeShare(hash.slice(3));
+      history.replaceState(null, '', location.pathname);
+      setView('studio');
+      if (!linked) { toast('That link could not be read. This is your own work.'); return; }
+      openOver(design, linked, 'Opened from a link.');
+      setDesign(linked);
+    };
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, [design, openOver, setDesign]);
+  const [slot] = useState(() => crypto.randomUUID());
+  useKeptDraft(DRAFT_KEY, design, holdRef, useCallback((mine: Design) => {
+    const there = loadDraft();
+    if (!there || !isWork(DRAFT_KEY, there, mine, isDesign, false)) return;
+    // One entry for the other tab, however often the two take turns.
+    toast(`${OTHER_TAB} ${keepAside(there, 'Other tab', slot) ? 'Its version is under Saved.' : 'There is no room to keep its version.'}`);
+  }, [keepAside, slot]));
   // The original Rang, Melt and Kasane drawing code stays out of the first load; fetch it once
   // the page is idle, so switching to one of those styles later draws at once.
   useEffect(() => {
@@ -789,7 +821,7 @@ export function App() {
           onCopyImage={copyImage}
           onVideo={exportVideo}
           onWallpapers={() => {
-            saveDraft(design);
+            writeStored(DRAFT_KEY, design);
             // A full page load, like the other hand-overs: the wallpaper tool reads the address and the draft as it opens.
             const to = `/tools/wallpaper?from=gradient&at=${(stageRef.current?.time() ?? 0).toFixed(2)}`;
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination

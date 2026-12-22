@@ -16,13 +16,14 @@ const URLS = [...GLASS_PAGES.map((p) => `/tools/glass/${p.slug}`), ...SHIMMER_PA
   ...SCALE_PAGES.map((p) => `/tools/color-scale/${p.slug}`), ...SOUND_PAGES.map((p) => `/tools/ui-sounds/${p.slug}`)];
 
 test('example pages: every look is one the tool accepts, and its text reads', () => {
-  for (const p of GLASS_PAGES) p.looks.forEach(({ set, dark }, i) => {
+  for (const p of GLASS_PAGES) p.looks.forEach(({ set }, i) => {
     expect(isGlass(set), `${p.slug} ${i}`).toBe(true);
-    expect(readingOf(dark ? set.dark : set.light, set.fill).ratio, `${p.slug} ${i}`).toBeGreaterThanOrEqual(4.5);
+    // The code holds both modes, so both have to read.
+    for (const c of [set.light, set.dark]) expect(readingOf(c, set.fill).ratio, `${p.slug} ${i}`).toBeGreaterThanOrEqual(4.5);
   });
-  for (const p of SHIMMER_PAGES) p.looks.forEach(({ set, dark }, i) => {
+  for (const p of SHIMMER_PAGES) p.looks.forEach(({ set }, i) => {
     expect(isShimmer(set), `${p.slug} ${i}`).toBe(true);
-    expect(wordsOf(set, dark) ?? 21, `${p.slug} ${i}`).toBeGreaterThanOrEqual(4.5);
+    for (const dark of [false, true]) expect(wordsOf(set, dark) ?? 21, `${p.slug} ${i}`).toBeGreaterThanOrEqual(4.5);
   });
   for (const p of SHADOW_PAGES) p.looks.forEach(({ set }, i) => expect(isShadow(set), `${p.slug} ${i}`).toBe(true));
   for (const p of EASING_PAGES) p.looks.forEach(({ set }, i) => expect(isMotionSet(set), `${p.slug} ${i}`).toBe(true));

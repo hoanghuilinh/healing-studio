@@ -39,3 +39,35 @@ test('gradient: Saved says so when the storage is full, and keeps what another t
   await save(page);
   await expect(page.getByText('This could not be saved.')).toBeVisible();
 });
+
+test('gradient: a link pasted into the open tab opens, an unreadable one says so, and untouched Pro styles are not work', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, '/tools/gradient?style=rang');
+  await open(page, '/tools/gradient?style=kasane');
+  await open(page, '/tools/gradient?style=waves');
+  expect(await saved(page)).toEqual([]);
+  const code = await page.evaluate(() => btoa(localStorage.getItem('gs-draft-v1')!.replace('"style":"waves"', '"style":"stripes"')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+  await page.getByRole('button', { name: /Shuffle/ }).first().click();
+  await page.evaluate((c) => { location.hash = `#d=${c}`; }, code);
+  await expect(page.getByText('Opened from a link. What you had is under Saved.')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('gs-draft-v1')!).style)).toBe('stripes');
+  expect(new URL(page.url()).hash).toBe('');
+  await expect.poll(async () => (await saved(page)).length).toBe(1);
+  await page.evaluate(() => { location.hash = '#d=nonsense'; });
+  await expect(page.getByText('That link could not be read. This is your own work.')).toBeVisible();
+});
+
+test('gradient: when Saved cannot take your work, a style page leaves the draft alone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, '/tools/gradient');
+  await page.getByRole('button', { name: /Shuffle/ }).first().click();
+  await page.waitForTimeout(300);
+  const own = await page.evaluate(() => localStorage.getItem('gs-draft-v1'));
+  await page.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) { if (k === 'gs-saved-v1') throw new DOMException('full', 'QuotaExceededError'); set.call(this, k, v); };
+  });
+  await open(page, '/tools/gradient?style=waves');
+  await expect(page.getByText(/There is no room to keep what you had/)).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('gs-draft-v1'))).toBe(own);
+});

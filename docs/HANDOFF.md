@@ -87,6 +87,8 @@
 
 **Rà soát lần hai 22/12:** 12 lỗi, đã sửa và có test. Quy tắc rút ra: kiểm tra dữ liệu ngoài phải có `typeof` trước regex (mảng một phần tử qua được `String()`); ghi nháp qua `useKept` (`src/state/kept.ts`), vì trang quay lại bằng nút Back chạy lại effect với dữ liệu cũ; biến CSS và keyframes xuất ra mang tên riêng của từng kiểu.
 
+**Rà soát lần bốn 22/12:** 11 lỗi, đã sửa và có test cho phần lớn (chưa deploy). Quy tắc rút ra: bản nháp ghi qua `useKeptDraft` (`src/state/kept.ts`); không còn chỗ cất bản cũ (đủ 30 bản hoặc đầy bộ nhớ) thì không ghi đè bản nháp cho tới khi người dùng sửa gì đó (`hold`); tab khác đã ghi bản nháp thì cất bản đó thành "Other tab". So sánh bản nháp phải qua cùng hàm kiểm tra, vì `isDesign` điền thêm dial. Kiểu xem mẫu phải đọc được ở cả sáng và tối, vì mã xuất có cả hai.
+
 **Rà soát lần ba 22/12:** 9 lỗi, đã sửa và có test cho phần lớn. Quy tắc rút ra: khi link, ví dụ hoặc template mở đè lên việc người dùng đã làm, `useDraft` cất bản cũ vào "Save and share" (`setAside`, khoá `gs-<công cụ>-opened-v1` nhớ thứ công cụ mở ra để không cất những gì chưa ai sửa); thứ tải sau khi bấm chỉ mở nếu vẫn là lần bấm cuối và người dùng chưa chuyển đi chỗ khác. Chưa thử bằng trình đọc màn hình thật: `aria-busy` cùng `role="status"` trong hướng dẫn Shimmer.
 **Chế độ tự động** (Linh duyệt 22/12/2026): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Đổi stack, đổi cấu trúc dữ liệu, xoá tính năng vẫn hỏi trước.
 **Tiếp theo:** chờ Google lập chỉ mục (vài ngày đến 2 tuần), rồi xem mục Hiệu suất trong Search Console để chọn kiểu gradient mới nên làm. Linh thử bản thật trên điện thoại theo `docs/kiem-tra-dien-thoai.md` và nhắn số mục lỗi.
