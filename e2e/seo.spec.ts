@@ -1,3 +1,4 @@
+import { ALL_EXAMPLES } from '../src/data/examples';
 import { axe } from './axe';
 import { expect, test } from '@playwright/test';
 import { STYLES, styleSlug } from '../src/data/styles';
@@ -60,11 +61,24 @@ test('home page groups: every tool is in one, and a link to a group stays on the
   await expect(page.locator('main section[aria-labelledby] li a[href^="/tools/"], main section[aria-labelledby] li a[href="/gradients"]')).toHaveCount(20);
 });
 
+test('home page search: finds the examples too, and every one is a page', async ({ page, request }) => {
+  await page.goto('/');
+  const box = page.getByRole('searchbox', { name: 'Find a tool' }), examples = page.getByRole('list', { name: 'Examples' });
+  await expect(async () => { await box.fill(''); await box.fill('honeycomb'); await expect(examples.getByRole('link')).toHaveText(['Honeycomb pattern'], { timeout: 500 }); }).toPass({ timeout: 15_000 });
+  await box.fill('ring spin');
+  await expect(page.getByRole('heading', { name: 'Examples found' })).toBeVisible();
+  await box.fill('notification sound');
+  await box.press('Enter');
+  await expect(page).toHaveURL(/\/tools\/ui-sounds\/notification-sound$/);
+  expect(new Set(ALL_EXAMPLES.map((e) => e.href)).size).toBe(ALL_EXAMPLES.length);
+  await Promise.all(ALL_EXAMPLES.map(async (e) => expect((await request.get(e.href)).status(), e.href).toBe(200)));
+});
+
 test('home page search: finds by other words, says when there is nothing, opens the first on Enter', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   const box = page.getByRole('searchbox', { name: 'Find a tool' });
-  const cards = page.locator('main section[aria-labelledby="results"] li');
+  const cards = page.locator('main section[aria-labelledby="results"] li:has(img)');
   // The page is drawn before it listens: type until it answers.
   await expect(async () => { await box.fill(''); await box.fill('spinner'); await expect(cards).toHaveCount(1, { timeout: 500 }); }).toPass();
   await expect(cards).toContainText('Loaders');

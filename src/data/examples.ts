@@ -5,6 +5,7 @@ import { PATTERN_PAGES } from './pattern-pages';
 import { SCREENSHOT_TEMPLATES } from './screenshot-templates';
 import { SHOWCASE_TEMPLATES } from './showcase-templates';
 import { EASING_PAGES, GLASS_PAGES, SCALE_PAGES, SHADOW_PAGES, SHIMMER_PAGES, SOUND_PAGES } from './surface-pages';
+import { STYLES, styleSlug } from './styles';
 import type { ToolSlug } from './tools';
 
 const PAGES: Partial<Record<ToolSlug, { slug: string; title: string }[]>> = {
@@ -16,3 +17,9 @@ const PAGES: Partial<Record<ToolSlug, { slug: string; title: string }[]>> = {
 /** The first few pages of a tool; none for a tool without. */
 export const examplesOf = (tool: ToolSlug, most = 5) => (PAGES[tool] ?? []).slice(0, most)
   .map((p) => ({ href: `/tools/${tool}/${p.slug}`, title: p.title.replace(/( generator| in CSS|, 50 to 950)$/, '') }));
+
+/** Every example and gradient style, for the search on the home page. */
+export const ALL_EXAMPLES: { href: string; title: string }[] = [
+  ...(Object.keys(PAGES) as ToolSlug[]).flatMap((t) => examplesOf(t, Infinity)),
+  ...STYLES.map((s) => ({ href: `/gradients/${styleSlug(s)}`, title: `${s.name} gradient` })),
+];
