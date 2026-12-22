@@ -4,7 +4,6 @@ import { useTheme } from '@/lib/theme';
 import { writeStored } from '@/lib/storage';
 import { useKeptDraft } from '@/state/kept';
 import { Brand } from './tool-poster';
-import { useWide } from './tool-shell';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, styleById, type StyleId } from '@/data/styles';
@@ -557,12 +556,11 @@ export function App() {
     </button>
   );
 
-  const wide = useWide();
   const speed = nearestSpeed(design.speed);
-  const barBtn = 'inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium max-[374px]:px-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
+  const barBtn = 'inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium max-[374px]:px-2 side:px-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
   const canvasBar = (
     <div
-      className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1 rounded-full bg-neutral-950/75 p-1 text-white shadow-lg backdrop-blur-md"
+      className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-16px)] side:max-w-[calc(100%-8px)] -translate-x-1/2 items-center gap-1 rounded-full bg-neutral-950/75 p-1 text-white shadow-lg backdrop-blur-md"
       role="toolbar"
       aria-label="Canvas"
     >
@@ -580,9 +578,9 @@ export function App() {
         aria-label={`Speed ${speed.label}. Change speed`}
         title="Change speed"
       >
-        <span className="max-[374px]:hidden">Speed&nbsp;</span>{speed.label}
+        <span className="max-[374px]:hidden side:hidden">Speed&nbsp;</span>{speed.label}
       </button>
-      <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/25" />
+      <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/25 side:hidden" />
       <div role="group" aria-label="Canvas shape" className="flex gap-0.5">
         {RATIOS.map((r) => (
           <button
@@ -603,12 +601,12 @@ export function App() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5 max-sm:gap-x-1.5 max-sm:px-3">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5 max-sm:gap-x-1.5 max-sm:px-3 side:gap-x-2">
         <div className="flex items-center gap-2.5 max-sm:flex-1 max-sm:gap-1.5">
           <Brand as="h1" />
           <Popover open={newsOpen} onOpenChange={(open) => { setNewsOpen(open); if (open) markNewsSeen(); }}>
             <PopoverTrigger
-              className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent max-[340px]:hidden aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent max-[340px]:hidden side:hidden aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}
               aria-label={newsSeen === LATEST_VERSION ? "What's new" : "What's new, unread"}
             >
               {newsSeen !== LATEST_VERSION && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />}
@@ -646,10 +644,10 @@ export function App() {
           <span className="flex-1 text-left text-sm font-normal max-lg:sr-only">Search</span>
           <kbd aria-hidden="true" className="rounded-md border border-border bg-card px-1.5 py-0.5 text-xs font-medium max-lg:hidden">{MOD}K</kbd>
         </button>
-        <button className={`${btn} max-sm:w-9 max-sm:justify-center max-sm:px-0`} onClick={() => setSavedOpen(true)} aria-haspopup="dialog">
+        <button className={`${btn} max-sm:w-9 max-sm:justify-center max-sm:px-0 side:w-9 side:justify-center side:px-0`} onClick={() => setSavedOpen(true)} aria-haspopup="dialog">
           <Icon name="bookmark" />
-          <span className="max-sm:sr-only">Saved</span>
-          {saved.length > 0 && <span className="text-xs text-muted-foreground max-sm:sr-only">{saved.length}</span>}
+          <span className="max-sm:sr-only side:sr-only">Saved</span>
+          {saved.length > 0 && <span className="text-xs text-muted-foreground max-sm:sr-only side:sr-only">{saved.length}</span>}
         </button>
         <button
           className={`${btn} w-9 justify-center px-0`}
@@ -737,11 +735,7 @@ export function App() {
             <StylePanel design={design} value={design.style} thumbs={thumbs} onPick={(id) => update({ style: id })} />
           </aside>
 
-          {/* On phones the Colours and Adjust tabs hide the other one with display: none. Base UI
-              measures a slider thumb when it mounts and keeps it hidden when that gives no size, so
-              the inspector mounts afresh for each tab, and when a tablet is turned: its sliders then measure while visible. */}
           <aside
-            key={wide ? 'wide' : panel}
             aria-label="Inspector"
             className={`${layout.right} ${panel === 'style' ? 'max-lg:hidden' : ''}`}
           >

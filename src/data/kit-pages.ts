@@ -23,7 +23,7 @@ export const KIT_PAGES: KitPage[] = [
     slug: 'tailwind-theme-generator', title: 'Tailwind theme generator', format: 'tailwind',
     description: 'Free Tailwind 4 theme generator: colors by role, shadows, corners and motion as one @theme file for light and dark mode, tried out on a sample.',
     intro: 'One file for Tailwind 4 with colors named by their job, shadows, corners and easing. You write bg-primary and text-ink, and dark mode follows by itself.',
-    uses: 'New Next.js, Vite and Astro projects, shadcn/ui.',
+    uses: 'New Next.js, Vite and Astro projects.',
     looks: [look('Blue, soft shadows', 'blue', 'soft', 'calm', 10), look('Violet, round', 'violet', 'airy', 'springy', 18), look('Green, quiet corners', 'green', 'soft', 'calm', 6), look('Ink, square', 'ink', 'crisp', 'quick', 0)],
     steps: [pick, 'Try the sample in light and in dark: open the menu, flip the switch, send the report.', 'Choose Tailwind under Export and how your site turns dark mode on.', 'Use the file in place of your main CSS file, or paste it into it without its first line if you already import Tailwind.'],
     faq: [

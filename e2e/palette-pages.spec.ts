@@ -45,6 +45,25 @@ test('image palette: a flat logo gives its own colours, not the blends along its
   await expect.poll(async () => (await found.allTextContents()).sort()).toEqual(['#1E3A8A', '#FFFFFF']);
 });
 
+test('image palette: thin outlines and palettes of single pixels keep their colours', async ({ page }) => {
+  await page.goto('/tools/image-palette');
+  const found = page.locator('.stage-ring-label em');
+  const add = (name: string, mimeType: string, buffer: Buffer) => page.locator('input[type=file]').setInputFiles({ name, mimeType, buffer });
+  for (const line of [5, 8]) {
+    await add(`outline-${line}.svg`, 'image/svg+xml', Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><rect width="800" height="800" fill="#fff"/><circle cx="400" cy="400" r="250" fill="#0B2A6B" stroke="#7F97C9" stroke-width="${line}"/></svg>`));
+    await expect.poll(async () => (await found.allTextContents()).sort(), `${line}px`).toEqual(['#0B2A6B', '#7F97C9', '#FFFFFF']);
+  }
+  const row = ['#081B3A', '#17397A', '#2D62C4', '#6C9BEB', '#C6DBFA'];
+  const png = await page.evaluate((colours) => {
+    const c = document.createElement('canvas');
+    c.width = colours.length; c.height = 1;
+    colours.forEach((x, i) => { const g = c.getContext('2d')!; g.fillStyle = x; g.fillRect(i, 0, 1, 1); });
+    return c.toDataURL('image/png').split(',')[1];
+  }, row);
+  await add('row.png', 'image/png', Buffer.from(png, 'base64'));
+  await expect.poll(async () => (await found.allTextContents()).sort()).toEqual(row);
+});
+
 test('image palette pages: Tailwind keeps its own black and white', () => {
   const css = toCode([{ name: 'Black', hex: '#0A0A2D' }, { name: 'White', hex: '#FFFFFF' }], 'tailwind', 'hex');
   expect(css).toContain('--color-near-black: #0A0A2D;');

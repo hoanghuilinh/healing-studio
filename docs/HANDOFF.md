@@ -65,6 +65,8 @@
 
 **Design kit xuất theme shadcn/ui** (`shadcnCss` trong `kit.ts`, trang `/tools/design-kit/shadcn-theme-generator`). Lý do: file Tailwind dùng chung tên `--primary` và `--accent` với shadcn/ui, dán chung thì chữ trên nút còn 1,8:1. File mới thay hẳn `:root` và `.dark`. Đã biên dịch bằng Tailwind 4 với `globals.css` của chính repo.
 
+**Rà soát lần sáu (22/12):** 6 lỗi, đã sửa hết. Thanh trượt giờ tự gắn lại khi lần đầu hiện ra (`ui/slider.tsx`), không gắn lại cả bảng nữa vì làm mất focus và bảng chọn màu nhảy góc. Image palette đọc ảnh ở 480px (trước 160) để giữ nét mảnh, và chỉ bỏ điểm ảnh pha khi một bên là mảng phẳng. Bàn phím: `.tool-panel` có `scroll-margin` để mục đang focus không nằm sau hàng tab.
+
 **Rà soát máy tính bảng (22/12, 820x1180):** ảnh nền và hoạ tiết xếp 4 cột, mẫu Shimmer hiện đủ, khung đường cong Easing có cỡ tối đa. Các công cụ khác ổn.
 
 **Rà soát điện thoại (22/12):** sửa thanh trượt mất núm ở tab thứ hai (bảng phải giờ gắn lại ở mỗi tab, và khi xoay máy tính bảng), tab Export của Mockup bị cắt, bố cục riêng khi xoay ngang, đầu trang gradient gọn một dòng. Chưa thử trên điện thoại thật.

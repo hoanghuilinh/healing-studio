@@ -357,7 +357,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
           </li>
         ))}
       </ol>
-      <p className="text-xs text-muted-foreground tabular-nums">{motion.scenes.length} scenes · {total.toFixed(1)} s</p>
+      <p className="text-xs text-muted-foreground tabular-nums">{motion.scenes.length === 1 ? '1 scene' : `${motion.scenes.length} scenes`} · {total.toFixed(1)} s</p>
     </div>
   );
 

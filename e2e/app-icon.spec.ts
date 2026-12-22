@@ -63,6 +63,7 @@ test('app icon: an Android adaptive icon in layers, themed only for letters', as
   const files = unzip((await save(page, all)).data), xml = 'android/mipmap-anydpi-v26/ic_launcher.xml';
   expect(files.get(xml)!.toString()).toContain('<monochrome android:drawable="@mipmap/ic_launcher_monochrome" />');
   expect(files.get('android/mipmap-anydpi-v26/ic_launcher_round.xml')).toEqual(files.get(xml));
+  expect(files.has('android/mipmap-xxxhdpi/ic_launcher_round.png')).toBe(true);
   const pixels = (name: string) => page.evaluate(async (src) => {
     const img = new Image();
     img.src = src;
@@ -95,6 +96,12 @@ test('app icon: an Android adaptive icon in layers, themed only for letters', as
   // The preview of what phones show: corners cut, the teardrop's bottom right one kept.
   const corner = (name: string, x: number, y: number) => page.getByRole('img', { name: `Icon cut to a ${name}` }).evaluate((c, [px, py]) => (c as HTMLCanvasElement).getContext('2d')!.getImageData(px, py, 1, 1).data[3], [x, y]);
   expect([await corner('circle', 6, 6), await corner('circle', 122, 122), await corner('teardrop', 6, 6), await corner('teardrop', 122, 122), await corner('squircle', 64, 64)]).toEqual([0, 0, 0, 255, 255]);
+
+  // Nothing on the icon: no themed layer either, it would be blank.
+  const letters = page.getByLabel(/^Letters/);
+  await letters.fill('');
+  expect([...unzip((await save(page, all)).data).keys()].filter((k) => k.includes('monochrome'))).toEqual([]);
+  await letters.fill('A');
 
   // With a logo there is no themed layer, in the files or in the XML.
   await page.locator('input[type=file]').setInputFiles({ name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100"><circle cx="5" cy="5" r="5" fill="#fff"/></svg>') });

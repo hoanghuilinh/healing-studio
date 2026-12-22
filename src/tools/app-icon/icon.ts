@@ -188,7 +188,7 @@ export const PLATFORMS: { id: Platform; label: string; hint: string }[] = [
 ];
 
 /** Each file to make: its path in the ZIP, its size, and how it is drawn. */
-export interface IconFile { path: string; size: number; kind: 'shape' | 'full' | 'mac' | Layer; /** No alpha channel (the App Store refuses one). */ opaque?: boolean }
+export interface IconFile { path: string; size: number; kind: 'shape' | 'round' | 'full' | 'mac' | Layer; /** No alpha channel (the App Store refuses one). */ opaque?: boolean }
 
 /** `mono`: with the layer for themed icons, which suits letters; a logo's outline may be a plain block. */
 export function filesFor(platforms: Platform[], mono = true): IconFile[] {
@@ -205,7 +205,7 @@ export function filesFor(platforms: Platform[], mono = true): IconFile[] {
   if (platforms.includes('android')) {
     out.push({ path: 'android/play-store-512.png', size: 512, kind: 'full' });
     for (const [d, s] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi', 144], ['xxxhdpi', 192]] as const) {
-      out.push({ path: `android/mipmap-${d}/ic_launcher.png`, size: s, kind: 'shape' });
+      out.push({ path: `android/mipmap-${d}/ic_launcher.png`, size: s, kind: 'shape' }, { path: `android/mipmap-${d}/ic_launcher_round.png`, size: s, kind: 'round' });
       for (const layer of ['background', 'foreground', ...(mono ? ['monochrome'] as const : [])] as const) {
         out.push({ path: `android/mipmap-${d}/ic_launcher_${layer}.png`, size: (s * 108) / 48, kind: layer });
       }
