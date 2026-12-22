@@ -25,6 +25,8 @@
 //   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
 //   public/tools/logo-intro.webp             1600x900 a frame of the logo intro (home page card)
 //   public/og/logo-intro-tool.jpg            1200x630 share card for the logo intro
+//   public/tools/pattern-<page>.webp         1200x900 picture of each pattern page, -2 to -4 its other colours (640x480)
+//   public/og/pattern-<page>.jpg             1200x630 share card of each pattern page
 //   public/tools/sample-desktop.webp         samples shown in the mockup studio before pictures are added
 //   public/tools/sample-phone.webp
 //   public/tools/mockup.webp                 1600x900 picture of the mockup studio (home page card)
@@ -465,6 +467,32 @@ if (!only.length || only.includes('tools') || only.includes('pattern')) {
     }, [png, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
+  // Each pattern page: its four colour pairs, six pages at a time.
+  await p.goto(`${BASE}/capture`);
+  await p.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
+  const queue = await p.evaluate(() => window.capturePatterns);
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    const q = await ctx.newPage();
+    for (let slug = queue.shift(); slug; slug = queue.shift()) {
+      for (const look of [0, 1, 2, 3]) {
+        await q.goto(`${BASE}/tools/pattern?template=${slug}&look=${look}`);
+        const style = await q.getByRole('img', { name: / (pattern|texture)$/ }).getAttribute('style');
+        const sizes = look ? [[640, 480, 'webp', `public/tools/pattern-${slug}-${look + 1}.webp`]] : [[1200, 900, 'webp', `public/tools/pattern-${slug}.webp`], [1200, 630, 'jpeg', `public/og/pattern-${slug}.jpg`]];
+        for (const [w, h, type, file] of sizes) {
+          await q.setViewportSize({ width: w, height: h });
+          await q.setContent('<body style="margin:0"><div style="height:100vh"></div></body>');
+          await q.evaluate((s) => { document.querySelector('div').style.cssText = `${s};height:100vh`; }, style);
+          const png = (await q.screenshot()).toString('base64');
+          const out = await q.evaluate(async ([b64, tt]) => {
+            const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+            const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+            return c.toDataURL(`image/${tt}`, 0.82).split(',')[1];
+          }, [png, type]);
+          await writeFile(file, Buffer.from(out, 'base64'));
+        }
+      }
+    }
+  }));
   await ctx.close();
 }
 

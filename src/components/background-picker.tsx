@@ -38,6 +38,8 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
               </li>
             ))}
           </ul>
+          {/* A plain link, as to every tool: they start on a full load. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           {!hasPattern && <p className="text-xs text-muted-foreground">A pattern you make in the <a className="underline underline-offset-2" href="/tools/pattern">Patterns tool</a> shows here too.</p>}
         </>
       ) : (

@@ -9,6 +9,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { randomHex } from '@/engine/color';
+import { patternPageBySlug } from '@/data/pattern-pages';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing } from '@/lib/ui';
@@ -43,7 +44,14 @@ function ColourField({ label, hex, recent, onChange, onClose, disabled }: { labe
 
 export function PatternTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<PatternSettings>(() => readStored(DRAFT_KEY, isPattern) ?? defaultPattern());
+  const [set, setSet] = useState<PatternSettings>(() => {
+    // A pattern page opens the tool with ?template=<slug>&look=<n>: that pattern, in those colours.
+    const q = new URLSearchParams(location.search), page = patternPageBySlug(q.get('template'));
+    if (!page) return readStored(DRAFT_KEY, isPattern) ?? defaultPattern();
+    const [ink, ground] = page.looks[Number(q.get('look'))] ?? page.looks[0], { size, weight } = patternById(page.id);
+    return { id: page.id, ink, ground, clear: false, size, weight, seed: 1 };
+  });
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [output, setOutput] = useState<Output>('svg');
   const [recent, setRecent] = useState<string[]>(loadRecent);
   const [busy, setBusy] = useState(false);

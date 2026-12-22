@@ -14,7 +14,7 @@ import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS } from '@/lib/backgrounds';
-import { drawStill, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
@@ -77,7 +77,7 @@ export function ScreenshotTool() {
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
-  const bg = [...offer.gradients, ...offer.patterns].find((b) => b.id === shot.bg) ?? BACKGROUNDS[0];
+  const bg = findBackground(offer, shot.bg) ?? BACKGROUNDS[0];
   const size = sizeOf(shot);
   const image = shot.mode === 'screenshot' ? shotImage : logo;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -213,7 +213,7 @@ export function ScreenshotTool() {
     </button>
   );
 
-  const backgroundPanel = <BackgroundPicker backgrounds={offer.gradients} patterns={offer.patterns} value={shot.bg} onPick={(id) => update({ bg: id })} hasDraft={offer.hasDraft} hasPattern={offer.hasPattern} />;
+  const backgroundPanel = <BackgroundPicker {...pickerProps(offer)} value={shot.bg} onPick={(id) => update({ bg: id })} />;
 
   const contentPanel = (
     <div className="flex flex-col gap-4">

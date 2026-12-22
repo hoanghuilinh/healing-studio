@@ -1,14 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { renderToBlob } from '@/engine/renderer';
-import { BACKGROUNDS, draftBackground, type Background } from '@/lib/backgrounds';
+import { BACKGROUNDS } from '@/lib/backgrounds';
+import { drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
 import { ico, pngRgb, zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -22,9 +22,8 @@ const SMALL = [180, 64, 32, 16];
 
 const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
 
-async function drawBackground(bg: Background) {
-  return createImageBitmap(await renderToBlob(bg.design(), 1024, 1024));
-}
+/** Icons are seen small: patterns are drawn three times as large, so their shapes stay clear. */
+const drawBackground = (bg: StillBackground) => drawStill(bg, 1024, 1024, { zoom: 3 });
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -57,10 +56,9 @@ export function AppIconTool() {
   const [appName, setAppName] = useState('My app');
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [draft] = useState(draftBackground);
-  const backgrounds = useMemo(() => (draft ? [draft, ...BACKGROUNDS] : BACKGROUNDS), [draft]);
-  const bg = backgrounds.find((b) => b.id === set.bg) ?? BACKGROUNDS[0];
-  const [bitmap, setBitmap] = useState<{ id: string; image: ImageBitmap } | null>(null);
+  const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
+  const bg = findBackground(offer, set.bg) ?? BACKGROUNDS[0];
+  const [bitmap, setBitmap] = useState<{ id: string; image: HTMLCanvasElement } | null>(null);
   const [font, setFont] = useState<string | null>(null);
   const mainRef = useRef<HTMLCanvasElement>(null);
   const smallRefs = useRef<(HTMLCanvasElement | null)[]>([]);
@@ -280,7 +278,7 @@ export function AppIconTool() {
             </ul>
           </>
         }
-        left={{ id: 'background', label: 'Background', node: <BackgroundPicker backgrounds={backgrounds} value={set.bg} onPick={(id) => update({ bg: id })} hasDraft={!!draft} /> }}
+        left={{ id: 'background', label: 'Background', node: <BackgroundPicker {...pickerProps(offer)} value={set.bg} onPick={(id) => update({ bg: id })} /> }}
         right={[
           { id: 'logo', label: 'Logo', node: logoPanel },
           { id: 'shape', label: 'Shape', node: shapePanel },

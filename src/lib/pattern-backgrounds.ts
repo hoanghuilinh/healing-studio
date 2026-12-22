@@ -1,4 +1,4 @@
-// Patterns as backgrounds, for the tools that place a still picture on one (screenshots, mockups).
+// Patterns as backgrounds, for the tools that place a still picture on one (screenshots, mockups, icons, wallpapers).
 import { renderToCanvas } from '@/engine/renderer';
 import { draftBackground, type Background } from '@/lib/backgrounds';
 import { readStored, toolKey } from '@/lib/storage';
@@ -44,12 +44,21 @@ export function stillBackgrounds(all: Background[]) {
   };
 }
 
+/** What the picker needs, from what is on offer. */
+export const pickerProps = (o: ReturnType<typeof stillBackgrounds>) => ({ backgrounds: o.gradients, patterns: o.patterns, hasDraft: o.hasDraft, hasPattern: o.hasPattern });
+
+export const findBackground = (o: ReturnType<typeof stillBackgrounds>, id: string): StillBackground | undefined =>
+  o.gradients.find((b) => b.id === id) ?? o.patterns.find((b) => b.id === id);
+
 // A pattern keeps the same number of repeats at any size, so the preview matches the export.
 const REPEATS_AT = 1200;
 
-/** Draws a background w by h. Gradients are soft, so `soft` draws them smaller to save time. */
-export function drawStill(bg: StillBackground, w: number, h: number, soft = 1): Promise<HTMLCanvasElement> {
+/**
+ * Draws a background w by h. Gradients are soft, so `soft` draws them smaller to save time;
+ * `zoom` enlarges a pattern, for pictures that are seen small (icons).
+ */
+export function drawStill(bg: StillBackground, w: number, h: number, { soft = 1, zoom = 1 } = {}): Promise<HTMLCanvasElement> {
   return isPatternBackground(bg)
-    ? fillCanvas(bg.pattern, w, h, Math.max(w, h) / REPEATS_AT)
+    ? fillCanvas(bg.pattern, w, h, (zoom * Math.max(w, h)) / REPEATS_AT)
     : renderToCanvas(bg.design(), Math.round(w * soft), Math.round(h * soft));
 }

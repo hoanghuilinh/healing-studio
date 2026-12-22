@@ -10,7 +10,7 @@ import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { whenIdle, type ImageType } from '@/engine/renderer';
 import { BACKGROUNDS } from '@/lib/backgrounds';
-import { drawStill, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
 import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, isMockup, pictureFor, type MockupSettings } from '@/lib/mockup/scene';
@@ -69,7 +69,7 @@ export function MockupTool() {
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
-  const bg = [...offer.gradients, ...offer.patterns].find((b) => b.id === m.bg) ?? BACKGROUNDS[0];
+  const bg = findBackground(offer, m.bg) ?? BACKGROUNDS[0];
   const size = OUTPUT_SIZES[m.size];
   const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
   const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
@@ -97,7 +97,7 @@ export function MockupTool() {
   useEffect(() => {
     if (!ready) return;
     let live = true;
-    drawStill(bg, pw, ph, 0.5).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => undefined);
+    drawStill(bg, pw, ph, { soft: 0.5 }).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => undefined);
     return () => { live = false; };
   }, [ready, bg, pw, ph, previewKey]);
 
@@ -132,7 +132,7 @@ export function MockupTool() {
     c.width = size.w; c.height = size.h;
     const ctx = c.getContext('2d')!;
     if (type === 'image/jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size.w, size.h); }
-    const bitmap = await drawStill(bg, size.w, size.h, 0.5);
+    const bitmap = await drawStill(bg, size.w, size.h, { soft: 0.5 });
     drawMockup(ctx, size.w, size.h, m, bitmap, (it) => pictureFor(it, added, samples), gl);
     return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
   };
@@ -275,7 +275,7 @@ export function MockupTool() {
         right={[
           { id: 'pictures', label: 'Pictures', node: picturesPanel },
           { id: 'device', label: 'Device', node: devicePanel },
-          { id: 'background', label: 'Background', node: <BackgroundPicker backgrounds={offer.gradients} patterns={offer.patterns} value={m.bg} onPick={(id) => update({ bg: id })} hasDraft={offer.hasDraft} hasPattern={offer.hasPattern} /> },
+          { id: 'background', label: 'Background', node: <BackgroundPicker {...pickerProps(offer)} value={m.bg} onPick={(id) => update({ bg: id })} /> },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
         actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
