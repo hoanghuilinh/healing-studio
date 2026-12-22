@@ -2,7 +2,7 @@
 
 // Small controls the code tools share: Colour scales, Shadows, Easing.
 import { useState, type ReactNode } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { LazyPopover } from '@/components/lazy-popover';
 import { Icon } from '@/components/icon';
 import { ratioText } from '@/engine/color';
 import { ColorPicker } from '@/components/color-picker';
@@ -44,17 +44,19 @@ export function Check({ checked, onChange, title, children }: { checked: boolean
 /** One colour as a wide button that opens the picker. */
 export function ColourField({ label, hex, onChange, disabled }: { label: string; hex: string; onChange: (hex: string) => void; disabled?: boolean }) {
   const [recent, setRecent] = useState<string[]>(loadRecent);
+  const [open, setOpen] = useState(false);
   return (
-    <Popover onOpenChange={(open) => { setRecent(open ? loadRecent() : addRecent(loadRecent(), hex)); }}>
-      <PopoverTrigger disabled={disabled} className={`flex h-11 items-center gap-2.5 rounded-full bg-muted pr-4 pl-1.5 text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-40 ${focusRing}`}>
+    <LazyPopover
+      open={open} onOpenChange={(o) => { setOpen(o); setRecent(o ? loadRecent() : addRecent(loadRecent(), hex)); }}
+      side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour"
+      trigger={{ disabled, className: `flex h-11 items-center gap-2.5 rounded-full bg-muted pr-4 pl-1.5 text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-40 ${focusRing}`, children: <>
         <span className="size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(127_127_127/0.4)]" style={{ background: hex }} />
         <span>{label}<span className="sr-only"> colour</span></span>
         <span className="ml-auto font-mono text-xs text-muted-foreground">{hex}</span>
-      </PopoverTrigger>
-      <PopoverContent side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour">
-        <ColorPicker name={label} hex={hex} recent={recent} onChange={onChange} />
-      </PopoverContent>
-    </Popover>
+      </> }}
+    >
+      <ColorPicker name={label} hex={hex} recent={recent} onChange={onChange} />
+    </LazyPopover>
   );
 }
 

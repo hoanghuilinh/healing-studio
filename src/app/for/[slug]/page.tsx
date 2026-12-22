@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { COLLECTIONS, collectionBySlug } from '@/data/collections';
+import { examplesOf } from '@/data/examples';
 import { toolBySlug } from '@/data/tools';
 import { ToolCards } from '@/components/tool-cards';
 import { siteUrl } from '@/lib/site';
@@ -88,6 +89,20 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
               ))}
             </div>
           </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="text-2xl font-semibold tracking-tight">Start from an example</h2>
+          <dl className="mt-5 grid gap-x-10 gap-y-7 md:grid-cols-2">
+            {tools.map((t) => ({ t, pages: examplesOf(t.slug) })).filter((x) => x.pages.length > 0).map(({ t, pages }) => (
+              <div key={t.slug}>
+                <dt className="text-[15px] font-semibold">{t.name}</dt>
+                <dd className="mt-2.5 flex flex-wrap gap-2">
+                  {pages.map((e) => <Link key={e.href} href={e.href} className="inline-flex min-h-9 items-center rounded-full bg-muted px-3.5 py-1.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{e.title}</Link>)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section className="mt-14">
