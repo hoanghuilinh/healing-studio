@@ -12,6 +12,7 @@ import { WALLPAPER_PAGES, wallpaperImage } from '@/data/wallpaper-pages';
 import { SIZES } from '@/tools/wallpaper/wallpaper';
 import { EFFECT_PAGES } from '@/data/effect-pages';
 import { PALETTE_PAGES } from '@/data/palette-pages';
+import { LOGO_INTRO_PAGES } from '@/data/logo-intro-pages';
 import { ICON_PAGES } from '@/data/icon-pages';
 import { GRID_PAGES } from '@/data/grid-pages';
 import { PATTERN_PAGES } from '@/data/pattern-pages';
@@ -32,6 +33,7 @@ declare global {
     captureEffects?: { slug: string; looks: number }[];
     captureWallpapers?: { slug: string; kind: string; label: string; images: { src: string; width: number; height: number }[] }[];
     /** Showcase video templates: slug, the moment of the example picture, and whether it wants phone screens. */
+    captureIntros?: { slug: string; still: number; frames: number[] }[];
     captureShowcase?: { slug: string; still: number; phone: boolean }[];
     captureTemplates?: { slug: string; sample: 'screenshot' | 'logo'; phone: boolean }[];
     capturePages?: { slug: string; style: string; title: string; heroPalette: string; variants: { key: string; palette: string; soften?: number }[] }[];
@@ -56,6 +58,7 @@ export function Capture() {
     window.captureIcons = { icons: ICON_PAGES.map((p) => p.slug), grids: GRID_PAGES.map((p) => p.slug), palettes: PALETTE_PAGES.map((p) => p.slug) };
     window.capturePatterns = PATTERN_PAGES.map((p) => p.slug);
     window.captureMockups = MOCKUP_TEMPLATES.map((t) => t.slug);
+    window.captureIntros = LOGO_INTRO_PAGES.map((t) => ({ slug: t.slug, still: t.still, frames: t.frames }));
     window.captureShowcase = SHOWCASE_TEMPLATES.map((t) => ({ slug: t.slug, still: t.still, phone: t.motion.scenes.some((x) => x.frame === 'phone') }));
     window.captureTemplates = SCREENSHOT_TEMPLATES.map((t) => ({ slug: t.slug, sample: t.sample, phone: t.shot.frame === 'phone' }));
     window.capturePages = STYLE_PAGES.map((p) => ({ slug: p.slug, style: p.style.id, title: p.title, heroPalette: p.heroPalette, variants: p.variants }));

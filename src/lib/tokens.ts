@@ -45,9 +45,12 @@ export function toSwatchSvg(swatches: Swatch[], perRow = swatches.length): strin
 export const tokenOf = (hex: string) => ({ $value: { colorSpace: 'srgb', components: hexToRgb(hex).map((v) => +v.toFixed(4)), alpha: 1, hex: hex.toLowerCase() } });
 
 /** The palette as text; the PNG card is drawn by drawCard instead. */
+/** Tailwind has its own black and white: a colour that is only close to one must not replace it. */
+const notBuiltIn = (s: Swatch) => (/^(black|white)$/i.test(s.name) && !/^#(000000|FFFFFF)$/i.test(s.hex) ? { ...s, name: `Near ${s.name.toLowerCase()}` } : s);
+
 export function toCode(swatches: Swatch[], format: Exclude<Format, 'png'>, notation: Notation, perRow?: number): string {
   if (format === 'css') return `:root {\n${lines(swatches, '', notation)}\n}\n`;
-  if (format === 'tailwind') return `@import "tailwindcss";\n\n@theme {\n${lines(swatches, 'color-', notation)}\n}\n`;
+  if (format === 'tailwind') return `@import "tailwindcss";\n\n@theme {\n${lines(swatches.map(notBuiltIn), 'color-', notation)}\n}\n`;
   if (format === 'svg') return toSwatchSvg(swatches, perRow);
   const palette = Object.fromEntries(swatches.map((s) => [slug(s.name), tokenOf(s.hex)]));
   return JSON.stringify({ palette: { $type: 'color', ...palette } }, null, 2) + '\n';

@@ -27,7 +27,8 @@ const askedLook = () => {
 const gradientColours = () => {
   const d = readStored('gs-draft-v1', (v): v is { colours: { hex: string }[] } => Array.isArray((v as { colours?: unknown } | null)?.colours));
   const list = (d?.colours ?? []).map((c) => c?.hex).filter((h) => typeof h === 'string' && /^#[0-9A-F]{6}$/i.test(h));
-  return list.length >= 2 ? list.slice(0, MAX_MAP) : null;
+  // More than fit: evenly from the first to the last, so that neither end is lost.
+  return list.length < 2 ? null : list.length <= MAX_MAP ? list : Array.from({ length: MAX_MAP }, (_, i) => list[Math.round((i * (list.length - 1)) / (MAX_MAP - 1))]);
 };
 const SAMPLE = '/tools/screenshot.webp';
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
@@ -255,10 +256,15 @@ export function ImageEffectsTool() {
           {fx.ownMap.map((h, i, all) => (
             <div key={i} className="flex items-center gap-1 [&>button:first-child]:flex-1">
               <ColourField label={`Colour ${i + 1}`} hex={h} onChange={(v) => update({ ownMap: all.map((x, k) => (k === i ? v : x)) })} />
-              <button className={iconBtn} disabled={all.length <= 2} onClick={() => update({ ownMap: all.filter((_, k) => k !== i) })} aria-label={`Remove colour ${i + 1}`} title="Remove"><Icon name="xmark" /></button>
+              <button className={iconBtn} disabled={all.length <= 2} onClick={(e) => {
+                // The button goes with its colour: the focus moves on to the one that adds a colour.
+                const add = e.currentTarget.parentElement?.parentElement?.querySelector<HTMLElement>('[data-add]');
+                update({ ownMap: all.filter((_, k) => k !== i) });
+                setTimeout(() => add?.focus());
+              }} aria-label={`Remove colour ${i + 1}`} title="Remove"><Icon name="xmark" /></button>
             </div>
           ))}
-          <button className={`${btn} self-start`} disabled={fx.ownMap.length >= MAX_MAP} onClick={() => update({ ownMap: [...fx.ownMap!, '#FFFFFF'] })}><Icon name="plus" />Add a colour</button>
+          <button data-add className={`${btn} self-start`} disabled={fx.ownMap.length >= MAX_MAP} onClick={() => update({ ownMap: [...fx.ownMap!, '#FFFFFF'] })}><Icon name="plus" />Add a colour</button>
           <p className="text-xs text-muted-foreground">Darker colours go to the shadows, lighter ones to the highlights, in any order you add them.</p>
         </div>
       )}

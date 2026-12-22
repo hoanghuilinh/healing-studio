@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { preload } from 'react-dom';
+import { LOGO_INTRO_PAGES } from '@/data/logo-intro-pages';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
 import { LogoIntroLoader } from './loader';
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   'Add your logo: drop it on the page, paste it, or press Add logo. SVG works best; until then a sample logo plays.',
-  'Pick how it comes in: Pop, Wipe, Shine, Focus or Spin, and type your name and a line to rise in under it.',
+  'Pick how it comes in: Draw, Pop, Wipe, Shine, Focus or Spin, and type your name and a line to rise in under it.',
   'Add an end card with your web address, choose the gradient behind it and the shape: 16:9, square or story.',
   'Press Export video for MP4, WebM or a looping GIF, ready for the start or end of your videos.',
 ];
@@ -85,6 +87,12 @@ export default function LogoIntroPage() {
             </div>
           </div>
         </div>
+        <h3 className="mt-10 text-lg font-semibold tracking-tight">Start from a template</h3>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {LOGO_INTRO_PAGES.map((p) => (
+            <li key={p.slug}><Link href={`/tools/logo-intro/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{p.title.replace(/ maker$/, '')}</Link></li>
+          ))}
+        </ul>
       </section>
       <SiteFooter />
       {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}

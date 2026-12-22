@@ -25,6 +25,8 @@ const SAME = 0.05;
 // Lightness spans 0..1 but the two colour axes only about ±0.3: stretched, so that two hues
 // of one lightness count as further apart than two shades of one hue.
 const HUE = 2;
+/** A step from one pixel to the next that is larger than this is an edge, not a gradient. */
+const BLEND = 0.06;
 const near = (a: Lab, b: Lab) => (a[0] - b[0]) ** 2 + (HUE * (a[1] - b[1])) ** 2 + (HUE * (a[2] - b[2])) ** 2;
 
 /** How much a group of alike pixels counts, given how many there are and how colourful they are. */
@@ -48,16 +50,39 @@ function nearest(lab: Lab, centres: Lab[]) {
   return { i: best, d };
 }
 
+/**
+ * Whether a pixel is only the soft edge between two colours: unlike the pixels on either side of
+ * it, and in between them. Such a blend is not a colour of the picture (black on white has no grey).
+ */
+function isBlend(labs: (Lab | null)[], i: number, width: number) {
+  const p = labs[i]!, x = i % width;
+  if (x === 0 || x === width - 1) return false;
+  return [1, width, width + 1, width - 1].some((step) => {
+    const a = labs[i - step], b = labs[i + step];
+    if (!a || !b) return false;
+    const da = Math.sqrt(near(a, p)), db = Math.sqrt(near(p, b));
+    return Math.min(da, db) > BLEND && da + db < 1.15 * Math.sqrt(near(a, b));
+  });
+}
+
 /** Up to `count` colours of the picture, the most used first. The same picture always gives the same ones. */
 export function extractPalette({ data, width, height }: ImageData, count: number, look: Look): Pick[] {
-  // Alike pixels share a bin (32 steps a channel), so the grouping works on a few thousand at most.
-  const labs: (Lab | null)[] = new Array(width * height).fill(null);
-  const bins = new Map<number, Bin>();
-  for (let i = 0; i < labs.length; i++) {
+  const all: (Lab | null)[] = new Array(width * height).fill(null);
+  for (let i = 0; i < all.length; i++) {
     const [r, g, b, a] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]];
     if (a < 128) continue; // the see-through part of a logo is not one of its colours
-    const lab = rgbToLab([r / 255, g / 255, b / 255]);
-    labs[i] = lab;
+    all[i] = rgbToLab([r / 255, g / 255, b / 255]);
+  }
+  // Without the blends along edges, unless that would leave nothing.
+  const clean = all.map((lab, i) => (lab && !isBlend(all, i, width) ? lab : null));
+  const labs = clean.some(Boolean) ? clean : all;
+
+  // Alike pixels share a bin (32 steps a channel), so the grouping works on a few thousand at most.
+  const bins = new Map<number, Bin>();
+  for (let i = 0; i < labs.length; i++) {
+    const lab = labs[i];
+    if (!lab) continue;
+    const [r, g, b] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
     const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
     const bin = bins.get(key);
     if (bin) { bin.n++; for (let k = 0; k < 3; k++) bin.lab[k] += lab[k]; }

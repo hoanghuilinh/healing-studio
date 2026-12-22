@@ -21,7 +21,7 @@ function find(words: string[]): ToolCard[] {
 const MOST = 18; // examples shown at once
 
 /** A search box over the home page's groups: they make way for the results while there is something in it. */
-export function ToolSearch({ examples, children }: { examples: { href: string; title: string; find: string }[]; children: ReactNode }) {
+export function ToolSearch({ examples, children }: { examples: { href: string; title: string; full: string; find: string }[]; children: ReactNode }) {
   const [query, setQuery] = useState('');
   const [all, setAll] = useState(false);
   const words = wordsOf(query), found = words.length ? find(words) : null;
@@ -29,7 +29,7 @@ export function ToolSearch({ examples, children }: { examples: { href: string; t
   const pages = found ? examples.filter((e) => words.every((w) => plain(`${e.title} ${e.find}`).includes(w)))
     .sort((a, b) => Number(inTitle(b)) - Number(inTitle(a))) : [];
   // Enter opens an example only when it is named in full, and no tool has those words in its name.
-  const first = (found?.[0] && inName(found[0], words) ? found[0] : undefined) ?? pages.find((e) => plain(e.title) === words.join(' ')) ?? found?.[0] ?? pages[0], count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  const first = (found?.[0] && inName(found[0], words) ? found[0] : undefined) ?? pages.find((e) => [e.title, e.full].some((t) => plain(t) === words.join(' '))) ?? found?.[0] ?? pages[0], count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
   return (
     <>
       <form role="search" className="mt-6 max-w-md" onSubmit={(e) => { e.preventDefault(); if (first) location.assign(first.href); }}>
