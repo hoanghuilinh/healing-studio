@@ -19,6 +19,8 @@
 //   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
+//   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
+//   public/og/pattern-tool.jpg               1200x630 share card for the patterns
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
 //   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
 //   public/tools/logo-intro.webp             1600x900 a frame of the logo intro (home page card)
@@ -432,6 +434,35 @@ if (!only.length || only.includes('tools') || only.includes('wallpaper')) {
       g.drawImage(document.querySelector('canvas[role=img]'), (ww - 1600 * k) / 2, (hh - 1000 * k) / 2, 1600 * k, 1000 * k);
       return c.toDataURL(tt, 0.86).split(',')[1];
     }, [w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
+  }
+  await ctx.close();
+}
+
+// Patterns: six of them side by side, each set up in the tool.
+if (!only.length || only.includes('tools') || only.includes('pattern')) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  const cells = [];
+  for (const [id, ink, ground, size, weight] of [
+    ['waves', '#3A5BFF', '#EEF1FF', 72, 0.2], ['cubes', '#8C3B7A', '#FBE3F1', 90, 0.7], ['polka', '#FFF4DC', '#E4572E', 84, 0.4],
+    ['honeycomb', '#0F6B5C', '#D9F2EA', 72, 0.12], ['confetti', '#FFC76B', '#2A1B4D', 260, 0.4], ['scales', '#F9D5DC', '#B02A50', 80, 0.14],
+  ]) {
+    await p.goto(`${BASE}/tools/pattern`);
+    await p.evaluate((v) => localStorage.setItem('gs-pattern-draft-v1', v), JSON.stringify({ id, ink, ground, clear: false, size, weight, seed: 4 }));
+    await p.reload();
+    cells.push(await p.getByRole('img', { name: / pattern$/ }).getAttribute('style'));
+  }
+  for (const [w, h, type, file] of [[1600, 900, 'webp', 'public/tools/pattern.webp'], [1200, 630, 'jpeg', 'public/og/pattern-tool.jpg']]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);height:100vh"></body>`);
+    await p.evaluate((styles) => styles.forEach((s) => { const d = document.createElement('div'); d.setAttribute('style', s); document.body.append(d); }), cells);
+    const png = (await p.screenshot()).toString('base64');
+    const out = await p.evaluate(async ([b64, tt]) => {
+      const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+      return c.toDataURL(`image/${tt}`, 0.86).split(',')[1];
+    }, [png, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
   await ctx.close();

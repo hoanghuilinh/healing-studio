@@ -17,6 +17,8 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Colour scales: a brand colour in eleven steps, 50 to 950, each made to meet a contrast ratio, as CSS, a Tailwind theme, design tokens or SVG.' },
       { tag: 'new', text: 'Colour scales show in a small interface, light and dark, and tell you which text is hard to read.' },
       { tag: 'new', text: 'Wallpapers: one gradient for your phone, tablet and computer, each drawn at its exact size, in one ZIP.' },
+      { tag: 'new', text: 'Patterns: 14 patterns and 4 textures in your colours that repeat without a seam, as an SVG or PNG tile, CSS or a 4K picture.' },
+      { tag: 'new', text: 'Export in the gradient tool has Make wallpapers: your gradient, as you see it, for every screen.' },
       { tag: 'improved', text: 'Gradient videos are drawn frame by frame: MP4 or WebM, no dropped frames on slow machines, and a Stop button.' },
       { tag: 'improved', text: 'Mockup studio: the export buttons wait until the scene is ready, so an early press no longer fails.' },
       { tag: 'improved', text: 'Links to Image effects, Showcase video, Logo intro and Mockup studio now show their own picture when shared.' },

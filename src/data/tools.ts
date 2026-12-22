@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export interface ToolCard {
   slug: ToolSlug;
@@ -29,6 +29,8 @@ export const TOOLS: ToolCard[] = [
     text: 'Your brand colour in eleven steps, 50 to 950, each made to meet a contrast ratio. Export CSS, Tailwind or design tokens.' },
   { slug: 'wallpaper', name: 'Wallpapers', href: '/tools/wallpaper', image: '/tools/wallpaper.webp', cta: 'Open wallpapers',
     text: 'One gradient as a matching set for your phone, tablet and computer, each drawn at its exact size. JPG or PNG, in one ZIP.' },
+  { slug: 'pattern', name: 'Patterns', href: '/tools/pattern', image: '/tools/pattern.webp', cta: 'Open patterns',
+    text: 'Dots, waves, honeycomb, cubes, grain and paper in your colours, repeating without a seam. SVG, PNG or CSS.' },
   { slug: 'showcase-video', name: 'Showcase video', href: '/tools/showcase-video', image: '/tools/showcase-video.webp', cta: 'Open the video maker',
     text: 'Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles and a moving gradient.' },
   { slug: 'logo-intro', name: 'Logo intro', href: '/tools/logo-intro', image: '/tools/logo-intro.webp', cta: 'Open the logo intro maker',

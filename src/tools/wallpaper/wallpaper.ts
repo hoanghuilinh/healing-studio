@@ -38,6 +38,8 @@ export interface WallSettings {
   bg: string;
   /** Which moment of the moving gradient, 0 to 1. */
   moment: number;
+  /** Where in time your own gradient was when it came over from the gradient tool, in seconds. */
+  start?: number;
   /** Black laid over the gradient, 0 to 0.7, so icons stand out. */
   dim: number;
   /** Show a clock and a dock in the preview. */
@@ -50,7 +52,7 @@ export function isWall(v: unknown): v is WallSettings {
   if (typeof v !== 'object' || !v) return false;
   const s = v as Record<string, unknown>;
   const within = (x: unknown, max: number) => typeof x === 'number' && x >= 0 && x <= max;
-  return typeof s.bg === 'string' && within(s.moment, 1) && within(s.dim, 0.7) && typeof s.screen === 'boolean'
+  return typeof s.bg === 'string' && within(s.moment, 1) && (s.start === undefined || within(s.start, 1e6)) && within(s.dim, 0.7) && typeof s.screen === 'boolean'
     && (s.type === 'jpg' || s.type === 'png') && Array.isArray(s.sizes) && s.sizes.every((x) => typeof x === 'string');
 }
 
@@ -59,8 +61,8 @@ export const STILL: ReadonlySet<StyleId> = new Set<StyleId>(['kasane', 'linear',
 
 const SECONDS = 24;
 /** One wallpaper, at most as large as the graphics chip can draw. */
-export async function drawWallpaper(d: Design, w: number, h: number, set: Pick<WallSettings, 'moment' | 'dim'>): Promise<HTMLCanvasElement> {
-  const c = await renderToCanvas(d, w, h, set.moment * SECONDS);
+export async function drawWallpaper(d: Design, w: number, h: number, set: Pick<WallSettings, 'moment' | 'dim' | 'start'>): Promise<HTMLCanvasElement> {
+  const c = await renderToCanvas(d, w, h, (set.start ?? 0) + set.moment * SECONDS);
   if (set.dim > 0) {
     const g = c.getContext('2d')!;
     g.fillStyle = `rgb(0 0 0 / ${set.dim})`;

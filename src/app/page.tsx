@@ -8,7 +8,7 @@ import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
 
 export const metadata: Metadata = {
   title: 'Healing Studio: free design tools in your browser',
-  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid, an app icon maker, image effects, colour palettes from a picture, accessible colour scales, wallpapers, a showcase video maker, a logo intro maker and a mockup studio. No sign-up, your files never leave your device.',
+  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid, an app icon maker, image effects, colour palettes from a picture, accessible colour scales, wallpapers, seamless patterns, a showcase video maker, a logo intro maker and a mockup studio. No sign-up, your files never leave your device.',
   alternates: { canonical: '/' },
 };
 
@@ -18,10 +18,6 @@ export const metadata: Metadata = {
 const forwardOldLinks = `if(location.hash.length>1)location.replace('${GRADIENT_TOOL}'+location.hash)`;
 
 /** Ideas kept for later in docs/ke-hoach-v3.md: shown as ideas, not promises. */
-const NEXT = [
-  { name: 'Patterns and textures', text: 'Grain, noise and repeating patterns to download as tiles.' },
-];
-
 // Tells search engines this is a set of tools, and which ones are ready.
 const jsonLd = [
   {
@@ -66,16 +62,8 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="next" className="mt-14">
-          <h2 id="next" className="text-2xl font-semibold tracking-tight">Ideas we are exploring</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Tools we may build next, the same way: free and in your browser. Tell us which one you want with Report an issue.</p>
-          <ul className="mt-5 grid gap-4 sm:max-w-xl">
-            {NEXT.map((t) => (
-              <li key={t.name} className="flex flex-col gap-1 rounded-2xl bg-muted p-4">
-                <span className="text-[15px] font-semibold">{t.name}</span>
-                <span className="text-sm text-muted-foreground">{t.text}</span>
-              </li>
-            ))}
-          </ul>
+          <h2 id="next" className="text-2xl font-semibold tracking-tight">What should we make next?</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Missing a tool? Tell us with Report an issue at the bottom of this page.</p>
         </section>
       </main>
       <SiteFooter />

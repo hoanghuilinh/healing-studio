@@ -7,7 +7,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
+import { BACKGROUNDS, DRAFT_BG, draftBackground } from '@/lib/backgrounds';
 import { zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -20,7 +20,12 @@ const checkbox = `size-4 flex-none accent-foreground ${focusRing}`;
 
 export function WallpaperTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<WallSettings>(() => readStored(DRAFT_KEY, isWall) ?? defaultWall(BACKGROUNDS[0].id));
+  const [set, setSet] = useState<WallSettings>(() => {
+    const saved = readStored(DRAFT_KEY, isWall) ?? defaultWall(BACKGROUNDS[0].id);
+    // "Make wallpapers" in the gradient tool: that gradient, at the moment it showed.
+    const q = new URLSearchParams(location.search), at = Number(q.get('at'));
+    return q.get('from') === 'gradient' ? { ...saved, bg: DRAFT_BG, moment: 0, start: at >= 0 && at <= 1e6 ? at : 0 } : saved;
+  });
   const [draft] = useState(draftBackground);
   const backgrounds = useMemo(() => (draft ? [draft, ...BACKGROUNDS] : BACKGROUNDS), [draft]);
   const bg = backgrounds.find((b) => b.id === set.bg) ?? BACKGROUNDS[0];
@@ -36,19 +41,21 @@ export function WallpaperTool() {
 
   const update = (patch: Partial<WallSettings>) => setSet((s) => ({ ...s, ...patch }));
   useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   useEffect(() => {
     const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
     document.fonts.load(`600 40px ${family}`).catch(() => undefined).then(() => setFont(family));
   }, []);
 
   const { moment, dim } = set;
+  const start = bg.id === DRAFT_BG ? set.start : undefined;
   useEffect(() => {
     let live = true;
     // A short wait, so dragging a slider draws the last position and not every one on the way.
     const id = setTimeout(async () => {
       try {
         const d = bg.design();
-        const draw = (k: Kind) => drawWallpaper(d, SCREENS[k].w, SCREENS[k].h, { moment, dim });
+        const draw = (k: Kind) => drawWallpaper(d, SCREENS[k].w, SCREENS[k].h, { moment, dim, start });
         const next = { desktop: await draw('desktop'), tablet: await draw('tablet'), phone: await draw('phone') };
         if (live) setPics(next);
       } catch {
@@ -56,7 +63,7 @@ export function WallpaperTool() {
       }
     }, 60);
     return () => { live = false; clearTimeout(id); };
-  }, [bg, moment, dim]);
+  }, [bg, moment, dim, start]);
 
   useEffect(() => {
     const g = canvasRef.current?.getContext('2d');
@@ -65,7 +72,7 @@ export function WallpaperTool() {
 
   const slug = bg.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const fileFor = async (s: Size) => {
-    const c = await drawWallpaper(bg.design(), s.w, s.h, set);
+    const c = await drawWallpaper(bg.design(), s.w, s.h, { moment, dim, start });
     const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), set.type === 'jpg' ? 'image/jpeg' : 'image/png', 0.95));
     const name = `${slug}-${s.id}-${c.width}x${c.height}.${set.type}`;
     c.width = c.height = 0; // gives the memory back at once: a 4K picture holds 33 MB

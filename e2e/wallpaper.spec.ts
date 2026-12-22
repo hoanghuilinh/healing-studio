@@ -65,6 +65,21 @@ test('wallpapers: one picture at its own size, darker when asked, and a ZIP of t
   await expect(page.getByRole('banner').getByRole('button', { name: 'Download 2' })).toBeVisible();
 });
 
+test('wallpapers: Make wallpapers in the gradient tool brings that gradient, at the moment it showed', async ({ page }) => {
+  await page.goto('/tools/gradient');
+  const play = page.getByRole('button', { name: 'Play motion' }), pause = page.getByRole('button', { name: 'Pause motion' });
+  await expect(play.or(pause)).toBeVisible();
+  if (await play.isVisible()) await play.click();
+  await page.waitForTimeout(1000); // lets the gradient move on from its first moment
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'Make wallpapers' }).click();
+  await expect(page).toHaveURL(/\/tools\/wallpaper$/);
+  await expect(page.getByRole('img', { name: /^Your gradient on a computer/ })).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('gs-wallpaper-draft-v1')!));
+  expect(saved.bg).toBe('draft');
+  expect(saved.start).toBeGreaterThan(0);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`wallpapers: no axe violations, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');

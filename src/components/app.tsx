@@ -761,6 +761,13 @@ export function App() {
           onCode={exportCode}
           onCopyImage={copyImage}
           onVideo={exportVideo}
+          onWallpapers={() => {
+            saveDraft(design);
+            // A full page load, like the other hand-overs: the wallpaper tool reads the address and the draft as it opens.
+            const to = `/tools/wallpaper?from=gradient&at=${(stageRef.current?.time() ?? 0).toFixed(2)}`;
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.assign(to);
+          }}
           onStopVideo={() => { stopVideo.current = true; }}
           onCopyCss={() => copy(css.css, 'CSS copied')}
         />
