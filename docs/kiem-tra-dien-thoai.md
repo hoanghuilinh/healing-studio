@@ -23,7 +23,7 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 12. **Mockup studio:** đổi lần lượt 10 cảnh. Thiết bị nghiêng vẽ đúng, không cảnh nào trống.
 13. **UI sounds:** bấm Tap, Success, Error (iPhone: tắt chế độ im lặng). Nghe rõ, không lụp bụp.
 14. **Contrast checker (*):** chọn On a picture, thêm một ảnh trong Photos, kéo dòng chữ bằng ngón tay. Chữ theo tay, trang không cuộn, con số đổi theo.
-15. **Type scale (*):** tab Text, My font, Open a font file, chọn một file TTF hoặc OTF trong Tệp. Chữ mẫu đổi sang font đó; bấm vào ô tên font, màn hình không tự phóng to.
+15. **Type scale (*):** tab Text, My font, Open a font file, chọn một file TTF hoặc OTF trong Tệp. Chữ mẫu đổi sang font đó; bấm vào ô tên font, màn hình không tự phóng to. Tab Export, chọn Picture: ảnh hiện ngay dưới, nhấn giữ thì lưu được, nút chia sẻ mở bảng của máy.
 
 ## C. Cả trang
 

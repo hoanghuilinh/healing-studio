@@ -34,7 +34,8 @@ export function useCanvasFont(weights: string, words: string) {
 }
 
 const segmenter = (granularity: 'word' | 'grapheme') => (typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity }) : null);
-const split = (text: string, by: 'word' | 'grapheme') => {
+/** A text in words, or in letters as people count them: an accent or a joined emoji stays in one piece. */
+export const split = (text: string, by: 'word' | 'grapheme') => {
   const s = segmenter(by);
   return s ? Array.from(s.segment(text), (x) => x.segment) : Array.from(text);
 };
@@ -45,7 +46,7 @@ const OPENING = /[\p{Ps}\p{Pi}]$/u;
 const CLOSING = /^[\p{Pe}\p{Pf}\p{Po}\p{M}ー々ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/u;
 
 /** Where a line may break: at spaces, and between words in scripts without them. */
-function pieces(words: string) {
+export function pieces(words: string) {
   const out: { text: string; spaced: boolean }[] = [];
   for (const word of words.split(/\s+/).filter(Boolean)) {
     if (!UNSPACED.test(word)) { out.push({ text: word, spaced: true }); continue; }
