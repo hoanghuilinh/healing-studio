@@ -17,6 +17,8 @@
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
 //   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
+//   public/tools/color-converter.webp        1600x900 one blue in four notations (`npm run images -- color-converter`)
+//   public/og/color-converter-tool.jpg       1200x630 share card for the colour converter, and one for each of its pages
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
@@ -426,6 +428,65 @@ if (!only.length || only.includes('tools') || only.includes('color-scale')) {
     }, [Object.values(rows), w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
+}
+
+// Colour converter: one blue in the notations people know, and a share card for each page about one conversion.
+if (!only.length || only.includes('tools') || only.includes('color-converter')) {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 } });
+  const p = await ctx.newPage();
+  /** Lays the values over their own colour, as large as they fit. Each row: a word before it (or none) and the value. */
+  const lay = ({ colour, ink, rows, max = 9 }) => p.evaluate(([bg, fg, list, most]) => {
+    document.querySelectorAll('#lay, nextjs-portal').forEach((e) => e.remove()); // the one before, and the dev server's own button
+    const words = list.some(([word]) => word), box = document.createElement('div'), grid = document.createElement('div');
+    box.id = 'lay';
+    box.style.cssText = `position:fixed;inset:0;z-index:99;display:grid;align-content:center;justify-content:start;padding:0 7vw;background:${bg};color:${fg}`;
+    grid.style.cssText = `display:grid;align-items:baseline;grid-template-columns:${words ? 'auto ' : ''}auto;gap:0.42em 0.6em;font-weight:600;font-size:${most}vw;letter-spacing:-0.035em;line-height:1.1;white-space:nowrap`;
+    for (const [word, value] of list) {
+      if (words) grid.append(Object.assign(document.createElement('span'), { textContent: word, style: 'font-size:0.42em;letter-spacing:0;opacity:0.85' }));
+      grid.append(Object.assign(document.createElement('span'), { textContent: value }));
+    }
+    box.append(grid);
+    document.body.append(box);
+    grid.style.fontSize = `${Math.min(most, (most * innerWidth * 0.86) / grid.offsetWidth)}vw`;
+  }, [colour, ink, rows, max]);
+  const inkOn = (colour) => page.evaluate((css) => {
+    const g = document.createElement('canvas').getContext('2d'); g.fillStyle = css; g.fillRect(0, 0, 1, 1);
+    const [r, gr, b] = [...g.getImageData(0, 0, 1, 1).data].map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * gr + 0.0722 * b > 0.179 ? '#000000' : '#FFFFFF';
+  }, colour);
+
+  await p.goto(`${BASE}/tools/color-converter`);
+  await p.getByRole('list', { name: 'This colour in every format' }).waitFor();
+  const formats = await p.getByRole('list', { name: 'This colour in every format' }).getByRole('button').evaluateAll((all) => all.map((b) => [...b.children].slice(0, 2).map((s) => s.textContent.replace(/^Copy /, ''))));
+  const rows = ['HEX', 'RGB', 'HSL', 'OKLCH'].map((word) => formats.find(([name]) => name === word));
+  await lay({ colour: rows[0][1], ink: await inkOn(rows[0][1]), rows });
+  await p.screenshot({ path: 'public/og/color-converter-tool.jpg', type: 'jpeg', quality: 90 });
+  await p.setViewportSize({ width: 1600, height: 900 });
+  const png = (await p.screenshot()).toString('base64');
+  await writeFile('public/tools/color-converter.webp', Buffer.from(await p.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/webp', 0.9).split(',')[1];
+  }, png), 'base64'));
+
+  await p.setViewportSize({ width: 1200, height: 630 });
+  await p.goto(`${BASE}/tools/color-converter`);
+  const slugs = await p.locator('a[href^="/tools/color-converter/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href').split('/').pop()));
+  for (const slug of slugs) {
+    await p.goto(`${BASE}/tools/color-converter/${slug}`);
+    if (await p.locator('[data-swatch]').count()) { // a colour in one notation and in the other
+      const colour = await p.locator('[data-swatch]').evaluate((s) => s.style.background);
+      const values = [await p.getByRole('main').getByRole('textbox').inputValue(), await p.getByRole('main').locator('output').textContent()];
+      await lay({ colour, ink: await inkOn(colour), rows: values.map((v) => ['', v]) });
+    } else if (await p.locator('[data-stage]').count()) { // all the colours there are
+      await p.locator('[data-stage]').evaluate((s) => { document.querySelectorAll('nextjs-portal').forEach((e) => e.remove()); s.style.cssText = 'position:fixed;inset:0;z-index:99;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0'; });
+    } else { // the lines of a file, as they were and as they are
+      const [before, after] = await p.getByRole('main').locator('pre').evaluateAll((all) => all.map((e) => e.textContent.match(/--primary: ([^;]+);/)[1]));
+      await lay({ colour: '#18181B', ink: '#FFFFFF', rows: [['Before', `--primary: ${before}`], ['After', `--primary: ${after}`]] });
+    }
+    await p.screenshot({ path: `public/og/color-converter-${slug}.jpg`, type: 'jpeg', quality: 90 });
+  }
+  await ctx.close();
 }
 
 // Wallpapers: the tool's own preview of the three devices.

@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -49,6 +49,9 @@ export const TOOLS: ToolCard[] = [
   { slug: 'color-scale', group: 'colour', name: 'Colour scales', href: '/tools/color-scale', image: '/tools/color-scale.webp', cta: 'Open colour scales',
     find: 'palette shades tints wcag contrast accessible tokens dark mode roles',
     text: 'Your brand colour in eleven steps, 50 to 950, each made to meet a contrast ratio. Export CSS, Tailwind or design tokens.' },
+  { slug: 'color-converter', group: 'colour', name: 'Colour converter', href: '/tools/color-converter', image: '/tools/color-converter.webp', cta: 'Open the colour converter',
+    find: 'hex rgb hsl oklch oklab lch lab p3 swiftui flutter tailwind css theme picker',
+    text: 'Paste a colour in any notation and copy it in twelve others, or turn every colour of a stylesheet into OKLCH, HEX, RGB or HSL.' },
   { slug: 'wallpaper', group: 'gradients', name: 'Wallpapers', href: '/tools/wallpaper', image: '/tools/wallpaper.webp', cta: 'Open wallpapers',
     find: 'background iphone desktop lock screen',
     text: 'One gradient as a matching set for your phone, tablet and computer, each drawn at its exact size. JPG or PNG, in one ZIP.' },

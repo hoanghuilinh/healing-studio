@@ -6,11 +6,13 @@ import { Breadcrumb, Facts, Questions } from './page-parts';
 
 export interface TemplatePageProps {
   /** Words that differ when the page is not about a template. */
-  words?: { use: string; more: string };
+  words?: { use: string; more: string; how?: string };
   /** Sections of its own, between the example and the steps. */
   children?: ReactNode;
   /** The tool the template belongs to. */
   tool: { name: string; href: string };
+  /** What the tool is opened with, after its address. */
+  start?: string;
   slug: string;
   title: string;
   description: string;
@@ -30,10 +32,10 @@ const cta = 'inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 te
 /**
  * The page of one template of a tool (/tools/<tool>/<template>): what it makes, an example, the
  * steps and questions, and the tool's other templates. "Use this template" is a plain link: the
- * tool starts in the browser and reads ?template= then.
+ * tool starts in the browser and reads ?template= (or `start`) then.
  */
 export function TemplatePage(p: TemplatePageProps) {
-  const words = p.words ?? { use: 'Use this template', more: 'More templates' };
+  const words: NonNullable<TemplatePageProps['words']> = p.words ?? { use: 'Use this template', more: 'More templates' };
   const path = `${p.tool.href}/${p.slug}`, way = [{ name: p.tool.name, path: p.tool.href }, { name: shortTitle(p.title), path }];
   return (
     <>
@@ -45,7 +47,7 @@ export function TemplatePage(p: TemplatePageProps) {
             <p className="text-lg leading-relaxed text-muted-foreground">{p.intro}</p>
             <p className="text-sm text-muted-foreground"><strong className="font-semibold text-foreground">Good for:</strong> {p.uses}</p>
             <div className="mt-2 flex flex-wrap gap-3">
-              <a href={`${p.tool.href}?template=${p.slug}`} className={cta}>{words.use}</a>
+              <a href={`${p.tool.href}${p.start ?? `?template=${p.slug}`}`} className={cta}>{words.use}</a>
             </div>
           </div>
           {p.media ?? (p.image && <Image
@@ -64,7 +66,7 @@ export function TemplatePage(p: TemplatePageProps) {
 
         <section className="mt-14 grid gap-10 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">How to make it</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">{words.how ?? 'How to make it'}</h2>
             <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
               {p.steps.map((s) => <li key={s}>{s}</li>)}
             </ol>

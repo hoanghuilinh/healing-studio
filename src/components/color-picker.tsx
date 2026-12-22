@@ -1,14 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { hexToHsv, hsvToHex, normaliseHex, type Hsv } from '@/engine/color';
 import { Slider } from '@/components/ui/slider';
-import { focusRing, iconBtn } from '@/lib/ui';
-import { Icon } from './icon';
-
-// Chrome and Edge only; other browsers hide the button.
-interface EyeDropperApi { open(): Promise<{ sRGBHex: string }> }
-const EyeDropperCtor = typeof window !== 'undefined'
-  ? (window as unknown as { EyeDropper?: new () => EyeDropperApi }).EyeDropper
-  : undefined;
+import { EyeDropperButton, RecentColours } from './colour-parts';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -118,42 +111,10 @@ export function ColorPicker({ name, hex, recent, onChange }: Props) {
             onKeyDown={(e) => { if (e.key === 'Enter' && !setFromHex(text)) setText(hex); }}
           />
         </label>
-        {EyeDropperCtor && (
-          <button
-            type="button"
-            className={`${iconBtn} border border-border`}
-            aria-label="Pick a colour from the screen"
-            title="Pick a colour from the screen"
-            onClick={async () => {
-              try {
-                const { sRGBHex } = await new EyeDropperCtor().open();
-                setFromHex(sRGBHex);
-              } catch { /* closed with Esc */ }
-            }}
-          >
-            <Icon name="eyedropper" />
-          </button>
-        )}
+        <EyeDropperButton onPick={setFromHex} />
       </div>
 
-      {recent.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-muted-foreground">Recent</span>
-          <div className="flex flex-wrap gap-1.5">
-            {recent.map((h) => (
-              <button
-                key={h}
-                type="button"
-                className={`size-6 rounded-full border border-border ${focusRing}`}
-                style={{ background: h }}
-                aria-label={`Use ${h}`}
-                title={h}
-                onClick={() => setFromHex(h)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      <RecentColours recent={recent} onPick={setFromHex} />
     </div>
   );
 }

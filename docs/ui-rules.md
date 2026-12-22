@@ -13,6 +13,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - **Công cụ khác** (`/tools/<tên>`, dùng `ToolHeader` và `ToolLayout` trong `src/components/tool-shell.tsx`): header gồm logo (về `/`; trên điện thoại chỉ còn ô logo), dấu `/`, h1 là tên công cụ, nút sáng tối, rồi hành động của công cụ (nút vàng là hành động chính, ví dụ Download). Bố cục giống Studio: từ 1024px 3 cột (trái 264px, canvas, phải 320px gồm các khối xếp chồng); dưới 1024px canvas dính trên (46svh), mỗi khối một tab, thanh hành động dính đáy. Mỗi khối có h2; nhóm con h3. Dưới công cụ là phần giới thiệu tĩnh (h2 "About...", cách làm, câu hỏi) cho người cuộn xuống và cho Google.
 - **Thanh hành động dưới đáy** (`layout.actions`): tối đa 4 nút trên một hàng, vừa cả màn 320px. Nút có chữ dùng `barWords` (màn hẹp bỏ icon, rất hẹp chỉ còn icon), nút copy dùng `barIcon`, nút chia sẻ là `ShareButton` (tự ẩn trên máy tính), nút chính là `btnPrimary`.
 - **Sáng tối** theo thiết bị cho tới khi người dùng bấm nút đổi.
+- **Ô chữ** giữ một giá trị (màu, mã): bấm vào là chọn cả ô, `{...selectsAll}`. Ô chữ trên trang tĩnh nhận cả chữ gõ trước khi script về, `useEarlyText`. Cả hai ở `src/lib/fields.ts`.
 - **Header trang tĩnh** (trang chủ, `/gradients`, trang mẫu): logo, nav Tools / Styles, nút vàng "Make a gradient" trừ khi trang đã có nút chính riêng (trang chủ, trang mẫu). Công cụ mới chỉ thêm vào trang chủ, không thêm tab.
 - **Công cụ có chuyển động** (Showcase video, Logo intro) mở ở trạng thái dừng trên một khung đẹp, bấm Play mới chạy, như trình phát video: không tự chạy khi trang đang mở và với người cần giảm chuyển động.
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
@@ -28,7 +29,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - Vàng (`primary`) chỉ cho **một** nút chính mỗi màn hình (Export) và chấm báo "New". Trạng thái chọn dùng `foreground` (đen ở sáng, trắng ở tối).
 - **Ngoại lệ đã chốt:** màu của chính gradient (ô màu, vòng màu, thanh dải, ảnh xem trước) là dữ liệu người dùng, gắn bằng `style={{ background: hex }}`. Chữ trên ô màu nằm trên lớp nền mờ và chọn trắng hoặc đen bằng `wantsLightText()`. Vòng màu và tay nắm dải màu viết trong `globals.css` (`.stage-ring`, `.ramp-handle`); không đặt class tên `ring` (trùng utility của Tailwind).
 - Tương phản tối thiểu 4.5:1 cho mọi chữ. `--muted-foreground` ở chế độ sáng đã đậm hơn preset (0.51 thay vì 0.556) để đạt 4.5:1 trên `--muted`. Không làm nhạt chữ bằng `opacity`.
-- Font Inter. Cỡ chữ: 12 đến 13px cho nhãn, 14px nội dung, 15 đến 24px tiêu đề. Viết bằng rem (`text-xs`, `text-[0.8125rem]`), không px, để theo cỡ chữ người dùng đặt trong trình duyệt. Bề rộng cột, icon và mốc `max-[...]` cũng vậy; px chỉ cho viền, bo góc và khoảng cách nhỏ.
+- Font Inter. Cỡ chữ: 12 đến 13px cho nhãn, 14px nội dung, 15 đến 24px tiêu đề. Viết bằng rem (`text-xs`, `text-[0.8125rem]`), không px, để theo cỡ chữ người dùng đặt trong trình duyệt. Bề rộng cột, icon và mốc `max-[...]` cũng vậy; px chỉ cho viền, bo góc và khoảng cách nhỏ. Mã và mã màu dùng `font-mono` (font mã của máy). Ô nhập chữ trên màn hình cảm ứng luôn 16px (`globals.css`), nhỏ hơn thì iPhone phóng to cả trang.
 
 ## Thành phần
 

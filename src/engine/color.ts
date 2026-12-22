@@ -16,11 +16,14 @@ export function rgbToHex([r, g, b]: [number, number, number]): string {
   return `#${to(r)}${to(g)}${to(b)}`.toUpperCase();
 }
 
-const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+/** The light behind an sRGB value: twice the number is twice the light. Below 0 the curve is mirrored, as in CSS. */
+export const toLinear = (c: number): number => (c < 0 ? -toLinear(-c) : c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 
 /** OKLab of an sRGB colour, each part 0..1. */
-export function rgbToLab(rgb: [number, number, number]): Lab {
-  const [r, g, b] = rgb.map(toLinear);
+export const rgbToLab = (rgb: [number, number, number]): Lab => linearToLab(rgb.map(toLinear) as [number, number, number]);
+
+/** OKLab of linear-light RGB. */
+export function linearToLab([r, g, b]: [number, number, number]): Lab {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -43,7 +46,7 @@ export function labToLinear([L, a, b]: Lab): [number, number, number] {
   ];
 }
 
-const fromLinear = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+export const fromLinear = (c: number): number => (c < 0 ? -fromLinear(-c) : c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 
 /** The sRGB colour of an OKLab one, clipped to what a screen can show. */
 export const labToHex = (lab: Lab): string => rgbToHex(labToLinear(lab).map((v) => fromLinear(Math.min(1, Math.max(0, v)))) as [number, number, number]);

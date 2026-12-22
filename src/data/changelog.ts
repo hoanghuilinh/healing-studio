@@ -19,6 +19,7 @@ export const LATEST: Release = {
   date: '2026-12-22',
   title: 'At home on every device',
   items: [
+    { tag: 'new', about: 'color-converter', text: 'Colour converter: paste a colour in any format and copy it as HEX, RGB, HSL, OKLCH, Display P3, SwiftUI or Compose. Or paste a whole stylesheet and get every colour back in OKLCH.' },
     { tag: 'new', text: 'On phones and tablets, pictures have a share button: send them to another app, or on an iPhone choose Save Image to keep them in Photos. A finished video offers the same.' },
     { tag: 'new', about: 'design-kit', text: 'Design kit exports a shadcn/ui theme: every colour its components read, for light and dark, from one brand colour.' },
     { tag: 'new', about: 'app-icon', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
@@ -34,6 +35,7 @@ export const LATEST: Release = {
     { tag: 'new', about: 'design-kit', text: 'Pages for each file of the design kit: Tailwind theme, CSS design tokens and DESIGN.md for coding assistants.' },
     { tag: 'new', about: 'app-icon', text: 'A page for each kind of icon: favicon, iOS, Android and macOS.' },
     { tag: 'new', about: 'logo-grid', text: 'A page for each of four logo guides: golden ratio, golden spiral, app icon and square grid.' },
+    { tag: 'improved', text: 'An iPhone no longer zooms into the page when you tap a text field, and code is set in letters of one width.' },
     { tag: 'improved', text: 'Your files never leave your device, and now your browser makes sure of it: every page tells it to refuse connections to any other server.' },
     { tag: 'improved', text: 'Your work is safer: a link or example no longer writes over it when there is no room to keep it, and what you made in another tab is kept too. Gradient links pasted into the open page now open.' },
     { tag: 'improved', text: 'Light or dark follows your device until you choose one, and changes in every open tab at once.' },

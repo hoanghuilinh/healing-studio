@@ -22,14 +22,14 @@ const SECTIONS: { title: string; body: ReactNode[] }[] = [
   {
     title: 'Your files',
     body: [
-      'Pictures, logos and text are read and drawn on your device. They are not uploaded, and there is no server here that would take them. When you close the page, your pictures are gone from it.',
+      'Pictures, logos and text are read and drawn on your device. They are not uploaded, and there is no server here that would take them. When you close the page, your pictures and files are gone from it.',
       'You do not have to take our word for it. Every page tells your browser, with a Content Security Policy, to refuse any connection to another server. And you can look: open the developer tools of your browser, choose Network, and add a picture. Nothing is sent.',
     ],
   },
   {
     title: 'What stays on your device',
     body: [
-      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures are never part of it. When you pass one on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
+      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures and files are never part of it. When you pass a picture on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
       'To remove everything, clear the data of this site in the settings of your browser.',
     ],
   },

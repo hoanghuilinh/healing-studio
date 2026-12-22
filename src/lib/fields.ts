@@ -1,0 +1,26 @@
+import { useEffect, useEffectEvent, type FocusEvent, type MouseEvent, type RefObject } from 'react';
+
+let entered: EventTarget | null = null;
+/**
+ * For a field that holds one value: going into it selects all of it, so that what is typed or pasted
+ * takes its place. Safari drops a selection made on focus once the press is over, after the click even,
+ * so it is made again then, unless the press selected a part. Any later press sets the caret as usual.
+ */
+export const selectsAll = {
+  onFocus: (e: FocusEvent<HTMLInputElement>) => { entered = e.currentTarget; e.currentTarget.select(); },
+  onClick: (e: MouseEvent<HTMLInputElement>) => {
+    const field = e.currentTarget, fresh = entered === field;
+    entered = null;
+    if (fresh) requestAnimationFrame(() => { if (field.selectionStart === field.selectionEnd) field.select(); });
+  },
+  onKeyUp: () => { entered = null; },
+};
+
+/**
+ * What was typed into a field of a finished page before its script arrived: the page shows it and
+ * knows nothing of it. Hands it over once, when the field comes to life.
+ */
+export function useEarlyText(fieldRef: RefObject<HTMLInputElement | null>, take: (text: string) => void) {
+  const handOver = useEffectEvent(() => { const field = fieldRef.current; if (field && field.value !== field.defaultValue) take(field.value); });
+  useEffect(() => { handOver(); }, []);
+}

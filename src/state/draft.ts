@@ -48,9 +48,10 @@ function setAside(key: string, accepts: (v: unknown) => boolean, work: unknown, 
  * The settings of a tool: useState that is kept on this device under `key`, with undo and redo
  * (also Cmd or Ctrl with Z). When a link or a template sets
  * something else at the start, the first undo brings back what was kept. With `links`, settings in a
- * shared link (#s=...) come first.
+ * shared link (#s=...) come first. With `small`, the work is one little thing such as a colour: what
+ * was there before is an undo away, and does not fill the list of versions.
  */
-export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v is T, links = false) {
+export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v is T, links = false, small = false) {
   const [value, set, hist] = useUndoable<T>(() => (links && linkedSettings(check)) || init(), () => readStored(key, check));
   const holdRef = useRef<T | null>(null);
   // Before the draft is written over.
@@ -60,20 +61,20 @@ export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v
     if (started.current) return;
     started.current = true;
     const linked = links && location.hash.startsWith('#s=');
-    const aside = same(old, value) ? 'nothing' : setAside(key, check, old, value);
+    const aside = small || same(old, value) ? 'nothing' : setAside(key, check, old, value);
     if (aside === 'failed') holdRef.current = value;
     if (linked) tell(!!linkedSettings(check), aside);
     else if (aside !== 'nothing') toast(aside === 'kept' ? KEPT : NO_ROOM);
-  }, [key, check, links, old, value]);
+  }, [key, check, links, small, old, value]);
   const [slot] = useState(() => crypto.randomUUID());
   useKeptDraft(key, value, holdRef, useCallback((mine: T) => {
     const there = readStored(key, check);
-    if (!isWork(key, there, mine, check, false)) return;
+    if (small || !isWork(key, there, mine, check, false)) return;
     // One version for the other tab, however often the two take turns.
     const rest = readSaved({ key, accepts: check }).filter((s) => s.id !== slot), at = Date.now();
     const kept = rest.length < MAX_SAVED && writeSaved({ key }, [{ id: slot, name: `Other tab ${day(at)}`, at, value: there }, ...rest]);
     toast(`${OTHER_TAB} ${kept ? 'Its version is under Save and share.' : 'There is no room to keep its version.'}`);
-  }, [key, check, slot]));
+  }, [key, check, small, slot]));
 
   const { undo, redo } = hist;
   useEffect(() => {
@@ -97,7 +98,7 @@ export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v
       if (!hash.startsWith('#s=')) return;
       const linked = fromCode(hash.slice(3), check);
       history.replaceState(null, '', location.pathname);
-      const aside = linked && !same(value, linked) ? setAside(key, check, value, linked) : 'nothing';
+      const aside = linked && !small && !same(value, linked) ? setAside(key, check, value, linked) : 'nothing';
       if (linked && aside === 'failed') holdRef.current = linked;
       if (linked) set(linked);
       tell(!!linked, aside);
@@ -105,7 +106,7 @@ export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v
     if (location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname);
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
-  }, [links, check, set, key, value]);
+  }, [links, small, check, set, key, value]);
 
   const draft: Draft = { ...hist, key, value, links, accepts: check, load: (v) => { if (check(v)) set(v); } };
   return [value, set, draft] as const;

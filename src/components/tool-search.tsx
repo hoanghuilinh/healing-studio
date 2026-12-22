@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { TOOLS, type ToolCard } from '@/data/tools';
+import { useEarlyText } from '@/lib/fields';
 import { ToolCards } from './tool-cards';
 
 /** One spelling for words people write in two ways. */
@@ -22,7 +23,8 @@ const MOST = 18; // examples shown at once
 
 /** A search box over the home page's groups: they make way for the results while there is something in it. */
 export function ToolSearch({ examples, children }: { examples: { href: string; title: string; full: string; find: string }[]; children: ReactNode }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(''), fieldRef = useRef<HTMLInputElement>(null);
+  useEarlyText(fieldRef, setQuery);
   const [all, setAll] = useState(false);
   const words = wordsOf(query), found = words.length ? find(words) : null;
   const inTitle = (e: { title: string }) => words.every((w) => plain(e.title).includes(w));
@@ -33,7 +35,7 @@ export function ToolSearch({ examples, children }: { examples: { href: string; t
   return (
     <>
       <form role="search" className="mt-6 max-w-md" onSubmit={(e) => { e.preventDefault(); if (first) location.assign(first.href); }}>
-        <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setAll(false); }} aria-label="Find a tool" placeholder="Find a tool: favicon, spinner, palette" autoComplete="off"
+        <input ref={fieldRef} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setAll(false); }} aria-label="Find a tool" placeholder="Find a tool: favicon, spinner, palette" autoComplete="off"
           className="h-12 w-full rounded-full border border-border bg-card px-5 text-base placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />
         <p role="status" className="sr-only">{found ? `${count(found.length, 'tool')}${pages.length ? ` and ${count(pages.length, 'example')}` : ''} found` : ''}</p>
       </form>
