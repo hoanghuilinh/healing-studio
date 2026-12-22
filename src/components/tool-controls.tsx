@@ -2,9 +2,9 @@
 
 // Small controls the code tools share: Colour scales, Shadows, Easing.
 import { useState, type ReactNode } from 'react';
-import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ColorPicker } from '@/components/color-picker';
+import { copyText } from '@/lib/copy';
 import { chip, focusRing } from '@/lib/ui';
 import { addRecent, loadRecent } from '@/state/recent';
 
@@ -60,14 +60,7 @@ export function CodeBlock({ label, code }: { label: string; code: string }) {
   return <pre tabIndex={0} role="region" aria-label={`${label} code`} className={`max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed ${focusRing}`}>{code}</pre>;
 }
 
-export async function copyText(text: string, done: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    toast(done);
-  } catch {
-    toast('Copy failed. Your browser blocked the clipboard.');
-  }
-}
+export { copyText };
 
 export function downloadText(text: BlobPart, file: string, mime: string) {
   const a = document.createElement('a');

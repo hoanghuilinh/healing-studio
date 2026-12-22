@@ -75,7 +75,8 @@ export function TemplatePage(p: TemplatePageProps) {
             height={p.image.height}
             priority
             sizes="(min-width: 1024px) 560px, 100vw"
-            className="mx-auto h-auto max-h-[70svh] w-auto rounded-2xl shadow-[0_0_0_1px_var(--border)]"
+            style={{ maxWidth: `calc(70svh * ${p.image.width / p.image.height})` }}
+            className="mx-auto h-auto w-full rounded-2xl shadow-[0_0_0_1px_var(--border)]"
           />)}
         </div>
 

@@ -8,8 +8,9 @@ import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
-import { readStored, writeStored } from '@/lib/storage';
+import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { PRESETS as MOTIONS } from '@/tools/easing/easing';
 import { PRESETS as SHADOWS } from '@/tools/shadow/shadow';
@@ -33,10 +34,9 @@ function Part({ title, tool, href, own, children }: { title: string; tool: strin
 
 export function DesignKitTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<KitSettings>(() => readStored(DRAFT_KEY, isKit) ?? DEFAULTS);
+  const [set, setSet, hist] = useDraft<KitSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isKit) ?? DEFAULTS);
   const [own, setOwn] = useState<Own>(loadOwn);
   const [format, setFormat] = useState<KitFormat>('css');
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
   // Changes made in another tab show here at once.
   useEffect(() => {
     const read = () => setOwn(loadOwn());
@@ -93,8 +93,7 @@ export function DesignKitTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Design kit">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Design kit" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout

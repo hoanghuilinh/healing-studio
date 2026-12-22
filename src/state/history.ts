@@ -30,5 +30,8 @@ export function useUndoable<T>(init: () => T) {
     ? { present: st.future[0], past: [...st.past, st.present], future: st.future.slice(1), last: 0 }
     : st)), []);
 
-  return [s.present, set, { undo, redo, canUndo: s.past.length > 0, canRedo: s.future.length > 0 }] as const;
+  /** Forgets the steps, for changes that cannot be taken back. */
+  const forget = useCallback(() => setS((st) => ({ ...st, past: [], future: [], last: 0 })), []);
+
+  return [s.present, set, { undo, redo, forget, canUndo: s.past.length > 0, canRedo: s.future.length > 0 }] as const;
 }

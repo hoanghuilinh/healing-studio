@@ -10,8 +10,9 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
 import { ico, pngRgb, zip, type ZipEntry } from '@/lib/files';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { HEAD_HTML, MANIFEST, PLATFORMS, defaultIcon, drawIcon, drawMacIcon, filesFor, isIcon, type IconArt, type IconSettings, type Platform } from './icon';
@@ -50,7 +51,7 @@ const canvasPng = (c: HTMLCanvasElement) => new Promise<Uint8Array>((res, rej) =
 
 export function AppIconTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<IconSettings>(() => ({ ...(readStored(DRAFT_KEY, isIcon) ?? defaultIcon()), ...askedBackground() }));
+  const [set, setSet, hist] = useDraft<IconSettings>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isIcon) ?? defaultIcon()), ...askedBackground() }));
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [logo, setLogo] = useState<LoadedImage | null>(null);
   const [platforms, setPlatforms] = useState<Platform[]>(['web', 'ios', 'android', 'macos']);
@@ -66,7 +67,6 @@ export function AppIconTool() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const update = (patch: Partial<IconSettings>) => setSet((s) => ({ ...s, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
 
   useEffect(() => {
     const family = fontFamily();
@@ -252,8 +252,7 @@ export function AppIconTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="App icon">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="App icon" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="max-lg:hidden">{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"

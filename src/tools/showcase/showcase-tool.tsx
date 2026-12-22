@@ -14,8 +14,9 @@ import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
 import { encodableFormats, encodeGif, encodeVideo, type VideoFormat } from '@/lib/motion/export';
 import { strokeFrames } from '@/lib/motion/strokes';
 import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import type { Design } from '@/state/design';
@@ -88,7 +89,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const [uploads, setUploads] = useState<LoadedImage[]>([]);
   // A template page opens the tool with ?template=<slug>: the template's video replaces the draft.
   const [template] = useState(() => (variant === 'showcase' ? showcaseTemplateBySlug(new URLSearchParams(location.search).get('template')) : undefined));
-  const [motion, setMotion] = useState<Motion>(() => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? cfg.defaults());
+  const [motion, setMotion, hist] = useDraft<Motion>(DRAFT_KEY, () => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? cfg.defaults());
   useEffect(() => {
     if (!location.search) return;
     const from = new URLSearchParams(location.search).get('from');
@@ -131,7 +132,6 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const scene = motion.scenes[Math.min(selected, motion.scenes.length - 1)];
   const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2));
 
-  useEffect(() => { writeStored(DRAFT_KEY, motion); }, [motion, DRAFT_KEY]);
   // Which formats WebCodecs can encode is asked when exporting (per size): the check costs half a
   // second of work on slow machines, too much while the page is opening.
   const sizeKey = `${size.w}x${size.h}`;
@@ -236,6 +236,8 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const removePicture = (i: number) => {
     setUploads((u) => { URL.revokeObjectURL(u[i].url); return u.filter((_, j) => j !== i); });
     setMotion((m) => ({ ...m, scenes: m.scenes.map((s) => ({ ...s, image: s.image === i ? -1 : s.image > i ? s.image - 1 : s.image })) }));
+    // Steps from before point at pictures by number, and the numbers have moved.
+    hist.forget();
   };
 
   const save = (blob: Blob, ext: string) => {
@@ -428,8 +430,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name={cfg.name}>
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name={cfg.name} history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="max-lg:hidden">{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"

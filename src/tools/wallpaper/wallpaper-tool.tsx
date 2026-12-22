@@ -10,8 +10,9 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS, DRAFT_BG } from '@/lib/backgrounds';
 import { askedBackground, findBackground, isPatternBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { zip, type ZipEntry } from '@/lib/files';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { SCENE, SCREENS, SIZES, STILL, defaultWall, drawScene, drawWallpaper, isWall, thisDevice, type Kind, type Pictures, type Size, type WallSettings } from './wallpaper';
 
@@ -21,7 +22,7 @@ const checkbox = `size-4 flex-none accent-foreground ${focusRing}`;
 
 export function WallpaperTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<WallSettings>(() => {
+  const [set, setSet, hist] = useDraft<WallSettings>(DRAFT_KEY, () => {
     const saved = readStored(DRAFT_KEY, isWall) ?? defaultWall(BACKGROUNDS[0].id);
     // "Make wallpapers" in the gradient tool: that gradient, at the moment it showed.
     const q = new URLSearchParams(location.search), at = Number(q.get('at'));
@@ -40,7 +41,6 @@ export function WallpaperTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const update = (patch: Partial<WallSettings>) => setSet((s) => ({ ...s, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   useEffect(() => {
     const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
@@ -177,8 +177,7 @@ export function WallpaperTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Wallpapers">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Wallpapers" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{shuffleButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout

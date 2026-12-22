@@ -9,8 +9,9 @@ import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import type { ImageType } from '@/engine/renderer';
 import { BackgroundPicker } from '@/components/background-picker';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS } from '@/lib/backgrounds';
@@ -56,7 +57,7 @@ export function ScreenshotTool() {
   const [logo, setLogo] = useState<LoadedImage | null>(null);
   // A template page opens the tool with ?template=<slug>: its settings over the person's own.
   const [template] = useState(() => templateBySlug(new URLSearchParams(location.search).get('template')));
-  const [shot, setShot] = useState<Shot>(() => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot, ...askedBackground() }));
+  const [shot, setShot, hist] = useDraft<Shot>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot, ...askedBackground() }));
   useEffect(() => {
     if (!location.search) return;
     const from = new URLSearchParams(location.search).get('from');
@@ -72,7 +73,7 @@ export function ScreenshotTool() {
         toast(`Picture from ${from === 'image-effects' ? 'image effects' : 'the logo grid'} added`);
       }).catch(() => toast('The picture could not be opened'));
     }
-  }, [template]);
+  }, [template, setShot]);
   const [format, setFormat] = useState<ImageType>('image/png');
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -86,7 +87,6 @@ export function ScreenshotTool() {
   const [font, setFont] = useState<string | null>(null);
 
   const update = (patch: Partial<Shot>) => setShot((s) => ({ ...s, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, shot); }, [shot]);
 
   // The text is drawn with the page's font, once its weights have loaded.
   useEffect(() => {
@@ -290,8 +290,7 @@ export function ScreenshotTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Screenshot studio">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Screenshot studio" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"

@@ -14,8 +14,9 @@ import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
 import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, isMockup, pictureFor, type MockupSettings } from '@/lib/mockup/scene';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 
@@ -54,7 +55,7 @@ export function MockupTool() {
   const [theme, setTheme] = useTheme();
   // A scene page opens the tool with ?template=<slug>: its scene, the person's other settings.
   const [template] = useState(() => mockupTemplateBySlug(new URLSearchParams(location.search).get('template')));
-  const [m, setM] = useState<MockupSettings>(() => {
+  const [m, setM, hist] = useDraft<MockupSettings>(DRAFT_KEY, () => {
     const saved = readStored(DRAFT_KEY, isMockup) ?? defaultMockup();
     return template ? { ...saved, scene: template.scene, tilt: 0, turn: 0, spin: 0 } : saved;
   });
@@ -80,7 +81,6 @@ export function MockupTool() {
   const previewKey = `${bg.id}|${pw}x${ph}`;
 
   const update = (patch: Partial<MockupSettings>) => setM((x) => ({ ...x, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, m); }, [m]);
   // The 3D renderer and the samples start once the page has appeared: the poster covers until then.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -252,8 +252,7 @@ export function MockupTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Mockup studio">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Mockup studio" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"

@@ -1,13 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BOX, GUIDES, LINE_COLOURS, PAPER, defaultGrid, guideShapes, isGrid, strokeOf, type GridSettings, type Shape } from './grid';
@@ -59,7 +60,7 @@ function Chips<T extends string | number>({ label, value, options, onChange }: {
 
 export function LogoGridTool() {
   const [theme, setTheme] = useTheme();
-  const [grid, setGrid] = useState<GridSettings>(() => readStored(DRAFT_KEY, isGrid) ?? defaultGrid());
+  const [grid, setGrid, hist] = useDraft<GridSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isGrid) ?? defaultGrid());
   const [logo, setLogo] = useState<Logo | null>(null);
   const [format, setFormat] = useState<Format>('svg');
   const [pngSize, setPngSize] = useState(2048);
@@ -69,7 +70,6 @@ export function LogoGridTool() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const update = (patch: Partial<GridSettings>) => setGrid((g) => ({ ...g, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, grid); }, [grid]);
 
   const takeFile = useCallback(async (file: File) => {
     try {
@@ -259,8 +259,7 @@ export function LogoGridTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Logo grid">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Logo grid" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
