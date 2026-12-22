@@ -1,4 +1,4 @@
-// The palette as code and as files.
+// Colours as code and as files, shared by the image palette and the colour scales.
 import { oklch } from '@/engine/code-export';
 import { hexToRgb, wantsLightText } from '@/engine/color';
 
@@ -14,7 +14,7 @@ export const FORMATS: { id: Format; label: string; file: string; mime: string; n
   { id: 'png', label: 'PNG', file: 'png', mime: 'image/png', note: 'A card with the picture and its colours, ready to post.' },
 ];
 
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 export function colourText(hex: string, notation: Notation): string {
   if (notation === 'hex') return hex;
@@ -25,27 +25,30 @@ export function colourText(hex: string, notation: Notation): string {
 const lines = (swatches: Swatch[], prefix: string, notation: Notation) =>
   swatches.map((s) => `  --${prefix}${slug(s.name)}: ${colourText(s.hex, notation)};`).join('\n');
 
-export function toSwatchSvg(swatches: Swatch[]): string {
-  const w = 200, h = 240;
+/** Labelled swatches, `perRow` to a row. */
+export function toSwatchSvg(swatches: Swatch[], perRow = swatches.length): string {
+  const w = 200, h = 240, rows = Math.ceil(swatches.length / perRow);
   const cells = swatches.map((s, i) => {
     const ink = wantsLightText(s.hex) ? '#FFFFFF' : '#17141F';
+    const x = (i % perRow) * w, y = Math.floor(i / perRow) * h;
     return `  <g id="${slug(s.name)}">
-    <rect x="${i * w}" width="${w}" height="${h}" fill="${s.hex}"/>
-    <text x="${i * w + 20}" y="${h - 44}" fill="${ink}" font-family="sans-serif" font-size="18" font-weight="600">${s.name}</text>
-    <text x="${i * w + 20}" y="${h - 20}" fill="${ink}" font-family="monospace" font-size="15">${s.hex}</text>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${s.hex}"/>
+    <text x="${x + 20}" y="${y + h - 44}" fill="${ink}" font-family="sans-serif" font-size="18" font-weight="600">${s.name}</text>
+    <text x="${x + 20}" y="${y + h - 20}" fill="${ink}" font-family="monospace" font-size="15">${s.hex}</text>
   </g>`;
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${swatches.length * w}" height="${h}" viewBox="0 0 ${swatches.length * w} ${h}">\n${cells.join('\n')}\n</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${perRow * w}" height="${rows * h}" viewBox="0 0 ${perRow * w} ${rows * h}">\n${cells.join('\n')}\n</svg>\n`;
 }
 
+/** One colour as a Design Tokens (DTCG) token; its group carries the type. */
+export const tokenOf = (hex: string) => ({ $value: { colorSpace: 'srgb', components: hexToRgb(hex).map((v) => +v.toFixed(4)), alpha: 1, hex: hex.toLowerCase() } });
+
 /** The palette as text; the PNG card is drawn by drawCard instead. */
-export function toCode(swatches: Swatch[], format: Exclude<Format, 'png'>, notation: Notation): string {
+export function toCode(swatches: Swatch[], format: Exclude<Format, 'png'>, notation: Notation, perRow?: number): string {
   if (format === 'css') return `:root {\n${lines(swatches, '', notation)}\n}\n`;
   if (format === 'tailwind') return `@import "tailwindcss";\n\n@theme {\n${lines(swatches, 'color-', notation)}\n}\n`;
-  if (format === 'svg') return toSwatchSvg(swatches);
-  const palette = Object.fromEntries(swatches.map((s) => [slug(s.name), {
-    $value: { colorSpace: 'srgb', components: hexToRgb(s.hex).map((v) => +v.toFixed(4)), alpha: 1, hex: s.hex.toLowerCase() },
-  }]));
+  if (format === 'svg') return toSwatchSvg(swatches, perRow);
+  const palette = Object.fromEntries(swatches.map((s) => [slug(s.name), tokenOf(s.hex)]));
   return JSON.stringify({ palette: { $type: 'color', ...palette } }, null, 2) + '\n';
 }
 

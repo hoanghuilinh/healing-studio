@@ -154,6 +154,7 @@ const frameGap = (page: Page, data: Buffer, type: string) => page.evaluate(async
 }, [data.toString('base64'), type] as const);
 
 test('video export: MP4 and WebM frame by frame, a seamless loop by default; it can be stopped', async ({ page, browserName }) => {
+  test.setTimeout(300_000); // 180 frames drawn twice and encoded without a GPU: 96 s on CI
   await page.goto('/tools/gradient');
   // At full speed the picture changes more than video compression does, so the loop can be measured.
   await page.getByRole('slider', { name: 'Motion speed' }).focus();
@@ -171,7 +172,7 @@ test('video export: MP4 and WebM frame by frame, a seamless loop by default; it 
   await expect(page.getByText('Video stopped')).toBeVisible();
 
   await dialog.getByText('MP4', { exact: true }).click();
-  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 100_000 }), dialog.getByRole('button', { name: 'Download MP4' }).click()]);
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 240_000 }), dialog.getByRole('button', { name: 'Download MP4' }).click()]);
   const mp4 = Buffer.concat(await (await file.createReadStream()).toArray());
   expect(file.suggestedFilename()).toMatch(/-1280x720\.mp4$/);
   expect(mp4.subarray(4, 8).toString()).toBe('ftyp');

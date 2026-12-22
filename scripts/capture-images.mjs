@@ -15,6 +15,8 @@
 //   public/og/image-effects-tool.jpg         1200x630 share card for image effects
 //   public/tools/image-palette.webp          1600x900 sample picture and its palette (`npm run images -- image-palette`)
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
+//   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
+//   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
 //   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
 //   public/tools/logo-intro.webp             1600x900 a frame of the logo intro (home page card)
@@ -378,6 +380,37 @@ if (!only.length || only.includes('tools') || only.includes('image-palette')) {
     await writeFile(file, Buffer.from(out, 'base64'));
   }
   await ctx.close();
+}
+
+// Colour scales: the three the tool opens with, as bands.
+if (!only.length || only.includes('tools') || only.includes('color-scale')) {
+  await page.goto(`${BASE}/tools/color-scale`);
+  await page.getByRole('group', { name: 'neutral scale' }).waitFor();
+  const css = await page.getByRole('region', { name: 'CSS code' }).textContent();
+  const rows = {};
+  for (const [, name, step, hex] of css.matchAll(/--([a-z0-9-]+)-(\d+): (#[0-9A-F]{6});/g)) (rows[name] ??= []).push([step, hex]);
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/color-scale.webp'], [1200, 630, 'image/jpeg', 'public/og/color-scale-tool.jpg']]) {
+    const out = await page.evaluate(async ([list, ww, hh, tt]) => {
+      const c = document.createElement('canvas'); c.width = ww; c.height = hh;
+      const g = c.getContext('2d'), pad = ww * 0.05, gap = pad / 2, cw = (ww - pad * 2) / 11, rh = (hh - pad * 2 - gap * (list.length - 1)) / list.length;
+      await document.fonts.ready;
+      const family = getComputedStyle(document.body).fontFamily;
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, ww, hh);
+      list.forEach((shades, r) => {
+        const y = pad + r * (rh + gap);
+        g.save(); g.beginPath(); g.roundRect(pad, y, ww - pad * 2, rh, ww * 0.015); g.clip();
+        shades.forEach(([step, hex], i) => {
+          g.fillStyle = hex; g.fillRect(pad + i * cw, y, cw + 1, rh);
+          g.fillStyle = Number(step) >= 600 ? '#FFFFFF' : '#000000';
+          g.font = `600 ${ww * 0.0165}px ${family}`; g.textAlign = 'center';
+          g.fillText(step, pad + (i + 0.5) * cw, y + rh - ww * 0.016);
+        });
+        g.restore();
+      });
+      return c.toDataURL(tt, 0.88).split(',')[1];
+    }, [Object.values(rows), w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
+  }
 }
 
 await browser.close();

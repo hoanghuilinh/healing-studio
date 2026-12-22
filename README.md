@@ -14,6 +14,7 @@ Free, open-source design tools that run in your browser. Make gradients, frame s
 | [Favicon and app icon](https://healingstudio.vercel.app/tools/app-icon) | A logo or letters on a gradient, as favicon.ico and every web, iOS, Android and macOS size, with a web manifest, in one ZIP. |
 | [Image effects](https://healingstudio.vercel.app/tools/image-effects) | Duotone, gradient map, halftone, grain, colour split and blur on your own pictures. |
 | [Image palette](https://healingstudio.vercel.app/tools/image-palette) | The colours of any picture as CSS, a Tailwind theme, design tokens, SVG or PNG, or opened as a gradient. |
+| [Colour scales](https://healingstudio.vercel.app/tools/color-scale) | A colour in eleven steps, 50 to 950, each made to meet a contrast ratio. CSS, Tailwind theme, design tokens or SVG. |
 | [Showcase video](https://healingstudio.vercel.app/tools/showcase-video) | Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles, transitions and a moving gradient. MP4, WebM or GIF, with three ready templates. |
 | [Logo intro](https://healingstudio.vercel.app/tools/logo-intro) | An SVG logo drawn line by line, or popping, wiping, shining or spinning in with its name. MP4, WebM or GIF. |
 
@@ -45,7 +46,7 @@ src/
     tool-shell.tsx         header, three-column layout and loading poster of every tool
     background-picker.tsx  gradient backgrounds, shared by the tools
     template-page.tsx      the page of one template of a tool
-  tools/<tool>/          The other tools: screenshot, logo-grid, app-icon, image-effects, image-palette, showcase
+  tools/<tool>/          The other tools: screenshot, logo-grid, app-icon, image-effects, image-palette, color-scale, showcase
   engine/                WebGL renderer, shaders, image and video export; pro/ holds the Pro styles
   lib/
     motion/              The motion engine: scenes, easing, drawing a frame, MP4/WebM/GIF export

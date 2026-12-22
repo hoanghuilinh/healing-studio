@@ -10,9 +10,11 @@ import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { MAX_SCALES } from '@/tools/color-scale/scale';
 import { MAX_COLOURS, MIN_COLOURS, defaultDesign, encodeShare, evenStops } from '@/state/design';
-import { MAX_PICKS, MIN_PICKS, SAMPLE_MAX, extractPalette, nameAll, type Look, type Pick } from './extract';
-import { FORMATS, colourText, drawCard, toCode, type Format, type Notation } from './tokens';
+import { MAX_PICKS, MIN_PICKS, SAMPLE_MAX, extractPalette, type Look, type Pick } from './extract';
+import { FORMATS, colourText, drawCard, toCode, type Format, type Notation } from '@/lib/tokens';
+import { nameAll } from '@/lib/colour-names';
 
 const DRAFT_KEY = toolKey('image-palette', 'draft');
 const PREVIEW_MAX = 1200;
@@ -248,6 +250,8 @@ export function ImagePaletteTool() {
           <p className="text-xs text-muted-foreground">
             A mesh gradient with each colour where it sits on the picture{picks.length > MAX_COLOURS ? `, from the ${MAX_COLOURS} most used` : ''}.
           </p>
+          <a className={`${btn} self-start`} href={`/tools/color-scale#c=${[...picks].sort((a, b) => b.share - a.share).slice(0, MAX_SCALES).map((p) => p.hex.slice(1)).join('-')}`}><Icon name="expand" />Make colour scales</a>
+          <p className="text-xs text-muted-foreground">Eleven steps of each colour, from 50 to 950, with contrast checked.</p>
         </div>
       )}
     </div>
