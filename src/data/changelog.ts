@@ -8,6 +8,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '3.1',
+    date: '2026-12-22',
+    title: 'Colours from a picture',
+    items: [
+      { tag: 'new', text: 'Image palette: 3 to 8 colours from any picture, as CSS, a Tailwind theme, design tokens, SVG or a PNG card. Drag a ring to take another colour.' },
+      { tag: 'new', text: 'Open the colours of a picture as a mesh gradient, each colour where it sits on the picture.' },
+      { tag: 'improved', text: 'Links to Image effects, Showcase video, Logo intro and Mockup studio now show their own picture when shared.' },
+    ],
+  },
+  {
     version: '3.0',
     date: '2026-12-21',
     title: 'A studio of design tools',

@@ -13,6 +13,8 @@
 //   public/og/app-icon-tool.jpg              1200x630 share card for the app icon maker
 //   public/tools/image-effects.webp          1600x900 picture of image effects (home page card)
 //   public/og/image-effects-tool.jpg         1200x630 share card for image effects
+//   public/tools/image-palette.webp          1600x900 sample picture and its palette (`npm run images -- image-palette`)
+//   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
 //   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
 //   public/tools/logo-intro.webp             1600x900 a frame of the logo intro (home page card)
@@ -350,6 +352,30 @@ if (!only.length || only.includes('tools')) {
     }, still);
     await writeFile(`public/og/showcase-${t.slug}.jpg`, Buffer.from(jpg, 'base64'));
     process.stdout.write(`${t.slug} `);
+  }
+  await ctx.close();
+}
+
+// Image palette: its PNG card for the sample landscape, with the picture cropped to a wide shape.
+if (!only.length || only.includes('tools') || only.includes('image-palette')) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/tools/image-palette`);
+  await p.locator('.stage-ring').first().waitFor();
+  await p.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'PNG' }).click();
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+  const b64 = Buffer.concat(await (await dl.createReadStream()).toArray()).toString('base64');
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/image-palette.webp'], [1200, 630, 'image/jpeg', 'public/og/image-palette-tool.jpg']]) {
+    const out = await p.evaluate(async ([src, ww, hh, tt]) => {
+      const img = new Image(); img.src = `data:image/png;base64,${src}`; await img.decode(); // 1600x1200, swatches from 840 down
+      const c = document.createElement('canvas'); c.width = ww; c.height = hh;
+      const g = c.getContext('2d'), k = ww / 1600, swatches = 300 * k, top = hh - swatches;
+      const crop = top / k;
+      g.drawImage(img, 0, (840 - crop) * 0.7, 1600, crop, 0, 0, ww, top);
+      g.drawImage(img, 0, 900, 1600, 300, 0, top, ww, swatches);
+      return c.toDataURL(tt, 0.86).split(',')[1];
+    }, [b64, w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
   }
   await ctx.close();
 }
