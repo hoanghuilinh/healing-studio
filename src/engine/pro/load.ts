@@ -1,5 +1,6 @@
 // Loads the original drawing code (paint.ts) on demand, so the Studio's first load stays light.
 import type { StyleId } from '@/data/styles';
+import { keepTrying } from '@/lib/not-loaded';
 
 export type ProPaint = typeof import('./paint');
 
@@ -25,8 +26,18 @@ export function loadProPaint(): Promise<ProPaint> {
   return pending;
 }
 
-/** Calls `f` once when the drawing code arrives (right away if it already has). */
-export function whenProPaint(f: () => void) {
-  if (mod) f();
-  else waiting.add(f);
+let asking = false;
+/**
+ * Calls `f` once when the drawing code arrives (right away if it already has). It is asked for
+ * again while someone waits, so a picture is not left on its stand-in once the network is back.
+ * Returns how to stop waiting.
+ */
+export function whenProPaint(f: () => void): () => void {
+  if (mod) { f(); return () => {}; }
+  waiting.add(f);
+  if (!asking) {
+    asking = true;
+    keepTrying(loadProPaint, () => waiting.size > 0).finally(() => { asking = false; });
+  }
+  return () => { waiting.delete(f); };
 }

@@ -13,6 +13,8 @@ import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { effectPageBySlug } from '@/data/effect-pages';
+import { canCopyPicture, copyPicture } from '@/lib/copy';
+import { useSample } from '@/lib/sample';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
@@ -33,7 +35,6 @@ const gradientColours = () => {
   return list.length < 2 ? null : list.length <= MAX_MAP ? list : Array.from({ length: MAX_MAP }, (_, i) => list[Math.round((i * (list.length - 1)) / (MAX_MAP - 1))]);
 };
 const SAMPLE = '/tools/screenshot.webp';
-const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 const SIZES = [{ id: 0, label: 'Original' }, { id: 2048, label: '2048px' }, { id: 1080, label: '1080px' }];
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -69,7 +70,8 @@ export function ImageEffectsTool() {
   const [gradient] = useState(gradientColours);
   const [samplePath] = useState(() => askedLook()?.picture ?? SAMPLE);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
-  const [sample, setSample] = useState<HTMLImageElement | null>(null);
+  // Until a picture is added, effects show on a sample: the screenshot studio's own picture.
+  const sample = useSample(samplePath);
   const [format, setFormat] = useState<ImageType>('image/png');
   const [maxSize, setMaxSize] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -78,13 +80,6 @@ export function ImageEffectsTool() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const update = (patch: Partial<Effects>) => setFx((e) => ({ ...e, ...patch }));
-
-  // Until a picture is added, effects show on a sample: the screenshot studio's own picture.
-  useEffect(() => {
-    const img = new Image();
-    img.src = samplePath;
-    img.decode().then(() => setSample(img)).catch(() => undefined);
-  }, [samplePath]);
 
   const source = useMemo(() => (picture ? { image: picture.image as CanvasImageSource, w: picture.width, h: picture.height }
     : sample ? { image: sample as CanvasImageSource, w: sample.naturalWidth, h: sample.naturalHeight } : null), [picture, sample]);
@@ -146,14 +141,8 @@ export function ImageEffectsTool() {
   };
   const copyImage = async () => {
     setBusy(true);
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderFull('image/png').then((r) => r.blob) })]);
-      toast('Image copied. Paste it anywhere');
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    } finally {
-      setBusy(false);
-    }
+    await copyPicture(renderFull('image/png').then((r) => r.blob), 'Image copied. Paste it anywhere');
+    setBusy(false);
   };
 
   // Opens the screenshot studio with this picture, ready to frame and post (at most 2048 px, to fit the tab's storage).
@@ -179,7 +168,7 @@ export function ImageEffectsTool() {
       <Icon name="image" />{picture ? 'Replace' : short ? 'Add' : 'Choose picture'}
     </button>
   );
-  const copyButton = canCopyImage && (
+  const copyButton = canCopyPicture && (
     <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy || !source} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>

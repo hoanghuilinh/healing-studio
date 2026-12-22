@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { preload } from 'react-dom';
 import Link from 'next/link';
 import { STYLES } from '@/data/styles';
 import { siteUrl } from '@/lib/site';
@@ -54,13 +55,11 @@ const jsonLd = [
 ];
 
 export default function GradientTool() {
+  preload('/gradients/flow-gradient.webp', { as: 'image', fetchPriority: 'high' }); // the poster shown until the tool loads
   return (
     <>
-      {/* The studio renders in the browser only; keep the space so the text below never jumps. */}
-      <div className="min-h-svh">
-        <StudioLoader />
-      </div>
-      {/* Plain text for people who scroll and for search engines, which see an empty studio. */}
+      <StudioLoader />
+      {/* Plain text for people who scroll and for search engines, which see only the poster. */}
       <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
         <h2 id="about" className="text-2xl font-semibold tracking-tight">About the gradient generator</h2>
         <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">

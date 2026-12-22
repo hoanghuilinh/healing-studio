@@ -2,6 +2,7 @@
 // loop (0 to 1), every shape a little later than the last. The animated SVG, the HTML, the React
 // component and the frames of the GIF all come from that same function.
 
+import { loadGif } from '@/lib/gif';
 import { hexToRgb } from '@/engine/color';
 import { toolKey } from '@/lib/storage';
 
@@ -214,7 +215,7 @@ export function loaderCode(s: Look, format: Exclude<LoaderFormat, 'gif'>): strin
 export type GifGround = 'clear' | 'white' | 'black';
 /** A looping GIF, `px` pixels square. */
 export async function loaderGif(s: Look, px: number, ground: GifGround): Promise<Blob> {
-  const { GIFEncoder } = await import('gifenc');
+  const { GIFEncoder } = await loadGif();
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = px;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;

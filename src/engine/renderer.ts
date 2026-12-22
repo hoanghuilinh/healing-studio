@@ -26,7 +26,8 @@ export class Renderer {
   private rang: { canvas: HTMLCanvasElement | OffscreenCanvas; key: string } | null = null;
   /** The last picture asked for, drawn again when the original drawing code arrives. */
   private last: [Design, number, number, number] | null = null;
-  private waitingForPro = false;
+  /** Stops waiting for the original drawing code; set while it is on its way. */
+  private notWaiting: (() => void) | null = null;
   private disposed = false;
 
   constructor(canvas: HTMLCanvasElement | OffscreenCanvas, opts: { preserve?: boolean } = {}) {
@@ -158,11 +159,9 @@ export class Renderer {
       }
       // The original drawing code is still loading: show the colours as a plain ramp for now
       // (the style's placeholder shader), and draw the real picture the moment it arrives.
-      if (!this.waitingForPro) {
-        this.waitingForPro = true;
-        loadProPaint().catch(() => {});
-        whenProPaint(() => {
-          this.waitingForPro = false;
+      if (!this.notWaiting) {
+        this.notWaiting = whenProPaint(() => {
+          this.notWaiting = null;
           if (!this.disposed && this.last) this.render(...this.last);
         });
       }
@@ -213,6 +212,7 @@ export class Renderer {
 
   dispose() {
     this.disposed = true;
+    this.notWaiting?.();
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 }
@@ -365,14 +365,21 @@ export async function recordGradient(
     clip.dispose();
   }
   if (opts.cancelled()) throw new DOMException('Export stopped', 'AbortError');
-  let blob = new Blob(chunks, { type: fmt.mime.split(';')[0] });
-  // Browsers leave the duration out of recorded WebM files, so some players
-  // show it as unknown and cannot seek. Write it in afterwards.
-  if (fmt.ext === 'webm') {
+  const blob = new Blob(chunks, { type: fmt.mime.split(';')[0] });
+  return { blob: fmt.ext === 'webm' ? await withDuration(blob, seconds) : blob, ext: fmt.ext };
+}
+
+/**
+ * Browsers leave the duration out of the WebM files they record, so some players show it as
+ * unknown and cannot seek. Writes it in; a recording is never lost for want of it.
+ */
+export async function withDuration(webm: Blob, seconds: number): Promise<Blob> {
+  try {
     const { default: fixWebmDuration } = await import('fix-webm-duration');
-    blob = await fixWebmDuration(blob, seconds * 1000, { logger: false });
+    return await fixWebmDuration(webm, seconds * 1000, { logger: false });
+  } catch {
+    return webm;
   }
-  return { blob, ext: fmt.ext };
 }
 
 /** Enough for a soft gradient with grain at 30 frames a second, in bits a second. */

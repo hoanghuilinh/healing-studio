@@ -8,6 +8,8 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { lightness, rgbToHex } from '@/engine/color';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { copyText } from '@/lib/copy';
+import { useSample } from '@/lib/sample';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
@@ -55,7 +57,8 @@ export function ImagePaletteTool() {
   const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => asked?.set ?? readStored(DRAFT_KEY, isSettings) ?? DEFAULTS, isSettings);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [picture, setPicture] = useState<LoadedImage | null>(null);
-  const [sample, setSample] = useState<HTMLImageElement | null>(null);
+  // Until a picture is added, the colours of a small landscape are shown.
+  const sample = useSample(asked?.picture ?? SAMPLE);
   const [moved, setMoved] = useState<Moved>({ key: '', picks: {} });
   const [drag, setDrag] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -63,13 +66,6 @@ export function ImagePaletteTool() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
-
-  // Until a picture is added, the colours of a small landscape are shown.
-  useEffect(() => {
-    const img = new Image();
-    img.src = asked?.picture ?? SAMPLE;
-    img.decode().then(() => setSample(img)).catch(() => undefined);
-  }, [asked]);
 
   const source = useMemo(() => (picture ? { image: picture.image, w: picture.width, h: picture.height, id: picture.url }
     : sample ? { image: sample, w: sample.naturalWidth, h: sample.naturalHeight, id: 'sample' } : null), [picture, sample]);
@@ -143,14 +139,6 @@ export function ImagePaletteTool() {
 
   const format = FORMATS.find((f) => f.id === set.format)!;
   const code = set.format === 'png' || !swatches.length ? null : toCode(swatches, set.format, set.notation);
-  const copyText = async (text: string, done: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(done);
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    }
-  };
   const download = async () => {
     if (!source || !swatches.length) return;
     try {

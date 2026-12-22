@@ -17,13 +17,14 @@ import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS } from '@/lib/backgrounds';
-import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { canCopyPicture, copyPicture } from '@/lib/copy';
+import { whyFailed } from '@/lib/not-loaded';
+import { askedBackground, drawPreview, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
 // The preview shows at most about 650 css px wide: 1200 stays sharp on 2x screens and draws faster on opening.
 const PREVIEW_MAX = 1200;
-const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 
 const WEIGHTS = '500 600 700';
 
@@ -90,11 +91,7 @@ export function ScreenshotTool() {
   const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
   const previewKey = `${bg.id}|${pw}x${ph}`;
 
-  useEffect(() => {
-    let live = true;
-    drawStill(bg, pw, ph).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => toast('The background could not be drawn'));
-    return () => { live = false; };
-  }, [bg, pw, ph, previewKey]);
+  useEffect(() => drawPreview(() => drawStill(bg, pw, ph), (bitmap) => setPreview({ key: previewKey, bitmap })), [bg, pw, ph, previewKey]);
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -165,8 +162,8 @@ export function ScreenshotTool() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       toast(`Downloaded ${size.w}×${size.h} ${f.label}`);
-    } catch {
-      toast('Export failed. Try a smaller size or another browser.');
+    } catch (e) {
+      toast(whyFailed(e, 'Export failed. Try a smaller size or another browser.'));
     } finally {
       setBusy(false);
     }
@@ -175,15 +172,8 @@ export function ScreenshotTool() {
   const copyImage = async () => {
     if (needsImage) { toast('Add a screenshot first'); return; }
     setBusy(true);
-    try {
-      // A promise inside ClipboardItem keeps Safari's user gesture while it renders.
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderFull('image/png') })]);
-      toast(`Image copied (${size.w}×${size.h}). Paste it anywhere`);
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    } finally {
-      setBusy(false);
-    }
+    await copyPicture(renderFull('image/png'), `Image copied (${size.w}×${size.h}). Paste it anywhere`);
+    setBusy(false);
   };
 
   const chooseButton = (short: boolean) => (
@@ -193,7 +183,7 @@ export function ScreenshotTool() {
       {image ? 'Replace' : short ? 'Add' : shot.mode === 'screenshot' ? 'Choose screenshot' : 'Choose logo'}
     </button>
   );
-  const copyButton = canCopyImage && (
+  const copyButton = canCopyPicture && (
     <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>

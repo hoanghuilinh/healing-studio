@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { renderThumb, type ImageType } from '@/engine/renderer';
 import { canWebp } from '@/lib/image-formats';
-import type { VideoFormat } from '@/lib/motion/export';
+import { warmEncoder, type VideoFormat } from '@/lib/motion/export';
 import type { Design } from '@/state/design';
+import { useStyleReady } from '@/state/style-ready';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
@@ -166,6 +167,7 @@ export function ExportDialog(p: Props) {
   const formats = FORMATS.filter((f) => f.type !== 'image/webp' || canWebp);
   const isPng = format.type === 'image/png';
   const depth = isPng && p.png16 === 'ready' ? bits : 8;
+  const styleReady = useStyleReady(p.design.style);
 
   return (
     <Dialog open={p.open} onOpenChange={p.onOpenChange}>
@@ -174,7 +176,7 @@ export function ExportDialog(p: Props) {
           <DialogTitle className="text-lg font-semibold">Export</DialogTitle>
           <DialogDescription>Download an image or video, or take the gradient as code.</DialogDescription>
         </div>
-        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+        <Tabs value={tab} onValueChange={(v) => { setTab(v as typeof tab); if (v === 'video') warmEncoder(); }}>
           <TabsList className="w-full">
             <TabsTrigger value="image"><Icon name="image" /> Image</TabsTrigger>
             <TabsTrigger value="video"><Icon name="video" /> Video</TabsTrigger>
@@ -187,7 +189,7 @@ export function ExportDialog(p: Props) {
                 <SizeList legend="Size" sizes={IMAGE_SIZES} value={size.id} onChange={(s) => { setSize(s); setImageName(null); }} pixels={px} />
               </div>
               <div className="flex flex-col gap-3 sm:w-[148px]">
-                <Frame design={p.design} w={img.w} h={img.h} />
+                <Frame key={String(styleReady)} design={p.design} w={img.w} h={img.h} />
                 <fieldset className="flex flex-col gap-1.5">
                   <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Format</legend>
                   <div className="flex gap-1 rounded-full bg-muted p-[3px]">
