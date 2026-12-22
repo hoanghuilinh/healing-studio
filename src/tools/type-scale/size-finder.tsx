@@ -1,6 +1,7 @@
 'use client';
 
 import { useDeferredValue, useMemo, useState } from 'react';
+import { selectsAll } from '@/lib/fields';
 import { passText } from '@/lib/pass-text';
 import { btnPrimary, focusRing } from '@/lib/ui';
 import { pxText, ratioName, rem } from './scale';
@@ -19,7 +20,7 @@ export function SizeFinder({ tool }: { tool: string }) {
       <div className="flex flex-col gap-1.5">
         <label htmlFor="css-to-check" className="text-sm font-medium">Your CSS</label>
         <textarea id="css-to-check" className={`h-40 resize-y overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre ${focusRing}`} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off"
-          placeholder="Paste a stylesheet, a component or design tokens" onFocus={(e) => { if (text === EXAMPLE) e.target.select(); }} onChange={(e) => { setText(e.target.value); setSaid(''); }} />
+          placeholder="Paste a stylesheet, a component or design tokens" {...(text === EXAMPLE && selectsAll)} onChange={(e) => { setText(e.target.value); setSaid(''); }} />
       </div>
       <div role="status" className="text-sm">
         <p className="font-medium">{sizes.length ? `${sizes.length} ${sizes.length === 1 ? 'size' : 'sizes'}${few ? `, ${few} of them close to the one above` : ''}` : text ? 'There is no size of text in it that holds everywhere.' : 'Nothing yet.'}</p>

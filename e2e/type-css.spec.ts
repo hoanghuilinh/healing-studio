@@ -235,7 +235,7 @@ test('px to rem and rem to px take a whole stylesheet', async ({ page, context, 
   await expect(out).toContainText('border-radius: 0.75rem;');
   // What is there is an example: going into it selects it, so that a file pasted takes its place.
   await box.click();
-  expect(await box.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart)).toBe((await box.inputValue()).length);
+  await expect.poll(() => box.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart)).toBe((await box.inputValue()).length);
   await box.fill('.a { width: 30px }');
   await page.getByRole('spinbutton', { name: '1rem is' }).fill('10');
   await expect(out).toHaveText('.a { width: 3rem }');

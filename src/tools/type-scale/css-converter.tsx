@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { Chips, Group } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { NumberField } from '@/components/number-field';
+import { selectsAll } from '@/lib/fields';
 import { btnPrimary, focusRing } from '@/lib/ui';
 import { convertUnits, type Part } from './css-units';
 
@@ -52,7 +53,7 @@ export function CssConverter({ to }: { to: 'rem' | 'px' }) {
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="css-to-convert" className="text-sm font-medium">Your CSS</label>
           <textarea id="css-to-convert" className={`${BOX} resize-none`} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off" placeholder={`Paste CSS, SCSS or Less with values in ${from}`}
-            onFocus={(e) => { if (text === EXAMPLE[to]) e.target.select(); }} onChange={(e) => setText(e.target.value)} />
+            {...(text === EXAMPLE[to] && selectsAll)} onChange={(e) => setText(e.target.value)} />
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-sm font-medium">In {to}</p>
