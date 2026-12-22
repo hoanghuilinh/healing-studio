@@ -83,6 +83,8 @@ for (const tool of TOOLS) {
     const sliders = page.getByRole('main').locator('input[type=range][aria-valuetext]');
     for (let i = 0; i < await sliders.count(); i++) {
       const s = sliders.nth(i), value = () => s.inputValue(), name = await s.getAttribute('aria-label');
+      // The knob stays hidden until it is measured, up to 0.2 s after the tool appears in Safari, and focus() on something hidden does nothing.
+      await expect(s).toBeVisible();
       await s.focus();
       await expect(s, `${name} keeps the focus`).toBeFocused();
       const start = await value(), [away, back] = Number(start) > 0.5 ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];

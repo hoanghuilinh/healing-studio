@@ -22,8 +22,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       // The gradient generator opens on another picture than the one on its card.
       page(t.href, [t.slug === 'gradient' ? '/gradients/flow-gradient.webp' : t.image]),
       ...examplesOf(t.slug, Infinity).map((e) => {
-        const name = PICTURES[t.slug];
-        return page(e.href, name ? Array.from({ length: e.looks }, (_, i) => `/tools/${name}-${e.slug}${i ? `-${i + 1}` : ''}.webp`) : []);
+        const name = PICTURES[t.slug], all = name ? Array.from({ length: e.looks }, (_, i) => `/tools/${name}-${e.slug}${i ? `-${i + 1}` : ''}.webp`) : [];
+        // The first look of a design kit is drawn in its page, for people to put their own colour in.
+        return page(e.href, t.slug === 'design-kit' ? all.slice(1) : all);
       }),
     ]),
     ...STYLE_PAGES.map((p) => page(`/gradients/${p.slug}`, ['', ...p.variants.map((v) => `-${v.key}`)].map((v) => `/gradients/${p.slug}${v}.webp`))),

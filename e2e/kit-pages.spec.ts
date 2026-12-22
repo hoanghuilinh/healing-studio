@@ -23,7 +23,7 @@ test('design kit pages: the tool opens on the same file as the page shows', asyn
   for (const [slug, file, label] of [['tailwind-theme-generator', 'design-kit.tailwind.css', 'Tailwind'], ['css-design-tokens', 'design-kit.css', 'CSS'], ['shadcn-theme-generator', 'design-kit.shadcn.css', 'shadcn/ui'], ['design-md-generator', 'DESIGN.md', 'AI guide']]) {
     await page.goto(`/tools/design-kit/${slug}`);
     const shown = await page.getByRole('region', { name: file, exact: true }).textContent();
-    await page.getByRole('link', { name: 'Make your own' }).first().click();
+    await page.getByRole('link', { name: 'Open the design kit' }).click();
     await expect(page).toHaveURL(/\/tools\/design-kit$/);
     expect(await page.getByRole('region', { name: `${label} code` }).textContent(), slug).toBe(shown);
   }

@@ -4,9 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { LazyPopover } from '@/components/lazy-popover';
-import { ColorPicker } from '@/components/color-picker';
 import { Icon } from '@/components/icon';
-import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
+import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText, picker } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { contrast, normaliseHex, randomHex } from '@/engine/color';
 import { useTheme } from '@/lib/theme';
@@ -87,11 +86,11 @@ export function ColorScaleTool() {
         {set.colours.map((c, i) => (
           <li key={i} className="flex items-center gap-2">
             <LazyPopover
-              open={editing === i} onOpenChange={(o) => { setEditing(o ? i : null); if (!o) setRecent((r) => addRecent(r, c.hex)); }}
+              bring={picker} open={editing === i} onOpenChange={(o) => { setEditing(o ? i : null); if (!o) setRecent((r) => addRecent(r, c.hex)); }}
               trigger={{ className: `size-9 flex-none rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)] ${focusRing}`, style: { background: c.hex }, 'aria-label': `Change ${scales[i].name}, ${c.hex}`, title: 'Change colour' }}
               side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour"
             >
-              <ColorPicker name={scales[i].name} hex={c.hex} recent={recent} onChange={(hex) => { setPicked(i); setColour(i, { hex }); }} />
+              {({ ColorPicker }) => <ColorPicker name={scales[i].name} hex={c.hex} recent={recent} onChange={(hex) => { setPicked(i); setColour(i, { hex }); }} />}
             </LazyPopover>
             <label className="flex h-9 min-w-0 flex-1 items-center rounded-full bg-muted px-3 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
               <span className="sr-only">Name of colour {i + 1}</span>

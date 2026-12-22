@@ -48,16 +48,32 @@ export interface Mode {
 export interface Role { id: string; group: string; use: string; light: Mode; dark: Mode; min?: number }
 export interface Palette { scales: Scale[]; status: Scale[]; roles: Role[] }
 
-/** Colours by role: `main` leads, `accent` is the second colour, if there is one. */
-export function rolesOf(main: Scale, grey: Scale, status: Scale[] = [], accent?: Scale): Role[] {
+/**
+ * The main button in the person's own colour, exactly as it is, whatever step of the scale that takes. On a deep
+ * colour the text is white, on a bright one black: one of the two always reads. A bright colour stays the same in dark mode.
+ */
+function leading(main: Scale): Record<string, Pick<RoleSpec, 'light' | 'dark'>> {
+  const { shades } = main, i = shades.findIndex((s) => s.own), step = shades[i].step, white = contrast(shades[i].hex, '#FFFFFF') >= 4.5;
+  // Under the pointer it moves away from the colour of its text. The darkest has nowhere to go but back.
+  const hover = shades[white && i < shades.length - 1 ? i + 1 : i - 1].step;
+  return {
+    primary: { light: ['main', step], dark: ['main', white ? 400 : step] },
+    'primary-hover': { light: ['main', hover], dark: ['main', white ? 300 : hover] },
+    'on-primary': { light: white ? 'white' : 'black', dark: 'black' },
+  };
+}
+
+/** Colours by role: `main` leads, `accent` is the second colour, if there is one. `exact`: buttons take the main colour itself, which its scale has kept. */
+export function rolesOf(main: Scale, grey: Scale, status: Scale[] = [], accent?: Scale, exact = false): Role[] {
   const from = (r: Source) => (r === 'grey' ? grey : r === 'main' ? main : r === 'accent' ? accent! : status.find((s) => s.name === r)!);
   const resolve = (r: Ref): Mode => {
     if (typeof r === 'string') return { hex: r === 'white' ? '#FFFFFF' : '#000000', from: null };
     const scale = from(r[0]);
     return { hex: scale.shades.find((s) => s.step === r[1])!.hex, from: { scale: scale.name, step: r[1] } };
   };
+  const leads = exact ? leading(main) : {};
   const specs = [
-    ...BASE, ...family('primary', 'main', 'Primary', 'The main action, one per screen'),
+    ...BASE, ...family('primary', 'main', 'Primary', 'The main action, one per screen').map((s) => ({ ...s, ...(exact && leads[s.id]) })),
     ...(accent ? family('accent', 'accent', 'Accent', 'Highlights beside the primary') : []),
     ...status.flatMap((s) => family(s.name, s.name as Source, 'Status', STATUS.find((x) => x.id === s.name)!.use)),
   ];
@@ -71,10 +87,10 @@ export function rolesOf(main: Scale, grey: Scale, status: Scale[] = [], accent?:
 }
 
 /** Everything the roles need: the person's scales, always with a grey, and four status scales. */
-export function paletteOf(set: Pick<Settings, 'colours' | 'grey' | 'keep'>): Palette {
+export function paletteOf(set: Pick<Settings, 'colours' | 'grey' | 'keep'> & { exact?: boolean }): Palette {
   const status = STATUS.map((s): Scale => ({ name: s.id, shades: makeScale(s.hex, false) }));
   const scales = scalesOf({ ...set, grey: true }, [...STATUS.map((s) => s.id), 'role']); // 'role' is a group of its own in the tokens
-  return { scales, status, roles: rolesOf(scales[0], scales[scales.length - 1], status, set.colours.length > 1 ? scales[1] : undefined) };
+  return { scales, status, roles: rolesOf(scales[0], scales[scales.length - 1], status, set.colours.length > 1 ? scales[1] : undefined, set.exact) };
 }
 
 const swatches = (scales: Scale[]) => scales.flatMap((s) => s.shades.map((x) => ({ name: `${s.name}-${x.step}`, hex: x.hex })));

@@ -1,7 +1,7 @@
 // The canvas and the panels for one colour.
 import { Icon } from '@/components/icon';
 import { RecentColours } from '@/components/colour-parts';
-import { Check, Chips, Group, copyText } from '@/components/tool-controls';
+import { Check, Chips, Group, ToKit, copyText } from '@/components/tool-controls';
 import { contrast, ratioText } from '@/engine/color';
 import { hueWord } from '@/lib/colour-names';
 import { btn, focusRing } from '@/lib/ui';
@@ -110,6 +110,7 @@ export function AboutPanel({ set }: Pick<Props, 'set'>) {
         )}
         <a className={`${btn} self-start`} href={`/tools/contrast-checker#text=${contrast(hex, '#FFFFFF') >= contrast(hex, '#000000') ? 'FFFFFF' : '000000'}&on=${hex.slice(1)}`}><Icon name="check" />Check it with other colours</a>
       </Group>
+      <Group title="In an interface"><ToKit query={`colour=${hex.slice(1)}`}>makes the buttons, greys and dark mode of an interface from this colour.</ToKit></Group>
       <Group title="Nearest colours with a name">
         <ul className="-mx-2 flex flex-col">
           {([['Tailwind', nearestTailwind(colour)], ['CSS', nearestName(colour)]] as const).map(([of, it]) => (

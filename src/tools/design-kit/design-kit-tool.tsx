@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
+import { Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
 import { PRESETS as GLASS } from '@/tools/glass/glass';
 import { framesOf } from '@/tools/shimmer/shimmer';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
@@ -20,7 +20,8 @@ import { PRESETS as MOTIONS } from '@/tools/easing/easing';
 import { PRESETS as SHADOWS } from '@/tools/shadow/shadow';
 import { onDevice } from '@/tools/type-scale/font-file';
 import { fontOf } from '@/tools/type-scale/settings';
-import { COLOURS, DEFAULTS, DRAFT_KEY, LOADERS, RADIUS_MAX, SIZES, SOUNDS, formatsOf, isKit, kitCode, kitFiles, kitOf, kitVars, loadOwn, type KitFormat, type KitSettings, type Own } from './kit';
+import { COLOURS, DEFAULTS, DRAFT_KEY, LOADERS, RADIUS_MAX, SIZES, SOUNDS, STARTS, formatsOf, isHex, isKit, kitCode, kitFiles, kitOf, kitVars, loadOwn, settled, type KitFormat, type KitSettings, type Own } from './kit';
+import { buttonNote } from './note';
 import { Sample } from './sample';
 
 /** What may come from another tool. */
@@ -42,28 +43,39 @@ function Part({ title, tool, href, own, children }: { title: string; tool: strin
 
 export function DesignKitTool() {
   const [theme, setTheme] = useTheme();
-  // An example page opens the tool with ?template=<slug>&look=<n>: its kit, on its file. Another tool
-  // opens it with ?yours=<part>: the person's own work there, in the kit they have.
-  const [asked] = useState(() => { const q = new URLSearchParams(location.search), page = Object.entries(KIT_LOOKS).find(([slug]) => slug === q.get('template'))?.[1]; return { page, look: page && (page.looks[Number(q.get('look'))] ?? page.looks[0]), yours: PARTS.find((p) => p === q.get('yours')) }; });
-  const [set, setSet, hist] = useDraft<KitSettings>(DRAFT_KEY, () => asked.look?.set ?? { ...(readStored(DRAFT_KEY, isKit) ?? DEFAULTS), ...(asked.yours && { [asked.yours]: 'own' }) }, isKit);
-  const [own, setOwn] = useState<Own>(loadOwn);
+  // An example page opens the tool with ?template=<slug>&look=<n>: its kit, on its file, with what was
+  // chosen there as &colour=3A5BFF and &corners=10. Another tool opens it with ?yours=<part>: the person's
+  // own work there, in the kit they have. The colour converter sends its colour alone.
+  const [asked] = useState(() => {
+    const q = new URLSearchParams(location.search), page = Object.entries(KIT_LOOKS).find(([slug]) => slug === q.get('template'))?.[1], colour = `#${q.get('colour')?.toUpperCase()}`, corners = Number(q.get('corners') || NaN);
+    return {
+      page, look: page && (page.looks[Number(q.get('look'))] ?? page.looks[0]), yours: PARTS.find((p) => p === q.get('yours')),
+      typed: { ...(isHex(colour) && { colour }), ...(Number.isInteger(corners) && corners >= 0 && corners <= RADIUS_MAX && { radius: corners }) },
+    };
+  });
+  const [set, setSet, hist] = useDraft<KitSettings>(DRAFT_KEY, () => ({ ...(asked.look?.set ?? readStored(DRAFT_KEY, isKit) ?? DEFAULTS), ...(asked.yours && { [asked.yours]: 'own' }), ...asked.typed }), isKit);
+  // Who comes from a tool without having changed anything there still gets what they saw.
+  const [ownNow] = useState(() => () => { const mine = loadOwn(), { yours } = asked; return yours && !mine[yours] ? { ...mine, [yours]: STARTS[yours] } : mine; });
+  const [own, setOwn] = useState<Own>(ownNow);
   const [format, setFormat] = useState<KitFormat>(asked.page?.format ?? 'css');
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   // Changes made in another tab show here at once.
   useEffect(() => {
-    const read = () => setOwn(loadOwn());
+    const read = () => setOwn(ownNow());
     window.addEventListener('storage', read);
     return () => window.removeEventListener('storage', read);
-  }, []);
+  }, [ownNow]);
   const update = (patch: Partial<KitSettings>) => setSet((s) => ({ ...s, ...patch }));
 
-  const kit = useMemo(() => kitOf(set, own), [set, own]);
+  const kit = useMemo(() => kitOf(set, own), [set, own]), now = settled(set, own);
   const formats = formatsOf(kit), f = formats.find((x) => x.id === format) ?? formats[0];
   const code = useMemo(() => kitCode(kit, f.id), [kit, f.id]);
   /** A font of the person's own that this device does not have. Files opened in Type scale are not kept. */
   const missing = useMemo(() => kit.type && (['text', 'heading'] as const).map((k) => fontOf(kit.type!, k)).find((f) => f.id === 'own' && f.name && !onDevice(f.name))?.name, [kit.type]);
   const light = useMemo(() => kitVars(kit, false), [kit]), dark = useMemo(() => kitVars(kit, true), [kit]);
-  const mine = <T extends { id: string; label: string }>(list: readonly T[]) => [{ id: 'own', label: 'Yours' }, ...list.map(({ id, label }) => ({ id, label }))];
+  /** What there is to choose from: the person's own first, once they have made it. */
+  const mine = <T extends { id: string; label: string }>(made: unknown, list: readonly T[]) => [...(made ? [{ id: 'own', label: 'Yours' }] : []), ...list.map(({ id, label }) => ({ id, label }))];
+  const main = COLOURS.some((c) => c.id === now.colour) ? light['--primary'] : kit.colour.colours[0].hex;
 
   const downloadAll = () => {
     const enc = new TextEncoder();
@@ -80,16 +92,20 @@ export function DesignKitTool() {
   const partsPanel = (
     <div className="flex flex-col gap-6">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Parts</h2>
-      <Part title="Colours" tool="Colour scales" href="/tools/color-scale" own={!!own.colour}><Chips label="Colours" value={set.colour} options={mine(COLOURS)} onChange={(colour) => update({ colour })} /></Part>
+      <Part title="Colours" tool="Colour scales" href="/tools/color-scale" own={!!own.colour}>
+        <ColourField label="Main" hex={main} onChange={(colour) => update({ colour })} />
+        <p className="text-xs text-muted-foreground">{buttonNote(main, light, dark, 'colour')}</p>
+        <Chips label="Colours" value={now.colour} options={mine(own.colour, COLOURS)} onChange={(colour) => update({ colour })} />
+      </Part>
       <Part title="Type" tool="Type scale" href="/tools/type-scale" own={!!own.type}>
-        <Chips label="Type" value={set.type ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(SIZES)]} onChange={(type) => update({ type })} />
+        <Chips label="Type" value={now.type ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(own.type, SIZES)]} onChange={(type) => update({ type })} />
         {missing && <p className="text-xs text-muted-foreground">“{missing}” is not on this device, so the sample shows another font. Your files name it.</p>}
       </Part>
-      <Part title="Shadows" tool="Shadows" href="/tools/shadow" own={!!own.shadow}><Chips label="Shadows" value={set.shadow} options={mine(SHADOWS)} onChange={(shadow) => update({ shadow })} /></Part>
-      <Part title="Motion" tool="Easing" href="/tools/easing" own={!!own.motion}><Chips label="Motion" value={set.motion} options={mine(MOTIONS)} onChange={(motion) => update({ motion })} /></Part>
-      <Part title="Loader" tool="Loaders" href="/tools/loader" own={!!own.loader}><Chips label="Loader" value={set.loader ?? 'own'} options={mine(LOADERS)} onChange={(loader) => update({ loader })} /></Part>
-      <Part title="Sounds" tool="UI sounds" href="/tools/ui-sounds" own={!!own.sound}><Chips label="Sounds" value={set.sound ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(SOUNDS)]} onChange={(sound) => update({ sound })} /></Part>
-      <Part title="Glass" tool="Frosted glass" href="/tools/glass" own={!!own.glass}><Chips label="Glass" value={set.glass ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(GLASS)]} onChange={(glass) => update({ glass })} /></Part>
+      <Part title="Shadows" tool="Shadows" href="/tools/shadow" own={!!own.shadow}><Chips label="Shadows" value={now.shadow} options={mine(own.shadow, SHADOWS)} onChange={(shadow) => update({ shadow })} /></Part>
+      <Part title="Motion" tool="Easing" href="/tools/easing" own={!!own.motion}><Chips label="Motion" value={now.motion} options={mine(own.motion, MOTIONS)} onChange={(motion) => update({ motion })} /></Part>
+      <Part title="Loader" tool="Loaders" href="/tools/loader" own={!!own.loader}><Chips label="Loader" value={now.loader!} options={mine(own.loader, LOADERS)} onChange={(loader) => update({ loader })} /></Part>
+      <Part title="Sounds" tool="UI sounds" href="/tools/ui-sounds" own={!!own.sound}><Chips label="Sounds" value={now.sound ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(own.sound, SOUNDS)]} onChange={(sound) => update({ sound })} /></Part>
+      <Part title="Glass" tool="Frosted glass" href="/tools/glass" own={!!own.glass}><Chips label="Glass" value={now.glass ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(own.glass, GLASS)]} onChange={(glass) => update({ glass })} /></Part>
       <Slider steps={RADIUS_MAX} label="Corners" value={set.radius / RADIUS_MAX} format={() => `${set.radius} px`} defaultValue={DEFAULTS.radius / RADIUS_MAX} onChange={(x) => update({ radius: Math.round(x * RADIUS_MAX) })} />
     </div>
   );

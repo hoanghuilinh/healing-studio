@@ -3,8 +3,10 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { KIT_PAGES, kitImage, kitPageBySlug } from '@/data/kit-pages';
 import { TemplatePage } from '@/components/template-page';
-import { KIT_FORMATS, kitCode, kitOf } from '@/tools/design-kit/kit';
+import { KIT_FORMATS, NOTHING, kitCode, kitOf, kitVars } from '@/tools/design-kit/kit';
+import { KitFile, KitLink, KitPreview, KitProvider } from '@/tools/design-kit/kit-starter';
 import { pageMetadata, shortTitle } from '@/lib/seo';
+import { Part } from '@/components/page-parts';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/design-kit';
@@ -37,25 +39,24 @@ export default async function DesignKitFilePage({ params }: { params: Promise<{ 
   );
 }
 
-const NOTHING = { colour: null, shadow: null, motion: null, loader: null, sound: null, glass: null, shimmer: null, type: null };
+/** What the small sample on the page reads, out of some hundred and fifty. */
+const SEEN = ['page', 'surface', 'fill', 'line-strong', 'ink', 'ink-quiet', 'link', 'primary', 'on-primary', 'shadow-sm', 'radius-sm', 'radius-md', 'radius-lg', ...['success', 'warning', 'danger'].flatMap((s) => [`${s}-soft`, `on-${s}-soft`])];
 
 async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
   const p = kitPageBySlug((await params).slug);
   if (!p) notFound();
-  const file = KIT_FORMATS.find((f) => f.id === p.format)!.file, code = kitCode(kitOf(p.looks[0].set, NOTHING), p.format);
+  const { file, mime } = KIT_FORMATS.find((f) => f.id === p.format)!, look = p.looks[0].set, kit = kitOf(look, NOTHING);
+  const seen = (dark: boolean) => { const all = kitVars(kit, dark); return Object.fromEntries(SEEN.map((n) => [`--${n}`, all[`--${n}`]])); };
   const faq = [...p.faq, { q: 'Is it free?', a: 'Yes, with no sign-up. The file is yours to use in any project, paid work included.' }];
   return (
+    <KitProvider slug={p.slug} look={look} format={p.format} file={file} mime={mime} first={{ light: seen(false), dark: seen(true), code: kitCode(kit, p.format) }}>
     <TemplatePage
-      tool={{ name: 'Design kit', href: TOOL }} words={{ use: 'Make your own', more: 'Other files' }}
+      tool={{ name: 'Design kit', href: TOOL }} words={{ use: 'Open the design kit', more: 'Other files' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={p.steps}
-      image={kitImage(p.slug)} og={`/og/kit-${p.slug}.jpg`}
+      open={(className, words) => <KitLink className={className}>{words}</KitLink>} media={<KitPreview />} og={`/og/kit-${p.slug}.jpg`}
       others={KIT_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), image: kitImage(o.slug) }))}
     >
-      <section className="mt-14">
-        <h2 className="text-2xl font-semibold tracking-tight">The file you get</h2>
-        <p className="mt-2 text-[0.9375rem] text-muted-foreground">{file}, for the kit in the picture.</p>
-        <pre tabIndex={0} role="region" aria-label={file} className="mt-4 max-h-[28rem] overflow-auto rounded-xl bg-muted p-4 font-mono text-[0.8125rem] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{code}</pre>
-      </section>
+      <Part title="The file you get" note="In the color and with the corners you chose above. It is made in your browser and sent nowhere."><KitFile /></Part>
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">Start from another one</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">
@@ -71,5 +72,6 @@ async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
         </ul>
       </section>
     </TemplatePage>
+    </KitProvider>
   );
 }

@@ -41,7 +41,7 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 | Việc | Dùng |
 |---|---|
 | Hành động chính (Export) | `btnPrimary` |
-| Dẫn từ một công cụ tới Design kit | `InKit` (`tool-controls.tsx`), dòng cuối dưới mục Export |
+| Dẫn từ một công cụ tới Design kit | `InKit` (`tool-controls.tsx`), dòng cuối dưới mục Export; câu khác thì `ToKit` |
 | Hành động phụ (Save, Share, Saved) | `btn` |
 | Nút chỉ có icon | `iconBtn` + `aria-label` |
 | Lọc nhóm, tab điện thoại | `chip(on)` + `aria-pressed` |

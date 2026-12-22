@@ -24,7 +24,7 @@ export const LATEST: Release = {
     { tag: 'new', about: 'color-converter', text: 'Colour converter: paste a colour in any format and copy it as HEX, RGB, HSL, OKLCH, Display P3, SwiftUI or Compose. Or paste a whole stylesheet and get every colour back in OKLCH.' },
     { tag: 'new', text: 'On phones and tablets, pictures have a share button: send them to another app, or on an iPhone choose Save Image to keep them in Photos. A finished video offers the same.' },
     { tag: 'new', about: 'design-kit', text: 'Design kit takes your type scale: its sizes, line heights and fonts are in the CSS, the Tailwind theme and the AI guide, and the sample is set in them. The tools whose work it joins lead to it from their Export.' },
-    { tag: 'new', about: 'design-kit', text: 'Design kit exports a shadcn/ui theme: every colour its components read, for light and dark, from one brand colour.' },
+    { tag: 'new', about: 'design-kit', text: 'Design kit starts from your brand colour: type it, and get every colour of an interface for light and dark, with text that reads, as CSS, a Tailwind theme or a shadcn/ui theme. The pages for those files make them right there.' },
     { tag: 'new', about: 'app-icon', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
     { tag: 'new', about: 'app-icon', text: 'Favicon and app icon shows the Android icon cut to a circle, a squircle and a teardrop, so you see whether your logo fits.' },
     { tag: 'new', about: 'image-effects', text: 'Image effects takes your own colours: two for a duotone, up to six for a gradient map, or the ones of the gradient you last made.' },
