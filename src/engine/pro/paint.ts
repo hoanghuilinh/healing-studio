@@ -4,6 +4,7 @@ import { paintRang as rangOriginal } from './rang-original.js';
 import { paintMelt as meltOriginal } from './melt-original.js';
 import { paintKasane as kasaneOriginal } from './kasane-original.js';
 import { soften as softenOriginal, noise as noiseOriginal } from './finish-original.js';
+import { drawBlurred, hasFilter, newCanvas } from '@/lib/blur';
 import { meltTime, type MeltParams } from './melt';
 import type { RangParams } from './rang';
 import type { KasaneParams } from './kasane';
@@ -25,7 +26,12 @@ export function paintMelt(ctx: Ctx, width: number, height: number, stops: string
 
 /** The original Finish step: Soften (0..80) blurs what `paint` draws; without it, `paint` draws as is. */
 export function withSoften(ctx: Ctx, width: number, height: number, amount: number, paint: (c: Ctx) => void) {
-  if (amount > 0) softenOriginal(ctx, width, height, amount, paint);
+  if (amount > 0 && !hasFilter(ctx)) {
+    // Safari has no canvas filters: the same picture and sizes as the original, with our own blur.
+    const c = newCanvas(width, height), side = Math.max(width, height), blur = (amount / 900) * side, k = 1 + (blur * 2.5) / side;
+    paint(c.getContext('2d') as Ctx);
+    drawBlurred(ctx, c, (width - width * k) / 2, (height - height * k) / 2, width * k, height * k, blur);
+  } else if (amount > 0) softenOriginal(ctx, width, height, amount, paint);
   else paint(ctx);
 }
 
