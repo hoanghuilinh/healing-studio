@@ -7,7 +7,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { easingPageBySlug } from '@/data/surface-pages';
+import { easingPageBySlug } from '@/data/easing-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';

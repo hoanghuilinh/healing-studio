@@ -1,4 +1,5 @@
-import { RANG_DIALS, RANG_FORMS, RANG_LOOKS, rangNorm, type RangParams } from '@/engine/pro/rang';
+import { RANG_DIALS, RANG_FORMS, rangNorm, type RangParams } from '@/engine/pro/rang';
+import { RANG_LOOKS } from '@/engine/pro/sets';
 import type { Design } from '@/state/design';
 import { Slider as UiSlider } from '@/components/ui/slider';
 import { chip, iconBtn } from '@/lib/ui';

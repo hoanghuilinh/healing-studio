@@ -1,7 +1,7 @@
-// Typed entry point for Rang, from the original Gradient Builder code: data and dials here
-// (rang-data-original.js), drawing in paint.ts (rang-original.js), loaded only when needed.
+// Typed entry point for Rang, from the original Gradient Builder code: dials here
+// (rang-data-original.js), colour sets and looks in sets.ts, drawing in paint.ts (rang-original.js),
+// loaded only when needed.
 // Pictures match feralui.dev/gradients pixel for pixel; data comes from the same bundle.
-import data from '@/data/rang-pro.json';
 import { rangNorm as normOriginal, RANG_DEFAULTS as DEFAULTS } from './rang-data-original.js';
 
 export type RangForm = 'lens' | 'drop' | 'drip' | 'wave' | 'ribbon' | 'eye' | 'aura' | 'pull';
@@ -24,11 +24,6 @@ export const RANG_FORMS: { id: RangForm; label: string }[] = [
 
 export interface RangLook { id: string; label: string; rang: Partial<RangParams> }
 export interface RangPalette { id: string; name: string; stops: string[]; divs?: number[]; ink: string; rang: Partial<RangParams> }
-
-/** Presets per form ("every dial set"). */
-export const RANG_LOOKS = data.looks as unknown as Record<RangForm, RangLook[]>;
-/** Colour sets ("the colours alone, for any form"), 8 to 10 colours each. */
-export const RANG_PALETTES = data.palettes as RangPalette[];
 
 /** The slider panel, in the original's groups and words. */
 export const RANG_DIALS: { group: string; items: { key: keyof RangParams; label: string; hint: string; min?: number; max?: number; unit?: string }[] }[] = [

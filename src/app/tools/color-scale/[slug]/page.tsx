@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SurfacePage, surfaceMetadata } from '@/components/surface-page';
-import { SCALE_PAGES, scalePageBySlug } from '@/data/surface-pages';
+import { SCALE_PAGES, scalePageBySlug } from '@/data/scale-pages';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {

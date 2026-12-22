@@ -7,7 +7,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, ColourField, Group, Reads, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { glassPageBySlug } from '@/data/surface-pages';
+import { glassPageBySlug } from '@/data/glass-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SurfacePage, surfaceMetadata } from '@/components/surface-page';
-import { SHIMMER_PAGES, shimmerPageBySlug } from '@/data/surface-pages';
+import { SHIMMER_PAGES, shimmerPageBySlug } from '@/data/shimmer-pages';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {

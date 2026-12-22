@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SurfacePage, surfaceMetadata } from '@/components/surface-page';
-import { SOUND_PAGES, soundPageBySlug } from '@/data/surface-pages';
+import { SOUND_PAGES, soundPageBySlug } from '@/data/sound-pages';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {

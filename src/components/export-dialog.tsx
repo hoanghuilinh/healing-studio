@@ -1,7 +1,7 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { renderThumb, type ImageType } from '@/engine/renderer';
 import { canWebp } from '@/lib/image-formats';
-import { warmEncoder, type VideoFormat } from '@/lib/motion/export';
+import type { VideoFormat } from '@/lib/motion/export';
 import type { Design } from '@/state/design';
 import { useStyleReady } from '@/state/style-ready';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -10,6 +10,9 @@ import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import type { Made } from '@/lib/share-files';
 import { Icon } from './icon';
 import { ShareButton } from './share-button';
+
+/** What makes a video comes when it is needed: it is asked for as soon as somebody looks at that tab. */
+const warmVideo = () => { import('@/lib/motion/export').then((m) => m.warmEncoder()).catch(() => undefined); };
 
 /**
  * Upper bound of a 16-bit RGB PNG: 6 bytes a pixel before compression. Smooth gradients
@@ -200,7 +203,7 @@ export function ExportDialog(p: Props) {
           <DialogTitle className="text-lg font-semibold">Export</DialogTitle>
           <DialogDescription>Download an image or video, or take the gradient as code.</DialogDescription>
         </div>
-        <Tabs value={tab} onValueChange={(v) => { setTab(v as typeof tab); if (v === 'video') warmEncoder(); }}>
+        <Tabs value={tab} onValueChange={(v) => { setTab(v as typeof tab); if (v === 'video') warmVideo(); }}>
           <TabsList className="w-full max-[20rem]:[&_svg]:hidden">
             <TabsTrigger value="image"><Icon name="image" /> Image</TabsTrigger>
             <TabsTrigger value="video"><Icon name="video" /> Video</TabsTrigger>

@@ -7,7 +7,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { shadowPageBySlug } from '@/data/surface-pages';
+import { shadowPageBySlug } from '@/data/shadow-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';

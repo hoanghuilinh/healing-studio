@@ -40,6 +40,31 @@ test('every style draws a non-blank picture and opens without errors', async ({ 
   expect(errors).toEqual([]);
 });
 
+// Safari before version 17 cannot draw WebGL off-screen, so the page draws the thumbnails itself.
+test('without a worker, the thumbnails come a few at a time', async ({ page }) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(window, 'OffscreenCanvas');
+    const seen: number[] = [];
+    (window as unknown as { seen: number[] }).seen = seen;
+    new MutationObserver(() => {
+      const n = document.querySelectorAll('.style-card img').length;
+      if (n && n !== seen.at(-1)) seen.push(n);
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/tools/gradient');
+  const cards = page.locator('.style-card img');
+  await expect(cards).toHaveCount(STYLES.length, { timeout: 30_000 });
+  expect((await page.evaluate(() => (window as unknown as { seen: number[] }).seen)).length).toBeGreaterThan(3);
+  // Two changes in a row: the cards end up in the colours of the last one.
+  const first = () => cards.first().getAttribute('src');
+  const before = await first();
+  await page.getByRole('button', { name: 'Shuffle', exact: true }).first().click();
+  await page.waitForTimeout(150);
+  await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
+  await expect.poll(first).toBe(before);
+  await expect(cards).toHaveCount(STYLES.length);
+});
+
 const exportDialog = async (page: import('@playwright/test').Page) => {
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Export' });

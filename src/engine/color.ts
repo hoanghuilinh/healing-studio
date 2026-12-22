@@ -53,6 +53,15 @@ export const labToHex = (lab: Lab): string => rgbToHex(labToLinear(lab).map((v) 
 
 export const hexToLab = (hex: string): Lab => rgbToLab(hexToRgb(hex));
 
+const round = (v: number, places: number) => Math.round(v * 10 ** places) / 10 ** places;
+/** OKLCH of a colour: lightness 0..1, chroma, hue in degrees. */
+export function oklch(hex: string): [number, number, number] {
+  const [l, a, b] = hexToLab(hex);
+  const c = Math.hypot(a, b);
+  const h = c < 1e-4 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  return [round(l, 4), round(c, 4), round(h, 2)];
+}
+
 /** Perceived lightness 0..1, used to pick readable label colours and the darkest backdrop. */
 export const lightness = (hex: string) => hexToLab(hex)[0];
 
