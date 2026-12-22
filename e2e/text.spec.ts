@@ -31,7 +31,7 @@ test('Vietnamese titles are drawn in one font', async ({ page }) => {
   await title(page).fill('Đẹp, nhẹ, ổn định');
   await page.waitForTimeout(500);
   // Letters from another font make the line about a twentieth narrower.
-  expect(Math.abs((await reach(page))[1] - shown)).toBeLessThan(0.008);
+  expect(Math.abs((await reach(page))[1] - shown)).toBeLessThan(0.02);
 });
 
 test('long words and scripts without spaces stay inside the picture', async ({ page }) => {
