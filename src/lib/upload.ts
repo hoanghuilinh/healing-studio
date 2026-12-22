@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react';
 
 // Files people bring into a tool: read and drawn in the browser, never sent anywhere.
 
-export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml'];
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', 'image/svg+xml'];
+/** What the file button asks for. Without HEIC, so that an iPhone hands its photos over as JPG. */
 export const IMAGE_ACCEPT = IMAGE_TYPES.join(',');
 const MAX_BYTES = 40 * 1024 * 1024;
 
@@ -21,14 +22,31 @@ export interface LoadedImage {
   svg?: string;
 }
 
+/** The type of a file, from its name when the system does not know it (HEIC on Windows). */
+const typeOf = (file: File) => {
+  if (file.type) return file.type;
+  const ext = file.name.split('.').pop()!.toLowerCase();
+  return ({ jpg: 'image/jpeg', svg: 'image/svg+xml', heif: 'image/heic' } as Record<string, string>)[ext] ?? (/^(png|jpeg|webp|avif|gif|heic)$/.test(ext) ? `image/${ext}` : '');
+};
+const isHeic = (type: string) => /^image\/hei[cf]/.test(type);
+
+/** The shortest long side an SVG is opened at: icons are often 24 px, and would be exported at that size. */
+const SVG_MIN = 512;
+
 /**
  * Makes an SVG safe to draw: drops scripts, foreign HTML, event handlers and links to anything
  * outside the file. Browsers already ignore scripts in an SVG shown as an image, but foreign
  * HTML or outside links can still taint the canvas and stop the export, and a clean file is
- * safer if it is ever shown another way. Also gives the SVG a size when it only has a viewBox.
+ * safer if it is ever shown another way. Also gives the SVG a size when it only has a viewBox, and
+ * a larger one when it is as small as an icon.
  */
 export function sanitizeSvg(text: string): string | null {
-  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  let doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  // Copied out of a web page, an SVG has no namespace, and no browser draws it as a picture.
+  if (doc.documentElement.nodeName === 'svg' && !doc.documentElement.namespaceURI) {
+    const links = /xlink:href/.test(text) && !/xmlns:xlink/.test(text) ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : '';
+    doc = new DOMParser().parseFromString(text.replace(/<svg\b/, `<svg xmlns="http://www.w3.org/2000/svg"${links}`), 'image/svg+xml');
+  }
   const svg = doc.documentElement;
   if (svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return null;
   doc.querySelectorAll('script, foreignObject, iframe, object, embed, audio, video, handler, listener').forEach((el) => el.remove());
@@ -45,9 +63,16 @@ export function sanitizeSvg(text: string): string | null {
   doc.querySelectorAll('style').forEach((el) => { if (/@import|url\(\s*['"]?(?!#|data:image\/)/i.test(el.textContent ?? '')) el.remove(); });
   // An SVG with no width and height draws at 0 or 150px: size it from its viewBox.
   const box = svg.getAttribute('viewBox')?.split(/[\s,]+/).map(Number);
-  const hasSize = /^\d/.test(svg.getAttribute('width') ?? '') && /^\d/.test(svg.getAttribute('height') ?? '') && !/%$/.test(svg.getAttribute('width') ?? '');
-  if (!hasSize) {
-    const [w, h] = box && box.length === 4 && box[2] > 0 && box[3] > 0 ? [box[2], box[3]] : [512, 512];
+  const boxed = box?.length === 4 && box[2] > 0 && box[3] > 0;
+  /** A side in pixels; 0 when it is missing, or measured against something else (%, em). */
+  const side = (name: string) => { const m = /^\s*(\d*\.?\d+)\s*(px)?\s*$/.exec(svg.getAttribute(name) ?? ''); return m ? Number(m[1]) : 0; };
+  const own = [side('width'), side('height')];
+  // Millimetres and the like are sizes too: the browser knows what they come to.
+  const inUnits = ['width', 'height'].every((n) => /^\s*\d*\.?\d+\s*(pt|pc|mm|cm|in)\s*$/.test(svg.getAttribute(n) ?? ''));
+  const hasSize = own[0] > 0 && own[1] > 0;
+  if (!inUnits && (!hasSize || Math.max(...own) < SVG_MIN)) {
+    const [w, h] = hasSize ? own : boxed ? [box[2], box[3]] : [512, 512];
+    if (hasSize && !boxed) svg.setAttribute('viewBox', `0 0 ${w} ${h}`); // so the drawing grows with it
     const k = 1024 / Math.max(w, h); // draw large enough to stay sharp on a 2x export
     svg.setAttribute('width', String(Math.round(w * k)));
     svg.setAttribute('height', String(Math.round(h * k)));
@@ -57,11 +82,12 @@ export function sanitizeSvg(text: string): string | null {
 
 /** Reads an image file the person picked, dropped or pasted. Throws a message fit to show them. */
 export async function loadImageFile(file: File): Promise<LoadedImage> {
-  if (!IMAGE_TYPES.includes(file.type)) throw new Error('Use a PNG, JPG, WebP, GIF or SVG file');
+  const type = typeOf(file);
+  if (!IMAGE_TYPES.includes(type) && !isHeic(type)) throw new Error('Use a PNG, JPG, WebP, AVIF, GIF or SVG file');
   if (file.size > MAX_BYTES) throw new Error('That file is over 40 MB');
   let blob: Blob = file;
   let svg: string | undefined;
-  if (file.type === 'image/svg+xml') {
+  if (type === 'image/svg+xml') {
     const clean = sanitizeSvg(await file.text());
     if (!clean) throw new Error('That SVG could not be read');
     svg = clean;
@@ -75,7 +101,7 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
     await image.decode();
   } catch {
     URL.revokeObjectURL(url);
-    throw new Error('That image could not be opened');
+    throw new Error(isHeic(type) ? 'Only Safari opens HEIC photos. Save it as JPG first' : 'That image could not be opened');
   }
   return { image, width: image.naturalWidth, height: image.naturalHeight, name: file.name.replace(/\.[^.]+$/, '') || 'image', url, svg };
 }
@@ -98,7 +124,8 @@ export function useImageDrop(onFile: (file: File) => void, onDragging?: (on: boo
       e.preventDefault();
       depth = 0;
       handlers.current.onDragging?.(false);
-      const file = Array.from(e.dataTransfer?.files ?? []).find((f) => f.type.startsWith('image/'));
+      // With no picture among them the first file goes on, and the person is told what works.
+      const files = Array.from(e.dataTransfer?.files ?? []), file = files.find((f) => typeOf(f).startsWith('image/')) ?? files[0];
       if (file) handlers.current.onFile(file);
     };
     const paste = (e: ClipboardEvent) => {
