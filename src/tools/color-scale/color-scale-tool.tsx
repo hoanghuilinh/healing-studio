@@ -1,18 +1,19 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ColorPicker } from '@/components/color-picker';
 import { Icon } from '@/components/icon';
+import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { contrast, normaliseHex, randomHex } from '@/engine/color';
 import { hueWord } from '@/lib/colour-names';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { FORMATS as ALL_FORMATS, colourText, slug, toCode, tokenOf, type Format, type Notation } from '@/lib/tokens';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { addRecent, loadRecent } from '@/state/recent';
 import { UiPreview, inkOn, type Scale } from './ui-preview';
 import { MAX_SCALES, STEPS, grade, greyFor, makeScale, ratioText } from './scale';
@@ -46,37 +47,6 @@ function fromLink(): Settings['colours'] | null {
 
 type Ground = 'white' | 'black' | '50' | '950';
 const GROUNDS: { id: Ground; label: string }[] = [{ id: 'white', label: 'White' }, { id: 'black', label: 'Black' }, { id: '50', label: 'Step 50' }, { id: '950', label: 'Step 950' }];
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2.5">
-      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
-      {children}
-    </div>
-  );
-}
-
-function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button key={o.id} className={chip(value === o.id)} aria-pressed={value === o.id} onClick={() => onChange(o.id)}>{o.label}</button>
-      ))}
-    </div>
-  );
-}
-
-function Check({ checked, onChange, title, children }: { checked: boolean; onChange: (v: boolean) => void; title: string; children: ReactNode }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-2.5 rounded-lg text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
-      <input type="checkbox" className="mt-0.5 accent-foreground" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className="flex flex-col">
-        <span className="font-medium">{title}</span>
-        <span className="text-xs text-muted-foreground">{children}</span>
-      </span>
-    </label>
-  );
-}
 
 export function ColorScaleTool() {
   const [theme, setTheme] = useTheme();
@@ -121,20 +91,8 @@ export function ColorScaleTool() {
     return toCode(scales.flatMap((s) => s.shades.map((x) => ({ name: `${s.name}-${x.step}`, hex: x.hex }))), set.format, set.notation, STEPS.length);
   }, [scales, set.format, set.notation]);
 
-  const copyText = async (text: string, done: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(done);
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    }
-  };
   const download = () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([code], { type: format.mime }));
-    a.download = `colour-scales.${format.file}`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    downloadText(code, `colour-scales.${format.file}`, format.mime);
     toast(`Downloaded ${scales.length} ${scales.length === 1 ? 'scale' : 'scales'} as ${format.label}`);
   };
 
@@ -226,7 +184,7 @@ export function ColorScaleTool() {
           <Chips label="Colour values" value={set.notation} onChange={(notation) => update({ notation })} options={[{ id: 'hex', label: 'Hex' }, { id: 'oklch', label: 'OKLCH' }]} />
         </Group>
       )}
-      <pre tabIndex={0} role="region" aria-label={`${format.label} code`} className={`max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed ${focusRing}`}>{code}</pre>
+      <CodeBlock label={format.label} code={code} />
     </div>
   );
 

@@ -54,10 +54,10 @@ test('home page groups: every tool is in one, and a link to a group stays on the
   await page.goto('/#colour');
   await expect(page.getByRole('heading', { level: 2, name: 'Colour', exact: true })).toBeInViewport();
   await expect(page).toHaveURL(/\/#colour$/);
-  for (const name of ['Gradients and backgrounds', 'Screenshots and pictures', 'Logo and icons', 'Video']) {
+  for (const name of ['Gradients and backgrounds', 'Screenshots and pictures', 'Interface and motion', 'Logo and icons', 'Video']) {
     await expect(page.getByRole('region', { name }).getByRole('listitem').first()).toBeVisible();
   }
-  await expect(page.locator('main section[aria-labelledby] li a[href^="/tools/"], main section[aria-labelledby] li a[href="/gradients"]')).toHaveCount(13);
+  await expect(page.locator('main section[aria-labelledby] li a[href^="/tools/"], main section[aria-labelledby] li a[href="/gradients"]')).toHaveCount(15);
 });
 
 test('home page lists the tools and is in the sitemap', async ({ page, request }) => {
@@ -84,6 +84,10 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/wallpaper<\/loc>/);
   await expect(page.getByRole('link', { name: /Open patterns/ })).toHaveAttribute('href', '/tools/pattern');
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/pattern<\/loc>/);
+  for (const [name, path] of [[/Open shadows/, '/tools/shadow'], [/Open easing/, '/tools/easing']] as const) {
+    await expect(page.getByRole('link', { name })).toHaveAttribute('href', path);
+    expect(sitemap).toContain(`${path}</loc>`);
+  }
   await expect(page.getByRole('link', { name: /Showcase video/ })).toHaveAttribute('href', '/tools/showcase-video');
   await expect(page.getByRole('link', { name: /Logo intro/ })).toHaveAttribute('href', '/tools/logo-intro');
   await expect(page.getByRole('link', { name: /Mockup studio/ })).toHaveAttribute('href', '/tools/mockup');

@@ -1,15 +1,16 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
-export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'brand' | 'video';
+export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
 /** The groups on the home page, in order. */
 export const TOOL_GROUPS: { id: ToolGroup; title: string }[] = [
   { id: 'gradients', title: 'Gradients and backgrounds' },
   { id: 'pictures', title: 'Screenshots and pictures' },
   { id: 'colour', title: 'Colour' },
+  { id: 'interface', title: 'Interface and motion' },
   { id: 'brand', title: 'Logo and icons' },
   { id: 'video', title: 'Video' },
 ];
@@ -43,6 +44,10 @@ export const TOOLS: ToolCard[] = [
     text: 'One gradient as a matching set for your phone, tablet and computer, each drawn at its exact size. JPG or PNG, in one ZIP.' },
   { slug: 'pattern', group: 'gradients', name: 'Patterns', href: '/tools/pattern', image: '/tools/pattern.webp', cta: 'Open patterns',
     text: 'Dots, waves, honeycomb, cubes, grain and paper in your colours, repeating without a seam. SVG, PNG or CSS.' },
+  { slug: 'shadow', group: 'interface', name: 'Shadows', href: '/tools/shadow', image: '/tools/shadow.webp', cta: 'Open shadows',
+    text: 'Five smooth, layered shadows from one light, for light and dark mode. Export CSS, Tailwind, design tokens or an AI guide.' },
+  { slug: 'easing', group: 'interface', name: 'Easing', href: '/tools/easing', image: '/tools/easing.webp', cta: 'Open easing',
+    text: 'Curves and springs for things that enter, leave and move, played on real menus and dialogs. CSS, Tailwind, Motion or SwiftUI.' },
   { slug: 'showcase-video', group: 'video', name: 'Showcase video', href: '/tools/showcase-video', image: '/tools/showcase-video.webp', cta: 'Open the video maker',
     text: 'Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles and a moving gradient.' },
   { slug: 'logo-intro', group: 'video', name: 'Logo intro', href: '/tools/logo-intro', image: '/tools/logo-intro.webp', cta: 'Open the logo intro maker',

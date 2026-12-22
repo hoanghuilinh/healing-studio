@@ -3,17 +3,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ColorPicker } from '@/components/color-picker';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
+import { ColourField } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { randomHex } from '@/engine/color';
 import { patternPageBySlug } from '@/data/pattern-pages';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing } from '@/lib/ui';
-import { addRecent, loadRecent } from '@/state/recent';
 import { PATTERNS, SIZE_MAX, SIZE_MIN, defaultPattern, fillCanvas, isPattern, patternById, tileCanvas, tileSvg, tileUrl, type PatternSettings } from './pattern';
 
 const DRAFT_KEY = toolKey('pattern', 'draft');
@@ -27,21 +25,6 @@ const OUTPUTS: { id: Output; label: string; note: string }[] = [
 ];
 const CHECKER = { backgroundImage: 'conic-gradient(rgb(127 127 127 / 0.18) 25%, transparent 0 50%, rgb(127 127 127 / 0.18) 0 75%, transparent 0)', backgroundSize: '20px 20px' };
 
-function ColourField({ label, hex, recent, onChange, onClose, disabled }: { label: string; hex: string; recent: string[]; onChange: (hex: string) => void; onClose: () => void; disabled?: boolean }) {
-  return (
-    <Popover onOpenChange={(open) => { if (!open) onClose(); }}>
-      <PopoverTrigger disabled={disabled} className={`flex h-11 items-center gap-2.5 rounded-full bg-muted pr-4 pl-1.5 text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-40 ${focusRing}`}>
-        <span className="size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(127_127_127/0.4)]" style={{ background: hex }} />
-        <span>{label}<span className="sr-only"> colour</span></span>
-        <span className="ml-auto font-mono text-xs text-muted-foreground">{hex}</span>
-      </PopoverTrigger>
-      <PopoverContent side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour">
-        <ColorPicker name={label} hex={hex} recent={recent} onChange={onChange} />
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 export function PatternTool() {
   const [theme, setTheme] = useTheme();
   const [set, setSet] = useState<PatternSettings>(() => {
@@ -53,7 +36,6 @@ export function PatternTool() {
   });
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [output, setOutput] = useState<Output>('svg');
-  const [recent, setRecent] = useState<string[]>(loadRecent);
   const [busy, setBusy] = useState(false);
   const def = patternById(set.id);
   const texture = def.kind === 'texture';
@@ -136,13 +118,12 @@ export function PatternTool() {
     </div>
   );
 
-  const closePicker = (hex: string) => () => setRecent((r) => addRecent(r, hex));
   const lookPanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Look</h2>
       <div className="flex flex-col gap-2">
-        <ColourField label={texture ? 'Texture' : 'Pattern'} hex={set.ink} recent={recent} onChange={(ink) => update({ ink })} onClose={closePicker(set.ink)} />
-        <ColourField label="Background" hex={set.ground} recent={recent} onChange={(ground) => update({ ground })} onClose={closePicker(set.ground)} disabled={set.clear} />
+        <ColourField label={texture ? 'Texture' : 'Pattern'} hex={set.ink} onChange={(ink) => update({ ink })} />
+        <ColourField label="Background" hex={set.ground} onChange={(ground) => update({ ground })} disabled={set.clear} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button className={btn} onClick={() => update({ ink: set.ground, ground: set.ink })} disabled={set.clear}>Swap colours</button>
