@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pageErrors } from './errors';
 
 test('without WebGL: the tools that need it say so, the others work', async ({ page }) => {
   await page.addInitScript(() => {
@@ -7,9 +8,7 @@ test('without WebGL: the tools that need it say so, the others work', async ({ p
       return /webgl/.test(kind) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
     } as typeof real;
   });
-  const errors: string[] = [];
-  // WebKit reports a page prefetched by Next as an error when the test moves on before it has come.
-  page.on('pageerror', (e) => { if (!/_rsc=.* due to access control checks/.test(e.message)) errors.push(`${page.url()}: ${e.message}`); });
+  const errors = pageErrors(page);
   for (const [tool, name] of [['showcase-video', 'Showcase video'], ['logo-intro', 'Logo intro'], ['mockup', 'Mockup studio']]) {
     await page.goto(`/tools/${tool}`);
     await expect(page.getByRole('alert').filter({ hasText: 'needs WebGL' }), tool).toBeVisible();

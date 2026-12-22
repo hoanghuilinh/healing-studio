@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pageErrors } from './errors';
 
 const whole = {
   style: 'waves', colours: [{ hex: '#112233', x: 0.2, y: 0.2, stop: 0 }, { hex: '#AABBCC', x: 0.8, y: 0.8, stop: 1 }],
@@ -8,8 +9,7 @@ const broken = [{ params: null }, { params: undefined }, { params: { waves: 'x' 
 const colours = "(JSON.parse(localStorage.getItem('gs-draft-v1')) ?? { colours: [] }).colours.map((c) => c.hex)";
 
 test('gradient: a design with a broken part opens with the rest of it, from the draft and from a link', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => { if (!/access control checks/.test(e.message)) errors.push(e.message); });
+  const errors = pageErrors(page);
   for (const part of broken) {
     const design = JSON.stringify({ ...whole, ...part });
     await page.goto('/gradients');
