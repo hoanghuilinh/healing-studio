@@ -60,6 +60,27 @@ test('home page groups: every tool is in one, and a link to a group stays on the
   await expect(page.locator('main section[aria-labelledby] li a[href^="/tools/"], main section[aria-labelledby] li a[href="/gradients"]')).toHaveCount(18);
 });
 
+test('home page search: finds by other words, says when there is nothing, opens the first on Enter', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const box = page.getByRole('searchbox', { name: 'Find a tool' });
+  const cards = page.locator('main section[aria-labelledby="results"] li');
+  // The page is drawn before it listens: type until it answers.
+  await expect(async () => { await box.fill(''); await box.fill('spinner'); await expect(cards).toHaveCount(1, { timeout: 500 }); }).toPass();
+  await expect(cards).toContainText('Loaders');
+  await box.fill('color palette');
+  await expect(cards.first()).toContainText('Image palette');
+  await box.fill('zzz');
+  await expect(page.getByRole('heading', { name: 'No tool for that yet' })).toBeVisible();
+  await expect(page.getByRole('status').first()).toHaveText('0 tools found');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await box.fill('');
+  await expect(page.getByRole('heading', { name: 'Interface and motion' })).toBeVisible();
+  await box.fill('favicon');
+  await box.press('Enter');
+  await expect(page).toHaveURL(/\/tools\/app-icon$/);
+});
+
 test('home page lists the tools and is in the sitemap', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Healing Studio' })).toBeVisible();

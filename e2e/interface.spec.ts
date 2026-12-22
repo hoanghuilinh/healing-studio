@@ -158,6 +158,7 @@ test('design kit: takes your work from the other tools, and the sample works', a
   await sample.getByRole('switch').click();
   await expect(sample.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
   await sample.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(sample.getByRole('button', { name: 'Sending' })).toBeVisible();
   await expect(sample.getByRole('status')).toHaveText('Report sent');
 });
 
@@ -167,7 +168,18 @@ test('design kit: three files in a ZIP, the browser and Tailwind read them', asy
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download all' }).click()]);
   expect(file.suggestedFilename()).toBe('design-kit.zip');
   const zip = Buffer.concat(await (await file.createReadStream()).toArray()).toString('latin1');
-  for (const name of ['design-kit.css', 'design-kit.tailwind.css', 'DESIGN.md']) expect(zip).toContain(name);
+  for (const name of ['design-kit.css', 'design-kit.tailwind.css', 'DESIGN.md', 'loader.html', 'loader.tsx']) expect(zip).toContain(name);
+  // Sounds only when asked for: a file and a chapter in the guide.
+  expect(zip).not.toContain('ui-sounds.js');
+  await page.getByRole('group', { name: 'Sounds' }).getByRole('button', { name: 'Wood' }).click();
+  await format(page, 'Sounds');
+  await expect(page.getByRole('region', { name: 'Sounds code' })).toContainText('export function play');
+  await format(page, 'AI guide');
+  await expect(page.getByRole('region', { name: 'AI guide code' })).toContainText('## Sounds');
+  await page.getByRole('group', { name: 'Sounds' }).getByRole('button', { name: 'None' }).click();
+  await format(page, 'Loader');
+  await expect(page.getByRole('region', { name: 'Loader code' })).toContainText('color: var(--primary)');
+  await format(page, 'CSS');
 
   // The CSS on an empty page: every variable resolves, in light and in dark.
   const css = (await page.getByRole('region', { name: 'CSS code' }).textContent())!;

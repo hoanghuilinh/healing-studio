@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { ColourField } from '@/components/tool-controls';
+import { ColourField, Group } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { randomHex } from '@/engine/color';
 import { patternPageBySlug } from '@/data/pattern-pages';
@@ -147,6 +147,12 @@ export function PatternTool() {
       <p className="-mt-1 text-xs text-muted-foreground">{texture && out.id === 'tile' ? 'One repeat as a 256×256 picture.' : out.note}</p>
       <pre tabIndex={0} role="region" aria-label="CSS code" className={`max-h-40 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap ${focusRing}`}>{css}</pre>
       {texture && <p className="-mt-1 text-xs text-muted-foreground">Put the PNG tile beside your CSS file.</p>}
+      <Group title="Use it behind">
+        <div className="flex flex-wrap gap-2">
+          {/* Plain links: the tool there reads this pattern as it opens. */}
+          {[['Screenshot', 'screenshot'], ['Wallpapers', 'wallpaper'], ['App icon', 'app-icon']].map(([label, slug]) => <a key={slug} className={btn} href={`/tools/${slug}?bg=pattern`}>{label}</a>)}
+        </div>
+      </Group>
     </div>
   );
 

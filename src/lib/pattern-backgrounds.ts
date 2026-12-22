@@ -26,11 +26,15 @@ export const PATTERN_BACKGROUNDS: PatternBackground[] = LOOKS.map(([id, ink, gro
   return { id: `pattern-${id}`, name: p.name, pattern: { id, ink, ground, clear: false, size: p.size, weight: p.weight, seed: 1 } };
 });
 
+const DRAFT_PATTERN = 'pattern-draft';
+/** "Use as a background" in the Patterns tool opens another tool with ?bg=pattern. */
+export const askedBackground = () => (new URLSearchParams(location.search).get('bg') === 'pattern' && draftPattern() ? { bg: DRAFT_PATTERN } : null);
+
 /** The pattern last made in the Patterns tool, if there is one on this device. */
 export function draftPattern(): PatternBackground | null {
   const p = readStored(toolKey('pattern', 'draft'), isPattern);
   // It sits behind something here, so it always has its background colour.
-  return p ? { id: 'pattern-draft', name: 'Your pattern', pattern: { ...p, clear: false } } : null;
+  return p ? { id: DRAFT_PATTERN, name: 'Your pattern', pattern: { ...p, clear: false } } : null;
 }
 
 /** Everything on offer: the person's own first in each group. */

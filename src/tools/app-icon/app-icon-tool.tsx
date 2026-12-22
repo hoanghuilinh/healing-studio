@@ -8,7 +8,7 @@ import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS } from '@/lib/backgrounds';
-import { drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
+import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
 import { ico, pngRgb, zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -50,7 +50,8 @@ const canvasPng = (c: HTMLCanvasElement) => new Promise<Uint8Array>((res, rej) =
 
 export function AppIconTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<IconSettings>(() => readStored(DRAFT_KEY, isIcon) ?? defaultIcon());
+  const [set, setSet] = useState<IconSettings>(() => ({ ...(readStored(DRAFT_KEY, isIcon) ?? defaultIcon()), ...askedBackground() }));
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [logo, setLogo] = useState<LoadedImage | null>(null);
   const [platforms, setPlatforms] = useState<Platform[]>(['web', 'ios', 'android', 'macos']);
   const [appName, setAppName] = useState('My app');

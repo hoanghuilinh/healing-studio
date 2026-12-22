@@ -8,23 +8,23 @@ import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { wantsLightText } from '@/engine/color';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
-import { DEFAULTS, LOADERS, LOADER_FORMATS, MS, SIZE, countOf, isLook, loaderById, loaderCode, loaderGif, movingBody, styleOf, type GifGround, type LoaderFormat, type Look } from './loaders';
+import { loaderPageBySlug } from '@/data/loader-pages';
+import { Live } from './live';
+import { DEFAULTS, DRAFT_KEY, LOADERS, LOADER_FORMATS, MS, SIZE, countOf, isLook, loaderById, loaderCode, loaderGif, type GifGround, type LoaderFormat, type Look } from './loaders';
 
-const DRAFT_KEY = toolKey('loader', 'draft');
 const GROUNDS = [{ id: 'clear', label: 'See-through' }, { id: 'white', label: 'White' }, { id: 'black', label: 'Black' }] as const;
-
-/** A loader at work, in the text colour around it. */
-function Live({ look, name, size }: { look: Look; name: string; size: number }) {
-  const html = useMemo(() => ({ __html: `<style>${styleOf(look, name)}</style>${movingBody(look)}` }), [look, name]);
-  return <svg className={name} width={size} height={size} viewBox="0 0 100 100" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={html} />;
-}
 
 export function LoaderTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<Look>(() => readStored(DRAFT_KEY, isLook) ?? DEFAULTS);
+  const [set, setSet] = useState<Look>(() => {
+    // A loader page opens the tool with ?template=<slug>&look=<n>: that loader, looking like that.
+    const q = new URLSearchParams(location.search), page = loaderPageBySlug(q.get('template'));
+    return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).look : readStored(DRAFT_KEY, isLook) ?? DEFAULTS;
+  });
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [format, setFormat] = useState<LoaderFormat>('svg');
   const [ground, setGround] = useState<GifGround>('clear');
   const [paused, setPaused] = useState(false);

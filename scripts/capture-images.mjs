@@ -577,5 +577,21 @@ if (!only.length || only.includes('tools') || only.includes('interface')) {
   await ctx.close();
 }
 
+// Each loader page: its share card, public/og/loader-<page>.jpg, part way through the loop.
+if (!only.length || only.includes('tools') || only.includes('loaders')) {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/tools/loader`);
+  const slugs = await p.locator('a[href^="/tools/loader/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href').split('/').pop()));
+  for (const slug of slugs) {
+    await p.goto(`${BASE}/tools/loader/${slug}`);
+    const html = await p.locator('main span.aspect-video').first().evaluate((s) => `<div style="height:100vh;display:grid;place-items:center;background:${s.style.background};color:${s.style.color}">${s.innerHTML}</div>`);
+    await p.setContent(`<body style="margin:0"><style>svg{width:300px;height:300px}</style>${html}`);
+    await p.evaluate(() => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 340; }));
+    await p.screenshot({ path: `public/og/loader-${slug}.jpg`, type: 'jpeg', quality: 88 });
+  }
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\nDone: ${todo.length} styles.`);

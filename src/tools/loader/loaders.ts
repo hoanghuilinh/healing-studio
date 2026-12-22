@@ -3,6 +3,9 @@
 // component and the frames of the GIF all come from that same function.
 
 import { hexToRgb } from '@/engine/color';
+import { toolKey } from '@/lib/storage';
+
+export const DRAFT_KEY = toolKey('loader', 'draft');
 
 export interface Look {
   id: LoaderId;
