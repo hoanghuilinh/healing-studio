@@ -279,65 +279,78 @@ export function videoFormat(): { mime: string; ext: string } | null {
 }
 
 /**
- * Records the moving gradient in real time (a 6 second clip takes 6 seconds).
- * Motion speed follows the design's Speed slider, starting from `startTime`.
- */
-/**
- * Records the moving gradient. With `loop`, the last frame matches the first, so the video
+ * Draws the moments of a gradient video on one canvas. Motion follows the design's Speed slider,
+ * starting from `startTime`. With `loop`, the last frame flows into the first, so the video
  * repeats without a jump (for website backgrounds): each frame mixes the picture at t with
  * the picture one video-length earlier, fading from the first to the second over the clip.
  */
-export async function renderVideo(
-  d: Design, width: number, height: number, seconds: number, startTime: number,
-  onProgress: (fraction: number) => void,
-  opts: { loop?: boolean } = {},
-): Promise<{ blob: Blob; ext: string }> {
-  const fmt = videoFormat();
-  if (!fmt) throw new Error('This browser cannot record video.');
+export async function gradientClip(d: Design, width: number, height: number, seconds: number, startTime: number, loop = false) {
   if (isProStyle(d.style)) await loadProPaint();
   const canvas = document.createElement('canvas');
   const r = new Renderer(canvas, { preserve: true });
   const k = Math.min(1, r.maxSize / Math.max(width, height));
   const w = Math.round(width * k / 2) * 2, h = Math.round(height * k / 2) * 2;
-  r.render(d, w, h, startTime);
-  // Looping records a 2D canvas where the two moments are mixed; otherwise the WebGL one.
-  const out = opts.loop ? document.createElement('canvas') : null;
+  // Looping draws on a 2D canvas where the two moments are mixed; otherwise the WebGL one is used.
+  const out = loop ? document.createElement('canvas') : null;
   const ctx = out?.getContext('2d') ?? null;
   if (out) { out.width = w; out.height = h; }
-  const span = seconds * (0.2 + d.speed * 2.3);
-  const draw = (t: number, fraction: number) => {
-    r.render(d, w, h, t);
-    if (!ctx) return;
-    ctx.globalAlpha = 1;
-    ctx.drawImage(canvas, 0, 0);
-    r.render(d, w, h, t - span);
-    ctx.globalAlpha = fraction;
-    ctx.drawImage(canvas, 0, 0);
-  };
-  draw(startTime, 0);
-  const stream = (out ?? canvas).captureStream(30);
-  const rec = new MediaRecorder(stream, { mimeType: fmt.mime, videoBitsPerSecond: Math.round(w * h * 30 * 0.12) });
-  const chunks: Blob[] = [];
-  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  const done = new Promise<void>((res) => (rec.onstop = () => res()));
   const rate = 0.2 + d.speed * 2.3;
-  rec.start(250);
-  const t0 = performance.now();
-  await new Promise<void>((res) => {
-    const tick = (now: number) => {
-      const el = (now - t0) / 1000;
-      const fraction = Math.min(1, el / seconds);
-      draw(startTime + el * rate, fraction);
-      onProgress(fraction);
-      if (el < seconds) requestAnimationFrame(tick);
-      else res();
-    };
-    requestAnimationFrame(tick);
-  });
-  rec.stop();
-  await done;
-  stream.getTracks().forEach((tr) => tr.stop());
-  r.dispose();
+  return {
+    canvas: out ?? canvas,
+    width: w,
+    height: h,
+    /** Draws the clip `at` seconds in. */
+    draw: (at: number) => {
+      const t = startTime + at * rate;
+      r.render(d, w, h, t);
+      if (!ctx) return;
+      ctx.globalAlpha = 1;
+      ctx.drawImage(canvas, 0, 0);
+      r.render(d, w, h, t - seconds * rate);
+      ctx.globalAlpha = Math.min(1, at / seconds);
+      ctx.drawImage(canvas, 0, 0);
+    },
+    dispose: () => r.dispose(),
+  };
+}
+
+/**
+ * Records the moving gradient in real time (a 6 second clip takes 6 seconds), for browsers that
+ * cannot encode frame by frame (src/lib/motion/export.ts does that).
+ */
+export async function recordGradient(
+  d: Design, width: number, height: number, seconds: number, startTime: number,
+  opts: { loop?: boolean; onProgress: (fraction: number) => void; cancelled: () => boolean },
+): Promise<{ blob: Blob; ext: string }> {
+  const fmt = videoFormat();
+  if (!fmt) throw new Error('This browser cannot record video.');
+  const clip = await gradientClip(d, width, height, seconds, startTime, opts.loop);
+  const chunks: Blob[] = [];
+  try {
+    clip.draw(0);
+    const stream = clip.canvas.captureStream(30);
+    const rec = new MediaRecorder(stream, { mimeType: fmt.mime, videoBitsPerSecond: gradientBitrate(clip.width, clip.height) });
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    const done = new Promise<void>((res) => (rec.onstop = () => res()));
+    rec.start(250);
+    const t0 = performance.now();
+    await new Promise<void>((res) => {
+      const tick = (now: number) => {
+        const at = Math.max(0, now - t0) / 1000;
+        clip.draw(Math.min(at, seconds));
+        opts.onProgress(Math.min(1, at / seconds));
+        if (at < seconds && !opts.cancelled()) requestAnimationFrame(tick);
+        else res();
+      };
+      requestAnimationFrame(tick);
+    });
+    rec.stop();
+    await done;
+    stream.getTracks().forEach((tr) => tr.stop());
+  } finally {
+    clip.dispose();
+  }
+  if (opts.cancelled()) throw new DOMException('Export stopped', 'AbortError');
   let blob = new Blob(chunks, { type: fmt.mime.split(';')[0] });
   // Browsers leave the duration out of recorded WebM files, so some players
   // show it as unknown and cannot seek. Write it in afterwards.
@@ -347,3 +360,6 @@ export async function renderVideo(
   }
   return { blob, ext: fmt.ext };
 }
+
+/** Enough for a soft gradient with grain at 30 frames a second, in bits a second. */
+export const gradientBitrate = (w: number, h: number) => Math.round(w * h * 30 * 0.12);

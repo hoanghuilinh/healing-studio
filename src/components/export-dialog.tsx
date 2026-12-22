@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { renderThumb, type ImageType } from '@/engine/renderer';
+import type { VideoFormat } from '@/lib/motion/export';
 import type { Design } from '@/state/design';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -42,6 +43,8 @@ export const VIDEO_SIZES: VideoSize[] = [
   { id: 'vphone', label: 'Phone, 10 seconds', w: 1080, h: 1920, seconds: 10 },
 ];
 
+const VIDEO_LABEL: Record<VideoFormat, string> = { mp4: 'MP4', webm: 'WebM' };
+
 /** `svg` wraps the rendered PNG in an SVG file. */
 export type ImageFormat = ImageType | 'image/svg+xml';
 
@@ -73,8 +76,10 @@ interface Props {
   busy: string | null;
   canCopyImage: boolean;
   copyShortcut: string;
-  /** Video format the browser can record, or null when it cannot. */
-  videoExt: string | null;
+  /** Video formats this browser can make; empty when it cannot make any. */
+  videoFormats: VideoFormat[];
+  /** The video is recorded as it plays, instead of drawn frame by frame. */
+  videoRealtime: boolean;
   css: { css: string; exact: boolean };
   /**
    * 16-bit PNG: 'ready' when it can be made, the name of the Finish dial that blocks it (Soften,
@@ -84,7 +89,8 @@ interface Props {
   onImage: (w: number, h: number, type: ImageFormat, name: string, bits: 8 | 16) => void;
   onCode: (kind: Exclude<CodeKind, 'css'>, name: string) => void;
   onCopyImage: (size: ExportSize) => void;
-  onVideo: (size: VideoSize, name: string, loop: boolean) => void;
+  onVideo: (size: VideoSize, name: string, loop: boolean, format: VideoFormat) => void;
+  onStopVideo: () => void;
   onCopyCss: () => void;
 }
 
@@ -149,6 +155,7 @@ export function ExportDialog(p: Props) {
   // null = follow the size; a string = the person typed their own name.
   const [imageName, setImageName] = useState<string | null>(null);
   const [videoName, setVideoName] = useState<string | null>(null);
+  const [videoType, setVideoType] = useState<VideoFormat>(p.videoFormats[0] ?? 'mp4');
   const [loop, setLoop] = useState(true);
   const [bits, setBits] = useState<8 | 16>(16);
 
@@ -231,12 +238,31 @@ export function ExportDialog(p: Props) {
           </TabsContent>
 
           <TabsContent value="video" className="flex flex-col gap-4 pt-2">
-            {p.videoExt ? (
+            {p.videoFormats.length ? (
               <>
                 <SizeList legend="Size" sizes={VIDEO_SIZES} value={video.id} onChange={(s) => { setVideo(s); setVideoName(null); }} pixels={px} />
                 <p className="text-sm text-muted-foreground">
-                  Records the gradient moving, as {p.videoExt === 'mp4' ? 'MP4' : 'WebM'}. Keep this tab open while it records.
+                  {p.videoRealtime
+                    ? `Records the gradient as it moves, as ${VIDEO_LABEL[videoType]}. Keep this tab open while it records.`
+                    : 'Drawn frame by frame, so no frame is dropped, even on a slow machine. Keep this tab open until it is done.'}
                 </p>
+                {p.videoFormats.length > 1 && (
+                  <fieldset className="flex items-center justify-between gap-3">
+                    <legend className="sr-only">Video format</legend>
+                    <span className="text-sm">
+                      Format
+                      <span className="block text-xs text-muted-foreground">{videoType === 'mp4' ? 'MP4 plays everywhere: phones, social apps, editors.' : 'WebM is an open format for websites.'}</span>
+                    </span>
+                    <div className="flex w-[148px] shrink-0 gap-1 rounded-full bg-muted p-[3px]">
+                      {p.videoFormats.map((f) => (
+                        <label key={f} className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-xs font-medium text-muted-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
+                          <input type="radio" name="video-format" className="sr-only" checked={videoType === f} onChange={() => setVideoType(f)} />
+                          {VIDEO_LABEL[f]}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
                 <label className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
                   <input type="checkbox" className="mt-0.5 accent-foreground" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
                   <span className="flex flex-col">
@@ -244,10 +270,11 @@ export function ExportDialog(p: Props) {
                     <span className="text-xs text-muted-foreground">The end flows into the start, so it repeats without a jump. Best for website backgrounds.</span>
                   </span>
                 </label>
-                <NameField value={videoName ?? defaultVideoName} ext={p.videoExt} onChange={setVideoName} />
+                <NameField value={videoName ?? defaultVideoName} ext={videoType} onChange={setVideoName} />
                 <Actions>
-                  <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onVideo(video, (videoName ?? defaultVideoName).trim() || defaultVideoName, loop)}>
-                    <Icon name="download" /> {p.busy ?? 'Record video'}
+                  {p.busy && <button className={btn} onClick={p.onStopVideo}><Icon name="xmark" /> Stop</button>}
+                  <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onVideo(video, (videoName ?? defaultVideoName).trim() || defaultVideoName, loop, videoType)}>
+                    <Icon name="download" /> {p.busy ?? (p.videoRealtime ? 'Record video' : `Download ${VIDEO_LABEL[videoType]}`)}
                   </button>
                 </Actions>
               </>

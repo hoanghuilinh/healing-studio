@@ -1,5 +1,5 @@
 import { axe } from './axe';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('colour picker edits a colour, and undo brings it back', async ({ page }) => {
   await page.goto('/tools/gradient');
@@ -134,30 +134,72 @@ test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {
   await expect(page.locator('.bar-title')).toContainText('Lagoon');
 });
 
-// Whether the loop really closes was measured by hand with a GPU: CI only has software
-// WebGL, which cannot draw two 720p frames per tick, so the clip stalls there.
-test('video export records a seamless loop by default', async ({ page }) => {
-  test.setTimeout(120_000);
+/** Average difference per channel (0..255) between the frames of a video at two moments. */
+const frameGap = (page: Page, data: Buffer, type: string) => page.evaluate(async ([b64, mime]) => {
+  const v = document.createElement('video');
+  v.muted = true;
+  v.src = URL.createObjectURL(await (await fetch(`data:${mime};base64,${b64}`)).blob());
+  await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('the video does not play')); });
+  const at = async (t: number) => {
+    await new Promise((res) => { v.onseeked = res; v.currentTime = t; });
+    const c = document.createElement('canvas');
+    c.width = 160; c.height = 90;
+    const g = c.getContext('2d')!;
+    g.drawImage(v, 0, 0, 160, 90);
+    return g.getImageData(0, 0, 160, 90).data;
+  };
+  const gap = (a: Uint8ClampedArray, b: Uint8ClampedArray) => a.reduce((n, x, i) => n + Math.abs(x - b[i]), 0) / a.length;
+  const first = await at(0.001), middle = await at(v.duration / 2), last = await at(v.duration - 0.02);
+  return { seconds: v.duration, w: v.videoWidth, h: v.videoHeight, ends: gap(first, last), middle: gap(first, middle) };
+}, [data.toString('base64'), type] as const);
+
+test('video export: MP4 and WebM frame by frame, a seamless loop by default; it can be stopped', async ({ page, browserName }) => {
+  await page.goto('/tools/gradient');
+  // At full speed the picture changes more than video compression does, so the loop can be measured.
+  await page.getByRole('slider', { name: 'Motion speed' }).focus();
+  await page.keyboard.press('End');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Export' });
+  await dialog.getByRole('tab', { name: 'Video' }).click();
+  await expect(dialog.getByRole('checkbox', { name: /Seamless loop/ })).toBeChecked();
+  await dialog.getByRole('radio', { name: /720p/ }).check();
+
+  // Both formats share the drawing and the encoder's code: WebM is started and stopped, MP4 made in full.
+  await dialog.getByText('WebM', { exact: true }).click();
+  await dialog.getByRole('button', { name: 'Download WebM' }).click();
+  await dialog.getByRole('button', { name: 'Stop' }).click();
+  await expect(page.getByText('Video stopped')).toBeVisible();
+
+  await dialog.getByText('MP4', { exact: true }).click();
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 100_000 }), dialog.getByRole('button', { name: 'Download MP4' }).click()]);
+  const mp4 = Buffer.concat(await (await file.createReadStream()).toArray());
+  expect(file.suggestedFilename()).toMatch(/-1280x720\.mp4$/);
+  expect(mp4.subarray(4, 8).toString()).toBe('ftyp');
+
+  // The end flows into the start, though the gradient has moved in between.
+  if (browserName === 'chromium') {
+    const v = await frameGap(page, mp4, 'video/mp4');
+    expect([Math.round(v.seconds), v.w, v.h]).toEqual([6, 1280, 720]);
+    expect(v.middle).toBeGreaterThan(2);
+    expect(v.ends).toBeLessThan(v.middle / 2); // measured: 1.1 against 3.3; without the loop, 4.2
+  }
+});
+
+test('video export: browsers without WebCodecs record instead, or say they cannot', async ({ page }) => {
+  await page.addInitScript(() => { delete (window as { VideoEncoder?: unknown }).VideoEncoder; });
   await page.goto('/tools/gradient');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Export' });
   await dialog.getByRole('tab', { name: 'Video' }).click();
-  // Playwright's WebKit on Linux has no MediaRecorder (Safari does): the tab must then say so.
+  // Playwright's WebKit on Linux has no MediaRecorder either (Safari does).
   if (await page.evaluate(() => typeof MediaRecorder === 'undefined')) {
     await expect(dialog.getByText(/This browser cannot record video/)).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Record video' })).toHaveCount(0);
     return;
   }
-  await expect(dialog.getByRole('checkbox', { name: /Seamless loop/ })).toBeChecked();
-  await dialog.getByRole('radio', { name: /720p/ }).check();
-  const [download] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60_000 }),
-    dialog.getByRole('button', { name: 'Record video' }).click(),
-  ]);
-  expect(download.suggestedFilename()).toMatch(/-1280x720\.(webm|mp4)$/);
-  const size = Buffer.concat(await (await download.createReadStream()).toArray()).length;
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), dialog.getByRole('button', { name: 'Record video' }).click()]);
+  expect(file.suggestedFilename()).toMatch(/-1280x720\.(webm|mp4)$/);
   // On CI the software renderer nearly freezes the clip, so it is small; it must still be a real file.
-  expect(size).toBeGreaterThan(1_000);
+  expect(Buffer.concat(await (await file.createReadStream()).toArray()).length).toBeGreaterThan(1_000);
 });
 
 test('people can report an issue from the app and the style pages', async ({ page }) => {

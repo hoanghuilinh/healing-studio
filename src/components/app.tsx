@@ -9,13 +9,14 @@ import { toCss } from '@/engine/css';
 import { toHtml, toJson, toReact, toSvg } from '@/engine/code-export';
 import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { drawThumbs } from '@/engine/thumbs';
-import { renderThumb, renderToBlob, renderVideo, videoFormat, type ImageType } from '@/engine/renderer';
+import { renderThumb, renderToBlob, videoFormat, type ImageType } from '@/engine/renderer';
 import {
   addColour, decodeShare, defaultDesign, encodeShare, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, loadDraft, loadSaved, paramsOf,
   finishOf, removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from '@/state/design';
 import { useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
+import { exportGradientVideo, type VideoFormat } from '@/lib/motion/export';
 import { REPORT_URL } from '@/lib/site';
 import { addRecent, loadRecent } from '@/state/recent';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
@@ -56,7 +57,10 @@ const SHORTCUTS: [string, string][] = [
   ['?', 'Show these shortcuts'],
 ];
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
-const VIDEO = videoFormat();
+/** WebCodecs makes MP4 and WebM frame by frame; browsers without it record one format in real time. */
+const CAN_ENCODE = typeof VideoEncoder !== 'undefined';
+const RECORDS = videoFormat()?.ext as VideoFormat | undefined;
+const VIDEO_FORMATS: VideoFormat[] = CAN_ENCODE ? ['mp4', 'webm'] : RECORDS ? [RECORDS] : [];
 
 // No side effects here: React may call it twice in development. The address is
 // tidied up after mount (see the effect in App).
@@ -133,6 +137,7 @@ export function App() {
   const [theme, setTheme] = useTheme();
   const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const stopVideo = useRef(false);
   const [copySize, setCopySize] = useState<ExportSize>(IMAGE_SIZES[1]);
   const [keysOpen, setKeysOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -365,15 +370,19 @@ export function App() {
     }
   };
 
-  const exportVideo = async (size: VideoSize, name: string, loop: boolean) => {
+  const exportVideo = async (size: VideoSize, name: string, loop: boolean, format: VideoFormat) => {
     if (busy) return;
-    setBusy('Recording… 0%');
+    const verb = CAN_ENCODE ? 'Making video' : 'Recording';
+    stopVideo.current = false;
+    setBusy(`${verb}… 0%`);
     try {
-      const { blob, ext } = await renderVideo({ ...design, motion: true }, size.w, size.h, size.seconds, stageRef.current?.time() ?? 0,
-        (f) => setBusy(`Recording… ${Math.round(f * 100)}%`), { loop });
+      const { blob, ext } = await exportGradientVideo({ ...design, motion: true }, size, stageRef.current?.time() ?? 0, format, {
+        loop, onProgress: (f) => setBusy(`${verb}… ${Math.round(f * 100)}%`), cancelled: () => stopVideo.current,
+      });
       download(blob, `${name}.${ext}`);
-      toast('Video downloaded');
+      toast(`${ext === 'mp4' ? 'MP4' : 'WebM'} video downloaded`);
     } catch (e) {
+      if ((e as Error).name === 'AbortError') { toast('Video stopped'); return; }
       toast(`Video failed: ${(e as Error).message}`, { action: reportAction });
     } finally {
       setBusy(null);
@@ -744,13 +753,15 @@ export function App() {
           busy={busy}
           canCopyImage={canCopyImage}
           copyShortcut={COPY_KEY}
-          videoExt={VIDEO?.ext ?? null}
+          videoFormats={VIDEO_FORMATS}
+          videoRealtime={!CAN_ENCODE}
           css={css}
           png16={!isProStyle(design.style) ? null : finishOf(design).soften > 0 ? 'Soften' : finishOf(design).noise > 0 ? 'Noise' : 'ready'}
           onImage={exportImage}
           onCode={exportCode}
           onCopyImage={copyImage}
           onVideo={exportVideo}
+          onStopVideo={() => { stopVideo.current = true; }}
           onCopyCss={() => copy(css.css, 'CSS copied')}
         />
       )}

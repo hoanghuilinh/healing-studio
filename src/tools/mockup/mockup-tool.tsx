@@ -104,16 +104,18 @@ export function MockupTool() {
   }, [ready, bg, pw, ph, previewKey]);
 
   const added: Picture[] = uploads;
+  const picturesReady = added.length > 0 || !!(samples.desktop && samples.phone);
+  /** Nothing to export until the 3D renderer runs and there is a picture for the screens. */
+  const waiting = busy || !ready || !picturesReady;
   useEffect(() => {
     const c = canvasRef.current, gl = glRef.current;
     // Draw once everything is here (the gradient, and the samples unless pictures were added):
     // each draw of a scene is heavy, and drawing half a scene first is wasted.
     const bgReady = preview?.key === previewKey;
-    const picturesReady = added.length > 0 || (samples.desktop && samples.phone);
     if (!c || !gl || !ready || !bgReady || !picturesReady) return;
     c.width = pw; c.height = ph;
     drawMockup(c.getContext('2d')!, pw, ph, m, preview?.key === previewKey ? preview.bitmap : null, (it) => pictureFor(it, added, samples), gl, 1.1);
-  }, [ready, m, preview, previewKey, pw, ph, added, samples]);
+  }, [ready, picturesReady, m, preview, previewKey, pw, ph, added, samples]);
 
   const takeFile = useCallback(async (file: File) => {
     try {
@@ -183,11 +185,11 @@ export function MockupTool() {
     </button>
   );
   const copyButton = canCopyImage && (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image">
+    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={waiting} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const downloadButton = <button className={btnPrimary} onClick={download} disabled={busy}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
+  const downloadButton = <button className={btnPrimary} onClick={download} disabled={waiting}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
 
   const scenesPanel = (
     <div className="flex flex-col gap-3">
@@ -245,7 +247,7 @@ export function MockupTool() {
       <p className="text-xs text-muted-foreground tabular-nums">{size.w}×{size.h} px</p>
       <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={FORMATS} /></Group>
       <Group title="Post it">
-        <button className={`${btn} self-start`} onClick={sendToShowcase} disabled={busy}><Icon name="video" />Send to Showcase video</button>
+        <button className={`${btn} self-start`} onClick={sendToShowcase} disabled={waiting}><Icon name="video" />Send to Showcase video</button>
       </Group>
     </div>
   );
