@@ -145,7 +145,7 @@ export function AppIconTool() {
     c.width = c.height = size;
     const ctx = c.getContext('2d')!;
     if (kind === 'mac') drawMacIcon(ctx, size, set, a);
-    else if (kind === 'shape' || kind === 'full') drawIcon(ctx, 0, 0, size, set, a, kind === 'full' ? 'square' : set.shape);
+    else if (kind === 'shape' || kind === 'round' || kind === 'full') drawIcon(ctx, 0, 0, size, set, a, kind === 'full' ? 'square' : kind === 'round' ? 'circle' : set.shape);
     else drawLayer(ctx, size, kind, set, a);
     return c;
   };
@@ -167,7 +167,7 @@ export function AppIconTool() {
     try {
       const a = await exportArt();
       const entries: ZipEntry[] = [];
-      const enc = new TextEncoder(), mono = !logo;
+      const enc = new TextEncoder(), mono = !logo && !!set.letters.trim();
       for (const f of filesFor(platforms, mono)) {
         const c = render(f.size, f.kind, a);
         entries.push({ path: f.path, data: f.opaque ? await pngRgb(c) : await canvasPng(c) });

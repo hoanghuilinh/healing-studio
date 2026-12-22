@@ -37,6 +37,17 @@ test('on a narrow phone: the gradient tool keeps its header on one line and its 
   }
 });
 
+test('on a small phone held on its side: the gradient tool has one header line and its canvas bar inside', async ({ page }) => {
+  for (const [width, height] of [[568, 320], [667, 375], [740, 360]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/tools/gradient');
+    const bar = (await page.getByRole('toolbar', { name: 'Canvas' }).boundingBox())!, full = (await page.getByRole('button', { name: 'Full screen preview' }).boundingBox())!;
+    expect(full.x + full.width, `${width}`).toBeLessThanOrEqual(bar.x + bar.width);
+    expect(bar.x + bar.width, `${width}`).toBeLessThanOrEqual(width / 2);
+    expect((await page.getByRole('banner').boundingBox())!.height, `${width}`).toBeLessThan(70);
+  }
+});
+
 test('on a phone held on its side: the panel is beside the picture, not under it', async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 740, height: 360 });
@@ -66,6 +77,47 @@ test('on the narrowest three-column screen, the gradient tool has its header on 
   await page.goto('/tools/gradient');
   await expect(page.getByRole('banner').getByRole('button', { name: /^Export/ })).toBeVisible();
   expect((await page.getByRole('banner').boundingBox())!.height).toBeLessThan(70);
+});
+
+test('on a phone, Tab never lands on a control behind the tabs or the actions', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari leaves buttons out of the Tab order by default');
+  test.slow();
+  for (const [width, height] of [[375, 760], [740, 360]]) for (const tool of ['app-icon', 'design-kit', 'gradient', 'mockup', 'color-scale']) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/tools/${tool}`);
+    await tabs(page).first().focus();
+    const covered: string[] = [];
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      const name = await page.evaluate(() => {
+        const e = document.activeElement as HTMLElement;
+        if (!e.closest('.tool-panel') || (e as HTMLInputElement).type === 'range') return '';
+        const q = e.getBoundingClientRect(), top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+        return top && (e.contains(top) || top.contains(e) || e.closest('label')?.contains(top)) ? '' : e.ariaLabel || e.textContent || e.tagName;
+      });
+      if (name) covered.push(name);
+    }
+    expect(covered, `${tool}, ${width}`).toEqual([]);
+  }
+});
+
+test('turning a tablet keeps what you are typing in, and the colour picker by its colour', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/tools/app-icon');
+  await tabs(page).filter({ hasText: 'Export' }).click();
+  const name = page.getByLabel(/^App name/);
+  await name.fill('Sea');
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await expect(name).toBeFocused();
+
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/tools/loader');
+  await tabs(page).filter({ hasText: 'Look' }).click();
+  await page.getByRole('button', { name: /^Loader/ }).last().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect.poll(async () => (await page.getByRole('dialog').boundingBox())!.x).toBeGreaterThan(500);
 });
 
 test('a tablet turned on its side: the sliders that were behind a tab are there', async ({ page }) => {

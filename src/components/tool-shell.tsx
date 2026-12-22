@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { focusRing, iconBtn, layout } from '@/lib/ui';
 import type { Theme } from '@/lib/theme';
 import { REDO_KEYS, UNDO_KEYS, type Draft } from '@/state/draft';
@@ -43,14 +43,6 @@ export function ToolHeader({ name, history, pictures, theme, children }: { name:
   );
 }
 
-const WIDE = '(min-width: 1024px)';
-/** Whether every panel is in view at once. Changes when a tablet is turned. */
-export const useWide = () => useSyncExternalStore(
-  (changed) => { const m = window.matchMedia(WIDE); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed); },
-  () => window.matchMedia(WIDE).matches,
-  () => true,
-);
-
 export interface ToolPanel {
   id: string;
   /** Tab name on phones, and the panel's landmark name. */
@@ -67,7 +59,6 @@ export interface ToolPanel {
 export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode; left: ToolPanel; right: ToolPanel[]; actions: ReactNode }) {
   const panels = [left, ...right];
   const [tab, setTab] = useState(panels[0].id);
-  const wide = useWide();
   const shown = (id: string) => (tab === id ? '' : 'max-lg:hidden');
   return (
     <main className={layout.main}>
@@ -92,8 +83,7 @@ export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode
         {left.node}
       </aside>
 
-      {/* Mounted afresh for each tab, so sliders measure themselves while visible (see app.tsx). */}
-      <div key={wide ? 'wide' : tab} className={`${layout.right} ${tab === left.id ? 'max-lg:hidden' : ''}`}>
+      <div className={`${layout.right} ${tab === left.id ? 'max-lg:hidden' : ''}`}>
         {right.map((p) => (
           <section key={p.id} aria-label={p.label} className={`border-b border-border p-4 ${shown(p.id)}`}>
             {p.node}

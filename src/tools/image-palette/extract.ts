@@ -16,8 +16,8 @@ export interface Pick {
 export const MIN_PICKS = 3;
 export const MAX_PICKS = 8;
 
-/** Longest side the picture is read at: enough for its colours, and quick on phones. */
-export const SAMPLE_MAX = 160;
+/** Longest side the picture is read at: enough for the thin lines of a logo to keep a colour of their own. */
+export const SAMPLE_MAX = 480;
 
 /** Colours closer than this look the same side by side, so a plain picture gives fewer. */
 const SAME = 0.05;
@@ -25,8 +25,6 @@ const SAME = 0.05;
 // Lightness spans 0..1 but the two colour axes only about ±0.3: stretched, so that two hues
 // of one lightness count as further apart than two shades of one hue.
 const HUE = 2;
-/** A step from one pixel to the next that is larger than this is an edge, not a gradient. */
-const BLEND = 0.06;
 const near = (a: Lab, b: Lab) => (a[0] - b[0]) ** 2 + (HUE * (a[1] - b[1])) ** 2 + (HUE * (a[2] - b[2])) ** 2;
 
 /** How much a group of alike pixels counts, given how many there are and how colourful they are. */
@@ -53,29 +51,43 @@ function nearest(lab: Lab, centres: Lab[]) {
 /**
  * Whether a pixel is only the soft edge between two colours: unlike the pixels on either side of
  * it, and in between them. Such a blend is not a colour of the picture (black on white has no grey).
+ * On one side at least the picture goes on in the same colour: a row of single pixels, as in a
+ * palette saved as a picture, is not an edge.
  */
 function isBlend(labs: (Lab | null)[], i: number, width: number) {
   const p = labs[i]!, x = i % width;
   if (x === 0 || x === width - 1) return false;
+  const flat = (at: number, step: number) => {
+    const next = labs[at + step];
+    return !!next && Math.abs(((at + step) % width) - (at % width)) <= 1 && near(labs[at]!, next) < SAME ** 2;
+  };
   return [1, width, width + 1, width - 1].some((step) => {
     const a = labs[i - step], b = labs[i + step];
     if (!a || !b) return false;
     const da = Math.sqrt(near(a, p)), db = Math.sqrt(near(p, b));
-    return Math.min(da, db) > BLEND && da + db < 1.15 * Math.sqrt(near(a, b));
+    return Math.min(da, db) > SAME && da + db < 1.15 * Math.sqrt(near(a, b)) && (flat(i - step, -step) || flat(i + step, step));
   });
 }
 
-/** Up to `count` colours of the picture, the most used first. The same picture always gives the same ones. */
-export function extractPalette({ data, width, height }: ImageData, count: number, look: Look): Pick[] {
+/** The pixels that carry a colour: not see-through, and without the blends along edges, unless that would leave nothing. */
+function readPixels({ data, width, height }: ImageData) {
   const all: (Lab | null)[] = new Array(width * height).fill(null);
   for (let i = 0; i < all.length; i++) {
-    const [r, g, b, a] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2], data[i * 4 + 3]];
-    if (a < 128) continue; // the see-through part of a logo is not one of its colours
-    all[i] = rgbToLab([r / 255, g / 255, b / 255]);
+    const k = i * 4;
+    if (data[k + 3] < 128) continue; // the see-through part of a logo is not one of its colours
+    all[i] = rgbToLab([data[k] / 255, data[k + 1] / 255, data[k + 2] / 255]);
   }
-  // Without the blends along edges, unless that would leave nothing.
   const clean = all.map((lab, i) => (lab && !isBlend(all, i, width) ? lab : null));
-  const labs = clean.some(Boolean) ? clean : all;
+  return clean.some(Boolean) ? clean : all;
+}
+/** Read once per picture; choosing another look or number of colours is then quick. */
+const read = new WeakMap<ImageData, (Lab | null)[]>();
+
+/** Up to `count` colours of the picture, the most used first. The same picture always gives the same ones. */
+export function extractPalette(picture: ImageData, count: number, look: Look): Pick[] {
+  const { data, width, height } = picture;
+  const labs = read.get(picture) ?? readPixels(picture);
+  read.set(picture, labs);
 
   // Alike pixels share a bin (32 steps a channel), so the grouping works on a few thousand at most.
   const bins = new Map<number, Bin>();

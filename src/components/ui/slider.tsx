@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react"
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { cn } from "cn"
 
@@ -22,8 +23,23 @@ function Slider({
       ? defaultValue
       : [min, max]
 
+  // Base UI measures the thumb when it mounts and keeps it hidden when that gives no size, as in a
+  // panel that is closed on phones. Such a slider mounts again the first time it can be seen.
+  // Its value lives with the caller, so nothing is lost.
+  const root = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(0)
+  useEffect(() => {
+    const el = root.current
+    if (!el || el.offsetWidth) return
+    const seen = new ResizeObserver(() => { if (el.offsetWidth) setShown((n) => n + 1) })
+    seen.observe(el)
+    return () => seen.disconnect()
+  }, [shown])
+
   return (
     <SliderPrimitive.Root
+      key={shown}
+      ref={root}
       className={cn("data-horizontal:w-full data-vertical:h-full", className)}
       data-slot="slider"
       defaultValue={defaultValue}
