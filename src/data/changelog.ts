@@ -19,6 +19,8 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Wallpapers: one gradient for your phone, tablet and computer, each drawn at its exact size, in one ZIP.' },
       { tag: 'new', text: 'Patterns: 14 patterns and 4 textures in your colours that repeat without a seam, as an SVG or PNG tile, CSS or a 4K picture.' },
       { tag: 'new', text: 'Export in the gradient tool has Make wallpapers: your gradient, as you see it, for every screen.' },
+      { tag: 'new', text: 'Screenshot studio and Mockup studio take patterns as backgrounds, your own from the Patterns tool included.' },
+      { tag: 'improved', text: 'The home page sorts the tools into groups: gradients, pictures, colour, logo and video.' },
       { tag: 'improved', text: 'Gradient videos are drawn frame by frame: MP4 or WebM, no dropped frames on slow machines, and a Stop button.' },
       { tag: 'improved', text: 'Mockup studio: the export buttons wait until the scene is ready, so an early press no longer fails.' },
       { tag: 'improved', text: 'Links to Image effects, Showcase video, Logo intro and Mockup studio now show their own picture when shared.' },

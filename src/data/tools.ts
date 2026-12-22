@@ -3,8 +3,20 @@ import { STYLES } from './styles';
 
 export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
+export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'brand' | 'video';
+
+/** The groups on the home page, in order. */
+export const TOOL_GROUPS: { id: ToolGroup; title: string }[] = [
+  { id: 'gradients', title: 'Gradients and backgrounds' },
+  { id: 'pictures', title: 'Screenshots and pictures' },
+  { id: 'colour', title: 'Colour' },
+  { id: 'brand', title: 'Logo and icons' },
+  { id: 'video', title: 'Video' },
+];
+
 export interface ToolCard {
   slug: ToolSlug;
+  group: ToolGroup;
   name: string;
   href: string;
   image: string;
@@ -13,31 +25,31 @@ export interface ToolCard {
 }
 
 export const TOOLS: ToolCard[] = [
-  { slug: 'gradient', name: 'Gradient generator', href: '/tools/gradient', image: '/gradients/aurora-gradient.webp', cta: 'Open the gradient generator',
+  { slug: 'gradient', group: 'gradients', name: 'Gradient generator', href: '/tools/gradient', image: '/gradients/aurora-gradient.webp', cta: 'Open the gradient generator',
     text: `${STYLES.length} styles, from mesh and aurora to Rang and Melt. Export PNG up to 5K (true 16-bit for Pro styles), SVG, CSS, HTML, React or video.` },
-  { slug: 'screenshot', name: 'Screenshot studio', href: '/tools/screenshot', image: '/tools/screenshot.webp', cta: 'Open the screenshot studio',
+  { slug: 'screenshot', group: 'pictures', name: 'Screenshot studio', href: '/tools/screenshot', image: '/tools/screenshot.webp', cta: 'Open the screenshot studio',
     text: 'Your screenshot on a gradient with a browser or phone frame, or a share card and banner from your logo and a title.' },
-  { slug: 'logo-grid', name: 'Logo grid', href: '/tools/logo-grid', image: '/tools/logo-grid.webp', cta: 'Open the logo grid',
+  { slug: 'logo-grid', group: 'brand', name: 'Logo grid', href: '/tools/logo-grid', image: '/tools/logo-grid.webp', cta: 'Open the logo grid',
     text: 'Golden circles, a golden spiral, grids and icon keylines over your logo. Export a vector SVG or a PNG.' },
-  { slug: 'app-icon', name: 'Favicon and app icon', href: '/tools/app-icon', image: '/tools/app-icon.webp', cta: 'Open the icon maker',
+  { slug: 'app-icon', group: 'brand', name: 'Favicon and app icon', href: '/tools/app-icon', image: '/tools/app-icon.webp', cta: 'Open the icon maker',
     text: 'Your logo on a gradient, as favicon.ico and every web, iOS, Android and macOS icon size, in one ZIP.' },
-  { slug: 'image-effects', name: 'Image effects', href: '/tools/image-effects', image: '/tools/image-effects.webp', cta: 'Open image effects',
+  { slug: 'image-effects', group: 'pictures', name: 'Image effects', href: '/tools/image-effects', image: '/tools/image-effects.webp', cta: 'Open image effects',
     text: 'Duotone, gradient map, halftone, grain and colour split on your own pictures. Export PNG, JPG or WebP.' },
-  { slug: 'image-palette', name: 'Image palette', href: '/tools/image-palette', image: '/tools/image-palette.webp', cta: 'Open the image palette',
+  { slug: 'image-palette', group: 'colour', name: 'Image palette', href: '/tools/image-palette', image: '/tools/image-palette.webp', cta: 'Open the image palette',
     text: 'The colours of any picture as CSS, a Tailwind theme, design tokens or a gradient. Drag a ring to take another colour.' },
-  { slug: 'color-scale', name: 'Colour scales', href: '/tools/color-scale', image: '/tools/color-scale.webp', cta: 'Open colour scales',
+  { slug: 'color-scale', group: 'colour', name: 'Colour scales', href: '/tools/color-scale', image: '/tools/color-scale.webp', cta: 'Open colour scales',
     text: 'Your brand colour in eleven steps, 50 to 950, each made to meet a contrast ratio. Export CSS, Tailwind or design tokens.' },
-  { slug: 'wallpaper', name: 'Wallpapers', href: '/tools/wallpaper', image: '/tools/wallpaper.webp', cta: 'Open wallpapers',
+  { slug: 'wallpaper', group: 'gradients', name: 'Wallpapers', href: '/tools/wallpaper', image: '/tools/wallpaper.webp', cta: 'Open wallpapers',
     text: 'One gradient as a matching set for your phone, tablet and computer, each drawn at its exact size. JPG or PNG, in one ZIP.' },
-  { slug: 'pattern', name: 'Patterns', href: '/tools/pattern', image: '/tools/pattern.webp', cta: 'Open patterns',
+  { slug: 'pattern', group: 'gradients', name: 'Patterns', href: '/tools/pattern', image: '/tools/pattern.webp', cta: 'Open patterns',
     text: 'Dots, waves, honeycomb, cubes, grain and paper in your colours, repeating without a seam. SVG, PNG or CSS.' },
-  { slug: 'showcase-video', name: 'Showcase video', href: '/tools/showcase-video', image: '/tools/showcase-video.webp', cta: 'Open the video maker',
+  { slug: 'showcase-video', group: 'video', name: 'Showcase video', href: '/tools/showcase-video', image: '/tools/showcase-video.webp', cta: 'Open the video maker',
     text: 'Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles and a moving gradient.' },
-  { slug: 'logo-intro', name: 'Logo intro', href: '/tools/logo-intro', image: '/tools/logo-intro.webp', cta: 'Open the logo intro maker',
+  { slug: 'logo-intro', group: 'video', name: 'Logo intro', href: '/tools/logo-intro', image: '/tools/logo-intro.webp', cta: 'Open the logo intro maker',
     text: 'Your logo animated into a short intro or outro: it pops, wipes, shines or spins in, with its name, on a moving gradient.' },
-  { slug: 'mockup', name: 'Mockup studio', href: '/tools/mockup', image: '/tools/mockup.webp', cta: 'Open the mockup studio',
+  { slug: 'mockup', group: 'pictures', name: 'Mockup studio', href: '/tools/mockup', image: '/tools/mockup.webp', cta: 'Open the mockup studio',
     text: 'Your designs on a phone, laptop, tablet, poster or business card, tilted in real 3D perspective on a gradient.' },
-  { slug: 'styles', name: 'Gradient styles', href: '/gradients', image: '/gradients/rang-gradient.webp', cta: `Browse ${STYLES.length} styles`,
+  { slug: 'styles', group: 'gradients', name: 'Gradient styles', href: '/gradients', image: '/gradients/rang-gradient.webp', cta: `Browse ${STYLES.length} styles`,
     text: 'Every style with examples and tips. Pick one and open it ready to edit.' },
 ];
 

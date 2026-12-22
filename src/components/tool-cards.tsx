@@ -7,7 +7,7 @@ const card = 'group flex flex-col overflow-hidden rounded-2xl border border-bord
 /** Tool cards for the static pages. Tools are plain links (they start in the browser); /gradients is a Next link. */
 export function ToolCards({ tools, priority = false, note }: { tools: ToolCard[]; priority?: boolean; note?: (t: ToolCard) => string | undefined }) {
   return (
-    <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <ul className={`grid gap-5 md:grid-cols-2 ${tools.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
       {tools.map((t, i) => {
         const body = (
           <>

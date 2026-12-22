@@ -3,16 +3,45 @@
 import { useState } from 'react';
 import { renderThumb } from '@/engine/renderer';
 import type { Background } from '@/lib/backgrounds';
-import { focusRing } from '@/lib/ui';
+import type { PatternBackground } from '@/lib/pattern-backgrounds';
+import { tileUrl } from '@/tools/pattern/pattern';
+import { chip, focusRing } from '@/lib/ui';
 
 /**
- * The gradient backgrounds a tool can sit its work on: the 34 styles, and the person's own gradient if any.
+ * The backgrounds a tool can sit its work on: the 34 gradient styles, the person's own gradient if any,
+ * and, for tools that make still pictures, patterns.
  * The first pictures load at once: on phones they are the largest thing on screen (LCP).
  */
-export function BackgroundPicker({ backgrounds, value, onPick, hasDraft }: { backgrounds: Background[]; value: string; onPick: (id: string) => void; hasDraft: boolean }) {
+export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, patterns, hasPattern }: {
+  backgrounds: Background[]; value: string; onPick: (id: string) => void; hasDraft: boolean; patterns?: PatternBackground[]; hasPattern?: boolean;
+}) {
+  const [tab, setTab] = useState<'gradients' | 'patterns'>(() => (patterns?.some((p) => p.id === value) ? 'patterns' : 'gradients'));
   return (
     <div className="flex flex-col gap-3">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Background</h2>
+      {patterns && (
+        <div className="flex gap-1.5" role="group" aria-label="Kind of background">
+          {([['gradients', 'Gradients'], ['patterns', 'Patterns']] as const).map(([id, label]) => (
+            <button key={id} className={chip(tab === id)} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </div>
+      )}
+      {patterns && tab === 'patterns' ? (
+        <>
+          <ul className="grid grid-cols-2 gap-2.5">
+            {patterns.map((b) => (
+              <li key={b.id}>
+                <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={value === b.id} onClick={() => onPick(b.id)}>
+                  <PatternThumb bg={b} on={value === b.id} />
+                  <span className="truncate text-xs">{b.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!hasPattern && <p className="text-xs text-muted-foreground">A pattern you make in the <a className="underline underline-offset-2" href="/tools/pattern">Patterns tool</a> shows here too.</p>}
+        </>
+      ) : (
+        <>
       <ul className="grid grid-cols-2 gap-2.5">
         {backgrounds.map((b, i) => (
           <li key={b.id}>
@@ -27,8 +56,18 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft }: { bac
         ))}
       </ul>
       {!hasDraft && <p className="text-xs text-muted-foreground">Gradients you make in the <a className="underline underline-offset-2" href="/tools/gradient">gradient tool</a> show here too.</p>}
+        </>
+      )}
     </div>
   );
+}
+
+function PatternThumb({ bg, on }: { bg: PatternBackground; on: boolean }) {
+  const [style] = useState(() => {
+    const { url, w, h } = tileUrl(bg.pattern);
+    return { backgroundImage: `url("${url}")`, backgroundSize: `${w / 2}px ${h / 2}px` };
+  });
+  return <span aria-hidden="true" style={style} className={`block aspect-video w-full rounded-lg ${on ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />;
 }
 
 /** The gradient-tool draft has no picture on disk: draw a small one. */

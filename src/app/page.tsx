@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { COLLECTIONS } from '@/data/collections';
-import { TOOLS } from '@/data/tools';
+import { TOOLS, TOOL_GROUPS } from '@/data/tools';
 import { ToolCards } from '@/components/tool-cards';
 import { siteUrl } from '@/lib/site';
 import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
@@ -15,9 +15,11 @@ export const metadata: Metadata = {
 // The gradient tool used to live here. Its share links (/#d=...) and views (#gallery, #palettes,
 // #saved, #news) only exist after the #, which the server never sees, so they move on here,
 // before the page paints. /?style= links move on the server (next.config.ts).
-const forwardOldLinks = `if(location.hash.length>1)location.replace('${GRADIENT_TOOL}'+location.hash)`;
+// The links to the groups on this page stay here.
+const forwardOldLinks = `if(location.hash.length>1&&!${JSON.stringify(TOOL_GROUPS.map((g) => `#${g.id}`))}.includes(location.hash))location.replace('${GRADIENT_TOOL}'+location.hash)`;
 
-/** Ideas kept for later in docs/ke-hoach-v3.md: shown as ideas, not promises. */
+const pill = 'inline-flex h-10 items-center rounded-full bg-muted px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
 // Tells search engines this is a set of tools, and which ones are ready.
 const jsonLd = [
   {
@@ -35,7 +37,6 @@ const jsonLd = [
   },
 ];
 
-
 export default function Home() {
   return (
     <>
@@ -47,16 +48,24 @@ export default function Home() {
           Free design tools that run in your browser. No sign-up, nothing to install, and your files never leave your device.
         </p>
 
-        <section aria-labelledby="tools" className="mt-10">
-          <h2 id="tools" className="sr-only">Tools</h2>
-          <ToolCards tools={TOOLS} priority />
-        </section>
+        <nav aria-label="Kinds of tools" className="mt-6">
+          <ul className="flex flex-wrap gap-2">
+            {TOOL_GROUPS.map((g) => <li key={g.id}><a href={`#${g.id}`} className={pill}>{g.title}</a></li>)}
+          </ul>
+        </nav>
+
+        {TOOL_GROUPS.map((g, i) => (
+          <section key={g.id} aria-labelledby={g.id} className="mt-12">
+            <h2 id={g.id} className="mb-4 scroll-mt-20 text-2xl font-semibold tracking-tight">{g.title}</h2>
+            <ToolCards tools={TOOLS.filter((t) => t.group === g.id)} priority={i === 0} />
+          </section>
+        ))}
 
         <section aria-labelledby="for" className="mt-14">
           <h2 id="for" className="text-2xl font-semibold tracking-tight">Tools for your job</h2>
           <ul className="mt-4 flex flex-wrap gap-3">
             {COLLECTIONS.map((c) => (
-              <li key={c.slug}><Link href={`/for/${c.slug}`} className="inline-flex h-10 items-center rounded-full bg-muted px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{c.title}</Link></li>
+              <li key={c.slug}><Link href={`/for/${c.slug}`} className={pill}>{c.title}</Link></li>
             ))}
           </ul>
         </section>
