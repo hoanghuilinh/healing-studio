@@ -8,6 +8,8 @@ import { Slider } from '@/components/slider-row';
 import { ColourField } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { PALETTES } from '@/data/palettes';
+import type { ImageType } from '@/engine/renderer';
+import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { effectPageBySlug } from '@/data/effect-pages';
@@ -32,12 +34,6 @@ const gradientColours = () => {
 };
 const SAMPLE = '/tools/screenshot.webp';
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
-type Format = 'image/png' | 'image/jpeg' | 'image/webp';
-const FORMATS: { id: Format; label: string; ext: string }[] = [
-  { id: 'image/png', label: 'PNG', ext: 'png' },
-  { id: 'image/jpeg', label: 'JPG', ext: 'jpg' },
-  { id: 'image/webp', label: 'WebP', ext: 'webp' },
-];
 const SIZES = [{ id: 0, label: 'Original' }, { id: 2048, label: '2048px' }, { id: 1080, label: '1080px' }];
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -74,7 +70,7 @@ export function ImageEffectsTool() {
   const [samplePath] = useState(() => askedLook()?.picture ?? SAMPLE);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [sample, setSample] = useState<HTMLImageElement | null>(null);
-  const [format, setFormat] = useState<Format>('image/png');
+  const [format, setFormat] = useState<ImageType>('image/png');
   const [maxSize, setMaxSize] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -114,7 +110,7 @@ export function ImageEffectsTool() {
   }, []);
   useImageDrop(takeFile, setDragging);
 
-  const renderFull = async (type: Format) => {
+  const renderFull = async (type: ImageType) => {
     if (!source) throw new Error('no picture');
     const s = maxSize ? Math.min(1, maxSize / Math.max(source.w, source.h)) : Math.min(1, 6000 / Math.max(source.w, source.h));
     const w = Math.round(source.w * s), h = Math.round(source.h * s);
@@ -134,7 +130,7 @@ export function ImageEffectsTool() {
   const download = async () => {
     setBusy(true);
     try {
-      const f = FORMATS.find((x) => x.id === format)!;
+      const f = IMAGE_FORMATS.find((x) => x.id === format)!;
       const { blob, w, h } = await renderFull(format);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -298,7 +294,7 @@ export function ImageEffectsTool() {
   const exportPanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
-      <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={FORMATS.map((f) => ({ id: f.id, label: f.label }))} /></Group>
+      <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={IMAGE_FORMATS} /></Group>
       <Group title="Longest side"><Chips label="Longest side" value={maxSize} onChange={setMaxSize} options={SIZES} /></Group>
       <Group title="Post it">
         <button className={`${btn} self-start`} onClick={sendToScreenshot} disabled={busy || !source}>

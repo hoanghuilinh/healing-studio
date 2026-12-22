@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import type { ImageType } from '@/engine/renderer';
+import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { BackgroundPicker } from '@/components/background-picker';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -22,11 +23,6 @@ const DRAFT_KEY = toolKey('screenshot', 'draft');
 // The preview shows at most about 650 css px wide: 1200 stays sharp on 2x screens and draws faster on opening.
 const PREVIEW_MAX = 1200;
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
-const FORMATS: { type: ImageType; label: string; ext: string }[] = [
-  { type: 'image/png', label: 'PNG', ext: 'png' },
-  { type: 'image/jpeg', label: 'JPG', ext: 'jpg' },
-  { type: 'image/webp', label: 'WebP', ext: 'webp' },
-];
 
 const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
 
@@ -166,7 +162,7 @@ export function ScreenshotTool() {
     if (needsImage) { toast('Add a screenshot first'); return; }
     setBusy(true);
     try {
-      const f = FORMATS.find((x) => x.type === format)!;
+      const f = IMAGE_FORMATS.find((x) => x.id === format)!;
       const blob = await renderFull(format);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -279,7 +275,7 @@ export function ScreenshotTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
-        <Chips label="Format" value={format} onChange={setFormat} options={FORMATS.map((f) => ({ id: f.type, label: f.label }))} />
+        <Chips label="Format" value={format} onChange={setFormat} options={IMAGE_FORMATS} />
       </Group>
       <label className="flex items-center gap-2.5 text-[13px]">
         <input type="checkbox" className={`size-4 accent-foreground ${focusRing}`} checked={shot.badge} onChange={(e) => update({ badge: e.target.checked })} />

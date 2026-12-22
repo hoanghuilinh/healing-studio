@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { renderThumb, type ImageType } from '@/engine/renderer';
+import { canWebp } from '@/lib/image-formats';
 import type { VideoFormat } from '@/lib/motion/export';
 import type { Design } from '@/state/design';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -62,9 +63,6 @@ const CODES: { id: CodeKind; label: string; ext: string; text: string }[] = [
   { id: 'react', label: 'React', ext: 'tsx', text: 'One component with no dependencies. It paints the gradient as a background and holds whatever you put inside it.' },
   { id: 'json', label: 'JSON', ext: 'json', text: 'The design as data: style, dials, and every colour in hex, RGB and OKLCH, with a link to open it again.' },
 ];
-
-// Safari cannot encode WebP from a canvas; it would silently hand back a PNG.
-const canWebp = typeof document !== 'undefined' && document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
 
 interface Props {
   open: boolean;

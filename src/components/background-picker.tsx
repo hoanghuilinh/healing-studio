@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import { renderThumb } from '@/engine/renderer';
 import type { Background } from '@/lib/backgrounds';
@@ -49,8 +50,7 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
           <li key={b.id}>
             <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={value === b.id} onClick={() => onPick(b.id)}>
               {b.thumb
-                 
-                ? <img src={b.thumb} alt="" width={640} height={360} loading={i < 4 ? 'eager' : 'lazy'} fetchPriority={i < 2 ? 'high' : 'auto'} className={`aspect-video w-full rounded-lg object-cover ${value === b.id ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />
+                ? <Image src={b.thumb} alt="" width={640} height={360} sizes="(min-width: 1024px) 140px, (min-width: 640px) 25vw, 45vw" loading={i < 4 ? 'eager' : 'lazy'} fetchPriority={i < 2 ? 'high' : 'auto'} className={`aspect-video w-full rounded-lg object-cover ${value === b.id ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />
                 : <DraftThumb bg={b} on={value === b.id} />}
               <span className="truncate text-xs">{b.name}</span>
             </button>

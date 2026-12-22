@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { canWebp } from '@/lib/image-formats';
 import { useTheme } from '@/lib/theme';
 import { writeStored } from '@/lib/storage';
 import { useKeptDraft } from '@/state/kept';
@@ -418,7 +419,7 @@ export function App() {
       }
       const aspect = stageRef.current?.aspect() ?? 16 / 10;
       const w = aspect >= 1 ? 1920 : Math.round(1920 * aspect), h = aspect >= 1 ? Math.round(1920 / aspect) : 1920;
-      const type: ImageType = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+      const type: ImageType = canWebp ? 'image/webp' : 'image/jpeg';
       const url = await blobToDataUrl(await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, type));
       const text = kind === 'html' ? toHtml(url, design.paletteName, css.css) : toReact(url, design.paletteName, css.css);
       download(new Blob([text], { type: 'text/plain' }), `${name}.${kind === 'html' ? 'html' : 'tsx'}`);
