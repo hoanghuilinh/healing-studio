@@ -44,6 +44,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'gradient', why: 'Build the brand gradient from your colours, in 34 styles, and export it at 5K or as CSS.' },
       { tool: 'image-palette', why: 'Start from a mood board photo: its colours as tokens, CSS or a gradient.' },
       { tool: 'color-scale', why: 'Turn the brand colour into eleven steps for a design system, with contrast checked.' },
+      { tool: 'pattern', why: 'Make a brand pattern in the same colours for packaging, slides and social posts, as a vector tile.' },
       { tool: 'app-icon', why: 'Turn the mark into a favicon and app icons on the brand gradient.' },
       { tool: 'screenshot', why: 'Present the work: the grid or the icon on a gradient, sized for Dribbble or a case study.' },
       { tool: 'mockup', why: 'Show the identity in use: posters and business cards in 3D for the case study.' },

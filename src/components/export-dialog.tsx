@@ -91,6 +91,8 @@ interface Props {
   onCopyImage: (size: ExportSize) => void;
   onVideo: (size: VideoSize, name: string, loop: boolean, format: VideoFormat) => void;
   onStopVideo: () => void;
+  /** Opens the wallpaper tool with this gradient. */
+  onWallpapers: () => void;
   onCopyCss: () => void;
 }
 
@@ -226,6 +228,7 @@ export function ExportDialog(p: Props) {
             )}
             <NameField value={imageName ?? defaultImageName} ext={format.ext} onChange={setImageName} />
             <Actions>
+              <button className={`${btn} sm:mr-auto`} disabled={!!p.busy} onClick={p.onWallpapers} title="This gradient for your phone, tablet and computer, in one ZIP"><Icon name="image" /> Make wallpapers</button>
               {p.canCopyImage && (
                 <button className={btn} disabled={!!p.busy} onClick={() => p.onCopyImage(size)} title={`Copies a PNG${depth === 16 ? ' (8-bit: the clipboard keeps 8 bits per channel; download for 16-bit)' : ''}. ${p.copyShortcut} copies this size again later.`}>
                   <Icon name="copy" /> Copy image
