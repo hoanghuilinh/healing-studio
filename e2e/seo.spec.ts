@@ -66,6 +66,8 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   await expect(page.getByRole('link', { name: /Screenshot studio/ })).toHaveAttribute('href', '/tools/screenshot');
   await expect(page.getByRole('link', { name: /Logo grid/ })).toHaveAttribute('href', '/tools/logo-grid');
   await expect(page.getByRole('link', { name: /Image effects/ })).toHaveAttribute('href', '/tools/image-effects');
+  await expect(page.getByRole('link', { name: /Image palette/ })).toHaveAttribute('href', '/tools/image-palette');
+  expect(sitemap).toMatch(/<loc>[^<]*\/tools\/image-palette<\/loc>/);
   await expect(page.getByRole('link', { name: /Showcase video/ })).toHaveAttribute('href', '/tools/showcase-video');
   await expect(page.getByRole('link', { name: /Logo intro/ })).toHaveAttribute('href', '/tools/logo-intro');
   await expect(page.getByRole('link', { name: /Mockup studio/ })).toHaveAttribute('href', '/tools/mockup');
@@ -138,6 +140,23 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+// Four tools once shared the icon maker's card, copied along with its page.
+test('every tool page shares its own address and picture', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/<]+(\/tools\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(paths.length).toBeGreaterThan(8);
+  const pictures = new Set<string>();
+  for (const path of paths) {
+    const html = await (await request.get(path)).text();
+    const og = (name: string) => html.match(new RegExp(`<meta property="og:${name}" content="([^"]*)"`))?.[1] ?? '';
+    expect(new URL(og('url')).pathname, path).toBe(path);
+    const picture = new URL(og('image')).pathname;
+    expect(pictures.has(picture), `${path} shares ${picture} with another page`).toBe(false);
+    pictures.add(picture);
+    expect((await request.get(picture)).status(), picture).toBe(200);
+  }
+});
 
 test('collection pages list the tools for one job; unknown ones are 404', async ({ page, request }) => {
   await page.goto('/');

@@ -18,8 +18,9 @@ export function rgbToHex([r, g, b]: [number, number, number]): string {
 
 const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 
-export function hexToLab(hex: string): Lab {
-  const [r, g, b] = hexToRgb(hex).map(toLinear);
+/** OKLab of an sRGB colour, each part 0..1. */
+export function rgbToLab(rgb: [number, number, number]): Lab {
+  const [r, g, b] = rgb.map(toLinear);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -29,6 +30,8 @@ export function hexToLab(hex: string): Lab {
     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
 }
+
+export const hexToLab = (hex: string): Lab => rgbToLab(hexToRgb(hex));
 
 /** Perceived lightness 0..1, used to pick readable label colours and the darkest backdrop. */
 export const lightness = (hex: string) => hexToLab(hex)[0];

@@ -12,9 +12,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/tools/image-effects' },
   openGraph: {
     title: 'Image effects: duotone, halftone and grain · Healing Studio',
-    description: 'Your logo on a gradient, as favicon.ico and every iOS, Android, macOS and web icon size. Free, in your browser.',
-    url: '/tools/app-icon',
-    images: [{ url: '/og/app-icon-tool.jpg', width: 1200, height: 630, alt: 'App icons on gradients' }],
+    description: 'Duotone, gradient map, halftone, grain and colour split on your own pictures. Free, in your browser.',
+    url: '/tools/image-effects',
+    images: [{ url: '/og/image-effects-tool.jpg', width: 1200, height: 630, alt: 'A screenshot in a night and pink duotone' }],
   },
 };
 

@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/tools/logo-intro`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/showcase-video`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/image-effects`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${siteUrl}/tools/image-palette`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/app-icon`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/logo-grid`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     ...COLLECTIONS.map((c) => ({ url: `${siteUrl}/for/${c.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.8 })),

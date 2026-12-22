@@ -9,7 +9,7 @@ const lit = (page: Page) => page.evaluate(() => {
   return h;
 });
 
-test('logo intro: logo motions only, each (Draw too) draws its own frame; GIF export', async ({ page, browserName }) => {
+test('logo intro: logo motions only, each (Draw too) draws its own frame; GIF export', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/logo-intro');
@@ -34,7 +34,6 @@ test('logo intro: logo motions only, each (Draw too) draws its own frame; GIF ex
   await time.fill('0.6');
   await expect.poll(async () => seen.has(await lit(page)), { timeout: 15_000 }).toBe(false);
 
-  if (browserName === 'webkit') return; // encoding runs once, in Chromium
   await page.getByRole('group', { name: 'Export format' }).getByRole('button', { name: 'GIF' }).click();
   const [file] = await Promise.all([page.waitForEvent('download', { timeout: 90_000 }), page.getByRole('banner').getByRole('button', { name: 'Export video' }).click()]);
   expect(file.suggestedFilename()).toBe('logo-intro-landscape.gif');

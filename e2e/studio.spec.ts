@@ -136,13 +136,18 @@ test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {
 
 // Whether the loop really closes was measured by hand with a GPU: CI only has software
 // WebGL, which cannot draw two 720p frames per tick, so the clip stalls there.
-test('video export records a seamless loop by default', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Recording runs once, in Chromium');
+test('video export records a seamless loop by default', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/tools/gradient');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Export' });
   await dialog.getByRole('tab', { name: 'Video' }).click();
+  // Playwright's WebKit on Linux has no MediaRecorder (Safari does): the tab must then say so.
+  if (await page.evaluate(() => typeof MediaRecorder === 'undefined')) {
+    await expect(dialog.getByText(/This browser cannot record video/)).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Record video' })).toHaveCount(0);
+    return;
+  }
   await expect(dialog.getByRole('checkbox', { name: /Seamless loop/ })).toBeChecked();
   await dialog.getByRole('radio', { name: /720p/ }).check();
   const [download] = await Promise.all([
