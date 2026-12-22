@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { EyeDropperButton } from '@/components/colour-parts';
+import { selectsAll, useEarlyText } from '@/lib/fields';
 import { same } from '@/state/history';
 import { fits, labelOf, write, type Colour, type Notation } from './convert';
 import { readAny } from './settings';
@@ -24,7 +25,7 @@ export function ColourInput({ label, value, shown = value, start = 'hex', commas
   onFile?: (text: string) => boolean;
   pick?: boolean;
 }) {
-  const id = useId();
+  const id = useId(), fieldRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState<{ text: string; of: Colour } | null>(null);
   const [as, setAs] = useState(start);
   const [bad, setBad] = useState(false);
@@ -42,6 +43,7 @@ export function ColourInput({ label, value, shown = value, start = 'hex', commas
     setTyped({ text, of: next?.colour ?? value });
     if (next) onColour(next.colour);
   };
+  useEarlyText(fieldRef, take);
   const leave = () => {
     if (found) onDone?.(found.colour);
     else if (mine?.trim()) setBad(true);
@@ -53,9 +55,9 @@ export function ColourInput({ label, value, shown = value, start = 'hex', commas
       <div className="flex items-center gap-2">
         <label className={`flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full bg-muted px-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring ${bad ? 'shadow-[inset_0_0_0_1.5px_var(--destructive)]' : ''}`}>
           <span className="sr-only">{label}</span>
-          <input className="w-full min-w-0 bg-transparent font-mono text-sm outline-none" spellCheck={false} autoCapitalize="none" autoCorrect="off" autoComplete="off"
+          <input ref={fieldRef} className="w-full min-w-0 bg-transparent font-mono text-sm outline-none" spellCheck={false} autoCapitalize="none" autoCorrect="off" autoComplete="off"
             value={written} aria-invalid={bad || undefined} aria-describedby={bad ? id : undefined}
-            onFocus={(e) => e.currentTarget.select()} onBlur={leave}
+            {...selectsAll} onBlur={leave}
             onKeyDown={(e) => { if (e.key === 'Enter') leave(); }}
             onChange={(e) => take(e.target.value)}
             onPaste={(e) => { const text = e.clipboardData.getData('text'); if (onFile && !readAny(text) && onFile(text)) e.preventDefault(); }} />

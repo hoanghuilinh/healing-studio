@@ -124,6 +124,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 **Chữ mã không phải font đều nét (22/12):** `--font-mono` trong `globals.css` trỏ tới `--font-geist-mono`, biến có sẵn của mẫu Next mà dự án không nạp font đó, nên mọi khối mã và mã hex hiện bằng Inter từ bản v2 tới nay mà không ai báo. Giờ dùng font mã của chính máy (`ui-monospace, SFMono-Regular, Menlo, Consolas...`), không tải thêm gì. Chữ rộng hơn khoảng một phần năm: đã đo mọi khối mã ở 320, 375, 1024 và 1280px. Rút ra: biến CSS trỏ tới biến không có thì trình duyệt im lặng bỏ qua, nên khi thêm font phải nhìn chữ thật.
 
+**Gõ sớm và bấm vào ô (22/12, WebKit CI của PR #115 báo):** (1) trang tĩnh hiện ô chữ trước khi script về; React giữ chữ đã gõ nhưng không biết tới nó, nên ô tìm ở trang chủ không ra kết quả và ô màu ở trang con không đổi màu. `useEarlyText` (`src/lib/fields.ts`) đưa chữ đó cho ô khi script tới; `early.spec.ts` giữ script lại để thử. (2) Safari bỏ chọn chữ sau khi nhả chuột, sau cả sự kiện click: gõ vào ô màu thì chữ chen vào cuối. `selectsAll` chọn lại một lần, bấm lần hai mới đặt con trỏ.
+
 **iPhone phóng to trang khi chạm vào ô chữ (22/12):** Safari trên iPhone phóng to cả trang nếu ô có chữ nhỏ hơn 16px, và không tự thu lại. Trên màn hình cảm ứng (`pointer: coarse`) mọi ô chữ giờ là 16px, đặt một chỗ ở `globals.css`; test `with a finger` trong `phone.spec.ts` đo mọi công cụ.
 
 **Điện thoại trong WebKit của CI (22/12):** Playwright WebKit trên Linux luôn báo `navigator.maxTouchPoints` là 0 và `(pointer: coarse)` là không, kể cả khi giả iPhone; iPhone thật báo 5. Test cần "đang ở điện thoại" thì tự đặt `maxTouchPoints` bằng `addInitScript`.
@@ -176,7 +178,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 **Rà soát điện thoại (22/12):** sửa thanh trượt mất núm ở tab thứ hai (bảng phải giờ gắn lại ở mỗi tab, và khi xoay máy tính bảng), tab Export của Mockup bị cắt, bố cục riêng khi xoay ngang, đầu trang gradient gọn một dòng. Chưa thử trên điện thoại thật.
 
-**Test chập chờn:** `sliders: showcase-video` lỗi một lần trên WebKit CI (22/12, PR #89: phím mũi tên không đổi giá trị trong 5 giây), chạy lại thì đạt. Chưa rõ nguyên nhân; test giờ kiểm tra cả focus để lần sau biết.
+**Test chập chờn trên WebKit CI:** máy CI không có card đồ hoạ, và WebKit vẽ WebGL bằng phần mềm ngay trong luồng của trang: lần vẽ đầu tiên giữ cả trang lại vài giây (đo ở WebKitGTK: 0,7 giây một lượt, trong khi bản nháp đã ghi xong từ 0,2 giây). Đó là lý do `sliders: showcase-video` (PR #89) và `broken-draft` (PR #115) từng quá 5 giây rồi chạy lại thì đạt. Phép chờ của project `webkit` giờ là 15 giây (`playwright.config.ts`).
 
 **PR #40 (đã deploy 21/12; trên bản thật giả lập iPhone và Pixel đã hết 2 lỗi; Lighthouse `/` Perf 95, `/gradients` 100, `/gradients/aurora-gradient` 99, các mục khác 100):** thử giả lập iPhone 13 và Pixel 7 thì thấy 2 lỗi có từ trước: (1) thanh trượt ở tab Adjust trên điện thoại mất nút kéo ở mọi kiểu, vì Base UI đo nút kéo lúc tạo, mà tab đang ẩn (`display: none`) nên đo ra 0 và không đo lại; sửa bằng `key` cho Inspector theo tab, để thanh trượt tạo lại khi tab hiện. (2) Hộp Export cao hơn màn hình điện thoại, không cuộn tới nút Download; mọi Dialog giờ có `max-h` và cuộn được. Có test e2e ở 375px.
 

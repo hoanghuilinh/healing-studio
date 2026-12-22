@@ -66,7 +66,8 @@ test('home page groups: every tool is in one, and a link to a group stays on the
 test('home page search: finds the examples too, and every one is a page', async ({ page, request }) => {
   await page.goto('/');
   const box = page.getByRole('searchbox', { name: 'Find a tool' }), examples = page.getByRole('list', { name: 'Examples' });
-  await expect(async () => { await box.fill(''); await box.fill('honeycomb'); await expect(examples.getByRole('link')).toHaveText(['Honeycomb pattern'], { timeout: 500 }); }).toPass({ timeout: 15_000 });
+  await box.fill('honeycomb');
+  await expect(examples.getByRole('link')).toHaveText(['Honeycomb pattern']);
   // Either spelling, and words that are not in the title.
   await box.fill('grey palette');
   await expect(examples.getByRole('link', { name: 'Gray color palette' })).toBeVisible();
@@ -91,8 +92,8 @@ test('home page search: finds by other words, says when there is nothing, opens 
   await page.goto('/');
   const box = page.getByRole('searchbox', { name: 'Find a tool' });
   const cards = page.locator('main section[aria-labelledby="results"] li:has(img)');
-  // The page is drawn before it listens: type until it answers.
-  await expect(async () => { await box.fill(''); await box.fill('spinner'); await expect(cards).toHaveCount(1, { timeout: 500 }); }).toPass();
+  await box.fill('spinner');
+  await expect(cards).toHaveCount(1);
   await expect(cards).toContainText('Loaders');
   await box.fill('color palette');
   await expect(cards.first()).toContainText('Image palette');

@@ -18,7 +18,8 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--font-render-hinting=full'] } },
     },
     // Safari's engine: rendering, exports and shortcuts. Accessibility runs once, in Chromium.
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /a11y/ },
+    // Without a graphics card it draws WebGL inside the page itself: the first pictures of a new machine hold it up for seconds.
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /a11y/, expect: { timeout: 15_000 } },
     // Firefox: that every tool opens and its files are right.
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /(downloads|no-webgl)\.spec/ },
   ],

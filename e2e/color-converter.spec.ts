@@ -133,7 +133,12 @@ test('one colour: type or paste it, copy any format; the draft and the recent co
   await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'There is no colour in what you pasted.' })).toBeVisible();
 
   // Only colours someone settled on, not every one on the way.
-  await field(page).click(); // selects what is there
+  const chosen = () => field(page).evaluate((f: HTMLInputElement) => f.value.slice(f.selectionStart!, f.selectionEnd!));
+  await field(page).click(); // selects what is there, in Safari too
+  await expect.poll(chosen).toBe(await field(page).inputValue());
+  await field(page).click(); // and once more sets the caret
+  await expect.poll(chosen).toBe('');
+  await field(page).selectText();
   await page.keyboard.type('#0891B2');
   await field(page).blur();
   await expect(page.getByRole('button', { name: /^Use #/ }).first()).toHaveAccessibleName('Use #0891B2');
