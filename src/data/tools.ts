@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -50,6 +50,10 @@ export const TOOLS: ToolCard[] = [
     text: 'Curves and springs for things that enter, leave and move, played on real menus and dialogs. CSS, Tailwind, Motion or SwiftUI.' },
   { slug: 'design-kit', group: 'interface', name: 'Design kit', href: '/tools/design-kit', image: '/tools/design-kit.webp', cta: 'Open the design kit',
     text: 'Colours by role, shadows, corners and motion in one CSS file or Tailwind theme, with a guide for AI coding assistants.' },
+  { slug: 'loader', group: 'interface', name: 'Loaders', href: '/tools/loader', image: '/tools/loader.webp', cta: 'Open loaders',
+    text: 'Twelve loading animations in your colour, size and speed. Export an animated SVG, HTML and CSS, a React component or a GIF.' },
+  { slug: 'ui-sounds', group: 'interface', name: 'UI sounds', href: '/tools/ui-sounds', image: '/tools/ui-sounds.webp', cta: 'Open UI sounds',
+    text: 'Eleven matching sounds for taps, switches, success and errors, in five characters. WAV files, or a small script with no audio files.' },
   { slug: 'showcase-video', group: 'video', name: 'Showcase video', href: '/tools/showcase-video', image: '/tools/showcase-video.webp', cta: 'Open the video maker',
     text: 'Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles and a moving gradient.' },
   { slug: 'logo-intro', group: 'video', name: 'Logo intro', href: '/tools/logo-intro', image: '/tools/logo-intro.webp', cta: 'Open the logo intro maker',

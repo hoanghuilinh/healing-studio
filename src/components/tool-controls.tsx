@@ -69,7 +69,7 @@ export async function copyText(text: string, done: string) {
   }
 }
 
-export function downloadText(text: string, file: string, mime: string) {
+export function downloadText(text: BlobPart, file: string, mime: string) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: mime }));
   a.download = file;
