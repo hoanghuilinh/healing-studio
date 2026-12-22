@@ -2,14 +2,22 @@ import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import { preload } from 'react-dom';
 import { TemplatePage } from '@/components/template-page';
-import { GLASS_PAGES, SHIMMER_PAGES, type GlassPage, type ShimmerPage } from '@/data/surface-pages';
+import { EASING_PAGES, GLASS_PAGES, SHADOW_PAGES, SHIMMER_PAGES, type EasingPage, type GlassPage, type ShadowPage, type ShimmerPage } from '@/data/surface-pages';
+import { modes } from '@/lib/dark-mode';
+import { easingCss, lengthOf, pointsOf } from '@/tools/easing/easing';
 import { filterOf, glassCode, surfaceOf } from '@/tools/glass/glass';
+import { shadowCss } from '@/tools/shadow/shadow';
 import { PAGE, coloursOf, framesOf, imageOf, loopOf, shimmerCode } from '@/tools/shimmer/shimmer';
 import { Icon } from './icon';
 
-type Kind = 'glass' | 'shimmer';
-type Page = GlassPage | ShimmerPage;
-const NAMES = { glass: 'Frosted glass', shimmer: 'Shimmer' };
+type Kind = 'glass' | 'shimmer' | 'shadow' | 'easing';
+type Page = GlassPage | ShimmerPage | ShadowPage | EasingPage;
+const TOOLS: Record<Kind, { name: string; more: string; pages: Page[]; note: string }> = {
+  glass: { name: 'Frosted glass', more: 'More glass', pages: GLASS_PAGES, note: 'Dark mode is in it, and so are the settings people make on their device for less transparency. In the tool you can copy it for Tailwind 4 too.' },
+  shimmer: { name: 'Shimmer', more: 'More shimmer', pages: SHIMMER_PAGES, note: 'Dark mode is in it, and so are the settings people make on their device for less motion. In the tool you can copy it for Tailwind 4 too.' },
+  shadow: { name: 'Shadows', more: 'More shadows', pages: SHADOW_PAGES, note: 'Dark mode is in it. In the tool you get all five heights, for CSS, Tailwind 4 and design tokens.' },
+  easing: { name: 'Easing', more: 'More motion', pages: EASING_PAGES, note: 'People who asked their device for less motion get almost none. In the tool you can copy it for Tailwind 4, Motion and SwiftUI too.' },
+};
 
 export function surfaceMetadata(tool: Kind, p: Page): Metadata {
   const title = `${p.title}: free generator · Healing Studio`, url = `/tools/${tool}/${p.slug}`;
@@ -66,30 +74,110 @@ function Shimmer({ page, at, small }: { page: ShimmerPage; at: number; small?: b
   );
 }
 
-const Stage = ({ page, at, small }: { page: Page; at: number; small?: boolean }) => ('shape' in page ? <Glass page={page} at={at} small={small} /> : <Shimmer page={page} at={at} small={small} />);
+function Shadow({ page, at, small }: { page: ShadowPage; at: number; small?: boolean }) {
+  const { set, dark, colour } = page.looks[at];
+  const box: CSSProperties = { background: colour ?? (dark ? '#27272A' : '#FFFFFF'), color: colour ? '#FFFFFF' : dark ? '#F4F4F5' : '#18181B', boxShadow: shadowCss(set, page.level, dark) };
+  const inside: Record<string, ReactNode> = {
+    card: <span className="flex w-64 flex-col gap-1.5 rounded-2xl p-5 text-sm" style={box}><span className="text-base font-semibold">Weekly report</span><span>12 pages, ready to read</span></span>,
+    floating: <span className="flex w-52 flex-col rounded-xl p-1.5 text-sm" style={box}><span className="rounded-md bg-zinc-100 px-3 py-2">Rename</span><span className="px-3 py-2">Duplicate</span><span className="px-3 py-2">Move to folder</span></span>,
+    glow: <span className="rounded-full px-8 py-4 text-base font-semibold" style={box}>Start free trial</span>,
+    raised: <span className="flex w-64 flex-col gap-1.5 rounded-2xl p-5 text-sm" style={box}><span className="text-base font-semibold">Quiet hours</span><span>Until 7:00 tomorrow</span></span>,
+  };
+  return (
+    <span className="grid size-full place-items-center" style={{ background: dark ? '#18181B' : '#F6F6F7' }}>
+      {small ? <span className={page.className === 'glow' ? 'h-9 w-24 rounded-full' : 'h-14 w-24 rounded-xl'} style={box} /> : inside[page.className]}
+    </span>
+  );
+}
+
+const REST = 900;
+/** The motion on a block or a dialog, there and back for ever, over a drawing of its curve. */
+function Moving({ page, at, small }: { page: EasingPage; at: number; small?: boolean }) {
+  const { enter, exit } = page.looks[at].set, name = `move-${page.slug}-${at}${small ? 's' : ''}`;
+  const slide = page.move === 'slide', back = slide ? enter : exit;
+  const there = lengthOf(enter), away = lengthOf(back), all = there + away + 2 * REST;
+  const pc = (ms: number) => `${+((ms / all) * 100).toFixed(2)}%`;
+  const from = slide ? 'translate: 0' : 'opacity: 0; scale: 0.95', to = slide ? 'translate: calc(100cqw - 100%)' : 'opacity: 1; scale: 1';
+  const css = `@keyframes ${name} { 0% { ${from}; animation-timing-function: ${easingCss(enter)}; } ${pc(there)}, ${pc(there + REST)} { ${to}; animation-timing-function: ${easingCss(back)}; } ${pc(there + REST + away)}, 100% { ${from}; } }`;
+  const run: CSSProperties = { animation: `${name} ${all}ms infinite` };
+  const line = pointsOf(enter, 60).map(([x, y], i) => `${i ? 'L' : 'M'}${(x * 100).toFixed(1)} ${(100 - y * 100).toFixed(1)}`).join('');
+  return (
+    <span className={`flex size-full flex-col items-center justify-center bg-[#F3F2FF] text-[#18181B] ${small ? 'gap-2 px-5' : 'gap-8 px-10'}`}>
+      <style>{css}</style>
+      {slide ? <>
+        <svg viewBox="-4 -45 108 150" aria-hidden="true" className={small ? 'h-12' : 'h-36'} fill="none"><path d="M0 100H100M0 0H100" stroke="#C9C5EE" strokeWidth="1.5" /><path d={line} stroke="#5B3FD6" strokeWidth={small ? 6 : 3.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <span className="block w-4/5 [container-type:inline-size]"><span data-shine className={`block bg-[#5B3FD6] ${small ? 'size-4 rounded' : 'size-10 rounded-xl'}`} style={run} /></span>
+      </> : small
+        ? <span data-shine className="flex w-28 flex-col gap-1.5 rounded-lg bg-white p-3 shadow-md" style={run}><span className="h-1.5 w-3/5 rounded bg-[#18181B]" /><span className="h-1.5 rounded bg-[#C9C5EE]" /></span>
+        : <span data-shine className="flex w-64 flex-col gap-2 rounded-2xl bg-white p-5 text-sm shadow-xl" style={run}><span className="text-base font-semibold">Delete this report?</span><span>You can bring it back for 30 days.</span><span className="mt-2 self-end rounded-full bg-[#18181B] px-4 py-2 font-medium text-white">Delete</span></span>}
+    </span>
+  );
+}
+
+function Stage({ page, at, small }: { page: Page; at: number; small?: boolean }) {
+  if ('shape' in page) return <Glass page={page} at={at} small={small} />;
+  if ('kind' in page) return <Shimmer page={page} at={at} small={small} />;
+  if ('level' in page) return <Shadow page={page} at={at} small={small} />;
+  return <Moving page={page} at={at} small={small} />;
+}
 
 /** What tells the looks of a page apart, in words. */
-const lookName = (p: Page, at: number) => {
+function lookName(p: Page, at: number) {
   if ('shape' in p) { const { set, dark } = p.looks[at]; return `${dark ? 'Dark' : 'Light'}, fill ${set.fill}%, blur ${set.blur} px, corners ${set.radius} px`; }
-  const { set, dark } = p.looks[at];
-  return `${dark ? set.dark : set.light} on ${dark ? 'dark' : 'white'}, ${(set.ms / 1000).toFixed(1)} s`;
-};
+  if ('kind' in p) { const { set, dark } = p.looks[at]; return `${dark ? set.dark : set.light} on ${dark ? 'dark' : 'white'}, ${(set.ms / 1000).toFixed(1)} s`; }
+  if ('level' in p) { const { set, dark } = p.looks[at]; return `${set.tint} on ${dark ? 'dark' : 'light'}, ${set.layers} layers, ${Math.round(set.strength * 100)}%`; }
+  const m = p.looks[at].set.enter;
+  return m.kind === 'spring' ? `Spring, ${m.ms} ms, bounce ${Math.round(m.bounce * 100)}%` : `${easingCss(m)}, ${m.ms} ms`;
+}
+
+/** The CSS a page shows: its first look, for the one thing it is about. */
+export function pageCode(p: Page): string {
+  if ('shape' in p) return glassCode(p.looks[0].set, 'css');
+  if ('kind' in p) return shimmerCode(p.looks[0].set, 'css');
+  if ('level' in p) {
+    const { set, colour } = p.looks[0], v = `${p.className}-shadow`, line = (dark: boolean) => `${v}: ${shadowCss(set, p.level, dark)}`;
+    return `${modes([line(false)], [line(true)])}\n.${p.className} {\n${colour ? `  background: ${colour};\n` : ''}  box-shadow: var(--${v});\n}\n`;
+  }
+  const { enter, exit } = p.looks[0].set, ease = `  --ease-enter: ${easingCss(enter)};\n  --duration-enter: ${lengthOf(enter)}ms;\n`;
+  if (p.move === 'slide') return `:root {\n${ease}}\n\n.box {\n  transition: transform var(--duration-enter) var(--ease-enter);\n}\n.box.moved {\n  transform: translateX(200px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .box { transition-duration: 1ms; }\n}\n`;
+  const move = (r: string) => `  transition: opacity var(--duration-${r}) var(--ease-${r}), transform var(--duration-${r}) var(--ease-${r}),\n    display var(--duration-${r}) allow-discrete, overlay var(--duration-${r}) allow-discrete;\n`;
+  return `:root {\n${ease}  --ease-exit: ${easingCss(exit)};\n  --duration-exit: ${lengthOf(exit)}ms;\n}
+
+/* Closed, and on its way out. */
+dialog {
+  opacity: 0;
+  transform: scale(0.95);
+${move('exit')}}
+
+/* Open, and on its way in. */
+dialog[open] {
+  opacity: 1;
+  transform: none;
+${move('enter')}}
+@starting-style {
+  dialog[open] { opacity: 0; transform: scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog, dialog[open] { transform: none; }
+}
+`;
+}
 
 export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
-  const pages: Page[] = tool === 'glass' ? GLASS_PAGES : SHIMMER_PAGES, href = `/tools/${tool}`;
+  const { name, more, pages, note } = TOOLS[tool], href = `/tools/${tool}`;
   if ('shape' in p) preload(`/gradients/${p.looks[0].behind}.webp`, { as: 'image', fetchPriority: 'high' });
-  const code = 'shape' in p ? glassCode(p.looks[0].set, 'css') : shimmerCode(p.looks[0].set, 'css');
   return (
     // The box stops every light on the page, with no script.
     <div className="has-[[data-pause]:checked]:[&_[data-shine]]:![animation-play-state:paused] motion-reduce:[&_[data-shine]]:!animate-none">
       <TemplatePage
-        tool={{ name: NAMES[tool], href }} words={{ crumb: 'Examples', use: 'Open it in the tool', more: tool === 'glass' ? 'More glass' : 'More shimmer' }}
+        tool={{ name, href }} words={{ crumb: 'Examples', use: 'Open it in the tool', more }}
         slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} og={`/og/${tool}-${p.slug}.jpg`} steps={p.steps}
         faq={[...p.faq, { q: 'Can I use it in commercial work?', a: 'Yes. What you make is yours, with no watermark and no credit to give.' }]}
         media={
           <div className="flex flex-col gap-3">
             <div role="img" aria-label={`Example: ${p.name}`} data-stage className="aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-[0_0_0_1px_var(--border)] sm:aspect-video"><Stage page={p} at={0} /></div>
-            {tool === 'shimmer' && (
+            {(tool === 'shimmer' || tool === 'easing') && (
               <label className="flex items-center gap-2 self-start text-sm text-muted-foreground">
                 <input type="checkbox" data-pause className="size-4 accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />
                 Pause the animations
@@ -115,8 +203,8 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
         </section>
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">CSS for this {p.name}</h2>
-          <p className="mt-2 text-[15px] text-muted-foreground">Dark mode is in it, and so are the settings people make on their device for {tool === 'glass' ? 'less transparency' : 'less motion'}. In the tool you can copy it for Tailwind 4 too.</p>
-          <pre tabIndex={0} role="region" aria-label="CSS code" className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{code}</pre>
+          <p className="mt-2 text-[15px] text-muted-foreground">{note}</p>
+          <pre tabIndex={0} role="region" aria-label="CSS code" className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{pageCode(p)}</pre>
         </section>
       </TemplatePage>
     </div>

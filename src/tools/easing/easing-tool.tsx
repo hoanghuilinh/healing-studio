@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { easingPageBySlug } from '@/data/surface-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
@@ -23,7 +24,12 @@ const PAUSE = 700;
 
 export function EasingTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<MotionSet>(DRAFT_KEY, () => readStored(DRAFT_KEY, isMotionSet) ?? PRESETS[0].set, isMotionSet, true);
+  const [set, setSet, hist] = useDraft<MotionSet>(DRAFT_KEY, () => {
+    // An example page opens the tool with ?template=<slug>&look=<n>.
+    const q = new URLSearchParams(location.search), page = easingPageBySlug(q.get('template'));
+    return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).set : readStored(DRAFT_KEY, isMotionSet) ?? PRESETS[0].set;
+  }, isMotionSet, true);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [role, setRole] = useState<RoleId>('enter');
   const [format, setFormat] = useState<EasingFormat>('css');
   const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);

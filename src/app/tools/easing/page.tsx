@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { preload } from 'react-dom';
+import { EASING_PAGES } from '@/data/surface-pages';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
 import { EasingLoader } from './loader';
@@ -85,6 +87,12 @@ export default function EasingPage() {
             </div>
           </div>
         </div>
+        <h3 className="mt-10 text-lg font-semibold tracking-tight">Examples</h3>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {EASING_PAGES.map((p) => (
+            <li key={p.slug}><Link href={`/tools/easing/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{p.title.replace(/ in CSS$/, '')}</Link></li>
+          ))}
+        </ul>
       </section>
       <SiteFooter />
       {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}

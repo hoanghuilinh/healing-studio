@@ -1,6 +1,8 @@
-// Pages for one use of Frosted glass or Shimmer, at /tools/glass/<slug> and /tools/shimmer/<slug>.
+// Pages for one use of Frosted glass, Shimmer, Shadows or Easing, at /tools/<tool>/<slug>.
 // A page opens the tool with ?template=<slug>&look=<n>, which picks one of its looks.
+import { PRESETS as MOTIONS, bez, spr, type Motion, type MotionSet } from '@/tools/easing/easing';
 import { PRESETS, type GlassSettings } from '@/tools/glass/glass';
+import { PRESETS as SHADOWS, type ShadowSettings } from '@/tools/shadow/shadow';
 import { kindById, type Kind, type ShimmerSettings } from '@/tools/shimmer/shimmer';
 
 interface Copy {
@@ -17,9 +19,16 @@ interface Copy {
 export type GlassShape = 'card' | 'navbar' | 'form' | 'player';
 export interface GlassPage extends Copy { shape: GlassShape; looks: { set: GlassSettings; dark: boolean; behind: string }[] }
 export interface ShimmerPage extends Copy { kind: Kind; looks: { set: ShimmerSettings; dark: boolean }[] }
+/** `level` is the shadow of the set that the page is about; `colour`, that of the surface when it is not plain. */
+export interface ShadowPage extends Copy { level: number; className: string; looks: { set: ShadowSettings; dark: boolean; colour?: string }[] }
+/** Each look's motion is the set's "enter", the one the tool opens on. */
+export interface EasingPage extends Copy { move: 'slide' | 'dialog'; looks: { set: MotionSet }[] }
 
 const glass = (id: string, patch: Partial<GlassSettings> = {}): GlassSettings => ({ ...PRESETS.find((p) => p.id === id)!.set, ...patch });
 const shine = (kind: Kind, patch: Partial<ShimmerSettings> = {}): ShimmerSettings => ({ ...kindById(kind).set, ...patch });
+
+const shadow = (id: string, patch: Partial<ShadowSettings> = {}): ShadowSettings => ({ ...SHADOWS.find((p) => p.id === id)!.set, ...patch });
+const enter = (m: Motion, exit = bez('in', 160)): MotionSet => ({ ...MOTIONS[0].set, enter: m, exit });
 
 export const GLASS_PAGES: GlassPage[] = [
   {
@@ -133,5 +142,112 @@ export const SHIMMER_PAGES: ShimmerPage[] = [
   },
 ];
 
+export const SHADOW_PAGES: ShadowPage[] = [
+  {
+    slug: 'card-shadow', name: 'card shadow', level: 1, className: 'card', title: 'Card shadow in CSS',
+    description: 'Free CSS box-shadow for cards: a few thin layers that look like real light, with a hairline edge and a dark mode version. Copy the CSS or a Tailwind 4 theme.',
+    intro: 'A card needs just enough shadow to lift off the page. Two or three thin layers do that better than one thick one, and a hairline keeps the edge sharp on any screen.',
+    uses: 'Product cards, dashboards, lists of articles, settings.',
+    looks: [{ set: shadow('soft'), dark: false }, { set: shadow('crisp'), dark: false }, { set: shadow('airy'), dark: false }, { set: shadow('soft'), dark: true }],
+    steps: ['Open the shadow in the tool, or start from one of the looks above.', 'Set how far it falls, how soft and how strong it is. All five heights follow.', 'Look at it on light and on dark, on a card, a menu and a dialog.', 'Copy the CSS and use the small one on cards at rest, the next one up on hover.'],
+    faq: [
+      { q: 'Why several shadows instead of one?', a: 'A real shadow is dark and sharp where things touch and fades as it spreads. One box-shadow can only do one of the two; two or three layers do both.' },
+      { q: 'Border or shadow?', a: 'On a grey page a white card can do with either. This one has a hairline built in as its first layer, so do not add a border on top.' },
+    ],
+  },
+  {
+    slug: 'soft-shadow', name: 'soft shadow', level: 3, className: 'floating', title: 'Soft box shadow in CSS',
+    description: 'Free soft box-shadow generator: wide, faint layers for menus, popovers and floating panels, with no grey smudge at the sides. CSS and Tailwind 4.',
+    intro: 'A wide, faint shadow, as from a window on a cloudy day. It makes a panel float without drawing a dark frame around it.',
+    uses: 'Menus, popovers, floating toolbars, pictures on a landing page.',
+    looks: [{ set: shadow('airy'), dark: false }, { set: shadow('soft', { softness: 4 }), dark: false }, { set: shadow('airy', { tint: '#7A4B2A', strength: 0.14 }), dark: false }, { set: shadow('side', { softness: 3 }), dark: false }],
+    steps: ['Open the shadow in the tool. It starts from Airy: four layers, much blur.', 'Raise Softness for a cloudier light and lower Strength until you barely see it.', 'Give it a dark tone of your page colour instead of black.', 'Copy the CSS, or the Tailwind theme with shadow-xs to shadow-xl.'],
+    faq: [
+      { q: 'Why does my soft shadow look dirty?', a: 'Pure black at a high opacity does that, most of all on a coloured page. Take a very dark tone of the page colour and stay under about 15%.' },
+      { q: 'Are large shadows slow?', a: 'Not when they stand still. Avoid animating the blur itself: fade between two shadows, or fade a second layer in.' },
+    ],
+  },
+  {
+    slug: 'colored-shadow', name: 'colored shadow', level: 4, className: 'glow', title: 'Colored box shadow in CSS',
+    description: 'Free CSS for a colored box shadow: a glow in the color of the button or card above it, built from thin layers, with a quiet version for dark mode.',
+    intro: 'A shadow in the colour of the thing above it, as if light came through. It gives one button or picture a warm glow that a grey shadow cannot.',
+    uses: 'The main button, a plan to stand out, album covers.',
+    looks: [
+      { set: shadow('colour'), dark: false, colour: '#3A5BFF' }, { set: shadow('colour', { tint: '#C2255C' }), dark: false, colour: '#C2255C' },
+      { set: shadow('colour', { tint: '#0F6B5C', strength: 0.4 }), dark: false, colour: '#0F6B5C' }, { set: shadow('colour', { tint: '#7C3AED', softness: 4 }), dark: false, colour: '#7C3AED' },
+    ],
+    steps: ['Open the shadow in the tool and set Colour to that of your button.', 'Keep Strength between 20 and 40%. More looks like a stain.', 'Use it on one thing per screen and a neutral shadow on the rest.', 'Copy the CSS.'],
+    faq: [
+      { q: 'What happens in dark mode?', a: 'The export turns the shadow black there. A coloured glow on a dark page reads as a lamp, which is a stronger effect than most buttons need.' },
+      { q: 'How do I match a picture?', a: 'Take a colour from its lower half with the Image palette tool and use that for the shadow.' },
+    ],
+  },
+  {
+    slug: 'dark-mode-shadow', name: 'dark mode shadow', level: 3, className: 'raised', title: 'Dark mode box shadow in CSS',
+    description: 'Free CSS box-shadow that works in dark mode: stronger black layers and a light hairline edge, switching by itself with the system setting.',
+    intro: 'A shadow made for white pages vanishes on a dark one. This has its own version for the dark: stronger layers, and a thin light edge that does most of the work.',
+    uses: 'Menus, dialogs and raised panels in apps with a dark theme.',
+    looks: [{ set: shadow('soft'), dark: true }, { set: shadow('deep'), dark: true }, { set: shadow('crisp'), dark: true }, { set: shadow('side'), dark: true }],
+    steps: ['Open the shadow in the tool and look at the dark half.', 'Leave Hairline edge on: on dark it becomes a thin light line.', 'Make raised surfaces a little lighter than the page.', 'Copy the CSS. It changes by itself with the prefers-color-scheme setting.'],
+    faq: [
+      { q: 'Why can nobody see my shadow in dark mode?', a: 'The page is already nearly black, so there is little left to darken. Show height with a lighter surface and an edge, and let the shadow only help.' },
+      { q: 'What if my site has a theme button?', a: 'The rule here follows the system. For a class on the page, put the values of the dark block under your own selector, such as .dark.' },
+    ],
+  },
+];
+
+export const EASING_PAGES: EasingPage[] = [
+  {
+    slug: 'spring-animation', name: 'spring animation', move: 'slide', title: 'Spring animation in CSS',
+    description: 'Free CSS spring generator: a real spring turned into a linear() easing, with no JavaScript. Copy it for CSS, Tailwind 4, Motion or SwiftUI.',
+    intro: 'A real spring, worked out ahead of time and written as a CSS linear() easing. It passes the end a little and settles, with no library and no script.',
+    uses: 'Switches, menus, cards that snap into place, anything you can grab.',
+    looks: [{ set: enter(spr(0.25, 380)) }, { set: enter(spr(0.5, 460)) }, { set: enter(spr(0, 400)) }, { set: enter(spr(0.65, 600)) }],
+    steps: ['Open the spring in the tool, or start from one of the looks above.', 'Set Duration, how long it feels, and Bounce, how far it overshoots.', 'Watch it on a menu, a switch and a toast, at full speed and slowly.', 'Copy it as CSS, as a Motion transition or as a SwiftUI animation.'],
+    faq: [
+      { q: 'Which browsers know linear()?', a: 'Chrome and Edge from 113, Firefox from 112 and Safari from 17.2. For older ones give the variable a cubic-bezier, and the spring only inside @supports (transition-timing-function: linear(0, 1)).' },
+      { q: 'What is the difference from a spring in JavaScript?', a: 'A script can start a new spring at the speed the old one had, which matters when people grab and throw things. For opening and closing you will not see a difference.' },
+    ],
+  },
+  {
+    slug: 'ease-out', name: 'ease-out curve', move: 'slide', title: 'Ease-out cubic-bezier in CSS',
+    description: 'Free ease-out cubic-bezier values, stronger than the ones built into CSS, with a live preview and a duration to go with each. Copy CSS or a Tailwind theme.',
+    intro: 'Fast at the start, slow at the end. It answers a click at once and then lands gently, which makes it the first choice for anything that appears.',
+    uses: 'Menus, tooltips, toasts, dialogs and pages sliding in.',
+    looks: [{ set: enter(bez('out', 260)) }, { set: enter(bez('out-strong', 480)) }, { set: enter(bez('out-strong', 180)) }, { set: enter(bez('out', 600)) }],
+    steps: ['Open the curve in the tool and pull its two handles.', 'Keep small things at 150 to 250 ms, large ones at 300 to 500 ms.', 'Use a faster ease-in for the same thing as it leaves.', 'Copy the CSS and use the variables instead of writing numbers again.'],
+    faq: [
+      { q: 'Why not the ease-out of CSS itself?', a: 'You can. It is quite mild, so at 200 ms it is hard to tell from linear. A stronger curve feels quicker at the same length.' },
+      { q: 'When is ease-in-out better?', a: 'For things that are on screen already and move somewhere else, such as the marker under a tab. They start and stop like something with weight.' },
+    ],
+  },
+  {
+    slug: 'overshoot', name: 'overshoot easing', move: 'slide', title: 'Overshoot easing in CSS',
+    description: 'Free overshoot (back-out) cubic-bezier for CSS: goes a little past the end and comes back. Works in every browser. Adjust it live and copy the CSS.',
+    intro: 'It goes a little past the end and comes back, once. One cubic-bezier with a value above 1 does it, in every browser.',
+    uses: 'Badges, likes, small icons and things that pop up.',
+    looks: [{ set: enter(bez('over', 320)) }, { set: enter({ ...bez('over', 420), curve: [0.3, 1.6, 0.5, 1] }) }, { set: enter({ ...bez('over', 260), curve: [0.34, 1.25, 0.64, 1] }) }, { set: enter({ ...bez('over', 500), curve: [0.5, -0.4, 0.4, 1.4] }) }],
+    steps: ['Open the curve in the tool.', 'Raise the progress of the first handle to go further past the end.', 'Keep it for small things: a whole page that overshoots feels loose.', 'Copy the CSS.'],
+    faq: [
+      { q: 'Overshoot or spring?', a: 'Overshoot passes the end once and works everywhere. A spring can swing several times and needs linear(), which browsers have known since 2023.' },
+      { q: 'Why does my width animation look broken with it?', a: 'Going past the end makes the box larger than its place, so the text around it jumps. Animate transform instead, which moves nothing else.' },
+    ],
+  },
+  {
+    slug: 'modal-animation', name: 'modal animation', move: 'dialog', title: 'Modal animation in CSS',
+    description: 'Free CSS to open and close a dialog with an animation: scale and fade, a faster way out, @starting-style, and a rule for people who prefer less motion.',
+    intro: 'A dialog that grows in from 95% while it fades, and leaves faster than it came. With @starting-style the dialog element does it without a line of JavaScript.',
+    uses: 'Dialogs, confirmations, command menus.',
+    looks: [{ set: enter(bez('out', 260)) }, { set: enter(spr(0.25, 380)) }, { set: enter(bez('out-strong', 480), bez('in', 260)) }, { set: enter(bez('out-strong', 180), bez('in', 110)) }],
+    steps: ['Open the motion in the tool and watch the sample menu and toast.', 'Set Enter, then Exit: about two thirds as long.', 'Copy the CSS here for a dialog element, or take the variables from the tool.', 'Open it with showModal(), and close it with close() or a form with method="dialog".'],
+    faq: [
+      { q: 'Why does a dialog not animate when it closes?', a: 'It goes to display: none at once. List display and overlay in the transition with allow-discrete, as in this CSS, and it waits for the animation.' },
+      { q: 'What do older browsers do?', a: 'They open and close the dialog straight away. Nothing breaks, so it needs no fallback.' },
+    ],
+  },
+];
+
+export const shadowPageBySlug = (slug: string | null) => SHADOW_PAGES.find((p) => p.slug === slug);
+export const easingPageBySlug = (slug: string | null) => EASING_PAGES.find((p) => p.slug === slug);
 export const glassPageBySlug = (slug: string | null) => GLASS_PAGES.find((p) => p.slug === slug);
 export const shimmerPageBySlug = (slug: string | null) => SHIMMER_PAGES.find((p) => p.slug === slug);
