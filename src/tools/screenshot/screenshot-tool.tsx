@@ -1,19 +1,20 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { templateBySlug } from '@/data/screenshot-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { renderToBlob, type ImageType } from '@/engine/renderer';
+import type { ImageType } from '@/engine/renderer';
 import { BackgroundPicker } from '@/components/background-picker';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
-import { BACKGROUNDS, draftBackground, type Background } from '@/lib/backgrounds';
+import { BACKGROUNDS } from '@/lib/backgrounds';
+import { drawStill, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
@@ -27,11 +28,6 @@ const FORMATS: { type: ImageType; label: string; ext: string }[] = [
 ];
 
 const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
-
-/** Draws the background gradient at a size, as a bitmap ready for the 2D canvas. */
-async function drawBackground(bg: Background, w: number, h: number) {
-  return createImageBitmap(await renderToBlob(bg.design(), w, h));
-}
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -80,14 +76,13 @@ export function ScreenshotTool() {
   const [format, setFormat] = useState<ImageType>('image/png');
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [draft] = useState(draftBackground);
-  const backgrounds = useMemo(() => (draft ? [draft, ...BACKGROUNDS] : BACKGROUNDS), [draft]);
-  const bg = backgrounds.find((b) => b.id === shot.bg) ?? BACKGROUNDS[0];
+  const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
+  const bg = [...offer.gradients, ...offer.patterns].find((b) => b.id === shot.bg) ?? BACKGROUNDS[0];
   const size = sizeOf(shot);
   const image = shot.mode === 'screenshot' ? shotImage : logo;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<{ key: string; bitmap: ImageBitmap } | null>(null);
+  const [preview, setPreview] = useState<{ key: string; bitmap: HTMLCanvasElement } | null>(null);
   const [font, setFont] = useState<string | null>(null);
 
   const update = (patch: Partial<Shot>) => setShot((s) => ({ ...s, ...patch }));
@@ -107,7 +102,7 @@ export function ScreenshotTool() {
 
   useEffect(() => {
     let live = true;
-    drawBackground(bg, pw, ph).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => toast('The background could not be drawn'));
+    drawStill(bg, pw, ph).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => toast('The background could not be drawn'));
     return () => { live = false; };
   }, [bg, pw, ph, previewKey]);
 
@@ -150,7 +145,7 @@ export function ScreenshotTool() {
 
   /** The picture at full size, drawn afresh. */
   const renderFull = async (type: ImageType) => {
-    const bitmap = await drawBackground(bg, size.w, size.h);
+    const bitmap = await drawStill(bg, size.w, size.h);
     const c = document.createElement('canvas');
     c.width = size.w;
     c.height = size.h;
@@ -162,7 +157,6 @@ export function ScreenshotTool() {
       font: font ?? fontFamily(),
       hint: false,
     });
-    bitmap.close();
     return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
   };
 
@@ -219,7 +213,7 @@ export function ScreenshotTool() {
     </button>
   );
 
-  const backgroundPanel = <BackgroundPicker backgrounds={backgrounds} value={shot.bg} onPick={(id) => update({ bg: id })} hasDraft={!!draft} />;
+  const backgroundPanel = <BackgroundPicker backgrounds={offer.gradients} patterns={offer.patterns} value={shot.bg} onPick={(id) => update({ bg: id })} hasDraft={offer.hasDraft} hasPattern={offer.hasPattern} />;
 
   const contentPanel = (
     <div className="flex flex-col gap-4">

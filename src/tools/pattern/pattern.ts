@@ -202,7 +202,9 @@ export function tileUrl(set: PatternSettings): { url: string; w: number; h: numb
 /** The tile as a picture `k` times its size (textures: as drawn). */
 export async function tileCanvas(set: PatternSettings, k: number): Promise<HTMLCanvasElement> {
   if (patternById(set.id).kind === 'texture') return textureTile(set);
-  const { svg, w, h } = tileSvg(set, k);
+  const { svg, ...tile } = tileSvg(set, k);
+  // Whole pixels, or the copies would not meet when `k` is a fraction.
+  const w = Math.max(1, Math.round(tile.w)), h = Math.max(1, Math.round(tile.h));
   const img = new Image();
   img.src = svgUrl(svg);
   await img.decode();

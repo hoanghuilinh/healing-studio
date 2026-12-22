@@ -50,6 +50,16 @@ test('How to make it: four steps true to each style, and every example picture e
   }
 });
 
+test('home page groups: every tool is in one, and a link to a group stays on the page', async ({ page }) => {
+  await page.goto('/#colour');
+  await expect(page.getByRole('heading', { level: 2, name: 'Colour', exact: true })).toBeInViewport();
+  await expect(page).toHaveURL(/\/#colour$/);
+  for (const name of ['Gradients and backgrounds', 'Screenshots and pictures', 'Logo and icons', 'Video']) {
+    await expect(page.getByRole('region', { name }).getByRole('listitem').first()).toBeVisible();
+  }
+  await expect(page.locator('main section[aria-labelledby] li a[href^="/tools/"], main section[aria-labelledby] li a[href="/gradients"]')).toHaveCount(13);
+});
+
 test('home page lists the tools and is in the sitemap', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Healing Studio' })).toBeVisible();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { mockupTemplateBySlug } from '@/data/mockup-templates';
@@ -8,8 +8,9 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { renderToCanvas, whenIdle, type ImageType } from '@/engine/renderer';
-import { BACKGROUNDS, draftBackground, type Background } from '@/lib/backgrounds';
+import { whenIdle, type ImageType } from '@/engine/renderer';
+import { BACKGROUNDS } from '@/lib/backgrounds';
+import { drawStill, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
 import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, isMockup, pictureFor, type MockupSettings } from '@/lib/mockup/scene';
@@ -27,8 +28,6 @@ const FORMATS: { id: ImageType; label: string; ext: string }[] = [
   { id: 'image/png', label: 'PNG', ext: 'png' }, { id: 'image/jpeg', label: 'JPG', ext: 'jpg' }, { id: 'image/webp', label: 'WebP', ext: 'webp' },
 ];
 
-/** The gradient behind the devices: soft, so a half-size render scales up well. */
-const gradientCanvas = (bg: Background, w: number, h: number) => renderToCanvas(bg.design(), w, h);
 async function sample(src: string): Promise<Picture> {
   const img = new Image();
   img.src = src;
@@ -69,9 +68,8 @@ export function MockupTool() {
   const [format, setFormat] = useState<ImageType>('image/png');
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [draft] = useState(draftBackground);
-  const backgrounds = useMemo(() => (draft ? [draft, ...BACKGROUNDS] : BACKGROUNDS), [draft]);
-  const bg = backgrounds.find((b) => b.id === m.bg) ?? BACKGROUNDS[0];
+  const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
+  const bg = [...offer.gradients, ...offer.patterns].find((b) => b.id === m.bg) ?? BACKGROUNDS[0];
   const size = OUTPUT_SIZES[m.size];
   const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
   const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
@@ -99,7 +97,7 @@ export function MockupTool() {
   useEffect(() => {
     if (!ready) return;
     let live = true;
-    gradientCanvas(bg, Math.round(pw / 2), Math.round(ph / 2)).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => undefined);
+    drawStill(bg, pw, ph, 0.5).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => undefined);
     return () => { live = false; };
   }, [ready, bg, pw, ph, previewKey]);
 
@@ -134,7 +132,7 @@ export function MockupTool() {
     c.width = size.w; c.height = size.h;
     const ctx = c.getContext('2d')!;
     if (type === 'image/jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size.w, size.h); }
-    const bitmap = await gradientCanvas(bg, Math.round(size.w / 2), Math.round(size.h / 2));
+    const bitmap = await drawStill(bg, size.w, size.h, 0.5);
     drawMockup(ctx, size.w, size.h, m, bitmap, (it) => pictureFor(it, added, samples), gl);
     return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
   };
@@ -277,7 +275,7 @@ export function MockupTool() {
         right={[
           { id: 'pictures', label: 'Pictures', node: picturesPanel },
           { id: 'device', label: 'Device', node: devicePanel },
-          { id: 'background', label: 'Background', node: <BackgroundPicker backgrounds={backgrounds} value={m.bg} onPick={(id) => update({ bg: id })} hasDraft={!!draft} /> },
+          { id: 'background', label: 'Background', node: <BackgroundPicker backgrounds={offer.gradients} patterns={offer.patterns} value={m.bg} onPick={(id) => update({ bg: id })} hasDraft={offer.hasDraft} hasPattern={offer.hasPattern} /> },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
         actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
