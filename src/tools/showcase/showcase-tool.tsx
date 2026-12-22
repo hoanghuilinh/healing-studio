@@ -20,6 +20,7 @@ import { useTheme } from '@/lib/theme';
 import { logoIntroPageBySlug } from '@/data/logo-intro-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import type { Design } from '@/state/design';
 
@@ -41,7 +42,7 @@ const VARIANTS = {
 } as const;
 const VIDEO = typeof window !== 'undefined' ? videoFormat() : null;
 
-const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
+const WEIGHTS = '500 700';
 const gradientTime = (d: Design, seconds: number) => seconds * (0.2 + d.speed * 2.3);
 
 interface Picture { image: CanvasImageSource; width: number; height: number; name: string; url?: string; svg?: string }
@@ -124,7 +125,8 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   /** Formats this browser encodes frame by frame, per size; empty means real-time recording only. */
   const [checked, setChecked] = useState<{ key: string; formats: VideoFormat[] } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [font, setFont] = useState<string | null>(null);
+  const words = motion.scenes.map((s) => s.title + s.subtitle).join('');
+  const font = useCanvasFont(WEIGHTS, words);
   const [draft] = useState(draftBackground);
   const backgrounds = useMemo(() => (draft ? [draft, ...BACKGROUNDS] : BACKGROUNDS), [draft]);
   const bg = backgrounds.find((b) => b.id === motion.bg) ?? BACKGROUNDS[0];
@@ -147,8 +149,6 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const sizeKey = `${size.w}x${size.h}`;
   const encodable = checked?.key === sizeKey ? checked.formats : null;
   useEffect(() => {
-    const family = fontFamily();
-    Promise.all([document.fonts.load(`700 40px ${family}`), document.fonts.load(`500 40px ${family}`)]).catch(() => undefined).then(() => setFont(family));
     // Through loadImageFile, so a sample SVG gets a size like any SVG the person adds.
     Promise.all(cfg.samples.map(async (src) => {
       const blob = await (await fetch(src)).blob();
@@ -176,7 +176,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   }, [variant, pictures, inkColour, strokes]);
   const images = useMemo(() => pictures.map((p) => ({ image: p.image, width: p.width, height: p.height, strokes: strokes[`${p.url}|${inkColour}`] })), [pictures, strokes, inkColour]);
   const art = useCallback((background: MotionArt['background']): MotionArt => ({
-    background, images, font: font ?? fontFamily(),
+    background, images, font: font?.family ?? canvasFamily(),
   }), [images, font]);
 
   // Preview: the frame at `time`. While playing, the loop draws straight onto the canvas and only
@@ -260,6 +260,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
 
   /** Draws every frame and encodes it: MP4 or WebM through WebCodecs, or a GIF. */
   const exportVideo = async () => {
+    await loadCanvasFont(WEIGHTS, words);
     let formats = encodable;
     if (formats === null) {
       formats = await encodableFormats(size.w, size.h).catch(() => []);
@@ -272,7 +273,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     setBusy(`${label} 0%`);
     const job = {
       motion, design, width: size.w, height: size.h,
-      art: { images, font: font ?? fontFamily() },
+      art: { images, font: font?.family ?? canvasFamily() },
       onProgress: (f: number) => setBusy(`${label} ${Math.round(f * 100)}%`),
       cancelled: () => cancelRef.current,
     };

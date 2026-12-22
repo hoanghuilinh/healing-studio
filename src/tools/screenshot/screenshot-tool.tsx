@@ -14,6 +14,7 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
@@ -24,7 +25,7 @@ const DRAFT_KEY = toolKey('screenshot', 'draft');
 const PREVIEW_MAX = 1200;
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 
-const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
+const WEIGHTS = '500 600 700';
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -80,17 +81,10 @@ export function ScreenshotTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<{ key: string; bitmap: HTMLCanvasElement } | null>(null);
-  const [font, setFont] = useState<string | null>(null);
+  // The text is drawn with the page's font, once the parts it needs have loaded.
+  const font = useCanvasFont(WEIGHTS, shot.title + shot.subtitle);
 
   const update = (patch: Partial<Shot>) => setShot((s) => ({ ...s, ...patch }));
-
-  // The text is drawn with the page's font, once its weights have loaded.
-  useEffect(() => {
-    const family = fontFamily();
-    Promise.all([document.fonts.load(`700 40px ${family}`), document.fonts.load(`500 40px ${family}`), document.fonts.load(`600 40px ${family}`)])
-      .catch(() => undefined)
-      .then(() => setFont(family));
-  }, []);
 
   const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
   const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
@@ -112,7 +106,7 @@ export function ScreenshotTool() {
     compose(ctx, pw, ph, shot, {
       background: preview?.key === previewKey ? preview.bitmap : null,
       image: image ? { image: image.image, width: image.width, height: image.height } : null,
-      font,
+      font: font.family,
       hint: true,
     });
   }, [shot, image, preview, previewKey, pw, ph, font]);
@@ -146,11 +140,12 @@ export function ScreenshotTool() {
     c.width = size.w;
     c.height = size.h;
     const ctx = c.getContext('2d')!;
+    await loadCanvasFont(WEIGHTS, shot.title + shot.subtitle);
     if (type === 'image/jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size.w, size.h); }
     compose(ctx, size.w, size.h, shot, {
       background: bitmap,
       image: image ? { image: image.image, width: image.width, height: image.height } : null,
-      font: font ?? fontFamily(),
+      font: canvasFamily(),
       hint: false,
     });
     return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));

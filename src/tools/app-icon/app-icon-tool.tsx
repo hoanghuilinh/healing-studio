@@ -15,6 +15,7 @@ import { useTheme } from '@/lib/theme';
 import { iconPageBySlug } from '@/data/icon-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { ADAPTIVE_FILES, ADAPTIVE_XML, HEAD_HTML, MANIFEST, MASKS, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
 
@@ -24,7 +25,6 @@ const PREVIEW = 512;
 const MASKED = 128;
 const SMALL = [180, 64, 32, 16];
 
-const fontFamily = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
 
 /** Icons are seen small: patterns are drawn three times as large, so their shapes stay clear. */
 const drawBackground = (bg: StillBackground) => drawStill(bg, 1024, 1024, { zoom: 3 });
@@ -92,17 +92,12 @@ export function AppIconTool() {
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
   const bg = findBackground(offer, set.bg) ?? BACKGROUNDS[0];
   const [bitmap, setBitmap] = useState<{ id: string; image: HTMLCanvasElement } | null>(null);
-  const [font, setFont] = useState<string | null>(null);
+  const font = useCanvasFont('700', set.letters);
   const mainRef = useRef<HTMLCanvasElement>(null);
   const smallRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const update = (patch: Partial<IconSettings>) => setSet((s) => ({ ...s, ...patch }));
-
-  useEffect(() => {
-    const family = fontFamily();
-    document.fonts.load(`700 40px ${family}`).catch(() => undefined).then(() => setFont(family));
-  }, []);
 
   useEffect(() => {
     let live = true;
@@ -113,7 +108,7 @@ export function AppIconTool() {
   const art = useCallback((): IconArt => ({
     background: bitmap?.id === bg.id ? bitmap.image : null,
     logo: logo ? { image: logo.image, width: logo.width, height: logo.height } : null,
-    font: font ?? fontFamily(),
+    font: font?.family ?? canvasFamily(),
   }), [bitmap, bg.id, logo, font]);
 
   useEffect(() => {
@@ -150,7 +145,10 @@ export function AppIconTool() {
     return c;
   };
   /** Art at full quality for export: the background drawn at 1024 is enough for every size. */
-  const exportArt = async (): Promise<IconArt> => ({ ...art(), background: bitmap?.id === bg.id ? bitmap.image : await drawBackground(bg) });
+  const exportArt = async (): Promise<IconArt> => {
+    await loadCanvasFont('700', set.letters);
+    return { ...art(), background: bitmap?.id === bg.id ? bitmap.image : await drawBackground(bg) };
+  };
   const slug = () => appName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app';
   const save = (blob: Blob, name: string) => {
     const a = document.createElement('a');

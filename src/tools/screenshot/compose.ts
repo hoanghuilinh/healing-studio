@@ -1,5 +1,6 @@
 // Draws a screenshot card or a social image on a 2D canvas. Pure drawing: no React, no state,
 // so the preview and the export draw exactly the same picture at any size.
+import { fillLine, fitText } from '@/lib/text';
 
 export type Mode = 'screenshot' | 'social';
 export type Frame = 'none' | 'browser' | 'phone';
@@ -114,29 +115,6 @@ function layoutFrame(frame: Frame, aspect: number, boxW: number, boxH: number, r
     contentR: frame === 'phone' ? Math.max(0, outerR - fw * bezel) : frame === 'browser' ? [0, 0, outerR, outerR] : outerR,
     barH: fw * bar,
   };
-}
-
-function wrap(ctx: CanvasRenderingContext2D, words: string, max: number): string[] {
-  const lines: string[] = [];
-  let line = '';
-  for (const w of words.split(/\s+/).filter(Boolean)) {
-    const next = line ? `${line} ${w}` : w;
-    if (ctx.measureText(next).width > max && line) { lines.push(line); line = w; } else line = next;
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-/** Biggest font size (down to min) at which the text fits in maxLines lines of maxW. */
-function fitText(ctx: CanvasRenderingContext2D, words: string, font: (px: number) => string, start: number, min: number, maxW: number, maxLines: number) {
-  let px = start;
-  for (; px > min; px *= 0.94) {
-    ctx.font = font(px);
-    const lines = wrap(ctx, words, maxW);
-    if (lines.length <= maxLines && lines.every((l) => ctx.measureText(l).width <= maxW)) return { px, lines };
-  }
-  ctx.font = font(min);
-  return { px: min, lines: wrap(ctx, words, maxW).slice(0, maxLines) };
 }
 
 export function compose(ctx: CanvasRenderingContext2D, W: number, H: number, s: Shot, art: Art) {
@@ -281,15 +259,14 @@ export function drawHeading(ctx: CanvasRenderingContext2D, W: number, top: numbe
   if (s.title.trim()) {
     const t = fitText(ctx, s.title.trim(), (px) => `700 ${px}px ${font}`, S * 0.08, S * 0.035, maxW, 2);
     ctx.font = `700 ${t.px}px ${font}`;
-    t.lines.forEach((l, i) => ctx.fillText(l, W / 2, y + t.px * (0.9 + i * 1.1)));
+    t.lines.forEach((l, i) => fillLine(ctx, l, W / 2, y + t.px * (0.9 + i * 1.1)));
     y += t.lines.length * t.px * 1.1;
   }
   if (s.subtitle.trim()) {
-    const px = S * 0.036;
+    const { px, lines } = fitText(ctx, s.subtitle.trim(), (n) => `500 ${n}px ${font}`, S * 0.036, S * 0.026, maxW, 2);
     ctx.font = `500 ${px}px ${font}`;
     ctx.globalAlpha *= 0.88; // multiplied, so a fading heading fades its line too
-    const lines = wrap(ctx, s.subtitle.trim(), maxW).slice(0, 2);
-    lines.forEach((l, i) => ctx.fillText(l, W / 2, y + px * (1.4 + i * 1.3)));
+    lines.forEach((l, i) => fillLine(ctx, l, W / 2, y + px * (1.4 + i * 1.3)));
     y += lines.length * px * 1.3 + px * 0.5;
   }
   ctx.restore();
@@ -307,9 +284,7 @@ function drawSocial(ctx: CanvasRenderingContext2D, W: number, H: number, S: numb
 
   const title = s.title.trim() ? fitText(ctx, s.title.trim(), (px) => `700 ${px}px ${art.font}`, S * 0.16, S * 0.05, maxW, 2) : null;
   const titleH = title ? title.lines.length * title.px * 1.1 : 0;
-  const subPx = S * 0.06;
-  ctx.font = `500 ${subPx}px ${art.font}`;
-  const sub = s.subtitle.trim() ? wrap(ctx, s.subtitle.trim(), maxW).slice(0, 2) : [];
+  const { px: subPx, lines: sub } = fitText(ctx, s.subtitle.trim(), (px) => `500 ${px}px ${art.font}`, S * 0.06, S * 0.042, maxW, 2);
   const subH = sub.length ? sub.length * subPx * 1.3 + subPx * 0.5 : 0;
 
   // The logo, at most a fifth of the height, never wider than a third of the width.
@@ -335,13 +310,13 @@ function drawSocial(ctx: CanvasRenderingContext2D, W: number, H: number, S: numb
   ctx.fillStyle = INK[s.ink];
   if (title) {
     ctx.font = `700 ${title.px}px ${art.font}`;
-    title.lines.forEach((l, i) => ctx.fillText(l, tx, y + title.px * (0.9 + i * 1.1)));
+    title.lines.forEach((l, i) => fillLine(ctx, l, tx, y + title.px * (0.9 + i * 1.1)));
     y += titleH;
   }
   if (sub.length) {
     ctx.font = `500 ${subPx}px ${art.font}`;
     ctx.globalAlpha = 0.88;
-    sub.forEach((l, i) => ctx.fillText(l, tx, y + subPx * (1.4 + i * 1.3)));
+    sub.forEach((l, i) => fillLine(ctx, l, tx, y + subPx * (1.4 + i * 1.3)));
     ctx.globalAlpha = 1;
   }
 }
