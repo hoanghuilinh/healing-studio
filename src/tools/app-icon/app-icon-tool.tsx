@@ -12,6 +12,7 @@ import { askedBackground, drawStill, findBackground, pickerProps, stillBackgroun
 import { ico, pngRgb, zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { iconPageBySlug } from '@/data/icon-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
@@ -51,10 +52,12 @@ const canvasPng = (c: HTMLCanvasElement) => new Promise<Uint8Array>((res, rej) =
 
 export function AppIconTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<IconSettings>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isIcon) ?? defaultIcon()), ...askedBackground() }), isIcon);
+  // An example page opens the tool with ?template=<slug>&look=<n>: its icon, for its platform.
+  const [asked] = useState(() => { const q = new URLSearchParams(location.search), page = iconPageBySlug(q.get('template')); return page && { page, look: page.looks[Number(q.get('look'))] ?? page.looks[0] }; });
+  const [set, setSet, hist] = useDraft<IconSettings>(DRAFT_KEY, () => asked?.look.set ?? { ...(readStored(DRAFT_KEY, isIcon) ?? defaultIcon()), ...askedBackground() }, isIcon);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [logo, setLogo] = useState<LoadedImage | null>(null);
-  const [platforms, setPlatforms] = useState<Platform[]>(['web', 'ios', 'android', 'macos']);
+  const [platforms, setPlatforms] = useState<Platform[]>(asked ? [asked.page.platform] : ['web', 'ios', 'android', 'macos']);
   const [appName, setAppName] = useState('My app');
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);

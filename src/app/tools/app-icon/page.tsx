@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { preload } from 'react-dom';
 import { BACKGROUNDS } from '@/lib/backgrounds';
+import { ICON_PAGES } from '@/data/icon-pages';
 import { siteUrl } from '@/lib/site';
 import { GRADIENT_TOOL, SiteFooter } from '../../gradients/site-header';
 import { AppIconLoader } from './loader';
@@ -92,6 +94,12 @@ export default function AppIconPage() {
             </div>
           </div>
         </div>
+        <h3 className="mt-10 text-lg font-semibold tracking-tight">By platform</h3>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {ICON_PAGES.map((p) => (
+            <li key={p.slug}><Link href={`/tools/app-icon/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{p.title.replace(/ generator$/, '')}</Link></li>
+          ))}
+        </ul>
       </section>
       <SiteFooter />
       {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}

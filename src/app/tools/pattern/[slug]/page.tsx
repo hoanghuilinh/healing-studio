@@ -62,7 +62,7 @@ async function PatternContent({ params }: { params: Promise<{ slug: string }> })
       tool={{ name: 'Patterns', href: TOOL }} words={{ crumb: 'Patterns and textures', use: `Edit this ${p.texture ? 'texture' : 'pattern'}`, more: 'More patterns and textures' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={steps}
       image={patternImage(p.slug)} og={`/og/pattern-${p.slug}.jpg`}
-      others={othersOf(p.slug).map((o) => ({ slug: o.slug, title: o.title.replace(/ generator$/, ''), image: patternImage(o.slug) }))}
+      others={othersOf(p.slug).map((o) => ({ cover: true, slug: o.slug, title: o.title.replace(/ generator$/, ''), image: patternImage(o.slug) }))}
     >
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">In other colours</h2>

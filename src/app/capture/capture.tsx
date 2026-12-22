@@ -11,6 +11,8 @@ import { SHOWCASE_TEMPLATES } from '@/data/showcase-templates';
 import { WALLPAPER_PAGES, wallpaperImage } from '@/data/wallpaper-pages';
 import { SIZES } from '@/tools/wallpaper/wallpaper';
 import { EFFECT_PAGES } from '@/data/effect-pages';
+import { ICON_PAGES } from '@/data/icon-pages';
+import { GRID_PAGES } from '@/data/grid-pages';
 import { PATTERN_PAGES } from '@/data/pattern-pages';
 import { MOCKUP_TEMPLATES } from '@/data/mockup-templates';
 
@@ -25,6 +27,7 @@ declare global {
     /** Mockup scene pages, by slug. */
     captureMockups?: string[];
     capturePatterns?: string[];
+    captureIcons?: { icons: string[]; grids: string[] };
     captureEffects?: { slug: string; looks: number }[];
     captureWallpapers?: { slug: string; kind: string; label: string; images: { src: string; width: number; height: number }[] }[];
     /** Showcase video templates: slug, the moment of the example picture, and whether it wants phone screens. */
@@ -49,6 +52,7 @@ export function Capture() {
   useEffect(() => {
     window.captureWallpapers = WALLPAPER_PAGES.map((p) => ({ slug: p.slug, kind: p.kind, label: SIZES.find((s) => s.id === p.sizes[0])!.label, images: p.looks.map((_, i) => wallpaperImage(p, i)) }));
     window.captureEffects = EFFECT_PAGES.map((p) => ({ slug: p.slug, looks: p.looks.length }));
+    window.captureIcons = { icons: ICON_PAGES.map((p) => p.slug), grids: GRID_PAGES.map((p) => p.slug) };
     window.capturePatterns = PATTERN_PAGES.map((p) => p.slug);
     window.captureMockups = MOCKUP_TEMPLATES.map((t) => t.slug);
     window.captureShowcase = SHOWCASE_TEMPLATES.map((t) => ({ slug: t.slug, still: t.still, phone: t.motion.scenes.some((x) => x.frame === 'phone') }));

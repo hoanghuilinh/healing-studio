@@ -63,6 +63,8 @@
 
 **Trang ví dụ của Frosted glass và Shimmer** (`/tools/glass/<slug>` 4 trang, `/tools/shimmer/<slug>` 3 trang, `src/data/surface-pages.ts`, `src/components/surface-page.tsx`): kính và vệt sáng vẽ bằng CSS trong HTML tĩnh. Công cụ mở bằng `?template=<slug>&look=<n>`. Ảnh chia sẻ: `npm run images -- surfaces`. Sitemap giờ thêm 7 địa chỉ.
 
+**Trang theo nền tảng và theo lưới** (`/tools/app-icon/<slug>` 4 trang, `/tools/logo-grid/<slug>` 4 trang): dữ liệu ở `src/data/icon-pages.ts`, `src/data/grid-pages.ts`; lưới vẽ bằng SVG trong HTML tĩnh (`src/tools/logo-grid/grid-picture.tsx`, dùng chung với công cụ). Ảnh: `npm run images -- icon-pages`. Chưa deploy.
+
 **Màu riêng trong Image effects:** `duo` hoặc `palette` bằng `own` thì lấy `ownDuo`, `ownMap` (trường mới, không bắt buộc, nháp cũ vẫn đọc được). Có nút lấy màu từ gradient vừa làm. Chưa deploy.
 
 **Trang hiệu ứng ảnh** (`/tools/image-effects/<slug>`, 5 trang): dữ liệu ở `src/data/effect-pages.ts`; ảnh gốc là ảnh kiểu gradient của chính studio, không dùng ảnh của người khác. Vẽ lại bằng `npm run images -- effect-pages`. Chưa deploy.
