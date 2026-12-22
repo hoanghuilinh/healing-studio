@@ -14,7 +14,8 @@ import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/l
 import { MAX_SCALES } from '@/tools/color-scale/scale';
 import { MAX_COLOURS, MIN_COLOURS, defaultDesign, encodeShare, evenStops } from '@/state/design';
 import { palettePageBySlug } from '@/data/palette-pages';
-import { SAMPLE_MAX, extractPalette, type Pick } from './extract';
+import { SAMPLE_MAX, type Pick } from './extract';
+import { findColours } from './find';
 import { COUNTS, DEFAULTS, LOOKS, ORDERS, isSettings, type Settings } from './settings';
 import { FORMATS, colourText, drawCard, toCode } from '@/lib/tokens';
 import { nameAll } from '@/lib/colour-names';
@@ -94,9 +95,17 @@ export function ImagePaletteTool() {
     g.drawImage(source.image, 0, 0, c.width, c.height);
     return g.getImageData(0, 0, c.width, c.height);
   }, [source]);
-  const found = useMemo(() => (pixels ? extractPalette(pixels, set.count, set.look) : []), [pixels, set.count, set.look]);
-
-  const key = `${source?.id} ${set.count} ${set.look}`;
+  const [result, setResult] = useState<{ pixels: ImageData; key: string; picks: Pick[] } | null>(null);
+  useEffect(() => {
+    if (!pixels) return;
+    let stale = false;
+    const key = `${source?.id} ${set.count} ${set.look}`;
+    void findColours(pixels, set.count, set.look).then((picks) => { if (!stale) setResult({ pixels, key, picks }); });
+    return () => { stale = true; };
+  }, [pixels, source, set.count, set.look]);
+  // Colours of the picture before are not shown on a new one.
+  const shown = result && result.pixels === pixels ? result : null;
+  const found = shown?.picks ?? [], key = shown?.key ?? '';
   const hand = moved.key === key ? moved.picks : {};
   // `id` is the place in `found`: it stays put when the order changes or a colour is moved.
   const picks = found.map((p, id) => ({ id, ...(hand[id] ?? p) }));

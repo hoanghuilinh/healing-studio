@@ -65,6 +65,8 @@
 
 **Design kit xuất theme shadcn/ui** (`shadcnCss` trong `kit.ts`, trang `/tools/design-kit/shadcn-theme-generator`). Lý do: file Tailwind dùng chung tên `--primary` và `--accent` với shadcn/ui, dán chung thì chữ trên nút còn 1,8:1. File mới thay hẳn `:root` và `.dark`. Đã biên dịch bằng Tailwind 4 với `globals.css` của chính repo.
 
+**Kiểm tra file xuất thật (22/12):** đọc bằng ffprobe: MP4, WebM của Logo intro và trang gradient đúng cỡ, 30 khung/giây, đúng thời lượng. GIF có vòng màu và dài hơn 5%: thêm nhiễu hạt cố định 8x8 (`dither` trong `motion/export.ts`, file nặng khoảng gấp đôi) và chia thời gian khung 6, 7 phần trăm giây. Image palette lấy màu trong worker (`find.ts`), không có worker thì chạy trên trang.
+
 **Rà soát lần sáu (22/12):** 6 lỗi, đã sửa hết. Thanh trượt giờ tự gắn lại khi lần đầu hiện ra (`ui/slider.tsx`), không gắn lại cả bảng nữa vì làm mất focus và bảng chọn màu nhảy góc. Image palette đọc ảnh ở 480px (trước 160) để giữ nét mảnh, và chỉ bỏ điểm ảnh pha khi một bên là mảng phẳng. Bàn phím: `.tool-panel` có `scroll-margin` để mục đang focus không nằm sau hàng tab.
 
 **Rà soát máy tính bảng (22/12, 820x1180):** ảnh nền và hoạ tiết xếp 4 cột, mẫu Shimmer hiện đủ, khung đường cong Easing có cỡ tối đa. Các công cụ khác ổn.
