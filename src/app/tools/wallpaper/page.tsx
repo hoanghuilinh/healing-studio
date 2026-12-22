@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { preload } from 'react-dom';
+import { WALLPAPER_PAGES } from '@/data/wallpaper-pages';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
 import { WallpaperLoader } from './loader';
@@ -85,6 +87,12 @@ export default function WallpaperPage() {
             </div>
           </div>
         </div>
+        <h3 className="mt-10 text-lg font-semibold tracking-tight">By screen</h3>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {WALLPAPER_PAGES.map((p) => (
+            <li key={p.slug}><Link href={`/tools/wallpaper/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{p.title.replace(/ maker$/, '')}</Link></li>
+          ))}
+        </ul>
       </section>
       <SiteFooter />
       {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}

@@ -61,13 +61,15 @@
 **UI sounds** (`/tools/ui-sounds`, công cụ thứ 17): 11 âm thanh, 5 chất âm, cộng từ sóng sin (`src/tools/ui-sounds/sounds.ts`). `render` có hai bản phải giống nhau: trong mã của Studio và trong script xuất ra; test so từng mẫu của WAV với script. Sitemap giờ 90 địa chỉ.
 **Trang từng loader** (`/tools/loader/<slug>`, 12 trang, `src/data/loader-pages.ts`): loader chạy thật trong HTML tĩnh, ô "Pause the animations" chỉ dùng CSS. Ảnh chia sẻ: `npm run images -- loaders`. Sitemap giờ 102 địa chỉ.
 
-**Trang ví dụ của Frosted glass và Shimmer** (`/tools/glass/<slug>` 4 trang, `/tools/shimmer/<slug>` 3 trang, `src/data/surface-pages.ts`, `src/components/surface-page.tsx`): kính và vệt sáng vẽ bằng CSS trong HTML tĩnh. Công cụ mở bằng `?template=<slug>&look=<n>`. Ảnh chia sẻ: `npm run images -- surfaces`. Sitemap giờ thêm 7 địa chỉ. Chưa deploy.
+**Trang ví dụ của Frosted glass và Shimmer** (`/tools/glass/<slug>` 4 trang, `/tools/shimmer/<slug>` 3 trang, `src/data/surface-pages.ts`, `src/components/surface-page.tsx`): kính và vệt sáng vẽ bằng CSS trong HTML tĩnh. Công cụ mở bằng `?template=<slug>&look=<n>`. Ảnh chia sẻ: `npm run images -- surfaces`. Sitemap giờ thêm 7 địa chỉ.
+
+**Trang hình nền theo màn hình** (`/tools/wallpaper/<slug>`, 6 trang): dữ liệu ở `src/data/wallpaper-pages.ts`, ảnh vẽ bằng `npm run images -- wallpaper-pages`. Chưa deploy.
 
 **Tìm kiếm ở trang chủ** tìm cả trang ví dụ và kiểu gradient (`ALL_EXAMPLES` trong `src/data/examples.ts`). Enter mở công cụ đầu tiên, trừ khi gõ đúng tên một ví dụ.
 
-**Trang ví dụ của Colour scales và UI sounds** (`/tools/color-scale/<slug>` 5 trang, `/tools/ui-sounds/<slug>` 4 trang): cùng khung. Trang âm thanh có nút Play và tải WAV (`src/components/sound-player.tsx`). Chưa nghe thử bằng tai. Chưa deploy.
+**Trang ví dụ của Colour scales và UI sounds** (`/tools/color-scale/<slug>` 5 trang, `/tools/ui-sounds/<slug>` 4 trang): cùng khung. Trang âm thanh có nút Play và tải WAV (`src/components/sound-player.tsx`). Chưa nghe thử bằng tai.
 
-**Trang ví dụ của Shadows và Easing** (`/tools/shadow/<slug>` 4 trang, `/tools/easing/<slug>` 4 trang): cùng tệp dữ liệu và khung với glass và shimmer. CSS của trang modal đã thử trên `<dialog>` thật trong Chromium. Chưa deploy.
+**Trang ví dụ của Shadows và Easing** (`/tools/shadow/<slug>` 4 trang, `/tools/easing/<slug>` 4 trang): cùng tệp dữ liệu và khung với glass và shimmer. CSS của trang modal đã thử trên `<dialog>` thật trong Chromium.
 
 **Mở công cụ nhanh hơn:** popover (menu lưu, bảng chọn màu) chỉ tải khi cần, qua `src/components/lazy-popover.tsx`: mỗi công cụ nhẹ đi 34 KB script. Công cụ mới dùng `LazyPopover`, không import `ui/popover` thẳng. Đo trực tiếp với 4G chậm và CPU chậm 4 lần: ảnh chính hiện sau 0,7 đến 1,2 giây, công cụ dùng được sau 2,4 đến 3,1 giây; LCP khoảng 3 giây của Lighthouse là số mô phỏng.
 
@@ -78,12 +80,14 @@
 **Save and share** (`src/components/saved-menu.tsx`, trong `ToolHeader`): mỗi công cụ giữ tới 30 bản có tên, khoá `gs-<công cụ>-saved-v1` (suy ra từ khoá nháp), không giữ ảnh của người dùng. Copy link nằm chung ở đây, chỉ hiện khi `useDraft(..., true)`. `ToolPoster` và `Brand` tách ra `tool-poster.tsx` để trang chờ không tải mã popover.
 **Frosted glass** (`/tools/glass`) và **Shimmer** (`/tools/shimmer`), công cụ thứ 17 và 18. Glass: tương phản chữ tính cho trường hợp xấu nhất (sau kính là đen hoặc trắng), nên "reads" đúng với mọi ảnh; giá trị `backdrop-filter` ghi thẳng vì Safari cũ không đọc biến trong bản có tiền tố; ảnh người dùng chỉ là blob URL trên trang. Shimmer: nền rộng 4 lần phần tử, vệt sáng nằm giữa, nên hai đầu vòng lặp không thấy vệt sáng dù nghiêng. Cả hai xuất class CSS không lồng nhau và `@utility` Tailwind 4 từ cùng một `Rule` (`src/lib/css-rule.ts`). `Reads` (`tool-controls.tsx`): dòng báo chữ có đọc được không.
 **Design kit** có thêm lớp `skeleton` (màu lấy từ vai `fill`, nhịp từ Shimmer nếu bản nháp ở đó là skeleton) và `glass` (tuỳ chọn, mặc định None; màu từ vai `surface`, fill luôn được nâng tới mức chữ đọc được).
+**Đã deploy 22/12 chiều (commit 0618282, tới PR #84):** sitemap 128 địa chỉ đều trả 200, canonical đúng, 7 công cụ mở và lưu được, không lỗi console. Lighthouse (Perf; ba mục còn lại đều 100): `/` 95, `/gradients` 100, `/gradients/aurora-gradient` 99.
+
 **Đã deploy 22/12 13:42 (commit f790855, tới PR #75):** sitemap 104 địa chỉ đều trả 200, canonical đúng, 7 công cụ mở và lưu được, không lỗi console. Lighthouse (Perf; ba mục còn lại đều 100): `/` 96, `/gradients` 99, `/gradients/aurora-gradient` 99, `/tools/loader/ring-spinner` 97, `/tools/glass` 90 (LCP 2,8 s). Linh cần gửi lại sitemap trong Search Console.
-**Công cụ gradient cũng cất bản nháp** (22/12, chưa deploy): mở link chia sẻ hoặc một kiểu từ `/gradients` đè lên việc đã làm thì bản cũ vào Saved với tên "Before · <kiểu>", và Undo dùng được. Saved đọc lại bộ nhớ trước khi ghi (nhiều tab), và báo khi bộ nhớ đầy.
+**Công cụ gradient cũng cất bản nháp** (22/12): mở link chia sẻ hoặc một kiểu từ `/gradients` đè lên việc đã làm thì bản cũ vào Saved với tên "Before · <kiểu>", và Undo dùng được. Saved đọc lại bộ nhớ trước khi ghi (nhiều tab), và báo khi bộ nhớ đầy.
 
-**Rà soát lần hai 22/12:** 12 lỗi, đã sửa và có test (chưa deploy). Quy tắc rút ra: kiểm tra dữ liệu ngoài phải có `typeof` trước regex (mảng một phần tử qua được `String()`); ghi nháp qua `useKept` (`src/state/kept.ts`), vì trang quay lại bằng nút Back chạy lại effect với dữ liệu cũ; biến CSS và keyframes xuất ra mang tên riêng của từng kiểu.
+**Rà soát lần hai 22/12:** 12 lỗi, đã sửa và có test. Quy tắc rút ra: kiểm tra dữ liệu ngoài phải có `typeof` trước regex (mảng một phần tử qua được `String()`); ghi nháp qua `useKept` (`src/state/kept.ts`), vì trang quay lại bằng nút Back chạy lại effect với dữ liệu cũ; biến CSS và keyframes xuất ra mang tên riêng của từng kiểu.
 
-**Rà soát lần ba 22/12:** 9 lỗi, đã sửa và có test cho phần lớn (chưa deploy). Quy tắc rút ra: khi link, ví dụ hoặc template mở đè lên việc người dùng đã làm, `useDraft` cất bản cũ vào "Save and share" (`setAside`, khoá `gs-<công cụ>-opened-v1` nhớ thứ công cụ mở ra để không cất những gì chưa ai sửa); thứ tải sau khi bấm chỉ mở nếu vẫn là lần bấm cuối và người dùng chưa chuyển đi chỗ khác. Chưa thử bằng trình đọc màn hình thật: `aria-busy` cùng `role="status"` trong hướng dẫn Shimmer.
+**Rà soát lần ba 22/12:** 9 lỗi, đã sửa và có test cho phần lớn. Quy tắc rút ra: khi link, ví dụ hoặc template mở đè lên việc người dùng đã làm, `useDraft` cất bản cũ vào "Save and share" (`setAside`, khoá `gs-<công cụ>-opened-v1` nhớ thứ công cụ mở ra để không cất những gì chưa ai sửa); thứ tải sau khi bấm chỉ mở nếu vẫn là lần bấm cuối và người dùng chưa chuyển đi chỗ khác. Chưa thử bằng trình đọc màn hình thật: `aria-busy` cùng `role="status"` trong hướng dẫn Shimmer.
 **Chế độ tự động** (Linh duyệt 22/12/2026): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Đổi stack, đổi cấu trúc dữ liệu, xoá tính năng vẫn hỏi trước.
 **Tiếp theo:** chờ Google lập chỉ mục (vài ngày đến 2 tuần), rồi xem mục Hiệu suất trong Search Console để chọn kiểu gradient mới nên làm. Linh thử bản thật trên điện thoại theo `docs/kiem-tra-dien-thoai.md` và nhắn số mục lỗi.
 **Repo:** GitHub đã đổi tên thành `hoanghuilinh/healing-studio` (Public). Link cũ `gradient-studio` vẫn tự chuyển hướng.
