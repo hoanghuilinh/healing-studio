@@ -7,6 +7,7 @@ import { motionOf, showcaseTemplateBySlug } from '@/data/showcase-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
+import { NO_WEBGL, ToolPoster } from '@/components/tool-poster';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { Renderer, videoFormat, whenIdle } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
@@ -29,12 +30,12 @@ export type ShowcaseVariant = 'showcase' | 'logo';
 /** One tool, two jobs: a showcase video from screenshots, or a short intro from a logo. */
 const VARIANTS = {
   showcase: {
-    name: 'Showcase video', key: toolKey('showcase', 'draft'), file: 'showcase', kind: 'showcase', defaults: defaultMotion, picture: 'picture',
+    name: 'Showcase video', poster: '/tools/showcase-video.webp', key: toolKey('showcase', 'draft'), file: 'showcase', kind: 'showcase', defaults: defaultMotion, picture: 'picture',
     /** Shown until the person adds pictures: what the other tools make. */
     samples: ['/tools/screenshot.webp', '/tools/logo-grid.webp', '/tools/app-icon.webp'],
   },
   logo: {
-    name: 'Logo intro', key: toolKey('logo-intro', 'draft'), file: 'logo-intro', kind: 'logo', defaults: defaultLogoIntro, picture: 'logo',
+    name: 'Logo intro', poster: '/tools/logo-intro.webp', key: toolKey('logo-intro', 'draft'), file: 'logo-intro', kind: 'logo', defaults: defaultLogoIntro, picture: 'logo',
     samples: ['/favicon.svg'],
   },
 } as const;
@@ -67,14 +68,15 @@ function Chips<T extends string | number>({ label, value, options, onChange }: {
 const field = `h-9 w-full rounded-lg border border-border bg-background px-3 text-sm ${focusRing}`;
 
 /** The moving gradient, drawn with WebGL at a small size (it is soft, so it scales up well). */
-function useGradient(design: Design | null, w: number, h: number) {
+function useGradient(design: Design | null, w: number, h: number, onNoWebgl: () => void) {
   const ref = useRef<{ r: Renderer; canvas: HTMLCanvasElement } | null>(null);
   useEffect(() => {
     const canvas = document.createElement('canvas');
-    const r = new Renderer(canvas, { preserve: true });
+    let r: Renderer;
+    try { r = new Renderer(canvas, { preserve: true }); } catch { onNoWebgl(); return; }
     ref.current = { r, canvas };
     return () => { r.dispose(); ref.current = null; };
-  }, []);
+  }, [onNoWebgl]);
   return useCallback((seconds: number) => {
     const g = ref.current;
     if (!g || !design) return null;
@@ -137,7 +139,8 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const total = totalSeconds(motion);
   // Undo or a saved version can leave fewer scenes than there were.
   const selected = Math.min(asked, motion.scenes.length - 1), scene = motion.scenes[selected];
-  const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2));
+  const [noWebgl, setNoWebgl] = useState(false);
+  const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2), useCallback(() => setNoWebgl(true), []));
 
   // Which formats WebCodecs can encode is asked when exporting (per size): the check costs half a
   // second of work on slow machines, too much while the page is opening.
@@ -437,6 +440,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     </div>
   );
 
+  if (noWebgl) return <ToolPoster name={cfg.name} image={cfg.poster} note={NO_WEBGL} />;
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name={cfg.name} history={hist} pictures theme={<ThemeButton theme={theme} onTheme={setTheme} />}>

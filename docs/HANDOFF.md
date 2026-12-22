@@ -69,6 +69,8 @@
 
 **Mở file tải về của các công cụ còn lại (22/12):** mọi định dạng tải về của 13 công cụ (Mockup, Screenshot studio, App icon, Wallpapers...) đọc được bằng Pillow, zipfile và bộ đọc XML, JSON; 18 hoạ tiết không có đường nối. Thêm cỡ GIF (360, 540, 720), chỉ giữ trong phiên. Vẽ lại `sample-phone.webp` và các ảnh dùng nó, vì ảnh cũ chụp giao diện điện thoại trước khi sửa; ảnh mới chừa thanh trạng thái để camera của khung không đè lên tên.
 
+**Firefox và máy không có WebGL (22/12):** thử bằng Firefox 162 (bản conda-forge, qua Xvfb): 19 công cụ mở không lỗi, 17 công cụ tải file đúng, gồm cả MP4. CI có thêm phần `firefox`, chỉ chạy `downloads` và `no-webgl`. Không có WebGL thì Showcase, Logo intro, Mockup hiện `NO_WEBGL` thay vì sập hoặc để trống.
+
 **Safari không có `ctx.filter` (22/12):** mọi phiên bản Safari đều để bộ lọc canvas sau cờ thử nghiệm, và gán `ctx.filter` không báo lỗi. Làm mờ trên canvas thì dùng `drawBlurred` (`src/lib/blur.ts`), đừng dùng `ctx.filter`; kiểm tra có hỗ trợ bằng `hasFilter` (đọc prototype). Soften giữ mã gốc ở trình duyệt có bộ lọc, Safari dùng bản thay thế trong `pro/paint.ts` (lệch tối đa 4/255). Test: `e2e/no-canvas-filter.spec.ts` gỡ `filter` để giả lập.
 
 **Tốc độ trang công cụ, test file tải về (22/12):** Lighthouse trên máy cloud 66 đến 95; phần chặn (TBT) là do ở đó WebGL chạy bằng CPU, không phải mã. Ô chọn nền dùng `next/image` (cỡ nhỏ): các trang này tải khoảng 0,5 MB thay vì 1 MB. `e2e/downloads.spec.ts` mở mọi định dạng tải về của 11 công cụ. Định dạng ảnh dùng chung ở `src/lib/image-formats.ts`: Safari không tạo được WebP nên không hiện lựa chọn đó.
