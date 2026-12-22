@@ -83,3 +83,44 @@ test('image effects: Send to Screenshot studio opens the picture there', async (
   await expect(page).toHaveURL(/\/tools\/screenshot$/);
   await expect(page.getByText('beach-day-effects, 600×400.')).toBeVisible();
 });
+
+test('image effects: your own colours, in a duotone and in a gradient map', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  // A gradient made in the gradient tool, to take colours from.
+  await page.addInitScript(() => localStorage.setItem('gs-draft-v1', JSON.stringify({ colours: [{ hex: '#00FF00' }, { hex: '#002200' }, { hex: 5 }] })));
+  await page.goto('/tools/image-effects');
+  await toolReady(page);
+  await page.locator('input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: await samplePng(page, 600, 300) });
+  await expect(page.getByText('a, 600×300.')).toBeVisible();
+  const grain = page.getByRole('slider', { name: 'Grain' });
+  await grain.focus();
+  await page.keyboard.press('Home');
+  const at = (x: number) => page.evaluate((k) => {
+    const c = document.querySelector('canvas[aria-label="Preview with effects"]') as HTMLCanvasElement;
+    return Array.from(c.getContext('2d')!.getImageData(Math.floor(k * (c.width - 1)), 5, 1, 1).data.slice(0, 3));
+  }, x);
+
+  // It starts from the pair that was on, and takes any colour from there.
+  await page.getByRole('button', { name: 'Your own' }).click();
+  await expect(page.getByRole('button', { name: 'Shadows colour #1B1446' })).toBeVisible();
+  await page.getByRole('button', { name: /^Shadows colour/ }).click();
+  const field = page.getByRole('textbox', { name: /hex/i });
+  await field.fill('#FF0000');
+  await field.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => at(0)).toEqual([255, 0, 0]);
+
+  await page.getByRole('button', { name: 'Gradient map' }).click();
+  await page.getByRole('button', { name: 'Your gradient' }).click();
+  // Sorted by lightness: the dark one goes to the shadows, though it was second.
+  await expect.poll(() => at(0)).toEqual([0, 34, 0]);
+  await expect.poll(() => at(1)).toEqual([0, 255, 0]);
+  await expect(page.getByRole('button', { name: 'Remove colour 1' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Add a colour' }).click();
+  await expect.poll(() => at(1)).toEqual([255, 255, 255]);
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Your own' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Remove colour 3' })).toBeVisible();
+  expect((await axe(page)).violations.map((v) => v.id)).toEqual([]);
+});

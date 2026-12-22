@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   'Drop a picture on the page, paste it with Cmd/Ctrl+V, or press Choose picture. Until then, effects show on a sample.',
-  'Pick a colour effect: a duotone pair, or a gradient map from one of the palettes.',
+  'Pick a colour effect: a duotone pair, or a gradient map from one of the palettes. Your own colours work in both.',
   'Add texture: blur, a colour split like an old print, halftone dots and film grain.',
   'Download PNG, JPG or WebP at full size, 2048 or 1080 pixels, or Copy it straight into a post.',
 ];

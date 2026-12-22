@@ -22,11 +22,11 @@ const last = 'Download a PNG, JPG or WebP at the size of your picture, or copy i
 export const EFFECT_PAGES: EffectPage[] = [
   {
     slug: 'duotone-image', name: 'duotone image', title: 'Duotone image maker',
-    description: 'Free duotone image maker: your picture in two colors, one for the shadows and one for the light. Six pairs, no upload, export as PNG, JPG or WebP.',
+    description: 'Free duotone image maker: your picture in two colors, one for the shadows and one for the light. Use your own pair, no upload, export as PNG, JPG or WebP.',
     intro: 'A picture in two colours: one takes the place of black, the other of white. Pictures from many sources suddenly look like one set.',
     uses: 'Covers, speaker photos, team pages, posters.',
     looks: [look('lines', 'Night and pink', { colour: 'duotone' }), look('balls', 'Blue and yellow', { colour: 'duotone', duo: 'blue-yellow' }), look('mist', 'Plum and mint', { colour: 'duotone', duo: 'plum-mint' }), look('skyline', 'Navy and peach', { colour: 'duotone', duo: 'navy-peach', grain: 15 })],
-    steps: ['Drop your picture on the tool. It stays on your device.', 'Pick a pair of colours under Duotone.', 'Add a little grain if large areas look flat.', last],
+    steps: ['Drop your picture on the tool. It stays on your device.', 'Pick a pair of colours under Duotone, or Your own for the colours of your brand.', 'Add a little grain if large areas look flat.', last],
     faq: [
       { q: 'Which pictures work best?', a: 'Ones with clear light and dark parts. A picture that is grey all over turns into one muddy colour, so raise its contrast first.' },
       { q: 'How is it different from a colour overlay?', a: 'An overlay lays one colour over everything. A duotone changes each pixel by how light it is, so shadows and highlights get colours of their own.' },
@@ -46,14 +46,14 @@ export const EFFECT_PAGES: EffectPage[] = [
   },
   {
     slug: 'gradient-map', name: 'gradient map', title: 'Gradient map for images',
-    description: 'Free gradient map: color a picture from its shadows to its highlights with one of twelve palettes. Runs in your browser, export as PNG, JPG or WebP.',
+    description: 'Free gradient map: color a picture from its shadows to its highlights with your own colors or a palette. Runs in your browser, export as PNG, JPG or WebP.',
     intro: 'Every shade of your picture takes a colour from a gradient, from the darkest to the lightest. Like a duotone, with more colours on the way.',
     uses: 'Album art, event visuals, backgrounds with depth.',
     looks: [look('lines', 'Sunset', { colour: 'map', palette: 'sunset' }), look('balls', 'Electric', { colour: 'map', palette: 'electric' }), look('mist', 'Lagoon', { colour: 'map', palette: 'lagoon' }), look('skyline', 'Orchid', { colour: 'map', palette: 'orchid', grain: 12 })],
     steps: ['Drop your picture on the tool. It stays on your device.', 'Choose Gradient map under Colour, then a palette.', 'Try a few: the same picture changes its mood completely.', last],
     faq: [
       { q: 'In which order are the colours used?', a: 'From dark to light. The tool sorts the palette by lightness first, so shadows stay darker than highlights and shapes stay clear.' },
-      { q: 'Can I use my own gradient?', a: 'Not yet. You choose from the twelve palettes of the studio, or from the two-colour pairs under Duotone.' },
+      { q: 'Can I use my own gradient?', a: 'Yes. Choose Your own and set two to six colours, or take the ones of the gradient you last made in the gradient tool.' },
     ],
   },
   {
