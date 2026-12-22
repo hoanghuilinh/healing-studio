@@ -69,6 +69,8 @@
 
 **Mở file tải về của các công cụ còn lại (22/12):** mọi định dạng tải về của 13 công cụ (Mockup, Screenshot studio, App icon, Wallpapers...) đọc được bằng Pillow, zipfile và bộ đọc XML, JSON; 18 hoạ tiết không có đường nối. Thêm cỡ GIF (360, 540, 720), chỉ giữ trong phiên. Vẽ lại `sample-phone.webp` và các ảnh dùng nó, vì ảnh cũ chụp giao diện điện thoại trước khi sửa; ảnh mới chừa thanh trạng thái để camera của khung không đè lên tên.
 
+**Dữ liệu lưu bị hỏng (22/12):** đã làm hỏng từng trường của bản nháp theo 10 cách ở cả 19 công cụ (gần 1.900 lần mở). Hai chỗ sập đã sửa: `isDesign` điền phần thiếu (cũng dùng cho link chia sẻ và bản đã lưu), và tra tên cỡ bằng `Object.hasOwn` thay cho `in`. Kiểm tra giá trị là khoá của một object thì luôn dùng `Object.hasOwn`.
+
 **Chữ vẽ lên canvas (22/12):** mọi chỗ dùng `src/lib/text.ts`. Inter tải theo từng bảng chữ, canvas không tự chờ, nên trước đây tiếng Việt bị lẫn font có chân: `useCanvasFont` nạp đúng phần cần cho chữ đang gõ rồi vẽ lại, `loadCanvasFont` chờ trước khi xuất. `fitText` ngắt dòng cho tiếng Nhật, Trung, Thái (`Intl.Segmenter`), bẻ link dài, thêm dấu ba chấm khi vẫn không vừa; `fillLine` đặt chiều đọc cho tiếng Ả Rập, Do Thái.
 
 **Ảnh người dùng đưa vào (22/12):** thử 16 file khó (ảnh iPhone xoay, CMYK, GIF động, 400x12000, 108 triệu điểm ảnh, file cụt...). `loadImageFile` nhận thêm AVIF và HEIC (chỉ Safari đọc được HEIC; nơi khác báo lưu thành JPG); nút chọn file cố ý không ghi HEIC để iPhone tự đổi sang JPG. SVG thiếu `xmlns` được thêm, SVG nhỏ hơn 512px được mở ở 1024px. Thả file không dùng được thì có thông báo.

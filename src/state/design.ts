@@ -135,11 +135,25 @@ export function removeColour(d: Design, index: number): Design {
 export const DRAFT_KEY = 'gs-draft-v1';
 const SAVED_KEY = 'gs-saved-v1';
 
+const isShare = (x: unknown) => typeof x === 'number' && x >= 0 && x <= 1;
+
 export const isDesign = (v: unknown): v is Design => {
   const d = v as Design;
   if (!(!!d && typeof d === 'object' && STYLES.some((s) => s.id === d.style) && Array.isArray(d.colours)
     && d.colours.length >= MIN_COLOURS && d.colours.length <= RANG_MAX_COLOURS && d.colours.every((c) => typeof c.hex === 'string'))) return false;
-  // Rang parts are optional; clean them in place rather than refusing the whole design.
+  // The rest is filled in where it is missing or broken, rather than losing the whole design.
+  const { params, grain, speed, seed } = defaultDesign();
+  if (!d.params || typeof d.params !== 'object' || Array.isArray(d.params)) d.params = params;
+  const own = d.params[d.style] as unknown;
+  if (own !== undefined) d.params[d.style] = defaultParams(d.style).map((def, i) => (Array.isArray(own) && isShare(own[i]) ? own[i] : def));
+  if (typeof d.paletteName !== 'string') d.paletteName = 'Custom';
+  if (!isShare(d.grain)) d.grain = grain;
+  if (!isShare(d.speed)) d.speed = speed;
+  if (typeof d.seed !== 'number') d.seed = seed;
+  if (d.center !== undefined && !(d.center && isShare(d.center.x) && isShare(d.center.y))) d.center = undefined;
+  const tidy = coloursFromHex(d.colours.map((c) => c.hex));
+  d.colours.forEach((c, i) => { for (const k of ['x', 'y', 'stop'] as const) if (!isShare(c[k])) c[k] = tidy[i][k]; });
+  // Rang parts are optional.
   if (d.rang !== undefined) d.rang = typeof d.rang === 'object' && d.rang ? rangNorm(d.rang) : undefined;
   if (d.kasane !== undefined) d.kasane = typeof d.kasane === 'object' && d.kasane ? kasaneNorm(d.kasane) : undefined;
   if (d.finish !== undefined) d.finish = typeof d.finish === 'object' && d.finish ? finishOf(d) : undefined;

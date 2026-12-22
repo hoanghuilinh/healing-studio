@@ -66,7 +66,7 @@ const pct = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 100;
 export function isMockup(v: unknown): v is MockupSettings {
   const m = v as MockupSettings;
   return !!m && typeof m === 'object' && SCENES.some((s) => s.id === m.scene) && DEVICE_COLOURS.some((c) => c.id === m.colour)
-    && deg(m.tilt) && deg(m.turn) && deg(m.spin) && pct(m.depth) && pct(m.shadow) && typeof m.bg === 'string' && m.size in OUTPUT_SIZES;
+    && deg(m.tilt) && deg(m.turn) && deg(m.spin) && pct(m.depth) && pct(m.shadow) && typeof m.bg === 'string' && Object.hasOwn(OUTPUT_SIZES, m.size);
 }
 
 /** Which picture a device shows: added pictures in turn, or a sample of the right shape. */
