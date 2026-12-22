@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
+import { ColourField } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { PALETTES } from '@/data/palettes';
 import { readStored, toolKey } from '@/lib/storage';
@@ -13,7 +14,7 @@ import { effectPageBySlug } from '@/data/effect-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
-import { DUOTONES, applyEffects, defaultEffects, isEffects, type Effects } from './effects';
+import { DUOTONES, MAX_MAP, OWN, applyEffects, defaultEffects, duoOf, isEffects, mapOf, type Effects } from './effects';
 
 const DRAFT_KEY = toolKey('image-effects', 'draft');
 const PREVIEW_MAX = 1200;
@@ -21,6 +22,12 @@ const PREVIEW_MAX = 1200;
 const askedLook = () => {
   const q = new URLSearchParams(location.search), page = effectPageBySlug(q.get('template'));
   return page && (page.looks[Number(q.get('look'))] ?? page.looks[0]);
+};
+/** The colours of the gradient last made in the gradient tool, if there is one on this device. */
+const gradientColours = () => {
+  const d = readStored('gs-draft-v1', (v): v is { colours: { hex: string }[] } => Array.isArray((v as { colours?: unknown } | null)?.colours));
+  const list = (d?.colours ?? []).map((c) => c?.hex).filter((h) => typeof h === 'string' && /^#[0-9A-F]{6}$/i.test(h));
+  return list.length >= 2 ? list.slice(0, MAX_MAP) : null;
 };
 const SAMPLE = '/tools/screenshot.webp';
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
@@ -51,6 +58,8 @@ function Chips<T extends string | number>({ label, value, options, onChange }: {
   );
 }
 
+const tile = (on: boolean) => `flex w-full flex-col gap-1.5 rounded-lg p-1.5 text-left ${on ? 'bg-muted outline-2 outline-foreground' : 'hover:bg-muted'} ${focusRing}`;
+
 /** A row of colour chips, as a picture of the colours (the colours are the choice's content). */
 function Swatch({ colours }: { colours: string[] }) {
   return <span aria-hidden="true" className="h-6 w-full rounded-md" style={{ background: `linear-gradient(90deg, ${colours.join(', ')})` }} />;
@@ -60,6 +69,7 @@ export function ImageEffectsTool() {
   const [theme, setTheme] = useTheme();
   const [fx, setFx, hist] = useDraft<Effects>(DRAFT_KEY, () => askedLook()?.set ?? readStored(DRAFT_KEY, isEffects) ?? defaultEffects(), isEffects);
   const [picture, setPicture] = useState<LoadedImage | null>(null);
+  const [gradient] = useState(gradientColours);
   const [samplePath] = useState(() => askedLook()?.picture ?? SAMPLE);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [sample, setSample] = useState<HTMLImageElement | null>(null);
@@ -192,27 +202,65 @@ export function ImageEffectsTool() {
         <ul className="grid grid-cols-2 gap-2.5" aria-label="Duotone colours">
           {DUOTONES.map((d) => (
             <li key={d.id}>
-              <button className={`flex w-full flex-col gap-1.5 rounded-lg p-1.5 text-left ${fx.duo === d.id ? 'bg-muted outline-2 outline-foreground' : 'hover:bg-muted'} ${focusRing}`}
+              <button className={tile(fx.duo === d.id)}
                 aria-pressed={fx.duo === d.id} onClick={() => update({ duo: d.id })}>
                 <Swatch colours={[d.dark, d.light]} />
                 <span className="truncate text-xs">{d.name}</span>
               </button>
             </li>
           ))}
+          <li>
+            <button className={tile(fx.duo === OWN)} aria-pressed={fx.duo === OWN} onClick={() => update({ duo: OWN, ownDuo: fx.ownDuo ?? duoOf(fx) })}>
+              <Swatch colours={fx.ownDuo ?? duoOf(fx)} />
+              <span className="truncate text-xs">Your own</span>
+            </button>
+          </li>
         </ul>
+      )}
+      {fx.colour === 'duotone' && fx.duo === OWN && fx.ownDuo && (
+        <div className="flex flex-col gap-2">
+          <ColourField label="Shadows" hex={fx.ownDuo[0]} onChange={(h) => update({ ownDuo: [h, fx.ownDuo![1]] })} />
+          <ColourField label="Highlights" hex={fx.ownDuo[1]} onChange={(h) => update({ ownDuo: [fx.ownDuo![0], h] })} />
+        </div>
       )}
       {fx.colour === 'map' && (
         <ul className="grid grid-cols-2 gap-2.5" aria-label="Gradient map palettes">
           {PALETTES.map((p) => (
             <li key={p.id}>
-              <button className={`flex w-full flex-col gap-1.5 rounded-lg p-1.5 text-left ${fx.palette === p.id ? 'bg-muted outline-2 outline-foreground' : 'hover:bg-muted'} ${focusRing}`}
+              <button className={tile(fx.palette === p.id)}
                 aria-pressed={fx.palette === p.id} onClick={() => update({ palette: p.id })}>
                 <Swatch colours={p.colours.map((c) => c.hex)} />
                 <span className="truncate text-xs">{p.name}</span>
               </button>
             </li>
           ))}
+          <li>
+            <button className={tile(fx.palette === OWN)} aria-pressed={fx.palette === OWN} onClick={() => update({ palette: OWN, ownMap: fx.ownMap ?? mapOf(fx).slice(0, MAX_MAP) })}>
+              <Swatch colours={fx.ownMap ?? mapOf(fx)} />
+              <span className="truncate text-xs">Your own</span>
+            </button>
+          </li>
+          {gradient && (
+            <li>
+              <button className={tile(false)} onClick={() => update({ palette: OWN, ownMap: gradient })}>
+                <Swatch colours={gradient} />
+                <span className="truncate text-xs">Your gradient</span>
+              </button>
+            </li>
+          )}
         </ul>
+      )}
+      {fx.colour === 'map' && fx.palette === OWN && fx.ownMap && (
+        <div className="flex flex-col gap-2">
+          {fx.ownMap.map((h, i, all) => (
+            <div key={i} className="flex items-center gap-1 [&>button:first-child]:flex-1">
+              <ColourField label={`Colour ${i + 1}`} hex={h} onChange={(v) => update({ ownMap: all.map((x, k) => (k === i ? v : x)) })} />
+              <button className={iconBtn} disabled={all.length <= 2} onClick={() => update({ ownMap: all.filter((_, k) => k !== i) })} aria-label={`Remove colour ${i + 1}`} title="Remove"><Icon name="xmark" /></button>
+            </div>
+          ))}
+          <button className={`${btn} self-start`} disabled={fx.ownMap.length >= MAX_MAP} onClick={() => update({ ownMap: [...fx.ownMap!, '#FFFFFF'] })}><Icon name="plus" />Add a colour</button>
+          <p className="text-xs text-muted-foreground">Darker colours go to the shadows, lighter ones to the highlights, in any order you add them.</p>
+        </div>
       )}
       {fx.colour === 'none' && <p className="text-xs text-muted-foreground">The picture keeps its own colours.</p>}
     </div>

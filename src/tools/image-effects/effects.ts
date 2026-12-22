@@ -6,16 +6,22 @@ export type ColourMode = 'none' | 'duotone' | 'map';
 
 export interface Effects {
   colour: ColourMode;
-  /** Duotone pair id from DUOTONES. */
+  /** Duotone pair id from DUOTONES, or OWN for `ownDuo`. */
   duo: string;
-  /** Palette id for the gradient map, from PALETTES. */
+  /** Palette id for the gradient map, from PALETTES, or OWN for `ownMap`. */
   palette: string;
   /** All 0 to 100. */
   blur: number;
   chroma: number;
   halftone: number;
   grain: number;
+  /** The person's own colours: dark and light, and two to six for the map. Missing until they pick them. */
+  ownDuo?: [string, string];
+  ownMap?: string[];
 }
+
+export const OWN = 'own';
+export const MAX_MAP = 6;
 
 export const DUOTONES = [
   { id: 'night-pink', name: 'Night and pink', dark: '#1B1446', light: '#FF8FB1' },
@@ -30,25 +36,35 @@ export function defaultEffects(): Effects {
   return { colour: 'duotone', duo: 'night-pink', palette: 'iridescent', blur: 0, chroma: 0, halftone: 0, grain: 25 };
 }
 
+const hex = (v: unknown) => typeof v === 'string' && /^#[0-9A-F]{6}$/i.test(v);
+const hexes = (v: unknown, min: number, max: number) => Array.isArray(v) && v.length >= min && v.length <= max && v.every(hex);
 const pct = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 100;
 export function isEffects(v: unknown): v is Effects {
   const e = v as Effects;
-  return !!e && typeof e === 'object' && ['none', 'duotone', 'map'].includes(e.colour) && DUOTONES.some((d) => d.id === e.duo)
-    && PALETTES.some((p) => p.id === e.palette) && pct(e.blur) && pct(e.chroma) && pct(e.halftone) && pct(e.grain);
+  return !!e && typeof e === 'object' && ['none', 'duotone', 'map'].includes(e.colour) && (DUOTONES.some((d) => d.id === e.duo) || (e.duo === OWN && !!e.ownDuo))
+    && (PALETTES.some((p) => p.id === e.palette) || (e.palette === OWN && !!e.ownMap))
+    && (e.ownDuo === undefined || hexes(e.ownDuo, 2, 2)) && (e.ownMap === undefined || hexes(e.ownMap, 2, MAX_MAP)) && pct(e.blur) && pct(e.chroma) && pct(e.halftone) && pct(e.grain);
 }
 
 const rgb = (hex: string) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 const luma = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
+/** The two colours of a duotone, dark first; the colours of a gradient map, as picked. */
+export const duoOf = (e: Effects): [string, string] => {
+  if (e.duo === OWN && e.ownDuo) return e.ownDuo;
+  const d = DUOTONES.find((x) => x.id === e.duo) ?? DUOTONES[0];
+  return [d.dark, d.light];
+};
+export const mapOf = (e: Effects): string[] =>
+  e.palette === OWN && e.ownMap ? e.ownMap : (PALETTES.find((x) => x.id === e.palette) ?? PALETTES[0]).colours.map((c) => c.hex);
+
 /** 256 colours from dark to light: the duotone pair, or the palette sorted by lightness. */
 function ramp(e: Effects): Uint8ClampedArray | null {
   let stops: number[][];
   if (e.colour === 'duotone') {
-    const d = DUOTONES.find((x) => x.id === e.duo) ?? DUOTONES[0];
-    stops = [rgb(d.dark), rgb(d.light)];
+    stops = duoOf(e).map(rgb);
   } else if (e.colour === 'map') {
-    const p = PALETTES.find((x) => x.id === e.palette) ?? PALETTES[0];
-    stops = p.colours.map((c) => rgb(c.hex)).sort((a, b) => luma(a[0], a[1], a[2]) - luma(b[0], b[1], b[2]));
+    stops = mapOf(e).map(rgb).sort((a, b) => luma(a[0], a[1], a[2]) - luma(b[0], b[1], b[2]));
   } else return null;
   const out = new Uint8ClampedArray(256 * 3);
   for (let i = 0; i < 256; i++) {
