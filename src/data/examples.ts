@@ -9,12 +9,13 @@ import { STYLES, styleSlug } from './styles';
 import { EFFECT_PAGES } from './effect-pages';
 import { GRID_PAGES } from './grid-pages';
 import { ICON_PAGES } from './icon-pages';
+import { PALETTE_PAGES } from './palette-pages';
 import { WALLPAPER_PAGES } from './wallpaper-pages';
 import type { ToolSlug } from './tools';
 
 const PAGES: Partial<Record<ToolSlug, { slug: string; title: string; name?: string; uses?: string }[]>> = {
   screenshot: SCREENSHOT_TEMPLATES, 'showcase-video': SHOWCASE_TEMPLATES, mockup: MOCKUP_TEMPLATES,
-  'app-icon': ICON_PAGES, 'logo-grid': GRID_PAGES, 'image-effects': EFFECT_PAGES, wallpaper: WALLPAPER_PAGES, pattern: PATTERN_PAGES, loader: LOADER_PAGES, glass: GLASS_PAGES, shimmer: SHIMMER_PAGES, shadow: SHADOW_PAGES, easing: EASING_PAGES,
+  'app-icon': ICON_PAGES, 'logo-grid': GRID_PAGES, 'image-effects': EFFECT_PAGES, 'image-palette': PALETTE_PAGES, wallpaper: WALLPAPER_PAGES, pattern: PATTERN_PAGES, loader: LOADER_PAGES, glass: GLASS_PAGES, shimmer: SHIMMER_PAGES, shadow: SHADOW_PAGES, easing: EASING_PAGES,
   'color-scale': SCALE_PAGES, 'ui-sounds': SOUND_PAGES,
 };
 

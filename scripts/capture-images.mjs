@@ -23,6 +23,7 @@
 //   public/tools/wallpaper-<page>.webp       pictures of each wallpaper page, and public/og/ (`npm run images -- wallpaper-pages`)
 //   public/tools/effect-<page>.webp          pictures of each effect page, and public/og/ (`npm run images -- effect-pages`)
 //   public/tools/icon-<page>.webp            pictures of each platform page, public/og/icon- and grid- (`npm run images -- icon-pages`)
+//   public/tools/palette-<page>.webp         cards of each image palette page, and public/og/ (`npm run images -- palette-pages`)
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
 //   public/og/pattern-tool.jpg               1200x630 share card for the patterns
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
@@ -544,6 +545,34 @@ if (!only.length || only.includes('tools') || only.includes('icon-pages')) {
     await p.waitForLoadState('networkidle');
     const png = (await p.locator('[data-picture]').screenshot()).toString('base64');
     await card([`data:image/png;base64,${png}`], 1200, 630, 'jpeg', `public/og/grid-${slug}.jpg`);
+  }
+  await ctx.close();
+}
+
+// Pages of the image palette: the PNG card of each look, downloaded from the tool.
+if (!only.length || only.includes('tools') || only.includes('palette-pages')) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/capture`);
+  await p.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
+  const { palettes } = await p.evaluate(() => window.captureIcons);
+  for (const slug of palettes) for (let at = 0; at < 4; at++) {
+    await p.goto(`${BASE}/tools/image-palette?template=${slug}&look=${at}`);
+    await p.getByRole('list', { name: 'Colours' }).getByRole('button').first().waitFor();
+    // The page's own code lists these: copy them there when they change.
+    if (!at) console.log(slug, (await p.locator('.stage-ring-label em').allTextContents()).map((h) => `'${h}'`).join(', '));
+    await p.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'PNG' }).click();
+    const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+    const src = `data:image/png;base64,${(await readFile(await d.path())).toString('base64')}`;
+    const files = at ? [[640, 480, 'webp', `public/tools/palette-${slug}-${at + 1}.webp`]] : [[1200, 900, 'webp', `public/tools/palette-${slug}.webp`], [1200, 630, 'jpeg', `public/og/palette-${slug}.jpg`]];
+    for (const [w, h, type, to] of files) await writeFile(to, Buffer.from(await p.evaluate(async ([s, ww, hh, tt]) => {
+      const img = new Image(); img.src = s; await img.decode();
+      const c = document.createElement('canvas'); c.width = ww; c.height = hh;
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#F4F4F6'; g.fillRect(0, 0, ww, hh);
+      const k = Math.min(ww / img.width, hh / img.height);
+      g.drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
+      return c.toDataURL(`image/${tt}`, 0.86).split(',')[1];
+    }, [src, w, h, type]), 'base64'));
   }
   await ctx.close();
 }

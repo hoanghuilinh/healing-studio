@@ -41,6 +41,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Example pages for colours and sounds: blue, green, purple, orange and gray palettes with the contrast of each step, and click, success, error and notification sounds to play and download.' },
       { tag: 'improved', text: 'Your work is safer: a link or example no longer writes over it when there is no room to keep it, and what you made in another tab is kept too. Gradient links pasted into the open page now open.' },
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
+      { tag: 'new', text: 'Four pages for the image palette: Tailwind colours, CSS variables, the colours of a logo, and muted palettes.' },
       { tag: 'new', text: 'Pages for each kind of icon (favicon, iOS, Android, macOS) and for four logo guides: golden ratio, golden spiral, app icon and square grid.' },
       { tag: 'new', text: 'Image effects takes your own colours: two for a duotone, up to six for a gradient map, or the ones of the gradient you last made.' },
       { tag: 'new', text: 'A page for each picture effect: duotone, halftone, gradient map, film grain and chromatic aberration, with before and after.' },

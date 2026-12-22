@@ -84,6 +84,7 @@ for (const tool of TOOLS) {
     for (let i = 0; i < await sliders.count(); i++) {
       const s = sliders.nth(i), value = () => s.inputValue(), name = await s.getAttribute('aria-label');
       await s.focus();
+      await expect(s, `${name} keeps the focus`).toBeFocused();
       const start = await value(), [away, back] = Number(start) > 0.5 ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
       await page.keyboard.press(away);
       await expect.poll(value, `${name} ${away}`).not.toBe(start);

@@ -13,31 +13,15 @@ import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { MAX_SCALES } from '@/tools/color-scale/scale';
 import { MAX_COLOURS, MIN_COLOURS, defaultDesign, encodeShare, evenStops } from '@/state/design';
-import { MAX_PICKS, MIN_PICKS, SAMPLE_MAX, extractPalette, type Look, type Pick } from './extract';
-import { FORMATS, colourText, drawCard, toCode, type Format, type Notation } from '@/lib/tokens';
+import { palettePageBySlug } from '@/data/palette-pages';
+import { SAMPLE_MAX, extractPalette, type Pick } from './extract';
+import { COUNTS, DEFAULTS, LOOKS, ORDERS, isSettings, type Settings } from './settings';
+import { FORMATS, colourText, drawCard, toCode } from '@/lib/tokens';
 import { nameAll } from '@/lib/colour-names';
 
 const DRAFT_KEY = toolKey('image-palette', 'draft');
 const PREVIEW_MAX = 1200;
 const SAMPLE = '/tools/sample-landscape.svg';
-
-interface Settings {
-  count: number;
-  look: Look;
-  order: 'used' | 'light';
-  format: Format;
-  notation: Notation;
-}
-const DEFAULTS: Settings = { count: 6, look: 'main', order: 'used', format: 'css', notation: 'hex' };
-const LOOKS: { id: Look; label: string }[] = [{ id: 'main', label: 'Main' }, { id: 'vivid', label: 'Vivid' }, { id: 'muted', label: 'Muted' }];
-const ORDERS: { id: Settings['order']; label: string }[] = [{ id: 'used', label: 'Most used' }, { id: 'light', label: 'Light to dark' }];
-const COUNTS = Array.from({ length: MAX_PICKS - MIN_PICKS + 1 }, (_, i) => ({ id: i + MIN_PICKS, label: String(i + MIN_PICKS) }));
-const has = <T,>(list: { id: T }[], v: unknown) => list.some((x) => x.id === v);
-function isSettings(v: unknown): v is Settings {
-  if (typeof v !== 'object' || !v) return false;
-  const s = v as Record<string, unknown>;
-  return has(COUNTS, s.count) && has(LOOKS, s.look) && has(ORDERS, s.order) && has(FORMATS, s.format) && (s.notation === 'hex' || s.notation === 'oklch');
-}
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -65,7 +49,10 @@ interface Moved { key: string; picks: Record<number, Pick> }
 
 export function ImagePaletteTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSettings) ?? DEFAULTS, isSettings);
+  // An example page opens the tool with ?template=<slug>&look=<n>: its picture and settings.
+  const [asked] = useState(() => { const q = new URLSearchParams(location.search), page = palettePageBySlug(q.get('template')); return page && (page.looks[Number(q.get('look'))] ?? page.looks[0]); });
+  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => asked?.set ?? readStored(DRAFT_KEY, isSettings) ?? DEFAULTS, isSettings);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [picture, setPicture] = useState<LoadedImage | null>(null);
   const [sample, setSample] = useState<HTMLImageElement | null>(null);
   const [moved, setMoved] = useState<Moved>({ key: '', picks: {} });
@@ -79,9 +66,9 @@ export function ImagePaletteTool() {
   // Until a picture is added, the colours of a small landscape are shown.
   useEffect(() => {
     const img = new Image();
-    img.src = SAMPLE;
+    img.src = asked?.picture ?? SAMPLE;
     img.decode().then(() => setSample(img)).catch(() => undefined);
-  }, []);
+  }, [asked]);
 
   const source = useMemo(() => (picture ? { image: picture.image, w: picture.width, h: picture.height, id: picture.url }
     : sample ? { image: sample, w: sample.naturalWidth, h: sample.naturalHeight, id: 'sample' } : null), [picture, sample]);

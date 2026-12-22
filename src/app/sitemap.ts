@@ -8,6 +8,7 @@ import { WALLPAPER_PAGES } from '@/data/wallpaper-pages';
 import { EFFECT_PAGES } from '@/data/effect-pages';
 import { ICON_PAGES } from '@/data/icon-pages';
 import { GRID_PAGES } from '@/data/grid-pages';
+import { PALETTE_PAGES } from '@/data/palette-pages';
 import { LOADER_PAGES } from '@/data/loader-pages';
 import { EASING_PAGES, GLASS_PAGES, SCALE_PAGES, SHADOW_PAGES, SHIMMER_PAGES, SOUND_PAGES } from '@/data/surface-pages';
 import { STYLE_PAGES } from '@/data/style-pages';
@@ -44,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...EFFECT_PAGES.map((p) => ({ url: `${siteUrl}/tools/image-effects/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...ICON_PAGES.map((p) => ({ url: `${siteUrl}/tools/app-icon/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...GRID_PAGES.map((p) => ({ url: `${siteUrl}/tools/logo-grid/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...PALETTE_PAGES.map((p) => ({ url: `${siteUrl}/tools/image-palette/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...PATTERN_PAGES.map((p) => ({ url: `${siteUrl}/tools/pattern/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${siteUrl}/tools/app-icon`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/logo-grid`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
