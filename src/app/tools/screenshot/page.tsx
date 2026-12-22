@@ -2,7 +2,7 @@ import { preload } from 'react-dom';
 import { ToolPage } from '@/components/tool-page';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { pageMetadata } from '@/lib/seo';
-import { GRADIENT_TOOL } from '../../gradients/site-header';
+import { GRADIENT_TOOL } from '@/components/site-header';
 import { ScreenshotLoader } from './loader';
 
 const description = 'Free screenshot beautifier: your screenshot on a gradient in a browser or phone frame, or a share card from your logo and a title. Nothing is uploaded.';

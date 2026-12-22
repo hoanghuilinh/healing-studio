@@ -7,7 +7,7 @@ import { ToolCards } from '@/components/tool-cards';
 import { ToolSearch } from '@/components/tool-search';
 import { Facts } from '@/components/page-parts';
 import { listFacts, siteFacts } from '@/lib/seo';
-import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
+import { GRADIENT_TOOL, SiteFooter, SiteHeader } from '@/components/site-header';
 
 // Its description and share card are the ones of the whole site (layout.tsx).
 export const metadata: Metadata = {

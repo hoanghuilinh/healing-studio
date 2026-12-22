@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { MOCKUP_TEMPLATES, mockupTemplateBySlug } from '@/data/mockup-templates';
 import { TemplatePage } from '@/components/template-page';
 import { pageMetadata } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/mockup';
 const image = (slug: string) => ({ src: `/tools/mockup-${slug}.webp`, width: 1200, height: 900 });

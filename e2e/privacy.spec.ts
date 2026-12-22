@@ -5,7 +5,7 @@ import { refusals } from './errors';
 
 // "Your files never leave your device": every tool says so, and the policy in next.config.ts makes the
 // browser hold the site to it. (downloads.spec.ts watches the policy while files are made.)
-const PAGES = ['/', '/privacy', '/gradients', '/gradients/aurora-gradient', '/for/ui', ...TOOLS.map((t) => t.href).filter((h) => h.startsWith('/tools/'))];
+const PAGES = ['/', '/privacy', '/whats-new', '/gradients', '/gradients/aurora-gradient', '/for/ui', ...TOOLS.map((t) => t.href).filter((h) => h.startsWith('/tools/'))];
 
 test('no page asks another server for anything, or runs into its own policy', async ({ page, baseURL }) => {
   test.slow();

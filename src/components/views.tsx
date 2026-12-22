@@ -1,6 +1,6 @@
 // Gallery and Palettes pages, the Saved drawer and the What's new list.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CHANGELOG } from '@/data/changelog';
+import { LATEST } from '@/data/changelog';
 import { GALLERY, type GalleryItem } from '@/data/gallery';
 import { PALETTES, type Palette } from '@/data/palettes';
 import { FAMILIES, styleById, type Family } from '@/data/styles';
@@ -10,6 +10,7 @@ import { loadProPaint } from '@/engine/pro/load';
 import { LivePreview, reducedMotion } from './live-preview';
 import type { Design, SavedItem } from '@/state/design';
 import { useStyleReady } from '@/state/style-ready';
+import { Changes } from './changes';
 import { Icon } from './icon';
 import { btn, chip, focusRing, iconBtn } from '@/lib/ui';
 
@@ -230,34 +231,19 @@ export function SavedList({ items, onOpen, onDelete }: { items: SavedItem[]; onO
 
 /* ---------- What's new (shown in a popover) ---------- */
 
-export const LATEST_VERSION = CHANGELOG[0].version;
+export const LATEST_VERSION = LATEST.version;
 
-const TAG = {
-  new: { label: 'New', cls: 'bg-primary text-neutral-950' },
-  improved: { label: 'Improved', cls: 'bg-muted text-foreground' },
-  removed: { label: 'Removed', cls: 'border border-border text-foreground' },
-} as const;
-
+/** What the newest release added. The page has the rest: what got better, and the releases before. */
 export function NewsList() {
   return (
-    <div className="flex flex-col gap-5">
-      {CHANGELOG.map((r) => (
-        <article key={r.version} className="flex flex-col gap-2">
-          <header className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">{r.version}</span>
-            <time dateTime={r.date}>{new Date(`${r.date}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
-          </header>
-          <h3 className="text-sm font-semibold">{r.title}</h3>
-          <ul className="flex flex-col gap-1.5">
-            {r.items.map((it, i) => (
-              <li key={i} className="flex items-start gap-2 text-[0.8125rem] leading-snug">
-                <span className={`mt-px flex-none rounded-full px-1.5 py-px text-[0.6875rem] font-semibold ${TAG[it.tag].cls}`}>{TAG[it.tag].label}</span>
-                <span>{it.text}</span>
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))}
-    </div>
+    <article className="flex flex-col gap-2">
+      <header className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span className="rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">{LATEST.version}</span>
+        <time dateTime={LATEST.date}>{new Date(`${LATEST.date}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
+      </header>
+      <h3 className="text-sm font-semibold">{LATEST.title}</h3>
+      <div className="text-[0.8125rem] leading-snug"><Changes items={LATEST.items.filter((i) => i.tag === 'new')} /></div>
+      <a href="/whats-new" target="_blank" className={`mt-1 self-start rounded-sm text-[0.8125rem] font-medium underline underline-offset-2 ${focusRing}`}>Every change, by tool</a>
+    </article>
   );
 }

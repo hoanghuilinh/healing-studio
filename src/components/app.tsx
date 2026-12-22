@@ -34,7 +34,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 import { ColorPicker } from './color-picker';
-import { ExportDialog, IMAGE_SIZES, type CodeKind, type ExportSize, type ImageJob, type VideoSize } from './export-dialog';
+import { ExportDialog, sizesFor, type CodeKind, type ExportSize, type ImageJob, type VideoSize } from './export-dialog';
 import { Icon } from './icon';
 import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
 import { Stage, type Ratio, type StageHandle } from './stage';
@@ -153,7 +153,7 @@ export function App() {
   const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const stopVideo = useRef(false);
-  const [copySize, setCopySize] = useState<ExportSize>(IMAGE_SIZES[1]);
+  const [copied, setCopied] = useState<ExportSize | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [ratioId, setRatioId] = useState(loadRatio);
@@ -348,7 +348,7 @@ export function App() {
   const pixelsOf = (size: ExportSize) => (size.w ? { w: size.w, h: size.h } : canvasPixels());
 
   const copyImage = async (size: ExportSize) => {
-    setCopySize(size);
+    setCopied(size);
     const { w, h } = pixelsOf(size);
     setBusy('Rendering…');
     await copyPicture(renderToBlob(design, w, h, stageRef.current?.time() ?? 0), `Image copied (${w}×${h}). Paste it anywhere`);
@@ -473,8 +473,9 @@ export function App() {
   // Studio shortcuts. Cmd/Ctrl+C copies the picture when no text is selected, using
   // the size last copied (Cmd/Ctrl+Shift+C opens the browser's inspector).
   // Inside text fields, dialogs and popovers the browser's own shortcuts win.
-  const keys = useRef({ copy: copyImage, hist, copySize, update, motion: design.motion });
-  useEffect(() => { keys.current = { copy: copyImage, hist, copySize, update, motion: design.motion }; });
+  const now = { copy: copyImage, hist, copySize: copied ?? sizesFor(ratioId).image, update, motion: design.motion };
+  const keys = useRef(now);
+  useEffect(() => { keys.current = now; });
   useEffect(() => {
     if (view !== 'studio') return;
     const onKey = (e: KeyboardEvent) => {
@@ -789,6 +790,7 @@ export function App() {
           open={exportOpen}
           onOpenChange={setExportOpen}
           design={design}
+          shape={ratioId}
           canvasPixels={canvasPixels}
           fileBase={fileBase}
           busy={busy}

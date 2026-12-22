@@ -2,7 +2,7 @@ import { preload } from 'react-dom';
 import { ToolPage } from '@/components/tool-page';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { pageMetadata } from '@/lib/seo';
-import { GRADIENT_TOOL } from '../../gradients/site-header';
+import { GRADIENT_TOOL } from '@/components/site-header';
 import { AppIconLoader } from './loader';
 
 const description = 'Free favicon and app icon generator: your logo on a gradient as favicon.ico and every web, iOS, Android and macOS size, in one ZIP. Nothing is uploaded.';

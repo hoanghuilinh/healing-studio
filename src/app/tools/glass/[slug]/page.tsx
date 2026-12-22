@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SurfacePage, surfaceMetadata } from '@/components/surface-page';
 import { GLASS_PAGES, glassPageBySlug } from '@/data/surface-pages';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {
   return GLASS_PAGES.map((p) => ({ slug: p.slug }));

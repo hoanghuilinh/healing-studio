@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { renderThumb, type ImageType } from '@/engine/renderer';
 import { canWebp } from '@/lib/image-formats';
 import { warmEncoder, type VideoFormat } from '@/lib/motion/export';
@@ -45,7 +45,17 @@ export const VIDEO_SIZES: VideoSize[] = [
   { id: 'v720', label: '720p, 6 seconds', w: 1280, h: 720, seconds: 6 },
   { id: 'v1080', label: '1080p, 10 seconds', w: 1920, h: 1080, seconds: 10 },
   { id: 'vphone', label: 'Phone, 10 seconds', w: 1080, h: 1920, seconds: 10 },
+  { id: 'vsquare', label: 'Square, 10 seconds', w: 1080, h: 1080, seconds: 10 },
 ];
+
+const onPhone = () => navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600;
+const FITTING: Record<string, [image: string, video: string]> = { '16:9': ['hd', 'v720'], '1:1': ['square', 'vsquare'], '9:16': ['igstory', 'vphone'] };
+
+/** The sizes to start with: in the shape the canvas is set to, so the file looks like the canvas. A free canvas: one for this device. */
+export function sizesFor(shape: string) {
+  const [image, video] = FITTING[shape] ?? (onPhone() ? ['phone', 'vphone'] : FITTING['16:9']);
+  return { image: IMAGE_SIZES.find((s) => s.id === image)!, video: VIDEO_SIZES.find((s) => s.id === video)! };
+}
 
 const VIDEO_LABEL: Record<VideoFormat, string> = { mp4: 'MP4', webm: 'WebM' };
 
@@ -74,6 +84,8 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   design: Design;
+  /** The shape the canvas is set to, such as 1:1 or free. */
+  shape: string;
   /** Pixel size of "Same as canvas". */
   canvasPixels: () => { w: number; h: number };
   fileBase: string;
@@ -105,6 +117,8 @@ interface Props {
 function SizeList<T extends ExportSize>({ legend, sizes, value, onChange, pixels }: {
   legend: string; sizes: T[]; value: string; onChange: (s: T) => void; pixels: (s: T) => { w: number; h: number };
 }) {
+  // The image and video lists are both there for a moment when the tab changes: one name each, or they take each other's choice.
+  const name = useId();
   return (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1.5 text-xs font-medium text-muted-foreground">{legend}</legend>
@@ -112,7 +126,7 @@ function SizeList<T extends ExportSize>({ legend, sizes, value, onChange, pixels
         const { w, h } = pixels(s);
         return (
           <label key={s.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-muted has-[:checked]:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
-            <input type="radio" name={legend} className="size-4 flex-none accent-foreground" checked={value === s.id} onChange={() => onChange(s)} />
+            <input type="radio" name={name} className="size-4 flex-none accent-foreground" checked={value === s.id} onChange={() => onChange(s)} />
             <span className="flex-1">{s.label}</span>
             <span className="text-xs text-muted-foreground tabular-nums">{w}×{h}</span>
           </label>
@@ -157,9 +171,11 @@ export function ExportDialog(p: Props) {
   const [tab, setTab] = useState<'image' | 'video' | 'code'>('image');
   const [code, setCode] = useState(CODES[0]);
   const [codeName, setCodeName] = useState<string | null>(null);
-  const [size, setSize] = useState<ExportSize>(IMAGE_SIZES[1]);
+  // A size picked here holds until the canvas gets another shape.
+  const [picked, setPicked] = useState<{ shape: string; image?: ExportSize; video?: VideoSize }>({ shape: p.shape });
+  const { image: size, video } = { ...sizesFor(p.shape), ...(picked.shape === p.shape && picked) };
+  const pick = (s: { image: ExportSize } | { video: VideoSize }) => setPicked({ ...(picked.shape === p.shape && picked), shape: p.shape, ...s });
   const [format, setFormat] = useState(FORMATS[0]);
-  const [video, setVideo] = useState<VideoSize>(VIDEO_SIZES[0]);
   // null = follow the size; a string = the person typed their own name.
   const [imageName, setImageName] = useState<string | null>(null);
   const [videoName, setVideoName] = useState<string | null>(null);
@@ -194,7 +210,7 @@ export function ExportDialog(p: Props) {
           <TabsContent value="image" className="flex flex-col gap-4 pt-2">
             <div className="flex gap-4 max-sm:flex-col">
               <div className="min-w-0 flex-1">
-                <SizeList legend="Size" sizes={IMAGE_SIZES} value={size.id} onChange={(s) => { setSize(s); setImageName(null); }} pixels={px} />
+                <SizeList legend="Size" sizes={IMAGE_SIZES} value={size.id} onChange={(image) => { pick({ image }); setImageName(null); }} pixels={px} />
               </div>
               <div className="flex flex-col gap-3 sm:w-[9.25rem]">
                 <Frame key={String(styleReady)} design={p.design} w={img.w} h={img.h} />
@@ -252,7 +268,7 @@ export function ExportDialog(p: Props) {
           <TabsContent value="video" className="flex flex-col gap-4 pt-2">
             {p.videoFormats.length ? (
               <>
-                <SizeList legend="Size" sizes={VIDEO_SIZES} value={video.id} onChange={(s) => { setVideo(s); setVideoName(null); }} pixels={px} />
+                <SizeList legend="Size" sizes={VIDEO_SIZES} value={video.id} onChange={(v) => { pick({ video: v }); setVideoName(null); }} pixels={px} />
                 <p className="text-sm text-muted-foreground">
                   {p.videoRealtime
                     ? `Records the gradient as it moves, as ${VIDEO_LABEL[videoType]}. Keep this tab open while it records.`

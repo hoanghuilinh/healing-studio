@@ -51,7 +51,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 and shadcn/ui on B
 
 ```
 src/
-  app/                   Routes: home, /tools/<tool>, /gradients, /for/<group>, /privacy, sitemap, robots
+  app/                   Routes: home, /tools/<tool>, /gradients, /for/<group>, /whats-new, /privacy, sitemap, robots
   components/            The gradient tool (app.tsx is its root) and shared parts:
     tool-shell.tsx         header and three-column layout of every tool
     tool-poster.tsx        what stands in for a tool until its script has loaded

@@ -144,7 +144,7 @@ function faqFor(s: StyleDef): StylePage['faq'] {
     { q: `Can I use the ${name} gradient as CSS?`, a: exactCss(s)
       ? `Yes. ${s.name} exports as exact CSS: the code draws exactly what you see on the canvas.`
       : `Yes, Export gives you CSS that comes close. ${s.name} is drawn with WebGL, so for the exact look export a PNG, JPG or WebP image up to 5K.` },
-    { q: `Can the ${name} gradient move?`, a: `Yes. Press play on the canvas to animate it, choose the speed, and export a video in 720p, 1080p or phone size.` },
+    { q: `Can the ${name} gradient move?`, a: `Yes. Press play on the canvas to animate it, choose the speed, and export a video in 720p, 1080p, square or phone size.` },
     ...(isProStyle(s.id) ? [{
       q: `Can I export a 16-bit PNG of ${a} ${name} gradient?`,
       a: `Yes. Choose PNG in Export and keep Depth at 16-bit: the file holds 65,536 levels per channel, so long, smooth ramps stay free of banding when you grade or print them. Soften blurs the whole picture${s.id === 'melt' ? ' and Noise adds a film grain' : ''}; both are 8-bit finishes, so set them to 0 for a 16-bit file.`,

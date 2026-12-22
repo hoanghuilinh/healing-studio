@@ -4,12 +4,12 @@
 
 Trình tạo gradient miễn phí, mã nguồn mở (MIT). Next.js 16 (App Router) + React 19 + TypeScript, Tailwind 4, shadcn (preset `b27MIq36`, Base UI), vẽ bằng WebGL. Chủ dự án: Linh.
 
-v2 đã xong; đang làm v3 (studio nhiều công cụ) theo `docs/ke-hoach-v3.md`. Công cụ gradient: `src/components/` (`app.tsx` là gốc), trang `/tools/gradient`. Công cụ khác: `src/tools/<tên>/`, trang `/tools/<tên>`. Thêm công cụ mới: một mục trong `src/data/tools.ts` (trang chủ, trang `/for/<nhóm>`, sitemap và JSON-LD đọc từ đây; các trang con ghi thêm vào `src/data/examples.ts`), What's new, ảnh thẻ qua `npm run images -- tools`. Phần dùng chung: khung `src/components/tool-shell.tsx` (`Brand`, `ToolHeader`, `ToolLayout`), sáng tối `src/lib/theme.ts`, tải file `src/lib/upload.ts`, lưu trữ `src/lib/storage.ts`, nền gradient `src/lib/backgrounds.ts` + `src/components/background-picker.tsx`, ghi ZIP, ICO, PNG RGB `src/lib/files.ts`, bộ máy chuyển động `src/lib/motion/`, thiết bị và phối cảnh 3D `src/lib/mockup/`, trang của một công cụ `src/components/tool-page.tsx`, trang mẫu `src/components/template-page.tsx`, tiêu đề, mô tả và dữ liệu cho máy tìm kiếm `src/lib/seo.ts` (tiêu đề tối đa 60 ký tự kể cả tên trang, mô tả 160; có test), class `src/lib/ui.ts`.
+v3 (studio nhiều công cụ, `docs/ke-hoach-v3.md`) đã xong; giờ làm từng đợt cải tiến. Công cụ gradient: `src/components/` (`app.tsx` là gốc), trang `/tools/gradient`. Công cụ khác: `src/tools/<tên>/`, trang `/tools/<tên>`. Thêm công cụ mới: một mục trong `src/data/tools.ts` (trang chủ, trang `/for/<nhóm>`, sitemap và JSON-LD đọc từ đây; các trang con ghi thêm vào `src/data/examples.ts`), What's new (`LATEST` trong `src/data/changelog.ts`, ghi `about` là công cụ nào; hiện ở popover của công cụ gradient và trang `/whats-new`), ảnh thẻ qua `npm run images -- tools`. Phần dùng chung: khung `src/components/tool-shell.tsx` (`Brand`, `ToolHeader`, `ToolLayout`), sáng tối `src/lib/theme.ts`, tải file `src/lib/upload.ts`, lưu trữ `src/lib/storage.ts`, nền gradient `src/lib/backgrounds.ts` + `src/components/background-picker.tsx`, ghi ZIP, ICO, PNG RGB `src/lib/files.ts`, bộ máy chuyển động `src/lib/motion/`, thiết bị và phối cảnh 3D `src/lib/mockup/`, trang của một công cụ `src/components/tool-page.tsx`, trang mẫu `src/components/template-page.tsx`, tiêu đề, mô tả và dữ liệu cho máy tìm kiếm `src/lib/seo.ts` (tiêu đề tối đa 60 ký tự kể cả tên trang, mô tả 160; có test), class `src/lib/ui.ts`.
 
 ## Mở đầu mỗi phiên
 
 1. `git pull` trên `main`.
-2. Đọc file này, rồi `docs/HANDOFF.md` (trạng thái, việc tiếp theo), rồi `docs/ui-rules.md` nếu đụng giao diện.
+2. Đọc file này, rồi `docs/HANDOFF.md` (tình trạng, việc tiếp theo, chỗ dễ vấp), rồi `docs/ui-rules.md` nếu đụng giao diện. Sắp sửa một công cụ thì tìm tên nó trong `docs/nhat-ky.md` (đã làm gì, vì sao); không cần đọc hết file đó.
 3. Mọi thứ cần biết nằm trong repo. Không dựa vào bộ nhớ của phiên cũ.
 
 ## Lệnh
@@ -68,4 +68,4 @@ Hai lệnh `grep` phải không ra kết quả. Đổi giao diện thì thêm: `
 
 ## Báo cáo cho Linh
 
-Tiếng Việt, ngắn gọn, thuật ngữ kỹ thuật giữ tiếng Anh. Nói rõ cái gì đã xong và đã kiểm tra, cái gì chưa thử thật, cái gì bị chặn và vì sao. Việc Linh phải tự làm trên dịch vụ ngoài: gửi link thẳng. Luôn kết thúc bằng **Đề xuất thêm** (2 đến 4 mục, mỗi mục có lý do). Cuối phiên cập nhật `docs/HANDOFF.md`.
+Tiếng Việt, ngắn gọn, thuật ngữ kỹ thuật giữ tiếng Anh. Nói rõ cái gì đã xong và đã kiểm tra, cái gì chưa thử thật, cái gì bị chặn và vì sao. Việc Linh phải tự làm trên dịch vụ ngoài: gửi link thẳng. Luôn kết thúc bằng **Đề xuất thêm** (2 đến 4 mục, mỗi mục có lý do). Cuối phiên ghi việc đã làm vào `docs/nhat-ky.md` (một đoạn ngắn ở đầu mục của nó) và sửa tình trạng trong `docs/HANDOFF.md` (giữ ngắn: file này đọc ở đầu mọi phiên).

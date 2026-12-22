@@ -4,7 +4,7 @@ import { SHOWCASE_TEMPLATES, showcaseTemplateBySlug, type ShowcaseTemplate } fro
 import { TemplatePage } from '@/components/template-page';
 import { VIDEO_SIZES } from '@/lib/motion/model';
 import { pageMetadata } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/showcase-video';
 

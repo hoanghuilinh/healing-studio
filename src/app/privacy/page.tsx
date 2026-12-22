@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
-import { pageMetadata } from '@/lib/seo';
+import { Breadcrumb, Facts } from '@/components/page-parts';
+import { pageMetadata, wayFacts } from '@/lib/seo';
 import { REPORT_URL } from '@/lib/site';
-import { SiteFooter, SiteHeader } from '../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
+
+const WAY = [{ name: 'Privacy', path: '/privacy' }];
 
 export const metadata = pageMetadata({
   path: '/privacy',
@@ -61,6 +64,7 @@ export default function PrivacyPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl px-4 pt-8 sm:px-6 lg:pt-12">
+        <Breadcrumb way={WAY} />
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Privacy</h1>
         <p className="mt-3 text-lg text-muted-foreground">The tools run in your browser. Your files stay with you.</p>
         {SECTIONS.map((s) => (
@@ -72,6 +76,7 @@ export default function PrivacyPage() {
         <p className="mt-10 text-sm text-muted-foreground">Last changed on 22 December 2026.</p>
       </main>
       <SiteFooter />
+      <Facts of={[wayFacts(WAY)]} />
     </>
   );
 }

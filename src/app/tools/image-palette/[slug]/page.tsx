@@ -6,7 +6,7 @@ import { TemplatePage } from '@/components/template-page';
 import { nameAll } from '@/lib/colour-names';
 import { FORMATS, colourText, toCode } from '@/lib/tokens';
 import { pageMetadata } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/image-palette';
 

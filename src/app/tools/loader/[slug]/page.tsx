@@ -5,7 +5,7 @@ import { TemplatePage } from '@/components/template-page';
 import { Live } from '@/tools/loader/live';
 import { loaderCode } from '@/tools/loader/loaders';
 import { pageMetadata, shortTitle } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/loader';
 

@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ]),
     ...STYLE_PAGES.map((p) => page(`/gradients/${p.slug}`, ['', ...p.variants.map((v) => `-${v.key}`)].map((v) => `/gradients/${p.slug}${v}.webp`))),
     ...COLLECTIONS.map((c) => page(`/for/${c.slug}`)),
+    page('/whats-new'),
     page('/privacy'),
   ];
 }
