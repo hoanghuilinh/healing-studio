@@ -14,7 +14,8 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } },
+      // With hinting every letter is rounded to whole pixels: the widest that text gets, the same on every machine.
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--font-render-hinting=full'] } },
     },
     // Safari's engine: rendering, exports and shortcuts. Accessibility runs once, in Chromium.
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /a11y/ },

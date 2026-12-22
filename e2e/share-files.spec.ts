@@ -24,7 +24,8 @@ test.describe('on a phone with a share sheet', () => {
   test('wallpapers: the screen of the phone is ticked, and the sheet gets every ticked size', async ({ page }) => {
     await page.goto('/tools/wallpaper');
     await page.getByRole('button', { name: 'Share wallpaper' }).click();
-    await expect.poll(() => files(page)).toEqual([[expect.stringMatching(/-this-device-375x760\.jpg image\/jpeg$/)]]);
+    const dpr = await page.evaluate(() => devicePixelRatio); // 2 in the WebKit project
+    await expect.poll(() => files(page)).toEqual([[expect.stringContaining(`-this-device-${375 * dpr}x${760 * dpr}.jpg image/jpeg`)]]);
     expect((await shared(page))[0][0].size).toBeGreaterThan(5000);
 
     await page.getByRole('group', { name: 'Panels' }).getByRole('button', { name: 'Sizes' }).click();
@@ -81,7 +82,7 @@ test.describe('on a phone with a share sheet', () => {
         await input.first().setInputFiles({ name: 'Ảnh của tôi.png', mimeType: 'image/png', buffer: PNG });
         await expect(message(page)).toContainText('added');
       }
-      for (const width of [375, 360, 320]) {
+      for (const width of [384, 375, 360, 328, 320]) {
         await page.setViewportSize({ width, height: 760 });
         expect(await over(), `${tool}, ${width}`).toBeLessThanOrEqual(0);
       }
