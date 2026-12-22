@@ -1,0 +1,60 @@
+import { expect, test, type Page } from '@playwright/test';
+import { TOOLS } from '../src/data/tools';
+
+// Every tool; /gradients is a list of pages.
+const PAGES = TOOLS.map((t) => t.href).filter((h) => h.startsWith('/tools/'));
+
+/** Sliders whose thumb is hidden: Base UI does that when it was measured inside a hidden panel. */
+const lost = (page: Page) => page.locator('main input[type=range]').evaluateAll((all) => all.filter((x) => x.closest('aside, section')?.getClientRects().length && getComputedStyle(x).visibility === 'hidden').map((x) => x.getAttribute('aria-label') ?? '?'));
+const tabs = (page: Page) => page.getByRole('group', { name: 'Panels' }).getByRole('button');
+
+test('on a phone: every tab of every tool is on the screen and its sliders work', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 375, height: 760 });
+  for (const href of PAGES) {
+    await page.goto(href);
+    await expect(tabs(page).first()).toBeVisible();
+    const last = await tabs(page).last().boundingBox();
+    expect(last!.x + last!.width, href).toBeLessThanOrEqual(375);
+    for (let i = 1; i < await tabs(page).count(); i++) {
+      await tabs(page).first().click();
+      await tabs(page).nth(i).click();
+      await expect.poll(() => lost(page), `${href}, tab ${i + 1}`).toEqual([]);
+    }
+  }
+});
+
+test('on a narrow phone: the gradient tool keeps its header on one line and its canvas bar inside', async ({ page }) => {
+  for (const width of [320, 360, 375]) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto('/tools/gradient');
+    const full = page.getByRole('button', { name: 'Full screen preview' });
+    await expect(full).toBeVisible();
+    const box = (await full.boundingBox())!;
+    expect(box.x + box.width, `${width}`).toBeLessThanOrEqual(width - 12);
+    expect((await page.getByRole('navigation', { name: 'Main' }).boundingBox())!.y, `${width}`).toBeLessThan(70);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('on a phone held on its side: the panel is beside the picture, not under it', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 740, height: 360 });
+  for (const href of PAGES) {
+    await page.goto(href);
+    await expect(tabs(page).first()).toBeVisible();
+    const canvas = (await page.getByRole('region', { name: 'Canvas', exact: true }).boundingBox())!, tab = (await tabs(page).first().boundingBox())!;
+    expect(tab.x, href).toBeGreaterThanOrEqual(canvas.x + canvas.width);
+    expect(tab.y, href).toBeLessThan(120);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), href).toBe(740);
+  }
+});
+
+test('a tablet turned on its side: the sliders that were behind a tab are there', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/tools/loader');
+  await expect(tabs(page).first()).toBeVisible();
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await expect(page.getByRole('slider', { name: 'Size' })).toBeVisible();
+  expect(await lost(page)).toEqual([]);
+});

@@ -190,7 +190,7 @@ export function WallpaperTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="text-base font-semibold tracking-tight lg:text-lg">{bg.name}</strong>
-              <span className="text-[13px] text-muted-foreground max-sm:sr-only">Drawn again at every screen&apos;s own size</span>
+              <span className="text-[13px] text-muted-foreground max-sm:sr-only side:sr-only">Drawn again at every screen&apos;s own size</span>
             </p>
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} width={SCENE.w} height={SCENE.h} role="img" aria-label={`${bg.name} on a computer, a tablet and a phone`} data-ready={pics && font ? '1' : undefined}
