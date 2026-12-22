@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
+import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
 import { soundPageBySlug } from '@/data/sound-pages';
@@ -109,6 +109,7 @@ export function UiSoundsTool() {
       </Group>
       <CodeBlock label={f.label} code={code} />
       <p className="text-xs text-muted-foreground">Download all adds a WAV file for each sound.</p>
+      <InKit part="sound" what="these sounds" />
     </div>
   );
 

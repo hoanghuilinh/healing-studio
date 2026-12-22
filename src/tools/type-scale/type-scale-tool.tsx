@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Slider as UiSlider } from '@/components/ui/slider';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
-import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
+import { Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored } from '@/lib/storage';
 import { canvasFamily, useCanvasFont } from '@/lib/text';
@@ -113,6 +113,7 @@ export function TypeScaleTool() {
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       <CodeBlock label={f.label} code={code} />
+      <InKit part="type" what="this scale" rest="colours, shadows and motion" />
     </div>
   );
 

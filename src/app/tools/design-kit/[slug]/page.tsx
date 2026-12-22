@@ -37,7 +37,7 @@ export default async function DesignKitFilePage({ params }: { params: Promise<{ 
   );
 }
 
-const NOTHING = { colour: null, shadow: null, motion: null, loader: null, sound: null, glass: null, shimmer: null };
+const NOTHING = { colour: null, shadow: null, motion: null, loader: null, sound: null, glass: null, shimmer: null, type: null };
 
 async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
   const p = kitPageBySlug((await params).slug);

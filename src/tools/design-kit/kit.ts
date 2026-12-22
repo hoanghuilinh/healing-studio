@@ -1,4 +1,4 @@
-// The colours, shadows and motion of the other tools, plus corners, as one set of variables, with
+// The colours, type, shadows and motion of the other tools, plus corners, as one set of variables, with
 // two classes (skeleton, glass), a loader and sounds beside them.
 import { asClass, asUtility } from '@/lib/css-rule';
 import { modes, type DarkBy } from '@/lib/dark-mode';
@@ -12,6 +12,8 @@ import { DRAFT_KEY as GLASS_KEY, PRESETS as GLASS, glassRule, glassVars, isGlass
 import { DRAFT_KEY as SHIMMER_KEY, KINDS, framesOf, isShimmer, shimmerRule, shimmerVars, type ShimmerSettings } from '@/tools/shimmer/shimmer';
 import { CHARACTERS, DEFAULTS as SOUND, DRAFT_KEY as SOUND_KEY, included, isSounds, soundCode, type SoundSettings } from '@/tools/ui-sounds/sounds';
 import { PRESETS as SHADOWS, isShadow, shadowGuide, shadowTheme, shadowVars, type ShadowSettings } from '@/tools/shadow/shadow';
+import { storyOf, typeCss, typeGuide, typeTheme, typeVars } from '@/tools/type-scale/export';
+import { DEFAULTS as TYPE, DRAFT_KEY as TYPE_KEY, FONTS, PRESETS as TYPES, isSettings as isType, type Settings as TypeSettings } from '@/tools/type-scale/settings';
 
 export const COLOURS = [
   { id: 'blue', label: 'Blue', hex: '#3A5BFF' }, { id: 'violet', label: 'Violet', hex: '#7C3AED' }, { id: 'green', label: 'Green', hex: '#0F7B53' },
@@ -19,12 +21,13 @@ export const COLOURS = [
 ] as const;
 export const LOADERS = (['ring', 'spokes', 'glow', 'bars'] as const).map((id) => ({ id, label: loaderById(id).name }));
 export const SOUNDS = CHARACTERS.map(({ id, name }) => ({ id, label: name }));
+export const SIZES = TYPES.map(({ id, label }) => ({ id, label }));
 export const RADIUS_MAX = 24;
 
-/** Each part is 'own', the person's work in that tool, or one of the ready-made ones. Kits from before loaders and sounds have neither: the loader is then 'own' and sounds are 'none'. The same for glass. */
-export interface KitSettings { colour: string; shadow: string; motion: string; radius: number; dark: DarkBy; loader?: string; sound?: string; glass?: string }
+/** Each part is 'own', the person's work in that tool, or one of the ready-made ones. Kits from before loaders and sounds have neither: the loader is then 'own' and sounds are 'none'. The same for glass, and for type. */
+export interface KitSettings { colour: string; shadow: string; motion: string; radius: number; dark: DarkBy; loader?: string; sound?: string; glass?: string; type?: string }
 export const DRAFT_KEY = toolKey('design-kit', 'draft');
-export const DEFAULTS: KitSettings = { colour: 'own', shadow: 'own', motion: 'own', radius: 10, dark: 'system' };
+export const DEFAULTS: KitSettings = { colour: 'own', type: 'own', shadow: 'own', motion: 'own', radius: 10, dark: 'system' };
 
 const known = (v: unknown, list: readonly { id: string }[]) => v === 'own' || list.some((x) => x.id === v);
 export function isKit(v: unknown): v is KitSettings {
@@ -32,19 +35,20 @@ export function isKit(v: unknown): v is KitSettings {
   const s = v as Record<string, unknown>;
   return known(s.colour, COLOURS) && known(s.shadow, SHADOWS) && known(s.motion, MOTIONS)
     && (s.loader === undefined || known(s.loader, LOADERS)) && (s.sound === undefined || s.sound === 'none' || known(s.sound, SOUNDS))
-    && (s.glass === undefined || s.glass === 'none' || known(s.glass, GLASS))
+    && (s.glass === undefined || s.glass === 'none' || known(s.glass, GLASS)) && (s.type === undefined || s.type === 'none' || known(s.type, SIZES))
     && Number.isInteger(s.radius) && (s.radius as number) >= 0 && (s.radius as number) <= RADIUS_MAX && (s.dark === 'system' || s.dark === 'class');
 }
 
 /** What the person made in the other tools; null where they have not been yet. */
-export interface Own { colour: Settings | null; shadow: ShadowSettings | null; motion: MotionSet | null; loader: Look | null; sound: SoundSettings | null; glass: GlassSettings | null; shimmer: ShimmerSettings | null }
+export interface Own { colour: Settings | null; shadow: ShadowSettings | null; motion: MotionSet | null; loader: Look | null; sound: SoundSettings | null; glass: GlassSettings | null; shimmer: ShimmerSettings | null; type: TypeSettings | null }
 export const loadOwn = (): Own => ({
   colour: readStored(COLOUR_KEY, isSettings), shadow: readStored(toolKey('shadow', 'draft'), isShadow), motion: readStored(toolKey('easing', 'draft'), isMotionSet),
   loader: readStored(LOADER_KEY, isLook), sound: readStored(SOUND_KEY, isSounds),
-  glass: readStored(GLASS_KEY, isGlass), shimmer: readStored(SHIMMER_KEY, isShimmer),
+  glass: readStored(GLASS_KEY, isGlass), shimmer: readStored(SHIMMER_KEY, isShimmer), type: readStored(TYPE_KEY, isType),
 });
 
-export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'>; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy; loader: Look; /** null: no sounds. */ sound: SoundSettings | null; skeleton: ShimmerSettings; /** null: no glass. */ glass: GlassSettings | null }
+export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'>; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy; loader: Look; /** null: no sounds. */ sound: SoundSettings | null; skeleton: ShimmerSettings; /** null: no glass. */ glass: GlassSettings | null; /** null: no sizes of text. */ type: TypeSettings | null }
+const typeById = (id: string): TypeSettings | undefined => { const set = TYPES.find((t) => t.id === id)?.set; return set && { ...TYPE, ...set }; };
 /** In a kit, text has to read on the glass over anything. */
 const solidEnough = (g: GlassSettings): GlassSettings => ({ ...g, fill: Math.max(g.fill, readingOf(g.light, g.fill).need, readingOf(g.dark, g.fill).need) });
 
@@ -67,14 +71,21 @@ export function kitOf(set: KitSettings, own: Own): Kit {
     // The pace of the person's own skeleton, if that is what they last made there; the kit's own greys.
     skeleton: { ...(own.shimmer?.kind === 'skeleton' ? own.shimmer : KINDS[0].set), light: fill.light.hex, dark: fill.dark.hex },
     glass: (set.glass ?? 'none') === 'none' ? null : solidEnough({ ...(GLASS.find((g) => g.id === set.glass)?.set ?? own.glass ?? GLASS[0].set), light: surface.light.hex, dark: surface.dark.hex }),
+    type: (set.type ?? 'none') === 'none' ? null : typeById(set.type!) ?? own.type ?? TYPE,
   };
 }
 
 const radiusVars = (r: number) => [['sm', 0.4], ['md', 0.7], ['lg', 1], ['xl', 1.6]].map(([n, k]) => `radius-${n}: ${Math.round(r * (k as number))}px`);
 
+/** The sample is a small screen: its sizes follow its own width. The site has Inter by another name. */
+function sampleType(t: TypeSettings): string[] {
+  const inter = FONTS.find((f) => f.id === 'inter')!, name = (l: string) => l.slice(0, l.indexOf(': '));
+  return typeVars({ ...t, by: 'container' }).map((l) => (l.endsWith(inter.css) ? `${name(l)}: ${inter.show}` : l));
+}
+
 /** Every variable of the kit for one mode, for the preview. */
 export function kitVars(kit: Kit, dark: boolean): Record<string, string> {
-  const lines = [...shadowVars(kit.shadow, 'shadow', dark), ...easingVars(kit.motion), ...radiusVars(kit.radius), ...shimmerVars(kit.skeleton, dark), ...(kit.glass ? glassVars(kit.glass, dark) : [])];
+  const lines = [...(kit.type ? sampleType(kit.type) : []), ...shadowVars(kit.shadow, 'shadow', dark), ...easingVars(kit.motion), ...radiusVars(kit.radius), ...shimmerVars(kit.skeleton, dark), ...(kit.glass ? glassVars(kit.glass, dark) : [])];
   return Object.fromEntries([
     ...paletteOf(kit.colour).roles.map((r) => [`--${r.id}`, r[dark ? 'dark' : 'light'].hex]),
     ...lines.map((l) => { const i = l.indexOf(': '); return [`--${l.slice(0, i)}`, l.slice(i + 2)]; }),
@@ -146,7 +157,9 @@ export function kitCode(kit: Kit, format: KitFormat): string {
   if (format === 'css') {
     return `/* Colours */
 ${roleCss(p, notation, kit.dark)}
-/* Shadows */
+${kit.type ? `/* Type: ${storyOf(kit.type)} */
+${typeCss(kit.type)}
+` : ''}/* Shadows */
 ${modes(shadowVars(kit.shadow, 'shadow', false), shadowVars(kit.shadow, 'shadow', true), kit.dark)}
 /* Corners */
 ${modes(radiusVars(kit.radius), [])}
@@ -160,7 +173,9 @@ ${classes(kit, asClass)}`;
 ${kit.dark === 'class' ? '@custom-variant dark (&:where(.dark, .dark *));\n' : ''}
 /* Colours */
 ${roleTailwind(p, notation, kit.dark)}
-/* Shadows */
+${kit.type ? `/* Type: ${storyOf(kit.type)} */
+${typeTheme(kit.type)}
+` : ''}/* Shadows */
 ${shadowTheme}
 ${modes(shadowVars(kit.shadow, 'elevation', false), shadowVars(kit.shadow, 'elevation', true), kit.dark)}
 /* Corners */
@@ -173,9 +188,9 @@ ${classes(kit, asUtility)}`;
   }
   return `# Design kit
 
-The look of this project: colours, shadows, corners and motion. The values live in \`design-kit.css\` (or \`design-kit.tailwind.css\` for Tailwind 4). Use the variables and do not add new values.
+The look of this project: colours,${kit.type ? ' type,' : ''} shadows, corners and motion. The values live in \`design-kit.css\` (or \`design-kit.tailwind.css\` for Tailwind 4). Use the variables and do not add new values.
 
-With Tailwind, drop \`var(--…)\` and use the class: \`bg-primary text-on-primary\`, \`text-ink-quiet\`, \`border-line\`, \`shadow-lg\`, \`rounded-md\`, \`ease-enter duration-enter\`.
+With Tailwind, drop \`var(--…)\` and use the class: \`bg-primary text-on-primary\`, \`text-ink-quiet\`, \`border-line\`,${kit.type ? ' \`text-xl\`,' : ''} \`shadow-lg\`, \`rounded-md\`, \`ease-enter duration-enter\`.
 With shadcn/ui, \`design-kit.shadcn.css\` has the same colours under its names: \`page\` is \`background\`, \`surface\` is \`card\`, \`ink\` is \`foreground\`, \`fill\` is \`muted\` and \`accent\`, \`line\` is \`border\`, \`danger\` is \`destructive\`.
 
 Dark mode ${kit.dark === 'class' ? 'is on when the `dark` class is on the `html` element.' : 'follows the system.'}
@@ -183,7 +198,10 @@ Dark mode ${kit.dark === 'class' ? 'is on when the `dark` class is on the `html`
 ## Colours
 
 ${roleGuide(p)}
-## Shadows
+${kit.type ? `## Type
+
+${typeGuide(kit.type)}
+` : ''}## Shadows
 
 ${shadowGuide(kit.shadow)}
 ## Corners

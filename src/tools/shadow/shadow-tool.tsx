@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { Check, Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
+import { Check, Chips, CodeBlock, ColourField, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { shadowPageBySlug } from '@/data/shadow-pages';
 import { readStored, toolKey } from '@/lib/storage';
@@ -127,6 +127,7 @@ export function ShadowTool() {
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       <CodeBlock label={f.label} code={code} />
+      <InKit part="shadow" what="these shadows" rest="colours, type and motion" />
     </div>
   );
 

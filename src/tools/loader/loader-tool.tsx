@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
+import { Chips, CodeBlock, ColourField, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { wantsLightText } from '@/engine/color';
 import { warmGif } from '@/lib/gif';
@@ -100,6 +100,7 @@ export function LoaderTool() {
       {format === 'gif'
         ? <Group title="Background"><Chips label="Background" value={ground} options={GROUNDS} onChange={setGround} /><p className="text-xs text-muted-foreground">{gifPx} × {gifPx} px, twice the size on screen. See-through edges are mixed with white, so it suits light backgrounds. Pick black for dark ones.</p></Group>
         : <CodeBlock label={f.label} code={code} />}
+      <InKit part="loader" what="this loader" />
     </div>
   );
 

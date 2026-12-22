@@ -37,7 +37,7 @@ export default function TypeScalePage() {
         title: 'About the type scale',
         text: <>
           Most of a page is text, and most of how a page feels is its sizes. This makes one set of them from two numbers for a phone and two for a large screen,
-          shows it on real pages in your own font, and writes the CSS that moves between the two by itself.
+          shows it on real pages in your own font, and writes the CSS that moves between the two by itself. The design kit takes it from here, next to your colours and shadows.
         </>,
       }}
     >

@@ -6,7 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { LazyPopover } from '@/components/lazy-popover';
 import { ColorPicker } from '@/components/color-picker';
 import { Icon } from '@/components/icon';
-import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
+import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { contrast, normaliseHex, randomHex } from '@/engine/color';
 import { useTheme } from '@/lib/theme';
@@ -159,6 +159,7 @@ export function ColorScaleTool() {
         </Group>
       )}
       <CodeBlock label={format.label} code={code} />
+      <InKit part="colour" what="these colours" rest="type, shadows and motion" />
     </div>
   );
 

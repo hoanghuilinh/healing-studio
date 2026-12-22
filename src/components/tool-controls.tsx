@@ -32,6 +32,16 @@ export function ColourField({ label, hex, onChange, disabled }: { label: string;
   );
 }
 
+/** Under Export, in the tools whose work the design kit takes. */
+export function InKit({ part, what, rest = 'colours, type, shadows and motion' }: { part?: string; what: string; rest?: string }) {
+  return (
+    <p className="text-xs text-muted-foreground">
+      {/* A plain link: the tool there reads this one's draft as it opens. */}
+      <a href={`/tools/design-kit${part ? `?yours=${part}` : ''}`} className={`rounded text-foreground underline underline-offset-2 ${focusRing}`}>Design kit</a> puts {what} in one file with your {rest}.
+    </p>
+  );
+}
+
 export function CodeBlock({ label, code }: { label: string; code: string }) {
   return <pre tabIndex={0} role="region" aria-label={`${label} code`} className={`max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed ${focusRing}`}>{code}</pre>;
 }

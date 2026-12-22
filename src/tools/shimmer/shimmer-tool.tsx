@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { Chips, CodeBlock, ColourField, Group, Reads, copyText, downloadText } from '@/components/tool-controls';
+import { Chips, CodeBlock, ColourField, Group, InKit, Reads, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { shimmerPageBySlug } from '@/data/shimmer-pages';
 import { readStored } from '@/lib/storage';
@@ -99,6 +99,7 @@ export function ShimmerTool() {
       </Group>
       <Group title="Dark mode follows"><Chips label="Dark mode follows" value={set.darkBy} options={[{ id: 'system', label: 'The device' }, { id: 'class', label: 'A dark class' }]} onChange={(darkBy) => update({ darkBy })} /></Group>
       <CodeBlock label={f.label} code={code} />
+      {set.kind === 'skeleton' && <InKit what="this skeleton" />}
     </div>
   );
 
