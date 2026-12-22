@@ -608,5 +608,27 @@ if (!only.length || only.includes('tools') || only.includes('loaders')) {
   await ctx.close();
 }
 
+// Each example page of Frosted glass and Shimmer: its share card, public/og/<tool>-<page>.jpg.
+if (!only.length || only.includes('tools') || only.includes('surfaces')) {
+  const ctx = await browser.newContext({ viewport: { width: 600, height: 315 }, deviceScaleFactor: 2 });
+  const p = await ctx.newPage();
+  for (const tool of ['glass', 'shimmer']) {
+    await p.goto(`${BASE}/tools/${tool}`);
+    const slugs = await p.locator(`a[href^="/tools/${tool}/"]`).evaluateAll((all) => all.map((a) => a.getAttribute('href').split('/').pop()));
+    for (const slug of slugs) {
+      await p.goto(`${BASE}/tools/${tool}/${slug}`);
+      await p.evaluate(() => {
+        const s = document.querySelector('[data-stage]');
+        document.querySelectorAll('nextjs-portal').forEach((e) => e.remove()); // the dev server's own button
+        s.style.cssText = 'position:fixed;inset:0;z-index:99;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0';
+        // A third of the way, with the light over the shapes.
+        s.getAnimations({ subtree: true }).forEach((a) => { const { duration } = a.effect.getComputedTiming(); a.pause(); a.currentTime = duration * a.effect.getKeyframes().at(-2).computedOffset * 0.5; });
+      });
+      await p.screenshot({ path: `public/og/${tool}-${slug}.jpg`, type: 'jpeg', quality: 88 });
+    }
+  }
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\nDone: ${todo.length} styles.`);

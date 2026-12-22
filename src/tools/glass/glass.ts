@@ -28,7 +28,7 @@ export const PRESETS: { id: string; label: string; set: GlassSettings }[] = [
   { id: 'frosted', label: 'Frosted', set: { ...base, fill: 64, blur: 20, colour: 160 } },
   { id: 'clear', label: 'Clear', set: { ...base, fill: 16, blur: 8, colour: 130, edge: 45 } },
   { id: 'milky', label: 'Milky', set: { ...base, fill: 82, blur: 32, colour: 180, edge: 20 } },
-  { id: 'vivid', label: 'Vivid', set: { ...base, fill: 58, blur: 28, colour: 220, edge: 40 } },
+  { id: 'vivid', label: 'Vivid', set: { ...base, fill: 62, blur: 28, colour: 220, edge: 40 } },
   { id: 'smoked', label: 'Smoked', set: { ...base, light: '#23232B', dark: '#0B0B0E', fill: 68, blur: 18, colour: 140, edge: 18 } },
 ];
 
