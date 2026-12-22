@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
-import { focusRing, iconBtn } from '@/lib/ui';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { focusRing, iconBtn, layout } from '@/lib/ui';
 import type { Theme } from '@/lib/theme';
 import { REDO_KEYS, UNDO_KEYS, type Draft } from '@/state/draft';
 import { Icon } from './icon';
@@ -43,6 +43,14 @@ export function ToolHeader({ name, history, pictures, theme, children }: { name:
   );
 }
 
+const WIDE = '(min-width: 1024px)';
+/** Whether every panel is in view at once. Changes when a tablet is turned. */
+export const useWide = () => useSyncExternalStore(
+  (changed) => { const m = window.matchMedia(WIDE); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed); },
+  () => window.matchMedia(WIDE).matches,
+  () => true,
+);
+
 export interface ToolPanel {
   id: string;
   /** Tab name on phones, and the panel's landmark name. */
@@ -59,19 +67,20 @@ export interface ToolPanel {
 export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode; left: ToolPanel; right: ToolPanel[]; actions: ReactNode }) {
   const panels = [left, ...right];
   const [tab, setTab] = useState(panels[0].id);
+  const wide = useWide();
   const shown = (id: string) => (tab === id ? '' : 'max-lg:hidden');
   return (
-    <main className="flex flex-1 flex-col pb-20 lg:grid lg:min-h-0 lg:grid-cols-[264px_minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:pb-0">
-      <section aria-label="Canvas" className="z-20 flex flex-col gap-3 bg-background p-3 max-lg:sticky max-lg:top-0 max-lg:h-[46svh] lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4">
+    <main className={layout.main}>
+      <section aria-label="Canvas" className={layout.canvas}>
         {canvas}
       </section>
 
-      <div className="sticky top-[46svh] z-20 flex gap-1 border-y border-border bg-background px-3 py-2.5 lg:hidden" role="group" aria-label="Panels">
+      <div className={layout.tabs} role="group" aria-label="Panels">
         {panels.map((p) => (
           <button
             key={p.id}
-            className={`h-9 flex-auto rounded-full px-2 text-sm font-medium ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
-            onClick={() => setTab(p.id)}
+            className={`h-9 flex-auto rounded-full font-medium ${panels.length > 4 ? 'px-1.5 text-[13px]' : 'px-2 text-sm'} ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
+            onClick={(e) => { setTab(p.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
             aria-pressed={tab === p.id}
           >
             {p.label}
@@ -79,12 +88,12 @@ export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode
         ))}
       </div>
 
-      <aside aria-label={left.label} className={`bg-card p-4 lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-border ${shown(left.id)}`}>
+      <aside aria-label={left.label} className={`${layout.left} ${shown(left.id)}`}>
         {left.node}
       </aside>
 
-      {/* Remounted per tab on phones, so sliders measure themselves while visible (see app.tsx). */}
-      <div key={tab === left.id ? right[0].id : tab} className={`bg-card lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l lg:border-border ${tab === left.id ? 'max-lg:hidden' : ''}`}>
+      {/* Mounted afresh for each tab, so sliders measure themselves while visible (see app.tsx). */}
+      <div key={wide ? 'wide' : tab} className={`${layout.right} ${tab === left.id ? 'max-lg:hidden' : ''}`}>
         {right.map((p) => (
           <section key={p.id} aria-label={p.label} className={`border-b border-border p-4 ${shown(p.id)}`}>
             {p.node}

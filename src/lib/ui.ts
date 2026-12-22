@@ -17,3 +17,16 @@ export const chip = (on: boolean) =>
   `h-8 rounded-full px-3 text-xs font-medium ${on ? 'bg-foreground text-background' : 'bg-muted text-foreground hover:bg-accent'} ${focus}`;
 
 export const focusRing = focus;
+
+/**
+ * The tool layout below 1024px, shared by ToolLayout and the gradient tool. A phone held upright:
+ * the picture sticks to the top, the tabs under it, then the open panel. A phone on its side
+ * (`side`, defined in globals.css): the picture on the left, the tabs and the panel on the right.
+ */
+export const layout = {
+  main: 'flex flex-1 flex-col pb-20 side:grid side:grid-cols-2 side:grid-rows-[auto_1fr] lg:grid lg:min-h-0 lg:grid-cols-[264px_minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:pb-0',
+  canvas: 'z-20 flex flex-col gap-3 bg-background p-3 max-lg:sticky max-lg:top-0 max-lg:h-[46svh] side:col-start-1 side:row-span-2 side:h-[calc(100svh-7.25rem)] side:gap-2 lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4',
+  tabs: 'sticky top-[46svh] z-20 flex gap-1 overflow-x-auto border-y border-border bg-background px-3 py-2.5 [scrollbar-width:none] side:top-0 side:col-start-2 side:row-start-1 side:border-l side:border-t-0 lg:hidden',
+  left: 'bg-card p-4 side:col-start-2 side:row-start-2 side:border-l side:border-border lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-border',
+  right: 'bg-card side:col-start-2 side:row-start-2 side:border-l side:border-border lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l lg:border-border',
+};

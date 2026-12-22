@@ -4,6 +4,7 @@ import { useTheme } from '@/lib/theme';
 import { writeStored } from '@/lib/storage';
 import { useKeptDraft } from '@/state/kept';
 import { Brand } from './tool-poster';
+import { useWide } from './tool-shell';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, styleById, type StyleId } from '@/data/styles';
@@ -22,7 +23,7 @@ import { designFor, isStyleId } from '@/lib/design-for';
 import { exportGradientVideo, type VideoFormat } from '@/lib/motion/export';
 import { REPORT_URL } from '@/lib/site';
 import { addRecent, loadRecent } from '@/state/recent';
-import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
+import { btn, btnPrimary, focusRing, iconBtn, layout } from '@/lib/ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -556,8 +557,9 @@ export function App() {
     </button>
   );
 
+  const wide = useWide();
   const speed = nearestSpeed(design.speed);
-  const barBtn = 'inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
+  const barBtn = 'inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium max-[374px]:px-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
   const canvasBar = (
     <div
       className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1 rounded-full bg-neutral-950/75 p-1 text-white shadow-lg backdrop-blur-md"
@@ -573,12 +575,12 @@ export function App() {
         <Icon name={design.motion ? 'media-pause' : 'media-play'} />
       </button>
       <button
-        className={`${barBtn} bg-white/15 hover:bg-white/25`}
+        className={`${barBtn} whitespace-nowrap bg-white/15 hover:bg-white/25`}
         onClick={() => update({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length].speed })}
         aria-label={`Speed ${speed.label}. Change speed`}
         title="Change speed"
       >
-        Speed {speed.label}
+        <span className="max-[374px]:hidden">Speed&nbsp;</span>{speed.label}
       </button>
       <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/25" />
       <div role="group" aria-label="Canvas shape" className="flex gap-0.5">
@@ -601,12 +603,12 @@ export function App() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5">
-        <div className="flex items-center gap-2.5">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5 max-sm:gap-x-1.5 max-sm:px-3">
+        <div className="flex items-center gap-2.5 max-sm:flex-1 max-sm:gap-1.5">
           <Brand as="h1" />
           <Popover open={newsOpen} onOpenChange={(open) => { setNewsOpen(open); if (open) markNewsSeen(); }}>
             <PopoverTrigger
-              className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent max-[340px]:hidden aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}
               aria-label={newsSeen === LATEST_VERSION ? "What's new" : "What's new, unread"}
             >
               {newsSeen !== LATEST_VERSION && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />}
@@ -625,14 +627,14 @@ export function App() {
             </PopoverContent>
           </Popover>
         </div>
-        <nav aria-label="Main" className="flex gap-0.5 rounded-full bg-muted p-[3px] max-lg:order-last max-lg:w-full">
+        <nav aria-label="Main" className="flex gap-0.5 rounded-full bg-muted p-[3px] max-lg:order-last max-lg:w-full side:order-none side:w-auto">
           {NAV.map((n) => (
             <button key={n.id} className={`${navItem(view === n.id)} max-lg:flex-1 max-lg:justify-center`} onClick={() => setView(n.id)} aria-current={view === n.id ? 'page' : undefined}>
               {n.label}
             </button>
           ))}
         </nav>
-        <div className="flex-1" />
+        <div className="flex-1 max-sm:hidden" />
         <button
           className={`${btn} text-muted-foreground lg:w-60 max-lg:w-9 max-lg:justify-center max-lg:px-0`}
           onClick={() => setCmdOpen(true)}
@@ -677,11 +679,11 @@ export function App() {
           />
         </main>
       ) : (
-        <main className="flex flex-1 flex-col pb-20 lg:grid lg:min-h-0 lg:grid-cols-[264px_minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:pb-0">
+        <main className={layout.main}>
           {/* Canvas column. On phones it sticks to the top so the picture stays in view while editing. */}
           <section
             aria-label="Canvas"
-            className="z-20 flex flex-col gap-3 bg-background p-3 max-lg:sticky max-lg:top-0 max-lg:h-[46svh] lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4"
+            className={layout.canvas}
           >
             <div className="flex items-center gap-2 max-lg:order-last">
               <p className="bar-title flex min-w-0 flex-1 items-baseline gap-2">
@@ -715,7 +717,7 @@ export function App() {
             />
           </section>
 
-          <div className="sticky top-[46svh] z-20 flex gap-1 border-y border-border bg-background px-3 py-2.5 lg:hidden" role="group" aria-label="Panels">
+          <div className={layout.tabs} role="group" aria-label="Panels">
             {PANELS.map((p) => (
               <button
                 key={p.id}
@@ -730,18 +732,18 @@ export function App() {
 
           <aside
             aria-label="Styles"
-            className={`bg-card p-4 lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-border ${panel === 'style' ? '' : 'max-lg:hidden'}`}
+            className={`${layout.left} ${panel === 'style' ? '' : 'max-lg:hidden'}`}
           >
             <StylePanel design={design} value={design.style} thumbs={thumbs} onPick={(id) => update({ style: id })} />
           </aside>
 
           {/* On phones the Colours and Adjust tabs hide the other one with display: none. Base UI
               measures a slider thumb when it mounts and keeps it hidden when that gives no size, so
-              the inspector mounts afresh for each tab: its sliders then measure while visible. */}
+              the inspector mounts afresh for each tab, and when a tablet is turned: its sliders then measure while visible. */}
           <aside
-            key={panel === 'style' ? 'colours' : panel}
+            key={wide ? 'wide' : panel}
             aria-label="Inspector"
-            className={`bg-card lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l lg:border-border ${panel === 'style' ? 'max-lg:hidden' : ''}`}
+            className={`${layout.right} ${panel === 'style' ? 'max-lg:hidden' : ''}`}
           >
             <ColoursSection
               design={design}

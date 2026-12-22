@@ -63,6 +63,8 @@
 
 **Trang ví dụ của Frosted glass và Shimmer** (`/tools/glass/<slug>` 4 trang, `/tools/shimmer/<slug>` 3 trang, `src/data/surface-pages.ts`, `src/components/surface-page.tsx`): kính và vệt sáng vẽ bằng CSS trong HTML tĩnh. Công cụ mở bằng `?template=<slug>&look=<n>`. Ảnh chia sẻ: `npm run images -- surfaces`. Sitemap giờ thêm 7 địa chỉ.
 
+**Rà soát điện thoại (22/12):** sửa thanh trượt mất núm ở tab thứ hai (bảng phải giờ gắn lại ở mỗi tab, và khi xoay máy tính bảng), tab Export của Mockup bị cắt, bố cục riêng khi xoay ngang, đầu trang gradient gọn một dòng. Chưa thử trên điện thoại thật.
+
 **Trang Design kit** (`/tools/design-kit/<slug>`, 3 trang theo file): dữ liệu ở `src/data/kit-pages.ts`, mã trên trang do chính `kitCode` viết. Ảnh: `npm run images -- kit-pages`. App icon có thêm xem trước Android theo 3 hình cắt (`drawMasked`). Giờ mọi công cụ đều có trang mẫu. Chưa deploy.
 
 **Rà soát lần năm (22/12):** 11 mục, đã sửa hết. Đáng nhớ: `extract.ts` bỏ các điểm ảnh pha ở viền (`isBlend`), nên logo phẳng ra đúng màu; Tailwind xuất `near-black`/`near-white` để không đè màu gốc của Tailwind.
