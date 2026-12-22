@@ -1,0 +1,76 @@
+// Pages for the icons of one platform, at /tools/app-icon/<slug>. A page opens the tool with
+// ?template=<slug>&look=<n>: that icon, with only that platform ticked.
+import type { IconSettings, Platform } from '@/tools/app-icon/icon';
+
+export interface IconPage {
+  slug: string;
+  title: string;
+  platform: Platform;
+  description: string;
+  intro: string;
+  uses: string;
+  looks: { label: string; set: IconSettings }[];
+  steps: string[];
+  faq: { q: string; a: string }[];
+}
+
+const look = (label: string, bg: string, letters: string, patch: Partial<IconSettings> = {}) => ({ label, set: { bg: `${bg}-gradient`, letters, shape: 'squircle', logoSize: 55, tint: 'none', shadow: true, glass: false, ...patch } as IconSettings });
+const place = 'Add your logo as an SVG or PNG, or type up to three letters.';
+
+export const ICON_PAGES: IconPage[] = [
+  {
+    slug: 'favicon-generator', platform: 'web', title: 'Favicon generator',
+    description: 'Free favicon generator: from a logo or letters to favicon.ico, PNG icons, an Apple touch icon and a web manifest, with the HTML to paste. No upload.',
+    intro: 'Every icon a website needs, from one logo: the small one in the tab, the one on a phone\u2019s home screen, and the code that ties them together.',
+    uses: 'Websites, blogs, web apps, documentation.',
+    looks: [look('Letters on Silk', 'silk', 'Ok', { shape: 'rounded' }), look('One letter, circle', 'mesh', 'A', { shape: 'circle', logoSize: 70 }), look('One letter, square', 'sunrise', 'S', { shape: 'square', logoSize: 75, shadow: false }), look('Glass', 'flow', 'Go', { glass: true })],
+    steps: [place, 'Pick a background and a shape. Look at the 16 pixel preview: if you cannot read it there, use one letter.', 'Press Download all and copy the files of the web folder to the root of your site.', 'Paste the link tags from the HTML file into the head of your page.'],
+    faq: [
+      { q: 'Do I still need favicon.ico?', a: 'It is a safe thing to have. Browsers ask for /favicon.ico when a page names no icon, and other programs do too. The file holds 16, 32 and 48 pixel versions.' },
+      { q: 'Why does my new favicon not show?', a: 'Browsers keep favicons for a long time. Open /favicon.ico itself and reload it, or look in a private window.' },
+      { q: 'Which favicon does Google show?', a: 'A square one, and Google recommends more than 48 pixels. The 192 pixel PNG in the link tags covers that. It can take days before a change is seen.' },
+    ],
+  },
+  {
+    slug: 'ios-app-icon', platform: 'ios', title: 'iOS app icon generator',
+    description: 'Free iOS app icon generator: a 1024 pixel PNG, square and without transparency as the App Store asks, from your logo on a gradient. Runs in your browser.',
+    intro: 'The 1024 pixel icon that Xcode asks for, edge to edge and without transparency. The preview shows it with the rounded shape people will see.',
+    uses: 'App Store listings, TestFlight builds, prototypes.',
+    looks: [look('Letters on Aurora', 'aurora', 'Hs'), look('Glass on Melt', 'melt', 'M', { glass: true, logoSize: 70 }), look('Letters on round shapes', 'ios', 'Yo'), look('One letter on Glow', 'glow', 'N', { logoSize: 75 })],
+    steps: [place, 'Keep the logo away from the edges: the corners are cut off later.', 'Press Download all. The ios folder holds AppIcon-1024.png.', 'Drag it into AppIcon in the asset catalog of your Xcode project.'],
+    faq: [
+      { q: 'Why is the file square?', a: 'iOS cuts the rounded shape itself. An icon that is already rounded ends up with dark or double corners.' },
+      { q: 'Why was my icon refused for its alpha channel?', a: 'The App Store does not accept transparency in this icon. The file from this tool has no alpha channel at all.' },
+      { q: 'Do I need all the smaller sizes?', a: 'No. Since Xcode 14 one 1024 pixel picture is enough, and Xcode makes the rest.' },
+    ],
+  },
+  {
+    slug: 'android-app-icon', platform: 'android', title: 'Android app icon generator',
+    description: 'Free Android app icon generator: launcher icons for mdpi to xxxhdpi and the 512 pixel Play Store icon, from your logo on a gradient. No upload.',
+    intro: 'Launcher icons for five screen densities and the 512 pixel icon for Google Play, in folders named the way Android Studio expects them.',
+    uses: 'Play Store listings, prototypes, internal apps.',
+    looks: [look('Circle on Mesh', 'mesh', 'A', { shape: 'circle', logoSize: 70 }), look('Squircle on Waves', 'waves', 'Go'), look('Rounded on Rang', 'rang', 'R', { shape: 'rounded', logoSize: 70 }), look('Circle on Sky', 'sky', 'Hi', { shape: 'circle' })],
+    steps: [place, 'Choose Circle to see what most launchers show.', 'Press Download all and copy the mipmap folders into app/src/main/res.', 'Upload play-store-512.png to your listing in the Play Console.'],
+    faq: [
+      { q: 'Does it make adaptive icons?', a: 'No, these are plain launcher icons. Newer versions of Android may put them on a white shape. For an adaptive icon, use Image Asset in Android Studio, with your logo in front and a background from here.' },
+      { q: 'Why is the Play Store icon square?', a: 'Google Play rounds it and adds the shadow itself.' },
+      { q: 'Which density does my phone use?', a: 'Android picks the right folder on its own. That is why all five are in the ZIP.' },
+    ],
+  },
+  {
+    slug: 'macos-app-icon', platform: 'macos', title: 'macOS app icon generator',
+    description: 'Free macOS app icon generator: seven sizes from 16 to 1024 pixels on Apple\u2019s grid, with margin and shadow, from your logo on a gradient. No upload.',
+    intro: 'A Mac icon in seven sizes, from 16 to 1024 pixels. The shape fills 824 of the 1024 pixels and has its shadow, so it looks right beside the others in the Dock.',
+    uses: 'Mac apps, Electron and Tauri apps, menu bar tools.',
+    looks: [look('Letters on Flow', 'flow', 'Ed'), look('One letter on Melt', 'melt', 'K', { logoSize: 75 }), look('Glass on Silk', 'silk', 'Fx', { glass: true }), look('Letters on Sunrise', 'sunrise', 'Up')],
+    steps: [place, 'Pick a background that stands out on both a light and a dark Dock.', 'Press Download all. The macos folder holds the seven PNG files.', 'Drag them into AppIcon in Xcode, or give the largest one to the icon step of Electron or Tauri.'],
+    faq: [
+      { q: 'Why is there empty space around the icon?', a: 'Mac icons leave a margin for their shadow. Without it your icon looks larger than every other one in the Dock.' },
+      { q: 'How do I make an .icns file?', a: 'Xcode, Electron and Tauri make it from PNG files. On a Mac you can also use the iconutil command, after renaming the files the way it asks.' },
+      { q: 'Can I use my iOS icon?', a: 'The same design, yes, but not the same file: iOS wants it square to the edge and macOS wants the shape with a margin. Tick both in the tool.' },
+    ],
+  },
+];
+
+export const iconPageBySlug = (slug: string | null) => ICON_PAGES.find((p) => p.slug === slug);
+export const iconImage = (slug: string, at = 0) => ({ src: `/tools/icon-${slug}${at ? `-${at + 1}` : ''}.webp`, width: at ? 480 : 960, height: at ? 360 : 720 });

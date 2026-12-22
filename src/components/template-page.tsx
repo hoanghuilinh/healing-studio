@@ -21,7 +21,7 @@ export interface TemplatePageProps {
   image?: { src: string; width: number; height: number };
   media?: ReactNode;
   og: string;
-  others: { slug: string; title: string; image?: { src: string; width: number; height: number }; media?: ReactNode }[];
+  others: { slug: string; title: string; image?: { src: string; width: number; height: number }; media?: ReactNode; /** Fill the frame, for pictures that may be cut. */ cover?: boolean }[];
 }
 
 const cta = 'inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
@@ -108,8 +108,8 @@ export function TemplatePage(p: TemplatePageProps) {
             {p.others.map((o) => (
               <li key={o.slug}>
                 <Link href={`${p.tool.href}/${o.slug}`} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                  <span className="grid aspect-video place-items-center overflow-hidden rounded-xl bg-muted shadow-[0_0_0_1px_var(--border)]">
-                    {o.media ?? (o.image && <Image src={o.image.src} alt="" width={o.image.width} height={o.image.height} sizes="(min-width: 640px) 240px, 50vw" className="h-full w-auto max-w-full object-contain" />)}
+                  <span className="grid aspect-video grid-rows-[100%] place-items-center overflow-hidden rounded-xl bg-muted shadow-[0_0_0_1px_var(--border)]">
+                    {o.media ?? (o.image && <Image src={o.image.src} alt="" width={o.image.width} height={o.image.height} sizes="(min-width: 640px) 240px, 50vw" className={o.cover ? 'h-full w-full object-cover' : 'h-full w-auto max-w-full object-contain'} />)}
                   </span>
                   <span className="text-sm font-medium">{o.title}</span>
                 </Link>

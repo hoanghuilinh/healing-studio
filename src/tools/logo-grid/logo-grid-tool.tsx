@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
@@ -8,10 +8,12 @@ import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { gridPageBySlug } from '@/data/grid-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
-import { BOX, GUIDES, LINE_COLOURS, PAPER, defaultGrid, guideShapes, isGrid, strokeOf, type GridSettings, type Shape } from './grid';
+import { BOX, GUIDES, LINE_COLOURS, PAPER, defaultGrid, isGrid, strokeOf, type GridSettings } from './grid';
+import { Guides } from './grid-picture';
 
 const DRAFT_KEY = toolKey('logo-grid', 'draft');
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
@@ -29,15 +31,6 @@ const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
   r.onerror = () => rej(r.error);
   r.readAsDataURL(b);
 });
-
-function ShapeEl({ s }: { s: Shape }) {
-  switch (s.kind) {
-    case 'line': return <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />;
-    case 'circle': return <circle cx={s.cx} cy={s.cy} r={s.r} />;
-    case 'rect': return <rect x={s.x} y={s.y} width={s.w} height={s.h} rx={s.r} />;
-    case 'path': return <path d={s.d} />;
-  }
-}
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -60,7 +53,12 @@ function Chips<T extends string | number>({ label, value, options, onChange }: {
 
 export function LogoGridTool() {
   const [theme, setTheme] = useTheme();
-  const [grid, setGrid, hist] = useDraft<GridSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isGrid) ?? defaultGrid(), isGrid);
+  const [grid, setGrid, hist] = useDraft<GridSettings>(DRAFT_KEY, () => {
+    // An example page opens the tool with ?template=<slug>&look=<n>.
+    const q = new URLSearchParams(location.search), page = gridPageBySlug(q.get('template'));
+    return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).set : readStored(DRAFT_KEY, isGrid) ?? defaultGrid();
+  }, isGrid);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [logo, setLogo] = useState<Logo | null>(null);
   const [format, setFormat] = useState<Format>('svg');
   const [pngSize, setPngSize] = useState(2048);
@@ -86,7 +84,6 @@ export function LogoGridTool() {
   const toggle = (id: GridSettings['guides'][number]) =>
     update({ guides: grid.guides.includes(id) ? grid.guides.filter((g) => g !== id) : [...grid.guides, id] });
 
-  const colour = LINE_COLOURS.find((c) => c.id === grid.colour)!.hex;
   const paper = PAPER[grid.paper];
   // The logo fits a square from 30% to 95% of the box, keeping its shape.
   const logoBox = BOX * (0.3 + (grid.logoSize / 100) * 0.65);
@@ -287,9 +284,7 @@ export function LogoGridTool() {
                 {logo && (
                   <image href={logo.dataUrl} x={(BOX - lw) / 2} y={(BOX - lh) / 2} width={lw} height={lh} opacity={grid.logoOpacity / 100} preserveAspectRatio="xMidYMid meet" />
                 )}
-                <g fill="none" stroke={colour} strokeWidth={strokeOf(grid)} strokeOpacity={grid.opacity / 100}>
-                  {grid.guides.flatMap((id) => guideShapes(id, grid.divisions)).map((s, i) => <ShapeEl key={i} s={s} />)}
-                </g>
+                <Guides grid={grid} />
                 {!logo && (
                   <text data-hint="" x={BOX / 2} y={BOX - 48} textAnchor="middle" fontSize={28} fontFamily="inherit" fill={grid.paper === 'dark' ? '#FFFFFF' : '#16161A'} opacity={0.55}>
                     Drop, paste or choose your logo

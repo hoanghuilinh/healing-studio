@@ -10,11 +10,12 @@ const plain = (s: string) => s.toLowerCase().replace(/color/g, 'colour').replace
 
 const wordsOf = (query: string) => plain(query).split(/\s+/).filter(Boolean);
 
+const inName = (t: ToolCard, words: string[]) => words.every((w) => plain(t.name).includes(w));
+
 /** The tools whose name, text or other words hold every word typed; those with it in the name come first. */
 function find(words: string[]): ToolCard[] {
-  const inName = (t: ToolCard) => words.every((w) => plain(t.name).includes(w));
   return TOOLS.filter((t) => { const all = plain(`${t.name} ${t.text} ${t.find}`); return words.every((w) => all.includes(w)); })
-    .sort((a, b) => Number(inName(b)) - Number(inName(a)));
+    .sort((a, b) => Number(inName(b, words)) - Number(inName(a, words)));
 }
 
 const MOST = 18; // examples shown at once
@@ -27,8 +28,8 @@ export function ToolSearch({ examples, children }: { examples: { href: string; t
   const inTitle = (e: { title: string }) => words.every((w) => plain(e.title).includes(w));
   const pages = found ? examples.filter((e) => words.every((w) => plain(`${e.title} ${e.find}`).includes(w)))
     .sort((a, b) => Number(inTitle(b)) - Number(inTitle(a))) : [];
-  // Enter opens an example only when it is named in full.
-  const first = pages.find((e) => plain(e.title) === words.join(' ')) ?? found?.[0] ?? pages[0], count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  // Enter opens an example only when it is named in full, and no tool has those words in its name.
+  const first = (found?.[0] && inName(found[0], words) ? found[0] : undefined) ?? pages.find((e) => plain(e.title) === words.join(' ')) ?? found?.[0] ?? pages[0], count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
   return (
     <>
       <form role="search" className="mt-6 max-w-md" onSubmit={(e) => { e.preventDefault(); if (first) location.assign(first.href); }}>

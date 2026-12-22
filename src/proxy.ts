@@ -7,6 +7,8 @@ import { MOCKUP_TEMPLATES } from '@/data/mockup-templates';
 import { PATTERN_PAGES } from '@/data/pattern-pages';
 import { WALLPAPER_PAGES } from '@/data/wallpaper-pages';
 import { EFFECT_PAGES } from '@/data/effect-pages';
+import { ICON_PAGES } from '@/data/icon-pages';
+import { GRID_PAGES } from '@/data/grid-pages';
 import { LOADER_PAGES } from '@/data/loader-pages';
 import { EASING_PAGES, GLASS_PAGES, SCALE_PAGES, SHADOW_PAGES, SHIMMER_PAGES, SOUND_PAGES } from '@/data/surface-pages';
 
@@ -21,7 +23,7 @@ const SHOWCASE = new Set(SHOWCASE_TEMPLATES.map((t) => t.slug));
 const MOCKUP = new Set(MOCKUP_TEMPLATES.map((t) => t.slug));
 
 const PATTERN = new Set(PATTERN_PAGES.map((p) => p.slug));
-const TOOL_PAGES: Record<string, Set<string>> = { screenshot: TEMPLATES, 'showcase-video': SHOWCASE, mockup: MOCKUP, pattern: PATTERN, 'image-effects': new Set(EFFECT_PAGES.map((p) => p.slug)), wallpaper: new Set(WALLPAPER_PAGES.map((p) => p.slug)), loader: new Set(LOADER_PAGES.map((p) => p.slug)), glass: new Set(GLASS_PAGES.map((p) => p.slug)), shimmer: new Set(SHIMMER_PAGES.map((p) => p.slug)), shadow: new Set(SHADOW_PAGES.map((p) => p.slug)), easing: new Set(EASING_PAGES.map((p) => p.slug)), 'color-scale': new Set(SCALE_PAGES.map((p) => p.slug)), 'ui-sounds': new Set(SOUND_PAGES.map((p) => p.slug)) };
+const TOOL_PAGES: Record<string, Set<string>> = { screenshot: TEMPLATES, 'showcase-video': SHOWCASE, mockup: MOCKUP, pattern: PATTERN, 'logo-grid': new Set(GRID_PAGES.map((p) => p.slug)), 'app-icon': new Set(ICON_PAGES.map((p) => p.slug)), 'image-effects': new Set(EFFECT_PAGES.map((p) => p.slug)), wallpaper: new Set(WALLPAPER_PAGES.map((p) => p.slug)), loader: new Set(LOADER_PAGES.map((p) => p.slug)), glass: new Set(GLASS_PAGES.map((p) => p.slug)), shimmer: new Set(SHIMMER_PAGES.map((p) => p.slug)), shadow: new Set(SHADOW_PAGES.map((p) => p.slug)), easing: new Set(EASING_PAGES.map((p) => p.slug)), 'color-scale': new Set(SCALE_PAGES.map((p) => p.slug)), 'ui-sounds': new Set(SOUND_PAGES.map((p) => p.slug)) };
 
 export function proxy(request: NextRequest) {
   const parts = request.nextUrl.pathname.split('/');
@@ -35,5 +37,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/gradients/:slug', '/tools/screenshot/:slug', '/tools/showcase-video/:slug', '/tools/mockup/:slug', '/tools/pattern/:slug', '/tools/loader/:slug', '/tools/image-effects/:slug', '/tools/wallpaper/:slug', '/tools/glass/:slug', '/tools/shimmer/:slug', '/tools/shadow/:slug', '/tools/easing/:slug', '/tools/color-scale/:slug', '/tools/ui-sounds/:slug', '/for/:slug'],
+  matcher: ['/gradients/:slug', '/tools/screenshot/:slug', '/tools/showcase-video/:slug', '/tools/mockup/:slug', '/tools/pattern/:slug', '/tools/loader/:slug', '/tools/logo-grid/:slug', '/tools/app-icon/:slug', '/tools/image-effects/:slug', '/tools/wallpaper/:slug', '/tools/glass/:slug', '/tools/shimmer/:slug', '/tools/shadow/:slug', '/tools/easing/:slug', '/tools/color-scale/:slug', '/tools/ui-sounds/:slug', '/for/:slug'],
 };

@@ -22,6 +22,7 @@
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
 //   public/tools/wallpaper-<page>.webp       pictures of each wallpaper page, and public/og/ (`npm run images -- wallpaper-pages`)
 //   public/tools/effect-<page>.webp          pictures of each effect page, and public/og/ (`npm run images -- effect-pages`)
+//   public/tools/icon-<page>.webp            pictures of each platform page, public/og/icon- and grid- (`npm run images -- icon-pages`)
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
 //   public/og/pattern-tool.jpg               1200x630 share card for the patterns
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
@@ -508,6 +509,41 @@ if (!only.length || only.includes('tools') || only.includes('effect-pages')) {
         await writeFile(to, Buffer.from(out, 'base64'));
       }
     }
+  }
+  await ctx.close();
+}
+
+// Pages of single platforms and guides: icons from the tool's preview on a light card, grids from their own page.
+if (!only.length || only.includes('tools') || only.includes('icon-pages')) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/capture`);
+  await p.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
+  const { icons, grids } = await p.evaluate(() => window.captureIcons);
+  const card = async (urls, w, h, type, to) => writeFile(to, Buffer.from(await p.evaluate(async ([srcs, ww, hh, tt]) => {
+    const c = document.createElement('canvas'); c.width = ww; c.height = hh;
+    const g = c.getContext('2d'), s = Math.min(hh * 0.62, (ww * 0.86) / (srcs.length + (srcs.length - 1) * 0.2)), gap = s * 0.2;
+    g.imageSmoothingQuality = 'high'; g.fillStyle = '#F4F4F6'; g.fillRect(0, 0, ww, hh);
+    g.shadowColor = 'rgba(0,0,0,0.18)'; g.shadowBlur = s * 0.12; g.shadowOffsetY = s * 0.05;
+    for (const [i, src] of srcs.entries()) { const img = new Image(); img.src = src; await img.decode(); g.drawImage(img, (ww - s * srcs.length - gap * (srcs.length - 1)) / 2 + i * (s + gap), (hh - s) / 2, s, s); }
+    return c.toDataURL(`image/${tt}`, 0.86).split(',')[1];
+  }, [urls, w, h, type]), 'base64'));
+  for (const slug of icons) {
+    const pics = [];
+    for (let at = 0; at < 4; at++) {
+      await p.goto(`${BASE}/tools/app-icon?template=${slug}&look=${at}`);
+      await p.getByRole('img', { name: 'Icon preview' }).waitFor();
+      await p.waitForTimeout(1500); // the background is drawn a moment after the page
+      pics.push(await p.getByRole('img', { name: 'Icon preview' }).evaluate((c) => c.toDataURL()));
+      await card([pics[at]], at ? 480 : 960, at ? 360 : 720, 'webp', `public/tools/icon-${slug}${at ? `-${at + 1}` : ''}.webp`);
+    }
+    await card(pics.slice(0, 3), 1200, 630, 'jpeg', `public/og/icon-${slug}.jpg`);
+  }
+  for (const slug of grids) {
+    await p.goto(`${BASE}/tools/logo-grid/${slug}`);
+    await p.waitForLoadState('networkidle');
+    const png = (await p.locator('[data-picture]').screenshot()).toString('base64');
+    await card([`data:image/png;base64,${png}`], 1200, 630, 'jpeg', `public/og/grid-${slug}.jpg`);
   }
   await ctx.close();
 }
