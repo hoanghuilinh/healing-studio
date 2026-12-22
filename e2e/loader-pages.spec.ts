@@ -1,5 +1,21 @@
 import { axe } from './axe';
 import { expect, test } from '@playwright/test';
+import { LOADER_PAGES } from '../src/data/loader-pages';
+import { isLook } from '../src/tools/loader/loaders';
+
+test('loader pages: every look is one the tool accepts and keeps', () => {
+  for (const p of LOADER_PAGES) p.looks.forEach((l, i) => expect(isLook(l.look), `${p.slug} ${i}`).toBe(true));
+});
+
+test('loaders: with less motion nothing turns, only the whole fades', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const slug of ['orbiting-dots-loader', 'circular-progress-spinner', 'ring-spinner']) {
+    await page.goto(`/tools/loader/${slug}`);
+    const names = await page.evaluate(() => document.querySelector('main')!.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName));
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((n) => !n.endsWith('-fade'))).toEqual([]);
+  }
+});
 
 test('loader pages: all 12 are in the sitemap with their own title, share card, data and code', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();

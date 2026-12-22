@@ -51,7 +51,7 @@ const canvasPng = (c: HTMLCanvasElement) => new Promise<Uint8Array>((res, rej) =
 
 export function AppIconTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<IconSettings>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isIcon) ?? defaultIcon()), ...askedBackground() }));
+  const [set, setSet, hist] = useDraft<IconSettings>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isIcon) ?? defaultIcon()), ...askedBackground() }), isIcon);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [logo, setLogo] = useState<LoadedImage | null>(null);
   const [platforms, setPlatforms] = useState<Platform[]>(['web', 'ios', 'android', 'macos']);

@@ -40,6 +40,7 @@ export const loadOwn = (): Own => ({
 export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'>; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy; loader: Look; /** null: no sounds. */ sound: SoundSettings | null }
 export function kitOf(set: KitSettings, own: Own): Kit {
   const hex = COLOURS.find((c) => c.id === set.colour)?.hex;
+  const sound = (set.sound ?? 'none') === 'none' ? null : set.sound === 'own' ? own.sound ?? SOUND : { ...SOUND, character: set.sound as SoundSettings['character'] };
   return {
     // A ready-made colour may shift a little so that every role reads; the person's own settings stand.
     colour: hex ? { colours: [{ hex }], grey: true, keep: false, notation: 'hex' } : own.colour ?? loadSettings(),
@@ -48,7 +49,8 @@ export function kitOf(set: KitSettings, own: Own): Kit {
     radius: set.radius, dark: set.dark,
     // The kit's own colour, whatever the loader was made in.
     loader: { ...(LOADERS.some((l) => l.id === set.loader) ? { ...LOADER, id: set.loader as Look['id'] } : own.loader ?? LOADER), colour: 'var(--primary)' },
-    sound: (set.sound ?? 'none') === 'none' ? null : set.sound === 'own' ? own.sound ?? SOUND : { ...SOUND, character: set.sound as SoundSettings['character'] },
+    // With every sound left out there is nothing to export.
+    sound: sound && included(sound).length ? sound : null,
   };
 }
 

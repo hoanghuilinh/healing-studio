@@ -36,7 +36,7 @@ export function ColorScaleTool() {
     const saved = loadSettings();
     const linked = fromLink();
     return linked ? { ...saved, colours: linked } : saved;
-  }, isSettings);
+  }, isSettings, true);
   const [picked, setPicked] = useState(0);
   const [view, setView] = useState<'scales' | 'roles' | 'ui'>('scales');
   const [ground, setGround] = useState<Ground>('white');

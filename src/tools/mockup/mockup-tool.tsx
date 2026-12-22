@@ -58,7 +58,7 @@ export function MockupTool() {
   const [m, setM, hist] = useDraft<MockupSettings>(DRAFT_KEY, () => {
     const saved = readStored(DRAFT_KEY, isMockup) ?? defaultMockup();
     return template ? { ...saved, scene: template.scene, tilt: 0, turn: 0, spin: 0 } : saved;
-  });
+  }, isMockup);
   useEffect(() => {
     if (!location.search) return;
     history.replaceState(null, '', location.pathname);
@@ -230,9 +230,9 @@ export function MockupTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Device</h2>
       <Group title="Colour"><Chips label="Device colour" value={m.colour} onChange={(colour) => update({ colour })} options={DEVICE_COLOURS.map((c) => ({ id: c.id, label: c.label }))} /></Group>
-      <Slider label="Turn" value={fromDeg(m.turn)} defaultValue={0.5} format={() => `${m.turn}°`} onChange={(v) => update({ turn: toDeg(v) })} />
-      <Slider label="Tilt" value={fromDeg(m.tilt)} defaultValue={0.5} format={() => `${m.tilt}°`} onChange={(v) => update({ tilt: toDeg(v) })} />
-      <Slider label="Spin" value={fromDeg(m.spin)} defaultValue={0.5} format={() => `${m.spin}°`} onChange={(v) => update({ spin: toDeg(v) })} />
+      <Slider steps={90} label="Turn" value={fromDeg(m.turn)} defaultValue={0.5} format={() => `${m.turn}°`} onChange={(v) => update({ turn: toDeg(v) })} />
+      <Slider steps={90} label="Tilt" value={fromDeg(m.tilt)} defaultValue={0.5} format={() => `${m.tilt}°`} onChange={(v) => update({ tilt: toDeg(v) })} />
+      <Slider steps={90} label="Spin" value={fromDeg(m.spin)} defaultValue={0.5} format={() => `${m.spin}°`} onChange={(v) => update({ spin: toDeg(v) })} />
       <Slider label="Depth" value={m.depth / 100} defaultValue={0.4} onChange={(v) => update({ depth: Math.round(v * 100) })} />
       <Slider label="Shadow" value={m.shadow / 100} defaultValue={0.55} onChange={(v) => update({ shadow: Math.round(v * 100) })} />
     </div>

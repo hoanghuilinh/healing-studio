@@ -157,9 +157,9 @@ export function AdjustSection({ design, className, onParam, onChange, onResetPar
     >
       <div className="flex flex-col gap-4">
         {style.params.map((p, i) => (
-          <Slider key={`${style.id}-${p.key}`} label={p.label} value={values[i]} defaultValue={p.def} format={p.format} onChange={(v) => onParam(i, v)} />
+          <Slider steps={200} key={`${style.id}-${p.key}`} label={p.label} value={values[i]} defaultValue={p.def} format={p.format} onChange={(v) => onParam(i, v)} />
         ))}
-        <Slider label="Motion speed" value={design.speed} defaultValue={0.35} onChange={(v) => onChange({ speed: v })} />
+        <Slider steps={200} label="Motion speed" value={design.speed} defaultValue={0.35} onChange={(v) => onChange({ speed: v })} />
       </div>
     </Section>
   );
@@ -168,7 +168,7 @@ export function AdjustSection({ design, className, onParam, onChange, onResetPar
 export function EffectsSection({ design, className, onChange }: { design: Design; className?: string; onChange: (patch: Partial<Design>) => void }) {
   return (
     <Section title="Effects" className={className}>
-      <Slider label="Grain" value={design.grain} defaultValue={0.15} onChange={(v) => onChange({ grain: v })} />
+      <Slider steps={200} label="Grain" value={design.grain} defaultValue={0.15} onChange={(v) => onChange({ grain: v })} />
     </Section>
   );
 }

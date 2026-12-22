@@ -23,7 +23,7 @@ const PAUSE = 700;
 
 export function EasingTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<MotionSet>(DRAFT_KEY, () => readStored(DRAFT_KEY, isMotionSet) ?? PRESETS[0].set, isMotionSet);
+  const [set, setSet, hist] = useDraft<MotionSet>(DRAFT_KEY, () => readStored(DRAFT_KEY, isMotionSet) ?? PRESETS[0].set, isMotionSet, true);
   const [role, setRole] = useState<RoleId>('enter');
   const [format, setFormat] = useState<EasingFormat>('css');
   const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -62,10 +62,10 @@ export function EasingTool() {
       </Group>
       <CurveEditor motion={m} label={info.label} onCurve={(curve) => update({ curve })} />
       <Group title="Type"><Chips label="Type" value={m.kind} options={KINDS} onChange={(kind) => update({ kind })} /></Group>
-      <Slider label="Duration" value={(m.ms - MS_MIN) / (MS_MAX - MS_MIN)} format={() => `${m.ms} ms`} onChange={(v) => update({ ms: Math.round((MS_MIN + v * (MS_MAX - MS_MIN)) / 10) * 10 })} />
+      <Slider steps={(MS_MAX - MS_MIN) / 10} label="Duration" value={(m.ms - MS_MIN) / (MS_MAX - MS_MIN)} format={() => `${m.ms} ms`} onChange={(v) => update({ ms: Math.round((MS_MIN + v * (MS_MAX - MS_MIN)) / 10) * 10 })} />
       {m.kind === 'spring' ? (
         <>
-          <Slider label="Bounce" value={m.bounce / BOUNCE_MAX} format={() => `${Math.round(m.bounce * 100)}%`} onChange={(v) => update({ bounce: +(v * BOUNCE_MAX).toFixed(2) })} />
+          <Slider steps={Math.round(BOUNCE_MAX * 100)} label="Bounce" value={m.bounce / BOUNCE_MAX} format={() => `${Math.round(m.bounce * 100)}%`} onChange={(v) => update({ bounce: +(v * BOUNCE_MAX).toFixed(2) })} />
           <p className="text-xs text-muted-foreground">Duration is how long the spring feels. It comes fully to rest after {lengthOf(m)} ms.</p>
         </>
       ) : (
@@ -73,7 +73,7 @@ export function EasingTool() {
           <Group title="Shape"><Chips label="Shape" value={shape?.id ?? null} options={CURVES} onChange={(id) => update({ curve: [...CURVES.find((c) => c.id === id)!.curve] })} /></Group>
           {m.curve.map((v, i) => {
             const [a, b] = i % 2 ? [Y_MIN, Y_MAX] : [0, 1];
-            return <Slider key={i} label={HANDLES[i]} value={(v - a) / (b - a)} format={() => v.toFixed(2)} onChange={(x) => { const c = [...m.curve] as Curve; c[i] = +(a + x * (b - a)).toFixed(2); update({ curve: c }); }} />;
+            return <Slider key={i} steps={Math.round((b - a) * 100)} label={HANDLES[i]} value={(v - a) / (b - a)} format={() => v.toFixed(2)} onChange={(x) => { const c = [...m.curve] as Curve; c[i] = +(a + x * (b - a)).toFixed(2); update({ curve: c }); }} />;
           })}
         </>
       )}

@@ -89,7 +89,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const [uploads, setUploads] = useState<LoadedImage[]>([]);
   // A template page opens the tool with ?template=<slug>: the template's video replaces the draft.
   const [template] = useState(() => (variant === 'showcase' ? showcaseTemplateBySlug(new URLSearchParams(location.search).get('template')) : undefined));
-  const [motion, setMotion, hist] = useDraft<Motion>(DRAFT_KEY, () => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? cfg.defaults());
+  const [motion, setMotion, hist] = useDraft<Motion>(DRAFT_KEY, () => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? cfg.defaults(), isMotion);
   useEffect(() => {
     if (!location.search) return;
     const from = new URLSearchParams(location.search).get('from');
@@ -394,7 +394,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
         <span className="text-muted-foreground">Line under the title</span>
         <input className={field} value={scene.subtitle} maxLength={160} onChange={(e) => updateScene({ subtitle: e.target.value })} />
       </label>
-      <Slider label="Length" value={(scene.duration - 1) / 9} defaultValue={2 / 9} format={() => `${scene.duration.toFixed(1)} s`}
+      <Slider steps={18} label="Length" value={(scene.duration - 1) / 9} defaultValue={2 / 9} format={() => `${scene.duration.toFixed(1)} s`}
         onChange={(v) => updateScene({ duration: Math.round((1 + v * 9) * 2) / 2 })} />
       {scene.template !== 'title' && !scene.template.startsWith('logo-') && (
         <Group title="Frame">

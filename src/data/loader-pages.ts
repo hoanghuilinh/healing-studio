@@ -1,6 +1,6 @@
 // Pages for single loaders, at /tools/loader/<slug>. A page opens the tool with
 // ?template=<slug>&look=<n>, which picks the loader and one of its looks.
-import { DEFAULTS, countOf, type LoaderId, type Look } from '@/tools/loader/loaders';
+import { DEFAULTS, type LoaderId, type Look } from '@/tools/loader/loaders';
 
 export interface LoaderPage {
   slug: string;
@@ -20,8 +20,7 @@ const page = (slug: string, id: LoaderId, name: string, looks: LookData[], [intr
   slug, id, intro, uses, tip: { q, a }, title: `${name} generator`,
   description: `Free ${name.toLowerCase()} in your own color, size and speed. Copy the HTML and CSS, or download an animated SVG, a React component or a GIF. No JavaScript, no sign-up.`,
   looks: looks.map(([colour, ground, weight, ms, count]) => {
-    const look: Look = { ...DEFAULTS, id, colour, weight, ms, count: count ?? DEFAULTS.count };
-    return { ground, look: { ...look, count: countOf(look) } };
+    return { ground, look: { ...DEFAULTS, id, colour, weight, ms, count: count ?? DEFAULTS.count } };
   }),
 });
 
@@ -42,7 +41,7 @@ export const LOADER_PAGES: LoaderPage[] = [
     'Short lines around a circle that light up one after another. It looks at home on Apple devices.',
     'iOS and macOS style interfaces, lists that refresh and video players.',
     'How do I make it look like the iOS one?', 'Eight parts, a grey colour, a medium weight and a loop of about one second. On iOS itself, use the system spinner instead: it follows the settings of the person.']),
-  page('bouncing-dots-loader', 'hop', 'Bouncing dots loader', [['#E64980', '#FFF0F6', 0.6, 1000, 3], ['#C9D3FF', '#2B2D5B', 0.4, 1200, 4], ['#2F9E6E', '#EAF7F0', 0.8, 1000, 3], ['#F2B705', '#22223B', 0.5, 900, 5]], [
+  page('bouncing-dots-loader', 'hop', 'Bouncing dots loader', [['#E64980', '#FFF0F6', 0.6, 1000, 3], ['#C9D3FF', '#2B2D5B', 0.4, 1200, 4], ['#2F9E6E', '#EAF7F0', 0.8, 1000, 3], ['#F2B705', '#22223B', 0.5, 880, 5]], [
     'Dots that jump one after the other and then rest for a moment. Friendly, and easy to notice from the corner of the eye.',
     'Chat windows, playful apps, onboarding and products for children.',
     'Is this good for a chat typing indicator?', 'Yes: three dots, a loop of about one second, in a bubble like the other messages. Give it a label such as “Mai is typing” in place of “Loading”.']),
@@ -50,7 +49,7 @@ export const LOADER_PAGES: LoaderPage[] = [
     'Dots that swell and fade in turn, staying where they are. The calmest of the dot loaders.',
     'Chat assistants, text that is being written, and quiet places beside a heading.',
     'What is the difference from bouncing dots?', 'These stay on their line, so they need no extra height and fit in a row of text. Bouncing dots need room above.']),
-  page('bar-loader', 'bars', 'Bar loader', [['#E4572E', '#FFF1EC', 0.5, 1000, 5], ['#7CF5C4', '#0B2E26', 0.3, 900, 7], ['#4C5B8F', '#E9EDFB', 0.9, 1200, 3], ['#FFFFFF', '#7C3AED', 0.5, 1000, 5]], [
+  page('bar-loader', 'bars', 'Bar loader', [['#E4572E', '#FFF1EC', 0.5, 1000, 5], ['#7CF5C4', '#0B2E26', 0.3, 880, 7], ['#4C5B8F', '#E9EDFB', 0.9, 1200, 3], ['#FFFFFF', '#7C3AED', 0.5, 1000, 5]], [
     'Upright bars that rise and fall in a wave, like a sound meter.',
     'Music and podcast players, voice input, and charts that are being drawn.',
     'Can I use it to show that sound is playing?', 'It works as a sign for playing: pause the animation when the sound stops. It does not follow the sound itself.']),
@@ -69,7 +68,7 @@ export const LOADER_PAGES: LoaderPage[] = [
   page('spinning-square-loader', 'tumble', 'Spinning square loader', [['#B45309', '#FFFBEB', 0.5, 1200], ['#F0ABFC', '#3B0764', 0.3, 1000], ['#2563EB', '#EFF6FF', 0.9, 1400], ['#FAFAFA', '#27272A', 0.5, 1200]], [
     'A rounded square that tucks in, turns over and settles, again and again.',
     'Game and crypto interfaces, installers, and brands with a square logo.',
-    'Can I use my logo instead?', 'Yes. Copy the HTML, and put your logo where the rect is. The movement is in the CSS and works on any shape drawn in a 100 by 100 box.']),
+    'Can I use my logo instead?', 'Yes. Copy the HTML, draw your logo in a 100 by 100 box, put it inside one g tag in place of the rect, and give that tag the style attribute the rect had: the movement hangs on it.']),
   page('loading-bar-animation', 'track', 'Loading bar animation', [['#0F7B53', '#E9F8F1', 0.3, 1600], ['#38BDF8', '#0C1A2B', 0.1, 1400], ['#E11D48', '#FFF1F2', 0.8, 1800], ['#A78BFA', '#F5F3FF', 0.4, 1600]], [
     'A short piece slides back and forth along a faint track.',
     'The top of a card or a page, file uploads that are starting, and narrow places.',

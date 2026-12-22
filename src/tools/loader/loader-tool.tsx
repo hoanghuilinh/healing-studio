@@ -24,7 +24,7 @@ export function LoaderTool() {
     // A loader page opens the tool with ?template=<slug>&look=<n>: that loader, looking like that.
     const q = new URLSearchParams(location.search), page = loaderPageBySlug(q.get('template'));
     return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).look : readStored(DRAFT_KEY, isLook) ?? DEFAULTS;
-  }, isLook);
+  }, isLook, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [format, setFormat] = useState<LoaderFormat>('svg');
   const [ground, setGround] = useState<GifGround>('clear');
@@ -84,10 +84,10 @@ export function LoaderTool() {
     <div className="flex flex-col gap-5">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Look</h2>
       <ColourField label="Loader" hex={set.colour} onChange={(colour) => update({ colour })} />
-      <Slider label="Size" value={span(set.size, SIZE)} format={() => `${set.size} px`} defaultValue={span(DEFAULTS.size, SIZE)} onChange={(v) => update({ size: Math.round((SIZE[0] + v * (SIZE[1] - SIZE[0])) / 4) * 4 })} />
+      <Slider steps={(SIZE[1] - SIZE[0]) / 2} label="Size" value={span(set.size, SIZE)} format={() => `${set.size} px`} defaultValue={span(DEFAULTS.size, SIZE)} onChange={(v) => update({ size: Math.round((SIZE[0] + v * (SIZE[1] - SIZE[0])) / 2) * 2 })} />
       <Slider label="Weight" value={set.weight} defaultValue={DEFAULTS.weight} onChange={(weight) => update({ weight: +weight.toFixed(2) })} />
-      <Slider label="One loop" value={span(set.ms, MS)} format={() => `${(set.ms / 1000).toFixed(2)} s`} defaultValue={span(DEFAULTS.ms, MS)} onChange={(v) => update({ ms: Math.round((MS[0] + v * (MS[1] - MS[0])) / 40) * 40 })} />
-      {info.counts && <Slider label="Parts" value={span(countOf(set), info.counts)} format={() => String(countOf(set))} onChange={(v) => update({ count: Math.round(info.counts![0] + v * (info.counts![1] - info.counts![0])) })} />}
+      <Slider steps={(MS[1] - MS[0]) / 40} label="One loop" value={span(set.ms, MS)} format={() => `${(set.ms / 1000).toFixed(2)} s`} defaultValue={span(DEFAULTS.ms, MS)} onChange={(v) => update({ ms: Math.round((MS[0] + v * (MS[1] - MS[0])) / 40) * 40 })} />
+      {info.counts && <Slider steps={info.counts[1] - info.counts[0]} label="Parts" value={span(countOf(set), info.counts)} format={() => String(countOf(set))} onChange={(v) => update({ count: Math.round(info.counts![0] + v * (info.counts![1] - info.counts![0])) })} />}
     </div>
   );
 

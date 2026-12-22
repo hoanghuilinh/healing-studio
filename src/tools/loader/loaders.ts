@@ -67,7 +67,7 @@ export function isLook(v: unknown): v is Look {
   const s = v as Record<string, unknown>;
   const num = (x: unknown, [a, b]: readonly [number, number]) => typeof x === 'number' && x >= a && x <= b;
   return LOADERS.some((l) => l.id === s.id) && /^#[0-9A-F]{6}$/.test(String(s.colour)) && num(s.size, SIZE) && num(s.weight, [0, 1])
-    && Number.isInteger(s.count) && num(s.count, [2, 12]) && num(s.ms, MS) && (s.ms as number) % 40 === 0;
+    && Number.isInteger(s.count) && num(s.count, [1, 12]) && num(s.ms, MS) && (s.ms as number) % 40 === 0;
 }
 
 /** The number of parts this loader uses, from the number asked for. */
@@ -120,8 +120,8 @@ function draw(s: Look): Drawing {
     }
     case 'tumble': {
       const b = 34 + w * 24;
-      // A quarter turn, a rest, and it squeezes as it goes.
-      return { shapes: [{ tag: 'rect', attrs: { x: +(50 - b / 2).toFixed(2), y: +(50 - b / 2).toFixed(2), width: +b.toFixed(2), height: +b.toFixed(2), rx: +(b * 0.24).toFixed(2) }, at: [50, 50] }], pose: (p) => { const q = Math.min(1, p / 0.75), k = 1 - 0.28 * bump(p, 0.75); return { r: 180 * ease(q), sx: k, sy: k }; } };
+      // A whole turn, a rest, and it squeezes as it goes.
+      return { shapes: [{ tag: 'rect', attrs: { x: +(50 - b / 2).toFixed(2), y: +(50 - b / 2).toFixed(2), width: +b.toFixed(2), height: +b.toFixed(2), rx: +(b * 0.24).toFixed(2) }, at: [50, 50] }], pose: (p) => { const q = Math.min(1, p / 0.75), k = 1 - 0.28 * bump(p, 0.75); return { r: 360 * ease(q), sx: k, sy: k }; } };
     }
     case 'track': {
       const h = 6 + w * 14;
@@ -181,7 +181,7 @@ export function styleOf(s: Look, name: string): string {
     moves ? `@keyframes ${name} { ${keyframes(d.pose)} }` : '',
     d.group ? `@keyframes ${name}-turn { ${keyframes(d.group)} }` : '',
     // Less motion: the parts hold still and the whole thing fades gently.
-    `@media (prefers-reduced-motion: reduce) { .${name} [style] { animation: none; } .${name} { animation: ${name}-fade 2s ease-in-out infinite alternate; } }`,
+    `@media (prefers-reduced-motion: reduce) { .${name} [style], .${name} g[style] { animation: none; } .${name} { animation: ${name}-fade 2s ease-in-out infinite alternate; } }`,
     `@keyframes ${name}-fade { from { opacity: 1 } to { opacity: 0.4 } }`,
   ].filter(Boolean).join('\n');
 }

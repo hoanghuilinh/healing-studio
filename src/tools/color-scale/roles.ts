@@ -73,7 +73,7 @@ export function rolesOf(main: Scale, grey: Scale, status: Scale[] = [], accent?:
 /** Everything the roles need: the person's scales, always with a grey, and four status scales. */
 export function paletteOf(set: Pick<Settings, 'colours' | 'grey' | 'keep'>): Palette {
   const status = STATUS.map((s): Scale => ({ name: s.id, shades: makeScale(s.hex, false) }));
-  const scales = scalesOf({ ...set, grey: true }, STATUS.map((s) => s.id));
+  const scales = scalesOf({ ...set, grey: true }, [...STATUS.map((s) => s.id), 'role']); // 'role' is a group of its own in the tokens
   return { scales, status, roles: rolesOf(scales[0], scales[scales.length - 1], status, set.colours.length > 1 ? scales[1] : undefined) };
 }
 

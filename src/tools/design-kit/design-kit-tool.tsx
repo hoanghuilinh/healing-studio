@@ -34,7 +34,7 @@ function Part({ title, tool, href, own, children }: { title: string; tool: strin
 
 export function DesignKitTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<KitSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isKit) ?? DEFAULTS);
+  const [set, setSet, hist] = useDraft<KitSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isKit) ?? DEFAULTS, isKit);
   const [own, setOwn] = useState<Own>(loadOwn);
   const [format, setFormat] = useState<KitFormat>('css');
   // Changes made in another tab show here at once.
@@ -75,7 +75,7 @@ export function DesignKitTool() {
       <Part title="Motion" tool="Easing" href="/tools/easing" own={!!own.motion}><Chips label="Motion" value={set.motion} options={mine(MOTIONS)} onChange={(motion) => update({ motion })} /></Part>
       <Part title="Loader" tool="Loaders" href="/tools/loader" own={!!own.loader}><Chips label="Loader" value={set.loader ?? 'own'} options={mine(LOADERS)} onChange={(loader) => update({ loader })} /></Part>
       <Part title="Sounds" tool="UI sounds" href="/tools/ui-sounds" own={!!own.sound}><Chips label="Sounds" value={set.sound ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(SOUNDS)]} onChange={(sound) => update({ sound })} /></Part>
-      <Slider label="Corners" value={set.radius / RADIUS_MAX} format={() => `${set.radius} px`} defaultValue={DEFAULTS.radius / RADIUS_MAX} onChange={(x) => update({ radius: Math.round(x * RADIUS_MAX) })} />
+      <Slider steps={RADIUS_MAX} label="Corners" value={set.radius / RADIUS_MAX} format={() => `${set.radius} px`} defaultValue={DEFAULTS.radius / RADIUS_MAX} onChange={(x) => update({ radius: Math.round(x * RADIUS_MAX) })} />
     </div>
   );
   const exportPanel = (

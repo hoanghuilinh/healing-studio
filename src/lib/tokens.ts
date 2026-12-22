@@ -14,7 +14,8 @@ export const FORMATS: { id: Format; label: string; file: string; mime: string; n
   { id: 'png', label: 'PNG', file: 'png', mime: 'image/png', note: 'A card with the picture and its colours, ready to post.' },
 ];
 
-export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+/** A name as an identifier. Accents go, letters stay: "Đỏ tươi" is do-tuoi. */
+export const slug = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-');
 
 export function colourText(hex: string, notation: Notation): string {
   if (notation === 'hex') return hex;

@@ -168,3 +168,16 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('colour scales: accents become plain letters, and a colour called Role keeps its scale', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/color-scale');
+  const names = page.getByRole('list', { name: 'Your colours' }).getByRole('textbox');
+  await names.first().fill('Đỏ tươi');
+  await expect(page.getByRole('region', { name: 'CSS code' })).toContainText('--do-tuoi-500:');
+  await names.first().fill('Role');
+  await page.getByRole('checkbox', { name: /Export roles/ }).check();
+  await page.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'Tokens' }).click();
+  const tokens = JSON.parse((await page.getByRole('region', { name: 'Tokens code' }).textContent())!);
+  for (const [, scale, step] of JSON.stringify(tokens.role).matchAll(/\{([a-z0-9-]+)\.(\d+)\}/g)) expect(tokens[scale]?.[step], `${scale}.${step}`).toBeTruthy();
+});

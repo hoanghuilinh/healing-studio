@@ -60,7 +60,7 @@ function Interface({ g, css }: { g: Ground; css: (level: number) => string }) {
 
 export function ShadowTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<ShadowSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isShadow) ?? PRESETS[0].set, isShadow);
+  const [set, setSet, hist] = useDraft<ShadowSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isShadow) ?? PRESETS[0].set, isShadow, true);
   const [view, setView] = useState<'scale' | 'ui'>('scale');
   const [format, setFormat] = useState<ShadowFormat>('css');
   const update = (patch: Partial<ShadowSettings>) => setSet((s) => ({ ...s, ...patch }));
@@ -82,7 +82,7 @@ export function ShadowTool() {
       <Group title="Start from"><Chips label="Start from" value={preset?.id ?? null} options={PRESETS} onChange={(id) => setSet({ ...PRESETS.find((p) => p.id === id)!.set })} /></Group>
       {DIALS.map(({ id, label, text }) => {
         const [a, b] = RANGES[id];
-        return <Slider key={id} label={label} value={(set[id] - a) / (b - a)} format={() => text(set[id])} defaultValue={(PRESETS[0].set[id] - a) / (b - a)}
+        return <Slider key={id} steps={id === 'light' ? b - a : 100} label={label} value={(set[id] - a) / (b - a)} format={() => text(set[id])} defaultValue={(PRESETS[0].set[id] - a) / (b - a)}
           onChange={(v) => update({ [id]: Math.min(b, Math.max(a, +(a + v * (b - a)).toFixed(id === 'light' ? 0 : 3))) })} />;
       })}
       <Group title="Layers"><Chips label="Layers" value={String(set.layers) as '1'} options={LAYERS} onChange={(v) => update({ layers: Number(v) })} /></Group>
