@@ -64,6 +64,15 @@ test('image palette: thin outlines and palettes of single pixels keep their colo
   await expect.poll(async () => (await found.allTextContents()).sort()).toEqual(row);
 });
 
+test('image palette: the same colours when the browser cannot start a worker', async ({ page, browserName }) => {
+  await page.addInitScript(() => { Object.defineProperty(window, 'Worker', { value: class { constructor() { throw new Error('blocked'); } } }); });
+  const p = PALETTE_PAGES[0];
+  await page.goto(`/tools/image-palette?template=${p.slug}&look=0`);
+  const found = page.locator('.stage-ring-label em');
+  await expect(found).toHaveCount(p.colours.length);
+  if (browserName !== 'webkit') expect(await found.allTextContents()).toEqual(p.colours);
+});
+
 test('image palette pages: Tailwind keeps its own black and white', () => {
   const css = toCode([{ name: 'Black', hex: '#0A0A2D' }, { name: 'White', hex: '#FFFFFF' }], 'tailwind', 'hex');
   expect(css).toContain('--color-near-black: #0A0A2D;');

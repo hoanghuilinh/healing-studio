@@ -116,6 +116,25 @@ export async function exportGradientVideo(
   }
 }
 
+/** An even 8 by 8 pattern, -0.5 to 0.5: which pixels take the lighter of two colours. */
+const PATTERN = Float32Array.from({ length: 64 }, (_, i) => {
+  let v = 0;
+  for (let bit = 0; bit < 3; bit++) {
+    const x = (i >> bit) & 1, y = (i >> (3 + bit)) & 1;
+    v = v * 4 + ((x ^ y) * 2 + y);
+  }
+  return (v + 0.5) / 64 - 0.5;
+});
+/** Hides the rings that 256 colours leave in a gradient. A fixed pattern, so still parts do not flicker. */
+function dither(data: Uint8ClampedArray, w: number, strength = 8) {
+  for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+    const x = p % w, y = (p - x) / w, d = PATTERN[(y & 7) * 8 + (x & 7)] * strength;
+    data[i] += d;
+    data[i + 1] += d;
+    data[i + 2] += d;
+  }
+}
+
 /**
  * A looping GIF. GIFs are large, so it is smaller (longest side `maxSide`) and slower (15 fps)
  * than the video; each frame gets its own 256 colours.
@@ -134,7 +153,10 @@ export async function encodeGif(job: ExportJob, maxSide = 720): Promise<Blob> {
       f.draw(i / fps);
       const { data } = f.ctx.getImageData(0, 0, w, h);
       const palette = quantize(data, 256);
-      gif.writeFrame(applyPalette(data, palette), w, h, { palette, delay: 1000 / fps, repeat: 0 });
+      dither(data, w);
+      // GIF counts in hundredths of a second: frames of 6 and 7 of them, so the whole keeps its length.
+      const until = (n: number) => Math.round((n * 100) / fps);
+      gif.writeFrame(applyPalette(data, palette), w, h, { palette, delay: (until(i + 1) - until(i)) * 10, repeat: 0 });
       job.onProgress((i + 1) / frames);
       await breathe();
     }

@@ -77,6 +77,10 @@ test('showcase video: exports MP4 and GIF frame by frame', async ({ page }) => {
   expect(gif.name).toBe('showcase-landscape.gif');
   expect(gif.data.subarray(0, 6).toString()).toBe('GIF89a');
   expect([gif.data.readUInt16LE(6), gif.data.readUInt16LE(8)]).toEqual([720, 405]);
+  // It lasts as long as the video: the delays of its 15 frames, in hundredths of a second, make 1 s.
+  const delays: number[] = [];
+  for (let i = gif.data.indexOf('21f904', 0, 'hex'); i >= 0; i = gif.data.indexOf('21f904', i + 8, 'hex')) if (gif.data[i + 7] === 0) delays.push(gif.data.readUInt16LE(i + 4));
+  expect([delays.length, delays.reduce((a, b) => a + b, 0)]).toEqual([15, 100]);
 });
 
 for (const theme of ['light', 'dark'] as const) {
