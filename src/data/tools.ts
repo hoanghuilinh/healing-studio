@@ -71,7 +71,7 @@ export const TOOLS: ToolCard[] = [
     find: 'animation cubic-bezier spring transition motion curve',
     text: 'Curves and springs for things that enter, leave and move, played on real menus and dialogs. CSS, Tailwind, Motion or SwiftUI.' },
   { slug: 'design-kit', group: 'interface', name: 'Design kit', href: '/tools/design-kit', image: '/tools/design-kit.webp', cta: 'Open the design kit',
-    find: 'design system tokens theme tailwind css variables typography claude cursor',
+    find: 'design system tokens theme tailwind shadcn css variables typography brand claude cursor',
     text: 'Colours by role, type, shadows, corners and motion in one CSS file or Tailwind theme, with a guide for AI coding assistants.' },
   { slug: 'loader', group: 'interface', name: 'Loaders', href: '/tools/loader', image: '/tools/loader.webp', cta: 'Open loaders',
     find: 'spinner loading animation css svg gif progress skeleton',

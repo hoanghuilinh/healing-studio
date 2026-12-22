@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { appFacts, faqFacts, shortTitle, wayFacts, type Question } from '@/lib/seo';
+import { focusRing } from '@/lib/ui';
 import { Breadcrumb, Facts, Questions } from './page-parts';
 
 export interface TemplatePageProps {
@@ -13,6 +14,8 @@ export interface TemplatePageProps {
   tool: { name: string; href: string };
   /** What the tool is opened with, after its address. */
   start?: string;
+  /** The way into the tool, where it is more than a link: it gets the look of one. */
+  open?: (className: string, words: string) => ReactNode;
   slug: string;
   title: string;
   description: string;
@@ -27,7 +30,7 @@ export interface TemplatePageProps {
   others: { slug: string; title: string; image?: { src: string; width: number; height: number }; media?: ReactNode; /** Fill the frame, for pictures that may be cut. */ cover?: boolean }[];
 }
 
-const cta = 'inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const cta = `inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95 ${focusRing}`;
 
 /**
  * The page of one template of a tool (/tools/<tool>/<template>): what it makes, an example, the
@@ -47,7 +50,7 @@ export function TemplatePage(p: TemplatePageProps) {
             <p className="text-lg leading-relaxed text-muted-foreground">{p.intro}</p>
             <p className="text-sm text-muted-foreground"><strong className="font-semibold text-foreground">Good for:</strong> {p.uses}</p>
             <div className="mt-2 flex flex-wrap gap-3">
-              <a href={`${p.tool.href}${p.start ?? `?template=${p.slug}`}`} className={cta}>{words.use}</a>
+              {p.open?.(cta, words.use) ?? <a href={`${p.tool.href}${p.start ?? `?template=${p.slug}`}`} className={cta}>{words.use}</a>}
             </div>
           </div>
           {p.media ?? (p.image && <Image

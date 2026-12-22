@@ -5,7 +5,6 @@ import { useState, type ReactNode } from 'react';
 import { LazyPopover } from '@/components/lazy-popover';
 import { Icon } from '@/components/icon';
 import { ratioText } from '@/engine/color';
-import { ColorPicker } from '@/components/color-picker';
 import { copyText } from '@/lib/copy';
 import { saveBlob } from '@/lib/save';
 import { focusRing } from '@/lib/ui';
@@ -13,13 +12,16 @@ import { addRecent, loadRecent } from '@/state/recent';
 
 export { Check, Chips, Group } from './choices';
 
+/** For a LazyPopover that holds the colour picker. */
+export const picker = () => import('@/components/color-picker');
+
 /** One colour as a wide button that opens the picker. */
 export function ColourField({ label, hex, onChange, disabled }: { label: string; hex: string; onChange: (hex: string) => void; disabled?: boolean }) {
   const [recent, setRecent] = useState<string[]>(loadRecent);
   const [open, setOpen] = useState(false);
   return (
     <LazyPopover
-      open={open} onOpenChange={(o) => { setOpen(o); setRecent(o ? loadRecent() : addRecent(loadRecent(), hex)); }}
+      bring={picker} open={open} onOpenChange={(o) => { setOpen(o); setRecent(o ? loadRecent() : addRecent(loadRecent(), hex)); }}
       side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour"
       trigger={{ disabled, className: `flex h-11 items-center gap-2.5 rounded-full bg-muted pr-4 pl-1.5 text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-40 ${focusRing}`, children: <>
         <span className="size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(127_127_127/0.4)]" style={{ background: hex }} />
@@ -27,19 +29,24 @@ export function ColourField({ label, hex, onChange, disabled }: { label: string;
         <span className="ml-auto font-mono text-xs text-muted-foreground">{hex}</span>
       </> }}
     >
-      <ColorPicker name={label} hex={hex} recent={recent} onChange={onChange} />
+      {({ ColorPicker }) => <ColorPicker name={label} hex={hex} recent={recent} onChange={onChange} />}
     </LazyPopover>
+  );
+}
+
+/** What the design kit does with something of this tool. `query` is what it opens with. */
+export function ToKit({ query, children }: { query?: string; children: ReactNode }) {
+  return (
+    <p className="text-xs text-muted-foreground">
+      {/* A plain link: the tool there reads this one's draft as it opens. */}
+      <a href={`/tools/design-kit${query ? `?${query}` : ''}`} className={`rounded text-foreground underline underline-offset-2 ${focusRing}`}>Design kit</a> {children}
+    </p>
   );
 }
 
 /** Under Export, in the tools whose work the design kit takes. */
 export function InKit({ part, what, rest = 'colours, type, shadows and motion' }: { part?: string; what: string; rest?: string }) {
-  return (
-    <p className="text-xs text-muted-foreground">
-      {/* A plain link: the tool there reads this one's draft as it opens. */}
-      <a href={`/tools/design-kit${part ? `?yours=${part}` : ''}`} className={`rounded text-foreground underline underline-offset-2 ${focusRing}`}>Design kit</a> puts {what} in one file with your {rest}.
-    </p>
-  );
+  return <ToKit query={part && `yours=${part}`}>puts {what} in one file with your {rest}.</ToKit>;
 }
 
 export function CodeBlock({ label, code }: { label: string; code: string }) {

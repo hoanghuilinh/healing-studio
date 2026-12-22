@@ -1,11 +1,13 @@
 // The colours, type, shadows and motion of the other tools, plus corners, as one set of variables, with
 // two classes (skeleton, glass), a loader and sounds beside them.
+import { contrast } from '@/engine/color';
 import { asClass, asUtility } from '@/lib/css-rule';
 import { modes, type DarkBy } from '@/lib/dark-mode';
 import { readStored, toolKey } from '@/lib/storage';
 import { colourText } from '@/lib/tokens';
 import { paletteOf, roleCss, roleGuide, roleTailwind } from '@/tools/color-scale/roles';
-import { DRAFT_KEY as COLOUR_KEY, isSettings, loadSettings, type Settings } from '@/tools/color-scale/settings';
+import { stepOf } from '@/tools/color-scale/scale';
+import { DEFAULTS as COLOUR, DRAFT_KEY as COLOUR_KEY, isSettings, type Settings } from '@/tools/color-scale/settings';
 import { PRESETS as MOTIONS, REDUCED, easingGuide, easingTheme, easingVars, isMotionSet, type MotionSet } from '@/tools/easing/easing';
 import { DEFAULTS as LOADER, DRAFT_KEY as LOADER_KEY, isLook, loaderById, loaderCode, type Look } from '@/tools/loader/loaders';
 import { DRAFT_KEY as GLASS_KEY, PRESETS as GLASS, glassRule, glassVars, isGlass, readingOf, type GlassSettings } from '@/tools/glass/glass';
@@ -24,16 +26,20 @@ export const SOUNDS = CHARACTERS.map(({ id, name }) => ({ id, label: name }));
 export const SIZES = TYPES.map(({ id, label }) => ({ id, label }));
 export const RADIUS_MAX = 24;
 
-/** Each part is 'own', the person's work in that tool, or one of the ready-made ones. Kits from before loaders and sounds have neither: the loader is then 'own' and sounds are 'none'. The same for glass, and for type. */
+/**
+ * Each part is 'own', the person's work in that tool, or one of the ready-made ones; `colour` may also be a colour, as #RRGGBB.
+ * Kits from before loaders and sounds have neither: the loader is then 'own' and sounds are 'none'. The same for glass, and for type.
+ */
 export interface KitSettings { colour: string; shadow: string; motion: string; radius: number; dark: DarkBy; loader?: string; sound?: string; glass?: string; type?: string }
 export const DRAFT_KEY = toolKey('design-kit', 'draft');
 export const DEFAULTS: KitSettings = { colour: 'own', type: 'own', shadow: 'own', motion: 'own', radius: 10, dark: 'system' };
 
 const known = (v: unknown, list: readonly { id: string }[]) => v === 'own' || list.some((x) => x.id === v);
+export const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9A-F]{6}$/.test(v);
 export function isKit(v: unknown): v is KitSettings {
   if (typeof v !== 'object' || !v) return false;
   const s = v as Record<string, unknown>;
-  return known(s.colour, COLOURS) && known(s.shadow, SHADOWS) && known(s.motion, MOTIONS)
+  return (known(s.colour, COLOURS) || isHex(s.colour)) && known(s.shadow, SHADOWS) && known(s.motion, MOTIONS)
     && (s.loader === undefined || known(s.loader, LOADERS)) && (s.sound === undefined || s.sound === 'none' || known(s.sound, SOUNDS))
     && (s.glass === undefined || s.glass === 'none' || known(s.glass, GLASS)) && (s.type === undefined || s.type === 'none' || known(s.type, SIZES))
     && Number.isInteger(s.radius) && (s.radius as number) >= 0 && (s.radius as number) <= RADIUS_MAX && (s.dark === 'system' || s.dark === 'class');
@@ -47,31 +53,54 @@ export const loadOwn = (): Own => ({
   glass: readStored(GLASS_KEY, isGlass), shimmer: readStored(SHIMMER_KEY, isShimmer), type: readStored(TYPE_KEY, isType),
 });
 
-export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'>; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy; loader: Look; /** null: no sounds. */ sound: SoundSettings | null; skeleton: ShimmerSettings; /** null: no glass. */ glass: GlassSettings | null; /** null: no sizes of text. */ type: TypeSettings | null }
+/** For a kit of ready-made parts alone. */
+export const NOTHING: Own = { colour: null, shadow: null, motion: null, loader: null, sound: null, glass: null, shimmer: null, type: null };
+/** What each tool starts with, which is what somebody sees there who has not changed anything. */
+export const STARTS: Own = { colour: COLOUR, shadow: SHADOWS[0].set, motion: MOTIONS[0].set, loader: LOADER, sound: SOUND, glass: GLASS[0].set, shimmer: null, type: TYPE };
+
+/** The kit as it is shown: "yours" stands for something only once it has been made. Until then it is the first of the ready-made ones. */
+export function settled(set: KitSettings, own: Own): KitSettings {
+  const first = <T extends string | undefined>(value: T, mine: unknown, list: readonly { id: string }[]) => (value === 'own' && !mine ? list[0].id : value);
+  return {
+    ...set, colour: first(set.colour, own.colour, COLOURS), type: first(set.type, own.type, SIZES), shadow: first(set.shadow, own.shadow, SHADOWS), motion: first(set.motion, own.motion, MOTIONS),
+    loader: first(set.loader ?? 'own', own.loader, LOADERS), sound: first(set.sound, own.sound, SOUNDS), glass: first(set.glass, own.glass, GLASS),
+  };
+}
+
+export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'> & { exact?: boolean }; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy; loader: Look; /** null: no sounds. */ sound: SoundSettings | null; skeleton: ShimmerSettings; /** null: no glass. */ glass: GlassSettings | null; /** null: no sizes of text. */ type: TypeSettings | null }
 const typeById = (id: string): TypeSettings | undefined => { const set = TYPES.find((t) => t.id === id)?.set; return set && { ...TYPE, ...set }; };
 /** In a kit, text has to read on the glass over anything. */
 const solidEnough = (g: GlassSettings): GlassSettings => ({ ...g, fill: Math.max(g.fill, readingOf(g.light, g.fill).need, readingOf(g.dark, g.fill).need) });
 
-export function kitOf(set: KitSettings, own: Own): Kit {
-  const hex = COLOURS.find((c) => c.id === set.colour)?.hex;
-  const sound = (set.sound ?? 'none') === 'none' ? null : set.sound === 'own' ? own.sound ?? SOUND : { ...SOUND, character: set.sound as SoundSettings['character'] };
+/**
+ * A colour typed into the kit. White text reads on a deep one and black on a bright one, so the main buttons take it exactly as it
+ * is. On those between, such as a mid blue, neither looks right: they take the shade white reads on. So do those too pale for a button.
+ */
+function brand(hex: string): Kit['colour'] {
+  const c = contrast(hex, '#FFFFFF'), deep = c >= 4.5, bright = c < 3;
+  return { colours: [{ hex }], grey: true, keep: deep || bright || stepOf(hex) === 500, exact: deep || (bright && c >= 1.3), notation: 'hex' };
+}
+
+export function kitOf(chosen: KitSettings, own: Own): Kit {
+  const set = settled(chosen, own), hex = COLOURS.find((c) => c.id === set.colour)?.hex;
+  const sound = (set.sound ?? 'none') === 'none' ? null : set.sound === 'own' ? own.sound : { ...SOUND, character: set.sound as SoundSettings['character'] };
   // A ready-made colour may shift a little so that every role reads; the person's own settings stand.
-  const colour: Kit['colour'] = hex ? { colours: [{ hex }], grey: true, keep: false, notation: 'hex' } : own.colour ?? loadSettings();
+  const colour: Kit['colour'] = hex ? { colours: [{ hex }], grey: true, keep: false, notation: 'hex' } : isHex(set.colour) ? brand(set.colour) : own.colour!;
   const role = (id: string) => paletteOf(colour).roles.find((r) => r.id === id)!;
-  const fill = role('fill'), surface = role('surface');
+  const fill = role('fill'), surface = role('surface'), primary = role('primary');
   return {
     colour,
-    shadow: SHADOWS.find((p) => p.id === set.shadow)?.set ?? own.shadow ?? SHADOWS[0].set,
-    motion: MOTIONS.find((p) => p.id === set.motion)?.set ?? own.motion ?? MOTIONS[0].set,
+    shadow: SHADOWS.find((p) => p.id === set.shadow)?.set ?? own.shadow!,
+    motion: MOTIONS.find((p) => p.id === set.motion)?.set ?? own.motion!,
     radius: set.radius, dark: set.dark,
-    // The kit's own colour, whatever the loader was made in.
-    loader: { ...(LOADERS.some((l) => l.id === set.loader) ? { ...LOADER, id: set.loader as Look['id'] } : own.loader ?? LOADER), colour: 'var(--primary)' },
+    // The kit's own colour, whatever the loader was made in. Too bright to be seen on white, it takes the shade links have.
+    loader: { ...(LOADERS.some((l) => l.id === set.loader) ? { ...LOADER, id: set.loader as Look['id'] } : own.loader!), colour: contrast(primary.light.hex, surface.light.hex) < 3 ? 'var(--link)' : 'var(--primary)' },
     // With every sound left out there is nothing to export.
     sound: sound && included(sound).length ? sound : null,
     // The pace of the person's own skeleton, if that is what they last made there; the kit's own greys.
     skeleton: { ...(own.shimmer?.kind === 'skeleton' ? own.shimmer : KINDS[0].set), light: fill.light.hex, dark: fill.dark.hex },
-    glass: (set.glass ?? 'none') === 'none' ? null : solidEnough({ ...(GLASS.find((g) => g.id === set.glass)?.set ?? own.glass ?? GLASS[0].set), light: surface.light.hex, dark: surface.dark.hex }),
-    type: (set.type ?? 'none') === 'none' ? null : typeById(set.type!) ?? own.type ?? TYPE,
+    glass: (set.glass ?? 'none') === 'none' ? null : solidEnough({ ...(GLASS.find((g) => g.id === set.glass)?.set ?? own.glass!), light: surface.light.hex, dark: surface.dark.hex }),
+    type: (set.type ?? 'none') === 'none' ? null : typeById(set.type!) ?? own.type,
   };
 }
 
