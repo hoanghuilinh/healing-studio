@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { ToolPoster } from '@/components/tool-shell';
+import { ToolPoster } from '@/components/tool-poster';
 import { LogoGridTool } from '@/tools/logo-grid/logo-grid-tool';
 
 // Reads localStorage and the clipboard as soon as it renders: browser only.

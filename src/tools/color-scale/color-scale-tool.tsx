@@ -154,7 +154,7 @@ export function ColorScaleTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Colour scales" history={hist} share={set} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
+      <ToolHeader name="Colour scales" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout

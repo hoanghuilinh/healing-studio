@@ -50,7 +50,36 @@ export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v
     return () => window.removeEventListener('hashchange', read);
   }, [links, check, set]);
 
-  return [value, set, hist] as const;
+  const draft: Draft = { ...hist, key, value, links, accepts: check, load: (v) => { if (check(v)) set(v); } };
+  return [value, set, draft] as const;
 }
 
-export type History = ReturnType<typeof useUndoable>[2];
+/** A tool's settings as its header needs them: undo and redo, versions to keep, a link to send. */
+export interface Draft {
+  undo: () => void;
+  redo: () => void;
+  forget: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  key: string;
+  value: unknown;
+  links: boolean;
+  accepts: (v: unknown) => boolean;
+  load: (v: unknown) => void;
+}
+
+export interface Saved { id: string; name: string; at: number; value: unknown }
+export const MAX_SAVED = 30;
+/** gs-shadow-draft-v1 keeps its versions under gs-shadow-saved-v1. */
+const savedKey = (d: Draft) => d.key.replace('-draft-', '-saved-');
+const isList = (v: unknown): v is unknown[] => Array.isArray(v);
+
+/** The versions kept of a tool's settings, newest first. Ones the tool can no longer read are left out. */
+export function readSaved(d: Draft): Saved[] {
+  return (readStored(savedKey(d), isList) ?? []).filter((v): v is Saved => {
+    const s = v as Partial<Saved> | null;
+    return typeof s === 'object' && !!s && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.at === 'number' && d.accepts(s.value);
+  });
+}
+/** False when the browser would not store it. */
+export const writeSaved = (d: Draft, list: Saved[]) => writeStored(savedKey(d), list);

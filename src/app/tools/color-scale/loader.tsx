@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { ToolPoster } from '@/components/tool-shell';
+import { ToolPoster } from '@/components/tool-poster';
 import { ColorScaleTool } from '@/tools/color-scale/color-scale-tool';
 
 // Reads localStorage as soon as it renders: browser only.

@@ -430,7 +430,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name={cfg.name} history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
+      <ToolHeader name={cfg.name} history={hist} pictures theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="max-lg:hidden">{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"

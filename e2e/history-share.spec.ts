@@ -1,3 +1,4 @@
+import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 
 /** One control of a tool that changes its settings: how to read it, and how to change it. */
@@ -9,7 +10,8 @@ function control(page: Page, tool: string) {
   }
   if (tool === 'image-palette') {
     const chips = main.locator('button[aria-pressed]');
-    return { read: async () => (await chips.evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed')))).join(), change: () => main.locator('button[aria-pressed=false]:visible').first().click() };
+    // evaluateAll does not wait for the tool to be there, the way a click does.
+    return { read: async () => { await chips.first().waitFor({ state: 'attached' }); return (await chips.evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed')))).join(); }, change: () => main.locator('button[aria-pressed=false]:visible').first().click() };
   }
   // The first slider of the video tools is the time.
   const slider = tool === 'showcase-video' || tool === 'logo-intro' ? main.getByRole('slider', { name: 'Length' }) : main.getByRole('slider').first();
@@ -49,6 +51,7 @@ for (const tool of ['color-scale', 'easing', 'loader', 'pattern', 'shadow', 'ui-
     await change();
     await expect.poll(read).not.toBe(start);
     const sent = await read();
+    await page.getByRole('button', { name: 'Save and share' }).click();
     await page.getByRole('button', { name: 'Copy link' }).click();
     const link = await page.evaluate(() => navigator.clipboard.readText());
     expect(link).toContain(`/tools/${tool}#s=`);
@@ -106,3 +109,44 @@ test('a link never costs you your own work: undo brings it back; a change to the
   await page.reload();
   await expect(page.getByRole('region', { name: 'SVG code' })).toContainText('#F4C95D');
 });
+
+for (const tool of TOOLS) {
+  test(`versions: ${tool} keeps, opens, deletes and brings back`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/tools/${tool}`);
+    const { read, change } = control(page, tool), start = await read(), menu = page.getByRole('button', { name: 'Save and share' });
+    await menu.click();
+    await page.getByRole('textbox', { name: 'Name of this version' }).fill('First idea');
+    await page.keyboard.press('Enter');
+    const saved = page.getByRole('list', { name: 'Saved versions' }).getByRole('listitem');
+    await expect(saved).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await change();
+    await expect.poll(read).not.toBe(start);
+    await page.reload();
+    await menu.click();
+    await saved.getByRole('button', { name: /^First idea/ }).click();
+    await expect.poll(read).toBe(start);
+    await page.getByRole('banner').getByRole('button', { name: /^Undo/ }).click();
+    await expect.poll(read).not.toBe(start);
+    await menu.click();
+    await page.getByRole('button', { name: 'Delete First idea' }).click();
+    await expect(saved).toHaveCount(0);
+    await page.locator('[data-sonner-toast]').getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => /-saved-v1$/.test(k)).map((k) => JSON.parse(localStorage.getItem(k)!).length).join())).toBe('1');
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`versions: the menu fits a phone and passes axe, ${theme}`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/tools/shadow');
+    await page.getByRole('button', { name: 'Save and share' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Delete Version 1' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+    expect((await axe(page)).violations.map((v) => v.id)).toEqual([]);
+  });
+}
