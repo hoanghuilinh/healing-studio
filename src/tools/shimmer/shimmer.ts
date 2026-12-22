@@ -80,12 +80,17 @@ export const SHIMMER_FORMATS: { id: ShimmerFormat; label: string; file: string; 
   { id: 'guide', label: 'AI guide', file: 'md', mime: 'text/markdown', note: 'The code and when to use it, for Claude, Cursor or any coding assistant.' },
 ];
 
-function rule(s: ShimmerSettings): Rule {
+export function shimmerVars(s: ShimmerSettings, dark: boolean) {
+  const c = coloursOf(s, dark);
+  return [`shimmer-base: ${c.base.toLowerCase()}`, `shimmer-light: ${c.light.toLowerCase()}`, ...(s.kind === 'button' ? [`shimmer-label: ${c.label.toLowerCase()}`] : [])];
+}
+
+export function shimmerRule(s: ShimmerSettings, radius = '6px'): Rule {
   const text = s.kind === 'text';
   return {
     set: [
       `background: ${imageOf(s)} 100% 0 / 400% 100% no-repeat`,
-      ...(text ? ['-webkit-background-clip: text', 'background-clip: text', 'color: transparent'] : s.kind === 'button' ? ['color: var(--shimmer-label)'] : ['border-radius: 6px']),
+      ...(text ? ['-webkit-background-clip: text', 'background-clip: text', 'color: transparent'] : s.kind === 'button' ? ['color: var(--shimmer-label)'] : [`border-radius: ${radius}`]),
       `animation: shimmer ${loopOf(s)}ms linear infinite`,
     ],
     when: [
@@ -127,10 +132,9 @@ const USE: Record<Kind, { html: string; rules: string[] }> = {
 
 export function shimmerCode(s: ShimmerSettings, format: ShimmerFormat): string {
   const { name } = kindById(s.kind);
-  const vars = (dark: boolean) => { const c = coloursOf(s, dark); return [`shimmer-base: ${c.base.toLowerCase()}`, `shimmer-light: ${c.light.toLowerCase()}`, ...(s.kind === 'button' ? [`shimmer-label: ${c.label.toLowerCase()}`] : [])]; };
-  const root = modes(vars(false), vars(true), s.darkBy);
-  if (format === 'css') return `${root}\n${asClass(name, rule(s))}\n${framesOf(s)}\n`;
-  if (format === 'tailwind') return `@import "tailwindcss";\n\n${root}\n${asUtility(name, rule(s))}\n${framesOf(s)}\n`;
+  const root = modes(shimmerVars(s, false), shimmerVars(s, true), s.darkBy);
+  if (format === 'css') return `${root}\n${asClass(name, shimmerRule(s))}\n${framesOf(s)}\n`;
+  if (format === 'tailwind') return `@import "tailwindcss";\n\n${root}\n${asUtility(name, shimmerRule(s))}\n${framesOf(s)}\n`;
   const use = USE[s.kind];
   return `# Shimmer: ${kindById(s.kind).label.toLowerCase()}
 
