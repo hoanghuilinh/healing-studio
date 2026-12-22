@@ -7,8 +7,9 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { PALETTES } from '@/data/palettes';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { DUOTONES, applyEffects, defaultEffects, isEffects, type Effects } from './effects';
@@ -51,7 +52,7 @@ function Swatch({ colours }: { colours: string[] }) {
 
 export function ImageEffectsTool() {
   const [theme, setTheme] = useTheme();
-  const [fx, setFx] = useState<Effects>(() => readStored(DRAFT_KEY, isEffects) ?? defaultEffects());
+  const [fx, setFx, hist] = useDraft<Effects>(DRAFT_KEY, () => readStored(DRAFT_KEY, isEffects) ?? defaultEffects());
   const [picture, setPicture] = useState<LoadedImage | null>(null);
   const [sample, setSample] = useState<HTMLImageElement | null>(null);
   const [format, setFormat] = useState<Format>('image/png');
@@ -62,7 +63,6 @@ export function ImageEffectsTool() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const update = (patch: Partial<Effects>) => setFx((e) => ({ ...e, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, fx); }, [fx]);
 
   // Until a picture is added, effects show on a sample: the screenshot studio's own picture.
   useEffect(() => {
@@ -249,8 +249,7 @@ export function ImageEffectsTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Image effects">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Image effects" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"

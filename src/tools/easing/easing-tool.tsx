@@ -7,8 +7,9 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary } from '@/lib/ui';
 import { CurveEditor } from './curve-editor';
 import { BOUNCE_MAX, CURVES, EASING_FORMATS, MS_MAX, MS_MIN, PRESETS, ROLES, Y_MAX, Y_MIN, easingCode, easingCss, isMotionSet, lengthOf, type Curve, type EasingFormat, type Motion, type MotionSet, type RoleId } from './easing';
@@ -22,13 +23,12 @@ const PAUSE = 700;
 
 export function EasingTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<MotionSet>(() => readStored(DRAFT_KEY, isMotionSet) ?? PRESETS[0].set);
+  const [set, setSet, hist] = useDraft<MotionSet>(DRAFT_KEY, () => readStored(DRAFT_KEY, isMotionSet) ?? PRESETS[0].set, isMotionSet);
   const [role, setRole] = useState<RoleId>('enter');
   const [format, setFormat] = useState<EasingFormat>('css');
   const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [speed, setSpeed] = useState<'1' | '0.25'>('1');
   const [open, setOpen] = useState(true);
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
 
   // Everything opens, rests, closes, rests. Paused, it stays open.
   const longest = Math.max(...ROLES.map((r) => lengthOf(set[r.id])));
@@ -115,8 +115,7 @@ export function EasingTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Easing">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Easing" history={hist} share={set} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout

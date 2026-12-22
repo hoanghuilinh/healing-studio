@@ -38,7 +38,7 @@ test('showcase video: scenes draw over time; add, move and remove scenes; settin
   await expect(scenes.getByRole('listitem').first()).toContainText('Scroll');
   await page.getByRole('button', { name: 'Remove scene' }).click();
   await expect(scenes.getByRole('listitem')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(scenes.getByRole('listitem')).toHaveCount(4);
 
   await page.reload();

@@ -1,14 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { LEVELS, PRESETS, RANGES, SHADOW_FORMATS, isShadow, layersOf, shadowCode, shadowCss, type Dial, type ShadowFormat, type ShadowSettings } from './shadow';
 
@@ -59,10 +60,9 @@ function Interface({ g, css }: { g: Ground; css: (level: number) => string }) {
 
 export function ShadowTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<ShadowSettings>(() => readStored(DRAFT_KEY, isShadow) ?? PRESETS[0].set);
+  const [set, setSet, hist] = useDraft<ShadowSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isShadow) ?? PRESETS[0].set, isShadow);
   const [view, setView] = useState<'scale' | 'ui'>('scale');
   const [format, setFormat] = useState<ShadowFormat>('css');
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
   const update = (patch: Partial<ShadowSettings>) => setSet((s) => ({ ...s, ...patch }));
 
   const f = SHADOW_FORMATS.find((x) => x.id === format)!;
@@ -126,8 +126,7 @@ export function ShadowTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Shadows">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Shadows" history={hist} share={set} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout

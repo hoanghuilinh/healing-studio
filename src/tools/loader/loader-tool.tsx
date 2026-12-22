@@ -8,8 +8,9 @@ import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { wantsLightText } from '@/engine/color';
-import { readStored, writeStored } from '@/lib/storage';
+import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { loaderPageBySlug } from '@/data/loader-pages';
 import { Live } from './live';
@@ -19,17 +20,16 @@ const GROUNDS = [{ id: 'clear', label: 'See-through' }, { id: 'white', label: 'W
 
 export function LoaderTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<Look>(() => {
+  const [set, setSet, hist] = useDraft<Look>(DRAFT_KEY, () => {
     // A loader page opens the tool with ?template=<slug>&look=<n>: that loader, looking like that.
     const q = new URLSearchParams(location.search), page = loaderPageBySlug(q.get('template'));
     return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).look : readStored(DRAFT_KEY, isLook) ?? DEFAULTS;
-  });
+  }, isLook);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [format, setFormat] = useState<LoaderFormat>('svg');
   const [ground, setGround] = useState<GifGround>('clear');
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
   const update = (patch: Partial<Look>) => setSet((s) => ({ ...s, ...patch }));
 
   const info = loaderById(set.id), f = LOADER_FORMATS.find((x) => x.id === format)!;
@@ -107,8 +107,7 @@ export function LoaderTool() {
   const ink = wantsLightText(set.colour) ? '#FFFFFF' : '#17141F';
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Loaders">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Loaders" history={hist} share={set} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       {/* Pause stops every loader on the page, the small ones in the list included. */}

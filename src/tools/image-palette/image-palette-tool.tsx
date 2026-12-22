@@ -6,8 +6,9 @@ import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { lightness, rgbToHex } from '@/engine/color';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { MAX_SCALES } from '@/tools/color-scale/scale';
@@ -64,7 +65,7 @@ interface Moved { key: string; picks: Record<number, Pick> }
 
 export function ImagePaletteTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<Settings>(() => readStored(DRAFT_KEY, isSettings) ?? DEFAULTS);
+  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSettings) ?? DEFAULTS);
   const [picture, setPicture] = useState<LoadedImage | null>(null);
   const [sample, setSample] = useState<HTMLImageElement | null>(null);
   const [moved, setMoved] = useState<Moved>({ key: '', picks: {} });
@@ -74,7 +75,6 @@ export function ImagePaletteTool() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
 
   // Until a picture is added, the colours of a small landscape are shown.
   useEffect(() => {
@@ -278,8 +278,7 @@ export function ImagePaletteTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Image palette">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Image palette" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"

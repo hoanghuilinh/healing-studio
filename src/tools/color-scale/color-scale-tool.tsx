@@ -9,15 +9,15 @@ import { Icon } from '@/components/icon';
 import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { contrast, normaliseHex, randomHex } from '@/engine/color';
-import { writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { colourText } from '@/lib/tokens';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { addRecent, loadRecent } from '@/state/recent';
 import { RolesView } from './roles-view';
 import { colourCode, paletteOf } from './roles';
 import { MAX_SCALES, grade, ratioText } from './scale';
-import { DRAFT_KEY, FORMATS, loadSettings, scalesOf, type Settings } from './settings';
+import { DRAFT_KEY, FORMATS, isSettings, loadSettings, scalesOf, type Settings } from './settings';
 import { UiPreview, inkOn } from './ui-preview';
 
 /** Colours handed over in the address, from the image palette: #c=3A5BFF-F07C7C. */
@@ -32,18 +32,17 @@ const GROUNDS: { id: Ground; label: string }[] = [{ id: 'white', label: 'White' 
 
 export function ColorScaleTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<Settings>(() => {
+  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => {
     const saved = loadSettings();
     const linked = fromLink();
     return linked ? { ...saved, colours: linked } : saved;
-  });
+  }, isSettings);
   const [picked, setPicked] = useState(0);
   const [view, setView] = useState<'scales' | 'roles' | 'ui'>('scales');
   const [ground, setGround] = useState<Ground>('white');
   const [recent, setRecent] = useState<string[]>(loadRecent);
 
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
   useEffect(() => { if (location.hash) history.replaceState(null, '', location.pathname); }, []);
 
   const setColour = (i: number, patch: Partial<Settings['colours'][number]>) => update({ colours: set.colours.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
@@ -155,8 +154,7 @@ export function ColorScaleTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Colour scales">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Colour scales" history={hist} share={set} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout

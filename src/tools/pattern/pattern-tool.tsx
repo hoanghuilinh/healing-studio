@@ -9,8 +9,9 @@ import { ColourField, Group } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { randomHex } from '@/engine/color';
 import { patternPageBySlug } from '@/data/pattern-pages';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing } from '@/lib/ui';
 import { PATTERNS, SIZE_MAX, SIZE_MIN, defaultPattern, fillCanvas, isPattern, patternById, tileCanvas, tileSvg, tileUrl, type PatternSettings } from './pattern';
 
@@ -27,13 +28,13 @@ const CHECKER = { backgroundImage: 'conic-gradient(rgb(127 127 127 / 0.18) 25%, 
 
 export function PatternTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<PatternSettings>(() => {
+  const [set, setSet, hist] = useDraft<PatternSettings>(DRAFT_KEY, () => {
     // A pattern page opens the tool with ?template=<slug>&look=<n>: that pattern, in those colours.
     const q = new URLSearchParams(location.search), page = patternPageBySlug(q.get('template'));
     if (!page) return readStored(DRAFT_KEY, isPattern) ?? defaultPattern();
     const [ink, ground] = page.looks[Number(q.get('look'))] ?? page.looks[0], { size, weight } = patternById(page.id);
     return { id: page.id, ink, ground, clear: false, size, weight, seed: 1 };
-  });
+  }, isPattern);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [output, setOutput] = useState<Output>('svg');
   const [busy, setBusy] = useState(false);
@@ -44,7 +45,6 @@ export function PatternTool() {
   const out = outputs.find((o) => o.id === output) ?? outputs[0];
 
   const update = (patch: Partial<PatternSettings>) => setSet((s) => ({ ...s, ...patch }));
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
 
   const tile = useMemo(() => tileUrl(set), [set]);
   const css = texture
@@ -158,8 +158,7 @@ export function PatternTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Patterns">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="Patterns" history={hist} share={set} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{shuffleButton}{cssButton(false)}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout

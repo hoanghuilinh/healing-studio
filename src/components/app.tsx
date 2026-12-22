@@ -14,6 +14,7 @@ import {
   addColour, decodeShare, defaultDesign, encodeShare, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, loadDraft, loadSaved, paramsOf,
   finishOf, removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from '@/state/design';
+import { isTyping } from '@/state/draft';
 import { useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
 import { exportGradientVideo, type VideoFormat } from '@/lib/motion/export';
@@ -435,7 +436,7 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') return; // handled below
       const t = e.target as HTMLElement | null;
-      if (t?.closest('input, textarea, select, [contenteditable], [role=dialog], [data-slot=popover-content]')) return;
+      if (isTyping(t)) return;
       const k = e.key.toLowerCase();
       const mod = e.metaKey || e.ctrlKey;
       const { copy: copyNow, hist: h, copySize: size, update: patch, motion } = keys.current;

@@ -8,8 +8,9 @@ import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
-import { readStored, writeStored } from '@/lib/storage';
+import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { playSounds, stopSounds } from './play';
 import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, RATE, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
@@ -35,12 +36,11 @@ function outline(samples: Float32Array): string {
 
 export function UiSoundsTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet] = useState<SoundSettings>(() => readStored(DRAFT_KEY, isSounds) ?? DEFAULTS);
+  const [set, setSet, hist] = useDraft<SoundSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSounds) ?? DEFAULTS, isSounds);
   const [picked, setPicked] = useState<SoundId>('tap');
   const [playing, setPlaying] = useState<SoundId | null>(null);
   const [format, setFormat] = useState<SoundFormat>('script');
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
   useEffect(() => () => { timers.current.forEach(clearTimeout); stopSounds(); }, []);
 
   const update = (patch: Partial<SoundSettings>) => setSet((s) => ({ ...s, ...patch }));
@@ -123,8 +123,7 @@ export function UiSoundsTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="UI sounds">
-        <ThemeButton theme={theme} onTheme={setTheme} />
+      <ToolHeader name="UI sounds" history={hist} share={set} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout

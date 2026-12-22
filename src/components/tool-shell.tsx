@@ -4,6 +4,9 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { focusRing, iconBtn } from '@/lib/ui';
 import type { Theme } from '@/lib/theme';
+import { copyText } from '@/lib/copy';
+import { shareLink } from '@/lib/share';
+import { REDO_KEYS, UNDO_KEYS, type History } from '@/state/draft';
 import { Icon } from './icon';
 
 /** The logo and name. It always goes home, to the list of tools. */
@@ -30,14 +33,27 @@ export function ThemeButton({ theme, onTheme }: { theme: Theme; onTheme: (t: The
   );
 }
 
-/** Header of a tool: logo, the tool's name (the page's h1), then the tool's own actions. */
-export function ToolHeader({ name, children }: { name: string; children?: ReactNode }) {
+/**
+ * Header of a tool: logo, the tool's name (the page's h1), undo and redo, a link to these settings
+ * for tools whose work is all settings (`share`), then the tool's own actions.
+ */
+export function ToolHeader({ name, history, share, theme, children }: { name: string; history?: History; share?: unknown; theme?: ReactNode; children?: ReactNode }) {
   return (
     <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-2.5">
       <Brand compact />
       <span aria-hidden="true" className="text-muted-foreground">/</span>
       <h1 className="min-w-0 truncate text-[15px] font-medium">{name}</h1>
       <div className="flex-1" />
+      <div className="flex flex-none items-center">
+        {history && (
+          <>
+            <button className={iconBtn} onClick={history.undo} disabled={!history.canUndo} aria-label={`Undo (${UNDO_KEYS})`} title={`Undo (${UNDO_KEYS})`}><Icon name="undo" /></button>
+            <button className={iconBtn} onClick={history.redo} disabled={!history.canRedo} aria-label={`Redo (${REDO_KEYS})`} title={`Redo (${REDO_KEYS})`}><Icon name="redo" /></button>
+          </>
+        )}
+        {share !== undefined && <button className={iconBtn} onClick={() => copyText(shareLink(share), 'Link copied. It opens this tool with these settings.')} aria-label="Copy link" title="Copy a link to these settings"><Icon name="link" /></button>}
+        {theme}
+      </div>
       {children}
     </header>
   );
@@ -70,7 +86,7 @@ export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode
         {panels.map((p) => (
           <button
             key={p.id}
-            className={`h-9 flex-1 rounded-full text-sm font-medium ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
+            className={`h-9 flex-auto rounded-full px-2 text-sm font-medium ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
             onClick={() => setTab(p.id)}
             aria-pressed={tab === p.id}
           >
