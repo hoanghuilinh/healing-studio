@@ -1,0 +1,52 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const title = (page: Page) => page.locator('input[maxlength="120"]').first();
+const canvas = (page: Page) => page.locator('canvas').first();
+/** How far the words reach: the first and last column with near-white pixels, 0 to 1. */
+const reach = (page: Page) => canvas(page).evaluate((c: HTMLCanvasElement) => {
+  const { width: w, height: h } = c, d = c.getContext('2d')!.getImageData(0, 0, w, h).data;
+  let from = w, to = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (Math.min(d[i], d[i + 1], d[i + 2]) < 250) continue;
+    const x = (i / 4) % w;
+    from = Math.min(from, x); to = Math.max(to, x);
+  }
+  return [from / w, to / w];
+});
+
+async function open(page: Page) {
+  await page.goto('/tools/screenshot');
+  await page.getByRole('button', { name: 'Social image' }).click();
+}
+
+test('Vietnamese titles are drawn in one font', async ({ page }) => {
+  await open(page);
+  await title(page).fill('Đẹp, nhẹ, ổn định');
+  // Once the font's Vietnamese part is in, any later drawing has it: the line must already be as wide as that.
+  await page.evaluate(() => document.fonts.load(`700 40px ${getComputedStyle(document.body).fontFamily.split(',')[0]}`, 'Đẹp, nhẹ, ổn định'));
+  await page.waitForTimeout(500);
+  const [, shown] = await reach(page);
+  await title(page).fill('Plain');
+  await expect.poll(async () => (await reach(page))[1]).not.toBe(shown);
+  await title(page).fill('Đẹp, nhẹ, ổn định');
+  await page.waitForTimeout(500);
+  // Letters from another font make the line about a twentieth narrower.
+  expect(Math.abs((await reach(page))[1] - shown)).toBeLessThan(0.008);
+});
+
+test('long words and scripts without spaces stay inside the picture', async ({ page }) => {
+  await open(page);
+  for (const words of [
+    'ブラウザだけで使える無料のデザインツールで美しいグラデーションを作成しましょう',
+    'เครื่องมือออกแบบฟรีที่ทำงานในเบราว์เซอร์ของคุณโดยไม่ต้องติดตั้งอะไรเลย',
+    'https://example.com/a-very-long-address-that-nobody-would-type-but-people-paste-all-the-time-into-boxes',
+    'W'.repeat(120),
+  ]) {
+    await title(page).fill(words);
+    await page.waitForTimeout(300);
+    const [from, to] = await reach(page);
+    expect(from, words).toBeGreaterThan(0.03);
+    expect(to, words).toBeLessThan(0.97);
+    expect(to, words).toBeGreaterThan(0.6);
+  }
+});

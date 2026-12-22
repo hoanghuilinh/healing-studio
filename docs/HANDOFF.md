@@ -69,6 +69,8 @@
 
 **Mở file tải về của các công cụ còn lại (22/12):** mọi định dạng tải về của 13 công cụ (Mockup, Screenshot studio, App icon, Wallpapers...) đọc được bằng Pillow, zipfile và bộ đọc XML, JSON; 18 hoạ tiết không có đường nối. Thêm cỡ GIF (360, 540, 720), chỉ giữ trong phiên. Vẽ lại `sample-phone.webp` và các ảnh dùng nó, vì ảnh cũ chụp giao diện điện thoại trước khi sửa; ảnh mới chừa thanh trạng thái để camera của khung không đè lên tên.
 
+**Chữ vẽ lên canvas (22/12):** mọi chỗ dùng `src/lib/text.ts`. Inter tải theo từng bảng chữ, canvas không tự chờ, nên trước đây tiếng Việt bị lẫn font có chân: `useCanvasFont` nạp đúng phần cần cho chữ đang gõ rồi vẽ lại, `loadCanvasFont` chờ trước khi xuất. `fitText` ngắt dòng cho tiếng Nhật, Trung, Thái (`Intl.Segmenter`), bẻ link dài, thêm dấu ba chấm khi vẫn không vừa; `fillLine` đặt chiều đọc cho tiếng Ả Rập, Do Thái.
+
 **Ảnh người dùng đưa vào (22/12):** thử 16 file khó (ảnh iPhone xoay, CMYK, GIF động, 400x12000, 108 triệu điểm ảnh, file cụt...). `loadImageFile` nhận thêm AVIF và HEIC (chỉ Safari đọc được HEIC; nơi khác báo lưu thành JPG); nút chọn file cố ý không ghi HEIC để iPhone tự đổi sang JPG. SVG thiếu `xmlns` được thêm, SVG nhỏ hơn 512px được mở ở 1024px. Thả file không dùng được thì có thông báo.
 
 **Firefox và máy không có WebGL (22/12):** thử bằng Firefox 162 (bản conda-forge, qua Xvfb): 19 công cụ mở không lỗi, 17 công cụ tải file đúng, gồm cả MP4. CI có thêm phần `firefox`, chỉ chạy `downloads` và `no-webgl`. Không có WebGL thì Showcase, Logo intro, Mockup hiện `NO_WEBGL` thay vì sập hoặc để trống.
