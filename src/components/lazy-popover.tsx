@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
 type Ui = typeof import('@/components/ui/popover');
 const load = (): Promise<Ui> => import('@/components/ui/popover');
+/** The button pressed last: a slow connection must not open them all at once. */
+let latest: HTMLElement | null = null;
 const warm = () => { load().catch(() => {}); };
 
 /**
@@ -19,10 +21,23 @@ export function LazyPopover({ trigger, open, onOpenChange, children, ...content 
   children: ReactNode;
 } & Pick<ComponentProps<Ui['PopoverContent']>, 'align' | 'side' | 'className' | 'aria-label'>) {
   const [ui, setUi] = useState<Ui | null>(null);
+  const [busy, setBusy] = useState(false);
   useEffect(() => { const t = setTimeout(warm, 4000); return () => clearTimeout(t); }, []);
   if (!ui) {
-    const first = () => load().then((m) => { setUi(m); onOpenChange(true); }).catch(() => toast('This could not be loaded. Check your connection and try again.'));
-    return <button type="button" {...trigger} aria-haspopup="dialog" aria-expanded={false} onPointerEnter={warm} onFocus={warm} onClick={first} />;
+    const first = async (e: MouseEvent<HTMLButtonElement>) => {
+      const button = latest = e.currentTarget;
+      setBusy(true);
+      try {
+        const m = await load();
+        // Safari leaves the focus on the page when a button is pressed.
+        const here = document.activeElement === button || document.activeElement === document.body;
+        if (latest === button && button.isConnected && here) { setUi(m); onOpenChange(true); }
+      } catch {
+        toast('This could not be loaded. Check your connection and try again.');
+      }
+      setBusy(false);
+    };
+    return <button type="button" {...trigger} className={`${trigger.className} aria-busy:animate-pulse aria-busy:cursor-progress`} aria-busy={busy || undefined} aria-haspopup="dialog" aria-expanded={false} onPointerEnter={warm} onFocus={warm} onClick={first} />;
   }
   return (
     <ui.Popover open={open} onOpenChange={onOpenChange}>

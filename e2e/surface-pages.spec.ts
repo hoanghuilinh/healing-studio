@@ -38,11 +38,17 @@ test('example pages: in the sitemap, each with its own title, card, questions an
     expect((await request.get(`/og/${url.split('/').slice(2).join('-')}.jpg`)).status(), url).toBe(200);
   }));
   expect(titles.size).toBe(URLS.length);
-  for (const tool of ['glass', 'shimmer', 'shadow', 'easing']) expect((await request.get(`/tools/${tool}/no-such-page`)).status()).toBe(404);
+  for (const tool of ['glass', 'shimmer', 'shadow', 'easing']) for (const slug of ['no-such-page', 'x.y']) expect((await request.get(`/tools/${tool}/${slug}`)).status(), slug).toBe(404);
 });
 
 test('example pages: phone width, axe in both themes, the box stops the light', async ({ page, browserName }) => {
   test.setTimeout(90_000);
+  // The narrowest screen first (WCAG reflow), then a phone.
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const url of URLS) {
+    await page.goto(url);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(320);
+  }
   await page.setViewportSize({ width: 375, height: 812 });
   for (const theme of ['light', 'dark']) for (const url of URLS) {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
@@ -102,4 +108,10 @@ test('modal animation: its CSS opens and closes a real dialog softly', async ({ 
   const closing = await state();
   expect(closing.display).toBe('block');
   expect(closing.run).toBeGreaterThan(0);
+});
+
+test('modal animation: paused, the dialog shows', async ({ page }) => {
+  await page.goto('/tools/easing/modal-animation');
+  await page.getByRole('checkbox', { name: 'Pause the animations' }).check();
+  expect(await page.locator('[data-stage] [data-dialog]').evaluate((e) => [getComputedStyle(e).opacity, e.getAnimations().length])).toEqual(['1', 0]);
 });

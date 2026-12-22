@@ -1,8 +1,8 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { fromCode, linkedSettings } from '@/lib/share';
 import { readStored, writeStored } from '@/lib/storage';
-import { useUndoable } from './history';
+import { same, useUndoable } from './history';
 import { useKept } from './kept';
 
 /** Whether the keys belong to a text field, a dialog or a popover instead of the tool. Sliders and boxes give them up. */
@@ -13,7 +13,25 @@ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 export const UNDO_KEYS = mac ? '⌘Z' : 'Ctrl+Z';
 export const REDO_KEYS = mac ? '⇧⌘Z' : 'Ctrl+Shift+Z';
 
-const tell = (read: boolean) => toast(read ? 'Opened from a link. Undo brings back what you had.' : 'That link could not be read. This is your own work.');
+const day = (at: number) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const KEPT = 'What you had is under Save and share.';
+const tell = (read: boolean, kept: boolean) => toast(!read ? 'That link could not be read. This is your own work.' : kept ? `Opened from a link. ${KEPT}` : 'Opened from a link.');
+
+/**
+ * Something else (a link, an example, a template) opens in place of the work of a person: that work
+ * goes to their versions, as the undo steps last no longer than the page. What a tool opened with
+ * and nobody touched is not work. True when it is kept.
+ */
+function setAside(key: string, accepts: (v: unknown) => boolean, work: unknown, next: unknown): boolean {
+  const openedKey = key.replace('-draft-', '-opened-');
+  const untouched = readStored(openedKey, (v): v is unknown => v !== null);
+  writeStored(openedKey, next);
+  if (work === null || same(work, next) || same(work, untouched)) return false;
+  const list = readSaved({ key, accepts });
+  if (list.some((s) => same(s.value, work))) return true;
+  const at = Date.now();
+  return list.length < MAX_SAVED && writeSaved({ key }, [{ id: crypto.randomUUID(), name: `Before ${day(at)}`, at, value: work }, ...list]);
+}
 
 /**
  * The settings of a tool: useState that is kept on this device under `key`, with undo and redo
@@ -23,6 +41,17 @@ const tell = (read: boolean) => toast(read ? 'Opened from a link. Undo brings ba
  */
 export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v is T, links = false) {
   const [value, set, hist] = useUndoable<T>(() => (links && linkedSettings(check)) || init(), () => readStored(key, check));
+  // Before the draft is written over, just below.
+  const [old] = useState(() => readStored(key, check));
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const linked = links && location.hash.startsWith('#s=');
+    const kept = !same(old, value) && setAside(key, check, old, value);
+    if (linked) tell(!!linkedSettings(check), kept);
+    else if (kept) toast(KEPT);
+  }, [key, check, links, old, value]);
   useKept(value, useCallback((v: T) => { writeStored(key, v); }, [key]));
 
   const { undo, redo } = hist;
@@ -47,16 +76,14 @@ export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v
       if (!hash.startsWith('#s=')) return;
       const linked = fromCode(hash.slice(3), check);
       history.replaceState(null, '', location.pathname);
+      const kept = !!linked && setAside(key, check, value, linked);
       if (linked) set(linked);
-      tell(!!linked);
+      tell(!!linked, kept);
     };
-    if (location.hash.startsWith('#s=')) {
-      tell(!!linkedSettings(check));
-      history.replaceState(null, '', location.pathname);
-    }
+    if (location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname);
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
-  }, [links, check, set]);
+  }, [links, check, set, key, value]);
 
   const draft: Draft = { ...hist, key, value, links, accepts: check, load: (v) => { if (check(v)) set(v); } };
   return [value, set, draft] as const;
@@ -79,15 +106,15 @@ export interface Draft {
 export interface Saved { id: string; name: string; at: number; value: unknown }
 export const MAX_SAVED = 30;
 /** gs-shadow-draft-v1 keeps its versions under gs-shadow-saved-v1. */
-const savedKey = (d: Draft) => d.key.replace('-draft-', '-saved-');
+const savedKey = (d: Pick<Draft, 'key'>) => d.key.replace('-draft-', '-saved-');
 const isList = (v: unknown): v is unknown[] => Array.isArray(v);
 
 /** The versions kept of a tool's settings, newest first. Ones the tool can no longer read are left out. */
-export function readSaved(d: Draft): Saved[] {
+export function readSaved(d: Pick<Draft, 'key' | 'accepts'>): Saved[] {
   return (readStored(savedKey(d), isList) ?? []).filter((v): v is Saved => {
     const s = v as Partial<Saved> | null;
     return typeof s === 'object' && !!s && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.at === 'number' && d.accepts(s.value);
   });
 }
 /** False when the browser would not store it. */
-export const writeSaved = (d: Draft, list: Saved[]) => writeStored(savedKey(d), list);
+export const writeSaved = (d: Pick<Draft, 'key'>, list: Saved[]) => writeStored(savedKey(d), list);

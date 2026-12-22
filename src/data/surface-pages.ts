@@ -57,7 +57,7 @@ export const GLASS_PAGES: GlassPage[] = [
     ],
     steps: ['Open the bar in the tool. It starts from Milky: much fill, much blur.', 'Try it over Black and white, the hardest thing that can scroll under it.', 'Copy the CSS, and add position: sticky and top: 0 to your header.', 'Set the corners to 0 for a bar from edge to edge, or keep them for one that floats.'],
     faq: [
-      { q: 'Why is there no blur on my sticky header?', a: 'Often a parent has overflow hidden, a filter or an opacity below 1. The blur then only sees inside that parent. Take it off, or move the header out.' },
+      { q: 'Why is there no blur on my sticky header?', a: 'Often a parent has a filter, a mask, an opacity below 1 or glass of its own. The blur then only sees inside that parent. Take it off, or move the header out. If the bar does not stick at all, look for overflow: hidden on a parent.' },
       { q: 'Does it slow down scrolling?', a: 'One bar is fine on current phones. Keep the blur under about 32 px and do not put more glass inside the bar.' },
     ],
   },
@@ -187,7 +187,7 @@ export const SHADOW_PAGES: ShadowPage[] = [
     description: 'Free CSS box-shadow that works in dark mode: stronger black layers and a light hairline edge, switching by itself with the system setting.',
     intro: 'A shadow made for white pages vanishes on a dark one. This has its own version for the dark: stronger layers, and a thin light edge that does most of the work.',
     uses: 'Menus, dialogs and raised panels in apps with a dark theme.',
-    looks: [{ set: shadow('soft'), dark: true }, { set: shadow('deep'), dark: true }, { set: shadow('crisp'), dark: true }, { set: shadow('side'), dark: true }],
+    looks: [{ set: shadow('soft'), dark: true }, { set: shadow('deep', { edge: true }), dark: true }, { set: shadow('crisp'), dark: true }, { set: shadow('side'), dark: true }],
     steps: ['Open the shadow in the tool and look at the dark half.', 'Leave Hairline edge on: on dark it becomes a thin light line.', 'Make raised surfaces a little lighter than the page.', 'Copy the CSS. It changes by itself with the prefers-color-scheme setting.'],
     faq: [
       { q: 'Why can nobody see my shadow in dark mode?', a: 'The page is already nearly black, so there is little left to darken. Show height with a lighter surface and an edge, and let the shadow only help.' },

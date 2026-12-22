@@ -108,8 +108,8 @@ function Moving({ page, at, small }: { page: EasingPage; at: number; small?: boo
         <svg viewBox="-4 -45 108 150" aria-hidden="true" className={small ? 'h-12' : 'h-36'} fill="none"><path d="M0 100H100M0 0H100" stroke="#C9C5EE" strokeWidth="1.5" /><path d={line} stroke="#5B3FD6" strokeWidth={small ? 6 : 3.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
         <span className="block w-4/5 [container-type:inline-size]"><span data-shine className={`block bg-[#5B3FD6] ${small ? 'size-4 rounded' : 'size-10 rounded-xl'}`} style={run} /></span>
       </> : small
-        ? <span data-shine className="flex w-28 flex-col gap-1.5 rounded-lg bg-white p-3 shadow-md" style={run}><span className="h-1.5 w-3/5 rounded bg-[#18181B]" /><span className="h-1.5 rounded bg-[#C9C5EE]" /></span>
-        : <span data-shine className="flex w-64 flex-col gap-2 rounded-2xl bg-white p-5 text-sm shadow-xl" style={run}><span className="text-base font-semibold">Delete this report?</span><span>You can bring it back for 30 days.</span><span className="mt-2 self-end rounded-full bg-[#18181B] px-4 py-2 font-medium text-white">Delete</span></span>}
+        ? <span data-shine data-dialog className="flex w-28 flex-col gap-1.5 rounded-lg bg-white p-3 shadow-md" style={run}><span className="h-1.5 w-3/5 rounded bg-[#18181B]" /><span className="h-1.5 rounded bg-[#C9C5EE]" /></span>
+        : <span data-shine data-dialog className="flex w-full max-w-64 flex-col gap-2 rounded-2xl bg-white p-5 text-sm shadow-xl" style={run}><span className="text-base font-semibold">Delete this report?</span><span>You can bring it back for 30 days.</span><span className="mt-2 self-end rounded-full bg-[#18181B] px-4 py-2 font-medium text-white">Delete</span></span>}
     </span>
   );
 }
@@ -136,7 +136,7 @@ export function pageCode(p: Page): string {
   if ('kind' in p) return shimmerCode(p.looks[0].set, 'css');
   if ('level' in p) {
     const { set, colour } = p.looks[0], v = `${p.className}-shadow`, line = (dark: boolean) => `${v}: ${shadowCss(set, p.level, dark)}`;
-    return `${modes([line(false)], [line(true)])}\n.${p.className} {\n${colour ? `  background: ${colour};\n` : ''}  box-shadow: var(--${v});\n}\n`;
+    return `${modes([line(false)], [line(true)])}\n.${p.className} {\n${colour ? `  color: #FFFFFF;\n  background: ${colour};\n` : ''}  box-shadow: var(--${v});\n}\n`;
   }
   const { enter, exit } = p.looks[0].set, ease = `  --ease-enter: ${easingCss(enter)};\n  --duration-enter: ${lengthOf(enter)}ms;\n`;
   if (p.move === 'slide') return `:root {\n${ease}}\n\n.box {\n  transition: transform var(--duration-enter) var(--ease-enter);\n}\n.box.moved {\n  transform: translateX(200px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .box { transition-duration: 1ms; }\n}\n`;
@@ -169,7 +169,7 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
   if ('shape' in p) preload(`/gradients/${p.looks[0].behind}.webp`, { as: 'image', fetchPriority: 'high' });
   return (
     // The box stops every light on the page, with no script.
-    <div className="has-[[data-pause]:checked]:[&_[data-shine]]:![animation-play-state:paused] motion-reduce:[&_[data-shine]]:!animate-none">
+    <div className="has-[[data-pause]:checked]:[&_[data-shine]]:![animation-play-state:paused] has-[[data-pause]:checked]:[&_[data-dialog]]:!animate-none motion-reduce:[&_[data-shine]]:!animate-none">
       <TemplatePage
         tool={{ name, href }} words={{ crumb: 'Examples', use: 'Open it in the tool', more }}
         slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} og={`/og/${tool}-${p.slug}.jpg`} steps={p.steps}

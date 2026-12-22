@@ -25,8 +25,9 @@ export function proxy(request: NextRequest) {
   const parts = request.nextUrl.pathname.split('/');
   const known = parts[1] === 'tools' ? TOOL_PAGES[parts[2]] : parts[1] === 'for' ? FOR : SLUGS;
   const slug = parts[1] === 'tools' ? parts[3] : parts[2];
-  // Pictures live under /gradients too (flow-gradient.webp): leave files alone.
-  if (slug && !slug.includes('.') && !known.has(slug)) {
+  // Pictures live under /gradients too (flow-gradient.webp): leave files alone, and the data Next asks for.
+  const file = slug && (parts[1] === 'gradients' ? slug.includes('.') : /\.(rsc|segments)$/.test(slug));
+  if (slug && !file && !known.has(slug)) {
     return NextResponse.rewrite(new URL('/not-found-page', request.url), { status: 404 });
   }
 }

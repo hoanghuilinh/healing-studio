@@ -232,3 +232,24 @@ test('undo: a double click on a slider at its default is no step; the scene pane
   await title.fill('HELLO');
   await expect(title).toHaveValue('HELLO');
 });
+
+test('drafts: examples and links put your own work in Save and share; untouched ones leave nothing there', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const open = async (url: string) => { await page.goto(url); await page.getByRole('button', { name: 'Save and share' }).waitFor(); };
+  const saved = () => page.evaluate(() => (JSON.parse(localStorage.getItem('gs-glass-saved-v1') ?? '[]') as { name: string; value: { fill: number } }[]).map((s) => `${s.name.slice(0, 6)} ${s.value.fill}`));
+  await open('/tools/glass');
+  await open('/tools/glass?template=glass-card&look=1');
+  await page.waitForTimeout(300);
+  expect(await saved()).toEqual([]);
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await open('/tools/glass?template=glass-card&look=0');
+  await expect(page.getByText('What you had is under Save and share.')).toBeVisible();
+  await open('/tools/glass?template=dark-glass-panel&look=1');
+  await page.waitForTimeout(300);
+  expect(await saved()).toEqual(['Before 16']);
+  // Once more, after a reload: it is still there to open.
+  await page.reload();
+  await page.getByRole('button', { name: 'Save and share' }).click();
+  await page.getByRole('button', { name: /^Before / }).click();
+  await expect(page.getByRole('button', { name: 'Clear', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
