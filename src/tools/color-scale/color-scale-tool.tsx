@@ -13,6 +13,7 @@ import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { colourText } from '@/lib/tokens';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
+import { scalePageBySlug } from '@/data/surface-pages';
 import { addRecent, loadRecent } from '@/state/recent';
 import { RolesView } from './roles-view';
 import { colourCode, paletteOf } from './roles';
@@ -34,9 +35,13 @@ export function ColorScaleTool() {
   const [theme, setTheme] = useTheme();
   const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => {
     const saved = loadSettings();
+    // An example page opens the tool with ?template=<slug>&look=<n>: its colour, in the format last used.
+    const q = new URLSearchParams(location.search), page = scalePageBySlug(q.get('template'));
+    if (page) return { ...saved, colours: (page.looks[Number(q.get('look'))] ?? page.looks[0]).set.colours };
     const linked = fromLink();
     return linked ? { ...saved, colours: linked } : saved;
   }, isSettings, true);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [picked, setPicked] = useState(0);
   const [view, setView] = useState<'scales' | 'roles' | 'ui'>('scales');
   const [ground, setGround] = useState<Ground>('white');

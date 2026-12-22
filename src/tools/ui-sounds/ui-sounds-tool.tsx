@@ -8,14 +8,14 @@ import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
+import { soundPageBySlug } from '@/data/surface-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { playSounds, stopSounds } from './play';
-import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, RATE, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
+import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, RATE, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, outline, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
 
-const LONGEST = 0.75; // seconds across a tile, so lengths can be compared
 /** Sounds in a row, as a person would hear them. */
 const STORIES: { id: string; label: string; steps: [SoundId, number][] }[] = [
   { id: 'form', label: 'Send a form', steps: [['tap', 0], ['send', 250], ['success', 1100]] },
@@ -23,21 +23,15 @@ const STORIES: { id: string; label: string; steps: [SoundId, number][] }[] = [
   { id: 'wrong', label: 'Something fails', steps: [['tap', 0], ['error', 700]] },
 ];
 
-/** The outline of a sound: how loud it is over time. */
-function outline(samples: Float32Array): string {
-  const bars = 56, per = (LONGEST * RATE) / bars;
-  return Array.from({ length: bars }, (_, b) => {
-    let peak = 0;
-    for (let i = Math.floor(b * per); i < (b + 1) * per && i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
-    const h = Math.min(38, Math.max(0.6, Math.sqrt(peak) * 52));
-    return `M${b * 2 + 1} ${(20 - h / 2).toFixed(1)}v${h.toFixed(1)}`;
-  }).join('');
-}
-
 export function UiSoundsTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<SoundSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSounds) ?? DEFAULTS, isSounds, true);
-  const [picked, setPicked] = useState<SoundId>('tap');
+  const [set, setSet, hist] = useDraft<SoundSettings>(DRAFT_KEY, () => {
+    // An example page opens the tool with ?template=<slug>&look=<n>.
+    const q = new URLSearchParams(location.search), page = soundPageBySlug(q.get('template'));
+    return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).set : readStored(DRAFT_KEY, isSounds) ?? DEFAULTS;
+  }, isSounds, true);
+  const [picked, setPicked] = useState<SoundId>(() => soundPageBySlug(new URLSearchParams(location.search).get('template'))?.sound ?? 'tap');
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [playing, setPlaying] = useState<SoundId | null>(null);
   const [format, setFormat] = useState<SoundFormat>('script');
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
