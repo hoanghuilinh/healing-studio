@@ -136,8 +136,7 @@ test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {
 
 // Whether the loop really closes was measured by hand with a GPU: CI only has software
 // WebGL, which cannot draw two 720p frames per tick, so the clip stalls there.
-test('video export records a seamless loop by default', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Recording runs once, in Chromium');
+test('video export records a seamless loop by default', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/tools/gradient');
   await page.getByRole('button', { name: 'Export', exact: true }).click();

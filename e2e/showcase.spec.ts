@@ -46,8 +46,7 @@ test('showcase video: scenes draw over time; add, move and remove scenes; settin
   await expect(page.getByRole('complementary', { name: 'Scenes' }).getByRole('listitem').first()).toContainText('Every page, scrolled');
 });
 
-test('showcase video: exports MP4 and GIF frame by frame', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Encoding runs once, in Chromium');
+test('showcase video: exports MP4 and GIF frame by frame', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/showcase-video');
@@ -66,6 +65,8 @@ test('showcase video: exports MP4 and GIF frame by frame', async ({ page, browse
     const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.getByRole('banner').getByRole('button', { name: 'Export video' }).click()]);
     return { name: file.suggestedFilename(), data: Buffer.concat(await (await file.createReadStream()).toArray()) };
   };
+  // What the browser can encode with, in the report: it decides which path the export took.
+  test.info().annotations.push({ type: 'encoders', description: await page.evaluate(() => `VideoEncoder ${typeof VideoEncoder}, MediaRecorder ${typeof MediaRecorder}`) });
   const mp4 = await save();
   expect(mp4.name).toBe('showcase-landscape.mp4');
   expect(mp4.data.subarray(4, 8).toString()).toBe('ftyp'); // an MP4 file

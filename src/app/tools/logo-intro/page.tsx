@@ -12,9 +12,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/tools/logo-intro' },
   openGraph: {
     title: 'Logo intro maker: animate your logo · Healing Studio',
-    description: 'Your logo on a gradient, as favicon.ico and every iOS, Android, macOS and web icon size. Free, in your browser.',
-    url: '/tools/app-icon',
-    images: [{ url: '/og/app-icon-tool.jpg', width: 1200, height: 630, alt: 'App icons on gradients' }],
+    description: 'Your logo drawn, popped or spun into a short intro, with its name on a moving gradient. Free, in your browser.',
+    url: '/tools/logo-intro',
+    images: [{ url: '/og/logo-intro-tool.jpg', width: 1200, height: 630, alt: 'A logo and its name on a gradient' }],
   },
 };
 

@@ -14,9 +14,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/tools/mockup' },
   openGraph: {
     title: 'Mockup generator: phone, laptop and poster mockups · Healing Studio',
-    description: 'Your logo on a gradient, as favicon.ico and every iOS, Android, macOS and web icon size. Free, in your browser.',
-    url: '/tools/app-icon',
-    images: [{ url: '/og/app-icon-tool.jpg', width: 1200, height: 630, alt: 'App icons on gradients' }],
+    description: 'Your designs on a phone, laptop, tablet, poster or business card, tilted in real 3D on a gradient. Free, in your browser.',
+    url: '/tools/mockup',
+    images: [{ url: '/og/mockup-tool.jpg', width: 1200, height: 630, alt: 'A laptop and a phone in 3D on a gradient' }],
   },
 };
 

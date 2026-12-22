@@ -14,9 +14,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/tools/showcase-video' },
   openGraph: {
     title: 'Showcase video maker: screenshots to video · Healing Studio',
-    description: 'Your logo on a gradient, as favicon.ico and every iOS, Android, macOS and web icon size. Free, in your browser.',
-    url: '/tools/app-icon',
-    images: [{ url: '/og/app-icon-tool.jpg', width: 1200, height: 630, alt: 'App icons on gradients' }],
+    description: 'Your screenshots and designs as a short video with titles and a moving gradient. MP4, WebM or GIF. Free, in your browser.',
+    url: '/tools/showcase-video',
+    images: [{ url: '/og/showcase-video-tool.jpg', width: 1200, height: 630, alt: 'A frame of a showcase video on a gradient' }],
   },
 };
 
