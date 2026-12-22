@@ -131,7 +131,7 @@ export function isGrid(v: unknown): v is GridSettings {
   const g = v as GridSettings;
   return !!g && typeof g === 'object' && Array.isArray(g.guides) && g.guides.every((id) => GUIDES.some((x) => x.id === id))
     && typeof g.divisions === 'number' && g.divisions >= 2 && g.divisions <= 32 && LINE_COLOURS.some((c) => c.id === g.colour)
-    && pct(g.weight) && pct(g.opacity) && g.paper in PAPER && pct(g.logoSize) && pct(g.logoOpacity);
+    && pct(g.weight) && pct(g.opacity) && Object.hasOwn(PAPER, g.paper) && pct(g.logoSize) && pct(g.logoOpacity);
 }
 
 /** Stroke width in box units (pixels at 1024): 1 to 8. */

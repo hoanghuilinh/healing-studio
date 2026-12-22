@@ -109,6 +109,6 @@ function isScene(v: unknown): v is Scene {
 }
 export function isMotion(v: unknown): v is Motion {
   const m = v as Motion;
-  return !!m && typeof m === 'object' && m.size in VIDEO_SIZES && typeof m.bg === 'string' && ['light', 'dark'].includes(m.chrome)
+  return !!m && typeof m === 'object' && Object.hasOwn(VIDEO_SIZES, m.size) && typeof m.bg === 'string' && ['light', 'dark'].includes(m.chrome)
     && ['light', 'dark'].includes(m.ink) && Array.isArray(m.scenes) && m.scenes.length >= 1 && m.scenes.length <= 20 && m.scenes.every(isScene);
 }
