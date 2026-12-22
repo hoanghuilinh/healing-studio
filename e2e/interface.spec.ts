@@ -188,13 +188,13 @@ test('design kit: glass and skeleton in the colours of the kit, also after Tailw
   expect(looks[0][1]).toContain('linear-gradient');
 });
 
-test('design kit: three files in a ZIP, the browser and Tailwind read them', async ({ page }) => {
+test('design kit: every file in a ZIP, the browser and Tailwind read them', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/tools/design-kit');
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download all' }).click()]);
   expect(file.suggestedFilename()).toBe('design-kit.zip');
   const zip = Buffer.concat(await (await file.createReadStream()).toArray()).toString('latin1');
-  for (const name of ['design-kit.css', 'design-kit.tailwind.css', 'DESIGN.md', 'loader.html', 'loader.tsx']) expect(zip).toContain(name);
+  for (const name of ['design-kit.css', 'design-kit.tailwind.css', 'design-kit.shadcn.css', 'DESIGN.md', 'loader.html', 'loader.tsx']) expect(zip).toContain(name);
   // Sounds only when asked for: a file and a chapter in the guide.
   expect(zip).not.toContain('ui-sounds.js');
   await page.getByRole('group', { name: 'Sounds' }).getByRole('button', { name: 'Wood' }).click();

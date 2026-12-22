@@ -29,7 +29,20 @@ export const KIT_PAGES: KitPage[] = [
     faq: [
       { q: 'Does it work with Tailwind 3?', a: 'No. It uses the @theme of Tailwind 4. For version 3, take the CSS file and point your config at its variables.' },
       { q: 'Can I still use the colors of Tailwind?', a: 'Yes, with two exceptions: neutral and the name of your main color, such as violet, now give the steps of the kit. Shadows and corners named the same, such as shadow-lg and rounded-md, take its values too.' },
-      { q: 'Does it fit shadcn/ui?', a: 'Yes, choose the .dark class. Both use the name --primary, so its buttons take your color. Set --primary-foreground to var(--on-primary) as well, and the text on them reads.' },
+      { q: 'Does it fit shadcn/ui?', a: 'Take the shadcn/ui file for that: it uses the names those components read. This theme has names of its own, and --primary in both.' },
+    ],
+  },
+  {
+    slug: 'shadcn-theme-generator', title: 'shadcn/ui theme generator', format: 'shadcn',
+    description: 'Free shadcn/ui theme generator: a full set of colors for light and dark mode from one brand color, with text that reads, ready to paste into globals.css.',
+    intro: 'One brand color in, every shadcn/ui variable out: background, card, primary, muted, border, sidebar and charts, for light and dark. Paste it into globals.css.',
+    uses: 'Next.js and Vite projects with shadcn/ui.',
+    looks: [look('Violet', 'violet', 'soft', 'calm', 10), look('Green, round', 'green', 'soft', 'calm', 16), look('Orange, small corners', 'orange', 'airy', 'calm', 6), look('Ink, square', 'ink', 'crisp', 'quick', 0)],
+    steps: ['Choose a color, or make your own in Colour scales and choose Yours.', 'Set how round the corners are.', 'Choose shadcn/ui under Export and press Copy.', 'In globals.css, paste it in place of the :root and .dark blocks. Keep the @theme inline block and the rest.'],
+    faq: [
+      { q: 'Do I have to change my components?', a: 'No. They read the same variables, so buttons, inputs, menus and the sidebar change by themselves.' },
+      { q: 'Does it work with Tailwind 3?', a: 'The names are the same, but projects on version 3 keep bare HSL numbers in them. This file has full colors, for Tailwind 4.' },
+      { q: 'I chose two colors. Where is the second?', a: 'Not in this file. In shadcn/ui, accent means the quiet color under the pointer, so a bright one there would paint every menu row. Add the second color under a name of its own.' },
     ],
   },
   {
