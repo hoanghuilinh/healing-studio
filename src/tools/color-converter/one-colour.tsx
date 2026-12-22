@@ -1,17 +1,17 @@
 // The canvas and the panels for one colour.
 import { Icon } from '@/components/icon';
 import { RecentColours } from '@/components/colour-parts';
-import { Slider } from '@/components/slider-row';
 import { Check, Chips, Group, copyText } from '@/components/tool-controls';
 import { contrast, ratioText } from '@/engine/color';
 import { hueWord } from '@/lib/colour-names';
 import { btn, focusRing } from '@/lib/ui';
 import { grade } from '@/tools/color-scale/scale';
-import { Chart, MOST } from './chart';
+import { Chart } from './chart';
 import { ColourInput } from './colour-input';
-import { NOTATIONS, fits, mostChroma, toHex, within, write, type Colour, type Notation } from './convert';
+import { NOTATIONS, fits, toHex, write, type Colour, type Notation } from './convert';
 import { nearestName, nearestTailwind } from './nearest';
 import { colourOf, readAny, type Settings } from './settings';
+import { ColourSliders } from './sliders';
 
 const LIMITS = [{ id: 'srgb', label: 'Every screen' }, { id: 'p3', label: 'Wide colour screens' }] as const;
 const HEADING = 'text-[0.8125rem] font-semibold tracking-[0.02em]';
@@ -51,18 +51,11 @@ export function ColourCanvas({ set, onColour, onDone, onMove, onFile }: Omit<Pro
 }
 
 export function ColourPanel({ set, recent, onColour, onMove, onSet }: Omit<Props, 'onDone'> & { recent: string[] }) {
-  const colour = colourOf(set), { l, c, h } = colour, css = (at: Colour) => write(within(at, set.limit), 'oklch');
-  const along = (steps: number, at: (v: number) => Partial<Colour>) =>
-    `linear-gradient(to right, ${Array.from({ length: steps + 1 }, (_, i) => css({ ...solid(colour), ...at(i / steps) })).join(', ')})`;
-  const most = mostChroma(l, h, set.limit), end = `${((most / MOST) * 100).toFixed(2)}%`;
+  const colour = colourOf(set);
   return (
     <div className="flex flex-col gap-5">
       <h2 className={HEADING}>Colour</h2>
-      <Slider label="Lightness" steps={200} value={l} track={along(24, (v) => ({ l: v }))} format={(v) => `${+(v * 100).toFixed(1)}%`} onChange={(v) => onMove({ l: v })} />
-      {/* Past the strongest colour there is, the track is empty. */}
-      <Slider label="Chroma" steps={MOST * 1000} value={c / MOST} track={`linear-gradient(to right, ${css({ l, c: 0, h, a: 1 })}, ${css({ l, c: most, h, a: 1 })} ${end}, transparent ${end})`} format={(v) => (v * MOST).toFixed(3)} onChange={(v) => onMove({ c: v * MOST })} />
-      <Slider label="Hue" steps={360} value={h / 360} track={along(36, (v) => ({ h: v * 360 }))} format={(v) => `${Math.round(v * 360)}°`} onChange={(v) => onMove({ h: v * 360 })} />
-      <Slider label="Opacity" value={colour.a} track={`linear-gradient(to right, transparent, ${css(solid(colour))})`} onChange={(a) => onMove({ a })} />
+      <ColourSliders colour={colour} limit={set.limit} onMove={onMove} />
       <Group title="Keep it to what shows on">
         <Chips label="Keep it to what shows on" value={set.limit} options={LIMITS} onChange={(limit) => onSet({ limit })} />
         <p className="text-xs text-muted-foreground">{set.limit === 'srgb' ? 'Chroma stops where ordinary screens (sRGB) stop.' : 'Most phones and newer laptops show these stronger colours (Display P3).'}</p>
@@ -115,6 +108,7 @@ export function AboutPanel({ set }: Pick<Props, 'set'>) {
             })}
           </ul>
         )}
+        <a className={`${btn} self-start`} href={`/tools/contrast-checker#text=${contrast(hex, '#FFFFFF') >= contrast(hex, '#000000') ? 'FFFFFF' : '000000'}&on=${hex.slice(1)}`}><Icon name="check" />Check it with other colours</a>
       </Group>
       <Group title="Nearest colours with a name">
         <ul className="-mx-2 flex flex-col">

@@ -15,6 +15,7 @@ import { useDraft } from '@/state/draft';
 import { barIcon, barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { MAX_SCALES } from '@/tools/color-scale/scale';
+import { paletteLink } from '@/tools/contrast-checker/link';
 import { MAX_COLOURS, MIN_COLOURS, defaultDesign, encodeShare, evenStops } from '@/state/design';
 import { palettePageBySlug } from '@/data/palette-pages';
 import { SAMPLE_MAX, type Pick } from './extract';
@@ -233,6 +234,8 @@ export function ImagePaletteTool() {
           </p>
           <a className={`${btn} self-start`} href={`/tools/color-scale#c=${[...picks].sort((a, b) => b.share - a.share).slice(0, MAX_SCALES).map((p) => p.hex.slice(1)).join('-')}`}><Icon name="expand" />Make colour scales</a>
           <p className="text-xs text-muted-foreground">Eleven steps of each colour{picks.length > MAX_SCALES ? ` (the ${MAX_SCALES} most used)` : ''}, from 50 to 950, with contrast checked.</p>
+          <a className={`${btn} self-start`} href={paletteLink(picks.map((p, i) => ({ name: names[i], hex: p.hex })))}><Icon name="check" />Check the contrast</a>
+          <p className="text-xs text-muted-foreground">Which of these can carry text on which others.</p>
         </div>
       )}
     </div>

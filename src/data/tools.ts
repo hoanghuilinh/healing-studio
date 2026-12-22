@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -52,6 +52,9 @@ export const TOOLS: ToolCard[] = [
   { slug: 'color-converter', group: 'colour', name: 'Colour converter', href: '/tools/color-converter', image: '/tools/color-converter.webp', cta: 'Open the colour converter',
     find: 'hex rgb hsl oklch oklab lch lab p3 swiftui flutter tailwind css theme picker',
     text: 'Paste a colour in any notation and copy it in twelve others, or turn every colour of a stylesheet into OKLCH, HEX, RGB or HSL.' },
+  { slug: 'contrast-checker', group: 'colour', name: 'Contrast checker', href: '/tools/contrast-checker', image: '/tools/contrast-checker.webp', cta: 'Open the contrast checker',
+    find: 'wcag apca accessibility a11y aa aaa ratio readable legible color blind text on image',
+    text: 'Can people read it? Check two colours, a whole palette or text on a photo, and get the nearest colour that passes.' },
   { slug: 'wallpaper', group: 'gradients', name: 'Wallpapers', href: '/tools/wallpaper', image: '/tools/wallpaper.webp', cta: 'Open wallpapers',
     find: 'background iphone desktop lock screen',
     text: 'One gradient as a matching set for your phone, tablet and computer, each drawn at its exact size. JPG or PNG, in one ZIP.' },

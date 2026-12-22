@@ -15,6 +15,7 @@ import { colourText } from '@/lib/tokens';
 import { barIcon, barWords, btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { scalePageBySlug } from '@/data/surface-pages';
 import { addRecent, loadRecent } from '@/state/recent';
+import { paletteLink } from '@/tools/contrast-checker/link';
 import { RolesView } from './roles-view';
 import { colourCode, paletteOf } from './roles';
 import { MAX_SCALES, grade, ratioText } from './scale';
@@ -140,6 +141,8 @@ export function ColorScaleTool() {
         </tbody>
       </table>
       <p className="text-xs text-muted-foreground">WCAG 2: text needs 4.5:1 (AA) or 7:1 (AAA). Large text and icons need 3:1.</p>
+      <a className={`${btn} self-start`} href={paletteLink([{ name: 'White', hex: '#FFFFFF' }, ...current.shades.map((s) => ({ name: String(s.step), hex: s.hex }))])}><Icon name="check" />Check every pair</a>
+      <p className="text-xs text-muted-foreground">Which steps can carry text on which others, by WCAG 2 or APCA.</p>
     </div>
   );
 

@@ -6,8 +6,27 @@ export const MOST = 0.37;
 const FIELD = 96; // the colours are smooth, so a small picture of them stretches well
 const clamp = (v: number, most = 1) => Math.min(most, Math.max(0, v));
 
-/** Every lightness (bottom to top) and chroma (left to right) of one hue that a kind of screen can show. */
-function draw(canvas: HTMLCanvasElement, h: number, limit: Gamut) {
+type Holds = (c: Colour) => boolean;
+
+/**
+ * The lightnesses at which a colour starts to hold: from there up to white, and from there down to
+ * black. Out of reach (above 1, below 0) when not even the end does.
+ */
+function edges(c: number, h: number, holds: Holds): [number, number] {
+  const from = (end: number) => {
+    const at = (l: number) => holds({ l, c, h, a: 1 }), back = end ? -0.02 : 0.02;
+    if (!at(end)) return end ? 1.1 : -0.1;
+    let yes = end;
+    while (yes + back >= 0 && yes + back <= 1 && at(yes + back)) yes += back;
+    let no = yes + back;
+    for (let i = 0; i < 8; i++) { const mid = (yes + no) / 2; if (at(mid)) yes = mid; else no = mid; }
+    return yes;
+  };
+  return [from(1), from(0)];
+}
+
+/** Every lightness (bottom to top) and chroma (left to right) of one hue that a kind of screen can show; pale where it does not hold. */
+function draw(canvas: HTMLCanvasElement, h: number, limit: Gamut, holds?: Holds) {
   const scale = window.devicePixelRatio || 1, w = Math.round(canvas.clientWidth * scale), tall = Math.round(canvas.clientHeight * scale);
   if (!w || !tall) return;
   canvas.width = w;
@@ -35,28 +54,43 @@ function draw(canvas: HTMLCanvasElement, h: number, limit: Gamut) {
   g.clip();
   g.imageSmoothingQuality = 'high';
   g.drawImage(field, 0, 0, w, tall);
+  const stroke = () => {
+    g.lineWidth = 3 * scale;
+    g.strokeStyle = 'rgb(0 0 0 / 0.35)';
+    g.stroke();
+    g.lineWidth = 1.5 * scale;
+    g.strokeStyle = '#FFFFFF';
+    g.stroke();
+  };
+  if (holds) {
+    const COLUMNS = 40, at = Array.from({ length: COLUMNS + 1 }, (_, i) => edges((i / COLUMNS) * MOST, h, holds));
+    const line = (which: 0 | 1, back = false) => { for (let k = 0; k <= COLUMNS; k++) { const i = back ? COLUMNS - k : k; g.lineTo((i / COLUMNS) * w, tall - at[i][which] * tall); } };
+    g.beginPath();
+    line(0);
+    line(1, true);
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = 'rgb(0 0 0 / 0.75)';
+    g.fill();
+    g.globalCompositeOperation = 'source-over';
+    for (const which of [0, 1] as const) { g.beginPath(); line(which); stroke(); }
+  }
   g.restore();
   if (limit === 'srgb') return;
   edge('srgb');
-  g.lineWidth = 3 * scale;
-  g.strokeStyle = 'rgb(0 0 0 / 0.35)';
-  g.stroke();
-  g.lineWidth = 1.5 * scale;
-  g.strokeStyle = '#FFFFFF';
-  g.stroke();
+  stroke();
 }
 
-/** Drag or use the arrow keys to change lightness and chroma together. */
-export function Chart({ colour, limit, css, onChange }: { colour: Colour; limit: Gamut; css: string; onChange: (part: Pick<Colour, 'l' | 'c'>) => void }) {
+/** Drag or use the arrow keys to change lightness and chroma together. With `holds`, the colours for which it is false are pale. */
+export function Chart({ colour, limit, css, holds, onChange }: { colour: Colour; limit: Gamut; css: string; holds?: Holds; onChange: (part: Pick<Colour, 'l' | 'c'>) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null), areaRef = useRef<HTMLDivElement>(null);
   const { l, c, h } = colour;
   useEffect(() => {
-    const canvas = canvasRef.current!, paint = () => draw(canvas, h, limit);
+    const canvas = canvasRef.current!, paint = () => draw(canvas, h, limit, holds);
     paint();
     const sized = new ResizeObserver(paint);
     sized.observe(canvas);
     return () => sized.disconnect();
-  }, [h, limit]);
+  }, [h, limit, holds]);
 
   const point = (e: PointerEvent) => {
     const r = areaRef.current!.getBoundingClientRect();

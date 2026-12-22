@@ -16,6 +16,9 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - **Ô chữ** giữ một giá trị (màu, mã): bấm vào là chọn cả ô, `{...selectsAll}`. Ô chữ trên trang tĩnh nhận cả chữ gõ trước khi script về, `useEarlyText`. Cả hai ở `src/lib/fields.ts`.
 - **Header trang tĩnh** (trang chủ, `/gradients`, trang mẫu): logo, nav Tools / Styles, nút vàng "Make a gradient" trừ khi trang đã có nút chính riêng (trang chủ, trang mẫu). Công cụ mới chỉ thêm vào trang chủ, không thêm tab.
 - **Công cụ có chuyển động** (Showcase video, Logo intro) mở ở trạng thái dừng trên một khung đẹp, bấm Play mới chạy, như trình phát video: không tự chạy khi trang đang mở và với người cần giảm chuyển động.
+- **Công cụ có nhiều kiểu xem** (Contrast checker): kiểu xem nằm trong cài đặt được lưu, để link chia sẻ và lúc tải lại mở đúng chỗ; đổi kiểu xem cũng là một bước undo.
+- **Chữ mẫu cố ý khó đọc** (cho thấy một cặp màu chưa đạt) vẽ bằng `Drawn` (`src/tools/contrast-checker/parts.tsx`), kèm con số viết bằng chữ thường bên cạnh. Chữ nằm trên ảnh của người dùng: khung ảnh có `forced-color-adjust-none`, không thì Windows lót nền đen dưới chữ.
+- **Bảng trên trang tĩnh** phải vừa màn 320px, không cuộn ngang: dưới `sm` thì xếp chồng nội dung phụ trong ô.
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
 - Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet). What's new là popover, chỉ hiện phần mới của bản mới nhất; đủ mọi bản ở trang `/whats-new`, xếp theo công cụ.
 - Gallery: rê chuột (hoặc focus) vào thẻ thì thẻ chạy chuyển động thật và hiện 2 nút "Copy CSS", "Open in Studio". Màn hình cảm ứng luôn hiện 2 nút. Mỗi lúc chỉ một thẻ chạy, tắt khi bật giảm chuyển động.
