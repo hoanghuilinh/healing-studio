@@ -17,7 +17,7 @@
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
 //   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
-//   public/tools/{shadow,easing,design-kit,loader,ui-sounds}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
+//   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
@@ -560,10 +560,25 @@ if (!only.length || only.includes('tools') || only.includes('interface')) {
     loader: `<body style="margin:0;height:100vh;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);background:#F6F6F7;color:#3A5BFF"><style>svg{width:9vw;height:9vw}</style>${loaders.map((x) => `<div style="display:grid;place-items:center">${x}</div>`).join('')}`,
     'ui-sounds': `<body style="margin:0;height:100vh;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:2vw;padding:3vw;box-sizing:border-box;background:#F6F6F7">${[1, 3, 5, 7, 9, 10].map((n, i) => `<div style="background:${['#3A5BFF', '#fff', '#18181B', '#fff', '#18181B', '#F07C7C'][i]};color:${['#fff', '#18181B', '#fff', '#3A5BFF', '#89A8FF', '#18181B'][i]};border-radius:1.6vw;padding:2.4vw;display:grid;align-items:center;min-width:0;min-height:0"><svg viewBox="0 0 112 40" style="width:100%"><path d="${outlines[n]}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>`).join('')}`,
   };
+  // Frosted glass: the bar and the player of the light mode sample. Shimmer: all three kinds, with the light half way.
+  await p.goto(`${BASE}/tools/glass`);
+  await p.locator('[data-glass=light]').waitFor();
+  const glass = await p.locator('[data-glass=light] > div').evaluateAll((all) => all.map((x) => x.style.cssText));
+  const bar = (w) => `<i style="display:block;height:1vw;width:${w};border-radius:1vw;background:#17141F"></i>`;
+  more.glass = `<body style="margin:0;height:100vh;box-sizing:border-box;padding:4vw 9vw;display:flex;flex-direction:column;justify-content:space-between;background:center/cover url(${BASE}/gradients/mesh-gradient-sunset.webp)"><div style="${glass[0]};border-radius:2vw;padding:2.4vw 3vw;display:flex;justify-content:space-between">${bar('16vw')}<span style="display:flex;gap:2.4vw">${bar('6vw')}${bar('6vw')}</span></div><div style="${glass[1]};border-radius:2.6vw;padding:3.4vw;width:48vw;align-self:center;box-sizing:border-box;display:flex;flex-direction:column;gap:3vw"><div style="display:flex;gap:2.4vw;align-items:center"><i style="width:9vw;height:9vw;border-radius:1.6vw;background:center/cover url(${BASE}/gradients/aurora-gradient-orchid.webp)"></i><span style="display:grid;gap:1.4vw">${bar('20vw')}${bar('12vw')}</span></div>${bar('100%')}</div>`;
+  await p.goto(`${BASE}/tools/shimmer`);
+  const lights = {};
+  for (const [kind, at] of [['Skeleton', '[data-mode=light] span.block'], ['Text', '[data-mode=dark] span.text-3xl'], ['Button', '[data-mode=light] span[role=img]']]) {
+    await p.getByRole('group', { name: 'On', exact: true }).getByRole('button', { name: kind }).click();
+    lights[kind] = await p.locator(at).first().evaluate((x) => x.style.backgroundImage);
+  }
+  const lit = (kind) => `background:${lights[kind].replace(/"/g, "'")} 50% 0/400% 100% no-repeat`;
+  const sk = (css) => `<i style="display:block;${css};${lit('Skeleton')}"></i>`;
+  more.shimmer = `<body style="margin:0;height:100vh;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr 1fr;font-family:${family.replace(/"/g, "'")};font-weight:600"><div style="grid-row:span 2;background:#fff;display:flex;flex-direction:column;justify-content:center;gap:2.4vw;padding:5vw"><div style="display:flex;gap:2vw;align-items:center">${sk('width:7vw;height:7vw;border-radius:9vw')}<span style="display:grid;gap:1.4vw">${sk('width:18vw;height:2vw;border-radius:1vw')}${sk('width:11vw;height:1.6vw;border-radius:1vw')}</span></div>${sk('width:100%;height:16vw;border-radius:2vw')}${sk('width:100%;height:1.8vw;border-radius:1vw')}${sk('width:60%;height:1.8vw;border-radius:1vw')}</div><div style="background:#18181B;display:grid;place-items:center;font-size:6vw;letter-spacing:-.03em"><span style="${lit('Text')};-webkit-background-clip:text;color:transparent">Thinking</span></div><div style="background:#EDEDF0;display:grid;place-items:center;font-size:2.4vw"><span style="${lit('Button')};color:#fff;border-radius:9vw;padding:2vw 3.6vw">Start free trial</span></div>`;
   for (const [slug, html] of Object.entries(more)) {
     for (const [w, h, type, file] of [[1600, 900, 'webp', `public/tools/${slug}.webp`], [1200, 630, 'jpeg', `public/og/${slug}-tool.jpg`]]) {
       await p.setViewportSize({ width: w, height: h });
-      await p.setContent(html);
+      await p.setContent(html, { waitUntil: 'load' });
       await p.evaluate(() => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 340; }));
       const png = (await p.screenshot()).toString('base64');
       const out = await p.evaluate(async ([b64, tt]) => {

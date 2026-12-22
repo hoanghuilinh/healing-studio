@@ -141,7 +141,11 @@ const frameGap = (page: Page, data: Buffer, type: string) => page.evaluate(async
   v.src = URL.createObjectURL(await (await fetch(`data:${mime};base64,${b64}`)).blob());
   await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('the video does not play')); });
   const at = async (t: number) => {
+    // On a busy machine 'seeked' can come before the new frame does, and the old one is drawn again.
+    // The callback tells when it is there. It stays silent when the frame is the one already shown.
+    const shown = Promise.race([new Promise((res) => v.requestVideoFrameCallback(res)), new Promise((res) => setTimeout(res, 3000))]);
     await new Promise((res) => { v.onseeked = res; v.currentTime = t; });
+    await shown;
     const c = document.createElement('canvas');
     c.width = 160; c.height = 90;
     const g = c.getContext('2d')!;

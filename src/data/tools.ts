@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -70,6 +70,12 @@ export const TOOLS: ToolCard[] = [
   { slug: 'ui-sounds', group: 'interface', name: 'UI sounds', href: '/tools/ui-sounds', image: '/tools/ui-sounds.webp', cta: 'Open UI sounds',
     find: 'audio sound effects wav click notification beep',
     text: 'Eleven matching sounds for taps, switches, success and errors, in five characters. WAV files, or a small script with no audio files.' },
+  { slug: 'glass', group: 'interface', name: 'Frosted glass', href: '/tools/glass', image: '/tools/glass.webp', cta: 'Open frosted glass',
+    find: 'glassmorphism backdrop-filter blur transparent liquid css tailwind',
+    text: 'Glass surfaces with blur, colour and edge, for light and dark mode, checked so that text reads on any picture. CSS, Tailwind or an AI guide.' },
+  { slug: 'shimmer', group: 'interface', name: 'Shimmer', href: '/tools/shimmer', image: '/tools/shimmer.webp', cta: 'Open shimmer',
+    find: 'skeleton loading placeholder shiny text thinking animation css',
+    text: 'A light that passes over skeletons, a line of text or a button, for light and dark mode. CSS, a Tailwind utility or an AI guide.' },
   { slug: 'showcase-video', group: 'video', name: 'Showcase video', href: '/tools/showcase-video', image: '/tools/showcase-video.webp', cta: 'Open the video maker',
     find: 'mp4 gif animation promo app preview movie',
     text: 'Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles and a moving gradient.' },
