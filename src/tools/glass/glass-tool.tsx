@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
@@ -67,10 +67,13 @@ export function GlassTool() {
 
   // Only ever shown on this page: the picture is read from its own address in the browser.
   const take = useCallback(async (file: File) => {
-    try { setPicture(await loadImageFile(file)); setBehind('own'); } catch (e) { toast((e as Error).message); }
+    try {
+      const loaded = await loadImageFile(file);
+      setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
+      setBehind('own');
+    } catch (e) { toast((e as Error).message); }
   }, []);
   useImageDrop(take);
-  useEffect(() => () => { if (picture) URL.revokeObjectURL(picture.url); }, [picture]);
 
   const f = GLASS_FORMATS.find((x) => x.id === format)!;
   const code = useMemo(() => glassCode(set, format), [set, format]);

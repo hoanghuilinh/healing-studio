@@ -150,3 +150,85 @@ for (const theme of ['light', 'dark'] as const) {
     expect((await axe(page)).violations.map((v) => v.id)).toEqual([]);
   });
 }
+
+test('links: a hostile one opens your own work and says so; a good one says how to go back', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const code = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
+  // An array of one colour looks like that colour once it is made a string.
+  for (const [tool, key, bad] of [['shadow', 'tint', ['#101828']], ['loader', 'colour', ['#3A5BFF']], ['color-scale', 'colours', [{ hex: ['#3A5BFF'] }]]] as const) {
+    await page.goto(`/tools/${tool}`);
+    await page.getByRole('button', { name: 'Save and share' }).waitFor();
+    const draft = await page.evaluate((t) => JSON.parse(localStorage.getItem(`gs-${t}-draft-v1`)!), tool);
+    await page.goto('about:blank');
+    await page.goto(`/tools/${tool}#s=${code({ ...draft, [key]: bad })}`);
+    await expect(page.getByText('That link could not be read')).toBeVisible();
+    await page.goto('about:blank');
+    await page.goto(`/tools/${tool}#s=${code(draft)}`);
+    await expect(page.getByText('Opened from a link')).toBeVisible();
+  }
+});
+
+test('drafts: coming Back does not write over what another tab saved', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/glass');
+  await page.getByRole('banner').getByRole('link', { name: /Healing Studio/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  const other = await context.newPage();
+  await other.goto('/tools/glass');
+  await other.getByRole('button', { name: 'Clear', exact: true }).click();
+  const fill = () => other.evaluate(() => JSON.parse(localStorage.getItem('gs-glass-draft-v1')!).fill);
+  await expect.poll(fill).toBe(16);
+  await page.goBack();
+  await page.getByRole('button', { name: 'Save and share' }).waitFor();
+  await page.waitForTimeout(300);
+  expect(await fill()).toBe(16);
+});
+
+test('storage: tools open where the browser blocks it, and saving says it did not work', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
+  for (const tool of ['gradient', ...TOOLS]) {
+    await page.goto(`/tools/${tool}`);
+    await expect(page.getByRole('button', { name: /^Undo/ }).first(), tool).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Save and share' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('This could not be saved')).toBeVisible();
+});
+
+test('versions: names do not repeat, and a full list never drops one', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/shadow');
+  await page.getByRole('button', { name: 'Save and share' }).click();
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  for (const n of [1, 2]) { await save.click(); await expect(page.getByRole('button', { name: `Delete Version ${n}` })).toBeVisible(); }
+  await page.getByRole('button', { name: 'Delete Version 1' }).click();
+  await save.click();
+  await expect(page.getByRole('button', { name: 'Delete Version 3' })).toBeVisible();
+  // Another tab fills the list while this menu is open.
+  const names = () => page.evaluate(() => JSON.parse(localStorage.getItem('gs-shadow-saved-v1')!).map((s: { name: string }) => s.name));
+  await page.evaluate(() => { const k = 'gs-shadow-saved-v1', [s] = JSON.parse(localStorage.getItem(k)!); localStorage.setItem(k, JSON.stringify(Array.from({ length: 30 }, (_, i) => ({ ...s, id: `x${i}`, name: `Full ${i}` })))); });
+  await save.click();
+  await expect(page.getByText('That is all 30')).toBeVisible();
+  expect(await names()).toHaveLength(30);
+  expect(await names()).toContain('Full 29');
+});
+
+test('undo: a double click on a slider at its default is no step; the scene panel follows an undo', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/shadow');
+  await page.getByText('Softness', { exact: true }).waitFor();
+  const box = (await page.getByRole('slider', { name: 'Softness' }).boundingBox())!;
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(600);
+  const undo = page.getByRole('banner').getByRole('button', { name: /^Undo/ });
+  const draft = () => page.evaluate(() => localStorage.getItem('gs-shadow-draft-v1'));
+  if (await undo.isEnabled()) { const before = await draft(); await undo.click(); await expect.poll(draft).not.toBe(before); }
+
+  await page.goto('/tools/showcase-video');
+  await page.getByRole('button', { name: 'Add a scene after this one' }).click();
+  await undo.click();
+  const title = page.getByRole('textbox', { name: 'Title', exact: true });
+  await title.fill('HELLO');
+  await expect(title).toHaveValue('HELLO');
+});

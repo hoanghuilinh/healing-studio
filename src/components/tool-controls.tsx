@@ -4,6 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Icon } from '@/components/icon';
+import { ratioText } from '@/engine/color';
 import { ColorPicker } from '@/components/color-picker';
 import { copyText } from '@/lib/copy';
 import { chip, focusRing } from '@/lib/ui';
@@ -68,7 +69,7 @@ export function Reads({ label, ratio, children }: { label: string; ratio: number
     <div className="flex items-start gap-2 text-sm">
       <span className="mt-0.5"><Icon name={ok ? 'check' : 'xmark'} /></span>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-        <p><span className="font-medium">{label}: {ok ? 'reads' : 'may not read'}</span> <span className="text-muted-foreground tabular-nums">{ratio.toFixed(1)}:1 at worst</span></p>
+        <p><span className="font-medium">{label}: {ok ? 'reads' : 'may not read'}</span> <span className="text-muted-foreground tabular-nums">{ratioText(ratio)} at worst</span></p>
         {!ok && children}
       </div>
     </div>

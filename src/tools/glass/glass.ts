@@ -1,4 +1,4 @@
-import { contrast, hexToRgb, rgbToHex } from '@/engine/color';
+import { contrast, hexToRgb, ratioText, rgbToHex } from '@/engine/color';
 import { asClass, asUtility, type Rule } from '@/lib/css-rule';
 import { modes, type DarkBy } from '@/lib/dark-mode';
 import { toolKey } from '@/lib/storage';
@@ -40,7 +40,7 @@ export function isGlass(v: unknown): v is GlassSettings {
     && (Object.keys(RANGES) as Dial[]).every((k) => typeof s[k] === 'number' && s[k] >= RANGES[k][0] && s[k] <= RANGES[k][1]);
 }
 
-const INK = '#17141F', PAPER = '#FFFFFF';
+const INK = '#17141F', PAPER = '#FFFFFF', BLACK = '#000000';
 /** Glass over one flat colour. */
 const over = (glass: string, fill: number, behind: number) => rgbToHex(hexToRgb(glass).map((v) => v * (fill / 100) + behind * (1 - fill / 100)) as [number, number, number]);
 /**
@@ -52,7 +52,9 @@ const worst = (glass: string, fill: number, text: string) => Math.min(contrast(o
 export interface Reading { text: string; ratio: number; /** The least fill at which the text reads on anything. */ need: number }
 export function readingOf(glass: string, fill: number): Reading {
   // The text belongs to the glass colour, so it does not flip as the fill goes down.
-  const text = contrast(glass, INK) >= contrast(glass, PAPER) ? INK : PAPER;
+  // On mid tones only pure black or white reaches 4.5, and one of the two always does.
+  const soft = contrast(glass, INK) >= contrast(glass, PAPER) ? INK : PAPER;
+  const text = contrast(glass, soft) >= 4.5 ? soft : contrast(glass, BLACK) > contrast(glass, PAPER) ? BLACK : PAPER;
   let need = 0;
   while (need < 100 && worst(glass, need, text) < 4.5) need++;
   return { text, ratio: worst(glass, fill, text), need };
@@ -66,8 +68,8 @@ export function surfaceOf(s: GlassSettings, dark: boolean): Surface {
   return {
     fill: alpha(glass, s.fill), solid: glass.toLowerCase(), text: text.toLowerCase(),
     // Light catches the rim of dark glass less, or it would look like a drawn border.
-    edge: alpha(PAPER, text === INK ? s.edge : s.edge * 0.5),
-    shine: alpha(PAPER, text === INK ? Math.min(100, s.edge * 1.6) : s.edge * 0.6),
+    edge: alpha(PAPER, text !== PAPER ? s.edge : s.edge * 0.5),
+    shine: alpha(PAPER, text !== PAPER ? Math.min(100, s.edge * 1.6) : s.edge * 0.6),
   };
 }
 export const filterOf = (s: GlassSettings) => `blur(${s.blur}px) saturate(${s.colour}%)`;
@@ -115,8 +117,8 @@ ${glassCode(s, 'css')}\`\`\`
 ## Text on it
 
 - Text takes \`var(--glass-text)\`. ${safe
-    ? `Its contrast is at least ${Math.min(l.ratio, d.ratio).toFixed(1)}:1 whatever is behind, so any picture is fine.`
-    : `At this fill (${s.fill}%) its contrast can fall to ${Math.min(l.ratio, d.ratio).toFixed(1)}:1 on some pictures. Use it for icons and large shapes, or raise the fill to ${Math.max(l.need, d.need)}% before you put small text on it.`}
+    ? `Its contrast is at least ${ratioText(Math.min(l.ratio, d.ratio))} whatever is behind, so any picture is fine.`
+    : `At this fill (${s.fill}%) its contrast can fall to ${ratioText(Math.min(l.ratio, d.ratio))} on some pictures. Use it for icons and large shapes, or raise the fill to ${Math.max(l.need, d.need)}% before you put small text on it.`}
 - No grey text on glass: there is no room left in the contrast.
 
 ## Do not remove

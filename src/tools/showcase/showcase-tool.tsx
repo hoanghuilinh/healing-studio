@@ -105,7 +105,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       }).catch(() => toast('The picture could not be opened'));
     }
   }, [template]);
-  const [selected, setSelected] = useState(0);
+  const [asked, setSelected] = useState(0);
   const [samples, setSamples] = useState<Picture[]>([]);
   const [time, setTime] = useState(() => motion.scenes[0].duration * 0.6);
   // Opens paused on a good still (into the first scene), like a video player: playing draws every
@@ -129,7 +129,8 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
   const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
   const total = totalSeconds(motion);
-  const scene = motion.scenes[Math.min(selected, motion.scenes.length - 1)];
+  // Undo or a saved version can leave fewer scenes than there were.
+  const selected = Math.min(asked, motion.scenes.length - 1), scene = motion.scenes[selected];
   const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2));
 
   // Which formats WebCodecs can encode is asked when exporting (per size): the check costs half a

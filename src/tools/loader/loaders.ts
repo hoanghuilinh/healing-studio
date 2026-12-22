@@ -66,7 +66,7 @@ export function isLook(v: unknown): v is Look {
   if (typeof v !== 'object' || !v) return false;
   const s = v as Record<string, unknown>;
   const num = (x: unknown, [a, b]: readonly [number, number]) => typeof x === 'number' && x >= a && x <= b;
-  return LOADERS.some((l) => l.id === s.id) && /^#[0-9A-F]{6}$/.test(String(s.colour)) && num(s.size, SIZE) && num(s.weight, [0, 1])
+  return LOADERS.some((l) => l.id === s.id) && typeof s.colour === 'string' && /^#[0-9A-F]{6}$/.test(s.colour) && num(s.size, SIZE) && num(s.weight, [0, 1])
     && Number.isInteger(s.count) && num(s.count, [1, 12]) && num(s.ms, MS) && (s.ms as number) % 40 === 0;
 }
 

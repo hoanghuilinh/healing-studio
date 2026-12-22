@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTheme } from '@/lib/theme';
+import { useKept } from '@/state/kept';
 import { Brand } from './tool-poster';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
@@ -150,7 +151,7 @@ export function App() {
   const style = styleById(design.style);
   const ratio = RATIOS.find((r) => r.id === ratioId)!.ratio;
 
-  useEffect(() => { saveDraft(design); }, [design]);
+  useKept(design, saveDraft);
   // The original Rang, Melt and Kasane drawing code stays out of the first load; fetch it once
   // the page is idle, so switching to one of those styles later draws at once.
   useEffect(() => {

@@ -25,7 +25,9 @@ export function useUndoable<T>(init: () => T, before?: () => T | null) {
     setS((st) => {
       const next = typeof u === 'function' ? (u as (p: T) => T)(st.present) : u;
       if (same(next, st.present)) return st;
-      const grouped = now - st.last < GROUP_MS;
+      const grouped = now - st.last < GROUP_MS, before = st.past[st.past.length - 1];
+      // A drag or a double click that ends where it began is no step.
+      if (grouped && st.past.length && same(next, before)) return { present: before, past: st.past.slice(0, -1), future: [], last: 0 };
       return { present: next, past: grouped ? st.past : [...st.past, st.present].slice(-LIMIT), future: [], last: now };
     });
   }, []);

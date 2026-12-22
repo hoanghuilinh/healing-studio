@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
+import { toast } from 'sonner';
 import { fromCode, linkedSettings } from '@/lib/share';
 import { readStored, writeStored } from '@/lib/storage';
 import { useUndoable } from './history';
+import { useKept } from './kept';
 
 /** Whether the keys belong to a text field, a dialog or a popover instead of the tool. Sliders and boxes give them up. */
 export const isTyping = (t: EventTarget | null) =>
@@ -11,6 +13,8 @@ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 export const UNDO_KEYS = mac ? '⌘Z' : 'Ctrl+Z';
 export const REDO_KEYS = mac ? '⇧⌘Z' : 'Ctrl+Shift+Z';
 
+const tell = (read: boolean) => toast(read ? 'Opened from a link. Undo brings back what you had.' : 'That link could not be read. This is your own work.');
+
 /**
  * The settings of a tool: useState that is kept on this device under `key`, with undo and redo
  * (also Cmd or Ctrl with Z). When a link or a template sets
@@ -19,7 +23,7 @@ export const REDO_KEYS = mac ? '⇧⌘Z' : 'Ctrl+Shift+Z';
  */
 export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v is T, links = false) {
   const [value, set, hist] = useUndoable<T>(() => (links && linkedSettings(check)) || init(), () => readStored(key, check));
-  useEffect(() => { writeStored(key, value); }, [key, value]);
+  useKept(value, useCallback((v: T) => { writeStored(key, v); }, [key]));
 
   const { undo, redo } = hist;
   useEffect(() => {
@@ -44,8 +48,12 @@ export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v
       const linked = fromCode(hash.slice(3), check);
       history.replaceState(null, '', location.pathname);
       if (linked) set(linked);
+      tell(!!linked);
     };
-    if (location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname);
+    if (location.hash.startsWith('#s=')) {
+      tell(!!linkedSettings(check));
+      history.replaceState(null, '', location.pathname);
+    }
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, [links, check, set]);

@@ -1,5 +1,7 @@
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
+import { ratioText } from '../src/engine/color';
+import { readingOf } from '../src/tools/glass/glass';
 
 const format = (page: Page, name: string) => page.getByRole('group', { name: 'Format' }).getByRole('button', { name, exact: true }).click();
 const code = async (page: Page, name: string) => (await page.getByRole('region', { name: `${name} code` }).textContent())!;
@@ -88,3 +90,28 @@ for (const theme of ['light', 'dark'] as const) for (const width of [1280, 375])
     }
   });
 }
+
+test('glass: text reads on every colour once the fill is set, mid tones too', () => {
+  for (let i = 0; i < 4096; i++) {
+    const glass = `#${[i >> 8, (i >> 4) & 15, i & 15].map((n) => (n * 17).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+    const { need } = readingOf(glass, 50), after = readingOf(glass, need);
+    expect(after.ratio, glass).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(ratioText(4.47)).toBe('4.4:1');
+});
+
+test('shimmer: a skeleton and a button live in one project; standing still shows no light', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/shimmer');
+  const alone = await code(page, 'CSS');
+  await page.getByRole('group', { name: 'On', exact: true }).getByRole('button', { name: 'Button' }).click();
+  const button = await code(page, 'CSS');
+  const other = await page.context().newPage();
+  const look = async (css: string) => {
+    await other.setContent(`<style>${css}</style><div class="skeleton" style="width:200px;height:20px"></div>`);
+    return other.locator('.skeleton').evaluate((x) => { const a = x.getAnimations()[0], c = getComputedStyle(x); return [c.backgroundImage, c.animationDuration, JSON.stringify(a && (a.effect as KeyframeEffect).getKeyframes().map((k) => k.offset))].join(); });
+  };
+  expect(await look(alone + button)).toBe(await look(alone));
+  await other.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await look(alone)).toMatch(/^none/);
+});

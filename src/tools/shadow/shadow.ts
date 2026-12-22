@@ -49,7 +49,7 @@ export function isShadow(v: unknown): v is ShadowSettings {
   const s = v as Record<string, unknown>;
   return (Object.keys(RANGES) as Dial[]).every((k) => typeof s[k] === 'number' && s[k] >= RANGES[k][0] && s[k] <= RANGES[k][1])
     && Number.isInteger(s.layers) && (s.layers as number) >= 1 && (s.layers as number) <= 4
-    && /^#[0-9A-F]{6}$/.test(String(s.tint)) && typeof s.edge === 'boolean';
+    && typeof s.tint === 'string' && /^#[0-9A-F]{6}$/.test(s.tint) && typeof s.edge === 'boolean';
 }
 
 export interface Layer { x: number; y: number; blur: number; spread: number; hex: string; alpha: number }

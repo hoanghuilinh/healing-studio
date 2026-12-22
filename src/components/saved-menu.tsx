@@ -11,6 +11,9 @@ import { Icon } from './icon';
 
 const day = (at: number) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
+/** The first Version n that is free and higher than those there are. */
+const nextName = (list: Saved[]) => `Version ${Math.max(0, ...list.map((s) => Number(/^Version (\d{1,6})$/.exec(s.name)?.[1] ?? 0))) + 1}`;
+
 /** The versions a person keeps of their work in one tool, on this device, and a link for tools that have one. */
 export function SavedMenu({ draft, pictures }: { draft: Draft; pictures?: boolean }) {
   const [list, setList] = useState<Saved[]>([]);
@@ -25,8 +28,9 @@ export function SavedMenu({ draft, pictures }: { draft: Draft; pictures?: boolea
   };
   const full = list.length >= MAX_SAVED;
   const save = () => {
-    const title = name.trim().slice(0, 60) || `Version ${list.length + 1}`;
-    if (change((now) => [{ id: crypto.randomUUID(), name: title, at: Date.now(), value: draft.value }, ...now].slice(0, MAX_SAVED))) { setName(''); toast(`${title} saved on this device`); }
+    const now = readSaved(draft), title = name.trim().slice(0, 60) || nextName(now);
+    if (now.length >= MAX_SAVED) { setList(now); return; } // filled up from another tab: the menu now says so
+    if (change((all) => [{ id: crypto.randomUUID(), name: title, at: Date.now(), value: draft.value }, ...all])) { setName(''); toast(`${title} saved on this device`); }
   };
   const remove = (s: Saved) => {
     if (change((now) => now.filter((x) => x.id !== s.id))) toast(`${s.name} deleted`, { action: { label: 'Undo', onClick: () => change((now) => [...now, s].sort((a, b) => b.at - a.at)) } });
@@ -36,7 +40,7 @@ export function SavedMenu({ draft, pictures }: { draft: Draft; pictures?: boolea
       <PopoverTrigger className={iconBtn} aria-label="Save and share" title="Save and share"><Icon name="bookmark" /></PopoverTrigger>
       <PopoverContent align="end" className="w-80 max-w-[calc(100vw-24px)] rounded-2xl" aria-label="Save and share">
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!full) save(); }}>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-label="Name of this version" placeholder={`Version ${list.length + 1}`} autoComplete="off"
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-label="Name of this version" placeholder={nextName(list)} autoComplete="off"
             className={`h-9 min-w-0 flex-1 rounded-full bg-muted px-3.5 text-sm placeholder:text-muted-foreground ${focusRing}`} />
           <button className={btn} disabled={full}>Save</button>
         </form>

@@ -75,4 +75,4 @@ export function grade(ratio: number): { label: string; pass: boolean } {
 }
 
 /** Rounded down, so 4.496 never shows as a passing 4.5. */
-export const ratioText = (r: number) => `${(Math.floor(r * 10) / 10).toFixed(1)}:1`;
+export { ratioText } from '@/engine/color';
