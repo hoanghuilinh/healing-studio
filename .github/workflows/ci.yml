@@ -42,9 +42,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The download hangs now and then: give up after four minutes and ask again.
+      # The download hangs now and then: apt leaves a server that is silent for 20 seconds, and the
+      # whole step is given up after four minutes and asked for again. The first apt runs as root, so
+      # the time limit cannot stop it: the second one waits for it instead of failing on its lock.
+      - run: printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "20";' 'Acquire::https::Timeout "20";' 'DPkg::Lock::Timeout "300";' | sudo tee /etc/apt/apt.conf.d/99patience
       - run: timeout 240 npx playwright install --with-deps ${{ matrix.browser }} || npx playwright install --with-deps ${{ matrix.browser }}
-        timeout-minutes: 10
+        timeout-minutes: 12
       - name: WebGL in software, which Firefox takes from the system
         if: matrix.browser == 'firefox'
         run: sudo apt-get install -y xvfb libegl1 libgl1 libgl1-mesa-dri

@@ -40,17 +40,21 @@ test('a tool whose scripts do not arrive says so, and Reload works once they can
   }
 });
 
-test('a tool starts by itself when a script that was lost can be fetched again', async ({ page }) => {
-  const lost = new Map<string, number>();
-  await page.route(/\/_next\/static\/.*\.js/, (r) => {
-    const n = (lost.get(r.request().url()) ?? 0) + 1;
-    lost.set(r.request().url(), n);
-    return n > 2 ? r.continue() : r.abort();
+for (const styles of ['at once', 'late'] as const) {
+  // With late styles the scripts fail before anything on the page can notice.
+  test(`a tool starts by itself when scripts that were lost can be fetched again, styles ${styles}`, async ({ page }) => {
+    const asked = new Map<string, number>();
+    await page.route(/\/_next\/static\/.*\.js/, (r) => {
+      const n = (asked.get(r.request().url()) ?? 0) + 1;
+      asked.set(r.request().url(), n);
+      return n > 2 ? r.continue() : r.abort();
+    });
+    if (styles === 'late') await page.route(/\/_next\/static\/.*\.css/, (r) => setTimeout(() => r.continue(), 800));
+    await page.goto('/tools/loader');
+    await expect(page.getByRole('banner').getByRole('button').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#poster')).toHaveCount(0);
   });
-  await page.goto('/tools/loader');
-  await expect(page.getByRole('banner').getByRole('button').first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('#poster')).toHaveCount(0);
-});
+}
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
