@@ -1,27 +1,34 @@
 # Kiểm tra trên điện thoại thật
 
-CI chạy trên máy không có GPU, nên các mục dưới đây cần thử bằng tay trên máy thật. Mỗi lần xong, ghi ngày, máy, kết quả vào bảng cuối file, hoặc nhắn Claude số mục bị lỗi để ghi hộ.
+CI và máy cloud không có GPU, không có bảng chia sẻ của điện thoại và không có Safari trên iPhone, nên các mục dưới đây cần thử bằng tay. Một máy mất khoảng 15 phút. Xong thì ghi ngày, máy, kết quả vào bảng cuối file, hoặc nhắn Claude số mục bị lỗi để ghi hộ.
 
-Mở https://healingstudio.vercel.app trên điện thoại.
+Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*) chỉ có sau lần deploy tới.
 
-## iPhone (Safari)
+## A. Công cụ gradient: `/tools/gradient`
 
-1. **Mở trang:** hiện Studio trong khoảng 3 giây, không trắng màn hình. Canvas ở trên, 3 tab Style / Colours / Adjust ở dưới, thanh Save, Share, Export dưới đáy.
-2. **Cuộn:** cuộn xuống trong tab Style, canvas và 3 tab vẫn dính ở trên.
-3. **Chuyển động:** bấm nút Play trên canvas. Gradient chạy mượt, máy không nóng nhanh. Bấm "Speed" để đổi tốc độ.
-4. **Kéo vòng màu:** kéo một vòng trên canvas, vòng theo ngón tay, trang không cuộn theo. Chạm (không kéo) vào vòng: bảng chọn màu mở ra.
-5. **Bảng chọn màu:** kéo trong ô màu và thanh màu, gõ một mã hex. Bảng không bị che khuất ngoài màn hình.
-6. **Đổi kiểu:** chọn lần lượt Flow, Aurora, Glassy, Skyline, Glint. Kiểu nào trắng hoặc đen thì ghi tên.
-7. **Khung:** bấm 1:1 rồi 9:16 trên thanh canvas, canvas đổi đúng hình.
-8. **Xuất ảnh:** Export, tab Image, chọn Phone, Download PNG. Ảnh lưu được vào Ảnh hoặc Tệp.
-9. **Xuất video:** Export, tab Video, chọn Phone (Seamless loop đang bật), Record video. Chờ 10 giây, file MP4 mở được, có chuyển động; phát lặp lại thì chỗ nối không bị giật.
-10. **Chia sẻ:** bấm Share, dán link vào Ghi chú, mở lại: ra đúng thiết kế.
-11. **Saved:** bấm Save, rồi mở Saved (icon trên header): ngăn kéo hiện bản vừa lưu, bấm vào là mở lại.
-12. **Sáng và tối, các trang khác:** đổi sáng tối; xem Gallery, Palettes, What's new (nút New cạnh logo), và một trang kiểu như https://healingstudio.vercel.app/gradients/aurora-gradient . Chữ không bị cắt, không có chữ trắng trên nền trắng.
+1. **Mở trang:** hiện trong khoảng 3 giây, không trắng màn hình. Ảnh ở trên, 3 tab Style, Colours, Adjust ở dưới, hàng nút có Export dưới đáy.
+2. **Cuộn:** cuộn xuống trong tab Style, ảnh và 3 tab vẫn dính ở trên.
+3. **Chuyển động:** bấm Play trên ảnh. Gradient chạy mượt, máy không nóng nhanh. Bấm Speed để đổi tốc độ.
+4. **Kéo vòng màu:** kéo một vòng trên ảnh, vòng theo ngón tay, trang không cuộn theo. Chạm (không kéo) vào vòng: bảng chọn màu mở ra, không bị che khuất ngoài màn hình.
+5. **Đổi kiểu:** chọn lần lượt Flow, Aurora, Glassy, Skyline, Glint, Rang, Melt, Kasane. Kiểu nào trắng hoặc đen thì ghi tên.
+6. **Xuất video:** Export, tab Video, chọn Phone (Seamless loop đang bật), xuất. File MP4 mở được, phát lặp lại thì chỗ nối không bị giật.
+7. **Chuyển ứng dụng:** mở ứng dụng khác một phút rồi quay lại. Ảnh vẫn còn, không đen.
 
-## Android (Chrome)
+## B. Ảnh của bạn và chia sẻ
 
-Như trên; mục 9 ra file WebM.
+8. **Đưa ảnh vào:** Screenshot studio, bấm Add, chọn một ảnh trong Photos. Ảnh hiện trong khung, không bị xoay.
+9. **Chia sẻ (*):** bấm nút hình hộp có mũi tên lên. Bảng chia sẻ của máy mở. iPhone: chọn Save Image, ảnh vào Photos. Mở lại rồi đóng bảng: không có lời báo lỗi.
+10. **Hình nền (*):** Wallpapers, tab Sizes chỉ chọn sẵn This device, số đo đúng bằng màn hình máy. Chia sẻ, Save Image, đặt làm hình nền: không bị kéo giãn, không phải phóng.
+11. **Video (*):** Showcase video, Export video. Xong có thông báo kèm nút Share; lưu vào Photos phát được.
+12. **Mockup studio:** đổi lần lượt 10 cảnh. Thiết bị nghiêng vẽ đúng, không cảnh nào trống.
+13. **UI sounds:** bấm Tap, Success, Error (iPhone: tắt chế độ im lặng). Nghe rõ, không lụp bụp.
+
+## C. Cả trang
+
+14. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
+15. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
+16. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
+17. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
 
 ## Kết quả
 

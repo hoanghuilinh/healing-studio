@@ -83,8 +83,12 @@ test('sounds: the WAV files and the script hold the same samples, never too loud
   expect(files.has('wav/delete.wav')).toBe(false);
   expect(files.get('SOUNDS.md')!.toString()).not.toContain("play('delete')");
   const script = files.get('ui-sounds.js')!.toString();
+  // The script is for someone's own site. Ours runs no code but its own (next.config.ts), so not here.
+  const own = await page.context().newPage();
+  await own.route('http://own.test/', (r) => r.fulfill({ contentType: 'text/html', body: '' }));
+  await own.goto('http://own.test/');
   for (const id of ['tap', 'success', 'notify']) {
-    const made = await page.evaluate(async ([code, x]) => {
+    const made = await own.evaluate(async ([code, x]) => {
       const m = await import(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
       return [...(m.render(x) as Float32Array)].map((v) => Math.round(v * 32767));
     }, [script, id]);

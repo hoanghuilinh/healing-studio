@@ -200,7 +200,7 @@ for (const theme of ['light', 'dark'] as const) {
     test(`style pages: no axe violations, ${theme}, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
-      for (const path of ['/', '/gradients', '/gradients/aurora-gradient']) {
+      for (const path of ['/', '/privacy', '/gradients', '/gradients/aurora-gradient']) {
         await page.goto(path);
         const { violations } = await axe(page);
         expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);

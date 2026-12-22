@@ -1,6 +1,6 @@
 # Healing Studio
 
-Free, open-source design tools that run in your browser. Make gradients, frame screenshots, build logo grids and app icons, add effects to pictures, and turn designs and logos into short videos. No sign-up, no paywall, and your files never leave your device.
+Free, open-source design tools that run in your browser. Make gradients, patterns and wallpapers, frame screenshots and mockups, build icons, colour scales and the small parts of an interface, and turn designs and logos into short videos. No sign-up, no paywall, and your files never leave your device.
 
 **Live:** https://healingstudio.vercel.app
 
@@ -10,6 +10,7 @@ Free, open-source design tools that run in your browser. Make gradients, frame s
 |---|---|
 | [Gradient generator](https://healingstudio.vercel.app/tools/gradient) | 34 WebGL styles (mesh, aurora, waves, grain, Rang, Melt, Kasane and more). PNG up to 5K, true 16-bit PNG for the Pro styles, SVG, CSS, HTML, React, JSON and looping video. Every style has its own page under [/gradients](https://healingstudio.vercel.app/gradients). |
 | [Screenshot studio](https://healingstudio.vercel.app/tools/screenshot) | Screenshots on a gradient with a browser or phone frame, corners, shadow and a title; share cards and banners from a logo and a title. Sizes for Dribbble, X, LinkedIn, YouTube and stories, and five ready templates. |
+| [Mockup studio](https://healingstudio.vercel.app/tools/mockup) | Your designs on a phone, laptop, tablet, poster, business card or browser window, tilted in real 3D perspective on a gradient. Ten ready scenes. PNG, JPG or WebP. |
 | [Logo grid](https://healingstudio.vercel.app/tools/logo-grid) | Golden circles, a golden spiral, square grids, diagonals, icon keylines and thirds over your logo. Export a vector SVG or a PNG. |
 | [Favicon and app icon](https://healingstudio.vercel.app/tools/app-icon) | A logo or letters on a gradient, as favicon.ico and every web, iOS, Android and macOS size, with a web manifest, in one ZIP. |
 | [Image effects](https://healingstudio.vercel.app/tools/image-effects) | Duotone, gradient map, halftone, grain, colour split and blur on your own pictures. |
@@ -27,7 +28,7 @@ Free, open-source design tools that run in your browser. Make gradients, frame s
 | [Showcase video](https://healingstudio.vercel.app/tools/showcase-video) | Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles, transitions and a moving gradient. MP4, WebM or GIF, with three ready templates. |
 | [Logo intro](https://healingstudio.vercel.app/tools/logo-intro) | An SVG logo drawn line by line, or popping, wiping, shining or spinning in with its name. MP4, WebM or GIF. |
 
-The tools work together: the gradient you make is a background in every other tool, and the logo grid and image effects send their picture straight to the screenshot studio.
+The tools work together. A gradient you made is a background in the screenshot and mockup studios, app icons, wallpapers and videos, and so is a pattern, in all of these but videos. The design kit takes your colour scales, shadows and easing. The logo grid and image effects send their picture straight to the screenshot studio, and the mockup studio to a video.
 
 ## Run it locally
 
@@ -41,7 +42,7 @@ npm run dev            # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `npm run check` | Lint, type check and production build |
-| `npm run test:e2e` | Playwright tests on the production build, in Chromium and WebKit (run `npm run build` first; first time: `npx playwright install chromium webkit`) |
+| `npm run test:e2e` | Playwright tests on the production build, in Chromium and WebKit, and the downloads in Firefox (run `npm run build` first; first time: `npx playwright install chromium webkit firefox`; in one browser: `npm run test:e2e -- --project=chromium`) |
 | `npm run images` | Redraws the style pictures, social cards and tool pictures with the real renderer (run `npm run dev` first; `npm run images -- tools` for the tool pictures only) |
 
 ## How it is built
@@ -50,20 +51,26 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 and shadcn/ui on B
 
 ```
 src/
-  app/                   Routes: home, /tools/<tool>, /gradients, /for/<group>, sitemap, robots
+  app/                   Routes: home, /tools/<tool>, /gradients, /for/<group>, /privacy, sitemap, robots
   components/            The gradient tool (app.tsx is its root) and shared parts:
-    tool-shell.tsx         header, three-column layout and loading poster of every tool
-    background-picker.tsx  gradient backgrounds, shared by the tools
+    tool-shell.tsx         header and three-column layout of every tool
+    tool-poster.tsx        what stands in for a tool until its script has loaded
+    background-picker.tsx  gradients and patterns as backgrounds, shared by the tools
+    share-button.tsx       the share sheet of phones and tablets
     template-page.tsx      the page of one template of a tool
-  tools/<tool>/          The other tools: screenshot, logo-grid, app-icon, image-effects, image-palette, color-scale, wallpaper, pattern, showcase
+  tools/<tool>/          The other tools, a folder each (showcase also makes the logo intros)
   engine/                WebGL renderer, shaders, image and video export; pro/ holds the Pro styles
   lib/
     motion/              The motion engine: scenes, easing, drawing a frame, MP4/WebM/GIF export
+    mockup/              Devices drawn on a canvas, and the 3D perspective
     upload.ts            Reading files (SVGs are cleaned first), drag and drop, paste
+    save.ts              Saving a file and naming it
     files.ts             ZIP, ICO and RGB PNG writers
     storage.ts           Per-tool local storage
   data/                  Styles, palettes, tools, templates, collections and page copy
-  state/design.ts        The gradient design model, drafts, saves and share links
+  state/
+    design.ts            The gradient design: its model, drafts, saves and share links
+    draft.ts             The settings of the other tools: drafts, undo, saved versions and share links
 ```
 
 ### Adding a gradient style
@@ -78,9 +85,15 @@ TypeScript reports anything missing.
 
 Put it in `src/tools/<name>/`, give it a page at `src/app/tools/<name>/` with a loader and its static text, add it to `src/data/tools.ts` (the home page, the collection pages and the structured data read from there), the sitemap and What's new, and draw its picture with `npm run images -- tools`.
 
+## Privacy
+
+Files are read and drawn in the browser; there is no server that takes them. To hold the site to that, `next.config.ts` sends a Content Security Policy with every page: it may connect to its own address only, so the browser refuses anything else. `e2e/privacy.spec.ts` checks both sides, that no tool runs into the policy and that nothing gets past it.
+
+On Vercel, visits are counted with Web Analytics: no cookies, and without the part of a shared link that carries someone's work (`src/components/visit-count.tsx`). The page at `/privacy` tells visitors all of this.
+
 ## Self-hosting
 
-`npm ci && npm run build && npm start` on any Node host, or connect the repo to Vercel or Netlify. Set `SITE_URL` to your address so canonical links, social cards and the sitemap use it.
+`npm ci && npm run build && npm start` on any Node host, or connect the repo to Vercel or Netlify. Set `SITE_URL` to your address so canonical links, social cards and the sitemap use it. Read `src/app/privacy/page.tsx` and make it say what is true for your site: it describes this one.
 
 ## Contributing
 

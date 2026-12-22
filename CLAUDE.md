@@ -34,6 +34,7 @@ v2 đã xong; đang làm v3 (studio nhiều công cụ) theo `docs/ke-hoach-v3.m
 - **Trang SEO** `/gradients/<tên>-gradient`: HTML tĩnh, nội dung ở `src/data/style-pages.ts`. Link vào Studio dùng `<a>` thường (Studio chỉ chạy ở trình duyệt, đọc `?style=&palette=` lúc mở). `src/proxy.ts` trả 404 ngay cho tên kiểu không có.
 - **Khoá localStorage** có tiền tố `gs-` và hậu tố phiên bản (`gs-draft-v1`). Mỗi công cụ mới có khoá riêng qua `toolKey('<công cụ>', '<loại>')` (`gs-screenshot-draft-v1`), đọc bằng `readStored` kèm hàm kiểm tra; công cụ gradient giữ khoá cũ. Đổi cấu trúc thì đọc được dữ liệu cũ hoặc chuyển đổi, không làm mất bản lưu của người dùng.
 - **File người dùng** (ảnh, logo) chỉ đọc và vẽ trong trình duyệt, không gửi đi, không lưu vào localStorage. Luôn qua `loadImageFile` (`src/lib/upload.ts`): SVG được làm sạch (bỏ script, foreignObject, thuộc tính `on*`, link ra ngoài) trước khi vẽ. Chuyển ảnh giữa hai công cụ (ví dụ Logo grid sang Screenshot studio) chỉ qua `handOffImage` / `takeHandOff`: sessionStorage của tab, xoá ngay khi đọc.
+- **Không nối tới máy chủ khác:** CSP trong `next.config.ts` chỉ cho trang nối tới chính nó, để giữ lời hứa "file ở lại máy bạn" (trang `/privacy`, test `e2e/privacy.spec.ts`). Tính năng cần nguồn ngoài (API, font, script, ảnh) thì hỏi Linh trước, rồi sửa cả CSP lẫn `/privacy`. Đổi thứ được lưu hoặc được đếm cũng phải sửa `/privacy`.
 - **Dữ liệu ngoài** (link chia sẻ, localStorage) luôn qua hàm kiểm tra (`isDesign`, `isShot`...) trước khi dùng.
 - **Thư viện mới:** chỉ thêm khi thật cần, ghi lý do vào bảng "Quyết định đã chốt" trong HANDOFF.
 
@@ -44,7 +45,7 @@ v2 đã xong; đang làm v3 (studio nhiều công cụ) theo `docs/ke-hoach-v3.m
 - Mỗi việc một nhánh `claude/<chủ-đề>`, mở PR, rồi bật auto-merge ngay: `gh pr merge <số> --auto --squash`. GitHub tự merge khi `check` và `e2e` xanh (ruleset `main` bắt buộc 2 check này, không push thẳng lên `main` được). CI lỗi thì Claude sửa và push lên nhánh. Merge xong thì xoá nhánh.
 - Tác giả commit: `Linh Hoang <hoanghuilinh@users.noreply.github.com>`, cuối commit có dòng `Co-Authored-By` của Claude. Lời commit và PR viết tiếng Việt, ngắn, nói thay đổi gì và vì sao.
 - Claude chạy trên máy Linh (thư mục `Desktop\Vibe Coding\gradient-studio`), `gh` đã đăng nhập: tự mở PR, merge và xoá nhánh. Đổi Settings repo: Linh làm tay, Claude gửi link thẳng tới trang cài đặt.
-- Chạy e2e lần đầu trên máy: `npx playwright install chromium webkit`.
+- Chạy e2e lần đầu trên máy: `npx playwright install chromium webkit firefox`. Chạy riêng một trình duyệt: `npm run test:e2e -- --project=chromium`.
 
 ## Deploy khi Linh yêu cầu
 

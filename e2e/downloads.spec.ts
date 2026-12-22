@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { refusals } from './errors';
 
 // Every format of every tool that saves one file: it opens, and it is what its name says.
 // (ZIPs are opened in the tests of App icon, Wallpapers and Design kit; videos and GIFs in Showcase video.)
@@ -33,6 +34,7 @@ test('downloads: WebP is not offered where the browser cannot make it', async ({
 
 for (const { tool, group = 'Format', size, picture, formats } of TOOLS) {
   test(`downloads: every ${tool} file opens and is what its name says`, async ({ page }) => {
+    const refused = refusals(page);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`/tools/${tool}`);
     if (picture) await page.locator('input[type=file]').first().setInputFiles('public/tools/sample-desktop.webp');
@@ -71,5 +73,6 @@ for (const { tool, group = 'Format', size, picture, formats } of TOOLS) {
       }
       if (ext === 'css') expect(await page.evaluate((t) => { const s = new CSSStyleSheet(); s.replaceSync(t); return s.cssRules.length; }, text.replace(/@theme[^{]*/, ':root ')), what).toBeGreaterThan(0); // @theme is Tailwind's own
     }
+    expect(refused).toEqual([]);
   });
 }

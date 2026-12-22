@@ -33,13 +33,17 @@ export function SiteHeader({ current, cta = true }: { current?: 'tools' | 'style
   );
 }
 
+const footLink = 'whitespace-nowrap rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
 export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-border px-4 py-8 text-center text-sm text-muted-foreground">
       Healing Studio is free and open source under the MIT licence.{' '}
-      <a className="underline underline-offset-2 hover:text-foreground" href="https://github.com/hoanghuilinh/healing-studio">Source on GitHub</a>
+      <a className={footLink} href="https://github.com/hoanghuilinh/healing-studio">Source on GitHub</a>
       {' · '}
-      <a className="underline underline-offset-2 hover:text-foreground" href={REPORT_URL}>Report an issue</a>
+      <Link className={footLink} href="/privacy">Privacy</Link>
+      {' · '}
+      <a className={footLink} href={REPORT_URL}>Report an issue</a>
     </footer>
   );
 }

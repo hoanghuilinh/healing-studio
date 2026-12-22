@@ -1,0 +1,78 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { REPORT_URL } from '@/lib/site';
+import { SiteFooter, SiteHeader } from '../gradients/site-header';
+
+const description = 'Healing Studio runs in your browser: your files are not uploaded, there is no account and no cookie. What stays on your device, what is counted, and how to check it.';
+
+export const metadata: Metadata = {
+  title: 'Privacy · Healing Studio',
+  description,
+  alternates: { canonical: '/privacy' },
+  openGraph: { title: 'Privacy · Healing Studio', description, url: '/privacy', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Healing Studio over a gradient' }] },
+};
+
+const Out = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} className="rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{children}</a>
+);
+
+const SECTIONS: { title: string; body: ReactNode[] }[] = [
+  {
+    title: 'Your files',
+    body: [
+      'Pictures, logos and text are read and drawn on your device. They are not uploaded, and there is no server here that would take them. When you close the page, your pictures are gone from it.',
+      'You do not have to take our word for it. Every page tells your browser, with a Content Security Policy, to refuse any connection to another server. And you can look: open the developer tools of your browser, choose Network, and add a picture. Nothing is sent.',
+    ],
+  },
+  {
+    title: 'What stays on your device',
+    body: [
+      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures are never part of it. When you pass one on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
+      'To remove everything, clear the data of this site in the settings of your browser.',
+    ],
+  },
+  {
+    title: 'Links you share',
+    body: [
+      'A link to your work carries the settings themselves, and the words you typed, after the # sign. Browsers do not send that part to a server, and it is taken off before a visit is counted. Whoever has the link can open what you made; nobody else can find it. Pictures are never in a link.',
+    ],
+  },
+  {
+    title: 'What is counted',
+    body: [
+      <>Visits are counted with Vercel Web Analytics: which page, which site you came from, roughly where you are (country, region and city), and the kind of browser and device. It uses no cookies, and does not follow you to other sites. Visitors are told apart by a code made from the request, which is thrown away after 24 hours. <Out href="https://vercel.com/docs/analytics/privacy-policy">How Vercel describes it</Out>.</>,
+      'Vercel also hosts the site. Like any web host, it sees the internet address a request comes from.',
+    ],
+  },
+  {
+    title: 'What there is none of',
+    body: ['No account, no cookies, no advertising, and no fonts or scripts from other sites.'],
+  },
+  {
+    title: 'Questions and problems',
+    body: [
+      <>The code is open, so anyone can read what it does: <Out href="https://github.com/hoanghuilinh/healing-studio">Healing Studio on GitHub</Out>. If something here is unclear, <Out href={REPORT_URL}>ask there</Out>.</>,
+      'When a tool stops with an error, it offers a link to report it. Follow it, and GitHub gets the page, the error and the name of your browser, in a form for you to read before you send it.',
+    ],
+  },
+];
+
+export default function PrivacyPage() {
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-2xl px-4 pt-8 sm:px-6 lg:pt-12">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Privacy</h1>
+        <p className="mt-3 text-lg text-muted-foreground">The tools run in your browser. Your files stay with you.</p>
+        {SECTIONS.map((s) => (
+          <section key={s.title} className="mt-10">
+            <h2 className="text-xl font-semibold tracking-tight">{s.title}</h2>
+            {s.body.map((p, i) => <p key={i} className="mt-3 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">{p}</p>)}
+          </section>
+        ))}
+        <p className="mt-10 text-sm text-muted-foreground">Last changed on 22 December 2026.</p>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
