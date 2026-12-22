@@ -70,3 +70,39 @@ for (const tool of ['color-scale', 'easing', 'loader', 'pattern', 'shadow', 'ui-
     await fresh.close();
   });
 }
+
+for (const tool of TOOLS) {
+  test(`sliders: ${tool}, one arrow key press moves each by one step, both ways`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/tools/${tool}`);
+    await page.getByRole('banner').getByRole('button', { name: /^Undo/ }).waitFor();
+    // The time in the video tools is not a setting.
+    const sliders = page.getByRole('main').locator('input[type=range][aria-valuetext]');
+    for (let i = 0; i < await sliders.count(); i++) {
+      const s = sliders.nth(i), value = () => s.inputValue(), name = await s.getAttribute('aria-label');
+      await s.focus();
+      const start = await value(), [away, back] = Number(start) > 0.5 ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+      await page.keyboard.press(away);
+      await expect.poll(value, `${name} ${away}`).not.toBe(start);
+      const next = await value();
+      await page.keyboard.press(back);
+      await expect.poll(value, `${name} ${back}`).not.toBe(next);
+    }
+  });
+}
+
+test('a link never costs you your own work: undo brings it back; a change to the same value is no step', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/loader');
+  await page.getByRole('button', { name: 'Hop' }).click();
+  await page.goto('/tools/loader?template=ring-spinner&look=1');
+  await expect(page.getByRole('button', { name: 'Ring', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /^Undo/ }).click();
+  await expect(page.getByRole('button', { name: 'Hop' })).toHaveAttribute('aria-pressed', 'true');
+  const redo = page.getByRole('button', { name: /^Redo/ });
+  await page.getByRole('button', { name: 'Hop' }).click();
+  await expect(redo).toBeEnabled();
+  await redo.click();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'SVG code' })).toContainText('#F4C95D');
+});

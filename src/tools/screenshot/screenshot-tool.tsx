@@ -57,7 +57,7 @@ export function ScreenshotTool() {
   const [logo, setLogo] = useState<LoadedImage | null>(null);
   // A template page opens the tool with ?template=<slug>: its settings over the person's own.
   const [template] = useState(() => templateBySlug(new URLSearchParams(location.search).get('template')));
-  const [shot, setShot, hist] = useDraft<Shot>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot, ...askedBackground() }));
+  const [shot, setShot, hist] = useDraft<Shot>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot, ...askedBackground() }), isShot);
   useEffect(() => {
     if (!location.search) return;
     const from = new URLSearchParams(location.search).get('from');

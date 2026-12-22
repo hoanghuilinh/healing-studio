@@ -117,7 +117,7 @@ Import \`play\` from \`ui-sounds.js\` and call it with one of these names. Do no
 ${list.map((x) => `| \`play('${x.id}')\` | ${x.use} |`).join('\n')}
 
 - Play a sound only in answer to something the person did, or for news they asked to hear about. Never on page load.
-- One sound for one action. When a form is sent and works, play \`success\` when the answer comes, not \`send\` and \`success\` together.
+- One sound for one action.${['send', 'success'].every((id) => list.some((x) => x.id === id)) ? ' When a form is sent and works, play \`success\` when the answer comes, not \`send\` and \`success\` together.' : ''}
 - Nothing on hover, while typing or while scrolling.
 - A sound never carries news alone: always show it on screen too.
 - Offer a switch to turn sounds off, remember it, and call \`mute(true)\`. Browsers have no setting for this, so the site has to.

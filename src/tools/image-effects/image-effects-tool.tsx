@@ -52,7 +52,7 @@ function Swatch({ colours }: { colours: string[] }) {
 
 export function ImageEffectsTool() {
   const [theme, setTheme] = useTheme();
-  const [fx, setFx, hist] = useDraft<Effects>(DRAFT_KEY, () => readStored(DRAFT_KEY, isEffects) ?? defaultEffects());
+  const [fx, setFx, hist] = useDraft<Effects>(DRAFT_KEY, () => readStored(DRAFT_KEY, isEffects) ?? defaultEffects(), isEffects);
   const [picture, setPicture] = useState<LoadedImage | null>(null);
   const [sample, setSample] = useState<HTMLImageElement | null>(null);
   const [format, setFormat] = useState<Format>('image/png');

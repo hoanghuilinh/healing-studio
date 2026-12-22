@@ -34,7 +34,7 @@ export function PatternTool() {
     if (!page) return readStored(DRAFT_KEY, isPattern) ?? defaultPattern();
     const [ink, ground] = page.looks[Number(q.get('look'))] ?? page.looks[0], { size, weight } = patternById(page.id);
     return { id: page.id, ink, ground, clear: false, size, weight, seed: 1 };
-  }, isPattern);
+  }, isPattern, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [output, setOutput] = useState<Output>('svg');
   const [busy, setBusy] = useState(false);
@@ -133,7 +133,7 @@ export function PatternTool() {
         <input type="checkbox" className={`size-4 accent-foreground ${focusRing}`} checked={set.clear} onChange={(e) => update({ clear: e.target.checked })} />
         No background, to lay over something else
       </label>
-      <Slider label="Size" value={(set.size - SIZE_MIN) / (SIZE_MAX - SIZE_MIN)} defaultValue={(def.size - SIZE_MIN) / (SIZE_MAX - SIZE_MIN)} onChange={(v) => update({ size: Math.round(SIZE_MIN + v * (SIZE_MAX - SIZE_MIN)) })} />
+      <Slider steps={SIZE_MAX - SIZE_MIN} label="Size" value={(set.size - SIZE_MIN) / (SIZE_MAX - SIZE_MIN)} defaultValue={(def.size - SIZE_MIN) / (SIZE_MAX - SIZE_MIN)} onChange={(v) => update({ size: Math.round(SIZE_MIN + v * (SIZE_MAX - SIZE_MIN)) })} />
       <Slider label={texture ? 'Strength' : 'Weight'} value={set.weight} defaultValue={def.weight} onChange={(weight) => update({ weight })} />
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { fromCode, linkedSettings } from '@/lib/share';
-import { writeStored } from '@/lib/storage';
+import { readStored, writeStored } from '@/lib/storage';
 import { useUndoable } from './history';
 
 /** Whether the keys belong to a text field, a dialog or a popover instead of the tool. Sliders and boxes give them up. */
@@ -13,10 +13,12 @@ export const REDO_KEYS = mac ? '⇧⌘Z' : 'Ctrl+Shift+Z';
 
 /**
  * The settings of a tool: useState that is kept on this device under `key`, with undo and redo
- * (also Cmd or Ctrl with Z). With `check`, settings in a shared link (#s=...) come first.
+ * (also Cmd or Ctrl with Z). When a link or a template sets
+ * something else at the start, the first undo brings back what was kept. With `links`, settings in a
+ * shared link (#s=...) come first.
  */
-export function useDraft<T>(key: string, init: () => T, check?: (v: unknown) => v is T) {
-  const [value, set, hist] = useUndoable<T>(() => (check && linkedSettings(check)) || init());
+export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v is T, links = false) {
+  const [value, set, hist] = useUndoable<T>(() => (links && linkedSettings(check)) || init(), () => readStored(key, check));
   useEffect(() => { writeStored(key, value); }, [key, value]);
 
   const { undo, redo } = hist;
@@ -34,17 +36,19 @@ export function useDraft<T>(key: string, init: () => T, check?: (v: unknown) => 
   // The link has done its work: the address goes back to the tool's own. A link pasted into the
   // same tab does not load the page again, so it is read as the address changes.
   useEffect(() => {
-    if (!check) return;
-    const read = () => {
-      if (!location.hash.startsWith('#s=')) return;
-      const linked = fromCode(location.hash.slice(3), check);
+    if (!links) return;
+    // From the event: by the time it comes, the router may have written its own address over this one.
+    const read = (e: HashChangeEvent) => {
+      const { hash } = new URL(e.newURL);
+      if (!hash.startsWith('#s=')) return;
+      const linked = fromCode(hash.slice(3), check);
       history.replaceState(null, '', location.pathname);
       if (linked) set(linked);
     };
     if (location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname);
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
-  }, [check, set]);
+  }, [links, check, set]);
 
   return [value, set, hist] as const;
 }

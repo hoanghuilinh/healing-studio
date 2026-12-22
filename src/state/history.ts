@@ -6,18 +6,25 @@ const GROUP_MS = 400;
 
 interface Stacks<T> { present: T; past: T[]; future: T[]; last: number }
 
+/** Values here are plain data that goes to JSON. */
+const same = (a: unknown, b: unknown) => Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
+
 /**
  * useState with undo and redo. Every change made through the returned setter is
- * recorded, so callers keep using it exactly like a state setter.
+ * recorded, so callers keep using it exactly like a state setter. A change to the same value is
+ * not one. `before` is what the first undo goes back to, if it differs from the start.
  */
-export function useUndoable<T>(init: () => T) {
-  const [s, setS] = useState<Stacks<T>>(() => ({ present: init(), past: [], future: [], last: 0 }));
+export function useUndoable<T>(init: () => T, before?: () => T | null) {
+  const [s, setS] = useState<Stacks<T>>(() => {
+    const present = init(), old = before?.();
+    return { present, past: old && !same(old, present) ? [old] : [], future: [], last: 0 };
+  });
 
   const set = useCallback((u: SetStateAction<T>) => {
     const now = Date.now();
     setS((st) => {
       const next = typeof u === 'function' ? (u as (p: T) => T)(st.present) : u;
-      if (Object.is(next, st.present)) return st;
+      if (same(next, st.present)) return st;
       const grouped = now - st.last < GROUP_MS;
       return { present: next, past: grouped ? st.past : [...st.past, st.present].slice(-LIMIT), future: [], last: now };
     });

@@ -1,12 +1,14 @@
 import { Slider as UiSlider } from '@/components/ui/slider';
 
 /** Labelled slider with its value. Double-click to reset; Shift + arrow keys take bigger steps. */
-export function Slider({ label, value, onChange, format, defaultValue }: {
+export function Slider({ label, value, onChange, format, defaultValue, steps = 100 }: {
   label: string;
   value: number; // 0..1
   onChange: (v: number) => void;
   format?: (v: number) => string;
   defaultValue?: number;
+  /** How many units the range holds. One arrow key press moves one unit, so it must not be finer than the caller rounds to. */
+  steps?: number;
 }) {
   const text = format ? format(value) : `${Math.round(value * 100)}%`;
   return (
@@ -18,8 +20,8 @@ export function Slider({ label, value, onChange, format, defaultValue }: {
       <UiSlider
         min={0}
         max={1}
-        step={0.005}
-        largeStep={0.1}
+        step={1 / steps}
+        largeStep={Math.max(1, Math.round(steps / 10)) / steps}
         value={[value]}
         thumbLabel={label}
         valueText={text}

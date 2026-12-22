@@ -36,7 +36,7 @@ function outline(samples: Float32Array): string {
 
 export function UiSoundsTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<SoundSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSounds) ?? DEFAULTS, isSounds);
+  const [set, setSet, hist] = useDraft<SoundSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSounds) ?? DEFAULTS, isSounds, true);
   const [picked, setPicked] = useState<SoundId>('tap');
   const [playing, setPlaying] = useState<SoundId | null>(null);
   const [format, setFormat] = useState<SoundFormat>('script');
@@ -87,8 +87,8 @@ export function UiSoundsTool() {
         <Chips label="Made of" value={set.character} options={CHARACTERS.map((c) => ({ id: c.id, label: c.name }))} onChange={(character) => { update({ character }); play([[picked, 0]], { ...set, character }); }} />
         <p className="text-xs text-muted-foreground">{CHARACTERS.find((c) => c.id === set.character)!.hint}.</p>
       </Group>
-      <Slider label="Pitch" value={span(set.base, BASE)} format={() => `${set.base} Hz`} defaultValue={span(DEFAULTS.base, BASE)} onChange={(v) => update({ base: Math.round((BASE[0] + v * (BASE[1] - BASE[0])) / 10) * 10 })} />
-      <Slider label="Length" value={span(set.length, LENGTH)} format={() => `${set.length.toFixed(2)}×`} defaultValue={span(DEFAULTS.length, LENGTH)} onChange={(v) => update({ length: +(LENGTH[0] + v * (LENGTH[1] - LENGTH[0])).toFixed(2) })} />
+      <Slider steps={(BASE[1] - BASE[0]) / 10} label="Pitch" value={span(set.base, BASE)} format={() => `${set.base} Hz`} defaultValue={span(DEFAULTS.base, BASE)} onChange={(v) => update({ base: Math.round((BASE[0] + v * (BASE[1] - BASE[0])) / 10) * 10 })} />
+      <Slider steps={(LENGTH[1] - LENGTH[0]) * 100} label="Length" value={span(set.length, LENGTH)} format={() => `${set.length.toFixed(2)}×`} defaultValue={span(DEFAULTS.length, LENGTH)} onChange={(v) => update({ length: +(LENGTH[0] + v * (LENGTH[1] - LENGTH[0])).toFixed(2) })} />
       <Slider label="Volume" value={set.volume} defaultValue={DEFAULTS.volume} onChange={(volume) => update({ volume: +volume.toFixed(2) })} />
       <Group title="Hear them together">
         <div className="flex flex-col items-start gap-2">
@@ -101,7 +101,7 @@ export function UiSoundsTool() {
     <div className="flex flex-col gap-5">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Sound</h2>
       <p className="text-sm"><strong className="font-semibold">{sound.name}</strong><span className="block text-xs text-muted-foreground">{sound.use}. {Math.round((soundOf(set, picked).length / RATE) * 1000)} ms.</span></p>
-      <Slider label="Higher or lower" value={((change.shift ?? 0) + SHIFT) / (SHIFT * 2)} format={() => `${(change.shift ?? 0) > 0 ? '+' : ''}${change.shift ?? 0} semitones`} defaultValue={0.5} onChange={(v) => tweak({ shift: Math.round(v * SHIFT * 2) - SHIFT })} />
+      <Slider steps={SHIFT * 2} label="Higher or lower" value={((change.shift ?? 0) + SHIFT) / (SHIFT * 2)} format={() => `${(change.shift ?? 0) > 0 ? '+' : ''}${change.shift ?? 0} semitones`} defaultValue={0.5} onChange={(v) => tweak({ shift: Math.round(v * SHIFT * 2) - SHIFT })} />
       <Check checked={!change.off} onChange={(on) => tweak({ off: !on })} title="In the export">Leave out sounds your interface does not need. Fewer is better.</Check>
       <div className="flex flex-wrap gap-2">
         <button className={btn} onClick={() => play(Array.from({ length: 6 }, (_, i): [SoundId, number] => [picked, i * 160]))} title="A sound that annoys here will annoy in your app"><Icon name="media-play" />Six in a row</button>

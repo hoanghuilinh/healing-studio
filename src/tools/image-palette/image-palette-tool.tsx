@@ -65,7 +65,7 @@ interface Moved { key: string; picks: Record<number, Pick> }
 
 export function ImagePaletteTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSettings) ?? DEFAULTS);
+  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSettings) ?? DEFAULTS, isSettings);
   const [picture, setPicture] = useState<LoadedImage | null>(null);
   const [sample, setSample] = useState<HTMLImageElement | null>(null);
   const [moved, setMoved] = useState<Moved>({ key: '', picks: {} });

@@ -60,7 +60,7 @@ function Chips<T extends string | number>({ label, value, options, onChange }: {
 
 export function LogoGridTool() {
   const [theme, setTheme] = useTheme();
-  const [grid, setGrid, hist] = useDraft<GridSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isGrid) ?? defaultGrid());
+  const [grid, setGrid, hist] = useDraft<GridSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isGrid) ?? defaultGrid(), isGrid);
   const [logo, setLogo] = useState<Logo | null>(null);
   const [format, setFormat] = useState<Format>('svg');
   const [pngSize, setPngSize] = useState(2048);
@@ -199,7 +199,7 @@ export function LogoGridTool() {
         ))}
       </ul>
       {grid.guides.includes('square') && (
-        <Slider label="Grid cells" value={(grid.divisions - 2) / 22} defaultValue={6 / 22} format={() => `${grid.divisions}×${grid.divisions}`}
+        <Slider steps={22} label="Grid cells" value={(grid.divisions - 2) / 22} defaultValue={6 / 22} format={() => `${grid.divisions}×${grid.divisions}`}
           onChange={(v) => update({ divisions: Math.round(2 + v * 22) })} />
       )}
     </div>

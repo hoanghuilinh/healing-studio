@@ -27,7 +27,7 @@ export function WallpaperTool() {
     // "Make wallpapers" in the gradient tool: that gradient, at the moment it showed.
     const q = new URLSearchParams(location.search), at = Number(q.get('at'));
     return q.get('from') === 'gradient' ? { ...saved, bg: DRAFT_BG, moment: 0, start: at >= 0 && at <= 1e6 ? at : 0 } : { ...saved, ...askedBackground() };
-  });
+  }, isWall);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
   const bg = findBackground(offer, set.bg) ?? BACKGROUNDS[0];
   const [device] = useState(thisDevice);
