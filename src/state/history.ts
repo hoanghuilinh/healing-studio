@@ -7,7 +7,7 @@ const GROUP_MS = 400;
 interface Stacks<T> { present: T; past: T[]; future: T[]; last: number }
 
 /** Values here are plain data that goes to JSON. */
-const same = (a: unknown, b: unknown) => Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
+export const same = (a: unknown, b: unknown) => Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * useState with undo and redo. Every change made through the returned setter is

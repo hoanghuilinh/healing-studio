@@ -31,3 +31,30 @@ test('menus that load late: with no connection the tool stays, says so, and work
   await page.getByRole('button', { name: 'Save and share' }).click();
   await expect(page.getByRole('dialog', { name: 'Save and share' })).toBeVisible();
 });
+
+test('menus that load late: on a slow connection only the last one opens, and not over your typing', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/glass');
+  await page.getByRole('button', { name: 'Save and share' }).waitFor();
+  await page.route('**/*.js', async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue(); });
+  const colour = page.getByRole('button', { name: /Light mode colour/ });
+  await colour.click();
+  await expect(colour).toHaveAttribute('aria-busy', 'true');
+  await page.getByRole('button', { name: 'Save and share' }).click();
+  await expect(page.getByRole('dialog', { name: 'Save and share' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+});
+
+test('menus that load late: a picker that comes late leaves the text field alone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/color-scale');
+  const swatch = page.getByRole('button', { name: /^Change / }).first(), name = page.getByRole('textbox', { name: 'Name of colour 1' });
+  await swatch.waitFor();
+  await page.route('**/*.js', async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue(); });
+  await swatch.click();
+  await name.focus();
+  await page.waitForTimeout(1200);
+  await page.keyboard.type('Sea');
+  await expect(name).toHaveValue('Sea');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
