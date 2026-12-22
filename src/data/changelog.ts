@@ -36,6 +36,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Patterns open straight in Screenshot studio, Wallpapers or the icon maker, already set as the background.' },
       { tag: 'new', text: 'Frosted glass: blur, fill and edge for light and dark mode, tried over your own picture, with a check that text reads whatever is behind.' },
       { tag: 'new', text: 'Shimmer: a light that passes over skeletons, text such as Thinking, or a button, for light and dark mode, as CSS or a Tailwind utility.' },
+      { tag: 'improved', text: 'The design kit has a skeleton in your greys and, if you want it, frosted glass that text always reads on.' },
       { tag: 'improved', text: 'The home page sorts the tools into groups: gradients, pictures, colour, logo and video.' },
       { tag: 'improved', text: 'Gradient videos are drawn frame by frame: MP4 or WebM, no dropped frames on slow machines, and a Stop button.' },
       { tag: 'improved', text: 'Mockup studio: the export buttons wait until the scene is ready, so an early press no longer fails.' },

@@ -6,6 +6,8 @@ import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
+import { PRESETS as GLASS } from '@/tools/glass/glass';
+import { framesOf } from '@/tools/shimmer/shimmer';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
 import { readStored } from '@/lib/storage';
@@ -75,6 +77,7 @@ export function DesignKitTool() {
       <Part title="Motion" tool="Easing" href="/tools/easing" own={!!own.motion}><Chips label="Motion" value={set.motion} options={mine(MOTIONS)} onChange={(motion) => update({ motion })} /></Part>
       <Part title="Loader" tool="Loaders" href="/tools/loader" own={!!own.loader}><Chips label="Loader" value={set.loader ?? 'own'} options={mine(LOADERS)} onChange={(loader) => update({ loader })} /></Part>
       <Part title="Sounds" tool="UI sounds" href="/tools/ui-sounds" own={!!own.sound}><Chips label="Sounds" value={set.sound ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(SOUNDS)]} onChange={(sound) => update({ sound })} /></Part>
+      <Part title="Glass" tool="Frosted glass" href="/tools/glass" own={!!own.glass}><Chips label="Glass" value={set.glass ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(GLASS)]} onChange={(glass) => update({ glass })} /></Part>
       <Slider steps={RADIUS_MAX} label="Corners" value={set.radius / RADIUS_MAX} format={() => `${set.radius} px`} defaultValue={DEFAULTS.radius / RADIUS_MAX} onChange={(x) => update({ radius: Math.round(x * RADIUS_MAX) })} />
     </div>
   );
@@ -93,14 +96,15 @@ export function DesignKitTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
+      <style>{framesOf(kit.skeleton, 'kit-shimmer')}</style>
       <ToolHeader name="Design kit" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout
         canvas={
           <div tabIndex={0} role="region" aria-label="Preview" className={`flex min-h-0 flex-1 gap-3 overflow-y-auto rounded-xl max-md:flex-col lg:flex-col xl:flex-row ${focusRing}`}>
-            <Sample title="Light" vars={light} loader={kit.loader} sound={kit.sound} />
-            <Sample title="Dark" vars={dark} loader={kit.loader} sound={kit.sound} />
+            <Sample title="Light" vars={light} kit={kit} />
+            <Sample title="Dark" vars={dark} kit={kit} />
           </div>
         }
         left={{ id: 'parts', label: 'Parts', node: partsPanel }}

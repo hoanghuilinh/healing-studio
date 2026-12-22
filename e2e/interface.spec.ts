@@ -162,6 +162,32 @@ test('design kit: takes your work from the other tools, and the sample works', a
   await expect(sample.getByRole('status')).toHaveText('Report sent');
 });
 
+test('design kit: glass and skeleton in the colours of the kit, also after Tailwind', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tools/design-kit');
+  const css = async (name: string) => (await page.getByRole('region', { name: `${name} code` }).textContent())!;
+  expect(await css('CSS')).not.toContain('.glass');
+  await page.getByRole('group', { name: 'Glass' }).getByRole('button', { name: 'Clear' }).click();
+  const plain = await css('CSS');
+  // Clear is 16% on its own; a kit never goes below what text needs.
+  expect(Number(/--glass-fill: rgb\([\d ]+\/ (\d+)%/.exec(plain)![1])).toBeGreaterThan(40);
+  const sample = page.getByRole('region', { name: 'Sample, dark' });
+  await sample.getByRole('button', { name: 'Refresh' }).click();
+  await expect(sample.locator('[aria-busy=true]')).toBeVisible();
+  await expect(sample.locator('[aria-busy=true]')).toHaveCount(0);
+  await format(page, 'Tailwind');
+  const tw = await css('Tailwind');
+  const built = (await compile(tw, { loadStylesheet: async () => ({ path: '', base: '', content: readFileSync('node_modules/tailwindcss/index.css', 'utf8') }) })).build(['glass', 'skeleton']);
+  const looks = [];
+  for (const sheet of [plain, built]) {
+    await page.setContent(`<style>${sheet}</style><div class="glass">x</div><div class="skeleton">x</div>`);
+    looks.push(await page.locator('div').evaluateAll((all) => all.map((d) => { const c = getComputedStyle(d); return [c.backgroundColor, c.backgroundImage, c.color, c.borderRadius, c.backdropFilter, c.animationDuration].join(' | '); })));
+  }
+  expect(looks[0]).toEqual(looks[1]);
+  expect(looks[0][0]).toContain('blur(8px)');
+  expect(looks[0][1]).toContain('linear-gradient');
+});
+
 test('design kit: three files in a ZIP, the browser and Tailwind read them', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/tools/design-kit');

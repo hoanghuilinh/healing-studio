@@ -1,10 +1,14 @@
-// The colours, shadows and motion of the other tools, plus corners, as one set of variables, with a loader and sounds beside them.
+// The colours, shadows and motion of the other tools, plus corners, as one set of variables, with
+// two classes (skeleton, glass), a loader and sounds beside them.
+import { asClass, asUtility } from '@/lib/css-rule';
 import { modes, type DarkBy } from '@/lib/dark-mode';
 import { readStored, toolKey } from '@/lib/storage';
 import { paletteOf, roleCss, roleGuide, roleTailwind } from '@/tools/color-scale/roles';
 import { DRAFT_KEY as COLOUR_KEY, isSettings, loadSettings, type Settings } from '@/tools/color-scale/settings';
 import { PRESETS as MOTIONS, REDUCED, easingGuide, easingTheme, easingVars, isMotionSet, type MotionSet } from '@/tools/easing/easing';
 import { DEFAULTS as LOADER, DRAFT_KEY as LOADER_KEY, isLook, loaderById, loaderCode, type Look } from '@/tools/loader/loaders';
+import { DRAFT_KEY as GLASS_KEY, PRESETS as GLASS, glassRule, glassVars, isGlass, readingOf, type GlassSettings } from '@/tools/glass/glass';
+import { DRAFT_KEY as SHIMMER_KEY, KINDS, framesOf, isShimmer, shimmerRule, shimmerVars, type ShimmerSettings } from '@/tools/shimmer/shimmer';
 import { CHARACTERS, DEFAULTS as SOUND, DRAFT_KEY as SOUND_KEY, included, isSounds, soundCode, type SoundSettings } from '@/tools/ui-sounds/sounds';
 import { PRESETS as SHADOWS, isShadow, shadowGuide, shadowTheme, shadowVars, type ShadowSettings } from '@/tools/shadow/shadow';
 
@@ -16,8 +20,8 @@ export const LOADERS = (['ring', 'spokes', 'glow', 'bars'] as const).map((id) =>
 export const SOUNDS = CHARACTERS.map(({ id, name }) => ({ id, label: name }));
 export const RADIUS_MAX = 24;
 
-/** Each part is 'own', the person's work in that tool, or one of the ready-made ones. Kits from before loaders and sounds have neither: the loader is then 'own' and sounds are 'none'. */
-export interface KitSettings { colour: string; shadow: string; motion: string; radius: number; dark: DarkBy; loader?: string; sound?: string }
+/** Each part is 'own', the person's work in that tool, or one of the ready-made ones. Kits from before loaders and sounds have neither: the loader is then 'own' and sounds are 'none'. The same for glass. */
+export interface KitSettings { colour: string; shadow: string; motion: string; radius: number; dark: DarkBy; loader?: string; sound?: string; glass?: string }
 export const DRAFT_KEY = toolKey('design-kit', 'draft');
 export const DEFAULTS: KitSettings = { colour: 'own', shadow: 'own', motion: 'own', radius: 10, dark: 'system' };
 
@@ -27,23 +31,31 @@ export function isKit(v: unknown): v is KitSettings {
   const s = v as Record<string, unknown>;
   return known(s.colour, COLOURS) && known(s.shadow, SHADOWS) && known(s.motion, MOTIONS)
     && (s.loader === undefined || known(s.loader, LOADERS)) && (s.sound === undefined || s.sound === 'none' || known(s.sound, SOUNDS))
+    && (s.glass === undefined || s.glass === 'none' || known(s.glass, GLASS))
     && Number.isInteger(s.radius) && (s.radius as number) >= 0 && (s.radius as number) <= RADIUS_MAX && (s.dark === 'system' || s.dark === 'class');
 }
 
 /** What the person made in the other tools; null where they have not been yet. */
-export interface Own { colour: Settings | null; shadow: ShadowSettings | null; motion: MotionSet | null; loader: Look | null; sound: SoundSettings | null }
+export interface Own { colour: Settings | null; shadow: ShadowSettings | null; motion: MotionSet | null; loader: Look | null; sound: SoundSettings | null; glass: GlassSettings | null; shimmer: ShimmerSettings | null }
 export const loadOwn = (): Own => ({
   colour: readStored(COLOUR_KEY, isSettings), shadow: readStored(toolKey('shadow', 'draft'), isShadow), motion: readStored(toolKey('easing', 'draft'), isMotionSet),
   loader: readStored(LOADER_KEY, isLook), sound: readStored(SOUND_KEY, isSounds),
+  glass: readStored(GLASS_KEY, isGlass), shimmer: readStored(SHIMMER_KEY, isShimmer),
 });
 
-export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'>; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy; loader: Look; /** null: no sounds. */ sound: SoundSettings | null }
+export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'>; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy; loader: Look; /** null: no sounds. */ sound: SoundSettings | null; skeleton: ShimmerSettings; /** null: no glass. */ glass: GlassSettings | null }
+/** In a kit, text has to read on the glass over anything. */
+const solidEnough = (g: GlassSettings): GlassSettings => ({ ...g, fill: Math.max(g.fill, readingOf(g.light, g.fill).need, readingOf(g.dark, g.fill).need) });
+
 export function kitOf(set: KitSettings, own: Own): Kit {
   const hex = COLOURS.find((c) => c.id === set.colour)?.hex;
   const sound = (set.sound ?? 'none') === 'none' ? null : set.sound === 'own' ? own.sound ?? SOUND : { ...SOUND, character: set.sound as SoundSettings['character'] };
+  // A ready-made colour may shift a little so that every role reads; the person's own settings stand.
+  const colour: Kit['colour'] = hex ? { colours: [{ hex }], grey: true, keep: false, notation: 'hex' } : own.colour ?? loadSettings();
+  const role = (id: string) => paletteOf(colour).roles.find((r) => r.id === id)!;
+  const fill = role('fill'), surface = role('surface');
   return {
-    // A ready-made colour may shift a little so that every role reads; the person's own settings stand.
-    colour: hex ? { colours: [{ hex }], grey: true, keep: false, notation: 'hex' } : own.colour ?? loadSettings(),
+    colour,
     shadow: SHADOWS.find((p) => p.id === set.shadow)?.set ?? own.shadow ?? SHADOWS[0].set,
     motion: MOTIONS.find((p) => p.id === set.motion)?.set ?? own.motion ?? MOTIONS[0].set,
     radius: set.radius, dark: set.dark,
@@ -51,6 +63,9 @@ export function kitOf(set: KitSettings, own: Own): Kit {
     loader: { ...(LOADERS.some((l) => l.id === set.loader) ? { ...LOADER, id: set.loader as Look['id'] } : own.loader ?? LOADER), colour: 'var(--primary)' },
     // With every sound left out there is nothing to export.
     sound: sound && included(sound).length ? sound : null,
+    // The pace of the person's own skeleton, if that is what they last made there; the kit's own greys.
+    skeleton: { ...(own.shimmer?.kind === 'skeleton' ? own.shimmer : KINDS[0].set), light: fill.light.hex, dark: fill.dark.hex },
+    glass: (set.glass ?? 'none') === 'none' ? null : solidEnough({ ...(GLASS.find((g) => g.id === set.glass)?.set ?? own.glass ?? GLASS[0].set), light: surface.light.hex, dark: surface.dark.hex }),
   };
 }
 
@@ -58,7 +73,7 @@ const radiusVars = (r: number) => [['sm', 0.4], ['md', 0.7], ['lg', 1], ['xl', 1
 
 /** Every variable of the kit for one mode, for the preview. */
 export function kitVars(kit: Kit, dark: boolean): Record<string, string> {
-  const lines = [...shadowVars(kit.shadow, 'shadow', dark), ...easingVars(kit.motion), ...radiusVars(kit.radius)];
+  const lines = [...shadowVars(kit.shadow, 'shadow', dark), ...easingVars(kit.motion), ...radiusVars(kit.radius), ...shimmerVars(kit.skeleton, dark), ...(kit.glass ? glassVars(kit.glass, dark) : [])];
   return Object.fromEntries([
     ...paletteOf(kit.colour).roles.map((r) => [`--${r.id}`, r[dark ? 'dark' : 'light'].hex]),
     ...lines.map((l) => { const i = l.indexOf(': '); return [`--${l.slice(0, i)}`, l.slice(i + 2)]; }),
@@ -83,6 +98,16 @@ export const kitFiles = (kit: Kit): [name: string, text: string][] => [
   ['loader.tsx', loaderCode(kit.loader, 'react')],
 ];
 
+/** The skeleton, and the glass if there is any, with their variables. */
+const classes = (kit: Kit, write: typeof asClass) => `/* Skeleton */
+${modes(shimmerVars(kit.skeleton, false), shimmerVars(kit.skeleton, true), kit.dark)}
+${write('skeleton', shimmerRule(kit.skeleton, 'var(--radius-sm)'))}
+${framesOf(kit.skeleton)}
+${kit.glass ? `
+/* Glass */
+${modes(glassVars(kit.glass, false), glassVars(kit.glass, true), kit.dark)}
+${write('glass', glassRule(kit.glass, 'var(--radius-lg)'))}` : ''}`;
+
 export function kitCode(kit: Kit, format: KitFormat): string {
   if (format === 'loader') return loaderCode(kit.loader, 'html');
   if (format === 'sounds') return kit.sound ? soundCode(kit.sound, 'script') : '';
@@ -96,7 +121,8 @@ ${modes(shadowVars(kit.shadow, 'shadow', false), shadowVars(kit.shadow, 'shadow'
 ${modes(radiusVars(kit.radius), [])}
 /* Motion */
 ${modes(easingVars(kit.motion), [])}
-${REDUCED}`;
+${REDUCED}
+${classes(kit, asClass)}`;
   }
   if (format === 'tailwind') {
     return `@import "tailwindcss";
@@ -111,7 +137,8 @@ ${modes(shadowVars(kit.shadow, 'elevation', false), shadowVars(kit.shadow, 'elev
 
 /* Motion */
 ${easingTheme(kit.motion)}
-${REDUCED}`;
+${REDUCED}
+${classes(kit, asUtility)}`;
   }
   return `# Design kit
 
@@ -144,8 +171,14 @@ ${easingGuide(kit.motion)}
 
 - Show the loader from \`loader.html\` (or \`loader.tsx\` in React) when a wait is likely to pass half a second. It takes the text colour around it.
 - In a button, make it 18px beside the label, keep the width of the button, and say what is happening: “Saving”.
-- When you know how far along it is, show a progress bar instead. When you know the shape of what is coming, show a skeleton in \`fill\`.
-${kit.sound ? `
+- When you know how far along it is, show a progress bar instead. When you know the shape of what is coming, show a skeleton: the class \`skeleton\` on empty shapes the size of what will take their place, inside an area with \`aria-busy="true"\`.
+${kit.glass ? `
+## Glass
+
+- The class \`glass\` is for bars, menus and players that float over pictures. Never on cards in a list, and never glass on glass.
+- Text on it takes \`var(--glass-text)\`: at this fill (${kit.glass.fill}%) it reads over any picture. No quieter colour does.
+- Keep the \`@supports\` and \`prefers-reduced-transparency\` parts, and do not animate the blur.
+` : ''}${kit.sound ? `
 ## Sounds
 
 Import \`play\` from \`ui-sounds.js\`. Only these: ${included(kit.sound).map((x) => `\`${x.id}\``).join(', ')}.

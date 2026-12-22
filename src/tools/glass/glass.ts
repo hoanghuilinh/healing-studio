@@ -79,13 +79,13 @@ export const GLASS_FORMATS: { id: GlassFormat; label: string; file: string; mime
   { id: 'guide', label: 'AI guide', file: 'md', mime: 'text/markdown', note: 'The code and where glass belongs, for Claude, Cursor or any coding assistant.' },
 ];
 
-const vars = (s: GlassSettings, dark: boolean) => Object.entries(surfaceOf(s, dark)).map(([k, v]) => `glass-${k}: ${v}`);
+export const glassVars = (s: GlassSettings, dark: boolean) => Object.entries(surfaceOf(s, dark)).map(([k, v]) => `glass-${k}: ${v}`);
 
-function rule(s: GlassSettings): Rule {
+export function glassRule(s: GlassSettings, radius = `${s.radius}px`): Rule {
   // The filter is written out: older Safari does not read custom properties in the prefixed one.
   const f = filterOf(s);
   return {
-    set: ['color: var(--glass-text)', 'background: var(--glass-solid)', 'border: 1px solid var(--glass-edge)', `border-radius: ${s.radius}px`, 'box-shadow: inset 0 1px 0 var(--glass-shine), 0 8px 32px rgb(0 0 0 / 12%)'],
+    set: ['color: var(--glass-text)', 'background: var(--glass-solid)', 'border: 1px solid var(--glass-edge)', `border-radius: ${radius}`, 'box-shadow: inset 0 1px 0 var(--glass-shine), 0 8px 32px rgb(0 0 0 / 12%)'],
     when: [
       { at: '@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))', set: ['background: var(--glass-fill)', `-webkit-backdrop-filter: ${f}`, `backdrop-filter: ${f}`] },
       { at: '@media (prefers-reduced-transparency: reduce)', note: 'People who asked their device for less transparency get a solid surface.', set: ['background: var(--glass-solid)', '-webkit-backdrop-filter: none', 'backdrop-filter: none'] },
@@ -94,9 +94,9 @@ function rule(s: GlassSettings): Rule {
 }
 
 export function glassCode(s: GlassSettings, format: GlassFormat): string {
-  const root = modes(vars(s, false), vars(s, true), s.darkBy);
-  if (format === 'css') return `${root}\n${asClass('glass', rule(s))}`;
-  if (format === 'tailwind') return `@import "tailwindcss";\n\n${root}\n${asUtility('glass', rule(s))}`;
+  const root = modes(glassVars(s, false), glassVars(s, true), s.darkBy);
+  if (format === 'css') return `${root}\n${asClass('glass', glassRule(s))}`;
+  if (format === 'tailwind') return `@import "tailwindcss";\n\n${root}\n${asUtility('glass', glassRule(s))}`;
   const l = readingOf(s.light, s.fill), d = readingOf(s.dark, s.fill), safe = Math.min(l.ratio, d.ratio) >= 4.5;
   return `# Frosted glass
 
