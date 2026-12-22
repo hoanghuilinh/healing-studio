@@ -162,6 +162,23 @@ export function drawMacIcon(ctx: CanvasRenderingContext2D, size: number, set: Ic
   drawIcon(ctx, at, at, body, set, art, 'squircle');
 }
 
+/** Shapes that phones cut an adaptive icon to. The tool shows the logo in each of them. */
+export const MASKS = [{ id: 'circle', label: 'Circle' }, { id: 'squircle', label: 'Squircle' }, { id: 'teardrop', label: 'Teardrop' }] as const;
+
+/** The adaptive icon as a phone shows it: the middle of its two layers, cut to a shape. */
+export function drawMasked(ctx: CanvasRenderingContext2D, size: number, mask: (typeof MASKS)[number]['id'], set: IconSettings, art: IconArt) {
+  ctx.save();
+  if (mask === 'teardrop') {
+    ctx.beginPath();
+    ctx.roundRect(0, 0, size, size, [size / 2, size / 2, size * 0.1, size / 2]);
+  } else shapePath(ctx, mask, 0, 0, size);
+  ctx.clip();
+  ctx.translate(-size / 4, -size / 4);
+  drawLayer(ctx, size * 1.5, 'background', set, art);
+  drawLayer(ctx, size * 1.5, 'foreground', set, art);
+  ctx.restore();
+}
+
 export type Platform = 'web' | 'ios' | 'android' | 'macos';
 export const PLATFORMS: { id: Platform; label: string; hint: string }[] = [
   { id: 'web', label: 'Web', hint: 'favicon.ico, PNG icons, apple-touch-icon, web manifest' },

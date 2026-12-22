@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { preload } from 'react-dom';
+import { KIT_PAGES } from '@/data/kit-pages';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
 import { DesignKitLoader } from './loader';
@@ -22,13 +24,13 @@ const STEPS = [
   'Choose colours, shadows and motion: a ready-made set, or Yours from Colour scales, Shadows and Easing.',
   'Set how round the corners are, and try the sample in light and in dark: open the menu, flip the switch, send the report.',
   'Say how your site turns dark mode on: by the system setting or with a dark class.',
-  'Download all three files in a ZIP: CSS, a Tailwind 4 theme and DESIGN.md, the guide for your coding assistant.',
+  'Download all in a ZIP: CSS, a Tailwind 4 theme, the loader, sounds if you chose them, and DESIGN.md, the guide for your coding assistant.',
 ];
 
 const FAQ = [
   { q: 'What is a colour by role?', a: 'A name for the job, such as page, ink, line or primary, in place of a step such as blue-600. Each role knows its colour in light and in dark, so your code names the job once and both modes work.' },
   { q: 'How do I use it with Claude Code or Cursor?', a: 'Put DESIGN.md in your project and mention it in CLAUDE.md or AGENTS.md. It lists every variable, what it is for and the rules, so the assistant uses your kit and does not make up new values.' },
-  { q: 'Does it work with shadcn/ui?', a: 'The variables have their own names, so they sit next to the ones shadcn/ui uses without breaking them. Choose the .dark class for dark mode, as shadcn/ui does.' },
+  { q: 'Does it work with shadcn/ui?', a: 'Yes. Choose the .dark class for dark mode, as shadcn/ui does. Both use the name --primary, so its buttons take your colour: set --primary-foreground to var(--on-primary) too, and the text on them reads. With a second colour both also use --accent, which shadcn/ui paints under the pointer, so rename one of the two.' },
   { q: 'Where do Yours come from?', a: 'From your last work in Colour scales, Shadows and Easing, kept in this browser. Nothing is sent anywhere.' },
   { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
 ];
@@ -85,6 +87,12 @@ export default function DesignKitPage() {
             </div>
           </div>
         </div>
+        <h3 className="mt-10 text-lg font-semibold tracking-tight">By file</h3>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {KIT_PAGES.map((p) => (
+            <li key={p.slug}><Link href={`/tools/design-kit/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{p.title.replace(/ generator$/, '')}</Link></li>
+          ))}
+        </ul>
       </section>
       <SiteFooter />
       {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}

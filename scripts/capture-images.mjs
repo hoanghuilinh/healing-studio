@@ -25,6 +25,7 @@
 //   public/tools/icon-<page>.webp            pictures of each platform page, public/og/icon- and grid- (`npm run images -- icon-pages`)
 //   public/tools/palette-<page>.webp         cards of each image palette page, and public/og/ (`npm run images -- palette-pages`)
 //   public/tools/logo-intro-<page>.webp      frames of each logo intro page, and public/og/ (`npm run images -- intro-pages`)
+//   public/tools/kit-<page>.webp             the sample in each design kit page, and public/og/ (`npm run images -- kit-pages`)
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
 //   public/og/pattern-tool.jpg               1200x630 share card for the patterns
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
@@ -606,6 +607,37 @@ if (!only.length || only.includes('tools') || only.includes('intro-pages')) {
     await frame(t.still, `public/tools/logo-intro-${t.slug}.webp`, 1, false);
     await frame(t.still, `public/og/logo-intro-${t.slug}.jpg`, 1, true);
     for (const [i, at] of t.frames.entries()) await frame(at, `public/tools/logo-intro-${t.slug}-${i + 1}.webp`, 0.6, false);
+  }
+  await ctx.close();
+}
+
+// Design kit pages: the tool's sample, light beside dark, for each look.
+if (!only.length || only.includes('tools') || only.includes('kit-pages')) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/capture`);
+  await p.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
+  const { kits } = await p.evaluate(() => window.captureIcons);
+  for (const slug of kits) for (let at = 0; at < 4; at++) {
+    await p.setViewportSize({ width: 1600, height: 900 });
+    await p.goto(`${BASE}/tools/design-kit?template=${slug}&look=${at}`);
+    await p.getByRole('region', { name: 'Sample, dark' }).waitFor();
+    for (const b of await p.getByRole('button', { name: 'Options' }).all()) await b.click();
+    await p.addStyleTag({ content: 'nextjs-portal{display:none}[aria-label="Preview"]{position:fixed!important;inset:0;z-index:99;gap:0!important;border-radius:0!important;flex-direction:row!important;outline:0!important}[aria-label="Preview"]>section{border-radius:0!important;padding:calc((100vw - 1000px) / 16) calc((100vw - 760px) / 8)!important;justify-content:center;zoom:1.25}@media(min-width:1500px){[aria-label="Preview"]>section{zoom:1.7;padding:0 72px!important}}' });
+    // The glass bar makes the sample taller than the picture: show it a little smaller.
+    if (await p.getByRole('group', { name: 'Glass' }).getByRole('button', { name: 'None', pressed: false }).count()) await p.addStyleTag({ content: '@media(min-width:1500px){[aria-label="Preview"]>section{zoom:1.4!important;padding:0 130px!important}}' });
+    const files = at ? [[1600, 900, 640, 'webp', `public/tools/kit-${slug}-${at + 1}.webp`]] : [[1600, 900, 1200, 'webp', `public/tools/kit-${slug}.webp`], [1200, 630, 1200, 'jpeg', `public/og/kit-${slug}.jpg`]];
+    for (const [w, h, to, type, file] of files) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.waitForTimeout(900);
+      const png = (await p.screenshot()).toString('base64');
+      await writeFile(file, Buffer.from(await p.evaluate(async ([b64, ww, tt]) => {
+        const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+        const c = document.createElement('canvas'); c.width = ww; c.height = Math.round(img.height * ww / img.width);
+        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL(`image/${tt}`, 0.88).split(',')[1];
+      }, [png, to, type]), 'base64'));
+    }
   }
   await ctx.close();
 }

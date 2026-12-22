@@ -92,6 +92,10 @@ test('app icon: an Android adaptive icon in layers, themed only for letters', as
   expect(front.share).toBeLessThan(0.4);
   expect(await pixels('monochrome')).toMatchObject({ size: 432, outside: 0, colours: 1 });
 
+  // The preview of what phones show: corners cut, the teardrop's bottom right one kept.
+  const corner = (name: string, x: number, y: number) => page.getByRole('img', { name: `Icon cut to a ${name}` }).evaluate((c, [px, py]) => (c as HTMLCanvasElement).getContext('2d')!.getImageData(px, py, 1, 1).data[3], [x, y]);
+  expect([await corner('circle', 6, 6), await corner('circle', 122, 122), await corner('teardrop', 6, 6), await corner('teardrop', 122, 122), await corner('squircle', 64, 64)]).toEqual([0, 0, 0, 255, 255]);
+
   // With a logo there is no themed layer, in the files or in the XML.
   await page.locator('input[type=file]').setInputFiles({ name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100"><circle cx="5" cy="5" r="5" fill="#fff"/></svg>') });
   await expect(page.getByRole('button', { name: 'Remove a' })).toBeVisible();
@@ -119,3 +123,12 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('app icon: on a phone the Android shapes are drawn when Export opens', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/tools/app-icon?template=android-app-icon');
+  await expect(page.getByRole('img', { name: 'Icon preview' })).toBeVisible();
+  await page.waitForTimeout(800); // the main icon is drawn first, with the panel closed
+  await page.getByRole('button', { name: 'Export', exact: true }).first().click();
+  await expect.poll(() => page.getByRole('img', { name: 'Icon cut to a circle' }).evaluate((c) => (c as HTMLCanvasElement).getContext('2d')!.getImageData(64, 20, 1, 1).data[3])).toBe(255);
+});

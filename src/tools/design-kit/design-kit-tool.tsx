@@ -12,6 +12,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { kitPageBySlug } from '@/data/kit-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { PRESETS as MOTIONS } from '@/tools/easing/easing';
@@ -36,9 +37,12 @@ function Part({ title, tool, href, own, children }: { title: string; tool: strin
 
 export function DesignKitTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<KitSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isKit) ?? DEFAULTS, isKit);
+  // An example page opens the tool with ?template=<slug>&look=<n>: its kit, on its file.
+  const [asked] = useState(() => { const q = new URLSearchParams(location.search), page = kitPageBySlug(q.get('template')); return page && { page, look: page.looks[Number(q.get('look'))] ?? page.looks[0] }; });
+  const [set, setSet, hist] = useDraft<KitSettings>(DRAFT_KEY, () => asked?.look.set ?? readStored(DRAFT_KEY, isKit) ?? DEFAULTS, isKit);
   const [own, setOwn] = useState<Own>(loadOwn);
-  const [format, setFormat] = useState<KitFormat>('css');
+  const [format, setFormat] = useState<KitFormat>(asked?.page.format ?? 'css');
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   // Changes made in another tab show here at once.
   useEffect(() => {
     const read = () => setOwn(loadOwn());
