@@ -8,6 +8,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -24,6 +25,7 @@ jobs:
   # Three parts side by side: Chromium takes about twice as long as WebKit, so it is halved.
   browsers:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +42,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # The download hangs now and then: give up after four minutes and ask again.
+      - run: timeout 240 npx playwright install --with-deps ${{ matrix.browser }} || npx playwright install --with-deps ${{ matrix.browser }}
+        timeout-minutes: 10
       - name: WebGL in software, which Firefox takes from the system
         if: matrix.browser == 'firefox'
         run: sudo apt-get install -y xvfb libegl1 libgl1 libgl1-mesa-dri
