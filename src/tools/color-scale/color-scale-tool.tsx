@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { LazyPopover } from '@/components/lazy-popover';
 import { ColorPicker } from '@/components/color-picker';
 import { Icon } from '@/components/icon';
 import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
@@ -40,6 +40,7 @@ export function ColorScaleTool() {
   const [picked, setPicked] = useState(0);
   const [view, setView] = useState<'scales' | 'roles' | 'ui'>('scales');
   const [ground, setGround] = useState<Ground>('white');
+  const [editing, setEditing] = useState<number | null>(null); // whose picker is open
   const [recent, setRecent] = useState<string[]>(loadRecent);
 
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
@@ -79,12 +80,13 @@ export function ColorScaleTool() {
       <ul className="flex flex-col gap-2" aria-label="Your colours">
         {set.colours.map((c, i) => (
           <li key={i} className="flex items-center gap-2">
-            <Popover onOpenChange={(open) => { if (!open) setRecent((r) => addRecent(r, c.hex)); }}>
-              <PopoverTrigger className={`size-9 flex-none rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)] ${focusRing}`} style={{ background: c.hex }} aria-label={`Change ${scales[i].name}, ${c.hex}`} title="Change colour" />
-              <PopoverContent side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour">
-                <ColorPicker name={scales[i].name} hex={c.hex} recent={recent} onChange={(hex) => { setPicked(i); setColour(i, { hex }); }} />
-              </PopoverContent>
-            </Popover>
+            <LazyPopover
+              open={editing === i} onOpenChange={(o) => { setEditing(o ? i : null); if (!o) setRecent((r) => addRecent(r, c.hex)); }}
+              trigger={{ className: `size-9 flex-none rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)] ${focusRing}`, style: { background: c.hex }, 'aria-label': `Change ${scales[i].name}, ${c.hex}`, title: 'Change colour' }}
+              side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour"
+            >
+              <ColorPicker name={scales[i].name} hex={c.hex} recent={recent} onChange={(hex) => { setPicked(i); setColour(i, { hex }); }} />
+            </LazyPopover>
             <label className="flex h-9 min-w-0 flex-1 items-center rounded-full bg-muted px-3 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
               <span className="sr-only">Name of colour {i + 1}</span>
               <input className="w-full min-w-0 bg-transparent outline-none placeholder:text-foreground" value={c.name ?? ''} placeholder={scales[i].name} maxLength={24} spellCheck={false}

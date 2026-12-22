@@ -1,5 +1,7 @@
 import { axe } from './axe';
 import { expect, test } from '@playwright/test';
+import { COLLECTIONS } from '../src/data/collections';
+import { examplesOf } from '../src/data/examples';
 import { GLASS_PAGES, SHIMMER_PAGES } from '../src/data/surface-pages';
 import { isGlass, readingOf } from '../src/tools/glass/glass';
 import { isShimmer, readingOf as wordsOf } from '../src/tools/shimmer/shimmer';
@@ -60,4 +62,13 @@ test('example pages: a look opens in the tool', async ({ page }) => {
   await page.getByRole('link', { name: 'Open it in the tool' }).click();
   await expect(page).toHaveURL(/\/tools\/shimmer$/);
   await expect(page.getByRole('region', { name: 'CSS code' })).toContainText('.shimmer-button');
+});
+
+test('pages for a kind of maker: every example they link to is a page', async ({ request }) => {
+  const links = new Set<string>();
+  for (const c of COLLECTIONS) for (const { tool } of c.steps) for (const e of examplesOf(tool)) links.add(e.href);
+  const html = await (await request.get('/for/app-makers')).text();
+  expect(html).toContain('href="/tools/glass/glass-card"');
+  expect(links.size).toBeGreaterThan(20);
+  await Promise.all([...links].map(async (href) => expect((await request.get(href)).status(), href).toBe(200)));
 });
