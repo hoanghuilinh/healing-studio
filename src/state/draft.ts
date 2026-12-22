@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { fromCode, linkedSettings } from '@/lib/share';
 import { readStored, writeStored } from '@/lib/storage';
 import { same, useUndoable } from './history';
-import { useKept } from './kept';
+import { useKeptDraft } from './kept';
 
 /** Whether the keys belong to a text field, a dialog or a popover instead of the tool. Sliders and boxes give them up. */
 export const isTyping = (t: EventTarget | null) =>
@@ -15,29 +15,33 @@ export const REDO_KEYS = mac ? '⇧⌘Z' : 'Ctrl+Shift+Z';
 
 const day = (at: number) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const KEPT = 'What you had is under Save and share.';
-const tell = (read: boolean, kept: boolean) => toast(!read ? 'That link could not be read. This is your own work.' : kept ? `Opened from a link. ${KEPT}` : 'Opened from a link.');
+export const OTHER_TAB = 'Another tab had changed this too.';
+/** Said when there is no room to keep it: the draft is then left alone until the next change. */
+export const NO_ROOM = 'There is no room to keep what you had. Press Undo to go back to it.';
+type Aside = 'nothing' | 'kept' | 'failed';
+const tell = (read: boolean, aside: Aside) => toast(!read ? 'That link could not be read. This is your own work.' : `Opened from a link.${aside === 'kept' ? ` ${KEPT}` : aside === 'failed' ? ` ${NO_ROOM}` : ''}`);
 
 /**
  * Whether the draft under `key` is the work of a person, now that `next` opens in its place. What
- * a tool opened with and nobody touched is not; `next` is noted down for the same question later.
+ * a tool opened with and nobody touched is not; with `note`, `next` is noted down for the same question later.
  */
-export function isWork(key: string, work: unknown, next: unknown): boolean {
+export function isWork(key: string, work: unknown, next: unknown, accepts: (v: unknown) => boolean, note = true): boolean {
   const openedKey = key.replace('-draft-', '-opened-');
-  const untouched = readStored(openedKey, (v): v is unknown => v !== null);
-  writeStored(openedKey, next);
+  const untouched = readStored(openedKey, (v): v is unknown => v !== null && accepts(v)); // some checks also fill in what is missing
+  if (note) writeStored(openedKey, next);
   return work !== null && !same(work, next) && !same(work, untouched);
 }
 
 /**
  * Something else (a link, an example, a template) opens in place of the work of a person: that work
- * goes to their versions, as the undo steps last no longer than the page. True when it is kept.
+ * goes to their versions, as the undo steps last no longer than the page.
  */
-function setAside(key: string, accepts: (v: unknown) => boolean, work: unknown, next: unknown): boolean {
-  if (!isWork(key, work, next)) return false;
+function setAside(key: string, accepts: (v: unknown) => boolean, work: unknown, next: unknown): Aside {
+  if (!isWork(key, work, next, accepts)) return 'nothing';
   const list = readSaved({ key, accepts });
-  if (list.some((s) => same(s.value, work))) return true;
+  if (list.some((s) => same(s.value, work))) return 'kept';
   const at = Date.now();
-  return list.length < MAX_SAVED && writeSaved({ key }, [{ id: crypto.randomUUID(), name: `Before ${day(at)}`, at, value: work }, ...list]);
+  return list.length < MAX_SAVED && writeSaved({ key }, [{ id: crypto.randomUUID(), name: `Before ${day(at)}`, at, value: work }, ...list]) ? 'kept' : 'failed';
 }
 
 /**
@@ -48,18 +52,28 @@ function setAside(key: string, accepts: (v: unknown) => boolean, work: unknown, 
  */
 export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v is T, links = false) {
   const [value, set, hist] = useUndoable<T>(() => (links && linkedSettings(check)) || init(), () => readStored(key, check));
-  // Before the draft is written over, just below.
+  const holdRef = useRef<T | null>(null);
+  // Before the draft is written over.
   const [old] = useState(() => readStored(key, check));
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     const linked = links && location.hash.startsWith('#s=');
-    const kept = !same(old, value) && setAside(key, check, old, value);
-    if (linked) tell(!!linkedSettings(check), kept);
-    else if (kept) toast(KEPT);
+    const aside = same(old, value) ? 'nothing' : setAside(key, check, old, value);
+    if (aside === 'failed') holdRef.current = value;
+    if (linked) tell(!!linkedSettings(check), aside);
+    else if (aside !== 'nothing') toast(aside === 'kept' ? KEPT : NO_ROOM);
   }, [key, check, links, old, value]);
-  useKept(value, useCallback((v: T) => { writeStored(key, v); }, [key]));
+  const [slot] = useState(() => crypto.randomUUID());
+  useKeptDraft(key, value, holdRef, useCallback((mine: T) => {
+    const there = readStored(key, check);
+    if (!isWork(key, there, mine, check, false)) return;
+    // One version for the other tab, however often the two take turns.
+    const rest = readSaved({ key, accepts: check }).filter((s) => s.id !== slot), at = Date.now();
+    const kept = rest.length < MAX_SAVED && writeSaved({ key }, [{ id: slot, name: `Other tab ${day(at)}`, at, value: there }, ...rest]);
+    toast(`${OTHER_TAB} ${kept ? 'Its version is under Save and share.' : 'There is no room to keep its version.'}`);
+  }, [key, check, slot]));
 
   const { undo, redo } = hist;
   useEffect(() => {
@@ -83,9 +97,10 @@ export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v
       if (!hash.startsWith('#s=')) return;
       const linked = fromCode(hash.slice(3), check);
       history.replaceState(null, '', location.pathname);
-      const kept = !!linked && setAside(key, check, value, linked);
+      const aside = linked && !same(value, linked) ? setAside(key, check, value, linked) : 'nothing';
+      if (linked && aside === 'failed') holdRef.current = linked;
       if (linked) set(linked);
-      tell(!!linked, kept);
+      tell(!!linked, aside);
     };
     if (location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname);
     window.addEventListener('hashchange', read);

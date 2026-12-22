@@ -137,8 +137,8 @@ export const SHIMMER_PAGES: ShimmerPage[] = [
     intro: 'One light that crosses a button and then leaves it alone for a few seconds. It draws the eye once in a while without shouting.',
     uses: 'The one main action on a landing page, an upgrade, a gift.',
     looks: [
-      { set: shine('button'), dark: false }, { set: shine('button', { light: '#18181B', strength: 35 }), dark: false },
-      { set: shine('button', { dark: '#6D28D9', strength: 18, width: 70 }), dark: true }, { set: shine('button', { dark: '#F4C95D', strength: 60, lean: 30 }), dark: true },
+      { set: shine('button'), dark: false }, { set: shine('button', { light: '#18181B', dark: '#E4E4E7', strength: 35 }), dark: false },
+      { set: shine('button', { dark: '#6D28D9', strength: 18, width: 70 }), dark: true }, { set: shine('button', { light: '#F4C95D', dark: '#F4C95D', strength: 60, lean: 30 }), dark: true },
     ],
     steps: ['Open the button in the tool and give it your brand colour.', 'Keep the wait between passes at 3 seconds or more.', 'Check Words: the label has to read while the light is over it.', 'Copy the CSS and put the class shimmer-button on one button, not on all of them.'],
     faq: [
@@ -182,7 +182,7 @@ export const SHADOW_PAGES: ShadowPage[] = [
       { set: shadow('colour'), dark: false, colour: '#3A5BFF' }, { set: shadow('colour', { tint: '#C2255C' }), dark: false, colour: '#C2255C' },
       { set: shadow('colour', { tint: '#0F6B5C', strength: 0.4 }), dark: false, colour: '#0F6B5C' }, { set: shadow('colour', { tint: '#7C3AED', softness: 4 }), dark: false, colour: '#7C3AED' },
     ],
-    steps: ['Open the shadow in the tool and set Colour to that of your button.', 'Keep Strength between 20 and 40%. More looks like a stain.', 'Use it on one thing per screen and a neutral shadow on the rest.', 'Copy the CSS.'],
+    steps: ['Open the shadow in the tool and set Shadow to the colour of your button.', 'Keep Strength between 20 and 40%. More looks like a stain.', 'Use it on one thing per screen and a neutral shadow on the rest.', 'Copy the CSS.'],
     faq: [
       { q: 'What happens in dark mode?', a: 'The export turns the shadow black there. A coloured glow on a dark page reads as a lamp, which is a stronger effect than most buttons need.' },
       { q: 'How do I match a picture?', a: 'Take a colour from its lower half with the Image palette tool and use that for the shadow.' },
@@ -268,7 +268,7 @@ export const SCALE_PAGES: ScalePage[] = [
     intro: 'Eleven blues from almost white to almost black, all of one hue. Blue is the safe choice for links and main buttons, because people already read it as something to press.',
     uses: 'Links, main buttons, focus rings, information messages.', steps: scaleSteps('blue'),
     faq: [
-      { q: 'Which blue is right for links?', a: 'Step 600 or darker. On white it reaches at least 4.5:1, which WCAG AA asks for in normal text.' },
+      { q: 'Which blue is right for links?', a: 'Step 600, which is made for 4.5:1 on white, the ratio WCAG AA asks for in normal text. If your own colour took that step and is a little lighter, the tool shows its ratio: use 700 then.' },
       { q: 'Why do my light blues turn purple?', a: 'Mixing blue with white in RGB shifts the hue. These steps keep one hue in OKLCH, so the light ones stay blue.' },
     ],
   },
@@ -278,7 +278,7 @@ export const SCALE_PAGES: ScalePage[] = [
     intro: 'Eleven greens of one hue. Bright greens look strong but are light, so white text on them is often too faint. The scale shows where it starts to read.',
     uses: 'Success messages, money, health and nature brands.', steps: scaleSteps('green'),
     faq: [
-      { q: 'Can I put white text on a green button?', a: 'On step 600 or darker, yes: at least 4.5:1. On a brighter green use a very dark green for the text instead.' },
+      { q: 'Can I put white text on a green button?', a: 'On step 700 or darker, always. On step 600 nearly always: check that the tool shows at least 4.5:1 there. On a brighter green use a very dark green for the text instead.' },
       { q: 'Is green enough to say that something worked?', a: 'No. Many people cannot tell it from red. Add a word or an icon to the colour.' },
     ],
   },
@@ -299,7 +299,7 @@ export const SCALE_PAGES: ScalePage[] = [
     uses: 'Food, sport, sales, warnings and small accents.', steps: scaleSteps('orange'),
     faq: [
       { q: 'Why does my dark orange look brown?', a: 'Because brown is dark orange. For text that is fine. To keep the feeling of orange, use a bright step as a surface with dark text on it.' },
-      { q: 'White or black text on orange?', a: 'On the bright middle steps, black reads far better. White needs step 600 or darker.' },
+      { q: 'White or black text on orange?', a: 'On the bright middle steps, black reads far better. White needs step 600 or darker, at 4.5:1 or more.' },
     ],
   },
   {
@@ -309,7 +309,7 @@ export const SCALE_PAGES: ScalePage[] = [
     uses: 'Backgrounds, borders, body text, disabled controls.', steps: scaleSteps('gray'),
     faq: [
       { q: 'Cool or warm gray?', a: 'Lean the way your main colour leans: cool with blue and purple, warm with orange and red. A hint is enough.' },
-      { q: 'What is the lightest gray for text?', a: 'Step 600 on white, for 4.5:1. Placeholders need that too, which is where many forms go wrong.' },
+      { q: 'What is the lightest gray for text?', a: 'Step 600 on white, as long as it shows 4.5:1 or more. Placeholders need that too, which is where many forms go wrong.' },
     ],
   },
 ];
@@ -350,7 +350,7 @@ export const SOUND_PAGES: SoundPage[] = [
     uses: 'Failed payments, wrong codes, scanners and quiz answers.', steps: soundSteps,
     faq: [
       { q: 'Can the sound replace the message?', a: 'No. Many people have the sound off or cannot hear it. Say on screen what went wrong and how to fix it, and let the sound only call attention to it.' },
-      { q: 'Why is it so quiet?', a: 'Errors come when people are already annoyed, and sometimes several in a row. Volume in the tool changes the whole set together.' },
+      { q: 'Should an error be louder than the rest?', a: 'No. Errors come when people are already annoyed, and sometimes several in a row. This one is about as loud as the success sound. Volume in the tool changes the whole set together.' },
     ],
   },
   {

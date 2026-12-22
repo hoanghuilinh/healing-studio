@@ -135,7 +135,7 @@ export function removeColour(d: Design, index: number): Design {
 export const DRAFT_KEY = 'gs-draft-v1';
 const SAVED_KEY = 'gs-saved-v1';
 
-const isDesign = (v: unknown): v is Design => {
+export const isDesign = (v: unknown): v is Design => {
   const d = v as Design;
   if (!(!!d && typeof d === 'object' && STYLES.some((s) => s.id === d.style) && Array.isArray(d.colours)
     && d.colours.length >= MIN_COLOURS && d.colours.length <= RANG_MAX_COLOURS && d.colours.every((c) => typeof c.hex === 'string'))) return false;
@@ -155,10 +155,6 @@ export function loadDraft(): Design | null {
   } catch {
     return null;
   }
-}
-
-export function saveDraft(d: Design) {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* storage full or blocked */ }
 }
 
 export interface SavedItem {
