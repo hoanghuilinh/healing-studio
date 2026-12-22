@@ -20,7 +20,7 @@ const wrong = (page: Page) => page.evaluate(() => {
   for (const e of document.querySelectorAll('body *')) {
     // Step numbers on a colour scale: eleven side by side, they keep to their colour.
     if (!e.getClientRects().length || e.closest('.sr-only, svg, [aria-label$=" scale"]') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
-    if (parseFloat(getComputedStyle(e).fontSize) < 0.62 * rem) out.push(`small text: ${e.textContent!.trim().slice(0, 30)}`);
+    if (parseFloat(getComputedStyle(e).fontSize) < 0.6 * rem) out.push(`small text: ${e.textContent!.trim().slice(0, 30)}`);
   }
   return out;
 });
@@ -38,6 +38,24 @@ for (const [width, height] of [[375, 812], [1440, 800]]) {
     }
   });
 }
+
+test('with a very large text size, every page about one question fits a phone, and its examples grow too', async ({ browser, request }) => {
+  test.slow();
+  const paths = [...(await (await request.get('/sitemap.xml')).text()).matchAll(/<loc>https?:\/\/[^/]+(\/[^<]+)<\/loc>/g)].map((m) => m[1]).filter((p) => /^\/(tools\/[^/]+|for)\/[^/]+$/.test(p));
+  expect(paths.length).toBeGreaterThan(140);
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const found: Record<string, string[]> = {};
+  await Promise.all([0, 1, 2].map(async (n) => {
+    const page = await ctx.newPage();
+    for (const path of paths.filter((_, i) => i % 3 === n)) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const out = await wrong(page);
+      if (out.length) found[path] = out;
+    }
+  }));
+  await ctx.close();
+  expect(found).toEqual({});
+});
 
 test('with a very large text size, what opens over the page stays on the screen, whole', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });

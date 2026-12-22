@@ -22,7 +22,7 @@ const SECTIONS: { title: string; body: ReactNode[] }[] = [
   {
     title: 'Your files',
     body: [
-      'Pictures, logos and text are read and drawn on your device. They are not uploaded, and there is no server here that would take them. When you close the page, your pictures and files are gone from it.',
+      'Pictures, logos, fonts and text are read and drawn on your device. They are not uploaded, and there is no server here that would take them. When you close the page, your pictures and files are gone from it.',
       'You do not have to take our word for it. Every page tells your browser, with a Content Security Policy, to refuse any connection to another server. And you can look: open the developer tools of your browser, choose Network, and add a picture. Nothing is sent.',
     ],
   },

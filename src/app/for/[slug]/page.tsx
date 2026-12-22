@@ -49,7 +49,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
           <ToolCards tools={tools} priority note={(t) => c.steps.find((s) => s.tool === t.slug)?.why} />
         </section>
 
-        <section className="mt-14 grid gap-10 lg:grid-cols-2">
+        <section className="mt-14 grid grid-cols-1 gap-10 wrap-break-word lg:grid-cols-2">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">In this order</h2>
             <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
@@ -64,7 +64,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
 
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">Start from an example</h2>
-          <dl className="mt-5 grid gap-x-10 gap-y-7 md:grid-cols-2">
+          <dl className="mt-5 grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2">
             {tools.map((t) => ({ t, pages: examplesOf(t.slug) })).filter((x) => x.pages.length > 0).map(({ t, pages }) => (
               <div key={t.slug}>
                 <dt className="text-[0.9375rem] font-semibold">{t.name}</dt>

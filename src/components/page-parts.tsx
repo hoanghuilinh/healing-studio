@@ -1,5 +1,6 @@
-// Parts that the pages with words share: where the page is, questions, and facts for search engines.
+// Parts that the pages with words share: where the page is, sections, tables, questions, and facts for search engines.
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { HOME, type Crumb, type Question } from '@/lib/seo';
 
 const crumb = 'rounded-sm underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
@@ -19,6 +20,32 @@ export function Breadcrumb({ way }: { way: Crumb[] }) {
         ))}
       </ol>
     </nav>
+  );
+}
+
+export const Part = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
+  <section className="mt-14">
+    <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+    {note && <p className="mt-2 max-w-3xl text-[0.9375rem] text-muted-foreground">{note}</p>}
+    <div className="mt-5">{children}</div>
+  </section>
+);
+
+export const Code = ({ label, children, className = 'max-h-96' }: { label: string; children: string; className?: string }) => (
+  <pre tabIndex={0} role="region" aria-label={label} className={`overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${className}`}>{children}</pre>
+);
+
+/** A table that scrolls by itself where a phone is too narrow for it; its first column stays in view. */
+export function Table({ label, heads, rows }: { label: string; heads: string[]; rows: ReactNode[][] }) {
+  return (
+    <div tabIndex={0} role="region" aria-label={label} className="overflow-x-auto rounded-2xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <table className="w-full text-left text-sm [&_:is(td,th)]:px-2 [&_:is(td,th)]:py-2.5 [&_:is(td,th)]:sm:px-3 [&_:is(td,th):first-child]:sm:pl-4">
+        <thead className="bg-muted text-xs text-muted-foreground"><tr>{heads.map((h, i) => <th key={h} scope="col" className={`font-medium ${i ? '' : 'sticky left-0 bg-muted'}`}>{h}</th>)}</tr></thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((row, i) => <tr key={i}>{row.map((cell, k) => (k ? <td key={k}>{cell}</td> : <th key={k} scope="row" className="sticky left-0 bg-background font-medium">{cell}</th>))}</tr>)}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

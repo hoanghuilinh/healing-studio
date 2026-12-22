@@ -54,12 +54,12 @@ function Glass({ page, at, small }: { page: GlassPage; at: number; small?: boole
   const inside: Record<GlassPage['shape'], ReactNode> = {
     card: <><span className="text-lg font-semibold">Coastal walk</span><span>Twelve kilometres along the cliffs, with a café half way.</span><span className="pt-2 font-semibold">3 h 20 min</span></>,
     navbar: <><span className="flex-1 font-semibold">Studio</span><span>Work</span><span>About</span><span>Contact</span></>,
-    form: <><span className="text-lg font-semibold">Welcome back</span><span className="px-3 py-2" style={field}>name@example.com</span><span className="px-3 py-2" style={field}>Password</span><span className="px-3 py-2 text-center font-semibold" style={{ ...field, background: s.text, color: s.solid }}>Sign in</span></>,
+    form: <><span className="text-lg font-semibold">Welcome back</span><span className="truncate px-3 py-2" style={field}>name@example.com</span><span className="px-3 py-2" style={field}>Password</span><span className="px-3 py-2 text-center font-semibold" style={{ ...field, background: s.text, color: s.solid }}>Sign in</span></>,
     player: <><span className="flex items-center gap-3"><span className="flex flex-1 flex-col"><span className="font-semibold">Evening light</span><span>Three minutes left</span></span><Icon name="media-pause" size={22} /></span><span className="mt-1 h-1 overflow-hidden rounded-full" style={{ background: `color-mix(in srgb, ${s.text} 25%, transparent)` }}><span className="block h-full w-2/5" style={{ background: s.text }} /></span></>,
   };
   return (
     <span className={`flex size-full justify-center ${bar ? 'items-start' : 'items-center'} ${small ? 'p-3' : 'p-5 sm:p-8'}`} style={{ background: `center / cover url(/gradients/${behind}.webp)` }}>
-      <span className={`flex text-sm ${bar ? 'w-full items-center gap-4' : 'w-full flex-col'} ${bar ? '' : small ? 'max-w-32 gap-2' : 'max-w-72 gap-2.5'} ${small ? 'px-3 py-2.5' : bar ? 'px-5 py-3' : 'p-5'}`} style={glass}>
+      <span className={`flex text-sm ${bar ? 'w-full flex-wrap items-center gap-x-4' : 'w-full flex-col'} ${bar ? '' : small ? 'max-w-32 gap-2' : 'max-w-72 gap-2.5'} ${small ? 'px-3 py-2.5' : bar ? 'px-5 py-3' : 'p-5'}`} style={glass}>
         {small ? (bar ? <>{line('w-8')}<span className="flex-1" />{line('w-4')}{line('w-4')}</> : <>{line('w-3/5')}{line('w-full opacity-70')}{line('w-2/5 opacity-70')}</>) : inside[page.shape]}
       </span>
     </span>
@@ -91,13 +91,13 @@ function Shadow({ page, at, small }: { page: ShadowPage; at: number; small?: boo
   const { set, dark, colour } = page.looks[at];
   const box: CSSProperties = { background: colour ?? (dark ? '#27272A' : '#FFFFFF'), color: colour ? '#FFFFFF' : dark ? '#F4F4F5' : '#18181B', boxShadow: shadowCss(set, page.level, dark) };
   const inside: Record<string, ReactNode> = {
-    card: <span className="flex w-64 flex-col gap-1.5 rounded-2xl p-5 text-sm" style={box}><span className="text-base font-semibold">Weekly report</span><span>12 pages, ready to read</span></span>,
+    card: <span className="flex w-64 max-w-[88%] flex-col gap-1.5 rounded-2xl p-5 text-sm" style={box}><span className="text-base font-semibold">Weekly report</span><span>12 pages, ready to read</span></span>,
     floating: <span className="flex w-52 flex-col rounded-xl p-1.5 text-sm" style={box}><span className="rounded-md bg-zinc-100 px-3 py-2">Rename</span><span className="px-3 py-2">Duplicate</span><span className="px-3 py-2">Move to folder</span></span>,
     glow: <span className="rounded-full px-8 py-4 text-base font-semibold" style={box}>Start free trial</span>,
-    raised: <span className="flex w-64 flex-col gap-1.5 rounded-2xl p-5 text-sm" style={box}><span className="text-base font-semibold">Quiet hours</span><span>Until 7:00 tomorrow</span></span>,
+    raised: <span className="flex w-64 max-w-[88%] flex-col gap-1.5 rounded-2xl p-5 text-sm" style={box}><span className="text-base font-semibold">Quiet hours</span><span>Until 7:00 tomorrow</span></span>,
   };
   return (
-    <span className="grid size-full place-items-center" style={{ background: dark ? '#18181B' : '#F6F6F7' }}>
+    <span className="grid size-full grid-cols-1 place-items-center" style={{ background: dark ? '#18181B' : '#F6F6F7' }}>
       {small ? <span className={page.className === 'glow' ? 'h-9 w-24 rounded-full' : 'h-14 w-24 rounded-xl'} style={box} /> : inside[page.className]}
     </span>
   );
@@ -221,7 +221,7 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
         faq={[...p.faq, { q: 'Can I use it in commercial work?', a: 'Yes. What you make is yours, with no watermark and no credit to give.' }]}
         media={
           <div className="flex flex-col gap-3">
-            <div role="img" aria-label={`Example: ${p.name}`} data-stage className="aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-[0_0_0_1px_var(--border)] sm:aspect-video"><Stage page={p} at={0} /></div>
+            <div role="img" aria-label={`Example: ${p.name}`} data-stage className="aspect-[4/3] w-full overflow-clip rounded-2xl shadow-[0_0_0_1px_var(--border)] sm:aspect-video"><Stage page={p} at={0} /></div>
             {'sound' in p && <SoundPlayer set={p.looks[0].set} id={p.sound} label={`the ${p.name}, ${characterOf(p.looks[0].set).name}`} file={p.slug} />}
             {(tool === 'shimmer' || tool === 'easing') && (
               <label className="flex items-center gap-2 self-start text-sm text-muted-foreground">
