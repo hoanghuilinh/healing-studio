@@ -47,7 +47,8 @@ export default function Home() {
       <main className="mx-auto w-full max-w-[85rem] px-4 pt-8 sm:px-6 lg:pt-12">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Healing Studio</h1>
         <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-          Free design tools that run in your browser. No sign-up, nothing to install, and your files never leave your device.
+          Free design tools that run in your browser. No sign-up, nothing to install, and{' '}
+          <Link href="/privacy" className="rounded-sm underline decoration-1 underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">your files never leave your device</Link>.
         </p>
 
         <ToolSearch examples={ALL_EXAMPLES}>

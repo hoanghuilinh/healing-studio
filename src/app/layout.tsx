@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import { Analytics } from '@vercel/analytics/next';
+import { VisitCount } from '@/components/visit-count';
 import { SPRITE } from '@/sprite';
 import { cn } from '@/lib/utils';
 import { siteUrl } from '@/lib/site';
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* [HL] Icons sprite, referenced with <use href="#i-name"> */}
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }} dangerouslySetInnerHTML={{ __html: `<defs>${SPRITE}</defs>` }} />
         {children}
-        {process.env.VERCEL && <Analytics />}
+        {process.env.VERCEL && <VisitCount />}
       </body>
     </html>
   );

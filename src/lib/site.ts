@@ -3,6 +3,9 @@
 export const siteUrl = process.env.SITE_URL
   ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
 
+/** The address of the page alone: a shared link carries the work itself after the #. */
+export const pageAddress = (url: string) => url.split('#')[0];
+
 /** Where people report a problem or suggest an idea (GitHub issue templates). */
 export const REPORT_URL = 'https://github.com/hoanghuilinh/healing-studio/issues/new/choose';
 

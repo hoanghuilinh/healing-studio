@@ -4,9 +4,9 @@ import { shareSheet } from './share-sheet';
 
 // The text size set in the browser itself (Chrome's "Very large", 24px in place of 16), which is not
 // zoom: only what is sized in rem follows it. A size in px stays small beside the rest.
-test.use({ launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--blink-settings=defaultFontSize=24'] } });
+test.use({ launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--font-render-hinting=full', '--blink-settings=defaultFontSize=24'] } });
 
-const PAGES = ['/', '/gradients', '/gradients/aurora-gradient', '/for/ui', ...TOOLS.map((t) => t.href).filter((h) => h.startsWith('/tools/'))];
+const PAGES = ['/', '/privacy', '/gradients', '/gradients/aurora-gradient', '/for/ui', ...TOOLS.map((t) => t.href).filter((h) => h.startsWith('/tools/'))];
 
 /** What does not fit, or did not grow. */
 const wrong = (page: Page) => page.evaluate(() => {

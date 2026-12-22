@@ -1,8 +1,38 @@
 import type { NextConfig } from "next";
 
+/**
+ * What a page may load, and where it may send anything: this site only. A picture someone opens in a
+ * tool can then not reach another server, whatever the code does. blob: and data: are files made or
+ * opened in the page itself. Inline scripts are our own: the theme, and what Next writes into its pages.
+ */
+const POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "worker-src 'self' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "media-src 'self' blob: data:",
+  "font-src 'self' data:",
+  "connect-src 'self' blob: data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  async headers() {
+    return [{
+      source: '/:path*',
+      headers: [
+        // The dev server needs more than this: eval, and a socket for its updates.
+        ...(process.env.NODE_ENV === 'production' ? [{ key: 'Content-Security-Policy', value: POLICY }] : []),
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      ],
+    }];
+  },
   // The first production address keeps working but sends visitors (and search
   // engines) to the current one, so only one address gets indexed.
   async redirects() {
