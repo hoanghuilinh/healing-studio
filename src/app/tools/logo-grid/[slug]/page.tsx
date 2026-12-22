@@ -4,7 +4,7 @@ import { GRID_PAGES, gridPageBySlug } from '@/data/grid-pages';
 import { TemplatePage } from '@/components/template-page';
 import { GridPicture } from '@/tools/logo-grid/grid-picture';
 import { pageMetadata } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/logo-grid';
 

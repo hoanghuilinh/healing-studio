@@ -1,7 +1,9 @@
+import { CHANGELOG } from '../src/data/changelog';
 import { ALL_EXAMPLES } from '../src/data/examples';
 import { axe } from './axe';
 import { expect, test } from '@playwright/test';
 import { STYLES, styleSlug } from '../src/data/styles';
+import { TOOLS } from '../src/data/tools';
 import { maxColours } from '../src/state/design';
 
 test('every style has a page with its own title, picture, share card and FAQ data', async ({ request }) => {
@@ -200,7 +202,7 @@ for (const theme of ['light', 'dark'] as const) {
     test(`style pages: no axe violations, ${theme}, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
-      for (const path of ['/', '/privacy', '/gradients', '/gradients/aurora-gradient']) {
+      for (const path of ['/', '/privacy', '/whats-new', '/gradients', '/gradients/aurora-gradient']) {
         await page.goto(path);
         const { violations } = await axe(page);
         expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
@@ -243,7 +245,7 @@ test('every page fits a search result, and says where it is', async ({ request }
     expect(seen.has(title) || seen.has(words), `${path} says the same as another page`).toBe(false);
     seen.add(title).add(words);
     expect(pathOf(html.match(/rel="canonical" href="([^"]+)"/)![1]), path).toBe(path);
-    if (path === '/' || path === '/privacy') continue;
+    if (path === '/') continue;
     // The way to the page, for search engines: from the home page, through pages that exist, to this one.
     const facts = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]) as { '@type': string; itemListElement: { position: number; name: string; item: string }[] }[];
     const way = facts.find((f) => f['@type'] === 'BreadcrumbList')!.itemListElement;
@@ -276,6 +278,23 @@ test('the pictures in the sitemap exist and are on their page; the icons of the 
     expect(res.status(), icon).toBe(200);
     expect(res.headers()['content-type'], icon).toBe(type);
   }
+});
+
+test("what's new: every release, by tool, one step from every footer", async ({ page }) => {
+  const tools = new Map(TOOLS.map((t) => [t.slug as string, t]));
+  await page.goto('/for/app-makers');
+  await page.getByRole('contentinfo').getByRole('link', { name: "What's new" }).click();
+  await expect(page.getByRole('heading', { name: "What's new", level: 1 })).toBeVisible();
+  for (const r of CHANGELOG) {
+    const part = page.getByRole('region', { name: r.title });
+    await expect(part.getByRole('listitem')).toHaveCount(r.items.length);
+    for (const about of new Set(r.items.map((i) => i.about))) {
+      if (!about || about === 'site') continue;
+      expect(tools.has(about), `${r.version}: ${about}`).toBe(true);
+      await expect(part.getByRole('link', { name: tools.get(about)!.name, exact: true })).toHaveAttribute('href', tools.get(about)!.href);
+    }
+  }
+  expect(CHANGELOG.map((r) => r.date)).toEqual(CHANGELOG.map((r) => r.date).sort().reverse());
 });
 
 test('collection pages list the tools for one job; unknown ones are 404', async ({ page, request }) => {

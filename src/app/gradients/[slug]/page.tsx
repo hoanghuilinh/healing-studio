@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { Breadcrumb, Facts, Questions } from '@/components/page-parts';
 import { STYLE_PAGES, howToSteps, pageBySlug, paletteName, styleWord } from '@/data/style-pages';
 import { appFacts, faqFacts, pageMetadata, shortTitle, wayFacts } from '@/lib/seo';
-import { GRADIENT_TOOL, SiteFooter, SiteHeader } from '../site-header';
+import { GRADIENT_TOOL, SiteFooter, SiteHeader } from '@/components/site-header';
 
 
 export function generateStaticParams() {

@@ -6,9 +6,6 @@ const tab = (on: boolean) => `${link} ${on ? 'bg-card text-foreground shadow-sm'
 
 /** Where the gradient tool lives. Links to it are plain <a>: it reads ?style= and #d= when it starts. */
 export const GRADIENT_TOOL = '/tools/gradient';
-export const SCREENSHOT_TOOL = '/tools/screenshot';
-export const LOGO_GRID_TOOL = '/tools/logo-grid';
-export const APP_ICON_TOOL = '/tools/app-icon';
 
 /** Header for the server-rendered pages. Tools are listed on the home page, so the nav stays short as tools are added. */
 export function SiteHeader({ current, cta = true }: { current?: 'tools' | 'styles'; cta?: boolean }) {
@@ -40,6 +37,8 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-border px-4 py-8 text-center text-sm text-muted-foreground">
       Healing Studio is free and open source under the MIT licence.{' '}
       <a className={footLink} href="https://github.com/hoanghuilinh/healing-studio">Source on GitHub</a>
+      {' · '}
+      <Link className={footLink} href="/whats-new">What&apos;s new</Link>
       {' · '}
       <Link className={footLink} href="/privacy">Privacy</Link>
       {' · '}

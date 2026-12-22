@@ -7,7 +7,7 @@ import { toolBySlug } from '@/data/tools';
 import { ToolCards } from '@/components/tool-cards';
 import { Breadcrumb, Facts, Questions } from '@/components/page-parts';
 import { faqFacts, listFacts, pageMetadata, wayFacts } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {
   return COLLECTIONS.map((c) => ({ slug: c.slug }));

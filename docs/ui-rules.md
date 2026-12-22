@@ -16,7 +16,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - **Header trang tĩnh** (trang chủ, `/gradients`, trang mẫu): logo, nav Tools / Styles, nút vàng "Make a gradient" trừ khi trang đã có nút chính riêng (trang chủ, trang mẫu). Công cụ mới chỉ thêm vào trang chủ, không thêm tab.
 - **Công cụ có chuyển động** (Showcase video, Logo intro) mở ở trạng thái dừng trên một khung đẹp, bấm Play mới chạy, như trình phát video: không tự chạy khi trang đang mở và với người cần giảm chuyển động.
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
-- Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet), What's new là popover, không còn là trang riêng.
+- Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet). What's new là popover, chỉ hiện phần mới của bản mới nhất; đủ mọi bản ở trang `/whats-new`, xếp theo công cụ.
 - Gallery: rê chuột (hoặc focus) vào thẻ thì thẻ chạy chuyển động thật và hiện 2 nút "Copy CSS", "Open in Studio". Màn hình cảm ứng luôn hiện 2 nút. Mỗi lúc chỉ một thẻ chạy, tắt khi bật giảm chuyển động.
 - Cấp tiêu đề: h1 là tên app; mỗi trang và mỗi khối trong Studio (Style, Colours, Adjust, Effects) là h2; mục con là h3. Không nhảy cấp. Tiêu đề bị ẩn trên điện thoại dùng `sr-only`, không `hidden`.
 - Trang SEO `/gradients` và `/gradients/<tên>-gradient` (HTML tĩnh): header trang tĩnh (xem trên), h1 là tên trang, ảnh lớn, 3 ví dụ bảng màu khác, cách làm, câu hỏi (`<details>`), kiểu cùng nhóm. Rộng tối đa 1024px (trang kiểu) và 1360px (danh sách).

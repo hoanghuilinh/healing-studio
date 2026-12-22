@@ -5,7 +5,7 @@ import { PATTERN_PAGES, patternImage, patternPageBySlug } from '@/data/pattern-p
 import { TemplatePage } from '@/components/template-page';
 import { patternById, tileUrl } from '@/tools/pattern/pattern';
 import { pageMetadata, shortTitle } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/pattern';
 

@@ -6,7 +6,7 @@ import { WALLPAPER_PAGES, wallpaperImage, wallpaperPageBySlug } from '@/data/wal
 import { TemplatePage } from '@/components/template-page';
 import { SIZES } from '@/tools/wallpaper/wallpaper';
 import { pageMetadata, shortTitle } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/wallpaper';
 

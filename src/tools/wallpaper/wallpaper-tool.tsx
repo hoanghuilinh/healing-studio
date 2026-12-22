@@ -15,6 +15,7 @@ import { askedBackground, drawPreview, findBackground, isPatternBackground, pick
 import { zip } from '@/lib/files';
 import { downloadsToFiles, type Made } from '@/lib/share-files';
 import { readStored, toolKey } from '@/lib/storage';
+import { useCanvasFont } from '@/lib/text';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { barWords, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
@@ -45,16 +46,12 @@ export function WallpaperTool() {
   const sizes: Size[] = device && !same ? [device, ...SIZES] : SIZES;
   const chosen = sizes.filter((s) => set.sizes.includes(s.id));
   const [pics, setPics] = useState<Pictures | null>(null);
-  const [font, setFont] = useState<string | null>(null);
+  const font = useCanvasFont('500 600', 'Tuesday 9:41');
   const [busy, setBusy] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const update = (patch: Partial<WallSettings>) => setSet((s) => ({ ...s, ...patch }));
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
-  useEffect(() => {
-    const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
-    document.fonts.load(`600 40px ${family}`).catch(() => undefined).then(() => setFont(family));
-  }, []);
 
   const { moment, dim } = set;
   const start = bg.id === DRAFT_BG ? set.start : undefined;
@@ -70,7 +67,7 @@ export function WallpaperTool() {
 
   useEffect(() => {
     const g = canvasRef.current?.getContext('2d');
-    if (g && pics && font) drawScene(g, pics, set.screen, font);
+    if (g && pics && font) drawScene(g, pics, set.screen, font.family);
   }, [pics, font, set.screen]);
 
   const slug = fileSlug(bg.name, 'wallpaper');

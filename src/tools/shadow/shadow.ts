@@ -10,7 +10,6 @@ export const LEVELS = [
   { id: 'lg', use: 'Menus and popovers' },
   { id: 'xl', use: 'Dialogs' },
 ] as const;
-export type LevelId = (typeof LEVELS)[number]['id'];
 
 export interface ShadowSettings {
   /** Where the light is: degrees from straight above, negative to the left. */

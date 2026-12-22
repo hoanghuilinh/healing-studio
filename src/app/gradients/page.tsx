@@ -4,7 +4,7 @@ import { FAMILIES } from '@/data/styles';
 import { STYLE_PAGES } from '@/data/style-pages';
 import { Facts } from '@/components/page-parts';
 import { listFacts, pageMetadata, wayFacts } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from './site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const way = [{ name: 'Gradient styles', path: '/gradients' }];
 

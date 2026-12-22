@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SurfacePage, surfaceMetadata } from '@/components/surface-page';
 import { SHADOW_PAGES, shadowPageBySlug } from '@/data/surface-pages';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {
   return SHADOW_PAGES.map((p) => ({ slug: p.slug }));

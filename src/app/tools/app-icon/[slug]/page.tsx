@@ -5,7 +5,7 @@ import { ICON_PAGES, iconImage, iconPageBySlug } from '@/data/icon-pages';
 import { TemplatePage } from '@/components/template-page';
 import { ADAPTIVE_FILES, filesFor } from '@/tools/app-icon/icon';
 import { pageMetadata, shortTitle } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/app-icon';
 

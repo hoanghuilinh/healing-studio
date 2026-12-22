@@ -65,7 +65,7 @@ test.describe('on a phone with a share sheet', () => {
     const dialog = page.getByRole('dialog');
     await dialog.getByText('JPG', { exact: true }).click();
     await dialog.getByRole('button', { name: 'Share image' }).click();
-    await expect.poll(() => files(page)).toEqual([[expect.stringMatching(/-1920x1080\.jpg image\/jpeg$/)]]);
+    await expect.poll(() => files(page)).toEqual([[expect.stringMatching(/-1179x2556\.jpg image\/jpeg$/)]]);
     await refuse(page, 'NotAllowedError');
     await dialog.getByRole('button', { name: 'Share image' }).click();
     await message(page).getByRole('button', { name: 'Share' }).click();

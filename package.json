@@ -2,7 +2,7 @@
   "name": "healing-studio",
   "private": true,
   "version": "0.1.0",
-  "description": "Healing Studio: free, open-source gradient generator with 34 WebGL styles, PNG, CSS and video export.",
+  "description": "Healing Studio: free, open-source design tools that run in the browser.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

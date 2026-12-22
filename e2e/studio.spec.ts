@@ -106,10 +106,45 @@ test('saved drawer: save, open from the drawer, delete with undo; old #saved lin
   await expect(drawer.getByRole('button', { name: /^Open .*Mist/ })).toBeVisible();
 });
 
+test('Export starts with the shape of the canvas, and with a phone picture on a phone', async ({ page, browser }) => {
+  const shape = (name: string) => page.getByRole('group', { name: 'Canvas shape' }).getByRole('button', { name }).click();
+  const dialog = page.getByRole('dialog', { name: 'Export' });
+  const open = () => page.getByRole('button', { name: 'Export' }).filter({ visible: true }).click();
+  await page.goto('/tools/gradient');
+  await open();
+  await expect(dialog.getByRole('radio', { name: /Desktop/ })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await shape('1:1');
+  await open();
+  await expect(dialog.getByRole('radio', { name: /^Square 2048/ })).toBeChecked();
+  await expect(dialog.getByLabel('File name')).toHaveValue(/-2048x2048$/);
+  await dialog.getByRole('tab', { name: 'Video' }).click();
+  await expect(dialog.getByRole('radio', { name: /^Square, 10 seconds/ })).toBeChecked();
+  // A size picked by hand stays, until the canvas gets another shape.
+  await dialog.getByRole('tab', { name: 'Image' }).click();
+  await dialog.getByRole('radio', { name: /4K/ }).check();
+  await page.keyboard.press('Escape');
+  await open();
+  await expect(dialog.getByRole('radio', { name: /4K/ })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await shape('9:16');
+  await open();
+  await expect(dialog.getByRole('radio', { name: /Instagram story/ })).toBeChecked();
+
+  const phone = await browser.newContext({ viewport: { width: 390, height: 700 }, screen: { width: 390, height: 844 }, hasTouch: true });
+  const hand = await phone.newPage();
+  await hand.goto(new URL('/tools/gradient', page.url()).href);
+  await hand.getByRole('button', { name: 'Export' }).filter({ visible: true }).click();
+  await expect(hand.getByRole('dialog').getByRole('radio', { name: /^Phone/ })).toBeChecked();
+  await phone.close();
+});
+
 test("what's new: the dot goes once read", async ({ page }) => {
   await page.goto('/tools/gradient');
   await page.getByRole('button', { name: "What's new, unread" }).click();
   await expect(page.getByRole('heading', { name: "What's new" })).toBeVisible();
+  // Only what the newest release added; the page has everything.
+  await expect(page.getByRole('link', { name: 'Every change, by tool' })).toHaveAttribute('href', '/whats-new');
   await page.keyboard.press('Escape');
   await page.reload();
   await expect(page.getByRole('button', { name: "What's new", exact: true })).toBeVisible();

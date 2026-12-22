@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
-import { SiteFooter } from '@/app/gradients/site-header';
+import { SiteFooter } from './site-header';
 import { examplesOf } from '@/data/examples';
 import { toolBySlug, type ToolSlug } from '@/data/tools';
 import { appFacts, faqFacts, wayFacts, type Question } from '@/lib/seo';

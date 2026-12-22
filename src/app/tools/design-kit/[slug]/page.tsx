@@ -5,7 +5,7 @@ import { KIT_PAGES, kitImage, kitPageBySlug } from '@/data/kit-pages';
 import { TemplatePage } from '@/components/template-page';
 import { KIT_FORMATS, kitCode, kitOf } from '@/tools/design-kit/kit';
 import { pageMetadata, shortTitle } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/design-kit';
 

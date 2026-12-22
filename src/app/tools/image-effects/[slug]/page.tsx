@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { EFFECT_PAGES, effectImage, effectPageBySlug } from '@/data/effect-pages';
 import { TemplatePage } from '@/components/template-page';
 import { pageMetadata, shortTitle } from '@/lib/seo';
-import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/image-effects';
 

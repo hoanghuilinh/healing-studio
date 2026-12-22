@@ -4,7 +4,7 @@ import { SCREENSHOT_TEMPLATES, templateBySlug, type ScreenshotTemplate } from '@
 import { TemplatePage } from '@/components/template-page';
 import { sizeOf, defaultShot } from '@/tools/screenshot/compose';
 import { pageMetadata } from '@/lib/seo';
-import { SCREENSHOT_TOOL, SiteFooter, SiteHeader } from '../../../gradients/site-header';
+import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 // Every template is prerendered by generateStaticParams; unknown ones 404 in src/proxy.ts.
 export const instant = false;
@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = templateBySlug((await params).slug);
   return t ? pageMetadata({
-    path: `${SCREENSHOT_TOOL}/${t.slug}`,
+    path: `/tools/screenshot/${t.slug}`,
     title: t.title,
     description: t.description,
     image: `/og/screenshot-${t.slug}.jpg`,
@@ -49,7 +49,7 @@ async function TemplateContent({ params }: { params: Promise<{ slug: string }> }
   ];
   return (
     <TemplatePage
-      tool={{ name: 'Screenshot studio', href: SCREENSHOT_TOOL }}
+      tool={{ name: 'Screenshot studio', href: '/tools/screenshot' }}
       slug={t.slug} title={t.title} description={t.description} intro={t.intro} uses={t.uses} faq={t.faq} steps={steps}
       image={imageOf(t)} og={`/og/screenshot-${t.slug}.jpg`}
       others={SCREENSHOT_TEMPLATES.filter((o) => o.slug !== t.slug).map((o) => ({ slug: o.slug, title: o.title, image: imageOf(o) }))}
