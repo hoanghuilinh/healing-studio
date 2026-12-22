@@ -29,7 +29,7 @@ const SECTIONS: { title: string; body: ReactNode[] }[] = [
   {
     title: 'What stays on your device',
     body: [
-      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures and files are never part of it. When you pass a picture on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
+      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures and files are never part of it. When you pass a picture or a text on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
       'To remove everything, clear the data of this site in the settings of your browser.',
     ],
   },

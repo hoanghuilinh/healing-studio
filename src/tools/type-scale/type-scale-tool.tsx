@@ -1,27 +1,35 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Slider as UiSlider } from '@/components/ui/slider';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
-import { Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
+import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { dropPassedText, passedText } from '@/lib/pass-text';
 import { readStored } from '@/lib/storage';
 import { canvasFamily, useCanvasFont } from '@/lib/text';
 import { useTheme } from '@/lib/theme';
 import { barIcon, btnPrimary, chip } from '@/lib/ui';
 import { useImageDrop } from '@/lib/upload';
-import { useDraft } from '@/state/draft';
+import { isTyping, useDraft } from '@/state/draft';
 import { TYPE_FORMATS, typeCode, type TypeFormat } from './export';
-import { onDevice, openFont, type OpenedFont } from './font-file';
+import { FileView } from './file-view';
+import { isFontFile, onDevice, openFont, type OpenedFont } from './font-file';
 import { HEADING, ScalePanel, TextPanel, WatchPanel } from './panels';
 import { LONG_WORD, adviceOf, rolesOf, sizeAt, sizeCss, stepsOf, type Step } from './scale';
 import { DEFAULTS, DRAFT_KEY, FONTS, VIEWS, askedFor, cleanName, familyOf, fontOf, isSettings, type Kind, type Settings } from './settings';
+import { fileName, isJson, nearestScale, onScale, readSizes } from './stylesheet';
 import { AppPage, ArticlePage, Frame, LandingPage, SizesView, type Look } from './views';
 
 const NARROWEST = 320, WIDEST = 1600;
 const PAGES = { article: ArticlePage, landing: LandingPage, app: AppPage };
+/** The last view is for sizes of one's own. It is not part of the settings, as the file is not kept. */
+const OWN = { id: 'css', label: 'Your CSS' } as const, MAX_FILE = 5 * 1024 * 1024;
+const YOURS = { id: 'file', label: 'Your file' } as const;
+/** As much of a long file as is worth showing. */
+const SHOWN = 40_000;
 /** Where the name of a font of one's own is kept. */
 const NAMES = { text: 'textName', heading: 'headingName' } as const satisfies Record<Kind, keyof Settings>;
 
@@ -37,21 +45,25 @@ export function TypeScaleTool() {
   const [theme, setTheme] = useTheme();
   const [start] = useState(() => askedFor(location.hash));
   const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isSettings) ?? DEFAULTS), ...start }), isSettings, true);
-  const [format, setFormat] = useState<TypeFormat>('css');
   /** The screen on show: one of the two ends, wherever they are set, or a width between. */
   const [at, setAt] = useState<'small' | 'large' | number>(() => (matchMedia('(min-width: 1024px)').matches ? 'large' : 'small'));
   /** The files opened on this page, by the names they go by. None is closed: undo may bring it back. */
   const [opened, setOpened] = useState<ReadonlyMap<string, OpenedFont>>(new Map());
   const [dragging, setDragging] = useState(false);
+  // The text of a file is a file of the person: it is not kept. A page about type may have passed one on.
+  const [source, setSource] = useState<{ text: string; name?: string }>(() => ({ text: passedText() ?? '' }));
+  const [ownView, setOwnView] = useState(() => source.text !== '' || location.hash === '#css'), [names, setNames] = useState(true);
+  const [format, setFormat] = useState<TypeFormat | 'file'>(() => (source.text ? 'file' : 'css'));
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
 
   useEffect(() => {
     // A link has done its work once it is read: the address goes back to the tool's own.
     const clean = () => history.replaceState(null, '', location.pathname);
-    if (askedFor(location.hash)) clean();
+    dropPassedText();
+    if (askedFor(location.hash) || location.hash === '#css') clean();
     const onHash = () => {
       const next = askedFor(location.hash);
-      if (next) { clean(); setSet((s) => ({ ...s, ...next })); }
+      if (next) { clean(); setSet((s) => ({ ...s, ...next })); } else if (location.hash === '#css') { clean(); setOwnView(true); }
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -76,10 +88,42 @@ export function TypeScaleTool() {
     if (file && !opened.has(next) && !onDevice(next)) setOpened((o) => new Map(o).set(next, file));
     update({ [NAMES[kind]]: name });
   };
-  useImageDrop((_, files) => takeFonts(set.heading === 'own' && set.text !== 'own' ? 'heading' : 'text', files), setDragging);
+  const takeText = (text: string, name?: string) => {
+    setSource(text ? { text, name } : { text });
+    setFormat((f) => (text ? (f === 'file' || !source.text ? 'file' : f) : f === 'file' ? 'css' : f));
+    if (text) setOwnView(true);
+  };
+  const openFile = async (file: File) => {
+    if (file.size > MAX_FILE) { toast('This file is too large. The limit is 5 MB.'); return; }
+    const text = await file.text();
+    if (text.includes('\0')) toast('This is not a text file. Open a stylesheet, a component or design tokens.');
+    else takeText(text, file.name);
+  };
+  useImageDrop((file, files) => {
+    const fonts = files.filter(isFontFile);
+    if (fonts.length) takeFonts(set.heading === 'own' && set.text !== 'own' ? 'heading' : 'text', fonts); else openFile(file);
+  }, setDragging);
+  // CSS pasted anywhere but in a field.
+  const pasteRef = useRef(takeText);
+  useEffect(() => { pasteRef.current = takeText; });
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const text = e.clipboardData?.getData('text');
+      if (text && !isTyping(e.target) && readSizes(text).sizes.length) { e.preventDefault(); pasteRef.current(text); }
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, []);
 
-  const steps = useMemo(() => stepsOf(set), [set]), roles = rolesOf(set), f = TYPE_FORMATS.find((x) => x.id === format)!;
-  const code = useMemo(() => typeCode(set, format), [set, format]);
+  const steps = useMemo(() => stepsOf(set), [set]), roles = rolesOf(set);
+  const late = useDeferredValue(source.text), lateSet = useDeferredValue(set);
+  const { reading, fit, json, called } = useMemo(() => { const found = readSizes(late); return { reading: found, fit: nearestScale(found), json: isJson(late), called: fileName(late) }; }, [late]);
+  const isFit = !!fit && !set.fluid && set.whole && set.small.base === fit.base && set.small.ratio === fit.ratio && set.up === fit.up && set.down === fit.down;
+  const hasFile = reading.sizes.length > 0, as = format === 'file' && !hasFile ? 'css' : format;
+  const f = as === 'file' ? { ...YOURS, file: source.name ?? called, mime: 'text/plain', note: 'Your file with every size from the scale. Line heights stay as they are, and so do em and %.' } : TYPE_FORMATS.find((x) => x.id === as)!;
+  const code = useMemo(() => (as === 'file' ? onScale(late, lateSet, names) : typeCode(lateSet, as)), [as, late, lateSet, names]);
+  /** Not a moment behind what is on the page, as the one on show may be. */
+  const whole = () => (as === 'file' ? onScale(source.text, set, names) : typeCode(set, as));
   const width = at === 'small' ? set.small.width : at === 'large' ? set.large.width : at, widest = Math.max(WIDEST, set.large.width);
   const sizeOf = (x: Step) => sizeAt(set, x, width);
   /** What a font is called on this page: opened from a file, or Inter as the site has it. */
@@ -98,21 +142,23 @@ export function TypeScaleTool() {
   const advice = useMemo(() => adviceOf(set, wordEm), [set, wordEm]);
 
   const copyButton = (
-    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} onClick={() => copyText(whole(), `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const downloadButton = <button className={btnPrimary} onClick={() => { downloadText(code, f.file, f.mime); toast(`Downloaded ${f.file}`); }}><Icon name="download" />Download</button>;
+  const downloadButton = <button className={btnPrimary} onClick={() => { downloadText(whole(), f.file, f.mime); toast(`Downloaded ${f.file}`); }}><Icon name="download" />Download</button>;
 
-  const { view } = set, Page = view === 'sizes' ? null : PAGES[view];
+  const { view } = set, Page = view === 'sizes' || ownView ? null : PAGES[view];
   const exportPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={HEADING}>Export</h2>
       <Group title="Format">
-        <Chips label="Format" value={format} options={TYPE_FORMATS} onChange={setFormat} />
+        <Chips<TypeFormat | 'file'> label="Format" value={as} options={hasFile ? [YOURS, ...TYPE_FORMATS] : TYPE_FORMATS} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
-      <CodeBlock label={f.label} code={code} />
+      {as === 'file' && !json && <Check checked={names} onChange={setNames} title="Names, not numbers">Write var(--text-lg) for a size, or the variable you have for it already.</Check>}
+      <CodeBlock label={f.label} code={code.length > SHOWN ? `${code.slice(0, code.lastIndexOf('\n', SHOWN) + 1 || SHOWN)}…` : code} />
+      {code.length > SHOWN && <p className="text-xs text-muted-foreground">This is the beginning. Copy or download it to get all of it.</p>}
       <InKit part="type" what="this scale" rest="colours, shadows and motion" />
     </div>
   );
@@ -125,8 +171,8 @@ export function TypeScaleTool() {
       <ToolLayout
         canvas={
           <>
-            <Chips label="Show" value={view} options={VIEWS} onChange={(view) => update({ view })} />
-            {(set.fluid || Page) && (
+            <Chips<Settings['view'] | 'css'> label="Show" value={ownView ? 'css' : view} options={[...VIEWS, OWN]} onChange={(id) => { setOwnView(id === 'css'); if (id !== 'css') update({ view: id }); }} />
+            {!ownView && (set.fluid || Page) && (
               <div className="flex items-center gap-2 text-xs sm:gap-3">
                 <button className={chip(at === 'small')} aria-pressed={at === 'small'} onClick={() => setAt('small')}>Phone</button>
                 <UiSlider className="min-w-0 flex-1" min={NARROWEST} max={widest} step={5} largeStep={100} value={[width]} thumbLabel="Width of the screen" valueText={`${width} pixels`} onValueChange={(v) => setAt(Array.isArray(v) ? v[0] : (v as number))} />
@@ -134,7 +180,10 @@ export function TypeScaleTool() {
                 <span className="w-14 flex-none text-right text-muted-foreground tabular-nums">{width} px</span>
               </div>
             )}
-            {Page
+            {ownView ? (
+              <FileView text={source.text} name={source.name} steps={steps} fluid={set.fluid} reading={reading} fit={fit} isFit={isFit} onText={(text) => takeText(text, source.name)} onOpen={openFile}
+                onFit={() => fit && update({ fluid: false, whole: true, small: { ...set.small, base: fit.base, ratio: fit.ratio }, up: fit.up, down: fit.down })} />
+            ) : Page
               ? <Frame width={width} label={`${VIEWS.find((v) => v.id === view)!.label}, on a screen ${width} pixels wide`}><Page width={width} look={look} roles={roles} /></Frame>
               : <SizesView steps={steps} sizeOf={sizeOf} look={look} words={set.words} onCopy={(x) => copyText(sizeCss(set, x), `Value of ${x.name} copied`)} />}
           </>
@@ -147,7 +196,7 @@ export function TypeScaleTool() {
         ]}
         actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      {dragging && <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">Drop a font to see it here</div>}
+      {dragging && <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">Drop a font or a stylesheet</div>}
       <Toaster theme={theme} />
     </div>
   );

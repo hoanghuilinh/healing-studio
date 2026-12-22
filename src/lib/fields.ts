@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, type FocusEvent, type MouseEvent, type RefObject } from 'react';
 
+type Field = HTMLInputElement | HTMLTextAreaElement;
 let entered: EventTarget | null = null;
 /**
  * For a field that holds one value: going into it selects all of it, so that what is typed or pasted
@@ -7,8 +8,8 @@ let entered: EventTarget | null = null;
  * so it is made again then, unless the press selected a part. Any later press sets the caret as usual.
  */
 export const selectsAll = {
-  onFocus: (e: FocusEvent<HTMLInputElement>) => { entered = e.currentTarget; e.currentTarget.select(); },
-  onClick: (e: MouseEvent<HTMLInputElement>) => {
+  onFocus: (e: FocusEvent<Field>) => { entered = e.currentTarget; e.currentTarget.select(); },
+  onClick: (e: MouseEvent<Field>) => {
     const field = e.currentTarget, fresh = entered === field;
     entered = null;
     if (fresh) requestAnimationFrame(() => { if (field.selectionStart === field.selectionEnd) field.select(); });

@@ -26,6 +26,7 @@ const FAQ = [
   { q: 'What does fluid mean?', a: 'The sizes grow evenly with the width of the screen, between a smallest and a largest value. CSS does it with clamp(), so there are no media queries for text and no jumps.' },
   { q: 'Can people still zoom in?', a: 'Not always, and that is the trap of fluid text. If a size grows to more than two and a half times its smallest value, zooming in no longer makes it twice as large, which WCAG 1.4.4 asks for. The check here tells you.' },
   { q: 'Can I use my own font?', a: 'Yes. Type the name of a font that is on your device, or open a TTF, OTF, WOFF or WOFF2 file. The file is read in your browser and never sent anywhere.' },
+  { q: 'Can it start from the sizes my site has?', a: 'Yes. Open Your CSS and paste a stylesheet, a component with Tailwind classes or design tokens. You see every size in it, the scale that comes nearest, and your own file with the sizes of that scale.' },
   { q: 'Is it free?', a: 'Yes, with no sign-up. Healing Studio is open source under the MIT licence.' },
 ];
 

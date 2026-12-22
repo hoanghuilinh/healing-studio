@@ -4,7 +4,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (22/12/2026)
 
-- **Sản phẩm:** 22 công cụ, 34 kiểu gradient, 203 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 22 công cụ, 34 kiểu gradient, 204 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
 - **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Colour converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, Design kit có cỡ chữ, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
@@ -25,8 +25,8 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Type scale đọc cỡ chữ từ CSS dán vào: ai có sẵn website thì thấy cỡ nào thừa, thang nào gần nhất.
-2. Ảnh của thang cỡ chữ để tải về (PNG, SVG) cho tài liệu và bài đăng.
+1. Ảnh của thang cỡ chữ để tải về (PNG, SVG) cho tài liệu và bài đăng.
+2. Soát lại bốn công cụ mới nhất (Colour converter, Contrast checker, Type scale, Design kit) bằng mắt của người dùng lần đầu.
 3. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 4. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -36,7 +36,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Công cụ mới giữ cài đặt bằng `useDraft` (`src/state/draft.ts`): lưu nháp, undo, nhiều tab, link mở đè lên việc đang làm, bộ nhớ đầy đều đã lo ở đó. Đừng `useState` cộng `writeStored`.
 - Hàm kiểm tra dữ liệu ngoài: xét `typeof` trước regex; giá trị là khoá của một object thì `Object.hasOwn`, không `in`. Trường mới luôn tuỳ chọn để bản cũ đọc được.
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.
-- Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa. Tương phản: `src/tools/contrast-checker/contrast.ts`. Mọi màu trong một đoạn chữ: `coloursIn` (`stylesheet.ts`). Cỡ chữ co giãn: `clampOf` (`src/tools/type-scale/scale.ts`).
+- Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa. Tương phản: `src/tools/contrast-checker/contrast.ts`. Mọi màu trong một đoạn chữ: `coloursIn` (`stylesheet.ts`). Cỡ chữ co giãn: `clampOf` (`src/tools/type-scale/scale.ts`). Mọi cỡ chữ trong một file: `readSizes` (`type-scale/stylesheet.ts`); px sang rem cho cả file: `convertUnits` (`type-scale/css-units.ts`).
 - Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó).
 
 **Vẽ và xuất file**

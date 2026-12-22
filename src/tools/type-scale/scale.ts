@@ -76,18 +76,19 @@ export function sizeAt(s: Pick<Scale, 'small' | 'large'>, step: Pick<Step, 'smal
 }
 
 const ROOT = 16;
-export const rem = (px: number) => `${round(px / ROOT, 4)}rem`;
+/** `root`: what 1rem is on the page. */
+export const rem = (px: number, root = ROOT) => `${round(px / root, 4)}rem`;
 
 /** One size that grows evenly from `small` px on a screen `from` wide to `large` px on one `to` wide, and stays put outside. */
-export function clampOf(small: number, large: number, from: number, to: number, unit: 'vw' | 'cqi' = 'vw'): string {
-  if (small === large || from === to) return rem(small);
+export function clampOf(small: number, large: number, from: number, to: number, unit: 'vw' | 'cqi' = 'vw', root = ROOT): string {
+  if (small === large || from === to) return rem(small, root);
   const slope = (large - small) / (to - from), start = small - slope * from;
   const grows = `${round(slope * 100, 4)}${unit}`;
-  const middle = Math.abs(start) < 0.0005 ? grows : slope < 0 ? `${rem(start)} - ${grows.slice(1)}` : `${rem(start)} + ${grows}`;
-  return `clamp(${rem(Math.min(small, large))}, ${middle}, ${rem(Math.max(small, large))})`;
+  const middle = Math.abs(start) < 0.0005 ? grows : slope < 0 ? `${rem(start, root)} - ${grows.slice(1)}` : `${rem(start, root)} + ${grows}`;
+  return `clamp(${rem(Math.min(small, large), root)}, ${middle}, ${rem(Math.max(small, large), root)})`;
 }
 
-export const sizeCss = (s: Scale, step: Step) => clampOf(step.small, step.large, s.small.width, s.large.width, s.by === 'container' ? 'cqi' : 'vw');
+export const sizeCss = (s: Scale, step: Step, root = ROOT) => clampOf(step.small, step.large, s.small.width, s.large.width, s.by === 'container' ? 'cqi' : 'vw', root);
 export const pxText = (px: number) => `${round(px, 1)}`;
 
 /* ---------- what each size is for ---------- */

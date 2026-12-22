@@ -16,7 +16,7 @@ export interface TypePage {
 export const TYPE_PAGES: TypePage[] = [
   {
     slug: 'px-to-rem', title: 'PX to REM converter',
-    description: 'Convert px to rem and back, for any root size, with a table from 1px to 128px to copy from and the Tailwind class for each size. Free, nothing to install.',
+    description: 'Convert px to rem and back for any root size, one value or a whole CSS file. With a table from 1px to 128px and the Tailwind class for each size. Free.',
     intro: 'Type a size in pixels and copy it in rem. One rem is the text size of the browser, so what you set in rem grows for people who asked for larger text, and what you set in px does not.',
     uses: 'Font sizes, spacing, moving a design from Figma into code.',
     steps: ['Type the size in pixels, as your design file has it.', 'Leave the text size of the browser at 16px, unless your CSS sets another one on html.', 'Copy the value in rem.', 'Try it: set your browser to large text and see whether the page grows with it.'],
@@ -25,11 +25,12 @@ export const TYPE_PAGES: TypePage[] = [
       { q: 'Should font sizes be in rem or px?', a: 'In rem. People who find 16px too small set a larger size in their browser, and only rem, em and % follow it. Zooming works with both.' },
       { q: 'Should I set html to 62.5%?', a: 'It makes 1rem equal to 10px, which is easy to count in. But then every text needs a size of its own, and components made for 16px come out too small. Dividing by 16 once is less work.' },
       { q: 'What may stay in px?', a: 'Things that should not grow with the text: borders, hairlines, shadows, small corner radii. Padding around text is better in rem, so that the two stay in proportion.' },
+      { q: 'Can I convert a whole CSS file?', a: 'Yes, further up on this page. Paste CSS, SCSS or Less, choose what goes into rem and copy the result. Comments, addresses and media queries stay as they are.' },
     ],
   },
   {
     slug: 'rem-to-px', title: 'REM to PX converter',
-    description: 'Convert rem to px for a 16px root or any size of your own. With tables of text sizes, spacing, Tailwind breakpoints and container widths in pixels. Free.',
+    description: 'Convert rem to px for a 16px root or any size of your own, one value or a whole CSS file. With tables of text sizes, spacing and breakpoints in pixels. Free.',
     intro: 'Type a value in rem and see how many pixels it is, for the 16px every browser starts with or for any size you set yourself.',
     uses: 'Reading someone else’s CSS, checking Tailwind values, handing sizes to a designer.',
     steps: ['Type the value in rem.', 'Change the text size of the browser if your CSS sets one on html.', 'Read the size in pixels, or copy it for your design file.'],
@@ -65,6 +66,19 @@ export const TYPE_PAGES: TypePage[] = [
       { q: 'What is 11pt in Word on a website?', a: '14.67px. That is fine on paper and small on a screen, where 16px is the usual size.' },
       { q: 'And in a picture for print?', a: 'There it depends on the resolution: points × dpi ÷ 72. At 300 dpi, 12pt text is 50 pixels.' },
       { q: 'Should I use pt in CSS?', a: 'Only in @media print. On a screen pt works as well, but it does not follow the text size set in the browser.' },
+    ],
+  },
+  {
+    slug: 'css-font-size-checker', title: 'CSS font size checker',
+    description: 'Paste your CSS and see every font size in it, how often each is used and which are too close to tell apart. Then put them all on one scale. Nothing is uploaded.',
+    intro: 'Paste a stylesheet and see every size of text in it. Stylesheets collect them one at a time, and many can go without anybody noticing.',
+    uses: 'Tidying up an old stylesheet, a design system for a site that exists, a review before a redesign.',
+    steps: ['Paste your CSS, a component with Tailwind classes or a file of design tokens.', 'See how many sizes there are, and how often each is used.', 'Look at the last column: a size that close to the next one is hard to tell from it.', 'Put them on a scale. The tool shows where each size falls and gives you the same file with the new sizes.'],
+    faq: [
+      { q: 'How many font sizes should a website have?', a: 'Six to nine are enough for most: one for running text, one or two smaller, and four to six for titles. Every size more is one more thing to choose, and nobody sees the difference between 15px and 16px.' },
+      { q: 'What does it find?', a: 'font-size, the font shorthand, variables that hold a size of text, sizes and classes of Tailwind CSS, and sizes in design tokens and theme files. Of a size that grows with clamp() it takes the largest.' },
+      { q: 'What does it leave out?', a: 'Sizes in em, % and vw. They depend on the text around them or on the screen, so the file alone does not say how large they are. It tells you how many there are.' },
+      { q: 'Is my CSS sent anywhere?', a: 'No. Your browser reads it on this page, and it is gone when you close the page.' },
     ],
   },
   {
