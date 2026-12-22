@@ -9,6 +9,7 @@ import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { whenIdle, type ImageType } from '@/engine/renderer';
+import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
@@ -25,9 +26,6 @@ const DRAFT_KEY = toolKey('mockup', 'draft');
 const PREVIEW_MAX = 1000;
 const MAX_PICTURES = 3;
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
-const FORMATS: { id: ImageType; label: string; ext: string }[] = [
-  { id: 'image/png', label: 'PNG', ext: 'png' }, { id: 'image/jpeg', label: 'JPG', ext: 'jpg' }, { id: 'image/webp', label: 'WebP', ext: 'webp' },
-];
 
 async function sample(src: string): Promise<Picture> {
   const img = new Image();
@@ -140,7 +138,7 @@ export function MockupTool() {
   const download = async () => {
     setBusy(true);
     try {
-      const f = FORMATS.find((x) => x.id === format)!;
+      const f = IMAGE_FORMATS.find((x) => x.id === format)!;
       const blob = await renderFull(format);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -243,7 +241,7 @@ export function MockupTool() {
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Shape"><Chips label="Picture shape" value={m.size} onChange={(s) => update({ size: s })} options={Object.entries(OUTPUT_SIZES).map(([id, v]) => ({ id: id as MockupSettings['size'], label: v.label }))} /></Group>
       <p className="text-xs text-muted-foreground tabular-nums">{size.w}×{size.h} px</p>
-      <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={FORMATS} /></Group>
+      <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={IMAGE_FORMATS} /></Group>
       <Group title="Post it">
         <button className={`${btn} self-start`} onClick={sendToShowcase} disabled={waiting}><Icon name="video" />Send to Showcase video</button>
       </Group>

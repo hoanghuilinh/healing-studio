@@ -69,6 +69,8 @@
 
 **Mở file tải về của các công cụ còn lại (22/12):** mọi định dạng tải về của 13 công cụ (Mockup, Screenshot studio, App icon, Wallpapers...) đọc được bằng Pillow, zipfile và bộ đọc XML, JSON; 18 hoạ tiết không có đường nối. Thêm cỡ GIF (360, 540, 720), chỉ giữ trong phiên. Vẽ lại `sample-phone.webp` và các ảnh dùng nó, vì ảnh cũ chụp giao diện điện thoại trước khi sửa; ảnh mới chừa thanh trạng thái để camera của khung không đè lên tên.
 
+**Tốc độ trang công cụ, test file tải về (22/12):** Lighthouse trên máy cloud 66 đến 95; phần chặn (TBT) là do ở đó WebGL chạy bằng CPU, không phải mã. Ô chọn nền dùng `next/image` (cỡ nhỏ): các trang này tải khoảng 0,5 MB thay vì 1 MB. `e2e/downloads.spec.ts` mở mọi định dạng tải về của 11 công cụ. Định dạng ảnh dùng chung ở `src/lib/image-formats.ts`: Safari không tạo được WebP nên không hiện lựa chọn đó.
+
 **Rà soát lần sáu (22/12):** 6 lỗi, đã sửa hết. Thanh trượt giờ tự gắn lại khi lần đầu hiện ra (`ui/slider.tsx`), không gắn lại cả bảng nữa vì làm mất focus và bảng chọn màu nhảy góc. Image palette đọc ảnh ở 480px (trước 160) để giữ nét mảnh, và chỉ bỏ điểm ảnh pha khi một bên là mảng phẳng. Bàn phím: `.tool-panel` có `scroll-margin` để mục đang focus không nằm sau hàng tab.
 
 **Rà soát máy tính bảng (22/12, 820x1180):** ảnh nền và hoạ tiết xếp 4 cột, mẫu Shimmer hiện đủ, khung đường cong Easing có cỡ tối đa. Các công cụ khác ổn.
