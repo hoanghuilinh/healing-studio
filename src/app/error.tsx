@@ -20,7 +20,7 @@ export default function PageError({ error }: { error: unknown }) {
   const [full, setFull] = useState(false);
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <header className="flex h-[57px] items-center border-b border-border bg-card px-4"><Brand /></header>
+      <header className="flex h-[calc(3.5rem+1px)] items-center border-b border-border bg-card px-4"><Brand /></header>
       <main className="flex flex-1 flex-col items-center justify-center gap-5 px-5 py-10 text-center">
         <div role="alert" className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold tracking-tight">{missing ? 'A part of this page did not load' : `This ${tool ? 'tool' : 'page'} stopped working`}</h1>

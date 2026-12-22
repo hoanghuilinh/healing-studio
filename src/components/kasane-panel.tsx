@@ -32,7 +32,7 @@ export function KasanePanel({ design, className, onKasane, onReset }: {
               const text = `${v}${it.unit}`;
               return (
                 <div key={it.key} className="flex flex-col gap-2.5" title={`${it.label}, ${it.hint}. Double-click to reset.`} onDoubleClick={() => onKasane({ [it.key]: undefined })}>
-                  <span className="flex justify-between text-[13px]">
+                  <span className="flex justify-between text-[0.8125rem]">
                     <span>{it.label}</span>
                     <span className="text-muted-foreground tabular-nums">{text}</span>
                   </span>

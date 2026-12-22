@@ -43,6 +43,8 @@ export const CHANGELOG: Release[] = [
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
       { tag: 'new', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
       { tag: 'improved', text: 'On a phone held on its side, every tool shows the picture and its controls next to each other.' },
+      { tag: 'improved', text: 'A larger text size set in your browser is followed everywhere: text, icons and columns grow together, and phones keep every name and button whole.' },
+      { tag: 'improved', text: 'Messages no longer cover the actions at the bottom of a tablet or a phone on its side, and their Undo button is easier to hit. In the dark theme, scrollbars and checkboxes are dark too.' },
       { tag: 'improved', text: 'Should a tool ever stop with an error, it says so, reopens your work, or opens as new with your work kept in your saved versions.' },
       { tag: 'improved', text: 'Windows contrast themes: what is chosen, sliders, colours and menus are clear in every tool. With more contrast turned on, on any device, small text and lines are darker.' },
       { tag: 'improved', text: 'On a weak connection: a tool fetches a missing part again and starts by itself, an export says what is missing, and a background picked while offline appears once you are connected.' },

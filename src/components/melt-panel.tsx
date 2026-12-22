@@ -32,7 +32,7 @@ export function MeltPanel({ design, className, onMelt, onReset }: {
               const text = meltValueText(d, v);
               return (
                 <div key={d.key} className="flex flex-col gap-2.5" title={`${d.hint}. Double-click to reset.`} onDoubleClick={() => onMelt({ [d.key]: d.rest })}>
-                  <span className="flex justify-between text-[13px]">
+                  <span className="flex justify-between text-[0.8125rem]">
                     <span>{d.label}</span>
                     <span className="text-muted-foreground tabular-nums">{text}</span>
                   </span>
@@ -51,7 +51,7 @@ export function MeltPanel({ design, className, onMelt, onReset }: {
             })}
             {g === 'Motion' && (
               <div className="flex flex-col gap-2">
-                <span className="text-[13px]">Direction</span>
+                <span className="text-[0.8125rem]">Direction</span>
                 <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Which way the bands rise">
                   {MELT_DIRECTIONS.map((label, i) => {
                     const on = ((Math.round(m.dir) % 4) + 4) % 4 === i;

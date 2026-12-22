@@ -26,7 +26,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - Vàng (`primary`) chỉ cho **một** nút chính mỗi màn hình (Export) và chấm báo "New". Trạng thái chọn dùng `foreground` (đen ở sáng, trắng ở tối).
 - **Ngoại lệ đã chốt:** màu của chính gradient (ô màu, vòng màu, thanh dải, ảnh xem trước) là dữ liệu người dùng, gắn bằng `style={{ background: hex }}`. Chữ trên ô màu nằm trên lớp nền mờ và chọn trắng hoặc đen bằng `wantsLightText()`. Vòng màu và tay nắm dải màu viết trong `globals.css` (`.stage-ring`, `.ramp-handle`); không đặt class tên `ring` (trùng utility của Tailwind).
 - Tương phản tối thiểu 4.5:1 cho mọi chữ. `--muted-foreground` ở chế độ sáng đã đậm hơn preset (0.51 thay vì 0.556) để đạt 4.5:1 trên `--muted`. Không làm nhạt chữ bằng `opacity`.
-- Font Inter. Cỡ chữ: 12 đến 13px cho nhãn, 14px nội dung, 15 đến 24px tiêu đề.
+- Font Inter. Cỡ chữ: 12 đến 13px cho nhãn, 14px nội dung, 15 đến 24px tiêu đề. Viết bằng rem (`text-xs`, `text-[0.8125rem]`), không px, để theo cỡ chữ người dùng đặt trong trình duyệt. Bề rộng cột, icon và mốc `max-[...]` cũng vậy; px chỉ cho viền, bo góc và khoảng cách nhỏ.
 
 ## Thành phần
 
@@ -38,16 +38,18 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 | Hành động phụ (Save, Share, Saved) | `btn` |
 | Nút chỉ có icon | `iconBtn` + `aria-label` |
 | Lọc nhóm, tab điện thoại | `chip(on)` + `aria-pressed` |
-| Thông báo ngắn | `toast()` của Sonner. Thay đổi dễ bấm nhầm (Shuffle, Tidy, Reset sliders, xoá màu, đổi palette, xoá bản lưu) có nút Undo trong toast |
+| Thông báo ngắn | `toast()` của Sonner, luôn nằm trên thanh hành động. Thay đổi dễ bấm nhầm (Shuffle, Tidy, Reset sliders, xoá màu, đổi palette, xoá bản lưu) có nút Undo trong toast |
 | Hộp thoại | `Dialog` shadcn (`src/components/ui/dialog.tsx`). Export là hộp thoại 3 tab Image / Video / CSS (`export-dialog.tsx`) |
 | Chọn màu | `ColorPicker` trong Popover, mở từ ô màu ở Inspector hoặc bấm (không kéo) vòng màu trên canvas: vùng bão hoà/độ sáng (phím mũi tên), thanh hue, ô hex, ống hút màu (Chrome, Edge), màu gần đây (`gs-recent-v1`) |
 | Thanh trượt | `Slider` trong `inspector.tsx` (shadcn, có số bên phải, nhấp đúp để về mặc định, Shift + mũi tên bước 10%) |
+| Ô đánh dấu | `checkbox` trong `src/lib/ui.ts`, hoặc `Check` (có chú thích) trong `tool-controls.tsx` |
 | Icon | `<Icon name>` từ `src/components/icon.tsx` (sprite [HL] Icons) |
 
 ## Trợ năng
 
 - Mọi phần tử bấm được là `button` hoặc `a`, có chữ hoặc `aria-label`. Kích thước chạm tối thiểu 36px trên máy tính, 44px cho thanh hành động điện thoại.
 - Vòng màu và tay nắm thanh dải di chuyển được bằng phím mũi tên (Shift để bước lớn).
+- Cỡ chữ lớn đặt trong trình duyệt (24px): mọi chữ lớn theo, không có gì bị cắt hay tràn ngang ở 375px (`e2e/a11y-text-size.spec.ts`). Màn rất hẹp dùng `max-[20rem]`.
 - Tôn trọng `prefers-reduced-motion`: tắt chuyển động trang trí (mờ dần khi đổi kiểu, thẻ chạy khi rê chuột). Canvas chỉ chuyển động khi người dùng bật Motion.
 - Chuyển động: đổi kiểu thì canvas mờ dần 200ms; rê chuột vào thẻ kiểu (Studio) hoặc thẻ Gallery thì thẻ chạy, dùng chung một canvas WebGL cho cả trang (`live-preview.tsx`).
 

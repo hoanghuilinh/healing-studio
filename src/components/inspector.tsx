@@ -13,7 +13,7 @@ export function Section({ title, actions, className = '', children }: { title: s
   return (
     <section className={`flex flex-col gap-3 border-border p-4 lg:border-b ${className}`}>
       <div className="flex min-h-9 items-center justify-between gap-2">
-        <h2 className="text-[13px] font-semibold tracking-[0.02em]">{title}</h2>
+        <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">{title}</h2>
         {actions && <div className="flex gap-0.5">{actions}</div>}
       </div>
       {children}
@@ -85,14 +85,14 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
       </ul>
       <div className="flex gap-2">
         <button
-          className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-dashed border-border text-[13px] font-medium hover:bg-muted disabled:opacity-50 ${focusRing}`}
+          className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-dashed border-border text-[0.8125rem] font-medium hover:bg-muted disabled:opacity-50 ${focusRing}`}
           onClick={onAdd}
           disabled={colours.length >= maxColours(design)}
         >
           <Icon name="plus" size={14} /> Add colour
         </button>
         <button
-          className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-muted text-[13px] font-medium hover:bg-accent ${focusRing}`}
+          className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-muted text-[0.8125rem] font-medium hover:bg-accent ${focusRing}`}
           onClick={() => setPresetsOpen((o) => !o)}
           aria-expanded={presetsOpen}
           aria-controls="colour-presets"

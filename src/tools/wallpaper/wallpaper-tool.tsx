@@ -15,12 +15,11 @@ import { zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { SCENE, SCREENS, SIZES, STILL, defaultWall, drawScene, drawWallpaper, isWall, thisDevice, type Kind, type Pictures, type Size, type WallSettings } from './wallpaper';
 
 const DRAFT_KEY = toolKey('wallpaper', 'draft');
 const KINDS: { id: Kind; label: string }[] = [{ id: 'phone', label: 'Phones' }, { id: 'tablet', label: 'Tablets' }, { id: 'desktop', label: 'Computers' }];
-const checkbox = `size-4 flex-none accent-foreground ${focusRing}`;
 
 export function WallpaperTool() {
   const [theme, setTheme] = useTheme();
@@ -126,7 +125,7 @@ export function WallpaperTool() {
 
   const lookPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Look</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Look</h2>
       {!isPatternBackground(bg) && !STILL.has(bg.design().style) && (
         <>
           <Slider label="Moment" value={set.moment} defaultValue={0} onChange={(v) => update({ moment: v })} />
@@ -135,7 +134,7 @@ export function WallpaperTool() {
       )}
       <Slider label="Darken" value={set.dim} defaultValue={0} onChange={(v) => update({ dim: Math.min(0.7, v) })} />
       <p className="-mt-2 text-xs text-muted-foreground">Helps app icons and widgets stand out. Up to 70%.</p>
-      <label className="flex items-center gap-2.5 text-[13px]">
+      <label className="flex items-center gap-2.5 text-[0.8125rem]">
         <input type="checkbox" className={checkbox} checked={set.screen} onChange={(e) => update({ screen: e.target.checked })} />
         Show a clock and a dock in the preview
       </label>
@@ -145,7 +144,7 @@ export function WallpaperTool() {
   const sizesPanel = (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[13px] font-semibold tracking-[0.02em]">Sizes</h2>
+        <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Sizes</h2>
         <button className={`rounded-md text-xs font-medium underline underline-offset-2 ${focusRing}`} onClick={() => update({ sizes: chosen.length === sizes.length ? [] : sizes.map((s) => s.id) })}>
           {chosen.length === sizes.length ? 'Clear all' : 'Select all'}
         </button>
@@ -157,14 +156,14 @@ export function WallpaperTool() {
       </div>
       {KINDS.map((k) => (
         <div key={k.id} role="group" aria-label={k.label} className="flex flex-col gap-1">
-          <h3 className="text-[13px] text-muted-foreground">{k.label}</h3>
+          <h3 className="text-[0.8125rem] text-muted-foreground">{k.label}</h3>
           <ul className="flex flex-col">
             {sizes.filter((s) => s.kind === k.id).map((s) => (
               <li key={s.id} className="flex items-center gap-1">
                 <label className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm">
                   <input type="checkbox" className={checkbox} checked={set.sizes.includes(s.id)}
                     onChange={() => update({ sizes: set.sizes.includes(s.id) ? set.sizes.filter((x) => x !== s.id) : [...set.sizes, s.id] })} />
-                  <span className="min-w-0 flex-1 truncate">{s.label}{s === same && <span className="text-xs text-muted-foreground"> (this device)</span>}</span>
+                  <span className="min-w-0 flex-1">{s.label}{s === same && <span className="text-xs text-muted-foreground"> (this device)</span>}</span>
                   <span className="text-xs text-muted-foreground tabular-nums">{s.w}×{s.h}</span>
                 </label>
                 <button className={iconBtn} onClick={() => downloadOne(s)} disabled={!!busy} aria-label={`Download ${s.label}`} title={`Download ${s.label}`}><Icon name="download" /></button>
@@ -186,7 +185,7 @@ export function WallpaperTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="text-base font-semibold tracking-tight lg:text-lg">{bg.name}</strong>
-              <span className="text-[13px] text-muted-foreground max-sm:sr-only side:sr-only">Drawn again at every screen&apos;s own size</span>
+              <span className="text-[0.8125rem] text-muted-foreground max-sm:sr-only side:sr-only">Drawn again at every screen&apos;s own size</span>
             </p>
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} width={SCENE.w} height={SCENE.h} role="img" aria-label={`${bg.name} on a computer, a tablet and a phone`} data-ready={pics && font ? '1' : undefined}
@@ -201,7 +200,7 @@ export function WallpaperTool() {
         ]}
         actions={<>{shuffleButton}<div className="flex-1" />{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

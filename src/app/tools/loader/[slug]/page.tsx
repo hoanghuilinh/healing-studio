@@ -95,7 +95,7 @@ async function LoaderContent({ params }: { params: Promise<{ slug: string }> }) 
         </section>
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">HTML and CSS for this {small}</h2>
-          <p className="mt-2 text-[15px] text-muted-foreground">Paste it where the loader should be. Change the colour and the two sizes to suit your page.</p>
+          <p className="mt-2 text-[0.9375rem] text-muted-foreground">Paste it where the loader should be. Change the colour and the two sizes to suit your page.</p>
           <pre tabIndex={0} role="region" aria-label="HTML code" className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {loaderCode(p.looks[0].look, 'html')}
           </pre>

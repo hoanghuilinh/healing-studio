@@ -69,7 +69,7 @@ export function ColorPicker({ name, hex, recent, onChange }: Props) {
   const pure = hsvToHex({ h: hsv.h, s: 1, v: 1 });
 
   return (
-    <div className="flex w-64 flex-col gap-3">
+    <div className="flex w-64 max-w-[calc(100vw-3.5rem)] flex-col gap-3">
       <div
         ref={areaRef}
         className="relative h-36 cursor-crosshair touch-none rounded-xl"
@@ -103,10 +103,10 @@ export function ColorPicker({ name, hex, recent, onChange }: Props) {
       />
 
       <div className="flex gap-2">
-        <label className="flex h-9 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-[13px]">
+        <label className="flex h-9 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-[0.8125rem]">
           <span className="text-muted-foreground">Hex</span>
           <input
-            className="w-full bg-transparent font-mono text-[13px] uppercase outline-none"
+            className="w-full bg-transparent font-mono text-[0.8125rem] uppercase outline-none"
             value={text}
             spellCheck={false}
             aria-label={`Hex code of ${name}`}

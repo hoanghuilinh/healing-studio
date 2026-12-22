@@ -15,7 +15,7 @@ export default function GradientsPage() {
   return (
     <>
       <SiteHeader current="styles" />
-      <main className="mx-auto w-full max-w-[1360px] px-4 pt-8 sm:px-6 lg:pt-12">
+      <main className="mx-auto w-full max-w-[85rem] px-4 pt-8 sm:px-6 lg:pt-12">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Gradient styles</h1>
         <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
           {STYLE_PAGES.length} free gradient generators in one studio. Pick a style to see examples, then open it and make it yours.

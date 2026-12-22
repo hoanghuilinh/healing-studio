@@ -13,7 +13,7 @@ import { BackgroundPicker } from '@/components/background-picker';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS } from '@/lib/backgrounds';
@@ -31,7 +31,7 @@ const WEIGHTS = '500 600 700';
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
+      <h3 className="text-[0.8125rem] text-muted-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -198,7 +198,7 @@ export function ScreenshotTool() {
 
   const contentPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Content</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Content</h2>
       <Chips label="Kind of image" value={shot.mode} onChange={(mode) => update({ mode, size: SIZES[mode][0].id })}
         options={[{ id: 'screenshot', label: 'Screenshot' }, { id: 'social', label: 'Social image' }]} />
       <Group title={shot.mode === 'screenshot' ? 'Screenshot' : 'Logo (optional)'}>
@@ -211,18 +211,18 @@ export function ScreenshotTool() {
         </p>
       </Group>
       {shot.mode === 'screenshot' && (
-        <label className="flex items-center gap-2.5 text-[13px]">
-          <input type="checkbox" className={`size-4 accent-foreground ${focusRing}`} checked={!!shot.heading} onChange={(e) => update({ heading: e.target.checked })} />
+        <label className="flex items-center gap-2.5 text-[0.8125rem]">
+          <input type="checkbox" className={checkbox} checked={!!shot.heading} onChange={(e) => update({ heading: e.target.checked })} />
           Add a title above the screenshot
         </label>
       )}
       {(shot.mode === 'social' || shot.heading) && (
         <>
-          <label className="flex flex-col gap-1.5 text-[13px]">
+          <label className="flex flex-col gap-1.5 text-[0.8125rem]">
             <span className="text-muted-foreground">Title</span>
             <input className={field} value={shot.title} maxLength={120} onChange={(e) => update({ title: e.target.value })} />
           </label>
-          <label className="flex flex-col gap-1.5 text-[13px]">
+          <label className="flex flex-col gap-1.5 text-[0.8125rem]">
             <span className="text-muted-foreground">Line under the title</span>
             <input className={field} value={shot.subtitle} maxLength={160} onChange={(e) => update({ subtitle: e.target.value })} />
           </label>
@@ -237,7 +237,7 @@ export function ScreenshotTool() {
 
   const layoutPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Layout</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Layout</h2>
       <Group title="Size">
         <Chips label="Size" value={size.id} onChange={(id) => update({ size: id })} options={SIZES[shot.mode].map((z) => ({ id: z.id, label: z.label }))} />
         <p className="text-xs text-muted-foreground tabular-nums">{size.w}×{size.h} px</p>
@@ -258,12 +258,12 @@ export function ScreenshotTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={format} onChange={setFormat} options={IMAGE_FORMATS} />
       </Group>
-      <label className="flex items-center gap-2.5 text-[13px]">
-        <input type="checkbox" className={`size-4 accent-foreground ${focusRing}`} checked={shot.badge} onChange={(e) => update({ badge: e.target.checked })} />
+      <label className="flex items-center gap-2.5 text-[0.8125rem]">
+        <input type="checkbox" className={checkbox} checked={shot.badge} onChange={(e) => update({ badge: e.target.checked })} />
         Add a small &ldquo;Made with Healing Studio&rdquo; label
       </label>
     </div>
@@ -281,7 +281,7 @@ export function ScreenshotTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="text-base font-semibold tracking-tight lg:text-lg">{shot.mode === 'screenshot' ? 'Screenshot' : 'Social image'}</strong>
-              <span className="text-[13px] text-muted-foreground tabular-nums">{size.label} · {size.w}×{size.h}</span>
+              <span className="text-[0.8125rem] text-muted-foreground tabular-nums">{size.label} · {size.w}×{size.h}</span>
             </p>
             {/* Absolute with auto margins: the canvas keeps its shape and fits both ways. */}
             <div className="relative min-h-0 flex-1">
@@ -303,7 +303,7 @@ export function ScreenshotTool() {
           Drop to add your {shot.mode === 'screenshot' ? 'screenshot' : 'logo'}
         </div>
       )}
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

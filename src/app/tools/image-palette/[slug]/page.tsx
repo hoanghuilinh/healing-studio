@@ -64,7 +64,7 @@ async function PaletteContent({ params }: { params: Promise<{ slug: string }> })
             </li>
           ))}
         </ul>
-        {code && <pre tabIndex={0} role="region" aria-label={`${FORMATS.find((f) => f.id === format)!.label} code`} className="mt-6 max-w-2xl overflow-auto rounded-xl bg-muted p-4 font-mono text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{code}</pre>}
+        {code && <pre tabIndex={0} role="region" aria-label={`${FORMATS.find((f) => f.id === format)!.label} code`} className="mt-6 max-w-2xl overflow-auto rounded-xl bg-muted p-4 font-mono text-[0.8125rem] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{code}</pre>}
       </section>
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">From other pictures</h2>

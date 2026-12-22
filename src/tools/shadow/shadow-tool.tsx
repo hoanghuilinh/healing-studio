@@ -33,7 +33,7 @@ type Ground = (typeof GROUNDS)[number];
 function Interface({ g, css }: { g: Ground; css: (level: number) => string }) {
   const card = { background: g.card };
   return (
-    <div role="img" aria-label={`Sample interface, ${g.title.toLowerCase()}`} className="grid flex-1 content-center gap-5 text-[13px] sm:grid-cols-2 lg:gap-7" style={{ color: g.text }}>
+    <div role="img" aria-label={`Sample interface, ${g.title.toLowerCase()}`} className="grid flex-1 content-center gap-5 text-[0.8125rem] sm:grid-cols-2 lg:gap-7" style={{ color: g.text }}>
       <div className="flex flex-col gap-2.5 rounded-xl p-4" style={{ ...card, boxShadow: css(1) }}>
         <span className="font-semibold">Weekly report</span>
         <span style={{ color: g.quiet }}>12 pages, ready to read</span>
@@ -48,7 +48,7 @@ function Interface({ g, css }: { g: Ground; css: (level: number) => string }) {
         <span className="px-3 py-2">Move to folder</span>
       </div>
       <div className="flex flex-col gap-2.5 rounded-2xl p-5 sm:col-span-2" style={{ ...card, boxShadow: css(4) }}>
-        <span className="text-[15px] font-semibold">Delete this report?</span>
+        <span className="text-[0.9375rem] font-semibold">Delete this report?</span>
         <span style={{ color: g.quiet }}>You can bring it back for 30 days.</span>
         <span className="flex justify-end gap-2 pt-1">
           <span className="rounded-md px-3 py-1.5 font-medium" style={{ background: g.fill }}>Keep it</span>
@@ -84,7 +84,7 @@ export function ShadowTool() {
 
   const shadowPanel = (
     <div className="flex flex-col gap-5">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Shadow</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Shadow</h2>
       <Group title="Start from"><Chips label="Start from" value={preset?.id ?? null} options={PRESETS} onChange={(id) => setSet({ ...PRESETS.find((p) => p.id === id)!.set })} /></Group>
       {DIALS.map(({ id, label, text }) => {
         const [a, b] = RANGES[id];
@@ -99,7 +99,7 @@ export function ShadowTool() {
 
   const levelsPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Levels</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Levels</h2>
       <table className="w-full text-sm">
         <caption className="sr-only">What each level is for</caption>
         <thead className="sr-only"><tr><th scope="col">Level</th><th scope="col">Use it for</th><th scope="col">Falls</th></tr></thead>
@@ -110,7 +110,7 @@ export function ShadowTool() {
               <tr key={l.id}>
                 <th scope="row" className="py-1.5 pr-3 text-left font-medium">{l.id}</th>
                 <td className="py-1.5 pr-2">{l.use}</td>
-                <td className="py-1.5 text-right text-xs text-muted-foreground tabular-nums">{Math.hypot(last.x, last.y).toFixed(1)} px</td>
+                <td className="py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">{Math.hypot(last.x, last.y).toFixed(1)} px</td>
               </tr>
             );
           })}
@@ -121,7 +121,7 @@ export function ShadowTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={format} options={SHADOW_FORMATS} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
@@ -162,7 +162,7 @@ export function ShadowTool() {
         right={[{ id: 'levels', label: 'Levels', node: levelsPanel }, { id: 'export', label: 'Export', node: exportPanel }]}
         actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

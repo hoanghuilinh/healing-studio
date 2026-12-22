@@ -39,11 +39,11 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
   const card: CSSProperties = { background: v('surface'), boxShadow: v('shadow-sm'), borderRadius: v('radius-lg') };
   const button: CSSProperties = { borderRadius: v('radius-md'), ...move('background-color', 'move') };
   return (
-    <section aria-label={`Sample, ${title.toLowerCase()}`} className="flex min-w-0 flex-1 flex-col gap-4 rounded-xl p-4 text-[13px] sm:p-5" style={{ ...vars, background: v('page'), color: v('ink') } as CSSProperties}>
+    <section aria-label={`Sample, ${title.toLowerCase()}`} className="flex min-w-0 flex-1 flex-col gap-4 rounded-xl p-4 text-[0.8125rem] sm:p-5" style={{ ...vars, background: v('page'), color: v('ink') } as CSSProperties}>
       {/* Glass needs something behind it: the bar then floats over a picture. */}
       <div className="relative" style={glass ? { background: `center / cover url(/gradients/mesh-gradient-${title === 'Dark' ? 'orchid' : 'sunset'}.webp)`, borderRadius: v('radius-lg'), padding: '12px 12px 44px' } : undefined}>
-        <div className="flex items-center gap-2" style={bar}>
-          <span className="size-5" style={{ background: v('primary'), borderRadius: v('radius-sm') }} />
+        <div className="flex flex-wrap items-center gap-2" style={bar}>
+          <span className="size-5 flex-none" style={{ background: v('primary'), borderRadius: v('radius-sm') }} />
           <span className="text-sm font-semibold">Overview</span>
           <span style={{ color: glass ? undefined : v('ink-quiet') }}>{title}</span>
           <button className={`ml-auto inline-flex h-8 items-center gap-1 bg-[var(--fill)] px-3 font-medium text-[var(--ink)] ${ring}`} style={button} aria-expanded={menu} onClick={() => { play(menu ? 'close' : 'open'); setMenu(!menu); }}>Options<Icon name="chevron-down" size={14} /></button>

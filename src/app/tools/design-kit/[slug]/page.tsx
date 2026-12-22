@@ -54,8 +54,8 @@ async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
     >
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">The file you get</h2>
-        <p className="mt-2 text-[15px] text-muted-foreground">{file}, for the kit in the picture.</p>
-        <pre tabIndex={0} role="region" aria-label={file} className="mt-4 max-h-[28rem] overflow-auto rounded-xl bg-muted p-4 font-mono text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{code}</pre>
+        <p className="mt-2 text-[0.9375rem] text-muted-foreground">{file}, for the kit in the picture.</p>
+        <pre tabIndex={0} role="region" aria-label={file} className="mt-4 max-h-[28rem] overflow-auto rounded-xl bg-muted p-4 font-mono text-[0.8125rem] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{code}</pre>
       </section>
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">Start from another one</h2>

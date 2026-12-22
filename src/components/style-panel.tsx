@@ -46,7 +46,7 @@ export function StylePanel({ design, value, thumbs, onPick }: Props) {
           {thumbs[s.id] ? <img src={thumbs[s.id]} alt="" draggable={false} className="block size-full object-cover" /> : null}
           {live === s.id && liveDesign && !reducedMotion() && <LivePreview design={liveDesign} />}
         </span>
-        <span className={`style-name text-[13px] ${on ? 'font-semibold' : ''}`}>{s.name}</span>
+        <span className={`style-name text-[0.8125rem] ${on ? 'font-semibold' : ''}`}>{s.name}</span>
       </button>
     );
   };
@@ -54,7 +54,7 @@ export function StylePanel({ design, value, thumbs, onPick }: Props) {
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between max-lg:sr-only">
-        <h2 className="text-[13px] font-semibold">Style</h2>
+        <h2 className="text-[0.8125rem] font-semibold">Style</h2>
         <span className="text-xs text-muted-foreground">{STYLES.length}</span>
       </div>
       <input
@@ -63,7 +63,7 @@ export function StylePanel({ design, value, thumbs, onPick }: Props) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Find a style"
         aria-label="Find a style"
-        className={`h-9 w-full rounded-full bg-muted px-3.5 text-[13px] placeholder:text-muted-foreground ${focusRing}`}
+        className={`h-9 w-full rounded-full bg-muted px-3.5 text-[0.8125rem] placeholder:text-muted-foreground ${focusRing}`}
       />
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter styles">
         {[{ id: 'all' as const, label: 'All', hint: 'Every style' }, ...FAMILIES].map((f) => (

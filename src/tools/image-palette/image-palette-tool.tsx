@@ -31,7 +31,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
+      <h3 className="text-[0.8125rem] text-muted-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -183,7 +183,7 @@ export function ImagePaletteTool() {
   const picturePanel = (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
-        <h2 className="text-[13px] font-semibold tracking-[0.02em]">Picture</h2>
+        <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Picture</h2>
         <div className="flex flex-wrap items-center gap-2">
           {chooseButton(false)}
           {picture && <button className={iconBtn} onClick={() => setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return null; })} aria-label={`Remove ${picture.name}`} title="Remove"><Icon name="xmark" /></button>}
@@ -205,7 +205,7 @@ export function ImagePaletteTool() {
 
   const palettePanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Palette</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Palette</h2>
       {source && !picks.length && <p className="text-xs text-muted-foreground">This picture is fully see-through, so it has no colours to take.</p>}
       <ul className="flex flex-col gap-1" aria-label="Colours">
         {picks.map((p, i) => (
@@ -243,7 +243,7 @@ export function ImagePaletteTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={set.format} onChange={(f) => update({ format: f })} options={FORMATS} />
         <p className="text-xs text-muted-foreground">{format.note}</p>
@@ -272,7 +272,7 @@ export function ImagePaletteTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{picture ? picture.name : 'Sample'}</strong>
-              {source && <span className="text-[13px] text-muted-foreground tabular-nums">{source.w}×{source.h}</span>}
+              {source && <span className="text-[0.8125rem] text-muted-foreground tabular-nums">{source.w}×{source.h}</span>}
             </p>
             <div className="relative min-h-0 flex-1">
               <div className="absolute inset-0 grid place-items-center [container-type:size]">
@@ -320,7 +320,7 @@ export function ImagePaletteTool() {
           Drop to take its colours
         </div>
       )}
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

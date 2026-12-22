@@ -6,8 +6,8 @@ export function Brand({ as: Tag = 'span', compact = false }: { as?: 'h1' | 'span
   return (
     <Link href="/" className={`flex flex-none items-center gap-2.5 rounded-lg ${focusRing}`} aria-label="Healing Studio, all tools">
       <span aria-hidden="true" className="brand-mark size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
-      {/* compact: the logo alone on phones, where the tool's name needs the room. */}
-      <Tag className={`text-[15px] font-bold tracking-tight whitespace-nowrap ${compact ? 'max-sm:sr-only' : ''}`}>Healing Studio</Tag>
+      {/* compact: the logo alone on phones, where the tool's name needs the room; else only where there is none at all. */}
+      <Tag className={`text-[0.9375rem] font-bold tracking-tight whitespace-nowrap ${compact ? 'max-sm:sr-only' : 'max-[18.5rem]:sr-only'}`}>Healing Studio</Tag>
     </Link>
   );
 }
@@ -59,10 +59,10 @@ export function ToolPoster({ name, image, note }: { name: string; image: string;
   const says = 'max-w-prose text-center text-sm';
   return (
     <div id="poster" className="flex min-h-svh flex-col bg-background text-foreground" aria-busy={!note}>
-      <header className="flex h-[57px] items-center gap-3 border-b border-border bg-card px-4">
+      <header className="flex h-[calc(3.5rem+1px)] items-center gap-3 border-b border-border bg-card px-4">
         <Brand compact />
         <span aria-hidden="true" className="text-muted-foreground">/</span>
-        <h1 className="min-w-0 truncate text-[15px] font-medium">{name}</h1>
+        <h1 className="min-w-0 truncate text-[0.9375rem] font-medium">{name}</h1>
       </header>
       <div className="flex flex-1 flex-col items-center gap-5 p-3 lg:justify-center lg:p-5">
         {note ? <p role="alert" className={says}>{note}</p> : (

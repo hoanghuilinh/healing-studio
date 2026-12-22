@@ -13,7 +13,7 @@ export function Slider({ label, value, onChange, format, defaultValue, steps = 1
   const text = format ? format(value) : `${Math.round(value * 100)}%`;
   return (
     <div className="flex flex-col gap-2.5" onDoubleClick={() => defaultValue !== undefined && onChange(defaultValue)} title={defaultValue !== undefined ? "Double-click to reset" : undefined}>
-      <span className="flex justify-between text-[13px]">
+      <span className="flex justify-between text-[0.8125rem]">
         <span>{label}</span>
         <span className="text-muted-foreground tabular-nums">{text}</span>
       </span>

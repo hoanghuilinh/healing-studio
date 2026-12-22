@@ -40,7 +40,7 @@ const SIZES = [{ id: 0, label: 'Original' }, { id: 2048, label: '2048px' }, { id
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
+      <h3 className="text-[0.8125rem] text-muted-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -181,7 +181,7 @@ export function ImageEffectsTool() {
 
   const colourPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Colour</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Colour</h2>
       <Chips label="Colour effect" value={fx.colour} onChange={(colour) => update({ colour })}
         options={[{ id: 'none', label: 'None' }, { id: 'duotone', label: 'Duotone' }, { id: 'map', label: 'Gradient map' }]} />
       {fx.colour === 'duotone' && (
@@ -259,7 +259,7 @@ export function ImageEffectsTool() {
 
   const picturePanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Picture</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Picture</h2>
       <div className="flex flex-wrap items-center gap-2">
         {chooseButton(false)}
         {picture && <button className={iconBtn} onClick={() => setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return null; })} aria-label={`Remove ${picture.name}`} title="Remove"><Icon name="xmark" /></button>}
@@ -272,7 +272,7 @@ export function ImageEffectsTool() {
 
   const texturePanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Texture</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Texture</h2>
       <Slider label="Blur" value={fx.blur / 100} defaultValue={0} onChange={(v) => update({ blur: Math.round(v * 100) })} />
       <Slider label="Colour split" value={fx.chroma / 100} defaultValue={0} onChange={(v) => update({ chroma: Math.round(v * 100) })} />
       <Slider label="Halftone" value={fx.halftone / 100} defaultValue={0} onChange={(v) => update({ halftone: Math.round(v * 100) })} />
@@ -282,7 +282,7 @@ export function ImageEffectsTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={IMAGE_FORMATS} /></Group>
       <Group title="Longest side"><Chips label="Longest side" value={maxSize} onChange={setMaxSize} options={SIZES} /></Group>
       <Group title="Post it">
@@ -306,7 +306,7 @@ export function ImageEffectsTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{picture ? picture.name : 'Sample'}</strong>
-              {source && <span className="text-[13px] text-muted-foreground tabular-nums">{source.w}×{source.h}</span>}
+              {source && <span className="text-[0.8125rem] text-muted-foreground tabular-nums">{source.w}×{source.h}</span>}
             </p>
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Preview with effects"
@@ -327,7 +327,7 @@ export function ImageEffectsTool() {
           Drop to add your picture
         </div>
       )}
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

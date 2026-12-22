@@ -128,3 +128,16 @@ test('a tablet turned on its side: the sliders that were behind a tab are there'
   await expect(page.getByRole('slider', { name: 'Size' })).toBeVisible();
   expect(await lost(page)).toEqual([]);
 });
+
+test('a message never covers the actions at the bottom, and its button is easy to hit', async ({ page }) => {
+  for (const [width, height] of [[375, 760], [740, 360], [820, 1180]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/tools/gradient');
+    const actions = (await page.getByRole('button', { name: 'Export' }).filter({ visible: true }).boundingBox())!;
+    await page.getByRole('button', { name: 'Save', exact: true }).filter({ visible: true }).click();
+    const toast = page.locator('[data-sonner-toast]').filter({ hasText: 'Open Saved' });
+    // It slides up into its place.
+    await expect.poll(async () => { const b = (await toast.boundingBox())!; return b.y + b.height; }, `${width}`).toBeLessThanOrEqual(actions.y - 8);
+    expect((await toast.getByRole('button', { name: 'Open Saved' }).boundingBox())!.height, `${width}`).toBeGreaterThanOrEqual(36);
+  }
+});

@@ -81,7 +81,7 @@ export function ColorScaleTool() {
 
   const coloursPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Colours</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Colours</h2>
       <ul className="flex flex-col gap-2" aria-label="Your colours">
         {set.colours.map((c, i) => (
           <li key={i} className="flex items-center gap-2">
@@ -118,7 +118,7 @@ export function ColorScaleTool() {
   const under = ground === 'white' ? '#FFFFFF' : ground === 'black' ? '#000000' : current.shades[ground === '50' ? 0 : 10].hex;
   const contrastPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Contrast</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Contrast</h2>
       <Group title="Scale"><Chips label="Scale" value={current.name} options={scales.map((s) => ({ id: s.name, label: s.name }))} onChange={(n) => setPicked(scales.findIndex((s) => s.name === n))} /></Group>
       <Group title="Text on"><Chips label="Text on" value={ground} options={GROUNDS} onChange={setGround} /></Group>
       <table className="w-full text-sm">
@@ -145,7 +145,7 @@ export function ColorScaleTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={set.format} onChange={(f) => update({ format: f })} options={FORMATS} />
         <p className="text-xs text-muted-foreground">{format.note}</p>
@@ -180,12 +180,12 @@ export function ColorScaleTool() {
                   </p>
                   <div className="grid min-h-0 flex-1 grid-cols-11 overflow-hidden rounded-lg">
                     {s.shades.map((x) => (
-                      <button key={x.step} className="flex min-w-0 flex-col items-center justify-end gap-0.5 pb-1.5 text-[11px] font-medium focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current sm:text-xs"
+                      <button key={x.step} className="flex min-w-0 flex-col items-center justify-end gap-0.5 pb-1.5 text-[length:min(0.6875rem,max(11px,3vw))] font-medium focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current sm:text-xs"
                         style={{ background: x.hex, color: inkOn(x.hex) }} title={`Copy ${colourText(x.hex, set.notation)}`}
                         onClick={() => { setPicked(i); copyText(colourText(x.hex, set.notation), `${s.name} ${x.step} copied: ${colourText(x.hex, set.notation)}`); }}>
                         <span className="sr-only">Copy {s.name}</span>
                         <span className={x.own ? 'underline decoration-2 underline-offset-2' : ''}>{x.step}</span>
-                        <span className="text-[10px] font-normal max-xl:sr-only">{x.hex.slice(1)}</span>
+                        <span className="text-[0.625rem] font-normal max-xl:sr-only">{x.hex.slice(1)}</span>
                       </button>
                     ))}
                   </div>
@@ -201,7 +201,7 @@ export function ColorScaleTool() {
         ]}
         actions={<>{addButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

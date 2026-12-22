@@ -39,10 +39,10 @@ function Sample({ set, dark, css }: { set: GlassSettings; dark: boolean; css: st
   };
   const title = dark ? 'Dark mode' : 'Light mode';
   return (
-    <div role="img" aria-label={`${title}: a bar and a player made of glass over a picture`} data-glass={dark ? 'dark' : 'light'} className="relative flex min-h-52 flex-1 sm:min-h-60 shrink-0 flex-col justify-between gap-6 overflow-hidden rounded-xl p-4 text-[13px] lg:p-6" style={{ background: css }}>
+    <div role="img" aria-label={`${title}: a bar and a player made of glass over a picture`} data-glass={dark ? 'dark' : 'light'} className="relative flex min-h-52 flex-1 sm:min-h-60 shrink-0 flex-col justify-between gap-6 overflow-hidden rounded-xl p-4 text-[0.8125rem] lg:p-6" style={{ background: css }}>
       <div className="flex items-center gap-4 px-4 py-2.5 font-medium" style={glass}>
         <span className="flex-1 text-sm font-semibold">{title}</span>
-        <span>Albums</span><span>People</span>
+        <span className="max-[20rem]:hidden">Albums</span><span>People</span>
         <Icon name="search" />
       </div>
       <div className="flex w-full max-w-sm flex-col gap-3 self-center p-4" style={glass}>
@@ -96,7 +96,7 @@ export function GlassTool() {
 
   const glassPanel = (
     <div className="flex flex-col gap-5">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Glass</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Glass</h2>
       <Group title="Start from"><Chips label="Start from" value={preset?.id ?? null} options={PRESETS} onChange={(id) => setSet((s) => ({ ...PRESETS.find((p) => p.id === id)!.set, darkBy: s.darkBy }))} /></Group>
       {DIALS.map(({ id, label, text }) => {
         const [a, b] = RANGES[id];
@@ -109,7 +109,7 @@ export function GlassTool() {
 
   const textPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Text on it</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Text on it</h2>
       {(['light', 'dark'] as const).map((m) => (
         <Reads key={m} label={m === 'light' ? 'Light mode' : 'Dark mode'} ratio={reads[m].ratio}>
           <button className={btn} onClick={() => update({ fill: reads[m].need })}>Set the fill to {reads[m].need}%</button>
@@ -121,7 +121,7 @@ export function GlassTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={format} options={GLASS_FORMATS} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
@@ -154,7 +154,7 @@ export function GlassTool() {
         right={[{ id: 'text', label: 'Text', node: textPanel }, { id: 'export', label: 'Export', node: exportPanel }]}
         actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

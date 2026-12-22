@@ -57,7 +57,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
   ];
   return (
     <>
-      <main className="mx-auto w-full max-w-[1360px] px-4 pt-8 sm:px-6 lg:pt-12">
+      <main className="mx-auto w-full max-w-[85rem] px-4 pt-8 sm:px-6 lg:pt-12">
         <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
           <Link href="/" className="underline-offset-2 hover:text-foreground hover:underline">Tools</Link>
           <span aria-hidden="true"> / </span>
@@ -74,7 +74,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
         <section className="mt-14 grid gap-10 lg:grid-cols-2">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">In this order</h2>
-            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[15px] leading-relaxed">
+            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
               {c.steps.map((s) => <li key={s.tool}><strong className="font-semibold">{toolBySlug(s.tool).name}:</strong> {s.why}</li>)}
             </ol>
           </div>
@@ -83,7 +83,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
             <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
               {c.faq.map((f) => (
                 <details key={f.q} className="px-4 py-3">
-                  <summary className="cursor-pointer text-[15px] font-medium marker:text-muted-foreground">{f.q}</summary>
+                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
                 </details>
               ))}
@@ -96,7 +96,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
           <dl className="mt-5 grid gap-x-10 gap-y-7 md:grid-cols-2">
             {tools.map((t) => ({ t, pages: examplesOf(t.slug) })).filter((x) => x.pages.length > 0).map(({ t, pages }) => (
               <div key={t.slug}>
-                <dt className="text-[15px] font-semibold">{t.name}</dt>
+                <dt className="text-[0.9375rem] font-semibold">{t.name}</dt>
                 <dd className="mt-2.5 flex flex-wrap gap-2">
                   {pages.map((e) => <Link key={e.href} href={e.href} className="inline-flex min-h-9 items-center rounded-full bg-muted px-3.5 py-1.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{e.title}</Link>)}
                 </dd>

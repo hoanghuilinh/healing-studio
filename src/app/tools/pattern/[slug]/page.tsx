@@ -81,7 +81,7 @@ async function PatternContent({ params }: { params: Promise<{ slug: string }> })
       {tile && (
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">CSS for this {name.toLowerCase()}</h2>
-          <p className="mt-2 text-[15px] text-muted-foreground">Paste it into your stylesheet. The picture is inside the code, so there is no file to host.</p>
+          <p className="mt-2 text-[0.9375rem] text-muted-foreground">Paste it into your stylesheet. The picture is inside the code, so there is no file to host.</p>
           <pre tabIndex={0} role="region" aria-label="CSS code" className="mt-4 max-h-64 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {`background: url("${tile.url}") 0 0 / ${tile.w}px ${tile.h}px;`}
           </pre>

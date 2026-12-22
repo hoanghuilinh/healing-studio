@@ -4,9 +4,10 @@ export type IconName =
   | 'media-play' | 'media-pause' | 'plus' | 'xmark' | 'trash' | 'copy' | 'check' | 'code'
   | 'image' | 'chevron-down' | 'link' | 'video' | 'eyedropper' | 'search';
 
+/** `size` is in pixels at the usual text size; the icon grows with the text around it. */
 export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   return (
-    <svg className="block flex-none" width={size} height={size} aria-hidden="true" focusable="false">
+    <svg className="block flex-none" width={`${size / 16}rem`} height={`${size / 16}rem`} aria-hidden="true" focusable="false">
       <use href={`#i-${name}`} />
     </svg>
   );

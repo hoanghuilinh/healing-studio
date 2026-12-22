@@ -71,14 +71,14 @@ export default function AppIconPage() {
       </div>
       <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
         <h2 id="about" className="text-2xl font-semibold tracking-tight">About the favicon and app icon generator</h2>
-        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">
           Turn a logo into every icon a website or app needs, on a gradient background from the gradient generator.
           One download gives you the favicon, the web manifest icons and the iOS, Android and macOS sizes.
         </p>
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
           <div>
             <h3 className="text-lg font-semibold tracking-tight">How to make one</h3>
-            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[15px] leading-relaxed">
+            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
               {STEPS.map((s) => <li key={s}>{s}</li>)}
             </ol>
           </div>
@@ -87,7 +87,7 @@ export default function AppIconPage() {
             <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
               {FAQ.map((f) => (
                 <details key={f.q} className="px-4 py-3">
-                  <summary className="cursor-pointer text-[15px] font-medium marker:text-muted-foreground">{f.q}</summary>
+                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
                 </details>
               ))}

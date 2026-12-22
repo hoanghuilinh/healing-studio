@@ -78,7 +78,7 @@ async function WallpaperContent({ params }: { params: Promise<{ slug: string }> 
       </section>
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">{sizes.length > 1 ? 'Sizes' : 'Size'}</h2>
-        <ul className="mt-4 flex max-w-md flex-col divide-y divide-border text-[15px]">
+        <ul className="mt-4 flex max-w-md flex-col divide-y divide-border text-[0.9375rem]">
           {sizes.map((s) => <li key={s.id} className="flex justify-between gap-4 py-2.5"><span>{s.label}</span><span className="text-muted-foreground tabular-nums">{s.w}×{s.h}</span></li>)}
         </ul>
       </section>
