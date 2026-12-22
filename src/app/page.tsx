@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { COLLECTIONS } from '@/data/collections';
+import { ALL_EXAMPLES } from '@/data/examples';
 import { TOOLS, TOOL_GROUPS } from '@/data/tools';
 import { ToolCards } from '@/components/tool-cards';
 import { ToolSearch } from '@/components/tool-search';
@@ -49,7 +50,7 @@ export default function Home() {
           Free design tools that run in your browser. No sign-up, nothing to install, and your files never leave your device.
         </p>
 
-        <ToolSearch>
+        <ToolSearch examples={ALL_EXAMPLES}>
         <nav aria-label="Kinds of tools" className="mt-6">
           <ul className="flex flex-wrap gap-2">
             {TOOL_GROUPS.map((g) => <li key={g.id}><a href={`#${g.id}`} className={pill}>{g.title}</a></li>)}

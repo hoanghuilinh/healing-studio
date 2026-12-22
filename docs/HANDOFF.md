@@ -63,6 +63,8 @@
 
 **Trang ví dụ của Frosted glass và Shimmer** (`/tools/glass/<slug>` 4 trang, `/tools/shimmer/<slug>` 3 trang, `src/data/surface-pages.ts`, `src/components/surface-page.tsx`): kính và vệt sáng vẽ bằng CSS trong HTML tĩnh. Công cụ mở bằng `?template=<slug>&look=<n>`. Ảnh chia sẻ: `npm run images -- surfaces`. Sitemap giờ thêm 7 địa chỉ. Chưa deploy.
 
+**Tìm kiếm ở trang chủ** tìm cả trang ví dụ và kiểu gradient (`ALL_EXAMPLES` trong `src/data/examples.ts`). Enter mở công cụ đầu tiên, trừ khi gõ đúng tên một ví dụ.
+
 **Trang ví dụ của Colour scales và UI sounds** (`/tools/color-scale/<slug>` 5 trang, `/tools/ui-sounds/<slug>` 4 trang): cùng khung. Trang âm thanh có nút Play và tải WAV (`src/components/sound-player.tsx`). Chưa nghe thử bằng tai. Chưa deploy.
 
 **Trang ví dụ của Shadows và Easing** (`/tools/shadow/<slug>` 4 trang, `/tools/easing/<slug>` 4 trang): cùng tệp dữ liệu và khung với glass và shimmer. CSS của trang modal đã thử trên `<dialog>` thật trong Chromium. Chưa deploy.
