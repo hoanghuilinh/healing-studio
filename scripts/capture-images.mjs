@@ -19,6 +19,8 @@
 //   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
 //   public/tools/color-converter.webp        1600x900 one blue in four notations (`npm run images -- color-converter`)
 //   public/og/color-converter-tool.jpg       1200x630 share card for the colour converter, and one for each of its pages
+//   public/tools/contrast-checker.webp       1600x900 eight pairs of colours with their contrast (`npm run images -- contrast-checker`)
+//   public/og/contrast-checker-tool.jpg      1200x630 share card for the contrast checker, and one for each of its pages
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
@@ -485,6 +487,73 @@ if (!only.length || only.includes('tools') || only.includes('color-converter')) 
       await lay({ colour: '#18181B', ink: '#FFFFFF', rows: [['Before', `--primary: ${before}`], ['After', `--primary: ${after}`]] });
     }
     await p.screenshot({ path: `public/og/color-converter-${slug}.jpg`, type: 'jpeg', quality: 90 });
+  }
+  await ctx.close();
+}
+
+// Contrast checker: pairs in their own colours with the contrast the tool finds, and a share card for each page about one question.
+if (!only.length || only.includes('tools') || only.includes('contrast-checker')) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  const cover = (html) => p.evaluate((inner) => {
+    document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
+    const d = document.createElement('div');
+    d.id = 'cover';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;font-weight:600;letter-spacing:-0.03em;line-height:1.1';
+    d.innerHTML = inner;
+    document.body.append(d);
+  }, html);
+  const icon = (name, size) => `<svg style="display:block;width:${size};height:${size}"><use href="#i-${name}"/></svg>`;
+  /** Two letters in a pair of colours, and the contrast under them. */
+  const tile = ({ text, on, ratio, ok }, size) => `<div style="display:grid;place-content:center;justify-items:center;background:${on};color:${text}"><span style="font-size:${size}vw">Aa</span><span style="display:flex;align-items:center;gap:0.3em;margin-top:0.5em;font-size:${size * 0.26}vw;letter-spacing:0">${icon(ok ? 'check' : 'xmark', '0.9em')}${ratio}</span></div>`;
+
+  const PAIRS = [['#FFFFFF', '#3B5BFF'], ['#0F172A', '#FFC83D'], ['#FFFFFF', '#F7A1A1'], ['#3B5BFF', '#EEF2FF'], ['#FFC83D', '#FFFFFF'], ['#F07C7C', '#0F172A'], ['#14532D', '#86EFAC'], ['#8B5CF6', '#5B21B6']];
+  const tiles = [];
+  for (const [text, on] of PAIRS) {
+    await p.goto('about:blank');
+    await p.goto(`${BASE}/tools/contrast-checker#text=${text.slice(1)}&on=${on.slice(1)}`);
+    const ratio = await p.getByRole('status').first().locator('strong').textContent();
+    tiles.push({ text, on, ratio, ok: parseFloat(ratio) >= 4.5 });
+  }
+  const all = `<div style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr">${tiles.map((t) => tile(t, 8)).join('')}</div>`;
+  await cover(all);
+  const png = (await p.screenshot()).toString('base64');
+  await writeFile('public/tools/contrast-checker.webp', Buffer.from(await p.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/webp', 0.9).split(',')[1];
+  }, png), 'base64'));
+  await p.setViewportSize({ width: 1200, height: 630 });
+  await p.screenshot({ path: 'public/og/contrast-checker-tool.jpg', type: 'jpeg', quality: 90 });
+
+  await p.goto('about:blank');
+  await p.goto(`${BASE}/tools/contrast-checker`);
+  const slugs = await p.locator('a[href^="/tools/contrast-checker/"]').evaluateAll((links) => links.map((a) => a.getAttribute('href').split('/').pop()));
+  for (const slug of slugs) {
+    await p.goto(`${BASE}/tools/contrast-checker/${slug}`);
+    const main = p.getByRole('main'), fields = await main.getByRole('textbox').evaluateAll((list) => list.map((f) => f.value));
+    if (await p.locator('[data-stage]').count()) { // a palette, or words on a picture: as they are on the page
+      await p.locator('[data-stage]').evaluate((s) => {
+        document.querySelectorAll('nextjs-portal').forEach((e) => e.remove());
+        const d = document.createElement('div'), table = s.tagName === 'TABLE';
+        d.style.cssText = `position:fixed;inset:0;z-index:99;display:grid;background:#fff;color:#18181b;padding:${table ? '2vw' : 0}`;
+        if (table) s.style.cssText = 'font-size:2.1vw;height:100%';
+        else { s.style.cssText = 'gap:0'; for (const row of s.children) { row.style.cssText += ';aspect-ratio:auto;border-radius:0;height:50vh;padding:0 6vw;background-position:0 35%'; row.firstChild.style.fontSize = '5vw'; } }
+        d.append(s);
+        document.body.append(d);
+      });
+    } else if (fields.length === 1) { // black and white on one colour
+      const rows = await main.locator('li:has(svg)').evaluateAll((list) => list.map((l) => { const said = [...l.querySelectorAll('span')].map((s) => s.textContent); return [/^(Black|White)$/, /^\d+\.\d+:1$/, /^(Pass|Fail)$/].map((r) => said.find((t) => r.test(t))); }));
+      await cover(`<div style="display:grid;grid-template-columns:1fr 1fr">${rows.map(([ink, ratio, ok]) => tile({ text: ink, on: fields[0], ratio, ok: ok === 'Pass' }, 17)).join('')}</div>`);
+    } else if (await main.getByText('Protanopia', { exact: true }).first().isVisible() && slug.includes('blind')) { // two colours as five kinds of eyes see them
+      const seen = await main.locator('table').first().locator('tbody tr').first().locator('td').evaluateAll((cells) => cells.map((c) => [...c.querySelectorAll('span > span > span')].map((s) => s.style.background)));
+      const names = await main.locator('table').first().locator('thead th').allTextContents();
+      await cover(`<div style="display:grid;grid-template-columns:repeat(${seen.length},1fr)">${seen.map(([a, b], i) => `<div style="display:grid;grid-template-rows:1fr 1fr;position:relative"><span style="background:${a}"></span><span style="background:${b}"></span><span style="position:absolute;left:0;right:0;bottom:4vh;text-align:center;color:#fff;font-size:2.1vw;letter-spacing:0">${i ? names[i + 1] : 'Most people'}</span></div>`).join('')}</div>`);
+    } else {
+      const [value, words] = await main.getByRole('status').first().evaluate((s) => [...s.children].map((c) => c.textContent));
+      await cover(`<div style="display:grid;align-content:center;padding:0 8vw;background:${fields[1]};color:${fields[0]}"><span style="font-size:17vw;letter-spacing:-0.05em">${value}</span><span style="margin-top:0.9em;font-size:3.2vw;letter-spacing:-0.01em">${words}</span></div>`);
+    }
+    await p.screenshot({ path: `public/og/contrast-${slug}.jpg`, type: 'jpeg', quality: 90 });
   }
   await ctx.close();
 }

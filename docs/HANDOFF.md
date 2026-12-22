@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (22/12/2026)
 
-- **Sản phẩm:** 20 công cụ, 34 kiểu gradient, 176 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 21 công cụ, 34 kiểu gradient, 188 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Colour converter, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Colour converter và Contrast checker, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -24,7 +24,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Công cụ thứ 21: kiểm tra tương phản (WCAG và APCA, tự tìm màu gần nhất đạt chuẩn), dùng lại `src/tools/color-converter/convert.ts`.
+1. Tải nhẹ hơn: nội dung trang mẫu (`src/data/surface-pages.ts`, 35 KB) đang nằm trong mã của sáu công cụ, `src/lib/backgrounds.ts` kéo theo `style-pages.ts`; ảnh nhỏ các kiểu của công cụ gradient vẽ một mạch khoảng 0,7 giây lúc mở (đo trên WebKitGTK).
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -34,7 +34,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Công cụ mới giữ cài đặt bằng `useDraft` (`src/state/draft.ts`): lưu nháp, undo, nhiều tab, link mở đè lên việc đang làm, bộ nhớ đầy đều đã lo ở đó. Đừng `useState` cộng `writeStored`.
 - Hàm kiểm tra dữ liệu ngoài: xét `typeof` trước regex; giá trị là khoá của một object thì `Object.hasOwn`, không `in`. Trường mới luôn tuỳ chọn để bản cũ đọc được.
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.
-- Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa.
+- Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa. Tương phản: `src/tools/contrast-checker/contrast.ts`. Mọi màu trong một đoạn chữ: `coloursIn` (`stylesheet.ts`).
 
 **Vẽ và xuất file**
 - Safari: không có `ctx.filter` (làm mờ bằng `drawBlurred`, `src/lib/blur.ts`), không tạo được WebP (`src/lib/image-formats.ts`).

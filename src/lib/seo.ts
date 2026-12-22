@@ -11,7 +11,7 @@ export const TITLE_MOST = 60, DESCRIPTION_MOST = 160;
 export const fitting = (most: number, ...from: string[]) => from.find((t) => t.length <= most) ?? from[from.length - 1];
 
 /** A title without the words that only help a search: "Honeycomb pattern generator" is "Honeycomb pattern". */
-export const shortTitle = (title: string) => title.replace(/( generator| maker| converter| in CSS|, 50 to 950)$/, '');
+export const shortTitle = (title: string) => title.replace(/( generator| maker| converter| checker| in CSS|, 50 to 950)$/, '');
 
 export interface PageInfo {
   /** From the root: /tools/shadow. */

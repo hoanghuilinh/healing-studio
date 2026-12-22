@@ -19,6 +19,7 @@ export const LATEST: Release = {
   date: '2026-12-22',
   title: 'At home on every device',
   items: [
+    { tag: 'new', about: 'contrast-checker', text: 'Contrast checker: two colours, a whole palette or text on a photo, by WCAG 2.2 and APCA. When a pair fails, it finds the nearest colour that passes. Colour scales and Image palette open their colours in it.' },
     { tag: 'new', about: 'color-converter', text: 'Colour converter: paste a colour in any format and copy it as HEX, RGB, HSL, OKLCH, Display P3, SwiftUI or Compose. Or paste a whole stylesheet and get every colour back in OKLCH.' },
     { tag: 'new', text: 'On phones and tablets, pictures have a share button: send them to another app, or on an iPhone choose Save Image to keep them in Photos. A finished video offers the same.' },
     { tag: 'new', about: 'design-kit', text: 'Design kit exports a shadcn/ui theme: every colour its components read, for light and dark, from one brand colour.' },
@@ -35,6 +36,8 @@ export const LATEST: Release = {
     { tag: 'new', about: 'design-kit', text: 'Pages for each file of the design kit: Tailwind theme, CSS design tokens and DESIGN.md for coding assistants.' },
     { tag: 'new', about: 'app-icon', text: 'A page for each kind of icon: favicon, iOS, Android and macOS.' },
     { tag: 'new', about: 'logo-grid', text: 'A page for each of four logo guides: golden ratio, golden spiral, app icon and square grid.' },
+    { tag: 'new', about: 'site', text: 'A page for web developers: the tools that give you CSS, Tailwind and React, in the order of a project.' },
+    { tag: 'improved', text: 'Press a colour field and its text is selected, in Safari too, so you can type over it. What you type while a page is still loading counts now.' },
     { tag: 'improved', text: 'An iPhone no longer zooms into the page when you tap a text field, and code is set in letters of one width.' },
     { tag: 'improved', text: 'Your files never leave your device, and now your browser makes sure of it: every page tells it to refuse connections to any other server.' },
     { tag: 'improved', text: 'Your work is safer: a link or example no longer writes over it when there is no room to keep it, and what you made in another tab is kept too. Gradient links pasted into the open page now open.' },

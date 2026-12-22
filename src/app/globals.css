@@ -223,7 +223,7 @@
   .keep-colours { color: var(--foreground); }
 
   /* Chosen: a chip, a tab, a row, or a picture with its name (that one gets a frame as well). */
-  :is([aria-pressed='true'], [aria-current='page'], [role='option'][aria-selected='true'], [role='tab'][data-active], label:has(> input[type='radio']:checked)) {
+  :is([aria-pressed='true'], :is(a, button)[aria-current='page'], [role='option'][aria-selected='true'], [role='tab'][data-active], label:has(> input[type='radio']:checked)) {
     background: SelectedItem; color: SelectedItemText; forced-color-adjust: none;
     & * { color: inherit; }
     &:has(img, canvas, [style*='background']) { box-shadow: 0 0 0 4px SelectedItem; }
