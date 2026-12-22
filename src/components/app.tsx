@@ -27,12 +27,14 @@ import { useWorkingStyle } from '@/state/style-ready';
 import { REPORT_URL } from '@/lib/site';
 import { addRecent, loadRecent } from '@/state/recent';
 import { btn, btnPrimary, focusRing, iconBtn, layout } from '@/lib/ui';
+import { saveBlob } from '@/lib/save';
+import { shareAction, type Made } from '@/lib/share-files';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 import { ColorPicker } from './color-picker';
-import { ExportDialog, IMAGE_SIZES, type CodeKind, type ExportSize, type ImageFormat, type VideoSize } from './export-dialog';
+import { ExportDialog, IMAGE_SIZES, type CodeKind, type ExportSize, type ImageJob, type VideoSize } from './export-dialog';
 import { Icon } from './icon';
 import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
 import { Stage, type Ratio, type StageHandle } from './stage';
@@ -359,14 +361,6 @@ export function App() {
     notLoaded(e) ? undefined : { action: { label: 'Report', onClick: () => window.open(REPORT_URL, '_blank', 'noreferrer') } },
   );
 
-  const download = (blob: Blob, name: string) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  };
-
   const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
     const r = new FileReader();
     r.onload = () => res(r.result as string);
@@ -374,34 +368,37 @@ export function App() {
     r.readAsDataURL(b);
   });
 
-  const exportImage = async (w: number, h: number, type: ImageFormat, name: string, bits: 8 | 16 = 8) => {
+  /** The picture as a file, and what kind it became. */
+  const imageFile = async ({ w, h, type, name, bits }: ImageJob): Promise<Made & { kind: string }> => {
+    const at = stageRef.current?.time() ?? 0;
+    if (type === 'image/png' && bits === 16) {
+      const { renderPng16 } = await import('@/engine/pro/png16');
+      const deep = await renderPng16(design, w, h, at);
+      if (deep) return { blob: deep, name: `${name}.png`, kind: '16-bit PNG' };
+      toast('This browser could not make the 16-bit file, so this one is 8-bit.');
+    }
+    if (type === 'image/svg+xml') {
+      const png = await renderToBlob(design, w, h, at, 'image/png');
+      return { blob: new Blob([toSvg(await blobToDataUrl(png), w, h, design.paletteName)], { type }), name: `${name}.svg`, kind: 'SVG' };
+    }
+    const ext = type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png';
+    return { blob: await renderToBlob(design, w, h, at, type), name: `${name}.${ext}`, kind: ext.toUpperCase() };
+  };
+  const exportImage = async (job: ImageJob) => {
     setBusy('Rendering…');
     try {
-      if (type === 'image/png' && bits === 16) {
-        const { renderPng16 } = await import('@/engine/pro/png16');
-        const deep = await renderPng16(design, w, h, stageRef.current?.time() ?? 0);
-        if (deep) {
-          download(deep, `${name}.png`);
-          toast('16-bit PNG downloaded');
-          return;
-        }
-        toast('This browser could not make the 16-bit file, so this one is 8-bit.');
-      }
-      if (type === 'image/svg+xml') {
-        const png = await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, 'image/png');
-        download(new Blob([toSvg(await blobToDataUrl(png), w, h, design.paletteName)], { type: 'image/svg+xml' }), `${name}.svg`);
-        toast('SVG downloaded');
-        return;
-      }
-      const blob = await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, type);
-      const ext = type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png';
-      download(blob, `${name}.${ext}`);
-      toast(`${ext.toUpperCase()} downloaded`);
+      const { blob, name, kind } = await imageFile(job);
+      saveBlob(blob, name);
+      toast(`${kind} downloaded`);
     } catch (e) {
       sayFailed('Export', e);
     } finally {
       setBusy(null);
     }
+  };
+  const imageToShare = async (job: ImageJob) => {
+    setBusy('Rendering…');
+    try { return [await imageFile(job)]; } finally { setBusy(null); }
   };
 
   /** HTML, React and JSON. The picture in HTML and React is the canvas shape at 1920 pixels on its long side. */
@@ -410,7 +407,7 @@ export function App() {
     try {
       const link = `${location.origin}${location.pathname}#d=${encodeShare(design)}`;
       if (kind === 'json') {
-        download(new Blob([toJson(design, design.paletteName, link)], { type: 'application/json' }), `${name}.json`);
+        saveBlob(new Blob([toJson(design, design.paletteName, link)], { type: 'application/json' }), `${name}.json`);
         toast('JSON downloaded');
         return;
       }
@@ -419,7 +416,7 @@ export function App() {
       const type: ImageType = canWebp ? 'image/webp' : 'image/jpeg';
       const url = await blobToDataUrl(await renderToBlob(design, w, h, stageRef.current?.time() ?? 0, type));
       const text = kind === 'html' ? toHtml(url, design.paletteName, css.css) : toReact(url, design.paletteName, css.css);
-      download(new Blob([text], { type: 'text/plain' }), `${name}.${kind === 'html' ? 'html' : 'tsx'}`);
+      saveBlob(new Blob([text], { type: 'text/plain' }), `${name}.${kind === 'html' ? 'html' : 'tsx'}`);
       toast(`${kind === 'html' ? 'HTML' : 'React component'} downloaded`);
     } catch (e) {
       sayFailed('Export', e);
@@ -437,8 +434,8 @@ export function App() {
       const { blob, ext } = await exportGradientVideo({ ...design, motion: true }, size, stageRef.current?.time() ?? 0, format, {
         loop, onProgress: (f) => setBusy(`${verb}… ${Math.round(f * 100)}%`), cancelled: () => stopVideo.current,
       });
-      download(blob, `${name}.${ext}`);
-      toast(`${ext === 'mp4' ? 'MP4' : 'WebM'} video downloaded`);
+      saveBlob(blob, `${name}.${ext}`);
+      toast(`${ext === 'mp4' ? 'MP4' : 'WebM'} video downloaded`, shareAction([{ blob, name: `${name}.${ext}` }]));
     } catch (e) {
       if ((e as Error).name === 'AbortError') { toast('Video stopped'); return; }
       sayFailed('Video', e);
@@ -802,6 +799,7 @@ export function App() {
           css={css}
           png16={!isProStyle(design.style) ? null : finishOf(design).soften > 0 ? 'Soften' : finishOf(design).noise > 0 ? 'Noise' : 'ready'}
           onImage={exportImage}
+          imageToShare={imageToShare}
           onCode={exportCode}
           onCopyImage={copyImage}
           onVideo={exportVideo}

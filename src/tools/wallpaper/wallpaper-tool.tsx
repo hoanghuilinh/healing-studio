@@ -7,16 +7,19 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { wallpaperPageBySlug } from '@/data/wallpaper-pages';
+import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS, DRAFT_BG } from '@/lib/backgrounds';
 import { whyFailed } from '@/lib/not-loaded';
 import { askedBackground, drawPreview, findBackground, isPatternBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
-import { zip, type ZipEntry } from '@/lib/files';
+import { zip } from '@/lib/files';
+import { downloadsToFiles, type Made } from '@/lib/share-files';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
-import { SCENE, SCREENS, SIZES, STILL, defaultWall, drawScene, drawWallpaper, isWall, thisDevice, type Kind, type Pictures, type Size, type WallSettings } from './wallpaper';
+import { barWords, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
+import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
+import { SCENE, SCREENS, SIZES, STILL, defaultWall, drawScene, firstSizes, drawWallpaper, isWall, thisDevice, type Kind, type Pictures, type Size, type WallSettings } from './wallpaper';
 
 const DRAFT_KEY = toolKey('wallpaper', 'draft');
 const KINDS: { id: Kind; label: string }[] = [{ id: 'phone', label: 'Phones' }, { id: 'tablet', label: 'Tablets' }, { id: 'desktop', label: 'Computers' }];
@@ -28,7 +31,7 @@ export function WallpaperTool() {
     const q = new URLSearchParams(location.search);
     // A page about one screen opens the tool with ?template=<slug>&look=<n>: its gradient, for that screen.
     const page = wallpaperPageBySlug(q.get('template'));
-    if (page) return { ...saved, ...(page.looks[Number(q.get('look'))] ?? page.looks[0]), start: 0, sizes: page.sizes };
+    if (page) return { ...saved, ...(page.looks[Number(q.get('look'))] ?? page.looks[0]), start: 0, sizes: firstSizes(page) };
     // "Make wallpapers" in the gradient tool: that gradient, at the moment it showed.
     const at = Number(q.get('at'));
     return q.get('from') === 'gradient' ? { ...saved, bg: DRAFT_BG, moment: 0, start: at >= 0 && at <= 1e6 ? at : 0 } : { ...saved, ...askedBackground() };
@@ -36,6 +39,7 @@ export function WallpaperTool() {
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
   const bg = findBackground(offer, set.bg) ?? BACKGROUNDS[0];
   const [device] = useState(thisDevice);
+  const [savesToFiles] = useState(downloadsToFiles);
   /** This screen first, unless it is one of the listed sizes: that one is then marked. */
   const same = device && SIZES.find((s) => s.w === device.w && s.h === device.h);
   const sizes: Size[] = device && !same ? [device, ...SIZES] : SIZES;
@@ -69,20 +73,13 @@ export function WallpaperTool() {
     if (g && pics && font) drawScene(g, pics, set.screen, font);
   }, [pics, font, set.screen]);
 
-  const slug = bg.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const slug = fileSlug(bg.name, 'wallpaper');
   const fileFor = async (s: Size) => {
     const c = await drawWallpaper(bg, s.w, s.h, { moment, dim, start });
-    const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), set.type === 'jpg' ? 'image/jpeg' : 'image/png', 0.95));
+    const blob = await canvasBlob(c, set.type === 'jpg' ? 'image/jpeg' : 'image/png', 0.95);
     const name = `${slug}-${s.id}-${c.width}x${c.height}.${set.type}`;
     c.width = c.height = 0; // gives the memory back at once: a 4K picture holds 33 MB
     return { blob, name };
-  };
-  const save = (blob: Blob, name: string) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   const run = async (first: string, work: () => Promise<string>) => {
     setBusy(first);
@@ -90,36 +87,44 @@ export function WallpaperTool() {
   };
   const downloadOne = (s: Size) => run('Working…', async () => {
     const { blob, name } = await fileFor(s);
-    save(blob, name);
+    saveBlob(blob, name);
     return `${s.label} wallpaper downloaded`;
   });
+  /** Every ticked size, one after the other. */
+  const drawChosen = async () => {
+    const made: Made[] = [];
+    for (const [i, s] of chosen.entries()) {
+      setBusy(chosen.length > 1 ? `Drawing ${i + 1} of ${chosen.length}` : 'Working…');
+      made.push(await fileFor(s));
+      await new Promise((r) => setTimeout(r)); // lets the page show how far it is
+    }
+    return made;
+  };
   const downloadAll = () => {
     if (chosen.length === 1) return downloadOne(chosen[0]);
     return run(`Drawing 1 of ${chosen.length}`, async () => {
-      const entries: ZipEntry[] = [];
-      for (const [i, s] of chosen.entries()) {
-        setBusy(`Drawing ${i + 1} of ${chosen.length}`);
-        const { blob, name } = await fileFor(s);
-        entries.push({ path: `${s.kind}/${name}`, data: new Uint8Array(await blob.arrayBuffer()) });
-        await new Promise((r) => setTimeout(r)); // lets the page show how far it is
-      }
-      save(zip(entries), `${slug}-wallpapers.zip`);
-      return `Downloaded ${entries.length} wallpapers`;
+      const made = await drawChosen();
+      saveBlob(zip(await Promise.all(made.map(async (m, i) => ({ path: `${chosen[i].kind}/${m.name}`, data: new Uint8Array(await m.blob.arrayBuffer()) })))), `${slug}-wallpapers.zip`);
+      return `Downloaded ${made.length} wallpapers`;
     });
   };
 
+  const shareButton = (
+    <ShareButton label={chosen.length === 1 ? 'Share wallpaper' : `Share ${chosen.length} wallpapers`} disabled={!!busy || !chosen.length}
+      make={async () => { try { return await drawChosen(); } finally { setBusy(null); } }} />
+  );
   const downloadButton = (
     <button className={`${btnPrimary} whitespace-nowrap`} onClick={downloadAll} disabled={!!busy || !chosen.length}>
       <Icon name="download" />{busy ?? (chosen.length === 1 ? 'Download' : `Download ${chosen.length}`)}
     </button>
   );
   const shuffleButton = (
-    <button className={btn} onClick={() => {
+    <button className={barWords} onClick={() => {
       // Another of the same kind: gradients stay gradients, patterns stay patterns.
       const others = (isPatternBackground(bg) ? offer.patterns : offer.gradients).filter((b) => b.id !== bg.id);
       update({ bg: others[Math.floor(Math.random() * others.length)].id, moment: Math.round(Math.random() * 100) / 100 });
     }}>
-      <Icon name="shuffle" />Shuffle
+      <Icon name="shuffle" /><span>Shuffle</span>
     </button>
   );
 
@@ -154,6 +159,7 @@ export function WallpaperTool() {
           <button key={id} className={chip(set.type === id)} aria-pressed={set.type === id} onClick={() => update({ type: id })}>{label}</button>
         ))}
       </div>
+      {savesToFiles && <p className="text-xs text-muted-foreground">A download goes to Files. For Photos, use the share button and choose Save Image.</p>}
       {KINDS.map((k) => (
         <div key={k.id} role="group" aria-label={k.label} className="flex flex-col gap-1">
           <h3 className="text-[0.8125rem] text-muted-foreground">{k.label}</h3>
@@ -178,7 +184,7 @@ export function WallpaperTool() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Wallpapers" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
-        <div className="flex gap-2 max-lg:hidden">{shuffleButton}{downloadButton}</div>
+        <div className="flex gap-2 max-lg:hidden">{shuffleButton}{shareButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout
         canvas={
@@ -198,7 +204,7 @@ export function WallpaperTool() {
           { id: 'look', label: 'Look', node: lookPanel },
           { id: 'sizes', label: 'Sizes', node: sizesPanel },
         ]}
-        actions={<>{shuffleButton}<div className="flex-1" />{downloadButton}</>}
+        actions={<>{shuffleButton}<div className="flex-1" />{shareButton}{downloadButton}</>}
       />
       <Toaster theme={theme} />
     </div>

@@ -5,14 +5,16 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
+import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, checkbox, chip, iconBtn } from '@/lib/ui';
+import { barIcon, barWords, btn, btnPrimary, checkbox, chip, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { BOX, GUIDES, LINE_COLOURS, PAPER, defaultGrid, isGrid, strokeOf, type GridSettings } from './grid';
 import { Guides } from './grid-picture';
 
@@ -90,7 +92,7 @@ export function LogoGridTool() {
   const lk = logo ? Math.min(logoBox / logo.width, logoBox / logo.height) : 0;
   const lw = logo ? logo.width * lk : 0, lh = logo ? logo.height * lk : 0;
 
-  const baseName = () => (logo?.name ?? 'logo').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'logo';
+  const baseName = () => fileSlug(logo?.name ?? '', 'logo');
   const svgText = () => {
     const el = svgRef.current!.cloneNode(true) as SVGSVGElement;
     el.removeAttribute('class');
@@ -108,27 +110,20 @@ export function LogoGridTool() {
       const c = document.createElement('canvas');
       c.width = c.height = size;
       c.getContext('2d')!.drawImage(img, 0, 0, size, size);
-      return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), 'image/png'));
+      return await canvasBlob(c);
     } finally {
       URL.revokeObjectURL(url);
     }
-  };
-  const save = (blob: Blob, name: string) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
   const download = async () => {
     setBusy(true);
     try {
       if (format === 'svg') {
-        save(new Blob([svgText()], { type: 'image/svg+xml' }), `${baseName()}-grid.svg`);
+        saveBlob(new Blob([svgText()], { type: 'image/svg+xml' }), `${baseName()}-grid.svg`);
         toast('Downloaded SVG');
       } else {
-        save(await toPng(pngSize), `${baseName()}-grid-${pngSize}.png`);
+        saveBlob(await toPng(pngSize), `${baseName()}-grid-${pngSize}.png`);
         toast(`Downloaded ${pngSize}×${pngSize} PNG`);
       }
     } catch {
@@ -158,15 +153,16 @@ export function LogoGridTool() {
   };
 
   const chooseButton = (short: boolean) => (
-    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short && !logo ? 'Add a logo' : undefined}>
-      <Icon name="image" />{logo ? 'Replace' : short ? 'Add' : 'Choose logo'}
+    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()} aria-label={short && !logo ? 'Add a logo' : undefined}>
+      <Icon name="image" /><span>{logo ? 'Replace' : short ? 'Add' : 'Choose logo'}</span>
     </button>
   );
   const copyButton = canCopyPicture && (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image (PNG)">
+    <button className={barIcon} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image (PNG)">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
+  const shareButton = <ShareButton label="Share picture" disabled={busy} make={async () => [{ blob: await toPng(pngSize), name: `${baseName()}-grid-${pngSize}.png` }]} />;
   const downloadButton = (
     <button className={btnPrimary} onClick={download} disabled={busy}>
       <Icon name="download" />{busy ? 'Working…' : 'Download'}
@@ -251,7 +247,7 @@ export function LogoGridTool() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Logo grid" history={hist} pictures theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
-        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+        <div className="flex gap-2 max-lg:hidden">{shareButton}{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
@@ -294,7 +290,7 @@ export function LogoGridTool() {
           { id: 'lines', label: 'Lines', node: linesPanel },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
-        actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
+        actions={<>{chooseButton(true)}<div className="flex-1" />{shareButton}{copyButton}{downloadButton}</>}
       />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">

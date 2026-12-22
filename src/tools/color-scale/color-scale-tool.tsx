@@ -12,7 +12,7 @@ import { contrast, normaliseHex, randomHex } from '@/engine/color';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { colourText } from '@/lib/tokens';
-import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
+import { barIcon, barWords, btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { scalePageBySlug } from '@/data/surface-pages';
 import { addRecent, loadRecent } from '@/state/recent';
 import { RolesView } from './roles-view';
@@ -70,10 +70,10 @@ export function ColorScaleTool() {
     update({ colours: [...set.colours, { hex: randomHex() }] });
   };
   const addButton = (short: boolean) => (
-    <button className={`${btn} self-start whitespace-nowrap`} onClick={addColour} disabled={set.colours.length >= MAX_SCALES}><Icon name="plus" />{short ? 'Add' : 'Add colour'}</button>
+    <button className={short ? barWords : `${btn} self-start`} onClick={addColour} disabled={set.colours.length >= MAX_SCALES}><Icon name="plus" /><span>{short ? 'Add' : 'Add colour'}</span></button>
   );
   const copyButton = (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${format.label} copied`)} aria-label={`Copy ${format.label}`} title={`Copy ${format.label}`}>
+    <button className={barIcon} onClick={() => copyText(code, `${format.label} copied`)} aria-label={`Copy ${format.label}`} title={`Copy ${format.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );

@@ -7,7 +7,9 @@ import { useStyleReady } from '@/state/style-ready';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import type { Made } from '@/lib/share-files';
 import { Icon } from './icon';
+import { ShareButton } from './share-button';
 
 /**
  * Upper bound of a 16-bit RGB PNG: 6 bytes a pixel before compression. Smooth gradients
@@ -65,6 +67,9 @@ const CODES: { id: CodeKind; label: string; ext: string; text: string }[] = [
   { id: 'json', label: 'JSON', ext: 'json', text: 'The design as data: style, dials, and every colour in hex, RGB and OKLCH, with a link to open it again.' },
 ];
 
+/** The picture to make: `name` is without its extension. */
+export interface ImageJob { w: number; h: number; type: ImageFormat; name: string; bits: 8 | 16 }
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -85,7 +90,9 @@ interface Props {
    * Noise), or null for styles without it.
    */
   png16: 'ready' | 'Soften' | 'Noise' | null;
-  onImage: (w: number, h: number, type: ImageFormat, name: string, bits: 8 | 16) => void;
+  onImage: (job: ImageJob) => void;
+  /** The same picture, for the share sheet of a phone. */
+  imageToShare: (job: ImageJob) => Promise<Made[]>;
   onCode: (kind: Exclude<CodeKind, 'css'>, name: string) => void;
   onCopyImage: (size: ExportSize) => void;
   onVideo: (size: VideoSize, name: string, loop: boolean, format: VideoFormat) => void;
@@ -167,6 +174,7 @@ export function ExportDialog(p: Props) {
   const formats = FORMATS.filter((f) => f.type !== 'image/webp' || canWebp);
   const isPng = format.type === 'image/png';
   const depth = isPng && p.png16 === 'ready' ? bits : 8;
+  const job: ImageJob = { ...img, type: format.type, name: (imageName ?? defaultImageName).trim() || defaultImageName, bits: depth };
   const styleReady = useStyleReady(p.design.style);
 
   return (
@@ -234,7 +242,8 @@ export function ExportDialog(p: Props) {
                   <Icon name="copy" /> Copy image
                 </button>
               )}
-              <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onImage(img.w, img.h, format.type, (imageName ?? defaultImageName).trim() || defaultImageName, depth)}>
+              <ShareButton label="Share image" disabled={!!p.busy} make={() => p.imageToShare(job)}>Share</ShareButton>
+              <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onImage(job)}>
                 <Icon name="download" /> {p.busy ?? `Download ${depth === 16 ? '16-bit ' : ''}${format.label}`}
               </button>
             </Actions>

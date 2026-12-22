@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { templateBySlug } from '@/data/screenshot-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
+import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import type { ImageType } from '@/engine/renderer';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
@@ -13,13 +14,14 @@ import { BackgroundPicker } from '@/components/background-picker';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
+import { barIcon, barWords, btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { whyFailed } from '@/lib/not-loaded';
 import { askedBackground, drawPreview, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
@@ -126,8 +128,8 @@ export function ScreenshotTool() {
   };
 
   const fileName = () => {
-    const base = (image?.name ?? (shot.mode === 'social' ? shot.title : 'screenshot')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'image';
-    return `${base}-${size.id}`;
+    const base = image?.name ?? (shot.mode === 'social' ? shot.title : 'screenshot');
+    return `${fileSlug(base, 'image')}-${size.id}`;
   };
 
   /** The picture at full size, drawn afresh. */
@@ -145,23 +147,21 @@ export function ScreenshotTool() {
       font: canvasFamily(),
       hint: false,
     });
-    return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
+    return canvasBlob(c, type);
   };
 
   const needsImage = shot.mode === 'screenshot' && !shotImage;
+
+  const fileType = IMAGE_FORMATS.find((x) => x.id === format)!;
+  const makeFile = async () => ({ blob: await renderFull(format), name: `${fileName()}.${fileType.ext}` });
 
   const download = async () => {
     if (needsImage) { toast('Add a screenshot first'); return; }
     setBusy(true);
     try {
-      const f = IMAGE_FORMATS.find((x) => x.id === format)!;
-      const blob = await renderFull(format);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${fileName()}.${f.ext}`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast(`Downloaded ${size.w}×${size.h} ${f.label}`);
+      const { blob, name } = await makeFile();
+      saveBlob(blob, name);
+      toast(`Downloaded ${size.w}×${size.h} ${fileType.label}`);
     } catch (e) {
       toast(whyFailed(e, 'Export failed. Try a smaller size or another browser.'));
     } finally {
@@ -177,16 +177,22 @@ export function ScreenshotTool() {
   };
 
   const chooseButton = (short: boolean) => (
-    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()}
+    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()}
       aria-label={short && !image ? `Add a ${shot.mode === 'screenshot' ? 'screenshot' : 'logo'}` : undefined}>
       <Icon name="image" />
-      {image ? 'Replace' : short ? 'Add' : shot.mode === 'screenshot' ? 'Choose screenshot' : 'Choose logo'}
+      <span>{image ? 'Replace' : short ? 'Add' : shot.mode === 'screenshot' ? 'Choose screenshot' : 'Choose logo'}</span>
     </button>
   );
   const copyButton = canCopyPicture && (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image">
+    <button className={barIcon} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
+  );
+  const shareButton = (
+    <ShareButton label="Share picture" disabled={busy} make={async () => {
+      if (needsImage) { toast('Add a screenshot first'); return null; }
+      return [await makeFile()];
+    }} />
   );
   const downloadButton = (
     <button className={btnPrimary} onClick={download} disabled={busy}>
@@ -272,7 +278,7 @@ export function ScreenshotTool() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Screenshot studio" history={hist} pictures theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
-        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+        <div className="flex gap-2 max-lg:hidden">{shareButton}{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
@@ -296,7 +302,7 @@ export function ScreenshotTool() {
           { id: 'layout', label: 'Layout', node: layoutPanel },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
-        actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
+        actions={<>{chooseButton(true)}<div className="flex-1" />{shareButton}{copyButton}{downloadButton}</>}
       />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">

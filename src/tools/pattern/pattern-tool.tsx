@@ -6,13 +6,15 @@ import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ColourField, Group, copyText } from '@/components/tool-controls';
+import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { randomHex } from '@/engine/color';
 import { patternPageBySlug } from '@/data/pattern-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, checkbox, chip, focusRing } from '@/lib/ui';
+import { barIcon, barWords, btn, btnPrimary, checkbox, chip, focusRing } from '@/lib/ui';
+import { canvasBlob, saveBlob } from '@/lib/save';
 import { PATTERNS, SIZE_MAX, SIZE_MIN, defaultPattern, fillCanvas, isPattern, patternById, tileCanvas, tileSvg, tileUrl, type PatternSettings } from './pattern';
 
 const DRAFT_KEY = toolKey('pattern', 'draft');
@@ -56,23 +58,16 @@ export function PatternTool() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [set.ink, set.ground]);
 
+  const makeFile = async () => {
+    if (out.id === 'svg') return { blob: new Blob([tileSvg(set).svg], { type: 'image/svg+xml' }), name: `${set.id}-tile.svg` };
+    const c = out.id === 'tile' ? await tileCanvas(set, 4) : out.id === '4k' ? await fillCanvas(set, 3840, 2160, 2) : await fillCanvas(set, 1920, 1080, 1);
+    return { blob: await canvasBlob(c), name: out.id === 'tile' ? `${set.id}-tile.png` : `${set.id}-${c.width}x${c.height}.png` };
+  };
   const download = async () => {
     setBusy(true);
     try {
-      let blob: Blob, name: string;
-      if (out.id === 'svg') {
-        blob = new Blob([tileSvg(set).svg], { type: 'image/svg+xml' });
-        name = `${set.id}-tile.svg`;
-      } else {
-        const c = out.id === 'tile' ? await tileCanvas(set, 4) : out.id === '4k' ? await fillCanvas(set, 3840, 2160, 2) : await fillCanvas(set, 1920, 1080, 1);
-        blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), 'image/png'));
-        name = out.id === 'tile' ? `${set.id}-tile.png` : `${set.id}-${c.width}x${c.height}.png`;
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      const { blob, name } = await makeFile();
+      saveBlob(blob, name);
       toast(`${def.name} downloaded, ${out.label}`);
     } catch {
       toast('Export failed. Try another browser.');
@@ -86,8 +81,9 @@ export function PatternTool() {
     update({ id: p.id, size: p.size, weight: p.weight, ink: randomHex(), seed: Math.floor(Math.random() * 1e6) });
   };
 
-  const shuffleButton = <button className={`${btn} max-[20rem]:[&>svg]:hidden`} onClick={shuffle}><Icon name="shuffle" />Shuffle</button>;
-  const cssButton = (short: boolean) => <button className={`${btn} ${short ? 'w-11 justify-center px-0' : ''}`} onClick={copyCss} aria-label={short ? 'Copy CSS' : undefined} title="Copy CSS"><Icon name={short ? 'code' : 'copy'} />{!short && 'Copy CSS'}</button>;
+  const shuffleButton = <button className={barWords} onClick={shuffle}><Icon name="shuffle" /><span>Shuffle</span></button>;
+  const cssButton = <button className={barIcon} onClick={copyCss} aria-label="Copy CSS" title="Copy CSS"><Icon name="copy" /><span className="max-sm:sr-only">Copy CSS</span></button>;
+  const shareButton = <ShareButton label="Share pattern" disabled={busy} make={async () => [await makeFile()]} />;
   const downloadButton = <button className={btnPrimary} onClick={download} disabled={busy}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
 
   const listPanel = (
@@ -152,7 +148,7 @@ export function PatternTool() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Patterns" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
-        <div className="flex gap-2 max-lg:hidden">{shuffleButton}{cssButton(false)}{downloadButton}</div>
+        <div className="flex gap-2 max-lg:hidden">{shuffleButton}{shareButton}{cssButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout
         canvas={
@@ -171,7 +167,7 @@ export function PatternTool() {
           { id: 'look', label: 'Look', node: lookPanel },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
-        actions={<>{shuffleButton}<div className="flex-1" />{cssButton(true)}{downloadButton}</>}
+        actions={<>{shuffleButton}<div className="flex-1" />{shareButton}{cssButton}{downloadButton}</>}
       />
       <Toaster theme={theme} />
     </div>

@@ -1,9 +1,10 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SPRITE } from '@/sprite';
 import { cn } from '@/lib/utils';
 import { siteUrl } from '@/lib/site';
+import { THEME_SCRIPT } from '@/lib/theme-script';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -32,16 +33,11 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: '#1b1640' };
-
-// Applied before paint so a saved dark theme does not flash light first.
-const themeScript = `try{var t=localStorage.getItem('gs-theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark'}}catch(e){}`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={cn('antialiased font-sans', inter.variable)} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
         {/* [HL] Icons sprite, referenced with <use href="#i-name"> */}

@@ -24,9 +24,11 @@ import { useTheme } from '@/lib/theme';
 import { logoIntroPageBySlug } from '@/data/logo-intro-pages';
 import { useDraft } from '@/state/draft';
 import { useWorkingStyle } from '@/state/style-ready';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { saveBlob } from '@/lib/save';
+import { shareAction } from '@/lib/share-files';
 import type { Design } from '@/state/design';
 
 
@@ -268,14 +270,6 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     hist.forget();
   };
 
-  const save = (blob: Blob, ext: string) => {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `${cfg.file}-${motion.size}.${ext}`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-  };
-
   /** Draws every frame and encodes it: MP4 or WebM through WebCodecs, or a GIF. */
   const exportVideo = async () => {
     setPlaying(false);
@@ -299,8 +293,9 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
         else if (VIDEO) { blob = await recordRealtime(VIDEO.mime); ext = VIDEO.ext; }
         else { toast('This browser cannot record video. Try Chrome, Edge or Safari.'); return; }
       }
-      save(blob, ext);
-      toast(`Downloaded ${ext.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`);
+      const name = `${cfg.file}-${motion.size}.${ext}`;
+      saveBlob(blob, name);
+      toast(`Downloaded ${ext.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`, shareAction([{ blob, name }]));
     } catch (e) {
       toast(e instanceof DOMException && e.name === 'AbortError' ? 'Export stopped' : whyFailed(e, 'Export failed. Try another format.'));
     } finally {
@@ -352,8 +347,8 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     ? <button className={btn} onClick={() => { cancelRef.current = true; }}><Icon name="xmark" />{busy}</button>
     : <button className={btnPrimary} onClick={exportVideo}><Icon name="video" />Export video</button>;
   const chooseButton = (short: boolean) => (
-    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} disabled={uploads.length >= MAX_PICTURES} aria-label={short ? (variant === 'logo' ? 'Add a logo' : 'Add a picture') : undefined}>
-      <Icon name="image" />{short ? 'Add' : variant === 'logo' ? 'Add logo' : 'Add picture'}
+    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()} disabled={uploads.length >= MAX_PICTURES} aria-label={short ? (variant === 'logo' ? 'Add a logo' : 'Add a picture') : undefined}>
+      <Icon name="image" /><span>{short ? 'Add' : variant === 'logo' ? 'Add logo' : 'Add picture'}</span>
     </button>
   );
 

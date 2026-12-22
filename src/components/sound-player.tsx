@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { btn, btnPrimary } from '@/lib/ui';
+import { saveBlob } from '@/lib/save';
 import { playSounds, stopSounds } from '@/tools/ui-sounds/play';
 import { soundOf, wav, type SoundId, type SoundSettings } from '@/tools/ui-sounds/sounds';
 import { Icon } from './icon';
@@ -16,11 +17,7 @@ export function SoundPlayer({ set, id, label, file }: { set: SoundSettings; id: 
   }, [on]);
   useEffect(() => stopSounds, []);
   const download = () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([wav(soundOf(set, id))], { type: 'audio/wav' }));
-    a.download = `${file}.wav`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    saveBlob(new Blob([wav(soundOf(set, id))], { type: 'audio/wav' }), `${file}.wav`);
   };
   return (
     <div className="flex gap-2">

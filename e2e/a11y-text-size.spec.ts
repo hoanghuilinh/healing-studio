@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { TOOLS } from '../src/data/tools';
+import { shareSheet } from './share-sheet';
 
 // The text size set in the browser itself (Chrome's "Very large", 24px in place of 16), which is not
 // zoom: only what is sized in rem follows it. A size in px stays small beside the rest.
@@ -28,6 +29,7 @@ for (const [width, height] of [[375, 812], [1440, 800]]) {
   test(`with a very large text size set in the browser, ${width}px: all text grows and everything fits`, async ({ page }) => {
     test.slow();
     await page.setViewportSize({ width, height });
+    if (width < 1024) await shareSheet(page); // one more button in the actions
     for (const path of PAGES) {
       await page.goto(path);
       await expect(page.locator('#poster')).toHaveCount(0);

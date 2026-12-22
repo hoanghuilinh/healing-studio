@@ -15,9 +15,10 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { iconPageBySlug } from '@/data/icon-pages';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
+import { barWords, btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { ADAPTIVE_FILES, ADAPTIVE_XML, HEAD_HTML, MANIFEST, MASKS, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
 
 const DRAFT_KEY = toolKey('app-icon', 'draft');
@@ -50,8 +51,7 @@ function Chips<T extends string>({ label, value, options, onChange }: { label: s
 }
 
 const field = `h-9 w-full rounded-lg border border-border bg-background px-3 text-sm ${focusRing}`;
-const canvasPng = (c: HTMLCanvasElement) => new Promise<Uint8Array>((res, rej) =>
-  c.toBlob((b) => (b ? b.arrayBuffer().then((a) => res(new Uint8Array(a)), rej) : rej(new Error('export failed'))), 'image/png'));
+const canvasPng = async (c: HTMLCanvasElement) => new Uint8Array(await (await canvasBlob(c)).arrayBuffer());
 
 /** The icon as phones cut it. It draws itself, since on a phone the Export panel opens long after the main icon was drawn. */
 function PhoneShapes({ set, art }: { set: IconSettings; art: () => IconArt }) {
@@ -146,14 +146,7 @@ export function AppIconTool() {
     await loadCanvasFont('700', set.letters);
     return { ...art(), background: bitmap?.id === bg.id ? bitmap.image : await drawBackground(bg) };
   };
-  const slug = () => appName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app';
-  const save = (blob: Blob, name: string) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  };
+  const slug = () => fileSlug(appName, 'app');
   const favicon = async (a: IconArt) => ico(await Promise.all([16, 32, 48].map(async (s) => ({ size: s, data: await canvasPng(render(s, 'shape', a)) }))));
 
   const downloadZip = async () => {
@@ -173,7 +166,7 @@ export function AppIconTool() {
         entries.push({ path: 'web/site.webmanifest', data: enc.encode(MANIFEST(appName.trim() || 'My app')) });
         entries.push({ path: 'web/head.html', data: enc.encode(HEAD_HTML) });
       }
-      save(zip(entries), `${slug()}-icons.zip`);
+      saveBlob(zip(entries), `${slug()}-icons.zip`);
       toast(`Downloaded ${entries.length} files`);
     } catch (e) {
       toast(whyFailed(e, 'Export failed. Try another browser.'));
@@ -184,7 +177,7 @@ export function AppIconTool() {
   const downloadIco = async () => {
     setBusy(true);
     try {
-      save(new Blob([await favicon(await exportArt()) as BlobPart], { type: 'image/x-icon' }), 'favicon.ico');
+      saveBlob(new Blob([await favicon(await exportArt()) as BlobPart], { type: 'image/x-icon' }), 'favicon.ico');
       toast('Downloaded favicon.ico (16, 32 and 48 px)');
     } catch (e) {
       toast(whyFailed(e, 'Export failed. Try another browser.'));
@@ -195,7 +188,7 @@ export function AppIconTool() {
   const downloadPng = async () => {
     setBusy(true);
     try {
-      save(new Blob([await canvasPng(render(1024, 'shape', await exportArt())) as BlobPart], { type: 'image/png' }), `${slug()}-icon-1024.png`);
+      saveBlob(new Blob([await canvasPng(render(1024, 'shape', await exportArt())) as BlobPart], { type: 'image/png' }), `${slug()}-icon-1024.png`);
       toast('Downloaded 1024×1024 PNG');
     } finally {
       setBusy(false);
@@ -203,8 +196,8 @@ export function AppIconTool() {
   };
 
   const chooseButton = (short: boolean) => (
-    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short && !logo ? 'Add a logo' : undefined}>
-      <Icon name="image" />{logo ? 'Replace' : short ? 'Add' : 'Choose logo'}
+    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()} aria-label={short && !logo ? 'Add a logo' : undefined}>
+      <Icon name="image" /><span>{logo ? 'Replace' : short ? 'Add' : 'Choose logo'}</span>
     </button>
   );
   const downloadButton = (

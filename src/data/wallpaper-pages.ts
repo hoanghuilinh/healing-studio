@@ -24,7 +24,7 @@ export const WALLPAPER_PAGES: WallpaperPage[] = [
     intro: 'A soft gradient drawn at the size of your iPhone, pixel for pixel. The clock stays easy to read, because nothing busy sits behind it.',
     uses: 'Lock screens, Home Screens, one look for the whole family.',
     faq: [
-      { q: 'How do I set it on my iPhone?', a: 'Save the picture to Photos, open it, press the share button and choose Use as Wallpaper.' },
+      { q: 'How do I set it on my iPhone?', a: 'Open the tool on the iPhone, press its share button and choose Save Image. Then open the picture in Photos, press share there and choose Use as Wallpaper.' },
       { q: 'Why does iOS zoom in on my wallpaper?', a: 'Usually because the picture has another shape than the screen. These have the shape of the screen, so there is nothing to crop.' },
       { q: 'My app names are hard to read. What can I do?', a: 'Turn up Darken in the tool. It lays black over the gradient, up to 70%, so white labels stand out.' },
     ],

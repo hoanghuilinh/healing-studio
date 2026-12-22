@@ -13,7 +13,8 @@ import { whyFailed } from '@/lib/not-loaded';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';
+import { saveBlob } from '@/lib/save';
 import { loaderPageBySlug } from '@/data/loader-pages';
 import { Live } from './live';
 import { DEFAULTS, DRAFT_KEY, LOADERS, LOADER_FORMATS, MS, SIZE, countOf, isLook, loaderById, loaderCode, loaderGif, type GifGround, type LoaderFormat, type Look } from './loaders';
@@ -46,11 +47,7 @@ export function LoaderTool() {
     } else {
       setBusy(true);
       try {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(await loaderGif(set, gifPx, ground));
-        a.download = file;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        saveBlob(await loaderGif(set, gifPx, ground), file);
       } catch (e) {
         toast(whyFailed(e, 'The GIF could not be made. Try a smaller size.'));
         return;
@@ -61,7 +58,7 @@ export function LoaderTool() {
     toast(`Downloaded ${file}`);
   };
   const copyButton = format !== 'gif' && (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
