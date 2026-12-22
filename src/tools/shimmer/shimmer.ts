@@ -62,13 +62,16 @@ export function readingOf(s: ShimmerSettings, dark: boolean): number | null {
   return s.kind === 'text' ? Math.min(contrast(c.base, PAGE[dark ? 'dark' : 'light']), contrast(c.light, PAGE[dark ? 'dark' : 'light'])) : Math.min(contrast(c.base, c.label), contrast(c.light, c.label));
 }
 
-/** The background is four times as wide as the element, with the light in the middle: at both ends of its way it is out of sight, leaning or not. */
-export const imageOf = (s: ShimmerSettings, base = 'var(--shimmer-base)', light = 'var(--shimmer-light)') => {
+/**
+ * The background is four times as wide as the element, with the light in the middle: at both ends of
+ * its way it is out of sight. Only a leaning light on a shape much taller than wide still shows.
+ */
+export const imageOf = (s: ShimmerSettings, base = `var(--${kindById(s.kind).name}-base)`, light = `var(--${kindById(s.kind).name}-light)`) => {
   const half = s.width / 8;
   return `linear-gradient(${90 + s.lean}deg, ${base} ${+(50 - half).toFixed(2)}%, ${light} 50%, ${base} ${+(50 + half).toFixed(2)}%)`;
 };
 export const loopOf = (s: ShimmerSettings) => s.ms + s.rest;
-export const framesOf = (s: ShimmerSettings, name = 'shimmer') => {
+export const framesOf = (s: ShimmerSettings, name = kindById(s.kind).name) => {
   const end = +((s.ms / loopOf(s)) * 100).toFixed(2);
   return `@keyframes ${name} {\n  from { background-position: 100% 0; }\n  ${end === 100 ? 'to' : `${end}%, to`} { background-position: 0% 0; }\n}`;
 };
@@ -80,21 +83,23 @@ export const SHIMMER_FORMATS: { id: ShimmerFormat; label: string; file: string; 
   { id: 'guide', label: 'AI guide', file: 'md', mime: 'text/markdown', note: 'The code and when to use it, for Claude, Cursor or any coding assistant.' },
 ];
 
+/** Named after the kind, so that a skeleton and a button can live in one project. */
 export function shimmerVars(s: ShimmerSettings, dark: boolean) {
   const c = coloursOf(s, dark);
-  return [`shimmer-base: ${c.base.toLowerCase()}`, `shimmer-light: ${c.light.toLowerCase()}`, ...(s.kind === 'button' ? [`shimmer-label: ${c.label.toLowerCase()}`] : [])];
+  const { name } = kindById(s.kind);
+  return [`${name}-base: ${c.base.toLowerCase()}`, `${name}-light: ${c.light.toLowerCase()}`, ...(s.kind === 'button' ? [`${name}-label: ${c.label.toLowerCase()}`] : [])];
 }
 
 export function shimmerRule(s: ShimmerSettings, radius = '6px'): Rule {
-  const text = s.kind === 'text';
+  const text = s.kind === 'text', { name } = kindById(s.kind);
   return {
     set: [
       `background: ${imageOf(s)} 100% 0 / 400% 100% no-repeat`,
-      ...(text ? ['-webkit-background-clip: text', 'background-clip: text', 'color: transparent'] : s.kind === 'button' ? ['color: var(--shimmer-label)'] : [`border-radius: ${radius}`]),
-      `animation: shimmer ${loopOf(s)}ms linear infinite`,
+      ...(text ? ['-webkit-background-clip: text', 'background-clip: text', 'color: transparent'] : s.kind === 'button' ? [`color: var(--${name}-label)`] : [`border-radius: ${radius}`]),
+      `animation: ${name} ${loopOf(s)}ms linear infinite`,
     ],
     when: [
-      { at: '@media (prefers-reduced-motion: reduce)', set: ['animation: none'] },
+      { at: '@media (prefers-reduced-motion: reduce)', set: ['animation: none', ...(text ? ['background: none', `color: var(--${name}-base)`] : [`background: var(--${name}-base)`])] },
       ...(text ? [{ at: '@media (forced-colors: active)', note: 'High contrast takes backgrounds away, and see-through text with them.', set: ['color: CanvasText'] }] : []),
     ],
   };
@@ -102,12 +107,13 @@ export function shimmerRule(s: ShimmerSettings, radius = '6px'): Rule {
 
 const USE: Record<Kind, { html: string; rules: string[] }> = {
   skeleton: {
-    html: '<div aria-busy="true">\n  <span class="sr-only">Loading</span>\n  <div class="skeleton" style="height: 16px; width: 60%"></div>\n</div>',
+    html: '<div role="status" aria-busy="true" aria-label="Loading">\n  <div class="skeleton" style="height: 16px; width: 60%"></div>\n</div>',
     rules: [
       'Give each shape the size of what will take its place, so nothing jumps when it arrives.',
       'Start all of them at the same moment, so the light passes as one.',
+      'On a shape more than three times as tall as it is wide, use a light that does not lean, or part of it stays lit between passes.',
       'Show them only when loading takes longer than about 300 ms. Anything faster just flickers.',
-      'Put `aria-busy="true"` on the area, with one hidden "Loading" in it. The shapes themselves say nothing.',
+      'Put `role="status"`, `aria-busy="true"` and the label "Loading" on the area. The shapes themselves say nothing.',
     ],
   },
   text: {

@@ -29,7 +29,7 @@ export function isSettings(v: unknown): v is Settings {
   if (typeof v !== 'object' || !v) return false;
   const s = v as Record<string, unknown>;
   return Array.isArray(s.colours) && s.colours.length > 0 && s.colours.length <= MAX_SCALES
-    && s.colours.every((c) => c && typeof c === 'object' && /^#[0-9A-F]{6}$/.test(String(c.hex)) && (c.name === undefined || typeof c.name === 'string'))
+    && s.colours.every((c) => c && typeof c === 'object' && typeof c.hex === 'string' && /^#[0-9A-F]{6}$/.test(c.hex) && (c.name === undefined || typeof c.name === 'string'))
     && typeof s.grey === 'boolean' && typeof s.keep === 'boolean' && (s.roles === undefined || typeof s.roles === 'boolean')
     && FORMATS.some((f) => f.id === s.format) && (s.notation === 'hex' || s.notation === 'oklch');
 }

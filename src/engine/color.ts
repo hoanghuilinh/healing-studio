@@ -76,6 +76,9 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** 4.47 is 4.4:1, never 4.5:1: a ratio must not look like it passes when it does not. */
+export const ratioText = (ratio: number) => `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`;
+
 /** True when white text reads better than near-black text on this colour. */
 export const wantsLightText = (bg: string) => contrast(bg, '#FFFFFF') > contrast(bg, '#17141F');
 
