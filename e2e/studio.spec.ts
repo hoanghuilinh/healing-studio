@@ -133,6 +133,8 @@ test('Export starts with the shape of the canvas, and with a phone picture on a 
 
   const phone = await browser.newContext({ viewport: { width: 390, height: 700 }, screen: { width: 390, height: 844 }, hasTouch: true });
   const hand = await phone.newPage();
+  // WebKit on Linux always says 0, also with touch on; an iPhone says 5.
+  await hand.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }));
   await hand.goto(new URL('/tools/gradient', page.url()).href);
   await hand.getByRole('button', { name: 'Export' }).filter({ visible: true }).click();
   await expect(hand.getByRole('dialog').getByRole('radio', { name: /^Phone/ })).toBeChecked();
