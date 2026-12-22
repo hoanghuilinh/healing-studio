@@ -3,8 +3,7 @@ import { PALETTES } from '@/data/palettes';
 import { STYLES, type StyleId } from '@/data/styles';
 import { defaultDesign, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, type Design } from '@/state/design';
 import { MELT_PALETTES } from '@/engine/pro/melt';
-import { KASANE_PALETTES } from '@/engine/pro/kasane';
-import { RANG_PALETTES } from '@/engine/pro/rang';
+import { KASANE_PALETTES, RANG_PALETTES } from '@/engine/pro/sets';
 
 /** Rang opens on the original's own default: Ocaso, with its dials (the Petal lens). */
 export const RANG_DEFAULT_PALETTE = 'd-rang';

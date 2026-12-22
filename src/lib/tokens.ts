@@ -1,6 +1,5 @@
 // Colours as code and as files, shared by the image palette and the colour scales.
-import { oklch } from '@/engine/code-export';
-import { hexToRgb, wantsLightText } from '@/engine/color';
+import { hexToRgb, oklch, wantsLightText } from '@/engine/color';
 
 export type Format = 'css' | 'tailwind' | 'tokens' | 'svg' | 'png';
 export type Notation = 'hex' | 'oklch';

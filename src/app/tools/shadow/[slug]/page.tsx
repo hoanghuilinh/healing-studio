@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SurfacePage, surfaceMetadata } from '@/components/surface-page';
-import { SHADOW_PAGES, shadowPageBySlug } from '@/data/surface-pages';
+import { SHADOW_PAGES, shadowPageBySlug } from '@/data/shadow-pages';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {

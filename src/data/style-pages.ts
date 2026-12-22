@@ -1,10 +1,9 @@
 // Content for the search pages at /gradients/<slug>: one per style.
-import { PALETTES } from './palettes';
-import { GALLERY } from './gallery';
-import { FAMILIES, STYLES, styleSlug, type StyleDef, type StyleId } from './styles';
-import { RANG_DIALS, RANG_PALETTES } from '../engine/pro/rang';
-import { MELT_GROUPS, MELT_PALETTES } from '../engine/pro/melt';
-import { KASANE_DIALS, KASANE_PALETTES } from '../engine/pro/kasane';
+import { STYLE_EXAMPLES, type StyleExamples } from './style-examples';
+import { FAMILIES, type StyleDef, type StyleId } from './styles';
+import { RANG_DIALS } from '../engine/pro/rang';
+import { MELT_GROUPS } from '../engine/pro/melt';
+import { KASANE_DIALS } from '../engine/pro/kasane';
 import { maxColours } from '../state/design';
 import { DESCRIPTION_MOST, fitting } from '../lib/seo';
 import { isProStyle } from '../engine/pro/load';
@@ -53,35 +52,11 @@ const COPY: Record<StyleId, Copy> = {
   rang: { intro: 'Rang shapes light into a form, a lens, drop, drip, wave, ribbon, eye, aura or pull, and lets it glow over its ground. Your colours run from the deep end of the light to the bright end, and every dial, from the angle of the light to how far the ground sinks into night, is yours to set.', uses: 'Album and book covers, dark mode heroes, keynote and launch visuals.' },
 };
 
-/** Palettes for the three small examples on each page: picked to differ from the hero. */
-const VARIANT_PALETTES = ['lagoon', 'sunset', 'orchid', 'mint', 'midnight', 'peach'];
-/** Rang uses the original Rang colour sets: Ocaso for the main picture, then three other forms. */
-const RANG_HERO = 'd-rang';
-const RANG_VARIANTS = ['rg22', 'rg15'];
-/** Melt uses the original Melt colour sets: Molten (the original's default), then three more. */
-const MELT_HERO = 'd-melt';
-const MELT_VARIANTS = ['ml10', 'ml3'];
-/** Kasane uses the original Kasane colour sets: January sunrise (the original's default), then three Pro sets. */
-const KASANE_HERO = 'd-bokashi';
-const KASANE_VARIANTS = ['bk2', 'bk20'];
-/** The third example of Rang, Melt and Kasane is the main picture with the original Soften, to show the Finish. */
-const PRO_SOFTEN = 24;
-
-export interface Variant { key: string; palette: string; soften?: number }
-
-const plain = (palette: string): Variant => ({ key: palette, palette });
-
-export interface StylePage {
-  style: StyleDef;
-  slug: string;
+export interface StylePage extends StyleExamples {
   title: string;
   description: string;
   intro: string;
   uses: string;
-  /** Palette of the main picture (the gallery pick for this style when there is one). */
-  heroPalette: string;
-  /** Three examples: a palette, and for Rang, Melt and Kasane one softened (Finish). `key` names the picture. */
-  variants: Variant[];
   familyLabel: string;
   faq: { q: string; a: string }[];
 }
@@ -153,28 +128,13 @@ function faqFor(s: StyleDef): StylePage['faq'] {
   ];
 }
 
-function proVariants(id: StyleDef['id']): Variant[] | null {
-  const [hero, list] = id === 'rang' ? [RANG_HERO, RANG_VARIANTS] : id === 'melt' ? [MELT_HERO, MELT_VARIANTS] : id === 'kasane' ? [KASANE_HERO, KASANE_VARIANTS] : [null, null];
-  if (!hero || !list) return null;
-  return [...list.map(plain), { key: `${hero}-soft`, palette: hero, soften: PRO_SOFTEN }];
-}
-
-export const STYLE_PAGES: StylePage[] = STYLES.map((s) => {
-  const fromGallery = GALLERY.find((g) => g.style === s.id)?.palette ?? 'iridescent';
-  const copy = COPY[s.id];
-  return {
-    style: s,
-    slug: styleSlug(s),
-    title: `${s.name} gradient generator`,
-    description: descriptionOf(s),
-    intro: copy.intro,
-    uses: copy.uses,
-    heroPalette: s.id === 'rang' ? RANG_HERO : s.id === 'melt' ? MELT_HERO : s.id === 'kasane' ? KASANE_HERO : fromGallery,
-    variants: proVariants(s.id) ?? VARIANT_PALETTES.filter((p) => p !== fromGallery).slice(0, 3).map(plain),
-    familyLabel: FAMILIES.find((f) => f.id === s.family)!.label,
-    faq: faqFor(s),
-  };
-});
+export const STYLE_PAGES: StylePage[] = STYLE_EXAMPLES.map((e) => ({
+  ...e,
+  ...COPY[e.style.id],
+  title: `${e.style.name} gradient generator`,
+  description: descriptionOf(e.style),
+  familyLabel: FAMILIES.find((f) => f.id === e.style.family)!.label,
+  faq: faqFor(e.style),
+}));
 
 export const pageBySlug = (slug: string) => STYLE_PAGES.find((p) => p.slug === slug);
-export const paletteName = (id: string) => PALETTES.find((p) => p.id === id)?.name ?? RANG_PALETTES.find((p) => p.id === id)?.name ?? MELT_PALETTES.find((p) => p.id === id)?.name ?? KASANE_PALETTES.find((p) => p.id === id)?.name ?? id;

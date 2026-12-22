@@ -2,21 +2,13 @@
 // the picture itself is drawn by the Renderer, so each file shows exactly what the canvas shows.
 import { colourName } from '@/data/palettes';
 import { STYLES } from '@/data/styles';
-import { hexToLab, hexToRgb } from '@/engine/color';
+import { hexToRgb, oklch } from '@/engine/color';
 import { paramsOf, type Design } from '@/state/design';
 import { kasaneNorm } from '@/engine/pro/kasane';
 import { meltNorm } from '@/engine/pro/melt';
 import { rangNorm } from '@/engine/pro/rang';
 
 const round = (v: number, n = 4) => Math.round(v * 10 ** n) / 10 ** n;
-
-/** OKLCH of a colour: lightness 0..1, chroma, hue in degrees. */
-export function oklch(hex: string): [number, number, number] {
-  const [l, a, b] = hexToLab(hex);
-  const c = Math.hypot(a, b);
-  const h = c < 1e-4 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
-  return [round(l), round(c), round(h, 2)];
-}
 
 /** The dials of the current style, in the words the panel uses. */
 function dialsOf(d: Design): Record<string, unknown> {

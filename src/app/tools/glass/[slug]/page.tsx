@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SurfacePage, surfaceMetadata } from '@/components/surface-page';
-import { GLASS_PAGES, glassPageBySlug } from '@/data/surface-pages';
+import { GLASS_PAGES, glassPageBySlug } from '@/data/glass-pages';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {

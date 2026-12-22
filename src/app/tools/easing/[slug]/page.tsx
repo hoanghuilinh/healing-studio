@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SurfacePage, surfaceMetadata } from '@/components/surface-page';
-import { EASING_PAGES, easingPageBySlug } from '@/data/surface-pages';
+import { EASING_PAGES, easingPageBySlug } from '@/data/easing-pages';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 export function generateStaticParams() {

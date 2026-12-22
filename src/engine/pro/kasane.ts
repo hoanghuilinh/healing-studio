@@ -1,7 +1,6 @@
 // Typed entry point for Kasane (the original's Bokashi), from the original Gradient Builder code:
-// data and dials here (kasane-data-original.js), drawing in paint.ts (kasane-original.js), loaded
-// only when needed. Pictures match feralui.dev/gradients pixel for pixel.
-import data from '@/data/kasane-pro.json';
+// dials here (kasane-data-original.js), colour sets in sets.ts, drawing in paint.ts
+// (kasane-original.js), loaded only when needed. Pictures match feralui.dev/gradients pixel for pixel.
 import { kasaneNorm as normOriginal, KASANE_DEFAULTS as DEFAULTS } from './kasane-data-original.js';
 
 export type KasaneKey = 'blend' | 'hand' | 'tooth' | 'tilt' | 'curve' | 'melt' | 'shift' | 'glow' | 'vivid' | 'grit';
@@ -9,8 +8,6 @@ export type KasaneParams = Record<KasaneKey, number>;
 export interface KasanePalette { id: string; name: string; kanji: string; romaji: string; stops: string[]; divs?: number[]; ink: string; bokashi: Partial<KasaneParams> }
 
 export const KASANE_DEFAULTS = DEFAULTS as unknown as KasaneParams;
-/** The original's default (January sunrise) and the 31 Pro colour sets, 5 to 8 colours, each with its own dials. */
-export const KASANE_PALETTES = data.palettes as KasanePalette[];
 export const KASANE_MAX = 8;
 
 /** The Pro panel, in the original's groups, words and ranges. */

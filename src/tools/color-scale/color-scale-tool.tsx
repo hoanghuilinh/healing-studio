@@ -13,7 +13,7 @@ import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { colourText } from '@/lib/tokens';
 import { barIcon, barWords, btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
-import { scalePageBySlug } from '@/data/surface-pages';
+import { scalePageBySlug } from '@/data/scale-pages';
 import { addRecent, loadRecent } from '@/state/recent';
 import { paletteLink } from '@/tools/contrast-checker/link';
 import { RolesView } from './roles-view';

@@ -20,7 +20,7 @@ import {
 import { NO_ROOM, OTHER_TAB, isTyping, isWork } from '@/state/draft';
 import { same, useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
-import { exportGradientVideo, type VideoFormat } from '@/lib/motion/export';
+import type { VideoFormat } from '@/lib/motion/export';
 import { canCopyPicture, copyPicture, copyText } from '@/lib/copy';
 import { notLoaded, whyFailed } from '@/lib/not-loaded';
 import { useWorkingStyle } from '@/state/style-ready';
@@ -43,9 +43,10 @@ import { RangPanel } from './rang-panel';
 import { MeltPanel } from './melt-panel';
 import { KasanePanel } from './kasane-panel';
 import { FinishSection } from './finish-section';
-import { KASANE_PALETTES, type KasaneParams } from '@/engine/pro/kasane';
+import type { KasaneParams } from '@/engine/pro/kasane';
 import { MELT_PALETTES, type MeltParams } from '@/engine/pro/melt';
-import { RANG_PALETTES, type RangParams } from '@/engine/pro/rang';
+import type { RangParams } from '@/engine/pro/rang';
+import { KASANE_PALETTES, RANG_PALETTES } from '@/engine/pro/sets';
 import { GalleryView, LATEST_VERSION, NewsList, PaletteView, SavedList } from './views';
 import { CommandPalette, type Command } from './command-palette';
 import { GALLERY } from '@/data/gallery';
@@ -431,6 +432,7 @@ export function App() {
     stopVideo.current = false;
     setBusy(`${verb}… 0%`);
     try {
+      const { exportGradientVideo } = await import('@/lib/motion/export');
       const { blob, ext } = await exportGradientVideo({ ...design, motion: true }, size, stageRef.current?.time() ?? 0, format, {
         loop, onProgress: (f) => setBusy(`${verb}… ${Math.round(f * 100)}%`), cancelled: () => stopVideo.current,
       });

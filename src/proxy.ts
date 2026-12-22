@@ -15,7 +15,12 @@ import { KIT_PAGES } from '@/data/kit-pages';
 import { LOADER_PAGES } from '@/data/loader-pages';
 import { CONTRAST_PAGES } from '@/data/contrast-pages';
 import { CONVERTER_PAGES } from '@/data/converter-pages';
-import { EASING_PAGES, GLASS_PAGES, SCALE_PAGES, SHADOW_PAGES, SHIMMER_PAGES, SOUND_PAGES } from '@/data/surface-pages';
+import { EASING_PAGES } from '@/data/easing-pages';
+import { GLASS_PAGES } from '@/data/glass-pages';
+import { SCALE_PAGES } from '@/data/scale-pages';
+import { SHADOW_PAGES } from '@/data/shadow-pages';
+import { SHIMMER_PAGES } from '@/data/shimmer-pages';
+import { SOUND_PAGES } from '@/data/sound-pages';
 
 // Unknown style pages answer 404 straight away. Without this, the first visit to an
 // unknown /gradients/<slug> gets a 200 while Next renders it in the background

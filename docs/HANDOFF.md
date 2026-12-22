@@ -24,7 +24,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Tải nhẹ hơn: nội dung trang mẫu (`src/data/surface-pages.ts`, 35 KB) đang nằm trong mã của sáu công cụ, `src/lib/backgrounds.ts` kéo theo `style-pages.ts`; ảnh nhỏ các kiểu của công cụ gradient vẽ một mạch khoảng 0,7 giây lúc mở (đo trên WebKitGTK).
+1. Công cụ thứ 22, Type scale: cỡ chữ theo tỉ lệ, co giãn theo màn hình (`clamp()`), xem trên bài viết và trang thật, đọc font của người dùng ngay trong trình duyệt.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -42,6 +42,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Canvas WebGL giữ lâu phải dùng `whenLost` (`src/lib/context-loss.ts`); máy không có WebGL thì hiện `NO_WEBGL`.
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`.
 - Lưu và chia sẻ file: `src/lib/save.ts`, `src/components/share-button.tsx`.
+- `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số.
 
 **CI và máy cloud**
 - Đừng đổi tên job `e2e`: ruleset `main` bắt buộc đúng tên đó. File test tên `a11y*` chỉ chạy Chromium; Firefox chỉ chạy `downloads` và `no-webgl`.

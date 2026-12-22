@@ -1,6 +1,6 @@
 // Backgrounds: one per gradient style (one of the examples on its style page, so the picture
 // already exists in public/gradients), plus the gradient last edited in the gradient tool.
-import { STYLE_PAGES, paletteName } from '@/data/style-pages';
+import { STYLE_EXAMPLES, paletteName } from '@/data/style-examples';
 import { designFor } from '@/lib/design-for';
 import { loadDraft, type Design } from '@/state/design';
 
@@ -14,7 +14,7 @@ export interface Background {
 
 export const DRAFT_BG = 'draft';
 
-export const BACKGROUNDS: Background[] = STYLE_PAGES.map((p, i) => {
+export const BACKGROUNDS: Background[] = STYLE_EXAMPLES.map((p, i) => {
   // Take a different example in turn, so neighbours in the list do not share a palette.
   const v = p.variants[i % p.variants.length];
   return {
