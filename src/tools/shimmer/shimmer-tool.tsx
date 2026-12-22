@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, ColourField, Group, Reads, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { shimmerPageBySlug } from '@/data/surface-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
@@ -51,7 +52,12 @@ function Sample({ set, dark, paused }: { set: ShimmerSettings; dark: boolean; pa
 
 export function ShimmerTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<ShimmerSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isShimmer) ?? KINDS[0].set, isShimmer, true);
+  const [set, setSet, hist] = useDraft<ShimmerSettings>(DRAFT_KEY, () => {
+    // An example page opens the tool with ?template=<slug>&look=<n>.
+    const q = new URLSearchParams(location.search), page = shimmerPageBySlug(q.get('template'));
+    return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).set : readStored(DRAFT_KEY, isShimmer) ?? KINDS[0].set;
+  }, isShimmer, true);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [format, setFormat] = useState<ShimmerFormat>('css');
   const update = (patch: Partial<ShimmerSettings>) => setSet((s) => ({ ...s, ...patch }));

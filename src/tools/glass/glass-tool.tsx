@@ -1,12 +1,13 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, ColourField, Group, Reads, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { glassPageBySlug } from '@/data/surface-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
@@ -38,7 +39,7 @@ function Sample({ set, dark, css }: { set: GlassSettings; dark: boolean; css: st
   };
   const title = dark ? 'Dark mode' : 'Light mode';
   return (
-    <div role="img" aria-label={`${title}: a bar and a player made of glass over a picture`} data-glass={dark ? 'dark' : 'light'} className="relative flex min-h-60 flex-1 shrink-0 flex-col justify-between gap-6 overflow-hidden rounded-xl p-4 text-[13px] lg:p-6" style={{ background: css }}>
+    <div role="img" aria-label={`${title}: a bar and a player made of glass over a picture`} data-glass={dark ? 'dark' : 'light'} className="relative flex min-h-52 flex-1 sm:min-h-60 shrink-0 flex-col justify-between gap-6 overflow-hidden rounded-xl p-4 text-[13px] lg:p-6" style={{ background: css }}>
       <div className="flex items-center gap-4 px-4 py-2.5 font-medium" style={glass}>
         <span className="flex-1 text-sm font-semibold">{title}</span>
         <span>Albums</span><span>People</span>
@@ -58,7 +59,12 @@ function Sample({ set, dark, css }: { set: GlassSettings; dark: boolean; css: st
 
 export function GlassTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<GlassSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isGlass) ?? PRESETS[0].set, isGlass, true);
+  const [set, setSet, hist] = useDraft<GlassSettings>(DRAFT_KEY, () => {
+    // An example page opens the tool with ?template=<slug>&look=<n>.
+    const q = new URLSearchParams(location.search), page = glassPageBySlug(q.get('template'));
+    return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).set : readStored(DRAFT_KEY, isGlass) ?? PRESETS[0].set;
+  }, isGlass, true);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [behind, setBehind] = useState<Behind>('sunset');
   const [picture, setPicture] = useState<LoadedImage | null>(null);
   const [format, setFormat] = useState<GlassFormat>('css');
