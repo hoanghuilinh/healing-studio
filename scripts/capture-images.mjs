@@ -17,6 +17,8 @@
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
 //   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
+//   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
+//   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
 //   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
 //   public/tools/logo-intro.webp             1600x900 a frame of the logo intro (home page card)
@@ -411,6 +413,28 @@ if (!only.length || only.includes('tools') || only.includes('color-scale')) {
     }, [Object.values(rows), w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
+}
+
+// Wallpapers: the tool's own preview of the three devices.
+if (!only.length || only.includes('tools') || only.includes('wallpaper')) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/tools/wallpaper`);
+  await p.getByRole('button', { name: /^Melt/ }).click();
+  await p.getByRole('img', { name: /^Melt.* on a computer/ }).waitFor();
+  await p.waitForTimeout(4000);
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/wallpaper.webp'], [1200, 630, 'image/jpeg', 'public/og/wallpaper-tool.jpg']]) {
+    const out = await p.evaluate(([ww, hh, tt]) => {
+      const c = document.createElement('canvas'); c.width = ww; c.height = hh;
+      const g = c.getContext('2d'), k = (hh * 0.92) / 1000;
+      g.fillStyle = '#F4F4F5'; g.fillRect(0, 0, ww, hh);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(document.querySelector('canvas[role=img]'), (ww - 1600 * k) / 2, (hh - 1000 * k) / 2, 1600 * k, 1000 * k);
+      return c.toDataURL(tt, 0.86).split(',')[1];
+    }, [w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
+  }
+  await ctx.close();
 }
 
 await browser.close();
