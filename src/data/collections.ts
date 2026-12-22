@@ -26,6 +26,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'screenshot', why: 'Put your app screens in a phone or browser frame on a gradient, sized for a story, X or LinkedIn.' },
       { tool: 'mockup', why: 'Put the screens on a phone and a laptop in 3D for the store page and the website.' },
       { tool: 'showcase-video', why: 'Turn the same screens into a short launch video: each one scrolls, rises or tilts in with a title.' },
+      { tool: 'design-kit', why: 'Put colours, shadows, corners and motion in one file your coding assistant can follow.' },
       { tool: 'shadow', why: 'Give cards, menus and dialogs shadows that belong together, in light and dark mode.' },
       { tool: 'easing', why: 'Set how things enter, leave and move, as CSS, Motion or SwiftUI springs.' },
       { tool: 'gradient', why: 'Make the gradient behind it all, and use it in your app as CSS, React or a 16-bit PNG.' },

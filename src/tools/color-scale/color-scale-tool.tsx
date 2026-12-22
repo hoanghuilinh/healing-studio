@@ -9,34 +9,16 @@ import { Icon } from '@/components/icon';
 import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { contrast, normaliseHex, randomHex } from '@/engine/color';
-import { hueWord } from '@/lib/colour-names';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
-import { FORMATS as ALL_FORMATS, colourText, slug, toCode, tokenOf, type Format, type Notation } from '@/lib/tokens';
+import { colourText } from '@/lib/tokens';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { addRecent, loadRecent } from '@/state/recent';
-import { UiPreview, inkOn, type Scale } from './ui-preview';
-import { MAX_SCALES, STEPS, grade, greyFor, makeScale, ratioText } from './scale';
-
-const DRAFT_KEY = toolKey('color-scale', 'draft');
-const FORMATS = ALL_FORMATS.filter((f) => f.id !== 'png');
-
-interface Settings {
-  /** Each colour, with the person's own name for it if they gave one. */
-  colours: { hex: string; name?: string }[];
-  grey: boolean;
-  keep: boolean;
-  format: Exclude<Format, 'png'>;
-  notation: Notation;
-}
-const DEFAULTS: Settings = { colours: [{ hex: '#3A5BFF' }, { hex: '#F07C7C' }], grey: true, keep: true, format: 'css', notation: 'hex' };
-function isSettings(v: unknown): v is Settings {
-  if (typeof v !== 'object' || !v) return false;
-  const s = v as Record<string, unknown>;
-  return Array.isArray(s.colours) && s.colours.length > 0 && s.colours.length <= MAX_SCALES
-    && s.colours.every((c) => c && typeof c === 'object' && /^#[0-9A-F]{6}$/.test(String(c.hex)) && (c.name === undefined || typeof c.name === 'string'))
-    && typeof s.grey === 'boolean' && typeof s.keep === 'boolean' && FORMATS.some((f) => f.id === s.format) && (s.notation === 'hex' || s.notation === 'oklch');
-}
+import { RolesView } from './roles-view';
+import { colourCode, paletteOf } from './roles';
+import { MAX_SCALES, grade, ratioText } from './scale';
+import { DRAFT_KEY, FORMATS, loadSettings, scalesOf, type Settings } from './settings';
+import { UiPreview, inkOn } from './ui-preview';
 
 /** Colours handed over in the address, from the image palette: #c=3A5BFF-F07C7C. */
 function fromLink(): Settings['colours'] | null {
@@ -51,12 +33,12 @@ const GROUNDS: { id: Ground; label: string }[] = [{ id: 'white', label: 'White' 
 export function ColorScaleTool() {
   const [theme, setTheme] = useTheme();
   const [set, setSet] = useState<Settings>(() => {
-    const saved = readStored(DRAFT_KEY, isSettings) ?? DEFAULTS;
+    const saved = loadSettings();
     const linked = fromLink();
     return linked ? { ...saved, colours: linked } : saved;
   });
   const [picked, setPicked] = useState(0);
-  const [view, setView] = useState<'scales' | 'ui'>('scales');
+  const [view, setView] = useState<'scales' | 'roles' | 'ui'>('scales');
   const [ground, setGround] = useState<Ground>('white');
   const [recent, setRecent] = useState<string[]>(loadRecent);
 
@@ -66,34 +48,16 @@ export function ColorScaleTool() {
 
   const setColour = (i: number, patch: Partial<Settings['colours'][number]>) => update({ colours: set.colours.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
 
-  const scales = useMemo<Scale[]>(() => {
-    // Names become tokens, so each is a slug and none repeats.
-    const seen = new Set<string>();
-    const unique = (name: string) => {
-      let free = name;
-      for (let n = 2; seen.has(free); n++) free = `${name}-${n}`;
-      seen.add(free);
-      return free;
-    };
-    const out = set.colours.map((c) => ({
-      name: unique(slug(c.name ?? '').replace(/^-|-$/g, '') || hueWord(c.hex)),
-      shades: makeScale(c.hex, set.keep),
-    }));
-    return set.grey ? [...out, { name: unique('neutral'), shades: makeScale(greyFor(set.colours[0].hex), false) }] : out;
-  }, [set.colours, set.grey, set.keep]);
+  const scales = useMemo(() => scalesOf(set), [set]);
+  const palette = useMemo(() => paletteOf(set), [set]);
   const current = scales[Math.min(picked, scales.length - 1)];
 
   const format = FORMATS.find((f) => f.id === set.format)!;
-  const code = useMemo(() => {
-    if (set.format === 'tokens') {
-      return `${JSON.stringify(Object.fromEntries(scales.map((s) => [s.name, { $type: 'color', ...Object.fromEntries(s.shades.map((x) => [x.step, tokenOf(x.hex)])) }])), null, 2)}\n`;
-    }
-    return toCode(scales.flatMap((s) => s.shades.map((x) => ({ name: `${s.name}-${x.step}`, hex: x.hex }))), set.format, set.notation, STEPS.length);
-  }, [scales, set.format, set.notation]);
+  const code = useMemo(() => colourCode(set, set.format), [set]);
 
   const download = () => {
     downloadText(code, `colour-scales.${format.file}`, format.mime);
-    toast(`Downloaded ${scales.length} ${scales.length === 1 ? 'scale' : 'scales'} as ${format.label}`);
+    toast(`Downloaded ${set.roles && set.format !== 'svg' ? 'scales and roles' : `${scales.length} ${scales.length === 1 ? 'scale' : 'scales'}`} as ${format.label}`);
   };
 
   const addColour = () => {
@@ -141,6 +105,7 @@ export function ColorScaleTool() {
       {addButton(false)}
       <Check checked={set.keep} onChange={(keep) => update({ keep })} title="Keep my colour">Your exact colour takes the step nearest to it. Off: every step meets its ratio.</Check>
       <Check checked={set.grey} onChange={(grey) => update({ grey })} title="Matching grey">A neutral scale with a hint of the first colour.</Check>
+      <Check checked={!!set.roles} onChange={(roles) => update({ roles })} title="Export roles">Adds names such as page, ink and primary, for light and dark, and four status colours.</Check>
     </div>
   );
 
@@ -176,10 +141,10 @@ export function ColorScaleTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
-        <Chips label="Format" value={set.format} onChange={(f) => update({ format: f as Settings['format'] })} options={FORMATS} />
+        <Chips label="Format" value={set.format} onChange={(f) => update({ format: f })} options={FORMATS} />
         <p className="text-xs text-muted-foreground">{format.note}</p>
       </Group>
-      {(set.format === 'css' || set.format === 'tailwind') && (
+      {(set.format === 'css' || set.format === 'tailwind' || set.format === 'guide') && (
         <Group title="Colour values">
           <Chips label="Colour values" value={set.notation} onChange={(notation) => update({ notation })} options={[{ id: 'hex', label: 'Hex' }, { id: 'oklch', label: 'OKLCH' }]} />
         </Group>
@@ -198,10 +163,10 @@ export function ColorScaleTool() {
         canvas={
           <>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Chips label="View" value={view} onChange={setView} options={[{ id: 'scales', label: 'Scales' }, { id: 'ui', label: 'In an interface' }]} />
+              <Chips label="View" value={view} onChange={setView} options={[{ id: 'scales', label: 'Scales' }, { id: 'roles', label: 'Roles' }, { id: 'ui', label: 'In an interface' }]} />
               {view === 'ui' && scales.length > 1 && <Chips label="Main colour" value={current.name} options={scales.map((s) => ({ id: s.name, label: s.name }))} onChange={(n) => setPicked(scales.findIndex((s) => s.name === n))} />}
             </div>
-            {view === 'ui' ? <UiPreview scales={scales} current={current} hasGrey={set.grey} /> : <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto lg:gap-4">
+            {view === 'roles' ? <RolesView palette={palette} /> : view === 'ui' ? <UiPreview scales={scales} current={current} hasGrey={set.grey} /> : <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto lg:gap-4">
               {scales.map((s, i) => (
                 <div key={s.name} role="group" aria-label={`${s.name} scale`} className="flex min-h-14 max-h-32 flex-1 flex-col gap-1.5">
                   <p className="flex items-baseline gap-2 text-sm">
