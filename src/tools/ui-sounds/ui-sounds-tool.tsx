@@ -8,12 +8,12 @@ import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
-import { readStored, toolKey, writeStored } from '@/lib/storage';
+import { readStored, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
-import { BASE, CHARACTERS, DEFAULTS, LENGTH, RATE, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
+import { playSounds, stopSounds } from './play';
+import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, RATE, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
 
-const DRAFT_KEY = toolKey('ui-sounds', 'draft');
 const LONGEST = 0.75; // seconds across a tile, so lengths can be compared
 /** Sounds in a row, as a person would hear them. */
 const STORIES: { id: string; label: string; steps: [SoundId, number][] }[] = [
@@ -39,31 +39,21 @@ export function UiSoundsTool() {
   const [picked, setPicked] = useState<SoundId>('tap');
   const [playing, setPlaying] = useState<SoundId | null>(null);
   const [format, setFormat] = useState<SoundFormat>('script');
-  const audio = useRef<AudioContext | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => { writeStored(DRAFT_KEY, set); }, [set]);
-  useEffect(() => () => { timers.current.forEach(clearTimeout); audio.current?.close(); }, []);
+  useEffect(() => () => { timers.current.forEach(clearTimeout); stopSounds(); }, []);
 
   const update = (patch: Partial<SoundSettings>) => setSet((s) => ({ ...s, ...patch }));
   const tweak = (patch: NonNullable<SoundSettings['tweaks'][SoundId]>) => update({ tweaks: { ...set.tweaks, [picked]: { ...set.tweaks[picked], ...patch } } });
   const lines = useMemo(() => Object.fromEntries(SOUNDS.map((x) => [x.id, outline(soundOf(set, x.id))])), [set]);
 
-  /** Plays sounds at the times given, in milliseconds, cutting off anything still waiting. */
+  /** Plays sounds and lights up the tile of each as it sounds. */
   const play = (steps: [SoundId, number][], s = set) => {
     timers.current.forEach(clearTimeout);
-    timers.current = [];
-    const ctx = (audio.current ??= new AudioContext());
-    void ctx.resume();
-    const now = ctx.currentTime + 0.02;
-    for (const [id, at] of steps) {
-      const samples = soundOf(s, id), buffer = ctx.createBuffer(1, samples.length, RATE);
-      buffer.copyToChannel(samples, 0);
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(ctx.destination);
-      source.start(now + at / 1000);
-      timers.current.push(setTimeout(() => setPlaying(id), at), setTimeout(() => setPlaying((p) => (p === id ? null : p)), at + (samples.length / RATE) * 1000));
-    }
+    timers.current = playSounds(s, steps).flatMap((ms, i) => {
+      const [id, at] = steps[i];
+      return [setTimeout(() => setPlaying(id), at), setTimeout(() => setPlaying((p) => (p === id ? null : p)), at + ms)];
+    });
   };
 
   const sound = SOUNDS.find((x) => x.id === picked)!, change = set.tweaks[picked] ?? {}, kept = included(set);

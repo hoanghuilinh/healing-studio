@@ -2,6 +2,9 @@
 // `render` is plain arithmetic: what plays here, what is in the WAV and what the exported script
 // plays are the same samples.
 
+import { toolKey } from '@/lib/storage';
+
+export const DRAFT_KEY = toolKey('ui-sounds', 'draft');
 export const RATE = 44100;
 
 /** One note: from one pitch to another, in semitones from the base. Times in milliseconds. */

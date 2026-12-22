@@ -17,9 +17,11 @@ export interface TemplatePageProps {
   uses: string;
   steps: string[];
   faq: { q: string; a: string }[];
-  image: { src: string; width: number; height: number };
+  /** The example: a picture, or something of its own in its place. */
+  image?: { src: string; width: number; height: number };
+  media?: ReactNode;
   og: string;
-  others: { slug: string; title: string; image: { src: string; width: number; height: number } }[];
+  others: { slug: string; title: string; image?: { src: string; width: number; height: number }; media?: ReactNode }[];
 }
 
 const cta = 'inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
@@ -66,7 +68,7 @@ export function TemplatePage(p: TemplatePageProps) {
               <a href={`${p.tool.href}?template=${p.slug}`} className={cta}>{words.use}</a>
             </div>
           </div>
-          <Image
+          {p.media ?? (p.image && <Image
             src={p.image.src}
             alt={`Example: ${p.title.toLowerCase()} made with Healing Studio`}
             width={p.image.width}
@@ -74,7 +76,7 @@ export function TemplatePage(p: TemplatePageProps) {
             priority
             sizes="(min-width: 1024px) 560px, 100vw"
             className="mx-auto h-auto max-h-[70svh] w-auto rounded-2xl shadow-[0_0_0_1px_var(--border)]"
-          />
+          />)}
         </div>
 
         {p.children}
@@ -106,7 +108,7 @@ export function TemplatePage(p: TemplatePageProps) {
               <li key={o.slug}>
                 <Link href={`${p.tool.href}/${o.slug}`} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
                   <span className="grid aspect-video place-items-center overflow-hidden rounded-xl bg-muted shadow-[0_0_0_1px_var(--border)]">
-                    <Image src={o.image.src} alt="" width={o.image.width} height={o.image.height} sizes="(min-width: 640px) 240px, 50vw" className="h-full w-auto max-w-full object-contain" />
+                    {o.media ?? (o.image && <Image src={o.image.src} alt="" width={o.image.width} height={o.image.height} sizes="(min-width: 640px) 240px, 50vw" className="h-full w-auto max-w-full object-contain" />)}
                   </span>
                   <span className="text-sm font-medium">{o.title}</span>
                 </Link>

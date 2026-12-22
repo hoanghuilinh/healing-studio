@@ -1,19 +1,23 @@
-// The colours, shadows and motion of the other tools, plus corners, as one set of variables.
+// The colours, shadows and motion of the other tools, plus corners, as one set of variables, with a loader and sounds beside them.
 import { modes, type DarkBy } from '@/lib/dark-mode';
 import { readStored, toolKey } from '@/lib/storage';
 import { paletteOf, roleCss, roleGuide, roleTailwind } from '@/tools/color-scale/roles';
 import { DRAFT_KEY as COLOUR_KEY, isSettings, loadSettings, type Settings } from '@/tools/color-scale/settings';
 import { PRESETS as MOTIONS, REDUCED, easingGuide, easingTheme, easingVars, isMotionSet, type MotionSet } from '@/tools/easing/easing';
+import { DEFAULTS as LOADER, DRAFT_KEY as LOADER_KEY, isLook, loaderById, loaderCode, type Look } from '@/tools/loader/loaders';
+import { CHARACTERS, DEFAULTS as SOUND, DRAFT_KEY as SOUND_KEY, included, isSounds, soundCode, type SoundSettings } from '@/tools/ui-sounds/sounds';
 import { PRESETS as SHADOWS, isShadow, shadowGuide, shadowTheme, shadowVars, type ShadowSettings } from '@/tools/shadow/shadow';
 
 export const COLOURS = [
   { id: 'blue', label: 'Blue', hex: '#3A5BFF' }, { id: 'violet', label: 'Violet', hex: '#7C3AED' }, { id: 'green', label: 'Green', hex: '#0F7B53' },
   { id: 'orange', label: 'Orange', hex: '#C2410C' }, { id: 'ink', label: 'Ink', hex: '#3F3F46' },
 ] as const;
+export const LOADERS = (['ring', 'spokes', 'glow', 'bars'] as const).map((id) => ({ id, label: loaderById(id).name }));
+export const SOUNDS = CHARACTERS.map(({ id, name }) => ({ id, label: name }));
 export const RADIUS_MAX = 24;
 
-/** Each part is 'own', the person's work in that tool, or one of the ready-made ones. */
-export interface KitSettings { colour: string; shadow: string; motion: string; radius: number; dark: DarkBy }
+/** Each part is 'own', the person's work in that tool, or one of the ready-made ones. Kits from before loaders and sounds have neither: the loader is then 'own' and sounds are 'none'. */
+export interface KitSettings { colour: string; shadow: string; motion: string; radius: number; dark: DarkBy; loader?: string; sound?: string }
 export const DRAFT_KEY = toolKey('design-kit', 'draft');
 export const DEFAULTS: KitSettings = { colour: 'own', shadow: 'own', motion: 'own', radius: 10, dark: 'system' };
 
@@ -22,16 +26,18 @@ export function isKit(v: unknown): v is KitSettings {
   if (typeof v !== 'object' || !v) return false;
   const s = v as Record<string, unknown>;
   return known(s.colour, COLOURS) && known(s.shadow, SHADOWS) && known(s.motion, MOTIONS)
+    && (s.loader === undefined || known(s.loader, LOADERS)) && (s.sound === undefined || s.sound === 'none' || known(s.sound, SOUNDS))
     && Number.isInteger(s.radius) && (s.radius as number) >= 0 && (s.radius as number) <= RADIUS_MAX && (s.dark === 'system' || s.dark === 'class');
 }
 
-/** What the person made in the three tools; null where they have not been yet. */
-export interface Own { colour: Settings | null; shadow: ShadowSettings | null; motion: MotionSet | null }
+/** What the person made in the other tools; null where they have not been yet. */
+export interface Own { colour: Settings | null; shadow: ShadowSettings | null; motion: MotionSet | null; loader: Look | null; sound: SoundSettings | null }
 export const loadOwn = (): Own => ({
   colour: readStored(COLOUR_KEY, isSettings), shadow: readStored(toolKey('shadow', 'draft'), isShadow), motion: readStored(toolKey('easing', 'draft'), isMotionSet),
+  loader: readStored(LOADER_KEY, isLook), sound: readStored(SOUND_KEY, isSounds),
 });
 
-export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'>; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy }
+export interface Kit { colour: Pick<Settings, 'colours' | 'grey' | 'keep' | 'notation'>; shadow: ShadowSettings; motion: MotionSet; radius: number; dark: DarkBy; loader: Look; /** null: no sounds. */ sound: SoundSettings | null }
 export function kitOf(set: KitSettings, own: Own): Kit {
   const hex = COLOURS.find((c) => c.id === set.colour)?.hex;
   return {
@@ -40,6 +46,9 @@ export function kitOf(set: KitSettings, own: Own): Kit {
     shadow: SHADOWS.find((p) => p.id === set.shadow)?.set ?? own.shadow ?? SHADOWS[0].set,
     motion: MOTIONS.find((p) => p.id === set.motion)?.set ?? own.motion ?? MOTIONS[0].set,
     radius: set.radius, dark: set.dark,
+    // The kit's own colour, whatever the loader was made in.
+    loader: { ...(LOADERS.some((l) => l.id === set.loader) ? { ...LOADER, id: set.loader as Look['id'] } : own.loader ?? LOADER), colour: 'var(--primary)' },
+    sound: (set.sound ?? 'none') === 'none' ? null : set.sound === 'own' ? own.sound ?? SOUND : { ...SOUND, character: set.sound as SoundSettings['character'] },
   };
 }
 
@@ -54,14 +63,27 @@ export function kitVars(kit: Kit, dark: boolean): Record<string, string> {
   ]);
 }
 
-export type KitFormat = 'css' | 'tailwind' | 'guide';
+export type KitFormat = 'css' | 'tailwind' | 'loader' | 'sounds' | 'guide';
 export const KIT_FORMATS: { id: KitFormat; label: string; file: string; mime: string; note: string }[] = [
   { id: 'css', label: 'CSS', file: 'design-kit.css', mime: 'text/css', note: 'Every variable in one file, for any website.' },
   { id: 'tailwind', label: 'Tailwind', file: 'design-kit.tailwind.css', mime: 'text/css', note: 'A Tailwind 4 theme: bg-primary, text-ink, shadow-lg, rounded-md, ease-enter and more.' },
+  { id: 'loader', label: 'Loader', file: 'loader.html', mime: 'text/html', note: 'The loader in your main colour, with its CSS. The ZIP has it as a React component too.' },
+  { id: 'sounds', label: 'Sounds', file: 'ui-sounds.js', mime: 'text/javascript', note: 'Makes the sounds in the browser: play(\'success\'). No audio files.' },
   { id: 'guide', label: 'AI guide', file: 'DESIGN.md', mime: 'text/markdown', note: 'What each variable is for, with the rules. Put it in your project and name it in CLAUDE.md or AGENTS.md.' },
 ];
 
+/** The formats this kit has: no sounds, no sounds file. */
+export const formatsOf = (kit: Kit) => KIT_FORMATS.filter((f) => f.id !== 'sounds' || kit.sound);
+
+/** Every file in the ZIP. */
+export const kitFiles = (kit: Kit): [name: string, text: string][] => [
+  ...formatsOf(kit).map((f): [string, string] => [f.file, kitCode(kit, f.id)]),
+  ['loader.tsx', loaderCode(kit.loader, 'react')],
+];
+
 export function kitCode(kit: Kit, format: KitFormat): string {
+  if (format === 'loader') return loaderCode(kit.loader, 'html');
+  if (format === 'sounds') return kit.sound ? soundCode(kit.sound, 'script') : '';
   const p = paletteOf(kit.colour), { notation } = kit.colour;
   if (format === 'css') {
     return `/* Colours */
@@ -116,6 +138,18 @@ ${shadowGuide(kit.shadow)}
 ## Motion
 
 ${easingGuide(kit.motion)}
+## Waiting
+
+- Show the loader from \`loader.html\` (or \`loader.tsx\` in React) when a wait is likely to pass half a second. It takes the text colour around it.
+- In a button, make it 18px beside the label, keep the width of the button, and say what is happening: “Saving”.
+- When you know how far along it is, show a progress bar instead. When you know the shape of what is coming, show a skeleton in \`fill\`.
+${kit.sound ? `
+## Sounds
+
+Import \`play\` from \`ui-sounds.js\`. Only these: ${included(kit.sound).map((x) => `\`${x.id}\``).join(', ')}.
+
+${soundCode(kit.sound, 'guide').split('\n').filter((l) => l.startsWith('- ')).join('\n')}
+` : ''}
 ## Building blocks
 
 - **Card:** \`surface\`, \`shadow-sm\`, \`radius-lg\`, text in \`ink\`.

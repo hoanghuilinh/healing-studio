@@ -14,7 +14,7 @@ import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS } from '@/lib/backgrounds';
-import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
@@ -56,7 +56,7 @@ export function ScreenshotTool() {
   const [logo, setLogo] = useState<LoadedImage | null>(null);
   // A template page opens the tool with ?template=<slug>: its settings over the person's own.
   const [template] = useState(() => templateBySlug(new URLSearchParams(location.search).get('template')));
-  const [shot, setShot] = useState<Shot>(() => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot }));
+  const [shot, setShot] = useState<Shot>(() => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot, ...askedBackground() }));
   useEffect(() => {
     if (!location.search) return;
     const from = new URLSearchParams(location.search).get('from');

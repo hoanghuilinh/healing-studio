@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { preload } from 'react-dom';
+import Link from 'next/link';
+import { LOADER_PAGES } from '@/data/loader-pages';
 import { siteUrl } from '@/lib/site';
 import { SiteFooter } from '../../gradients/site-header';
 import { LoaderLoader } from './loader';
@@ -85,6 +87,12 @@ export default function LoaderPage() {
             </div>
           </div>
         </div>
+        <h3 className="mt-10 text-lg font-semibold tracking-tight">All loaders</h3>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {LOADER_PAGES.map((p) => (
+            <li key={p.slug}><Link href={`/tools/loader/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{p.title.replace(/ generator$/, '')}</Link></li>
+          ))}
+        </ul>
       </section>
       <SiteFooter />
       {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}

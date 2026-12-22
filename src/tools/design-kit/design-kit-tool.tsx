@@ -13,7 +13,7 @@ import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { PRESETS as MOTIONS } from '@/tools/easing/easing';
 import { PRESETS as SHADOWS } from '@/tools/shadow/shadow';
-import { COLOURS, DEFAULTS, DRAFT_KEY, KIT_FORMATS, RADIUS_MAX, isKit, kitCode, kitOf, kitVars, loadOwn, type KitFormat, type KitSettings, type Own } from './kit';
+import { COLOURS, DEFAULTS, DRAFT_KEY, LOADERS, RADIUS_MAX, SOUNDS, formatsOf, isKit, kitCode, kitFiles, kitOf, kitVars, loadOwn, type KitFormat, type KitSettings, type Own } from './kit';
 import { Sample } from './sample';
 
 const DARK = [{ id: 'system', label: 'System' }, { id: 'class', label: '.dark class' }] as const;
@@ -46,19 +46,19 @@ export function DesignKitTool() {
   const update = (patch: Partial<KitSettings>) => setSet((s) => ({ ...s, ...patch }));
 
   const kit = useMemo(() => kitOf(set, own), [set, own]);
-  const f = KIT_FORMATS.find((x) => x.id === format)!;
-  const code = useMemo(() => kitCode(kit, format), [kit, format]);
+  const formats = formatsOf(kit), f = formats.find((x) => x.id === format) ?? formats[0];
+  const code = useMemo(() => kitCode(kit, f.id), [kit, f.id]);
   const light = useMemo(() => kitVars(kit, false), [kit]), dark = useMemo(() => kitVars(kit, true), [kit]);
   const mine = <T extends { id: string; label: string }>(list: readonly T[]) => [{ id: 'own', label: 'Yours' }, ...list.map(({ id, label }) => ({ id, label }))];
 
   const downloadAll = () => {
     const enc = new TextEncoder();
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(zip(KIT_FORMATS.map((x) => ({ path: x.file, data: enc.encode(kitCode(kit, x.id)) }))));
+    a.href = URL.createObjectURL(zip(kitFiles(kit).map(([path, text]) => ({ path, data: enc.encode(text) }))));
     a.download = 'design-kit.zip';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('Downloaded the kit: CSS, Tailwind and the AI guide');
+    toast(`Downloaded the kit: ${kitFiles(kit).length} files`);
   };
   const copyButton = (
     <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
@@ -73,6 +73,8 @@ export function DesignKitTool() {
       <Part title="Colours" tool="Colour scales" href="/tools/color-scale" own={!!own.colour}><Chips label="Colours" value={set.colour} options={mine(COLOURS)} onChange={(colour) => update({ colour })} /></Part>
       <Part title="Shadows" tool="Shadows" href="/tools/shadow" own={!!own.shadow}><Chips label="Shadows" value={set.shadow} options={mine(SHADOWS)} onChange={(shadow) => update({ shadow })} /></Part>
       <Part title="Motion" tool="Easing" href="/tools/easing" own={!!own.motion}><Chips label="Motion" value={set.motion} options={mine(MOTIONS)} onChange={(motion) => update({ motion })} /></Part>
+      <Part title="Loader" tool="Loaders" href="/tools/loader" own={!!own.loader}><Chips label="Loader" value={set.loader ?? 'own'} options={mine(LOADERS)} onChange={(loader) => update({ loader })} /></Part>
+      <Part title="Sounds" tool="UI sounds" href="/tools/ui-sounds" own={!!own.sound}><Chips label="Sounds" value={set.sound ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(SOUNDS)]} onChange={(sound) => update({ sound })} /></Part>
       <Slider label="Corners" value={set.radius / RADIUS_MAX} format={() => `${set.radius} px`} defaultValue={DEFAULTS.radius / RADIUS_MAX} onChange={(x) => update({ radius: Math.round(x * RADIUS_MAX) })} />
     </div>
   );
@@ -81,7 +83,7 @@ export function DesignKitTool() {
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Dark mode"><Chips label="Dark mode" value={set.dark} options={DARK} onChange={(d) => update({ dark: d })} /></Group>
       <Group title="Format">
-        <Chips label="Format" value={format} options={KIT_FORMATS} onChange={setFormat} />
+        <Chips label="Format" value={f.id} options={formats} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       <CodeBlock label={f.label} code={code} />
@@ -98,8 +100,8 @@ export function DesignKitTool() {
       <ToolLayout
         canvas={
           <div tabIndex={0} role="region" aria-label="Preview" className={`flex min-h-0 flex-1 gap-3 overflow-y-auto rounded-xl max-md:flex-col lg:flex-col xl:flex-row ${focusRing}`}>
-            <Sample title="Light" vars={light} />
-            <Sample title="Dark" vars={dark} />
+            <Sample title="Light" vars={light} loader={kit.loader} sound={kit.sound} />
+            <Sample title="Dark" vars={dark} loader={kit.loader} sound={kit.sound} />
           </div>
         }
         left={{ id: 'parts', label: 'Parts', node: partsPanel }}

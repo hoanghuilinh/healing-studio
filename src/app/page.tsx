@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { COLLECTIONS } from '@/data/collections';
 import { TOOLS, TOOL_GROUPS } from '@/data/tools';
 import { ToolCards } from '@/components/tool-cards';
+import { ToolSearch } from '@/components/tool-search';
 import { siteUrl } from '@/lib/site';
 import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
 
 export const metadata: Metadata = {
   title: 'Healing Studio: free design tools in your browser',
-  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid, an app icon maker, image effects, colour palettes from a picture, accessible colour scales, wallpapers, seamless patterns, a showcase video maker, a logo intro maker and a mockup studio. No sign-up, your files never leave your device.',
+  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid, an app icon maker, image effects, colour palettes from a picture, accessible colour scales, shadows, easing curves, loading animations, interface sounds, wallpapers, seamless patterns, a showcase video maker, a logo intro maker and a mockup studio. No sign-up, your files never leave your device.',
   alternates: { canonical: '/' },
 };
 
@@ -48,6 +49,7 @@ export default function Home() {
           Free design tools that run in your browser. No sign-up, nothing to install, and your files never leave your device.
         </p>
 
+        <ToolSearch>
         <nav aria-label="Kinds of tools" className="mt-6">
           <ul className="flex flex-wrap gap-2">
             {TOOL_GROUPS.map((g) => <li key={g.id}><a href={`#${g.id}`} className={pill}>{g.title}</a></li>)}
@@ -60,6 +62,7 @@ export default function Home() {
             <ToolCards tools={TOOLS.filter((t) => t.group === g.id)} priority={i === 0} />
           </section>
         ))}
+        </ToolSearch>
 
         <section aria-labelledby="for" className="mt-14">
           <h2 id="for" className="text-2xl font-semibold tracking-tight">Tools for your job</h2>
