@@ -56,9 +56,11 @@ export interface ToolPanel {
  * on the right. Below 1024px: the canvas sticks to the top, one tab per panel under it, and the
  * actions in a bar fixed to the bottom.
  */
-export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode; left: ToolPanel; right: ToolPanel[]; actions: ReactNode }) {
+export function ToolLayout({ canvas, left, right, actions, start = left.id }: { canvas: ReactNode; left: ToolPanel; right: ToolPanel[]; actions: ReactNode; /** The tab open at first. */ start?: string }) {
   const panels = [left, ...right];
-  const [tab, setTab] = useState(panels[0].id);
+  const [chosen, setTab] = useState(start);
+  // The panels may change with what the canvas shows.
+  const tab = panels.some((p) => p.id === chosen) ? chosen : start;
   const shown = (id: string) => (tab === id ? '' : 'max-lg:hidden');
   return (
     <main className={layout.main}>

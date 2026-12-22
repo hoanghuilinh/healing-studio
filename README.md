@@ -16,6 +16,7 @@ Free, open-source design tools that run in your browser. Make gradients, pattern
 | [Image effects](https://healingstudio.vercel.app/tools/image-effects) | Duotone, gradient map, halftone, grain, colour split and blur on your own pictures. |
 | [Image palette](https://healingstudio.vercel.app/tools/image-palette) | The colours of any picture as CSS, a Tailwind theme, design tokens, SVG or PNG, or opened as a gradient. |
 | [Colour scales](https://healingstudio.vercel.app/tools/color-scale) | A colour in eleven steps, 50 to 950, each made to meet a contrast ratio. CSS, Tailwind theme, design tokens or SVG. |
+| [Colour converter](https://healingstudio.vercel.app/tools/color-converter) | HEX, RGB, HSL, OKLCH, Lab, Display P3, SwiftUI, Compose: paste one, copy any other. Or a whole stylesheet at once, comments and all. |
 | [Wallpapers](https://healingstudio.vercel.app/tools/wallpaper) | One gradient as a wallpaper for phone, tablet and computer, each drawn at its exact size. JPG or PNG, in one ZIP. |
 | [Patterns](https://healingstudio.vercel.app/tools/pattern) | 14 patterns and 4 textures in your colours that repeat without a seam. SVG or PNG tile, CSS, or a 4K picture. |
 | [Shadows](https://healingstudio.vercel.app/tools/shadow) | Five smooth, layered shadows from one light, for light and dark mode. CSS, Tailwind theme, design tokens or an AI guide. |

@@ -28,7 +28,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - Vàng (`primary`) chỉ cho **một** nút chính mỗi màn hình (Export) và chấm báo "New". Trạng thái chọn dùng `foreground` (đen ở sáng, trắng ở tối).
 - **Ngoại lệ đã chốt:** màu của chính gradient (ô màu, vòng màu, thanh dải, ảnh xem trước) là dữ liệu người dùng, gắn bằng `style={{ background: hex }}`. Chữ trên ô màu nằm trên lớp nền mờ và chọn trắng hoặc đen bằng `wantsLightText()`. Vòng màu và tay nắm dải màu viết trong `globals.css` (`.stage-ring`, `.ramp-handle`); không đặt class tên `ring` (trùng utility của Tailwind).
 - Tương phản tối thiểu 4.5:1 cho mọi chữ. `--muted-foreground` ở chế độ sáng đã đậm hơn preset (0.51 thay vì 0.556) để đạt 4.5:1 trên `--muted`. Không làm nhạt chữ bằng `opacity`.
-- Font Inter. Cỡ chữ: 12 đến 13px cho nhãn, 14px nội dung, 15 đến 24px tiêu đề. Viết bằng rem (`text-xs`, `text-[0.8125rem]`), không px, để theo cỡ chữ người dùng đặt trong trình duyệt. Bề rộng cột, icon và mốc `max-[...]` cũng vậy; px chỉ cho viền, bo góc và khoảng cách nhỏ.
+- Font Inter. Cỡ chữ: 12 đến 13px cho nhãn, 14px nội dung, 15 đến 24px tiêu đề. Viết bằng rem (`text-xs`, `text-[0.8125rem]`), không px, để theo cỡ chữ người dùng đặt trong trình duyệt. Bề rộng cột, icon và mốc `max-[...]` cũng vậy; px chỉ cho viền, bo góc và khoảng cách nhỏ. Mã và mã màu dùng `font-mono` (font mã của máy). Ô nhập chữ trên màn hình cảm ứng luôn 16px (`globals.css`), nhỏ hơn thì iPhone phóng to cả trang.
 
 ## Thành phần
 

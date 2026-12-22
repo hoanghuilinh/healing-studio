@@ -48,6 +48,32 @@ test('on a small phone held on its side: the gradient tool has one header line a
   }
 });
 
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 760 } });
+
+  test('text fields have letters of 16px, or an iPhone zooms the page into them', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'WebKit on Linux says that there is no finger');
+    test.slow();
+    const small = () => page.locator('input:not([type=range], [type=checkbox], [type=radio], [type=file]), textarea').evaluateAll((all) => all.filter((e) => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.getAttribute('aria-label') ?? e.closest('label')?.textContent ?? e.id));
+    for (const path of ['/', ...PAGES, '/tools/color-converter/hex-to-oklch']) {
+      await page.goto(path);
+      for (let i = 0; i < await tabs(page).count(); i++) { await tabs(page).nth(i).click(); expect(await small(), path).toEqual([]); }
+      expect(await small(), path).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(375);
+    }
+    // In what opens on top as well.
+    await page.goto('/tools/shadow');
+    await page.getByRole('button', { name: 'Save and share' }).click();
+    await expect(page.getByRole('textbox', { name: 'Name of this version' })).toBeVisible();
+    expect(await small()).toEqual([]);
+    await page.goto('/tools/gradient');
+    await tabs(page).filter({ hasText: 'Colours' }).click();
+    await page.getByRole('button', { name: /^Edit / }).first().click();
+    await expect(page.getByRole('dialog').getByRole('textbox')).toBeVisible();
+    expect(await small()).toEqual([]);
+  });
+});
+
 test('on a phone held on its side: the panel is beside the picture, not under it', async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 740, height: 360 });

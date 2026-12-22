@@ -1,7 +1,8 @@
+import type { CSSProperties } from 'react';
 import { Slider as UiSlider } from '@/components/ui/slider';
 
 /** Labelled slider with its value. Double-click to reset; Shift + arrow keys take bigger steps. */
-export function Slider({ label, value, onChange, format, defaultValue, steps = 100 }: {
+export function Slider({ label, value, onChange, format, defaultValue, steps = 100, track }: {
   label: string;
   value: number; // 0..1
   onChange: (v: number) => void;
@@ -9,6 +10,8 @@ export function Slider({ label, value, onChange, format, defaultValue, steps = 1
   defaultValue?: number;
   /** How many units the range holds. One arrow key press moves one unit, so it must not be finer than the caller rounds to. */
   steps?: number;
+  /** A CSS gradient of what each place on it stands for. */
+  track?: string;
 }) {
   const text = format ? format(value) : `${Math.round(value * 100)}%`;
   return (
@@ -18,6 +21,8 @@ export function Slider({ label, value, onChange, format, defaultValue, steps = 1
         <span className="text-muted-foreground tabular-nums">{text}</span>
       </span>
       <UiSlider
+        className={track && 'hue [&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:h-3! [&_[data-slot=slider-track]]:bg-[image:var(--track)]'}
+        style={track ? { '--track': track } as CSSProperties : undefined}
         min={0}
         max={1}
         step={1 / steps}
