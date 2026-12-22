@@ -3,6 +3,7 @@
 import { asClass, asUtility } from '@/lib/css-rule';
 import { modes, type DarkBy } from '@/lib/dark-mode';
 import { readStored, toolKey } from '@/lib/storage';
+import { colourText } from '@/lib/tokens';
 import { paletteOf, roleCss, roleGuide, roleTailwind } from '@/tools/color-scale/roles';
 import { DRAFT_KEY as COLOUR_KEY, isSettings, loadSettings, type Settings } from '@/tools/color-scale/settings';
 import { PRESETS as MOTIONS, REDUCED, easingGuide, easingTheme, easingVars, isMotionSet, type MotionSet } from '@/tools/easing/easing';
@@ -80,10 +81,11 @@ export function kitVars(kit: Kit, dark: boolean): Record<string, string> {
   ]);
 }
 
-export type KitFormat = 'css' | 'tailwind' | 'loader' | 'sounds' | 'guide';
+export type KitFormat = 'css' | 'tailwind' | 'shadcn' | 'loader' | 'sounds' | 'guide';
 export const KIT_FORMATS: { id: KitFormat; label: string; file: string; mime: string; note: string }[] = [
   { id: 'css', label: 'CSS', file: 'design-kit.css', mime: 'text/css', note: 'Every variable in one file, for any website.' },
   { id: 'tailwind', label: 'Tailwind', file: 'design-kit.tailwind.css', mime: 'text/css', note: 'A Tailwind 4 theme: bg-primary, text-ink, shadow-lg, rounded-md, ease-enter and more.' },
+  { id: 'shadcn', label: 'shadcn/ui', file: 'design-kit.shadcn.css', mime: 'text/css', note: 'Colours and corners under the names shadcn/ui uses. Put it in place of :root and .dark in your globals.css, and every component follows.' },
   { id: 'loader', label: 'Loader', file: 'loader.html', mime: 'text/html', note: 'The loader in your main colour, with its CSS. The ZIP has it as a React component too.' },
   { id: 'sounds', label: 'Sounds', file: 'ui-sounds.js', mime: 'text/javascript', note: 'Makes the sounds in the browser: play(\'success\'). No audio files.' },
   { id: 'guide', label: 'AI guide', file: 'DESIGN.md', mime: 'text/markdown', note: 'What each variable is for, with the rules. Put it in your project and name it in CLAUDE.md or AGENTS.md.' },
@@ -108,7 +110,36 @@ ${kit.glass ? `
 ${modes(glassVars(kit.glass, false), glassVars(kit.glass, true), kit.dark)}
 ${write('glass', glassRule(kit.glass, 'var(--radius-lg)'))}` : ''}`;
 
+/** The kit's roles behind each name shadcn/ui uses. */
+const SHADCN: [name: string, role: string][] = [
+  ['background', 'page'], ['foreground', 'ink'], ['card', 'surface'], ['card-foreground', 'ink'], ['popover', 'surface'], ['popover-foreground', 'ink'],
+  ['primary', 'primary'], ['primary-foreground', 'on-primary'], ['secondary', 'fill'], ['secondary-foreground', 'ink'], ['muted', 'fill'], ['muted-foreground', 'ink-quiet'],
+  // Their accent is the quiet colour under the pointer, not a second brand colour.
+  ['accent', 'fill'], ['accent-foreground', 'ink'], ['destructive', 'danger'], ['border', 'line'], ['input', 'line-strong'], ['ring', 'focus'],
+  ['sidebar', 'surface'], ['sidebar-foreground', 'ink'], ['sidebar-primary', 'primary'], ['sidebar-primary-foreground', 'on-primary'], ['sidebar-accent', 'fill'], ['sidebar-accent-foreground', 'ink'],
+  ['sidebar-border', 'line'], ['sidebar-ring', 'focus'],
+];
+/** Steps of the main colour for charts: neighbours differ, and none fades into the page. */
+const CHART = { light: [600, 400, 800, 300, 500], dark: [400, 600, 200, 500, 300] };
+
+function shadcnCss(kit: Kit): string {
+  const p = paletteOf(kit.colour), grey = p.scales[p.scales.length - 1];
+  const lines = (mode: 'light' | 'dark') => [
+    ...SHADCN.map(([name, id]) => {
+      // Their components put muted text on muted too, where the quiet ink of light mode falls just short.
+      // The same for their destructive button: red text on a tenth of the same red.
+      const role = (of: string) => p.roles.find((r) => r.id === of)![mode].hex;
+      const hex = mode === 'dark' ? role(id) : name === 'muted-foreground' ? grey.shades.find((x) => x.step === 700)!.hex : name === 'destructive' ? role('danger-hover') : role(id);
+      return `${name}: ${colourText(hex, kit.colour.notation)}`;
+    }),
+    ...CHART[mode].map((step, i) => `chart-${i + 1}: ${colourText(p.scales[0].shades.find((x) => x.step === step)!.hex, kit.colour.notation)}`),
+  ];
+  // shadcn/ui turns dark mode on with a class, whatever the kit's other files do.
+  return `/* Goes in globals.css in place of :root and .dark. Keep the rest of that file. */\n${modes([...lines('light'), `radius: ${kit.radius}px`], lines('dark'), 'class')}`;
+}
+
 export function kitCode(kit: Kit, format: KitFormat): string {
+  if (format === 'shadcn') return shadcnCss(kit);
   if (format === 'loader') return loaderCode(kit.loader, 'html');
   if (format === 'sounds') return kit.sound ? soundCode(kit.sound, 'script') : '';
   const p = paletteOf(kit.colour), { notation } = kit.colour;
@@ -145,6 +176,8 @@ ${classes(kit, asUtility)}`;
 The look of this project: colours, shadows, corners and motion. The values live in \`design-kit.css\` (or \`design-kit.tailwind.css\` for Tailwind 4). Use the variables and do not add new values.
 
 With Tailwind, drop \`var(--…)\` and use the class: \`bg-primary text-on-primary\`, \`text-ink-quiet\`, \`border-line\`, \`shadow-lg\`, \`rounded-md\`, \`ease-enter duration-enter\`.
+With shadcn/ui, \`design-kit.shadcn.css\` has the same colours under its names: \`page\` is \`background\`, \`surface\` is \`card\`, \`ink\` is \`foreground\`, \`fill\` is \`muted\` and \`accent\`, \`line\` is \`border\`, \`danger\` is \`destructive\`.
+
 Dark mode ${kit.dark === 'class' ? 'is on when the `dark` class is on the `html` element.' : 'follows the system.'}
 
 ## Colours

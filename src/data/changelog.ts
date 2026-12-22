@@ -45,6 +45,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'improved', text: 'On a phone held on its side, every tool shows the picture and its controls next to each other.' },
       { tag: 'improved', text: 'On phones, the sliders of Loaders, UI sounds and Wallpapers have their handles again, and every tab of Mockup studio is on the screen.' },
       { tag: 'new', text: 'Favicon and app icon shows the Android icon cut to a circle, a squircle and a teardrop, so you see whether your logo fits.' },
+      { tag: 'new', text: 'Design kit exports a shadcn/ui theme: every colour its components read, for light and dark, from one brand colour.' },
       { tag: 'new', text: 'Pages for each file of the design kit: Tailwind theme, CSS design tokens and DESIGN.md for coding assistants.' },
       { tag: 'new', text: 'Four logo intros to start from: a YouTube intro, a logo reveal, a logo GIF that draws itself, and an outro for vertical video.' },
       { tag: 'new', text: 'Four pages for the image palette: Tailwind colours, CSS variables, the colours of a logo, and muted palettes.' },
