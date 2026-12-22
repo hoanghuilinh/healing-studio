@@ -1,29 +1,30 @@
-import type { Metadata } from 'next';
-import { preload } from 'react-dom';
 import Link from 'next/link';
+import { ToolPage } from '@/components/tool-page';
 import { STYLES } from '@/data/styles';
-import { siteUrl } from '@/lib/site';
-import { SiteFooter } from '../../gradients/site-header';
+import { pageMetadata } from '@/lib/seo';
 import { StudioLoader } from './studio-loader';
 
-const description = 'Free, open source gradient generator. Pick from 34 styles such as mesh, aurora, waves and grain, set your colours, then export PNG up to 5K (16-bit for Pro styles), SVG, CSS or video.';
+const description = 'Free gradient generator with 34 styles, from mesh and aurora to waves and grain. Set your colours, then export PNG up to 5K, SVG, CSS or video. Open source.';
 
-export const metadata: Metadata = {
-  title: 'Gradient generator · Healing Studio',
+export const metadata = { ...pageMetadata({
+  path: '/tools/gradient',
+  title: 'Gradient generator: mesh, aurora and more',
   description,
-  alternates: { canonical: '/tools/gradient' },
-  openGraph: {
-    title: 'Gradient generator · Healing Studio',
+  image: '/og/gradient-tool.jpg',
+  alt: 'Gradient generator over a violet aurora gradient',
+  shared: {
+    title: 'Gradient generator',
     description: '34 styles, from mesh and aurora to waves and grain. Export PNG up to 5K, CSS or video. Free and open source.',
-    url: '/tools/gradient',
-    images: [{ url: '/og/gradient-tool.jpg', width: 1200, height: 630, alt: 'Gradient generator over a violet aurora gradient' }],
   },
-};
+}), other: {
+  // What Claude reads when it looks for a tool like this one.
+  'claude:search': 'A free, open source gradient builder where you pick a style from a visual grid, set colours with draggable rings or a stop bar, and fine-tune with a few sliders. 34 WebGL styles such as flow, mesh, aurora, waves and conic, plus a gallery and palettes. Exports PNG images up to 5K, CSS and video, saves favourites, and shares links. Similar to a mesh gradient generator.',
+} };
 
 const STEPS = [
-  'Pick a style on the left: soft blends, lines, shapes or whole scenes.',
-  'Choose a palette, or click a colour to edit it. Drag the rings on the canvas to move each colour.',
-  'Shape the picture with the sliders on the right, then press Space to see it move.',
+  'Pick a style: soft blends, lines, shapes or whole scenes.',
+  'Choose a palette, or press a colour to edit it. Drag the rings on the canvas to move each colour.',
+  'Shape the picture with the sliders, then press play on the canvas to see it move.',
   'Press Export: PNG, JPG or WebP up to 5K, SVG, CSS, HTML, React, JSON or a looping video.',
 ];
 
@@ -35,65 +36,25 @@ const FAQ = [
   { q: 'Can I get the gradient as code?', a: 'Yes. The Code tab gives CSS to copy, plus a ready HTML page, a React component and JSON with every colour and dial.' },
 ];
 
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Healing Studio: gradient generator',
-    url: `${siteUrl}/tools/gradient`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    description,
-    image: `${siteUrl}/og/gradient-tool.jpg`,
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  },
-];
-
 export default function GradientTool() {
-  preload('/gradients/flow-gradient.webp', { as: 'image', fetchPriority: 'high' }); // the poster shown until the tool loads
   return (
-    <>
-      <StudioLoader />
-      {/* Plain text for people who scroll and for search engines, which see only the poster. */}
-      <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
-        <h2 id="about" className="text-2xl font-semibold tracking-tight">About the gradient generator</h2>
-        <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">
+    <ToolPage
+      slug="gradient" name="gradient generator" description={description} poster="/gradients/flow-gradient.webp" steps={STEPS} faq={FAQ}
+      about={{
+        title: 'About the gradient generator', how: 'How to make a gradient',
+        text: <>
           Healing Studio makes gradient backgrounds for websites, slides, wallpapers and social posts. Choose from {STYLES.length} styles,
           from mesh and aurora to waves, grain and the Pro styles Rang, Melt and Kasane. It is free, runs in your browser and needs no account.
-        </p>
-        <div className="mt-10 grid gap-10 lg:grid-cols-2">
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight">How to make a gradient</h3>
-            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
-              {STEPS.map((s) => <li key={s}>{s}</li>)}
-            </ol>
-            <p className="mt-6 text-[0.9375rem]">
-              <Link href="/gradients" className="font-semibold underline underline-offset-4">Browse all {STYLES.length} styles</Link>
-              <span className="text-muted-foreground"> with examples and tips.</span>
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight">Questions</h3>
-            <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
-              {FAQ.map((f) => (
-                <details key={f.q} className="px-4 py-3">
-                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-      <SiteFooter />
-      {/* On phones the studio's Save, Share and Export bar stays fixed at the bottom: keep the footer clear of it. */}
-      <div aria-hidden="true" className="h-20 lg:hidden" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-    </>
+        </>,
+        more: (
+          <p className="mt-6 text-[0.9375rem]">
+            <Link href="/gradients" className="font-semibold underline underline-offset-4">Browse all {STYLES.length} styles</Link>
+            <span className="text-muted-foreground"> with examples and tips.</span>
+          </p>
+        ),
+      }}
+    >
+      <StudioLoader />
+    </ToolPage>
   );
 }

@@ -18,7 +18,7 @@ type LookData = [colour: string, ground: string, weight: number, ms: number, cou
 type Copy = [intro: string, uses: string, question: string, answer: string];
 const page = (slug: string, id: LoaderId, name: string, looks: LookData[], [intro, uses, q, a]: Copy): LoaderPage => ({
   slug, id, intro, uses, tip: { q, a }, title: `${name} generator`,
-  description: `Free ${name.toLowerCase()} in your own color, size and speed. Copy the HTML and CSS, or download an animated SVG, a React component or a GIF. No JavaScript, no sign-up.`,
+  description: `Free ${name.toLowerCase()} in your own color, size and speed. Copy the HTML and CSS, or download an animated SVG, a React component or a GIF. No JavaScript.`,
   looks: looks.map(([colour, ground, weight, ms, count]) => {
     return { ground, look: { ...DEFAULTS, id, colour, weight, ms, count: count ?? DEFAULTS.count } };
   }),

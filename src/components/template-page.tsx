@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { siteUrl } from '@/lib/site';
+import { appFacts, faqFacts, shortTitle, wayFacts, type Question } from '@/lib/seo';
+import { Breadcrumb, Facts, Questions } from './page-parts';
 
 export interface TemplatePageProps {
   /** Words that differ when the page is not about a template. */
-  words?: { crumb: string; use: string; more: string };
+  words?: { use: string; more: string };
   /** Sections of its own, between the example and the steps. */
   children?: ReactNode;
   /** The tool the template belongs to. */
@@ -16,7 +17,7 @@ export interface TemplatePageProps {
   intro: string;
   uses: string;
   steps: string[];
-  faq: { q: string; a: string }[];
+  faq: Question[];
   /** The example: a picture, or something of its own in its place. */
   image?: { src: string; width: number; height: number };
   media?: ReactNode;
@@ -32,33 +33,12 @@ const cta = 'inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 te
  * tool starts in the browser and reads ?template= then.
  */
 export function TemplatePage(p: TemplatePageProps) {
-  const words = p.words ?? { crumb: 'Templates', use: 'Use this template', more: 'More templates' };
-  const jsonLd = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: `Healing Studio: ${p.title}`,
-      url: `${siteUrl}${p.tool.href}/${p.slug}`,
-      applicationCategory: 'DesignApplication',
-      operatingSystem: 'Any (web browser)',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      description: p.description,
-      image: `${siteUrl}${p.og}`,
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-    },
-  ];
+  const words = p.words ?? { use: 'Use this template', more: 'More templates' };
+  const path = `${p.tool.href}/${p.slug}`, way = [{ name: p.tool.name, path: p.tool.href }, { name: shortTitle(p.title), path }];
   return (
     <>
       <main className="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 lg:pt-12">
-        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
-          <a href={p.tool.href} className="underline-offset-2 hover:text-foreground hover:underline">{p.tool.name}</a>
-          <span aria-hidden="true"> / </span>
-          <span>{words.crumb}</span>
-        </nav>
+        <Breadcrumb way={way} />
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
           <div className="flex flex-col gap-4">
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.title}</h1>
@@ -70,7 +50,7 @@ export function TemplatePage(p: TemplatePageProps) {
           </div>
           {p.media ?? (p.image && <Image
             src={p.image.src}
-            alt={`Example: ${p.title.toLowerCase()} made with Healing Studio`}
+            alt={`${shortTitle(p.title)}: an example made with Healing Studio`}
             width={p.image.width}
             height={p.image.height}
             priority
@@ -91,14 +71,7 @@ export function TemplatePage(p: TemplatePageProps) {
           </div>
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">Questions</h2>
-            <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
-              {p.faq.map((f) => (
-                <details key={f.q} className="px-4 py-3">
-                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-                </details>
-              ))}
-            </div>
+            <Questions faq={p.faq} />
           </div>
         </section>
 
@@ -118,7 +91,7 @@ export function TemplatePage(p: TemplatePageProps) {
           </ul>
         </section>
       </main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <Facts of={[appFacts({ name: p.title, path, description: p.description, image: p.og }), wayFacts(way), faqFacts(p.faq)]} />
     </>
   );
 }

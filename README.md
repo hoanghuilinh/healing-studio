@@ -57,6 +57,7 @@ src/
     tool-poster.tsx        what stands in for a tool until its script has loaded
     background-picker.tsx  gradients and patterns as backgrounds, shared by the tools
     share-button.tsx       the share sheet of phones and tablets
+    tool-page.tsx          the page of a tool: the tool, and words about it below
     template-page.tsx      the page of one template of a tool
   tools/<tool>/          The other tools, a folder each (showcase also makes the logo intros)
   engine/                WebGL renderer, shaders, image and video export; pro/ holds the Pro styles
@@ -67,6 +68,7 @@ src/
     save.ts              Saving a file and naming it
     files.ts             ZIP, ICO and RGB PNG writers
     storage.ts           Per-tool local storage
+    seo.ts               Titles, descriptions, share cards and structured data of every page
   data/                  Styles, palettes, tools, templates, collections and page copy
   state/
     design.ts            The gradient design: its model, drafts, saves and share links
@@ -83,7 +85,7 @@ TypeScript reports anything missing.
 
 ### Adding a tool
 
-Put it in `src/tools/<name>/`, give it a page at `src/app/tools/<name>/` with a loader and its static text, add it to `src/data/tools.ts` (the home page, the collection pages and the structured data read from there), the sitemap and What's new, and draw its picture with `npm run images -- tools`.
+Put it in `src/tools/<name>/`, give it a page at `src/app/tools/<name>/` with a loader and its static text (`ToolPage`), add it to `src/data/tools.ts` (the home page, the collection pages, the sitemap and the structured data read from there) and What's new, and draw its picture with `npm run images -- tools`.
 
 ## Privacy
 

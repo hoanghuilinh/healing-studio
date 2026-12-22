@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { LOGO_INTRO_PAGES, logoIntroPageBySlug, type LogoIntroPage } from '@/data/logo-intro-pages';
 import { TemplatePage } from '@/components/template-page';
 import { VIDEO_SIZES } from '@/lib/motion/model';
+import { pageMetadata } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
 
 const TOOL = '/tools/logo-intro';
@@ -17,14 +18,13 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = logoIntroPageBySlug((await params).slug);
-  if (!t) return {};
-  return {
-    title: `${t.title} · Healing Studio`,
+  return t ? pageMetadata({
+    path: `${TOOL}/${t.slug}`,
+    title: t.title,
     description: t.description,
-    alternates: { canonical: `${TOOL}/${t.slug}` },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title: `${t.title} · Healing Studio`, description: t.description, url: `${TOOL}/${t.slug}`, images: [{ url: `/og/logo-intro-${t.slug}.jpg`, width: 1200, height: 630, alt: t.title }] },
-    twitter: { card: 'summary_large_image' },
-  };
+    image: `/og/logo-intro-${t.slug}.jpg`,
+    alt: t.title,
+  }) : {};
 }
 
 export default async function LogoIntroTemplatePage({ params }: { params: Promise<{ slug: string }> }) {

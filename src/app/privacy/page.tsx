@@ -1,16 +1,15 @@
-import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { pageMetadata } from '@/lib/seo';
 import { REPORT_URL } from '@/lib/site';
 import { SiteFooter, SiteHeader } from '../gradients/site-header';
 
-const description = 'Healing Studio runs in your browser: your files are not uploaded, there is no account and no cookie. What stays on your device, what is counted, and how to check it.';
-
-export const metadata: Metadata = {
-  title: 'Privacy · Healing Studio',
-  description,
-  alternates: { canonical: '/privacy' },
-  openGraph: { title: 'Privacy · Healing Studio', description, url: '/privacy', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Healing Studio over a gradient' }] },
-};
+export const metadata = pageMetadata({
+  path: '/privacy',
+  title: 'Privacy',
+  description: 'Healing Studio runs in your browser: no uploads, no account, no cookie. What stays on your device, what is counted, and how to check it yourself.',
+  image: '/og.jpg',
+  alt: 'Healing Studio over a gradient',
+});
 
 const Out = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} className="rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{children}</a>

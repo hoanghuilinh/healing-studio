@@ -226,6 +226,58 @@ test('every tool page shares its own address and picture', async ({ request }) =
   }
 });
 
+// A result on Google shows about 60 characters of a title and 160 of a description.
+test('every page fits a search result, and says where it is', async ({ request }) => {
+  const read = (t: string) => t.replace(/&(amp|quot|#x27|lt|gt);/g, (_, e: string) => ({ amp: '&', quot: '"', '#x27': "'", lt: '<', gt: '>' })[e]!);
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const pathOf = (url: string) => new URL(url).pathname;
+  const paths = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => pathOf(m[1])));
+  expect(paths.size).toBeGreaterThan(150);
+  const seen = new Set<string>();
+  for (const path of paths) {
+    const html = await (await request.get(path)).text();
+    const title = read(html.match(/<title>([^<]+)/)![1]), words = read(html.match(/<meta name="description" content="([^"]*)"/)![1]);
+    expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60);
+    expect(words.length, `${path}: ${words}`).toBeLessThanOrEqual(160);
+    expect(words.length, `${path}: ${words}`).toBeGreaterThan(80);
+    expect(seen.has(title) || seen.has(words), `${path} says the same as another page`).toBe(false);
+    seen.add(title).add(words);
+    expect(pathOf(html.match(/rel="canonical" href="([^"]+)"/)![1]), path).toBe(path);
+    if (path === '/' || path === '/privacy') continue;
+    // The way to the page, for search engines: from the home page, through pages that exist, to this one.
+    const facts = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]) as { '@type': string; itemListElement: { position: number; name: string; item: string }[] }[];
+    const way = facts.find((f) => f['@type'] === 'BreadcrumbList')!.itemListElement;
+    expect(way.map((w) => w.position), path).toEqual(way.map((_, i) => i + 1));
+    expect(pathOf(way[0].item), path).toBe('/');
+    expect(pathOf(way.at(-1)!.item), path).toBe(path);
+    for (const w of way) expect(paths.has(pathOf(w.item)), `${path} by way of ${w.item}`).toBe(true);
+    // The same words stand above the title of a page, but not on a tool, which fills the screen.
+    const shown = html.match(/<nav aria-label="Breadcrumb".*?<\/nav>/)?.[0];
+    if (shown) expect([...shown.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((m) => read(m[1].replace(/<[^>]+>/g, '')).replace(/^\//, '')), path).toEqual(way.map((w) => w.name));
+    else expect(path === '/gradients' || path.split('/').length === 3, path).toBe(true);
+  }
+});
+
+test('the pictures in the sitemap exist and are on their page; the icons of the site too', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  let pictures = 0;
+  for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const path = new URL(entry.match(/<loc>([^<]+)/)![1]).pathname, html = await (await request.get(path)).text();
+    for (const [, url] of entry.matchAll(/<image:loc>([^<]+)/g)) {
+      const picture = new URL(url).pathname;
+      expect(html.includes(picture) || html.includes(encodeURIComponent(picture)), `${picture} on ${path}`).toBe(true);
+      expect((await request.head(picture)).status(), picture).toBe(200);
+      pictures++;
+    }
+  }
+  expect(pictures).toBeGreaterThan(300);
+  for (const [icon, type] of [['/favicon.ico', 'image/x-icon'], ['/favicon.svg', 'image/svg+xml'], ['/apple-touch-icon.png', 'image/png']]) {
+    const res = await request.get(icon);
+    expect(res.status(), icon).toBe(200);
+    expect(res.headers()['content-type'], icon).toBe(type);
+  }
+});
+
 test('collection pages list the tools for one job; unknown ones are 404', async ({ page, request }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Free design tools for app makers' }).click();

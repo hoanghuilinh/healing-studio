@@ -9,28 +9,25 @@ import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
-const description = 'Free, open source design tools that run in your browser: a gradient generator with 34 styles, a screenshot studio, a logo grid, an app icon maker, image effects, a showcase video maker, a logo intro maker and a mockup studio.';
+const description = 'Free design tools in your browser: gradients, screenshots, mockups, app icons, palettes, shadows, loaders and more. No sign-up. Your files stay on your device.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: 'Healing Studio',
   description,
-  alternates: { canonical: '/' },
   // Google Search Console ownership check: set GOOGLE_SITE_VERIFICATION on Vercel to the
   // content of the meta tag Google gives, then deploy.
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
-  icons: { icon: '/favicon.svg' },
+  // Made by scripts/site-icons.mjs. The size keeps Chrome from taking the ICO over the SVG.
+  icons: { icon: [{ url: '/favicon.ico', sizes: '32x32' }, { url: '/favicon.svg', type: 'image/svg+xml' }], apple: '/apple-touch-icon.png' },
   openGraph: {
     type: 'website',
     siteName: 'Healing Studio',
     title: 'Healing Studio: free design tools in your browser',
-    description: 'Free, open source design tools for designers, starting with a gradient generator. No sign-up, your files stay on your device.',
+    description,
     images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Healing Studio over a gradient' }],
   },
   twitter: { card: 'summary_large_image' },
-  other: {
-    'claude:search': 'A free, open source gradient builder where you pick a style from a visual grid, set colours with draggable rings or a stop bar, and fine-tune with a few sliders. 34 WebGL styles such as flow, mesh, aurora, waves and conic, plus a gallery and palettes. Exports PNG images up to 5K, CSS and video, saves favourites, and shares links. Similar to a mesh gradient generator.',
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

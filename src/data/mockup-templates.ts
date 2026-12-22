@@ -18,7 +18,7 @@ export interface MockupTemplate {
 
 const t = (slug: string, scene: string, title: string, what: string, intro: string, uses: string, tip: { q: string; a: string }): MockupTemplate => ({
   slug, scene, title,
-  description: `Free ${title.toLowerCase()}: ${what} tilted in 3D on a gradient, with a soft shadow. Add your screenshot and download PNG, JPG or WebP. In your browser.`,
+  description: `Free ${title.toLowerCase()}: ${what}, tilted in 3D on a gradient. Add your picture and download PNG, JPG or WebP. No sign-up.`,
   intro, uses, faq: [tip, ...faqCommon],
 });
 
@@ -35,7 +35,7 @@ export const MOCKUP_TEMPLATES: MockupTemplate[] = [
     'Your website or web app on a laptop, tilted back and turned, with a soft shadow on a gradient.',
     'Website launches, SaaS landing pages, portfolio case studies and pitch decks.',
     { q: 'Which screenshot fits?', a: 'A desktop screenshot, about 16:10. Wider or taller ones are cropped to fill the screen from the top.' }),
-  t('laptop-and-phone-mockup', 'laptop-and-phone', 'Laptop and phone mockup', 'your design on a laptop and a phone together',
+  t('laptop-and-phone-mockup', 'laptop-and-phone', 'Laptop and phone mockup', 'your design on a laptop and a phone',
     'The same product on desktop and mobile in one picture: a laptop with a phone standing in front of it.',
     'Responsive design case studies, product pages and launch posts.',
     { q: 'Can I show different screens on each?', a: 'Yes. The first picture goes on the laptop, the second on the phone.' }),

@@ -4,6 +4,7 @@ import { preload } from 'react-dom';
 import { TemplatePage } from '@/components/template-page';
 import { EASING_PAGES, GLASS_PAGES, SCALE_PAGES, SHADOW_PAGES, SHIMMER_PAGES, SOUND_PAGES, type EasingPage, type GlassPage, type ScalePage, type ShadowPage, type ShimmerPage, type SoundPage } from '@/data/surface-pages';
 import { modes } from '@/lib/dark-mode';
+import { pageMetadata, shortTitle } from '@/lib/seo';
 import { contrast, ratioText } from '@/engine/color';
 import { colourCode } from '@/tools/color-scale/roles';
 import { stepOf } from '@/tools/color-scale/scale';
@@ -27,14 +28,13 @@ const TOOLS: Record<Kind, { name: string; more: string; pages: Page[]; note: str
   easing: { name: 'Easing', more: 'More motion', pages: EASING_PAGES, note: 'People who asked their device for less motion get almost none. In the tool you can copy it for Tailwind 4, Motion and SwiftUI too.' },
 };
 
-export function surfaceMetadata(tool: Kind, p: Page): Metadata {
-  const title = `${p.title}: free generator · Healing Studio`, url = `/tools/${tool}/${p.slug}`;
-  return {
-    title, description: p.description, alternates: { canonical: url },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title, description: p.description, url, images: [{ url: `/og/${tool}-${p.slug}.jpg`, width: 1200, height: 630, alt: p.title }] },
-    twitter: { card: 'summary_large_image' },
-  };
-}
+export const surfaceMetadata = (tool: Kind, p: Page): Metadata => pageMetadata({
+  path: `/tools/${tool}/${p.slug}`,
+  title: 'hue' in p ? `${shortTitle(p.title)}: hex codes, 50 to 950` : [`${p.title}: free generator`, `${p.title}, free`],
+  description: p.description,
+  image: `/og/${tool}-${p.slug}.jpg`,
+  alt: p.title,
+});
 
 /** A piece of interface made of glass. `small` leaves out what a thumbnail has no room for. */
 function Glass({ page, at, small }: { page: GlassPage; at: number; small?: boolean }) {
@@ -211,7 +211,7 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
     // The box stops every light on the page, with no script.
     <div className="has-[[data-pause]:checked]:[&_[data-shine]]:![animation-play-state:paused] has-[[data-pause]:checked]:[&_[data-dialog]]:!animate-none motion-reduce:[&_[data-shine]]:!animate-none">
       <TemplatePage
-        tool={{ name, href }} words={{ crumb: 'Examples', use: 'Open it in the tool', more }}
+        tool={{ name, href }} words={{ use: 'Open it in the tool', more }}
         slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} og={`/og/${tool}-${p.slug}.jpg`} steps={p.steps}
         faq={[...p.faq, { q: 'Can I use it in commercial work?', a: 'Yes. What you make is yours, with no watermark and no credit to give.' }]}
         media={
@@ -226,7 +226,7 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
             )}
           </div>
         }
-        others={pages.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: o.title.replace(/( in CSS|, 50 to 950)$/, ''), media: <span aria-hidden="true" className="block size-full"><Stage page={o} at={0} small /></span> }))}
+        others={pages.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), media: <span aria-hidden="true" className="block size-full"><Stage page={o} at={0} small /></span> }))}
       >
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">In other looks</h2>

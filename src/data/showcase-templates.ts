@@ -19,7 +19,7 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
   {
     slug: 'product-launch-video',
     title: 'Product launch video maker',
-    description: 'Free product launch video maker: your screenshots in a short launch video with titles, smooth motion and a moving gradient. Export MP4 for X and LinkedIn, in your browser.',
+    description: 'Free product launch video maker: your screenshots in a short video with titles, smooth motion and a moving gradient. MP4 for X and LinkedIn, no sign-up.',
     intro: 'A launch post that moves: a title card with your product name, then your best screens rising in one by one, each with a line about what it does.',
     uses: 'Launch posts on X, LinkedIn and Product Hunt, and the top of a landing page.',
     motion: {
@@ -41,7 +41,7 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
   {
     slug: 'app-walkthrough-video',
     title: 'App walkthrough video maker',
-    description: 'Free app walkthrough video maker: phone screenshots scroll and rise in a phone frame on a gradient, as a 9:16 story or a 16:9 video. MP4, WebM or GIF, in your browser.',
+    description: 'Free app walkthrough video maker: phone screenshots scroll and rise in a phone frame on a gradient, as a 9:16 story or a 16:9 video. MP4, WebM or GIF.',
     intro: 'Show how your app works in a few seconds: each screen appears in a phone, long screens scroll from top to bottom, and a title says what is happening.',
     uses: 'App Store previews, Instagram and TikTok stories, onboarding emails and README files.',
     motion: {

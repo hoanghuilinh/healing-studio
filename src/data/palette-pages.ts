@@ -50,7 +50,7 @@ export const PALETTE_PAGES: PalettePage[] = [
   },
   {
     slug: 'logo-color-extractor', title: 'Logo color extractor',
-    description: 'Free logo color extractor: the colors of a logo from an SVG or PNG, each read from a real pixel, as hex, CSS, Tailwind or design tokens. Transparent parts are left out. No upload.',
+    description: 'Free logo color extractor: the colors of a logo from an SVG or PNG, each read from a real pixel, as hex, CSS, Tailwind or design tokens. Nothing is uploaded.',
     intro: 'The colors of a logo, taken from real pixels of it. The see-through part does not count, and neither do the in-between tones along its edges.',
     uses: 'Brand guidelines, handover, matching a client.',
     looks: [look('/tools/sample-logo.svg', 'A logo with a gradient', { count: 4 }), look('/tools/sample-logo.svg', 'As design tokens', { count: 4, format: 'tokens' }), look(made('forms'), 'A soft rainbow', { count: 5 }), look(made('blocks'), 'Squares, light to dark', { count: 5, order: 'light' })],

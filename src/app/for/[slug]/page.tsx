@@ -5,7 +5,8 @@ import { COLLECTIONS, collectionBySlug } from '@/data/collections';
 import { examplesOf } from '@/data/examples';
 import { toolBySlug } from '@/data/tools';
 import { ToolCards } from '@/components/tool-cards';
-import { siteUrl } from '@/lib/site';
+import { Breadcrumb, Facts, Questions } from '@/components/page-parts';
+import { faqFacts, listFacts, pageMetadata, wayFacts } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '../../gradients/site-header';
 
 export function generateStaticParams() {
@@ -17,14 +18,7 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = collectionBySlug((await params).slug);
-  if (!c) return {};
-  return {
-    title: `${c.title} · Healing Studio`,
-    description: c.description,
-    alternates: { canonical: `/for/${c.slug}` },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title: c.title, description: c.description, url: `/for/${c.slug}`, images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Healing Studio' }] },
-    twitter: { card: 'summary_large_image' },
-  };
+  return c ? pageMetadata({ path: `/for/${c.slug}`, title: c.title, description: c.description, image: '/og.jpg', alt: 'Healing Studio' }) : {};
 }
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -42,27 +36,11 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
   if (!c) notFound();
   const tools = c.steps.map((s) => toolBySlug(s.tool));
   const others = COLLECTIONS.filter((o) => o.slug !== c.slug);
-  const jsonLd = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
-      name: c.title,
-      itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${siteUrl}${t.href}` })),
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-    },
-  ];
+  const way = [{ name: c.name, path: `/for/${c.slug}` }];
   return (
     <>
       <main className="mx-auto w-full max-w-[85rem] px-4 pt-8 sm:px-6 lg:pt-12">
-        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
-          <Link href="/" className="underline-offset-2 hover:text-foreground hover:underline">Tools</Link>
-          <span aria-hidden="true"> / </span>
-          <span>{c.name}</span>
-        </nav>
+        <Breadcrumb way={way} />
         <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{c.title}</h1>
         <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{c.intro}</p>
 
@@ -80,14 +58,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
           </div>
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">Questions</h2>
-            <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
-              {c.faq.map((f) => (
-                <details key={f.q} className="px-4 py-3">
-                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-                </details>
-              ))}
-            </div>
+            <Questions faq={c.faq} />
           </div>
         </section>
 
@@ -114,7 +85,7 @@ async function CollectionContent({ params }: { params: Promise<{ slug: string }>
           </ul>
         </section>
       </main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <Facts of={[wayFacts(way), listFacts(c.title, tools.map((t) => ({ name: t.name, path: t.href }))), faqFacts(c.faq)]} />
     </>
   );
 }

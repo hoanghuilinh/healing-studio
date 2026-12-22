@@ -1,15 +1,20 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FAMILIES } from '@/data/styles';
 import { STYLE_PAGES } from '@/data/style-pages';
+import { Facts } from '@/components/page-parts';
+import { listFacts, pageMetadata, wayFacts } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from './site-header';
 
-export const metadata: Metadata = {
-  title: 'Gradient styles: 34 free gradient generators · Healing Studio',
-  description: 'Mesh, aurora, waves, grain, glass and more: 34 gradient styles you can edit for free and export as PNG, CSS or video.',
-  alternates: { canonical: '/gradients' },
-};
+const way = [{ name: 'Gradient styles', path: '/gradients' }];
+
+export const metadata = pageMetadata({
+  path: '/gradients',
+  title: `Gradient styles: ${STYLE_PAGES.length} free generators`,
+  description: `Mesh, aurora, waves, grain, glass and more: ${STYLE_PAGES.length} gradient styles you can edit for free and export as PNG, CSS or video.`,
+  image: '/og/gradient-tool.jpg',
+  alt: 'Gradient generator over a violet aurora gradient',
+});
 
 export default function GradientsPage() {
   return (
@@ -41,6 +46,7 @@ export default function GradientsPage() {
         ))}
       </main>
       <SiteFooter />
+      <Facts of={[wayFacts(way), listFacts('Gradient styles', STYLE_PAGES.map((p) => ({ name: `${p.style.name} gradient`, path: `/gradients/${p.slug}` })))]} />
     </>
   );
 }

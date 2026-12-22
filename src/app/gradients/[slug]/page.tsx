@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { STYLE_PAGES, howToSteps, pageBySlug, paletteName } from '@/data/style-pages';
+import { Breadcrumb, Facts, Questions } from '@/components/page-parts';
+import { STYLE_PAGES, howToSteps, pageBySlug, paletteName, styleWord } from '@/data/style-pages';
+import { appFacts, faqFacts, pageMetadata, shortTitle, wayFacts } from '@/lib/seo';
 import { GRADIENT_TOOL, SiteFooter, SiteHeader } from '../site-header';
 
 
@@ -12,21 +14,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = pageBySlug((await params).slug);
-  if (!p) return {};
-  return {
-    title: `${p.title} · Healing Studio`,
+  return p ? pageMetadata({
+    path: `/gradients/${p.slug}`,
+    title: p.title,
     description: p.description,
-    alternates: { canonical: `/gradients/${p.slug}` },
-    openGraph: {
-      type: 'website',
-      siteName: 'Healing Studio',
-      title: `${p.title} · Healing Studio`,
-      description: p.description,
-      url: `/gradients/${p.slug}`,
-      images: [{ url: `/og/${p.slug}.jpg`, width: 1200, height: 630, alt: `${p.style.name} gradient` }],
-    },
-    twitter: { card: 'summary_large_image' },
-  };
+    image: `/og/${p.slug}.jpg`,
+    alt: `${p.style.name} gradient`,
+  }) : {};
 }
 
 // Plain links into the Studio: a full load, so it reads ?style= before it starts.
@@ -52,34 +46,13 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
   const s = p.style;
   const related = STYLE_PAGES.filter((o) => o.style.family === s.family && o.slug !== p.slug);
 
-  const jsonLd = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: `Healing Studio: ${p.title}`,
-      applicationCategory: 'DesignApplication',
-      operatingSystem: 'Any (web browser)',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      description: p.description,
-      image: `/og/${p.slug}.jpg`,
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-    },
-  ];
-
+  const path = `/gradients/${p.slug}`, way = [{ name: 'Gradient styles', path: '/gradients' }, { name: shortTitle(p.title), path }];
   const cta = 'inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
   return (
     <>
       <main className="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 lg:pt-12">
-        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
-          <Link href="/gradients" className="underline-offset-2 hover:text-foreground hover:underline">Gradient styles</Link>
-          <span aria-hidden="true"> / </span>
-          <span>{p.familyLabel}</span>
-        </nav>
+        <Breadcrumb way={way} />
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
           <div className="flex flex-col gap-4">
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.title}</h1>
@@ -101,7 +74,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
         </div>
 
         <section className="mt-14">
-          <h2 className="text-2xl font-semibold tracking-tight">More {s.name.toLowerCase()} gradients</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">More {styleWord(s)} gradients</h2>
           <p className="mt-1 text-sm text-muted-foreground">The same style with other palettes{p.variants.some((v) => v.soften) ? ', and one with Soften from the Finish dials' : ''}. Open one to edit every colour.</p>
           <ul className="mt-5 grid gap-5 sm:grid-cols-3">
             {p.variants.map((v) => (
@@ -124,14 +97,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
           </div>
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">Questions</h2>
-            <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
-              {p.faq.map((f) => (
-                <details key={f.q} className="group px-4 py-3">
-                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-                </details>
-              ))}
-            </div>
+            <Questions faq={p.faq} />
           </div>
         </section>
 
@@ -149,7 +115,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
           </ul>
         </section>
       </main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <Facts of={[appFacts({ name: p.title, path, description: p.description, image: `/og/${p.slug}.jpg` }), wayFacts(way), faqFacts(p.faq)]} />
     </>
   );
 }

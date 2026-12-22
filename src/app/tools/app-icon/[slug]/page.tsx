@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ICON_PAGES, iconImage, iconPageBySlug } from '@/data/icon-pages';
 import { TemplatePage } from '@/components/template-page';
 import { ADAPTIVE_FILES, filesFor } from '@/tools/app-icon/icon';
+import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
 
 const TOOL = '/tools/app-icon';
@@ -17,15 +18,13 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = iconPageBySlug((await params).slug);
-  if (!p) return {};
-  const title = `${p.title}, free · Healing Studio`;
-  return {
-    title,
+  return p ? pageMetadata({
+    path: `${TOOL}/${p.slug}`,
+    title: `${p.title}, free`,
     description: p.description,
-    alternates: { canonical: `${TOOL}/${p.slug}` },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title, description: p.description, url: `${TOOL}/${p.slug}`, images: [{ url: `/og/icon-${p.slug}.jpg`, width: 1200, height: 630, alt: p.title }] },
-    twitter: { card: 'summary_large_image' },
-  };
+    image: `/og/icon-${p.slug}.jpg`,
+    alt: p.title,
+  }) : {};
 }
 
 export default async function PlatformIconPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -49,10 +48,10 @@ async function IconContent({ params }: { params: Promise<{ slug: string }> }) {
   const faq = [...p.faq, { q: 'Is my logo uploaded?', a: 'No. The icons are drawn in your browser, and your logo never leaves your device.' }];
   return (
     <TemplatePage
-      tool={{ name: 'Favicon and app icon', href: TOOL }} words={{ crumb: 'By platform', use: 'Make your icon', more: 'For other platforms' }}
+      tool={{ name: 'Favicon and app icon', href: TOOL }} words={{ use: 'Make your icon', more: 'For other platforms' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={p.steps}
       image={iconImage(p.slug)} og={`/og/icon-${p.slug}.jpg`}
-      others={ICON_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: o.title.replace(/ generator$/, ''), image: iconImage(o.slug) }))}
+      others={ICON_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), image: iconImage(o.slug) }))}
     >
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">Start from another one</h2>
