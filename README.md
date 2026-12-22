@@ -17,6 +17,8 @@ Free, open-source design tools that run in your browser. Make gradients, frame s
 | [Colour scales](https://healingstudio.vercel.app/tools/color-scale) | A colour in eleven steps, 50 to 950, each made to meet a contrast ratio. CSS, Tailwind theme, design tokens or SVG. |
 | [Wallpapers](https://healingstudio.vercel.app/tools/wallpaper) | One gradient as a wallpaper for phone, tablet and computer, each drawn at its exact size. JPG or PNG, in one ZIP. |
 | [Patterns](https://healingstudio.vercel.app/tools/pattern) | 14 patterns and 4 textures in your colours that repeat without a seam. SVG or PNG tile, CSS, or a 4K picture. |
+| [Shadows](https://healingstudio.vercel.app/tools/shadow) | Five smooth, layered shadows from one light, for light and dark mode. CSS, Tailwind theme, design tokens or an AI guide. |
+| [Easing](https://healingstudio.vercel.app/tools/easing) | Curves and springs for things that enter, leave and move, played on real interface parts. CSS, Tailwind, Motion, SwiftUI or an AI guide. |
 | [Showcase video](https://healingstudio.vercel.app/tools/showcase-video) | Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles, transitions and a moving gradient. MP4, WebM or GIF, with three ready templates. |
 | [Logo intro](https://healingstudio.vercel.app/tools/logo-intro) | An SVG logo drawn line by line, or popping, wiping, shining or spinning in with its name. MP4, WebM or GIF. |
 

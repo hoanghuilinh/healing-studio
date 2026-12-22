@@ -17,6 +17,7 @@
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
 //   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
+//   public/tools/{shadow,easing}.webp       1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
@@ -493,6 +494,43 @@ if (!only.length || only.includes('tools') || only.includes('pattern')) {
       }
     }
   }));
+  await ctx.close();
+}
+
+// Shadows: the five levels, light over dark. Easing: the three curves of the Springy preset.
+if (!only.length || only.includes('tools') || only.includes('interface')) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/tools/shadow`);
+  await p.getByRole('button', { name: 'Deep' }).click();
+  const shadows = [];
+  for (const mode of ['light', 'dark']) shadows.push(await p.getByRole('button', { name: new RegExp(`Copy the ${mode} shadow`) }).evaluateAll((all) => all.map((b) => b.style.boxShadow)));
+  await p.goto(`${BASE}/tools/easing`);
+  await p.getByRole('button', { name: 'Playful' }).click();
+  const curves = [];
+  for (const role of ['Enter', 'Exit', 'Move']) {
+    await p.getByRole('button', { name: role, exact: true }).click();
+    curves.push([role, await p.getByRole('img', { name: `${role} curve` }).locator('path').nth(1).getAttribute('d')]);
+  }
+  const family = await p.evaluate(() => getComputedStyle(document.body).fontFamily);
+  const band = (list, page, card) => `<div style="background:${page};display:flex;gap:4vw;align-items:center;justify-content:center">${list.map((s) => `<i style="border-radius:1.6vw;background:${card};box-shadow:${s};zoom:1.6;width:7.5vw;height:7.5vw"></i>`).join('')}</div>`;
+  const pages = {
+    shadow: `<body style="margin:0;height:100vh;display:grid;grid-template-rows:1fr 1fr">${band(shadows[0], '#F6F6F7', '#fff')}${band(shadows[1], '#18181B', '#27272A')}`,
+    easing: `<body style="margin:0;height:100vh;display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;padding:3vw;box-sizing:border-box;background:#F6F6F7;font:600 1.6vw ${family.replace(/"/g, "'")}">${curves.map(([name, d], i) => `<div style="background:${['#3A5BFF', '#18181B', '#F0F0F2'][i]};color:${i === 2 ? '#18181B' : '#fff'};border-radius:1.6vw;padding:2vw;display:flex;flex-direction:column;min-width:0;min-height:0">${name}<svg viewBox="0 0 232 220" style="flex:1;min-height:0;width:100%"><path d="M12 65.5H220M12 154.5H220" stroke="currentColor" opacity=".3" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`).join('')}`,
+  };
+  for (const [slug, html] of Object.entries(pages)) {
+    for (const [w, h, type, file] of [[1600, 900, 'webp', `public/tools/${slug}.webp`], [1200, 630, 'jpeg', `public/og/${slug}-tool.jpg`]]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.setContent(html);
+      const png = (await p.screenshot()).toString('base64');
+      const out = await p.evaluate(async ([b64, tt]) => {
+        const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+        return c.toDataURL(`image/${tt}`, 0.88).split(',')[1];
+      }, [png, type]);
+      await writeFile(file, Buffer.from(out, 'base64'));
+    }
+  }
   await ctx.close();
 }
 
