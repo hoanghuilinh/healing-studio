@@ -1,8 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { siteUrl } from '@/lib/site';
 
 export interface TemplatePageProps {
+  /** Words that differ when the page is not about a template. */
+  words?: { crumb: string; use: string; more: string };
+  /** Sections of its own, between the example and the steps. */
+  children?: ReactNode;
   /** The tool the template belongs to. */
   tool: { name: string; href: string };
   slug: string;
@@ -25,6 +30,7 @@ const cta = 'inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 te
  * tool starts in the browser and reads ?template= then.
  */
 export function TemplatePage(p: TemplatePageProps) {
+  const words = p.words ?? { crumb: 'Templates', use: 'Use this template', more: 'More templates' };
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -49,7 +55,7 @@ export function TemplatePage(p: TemplatePageProps) {
         <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
           <a href={p.tool.href} className="underline-offset-2 hover:text-foreground hover:underline">{p.tool.name}</a>
           <span aria-hidden="true"> / </span>
-          <span>Templates</span>
+          <span>{words.crumb}</span>
         </nav>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
           <div className="flex flex-col gap-4">
@@ -57,7 +63,7 @@ export function TemplatePage(p: TemplatePageProps) {
             <p className="text-lg leading-relaxed text-muted-foreground">{p.intro}</p>
             <p className="text-sm text-muted-foreground"><strong className="font-semibold text-foreground">Good for:</strong> {p.uses}</p>
             <div className="mt-2 flex flex-wrap gap-3">
-              <a href={`${p.tool.href}?template=${p.slug}`} className={cta}>Use this template</a>
+              <a href={`${p.tool.href}?template=${p.slug}`} className={cta}>{words.use}</a>
             </div>
           </div>
           <Image
@@ -70,6 +76,8 @@ export function TemplatePage(p: TemplatePageProps) {
             className="mx-auto h-auto max-h-[70svh] w-auto rounded-2xl shadow-[0_0_0_1px_var(--border)]"
           />
         </div>
+
+        {p.children}
 
         <section className="mt-14 grid gap-10 lg:grid-cols-2">
           <div>
@@ -92,7 +100,7 @@ export function TemplatePage(p: TemplatePageProps) {
         </section>
 
         <section className="mt-14">
-          <h2 className="text-2xl font-semibold tracking-tight">More templates</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{words.more}</h2>
           <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {p.others.map((o) => (
               <li key={o.slug}>

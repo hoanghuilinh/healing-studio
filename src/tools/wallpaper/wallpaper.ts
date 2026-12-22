@@ -1,8 +1,8 @@
 // Wallpapers: the screen sizes, the settings, and the picture of the devices wearing them.
 import { luminance } from '@/engine/color';
 import type { StyleId } from '@/data/styles';
-import type { Design } from '@/state/design';
 import { renderToCanvas } from '@/engine/renderer';
+import { drawStill, isPatternBackground, type StillBackground } from '@/lib/pattern-backgrounds';
 
 export type Kind = 'phone' | 'tablet' | 'desktop';
 export interface Size { id: string; kind: Kind; label: string; w: number; h: number }
@@ -61,8 +61,8 @@ export const STILL: ReadonlySet<StyleId> = new Set<StyleId>(['kasane', 'linear',
 
 const SECONDS = 24;
 /** One wallpaper, at most as large as the graphics chip can draw. */
-export async function drawWallpaper(d: Design, w: number, h: number, set: Pick<WallSettings, 'moment' | 'dim' | 'start'>): Promise<HTMLCanvasElement> {
-  const c = await renderToCanvas(d, w, h, (set.start ?? 0) + set.moment * SECONDS);
+export async function drawWallpaper(bg: StillBackground, w: number, h: number, set: Pick<WallSettings, 'moment' | 'dim' | 'start'>): Promise<HTMLCanvasElement> {
+  const c = isPatternBackground(bg) ? await drawStill(bg, w, h) : await renderToCanvas(bg.design(), w, h, (set.start ?? 0) + set.moment * SECONDS);
   if (set.dim > 0) {
     const g = c.getContext('2d')!;
     g.fillStyle = `rgb(0 0 0 / ${set.dim})`;

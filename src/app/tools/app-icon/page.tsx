@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   'Drop your logo on the page, paste it, or press Choose logo. No logo yet? Type one to three letters.',
-  'Pick a gradient background on the left, then the size and colour of your logo.',
+  'Pick a gradient or a pattern as the background on the left, then the size and colour of your logo.',
   'Choose the shape for favicons and web icons: squircle, rounded, circle or square. Add a glass sheen if you like.',
   'Press Download all for one ZIP with favicon.ico, web, iOS, Android and macOS icons, plus the HTML to paste in your page.',
 ];

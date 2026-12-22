@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { BACKGROUNDS, DRAFT_BG, draftBackground } from '@/lib/backgrounds';
+import { BACKGROUNDS, DRAFT_BG } from '@/lib/backgrounds';
+import { findBackground, isPatternBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey, writeStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -26,9 +27,8 @@ export function WallpaperTool() {
     const q = new URLSearchParams(location.search), at = Number(q.get('at'));
     return q.get('from') === 'gradient' ? { ...saved, bg: DRAFT_BG, moment: 0, start: at >= 0 && at <= 1e6 ? at : 0 } : saved;
   });
-  const [draft] = useState(draftBackground);
-  const backgrounds = useMemo(() => (draft ? [draft, ...BACKGROUNDS] : BACKGROUNDS), [draft]);
-  const bg = backgrounds.find((b) => b.id === set.bg) ?? BACKGROUNDS[0];
+  const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
+  const bg = findBackground(offer, set.bg) ?? BACKGROUNDS[0];
   const [device] = useState(thisDevice);
   /** This screen first, unless it is one of the listed sizes: that one is then marked. */
   const same = device && SIZES.find((s) => s.w === device.w && s.h === device.h);
@@ -54,12 +54,11 @@ export function WallpaperTool() {
     // A short wait, so dragging a slider draws the last position and not every one on the way.
     const id = setTimeout(async () => {
       try {
-        const d = bg.design();
-        const draw = (k: Kind) => drawWallpaper(d, SCREENS[k].w, SCREENS[k].h, { moment, dim, start });
+        const draw = (k: Kind) => drawWallpaper(bg, SCREENS[k].w, SCREENS[k].h, { moment, dim, start });
         const next = { desktop: await draw('desktop'), tablet: await draw('tablet'), phone: await draw('phone') };
         if (live) setPics(next);
       } catch {
-        if (live) toast('The gradient could not be drawn');
+        if (live) toast('The background could not be drawn');
       }
     }, 60);
     return () => { live = false; clearTimeout(id); };
@@ -72,7 +71,7 @@ export function WallpaperTool() {
 
   const slug = bg.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const fileFor = async (s: Size) => {
-    const c = await drawWallpaper(bg.design(), s.w, s.h, { moment, dim, start });
+    const c = await drawWallpaper(bg, s.w, s.h, { moment, dim, start });
     const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), set.type === 'jpg' ? 'image/jpeg' : 'image/png', 0.95));
     const name = `${slug}-${s.id}-${c.width}x${c.height}.${set.type}`;
     c.width = c.height = 0; // gives the memory back at once: a 4K picture holds 33 MB
@@ -115,7 +114,11 @@ export function WallpaperTool() {
     </button>
   );
   const shuffleButton = (
-    <button className={btn} onClick={() => update({ bg: backgrounds[(backgrounds.indexOf(bg) + 1 + Math.floor(Math.random() * (backgrounds.length - 1))) % backgrounds.length].id, moment: Math.round(Math.random() * 100) / 100 })}>
+    <button className={btn} onClick={() => {
+      // Another of the same kind: gradients stay gradients, patterns stay patterns.
+      const others = (isPatternBackground(bg) ? offer.patterns : offer.gradients).filter((b) => b.id !== bg.id);
+      update({ bg: others[Math.floor(Math.random() * others.length)].id, moment: Math.round(Math.random() * 100) / 100 });
+    }}>
       <Icon name="shuffle" />Shuffle
     </button>
   );
@@ -123,7 +126,7 @@ export function WallpaperTool() {
   const lookPanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Look</h2>
-      {!STILL.has(bg.design().style) && (
+      {!isPatternBackground(bg) && !STILL.has(bg.design().style) && (
         <>
           <Slider label="Moment" value={set.moment} defaultValue={0} onChange={(v) => update({ moment: v })} />
           <p className="-mt-2 text-xs text-muted-foreground">The gradient moves. Pick the moment you like.</p>
@@ -191,7 +194,7 @@ export function WallpaperTool() {
             </div>
           </>
         }
-        left={{ id: 'background', label: 'Background', node: <BackgroundPicker backgrounds={backgrounds} value={bg.id} onPick={(id) => update({ bg: id })} hasDraft={!!draft} /> }}
+        left={{ id: 'background', label: 'Background', node: <BackgroundPicker {...pickerProps(offer)} value={bg.id} onPick={(id) => update({ bg: id })} /> }}
         right={[
           { id: 'look', label: 'Look', node: lookPanel },
           { id: 'sizes', label: 'Sizes', node: sizesPanel },

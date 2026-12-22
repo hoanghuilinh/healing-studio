@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  'Pick one of 34 gradients, press Shuffle, or use the one you made in the gradient tool.',
+  'Pick one of 34 gradients or a pattern, press Shuffle, or use the one you made in the gradient or Patterns tool.',
   'Drag Moment to choose a moment of a gradient that moves, and Darken if your icons need more contrast.',
   'Tick the screens you have. This device is already on the list at its own size.',
   'Download one picture, or all of them in a ZIP.',
