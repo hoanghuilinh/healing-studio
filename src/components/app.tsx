@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTheme } from '@/lib/theme';
-import { Brand } from './tool-shell';
+import { Brand } from './tool-poster';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, styleById, type StyleId } from '@/data/styles';

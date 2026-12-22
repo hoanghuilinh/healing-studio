@@ -30,6 +30,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'A page for each of the 12 loaders, moving, in four looks and with ready HTML and CSS.' },
       { tag: 'new', text: 'Design kit takes a loader and, if you like, sounds: both are in the ZIP and in the AI guide.' },
       { tag: 'new', text: 'Undo and redo in every tool, with the buttons at the top or Ctrl+Z (Cmd+Z on a Mac).' },
+      { tag: 'new', text: 'Save and share in every tool: keep up to 30 versions of your work on this device, with a name each.' },
       { tag: 'new', text: 'Copy link in Colour scales, Patterns, Shadows, Easing, Loaders and UI sounds: whoever opens it sees your settings, and nothing is stored on a server.' },
       { tag: 'new', text: 'Find a tool on the home page by name or by what you need, such as favicon or spinner.' },
       { tag: 'new', text: 'Patterns open straight in Screenshot studio, Wallpapers or the icon maker, already set as the background.' },

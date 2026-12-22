@@ -17,6 +17,7 @@ export function readStored<T>(key: string, check: (v: unknown) => v is T): T | n
   }
 }
 
-export function writeStored(key: string, value: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full or blocked */ }
+/** False when the storage is full or blocked. */
+export function writeStored(key: string, value: unknown): boolean {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }

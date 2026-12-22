@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { ToolPoster } from '@/components/tool-shell';
+import { ToolPoster } from '@/components/tool-poster';
 import { DesignKitTool } from '@/tools/design-kit/design-kit-tool';
 
 // Reads localStorage as soon as it renders: browser only.
