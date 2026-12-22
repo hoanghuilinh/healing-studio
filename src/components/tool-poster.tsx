@@ -18,13 +18,22 @@ export const NO_WEBGL = 'This tool needs WebGL, and your browser has it switched
 const NOT_STARTED = 'This tool did not start, because a part of the page is missing. Check your connection and reload. If that does not help, update your browser.';
 const NO_SCRIPT = 'This tool runs in your browser with JavaScript, which is switched off here. Switch it on and reload the page.';
 /**
- * Says that the tool did not start: when one of the page's scripts could not be fetched (nothing
- * starts then), or when it is still not there a while after everything has arrived. Written in old
+ * When one of the page's scripts could not be fetched, nothing starts. This asks for that script
+ * again, a few times, and the tool then starts on its own; meanwhile it says what is wrong, as it
+ * does when the tool is still not there a while after everything has arrived. Written in old
  * JavaScript, as it also has to run in browsers that cannot read the tool's own.
+ * Fetched before the script is added again: Safari keeps the failed answer, for a reload too,
+ * until the same address is asked for in another way.
  */
 const WATCH = `(function(){
-function say(){var n=document.getElementById('not-started');if(!n)return;n.hidden=false;document.getElementById('poster').removeAttribute('aria-busy');n.querySelector('button').onclick=function(){location.reload()}}
-addEventListener('error',function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&s.src.indexOf('/_next/static/')>0)say()},true);
+var d=document,tries={};
+function say(){var n=d.getElementById('not-started');if(!n)return;n.hidden=false;d.getElementById('poster').removeAttribute('aria-busy');n.querySelector('button').onclick=function(){location.reload()}}
+function again(src){
+var n=tries[src]=(tries[src]||0)+1;
+if(n>1||!window.fetch)say();
+if(n<8&&window.fetch)setTimeout(function(){fetch(src,{cache:'reload'}).then(function(r){if(!r.ok)throw 0;var s=d.createElement('script');s.src=src;d.head.appendChild(s)})['catch'](function(){again(src)})},400*Math.pow(2,n-1));
+}
+addEventListener('error',function(e){var s=e.target,src=s&&s.tagName==='SCRIPT'&&s.getAttribute('src');if(src&&src.indexOf('/_next/static/')===0&&d.getElementById('poster'))again(src)},true);
 addEventListener('load',function(){setTimeout(say,8000)});
 })()`;
 

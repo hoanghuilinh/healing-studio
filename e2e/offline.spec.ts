@@ -23,17 +23,33 @@ const small = (page: Page, canvas = 'main canvas') => page.locator(canvas).first
 });
 const apart = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
 
-test('a tool whose script does not arrive says so and offers to reload', async ({ page }) => {
+test('a tool whose scripts do not arrive says so, and Reload works once they can be fetched', async ({ page }) => {
   for (const [path, name] of [['/tools/gradient', 'Gradient generator'], ['/tools/loader', 'Loaders']]) {
-    await page.route(/\/_next\/static\/.*\.js/, (r) => r.abort());
+    page.removeAllListeners('request');
+    let away = true;
+    await page.route(/\/_next\/static\/.*\.js/, (r) => (away ? r.abort() : r.continue()));
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
     await expect(page.getByRole('alert').filter({ hasText: 'did not start' }), path).toBeVisible({ timeout: 15_000 });
-    await page.unrouteAll();
+    // Back only as the page loads again: the tool would otherwise start by itself, before the click.
+    page.on('request', (r) => { if (r.isNavigationRequest()) away = false; });
     await page.getByRole('button', { name: 'Reload' }).click();
-    await expect(page.getByRole('banner').getByRole('button').first(), path).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('button').first(), path).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('alert').filter({ hasText: 'did not start' })).toHaveCount(0);
+    await page.unrouteAll();
   }
+});
+
+test('a tool starts by itself when a script that was lost can be fetched again', async ({ page }) => {
+  const lost = new Map<string, number>();
+  await page.route(/\/_next\/static\/.*\.js/, (r) => {
+    const n = (lost.get(r.request().url()) ?? 0) + 1;
+    lost.set(r.request().url(), n);
+    return n > 2 ? r.continue() : r.abort();
+  });
+  await page.goto('/tools/loader');
+  await expect(page.getByRole('banner').getByRole('button').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('#poster')).toHaveCount(0);
 });
 
 test.describe('without JavaScript', () => {
