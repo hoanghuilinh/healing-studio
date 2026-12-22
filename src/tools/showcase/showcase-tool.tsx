@@ -16,6 +16,7 @@ import { strokeFrames } from '@/lib/motion/strokes';
 import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { logoIntroPageBySlug } from '@/data/logo-intro-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
@@ -88,7 +89,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const [theme, setTheme] = useTheme();
   const [uploads, setUploads] = useState<LoadedImage[]>([]);
   // A template page opens the tool with ?template=<slug>: the template's video replaces the draft.
-  const [template] = useState(() => (variant === 'showcase' ? showcaseTemplateBySlug(new URLSearchParams(location.search).get('template')) : undefined));
+  const [template] = useState(() => (variant === 'showcase' ? showcaseTemplateBySlug : logoIntroPageBySlug)(new URLSearchParams(location.search).get('template')));
   const [motion, setMotion, hist] = useDraft<Motion>(DRAFT_KEY, () => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? cfg.defaults(), isMotion);
   useEffect(() => {
     if (!location.search) return;

@@ -119,6 +119,11 @@ test('image effects: your own colours, in a duotone and in a gradient map', asyn
   await page.getByRole('button', { name: 'Add a colour' }).click();
   await expect.poll(() => at(1)).toEqual([255, 255, 255]);
 
+  // The button that goes away hands on the focus.
+  await page.getByRole('button', { name: 'Remove colour 1' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Add a colour' })).toBeFocused();
+  await page.getByRole('button', { name: 'Add a colour' }).press('Enter');
+
   await page.reload();
   await expect(page.getByRole('button', { name: 'Your own' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Remove colour 3' })).toBeVisible();

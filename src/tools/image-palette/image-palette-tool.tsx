@@ -238,7 +238,7 @@ export function ImagePaletteTool() {
             A mesh gradient with each colour where it sits on the picture{picks.length > MAX_COLOURS ? `, from the ${MAX_COLOURS} most used` : ''}.
           </p>
           <a className={`${btn} self-start`} href={`/tools/color-scale#c=${[...picks].sort((a, b) => b.share - a.share).slice(0, MAX_SCALES).map((p) => p.hex.slice(1)).join('-')}`}><Icon name="expand" />Make colour scales</a>
-          <p className="text-xs text-muted-foreground">Eleven steps of each colour, from 50 to 950, with contrast checked.</p>
+          <p className="text-xs text-muted-foreground">Eleven steps of each colour{picks.length > MAX_SCALES ? ` (the ${MAX_SCALES} most used)` : ''}, from 50 to 950, with contrast checked.</p>
         </div>
       )}
     </div>

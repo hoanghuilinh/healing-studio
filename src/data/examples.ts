@@ -10,21 +10,22 @@ import { EFFECT_PAGES } from './effect-pages';
 import { GRID_PAGES } from './grid-pages';
 import { ICON_PAGES } from './icon-pages';
 import { PALETTE_PAGES } from './palette-pages';
+import { LOGO_INTRO_PAGES } from './logo-intro-pages';
 import { WALLPAPER_PAGES } from './wallpaper-pages';
 import type { ToolSlug } from './tools';
 
 const PAGES: Partial<Record<ToolSlug, { slug: string; title: string; name?: string; uses?: string }[]>> = {
   screenshot: SCREENSHOT_TEMPLATES, 'showcase-video': SHOWCASE_TEMPLATES, mockup: MOCKUP_TEMPLATES,
-  'app-icon': ICON_PAGES, 'logo-grid': GRID_PAGES, 'image-effects': EFFECT_PAGES, 'image-palette': PALETTE_PAGES, wallpaper: WALLPAPER_PAGES, pattern: PATTERN_PAGES, loader: LOADER_PAGES, glass: GLASS_PAGES, shimmer: SHIMMER_PAGES, shadow: SHADOW_PAGES, easing: EASING_PAGES,
+  'app-icon': ICON_PAGES, 'logo-grid': GRID_PAGES, 'image-effects': EFFECT_PAGES, 'logo-intro': LOGO_INTRO_PAGES, 'image-palette': PALETTE_PAGES, wallpaper: WALLPAPER_PAGES, pattern: PATTERN_PAGES, loader: LOADER_PAGES, glass: GLASS_PAGES, shimmer: SHIMMER_PAGES, shadow: SHADOW_PAGES, easing: EASING_PAGES,
   'color-scale': SCALE_PAGES, 'ui-sounds': SOUND_PAGES,
 };
 
 /** The first few pages of a tool; none for a tool without. */
 export const examplesOf = (tool: ToolSlug, most = 5) => (PAGES[tool] ?? []).slice(0, most)
-  .map((p) => ({ href: `/tools/${tool}/${p.slug}`, find: `${p.name ?? ''} ${p.uses ?? ''}`.trim(), title: p.title.replace(/( generator| maker| in CSS|, 50 to 950)$/, '') }));
+  .map((p) => ({ href: `/tools/${tool}/${p.slug}`, full: p.title, find: `${p.title} ${p.name ?? ''} ${p.uses ?? ''}`.trim(), title: p.title.replace(/( generator| maker| in CSS|, 50 to 950)$/, '') }));
 
 /** Every example and gradient style, for the search on the home page. */
-export const ALL_EXAMPLES: { href: string; title: string; find: string }[] = [
+export const ALL_EXAMPLES: { href: string; title: string; full: string; find: string }[] = [
   ...(Object.keys(PAGES) as ToolSlug[]).flatMap((t) => examplesOf(t, Infinity)),
-  ...STYLES.map((s) => ({ href: `/gradients/${styleSlug(s)}`, title: `${s.name} gradient`, find: '' })),
+  ...STYLES.map((s) => ({ href: `/gradients/${styleSlug(s)}`, title: `${s.name} gradient`, full: `${s.name} gradient`, find: '' })),
 ];

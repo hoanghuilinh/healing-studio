@@ -62,7 +62,7 @@ export const GRID_PAGES: GridPage[] = [
     looks: [look('8 by 8', ['square'], { colour: 'blue' }), look('16 by 16', ['square'], { divisions: 16, opacity: 60 }), look('On dark', ['square', 'diagonals'], { paper: 'dark', colour: 'white', opacity: 55 }), look('With circles', ['square', 'circles'], { colour: 'ink', opacity: 50 })],
     steps: [add, 'Turn on Square grid and choose how many divisions.', 'Look for edges that sit just beside a line, and move them onto it in your drawing app.', last],
     faq: [
-      { q: 'How many divisions should I use?', a: 'Eight for a simple mark, sixteen for one with detail. For an icon, use its size in pixels, such as 24, so that each square is one pixel.' },
+      { q: 'How many divisions should I use?', a: 'Eight for a simple mark, sixteen for one with detail. More lines than that hide the logo.' },
       { q: 'Should every edge sit on a line?', a: 'No. Round and pointed shapes should reach a little past the line, or they look too small.' },
     ],
   },

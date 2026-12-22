@@ -24,6 +24,7 @@
 //   public/tools/effect-<page>.webp          pictures of each effect page, and public/og/ (`npm run images -- effect-pages`)
 //   public/tools/icon-<page>.webp            pictures of each platform page, public/og/icon- and grid- (`npm run images -- icon-pages`)
 //   public/tools/palette-<page>.webp         cards of each image palette page, and public/og/ (`npm run images -- palette-pages`)
+//   public/tools/logo-intro-<page>.webp      frames of each logo intro page, and public/og/ (`npm run images -- intro-pages`)
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
 //   public/og/pattern-tool.jpg               1200x630 share card for the patterns
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
@@ -573,6 +574,38 @@ if (!only.length || only.includes('tools') || only.includes('palette-pages')) {
       g.drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
       return c.toDataURL(`image/${tt}`, 0.86).split(',')[1];
     }, [src, w, h, type]), 'base64'));
+  }
+  await ctx.close();
+}
+
+// Logo intro pages: a large frame, three small ones, and a share card, with the tool's own sample logo.
+if (!only.length || only.includes('tools') || only.includes('intro-pages')) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/capture`);
+  await p.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
+  for (const t of await p.evaluate(() => window.captureIntros)) {
+    await p.goto(`${BASE}/tools/logo-intro?template=${t.slug}`);
+    await p.getByRole('button', { name: 'Play' }).waitFor();
+    await p.waitForTimeout(3500); // the lines of the logo are found a moment after the page opens
+    const frame = async (at, to, k, og) => {
+      await p.getByRole('slider', { name: 'Time' }).fill(String(at));
+      await p.waitForTimeout(600);
+      const out = await p.evaluate(([kk, share]) => {
+        const src = document.querySelector('canvas[aria-label="Video preview"]');
+        const c = document.createElement('canvas');
+        [c.width, c.height] = share ? [1200, 630] : [Math.round(src.width * kk), Math.round(src.height * kk)];
+        const g = c.getContext('2d'), put = (s) => g.drawImage(src, (c.width - src.width * s) / 2, (c.height - src.height * s) / 2, src.width * s, src.height * s);
+        g.imageSmoothingQuality = 'high';
+        if (share) { g.filter = 'blur(40px)'; put(Math.max(c.width / src.width, c.height / src.height) * 1.1); g.filter = 'none'; }
+        put(share ? Math.min(c.width / src.width, c.height / src.height) : kk);
+        return c.toDataURL(share ? 'image/jpeg' : 'image/webp', 0.86).split(',')[1];
+      }, [k, og]);
+      await writeFile(to, Buffer.from(out, 'base64'));
+    };
+    await frame(t.still, `public/tools/logo-intro-${t.slug}.webp`, 1, false);
+    await frame(t.still, `public/og/logo-intro-${t.slug}.jpg`, 1, true);
+    for (const [i, at] of t.frames.entries()) await frame(at, `public/tools/logo-intro-${t.slug}-${i + 1}.webp`, 0.6, false);
   }
   await ctx.close();
 }

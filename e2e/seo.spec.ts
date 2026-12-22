@@ -100,6 +100,9 @@ test('home page search: finds by other words, says when there is nothing, opens 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await box.fill('');
   await expect(page.getByRole('heading', { name: 'Interface and motion' })).toBeVisible();
+  // The whole title of an example page finds it.
+  await box.fill('duotone image maker');
+  await expect(page.getByRole('list', { name: 'Examples' }).getByRole('link', { name: 'Duotone image' })).toBeVisible();
   await box.fill('favicon');
   await box.press('Enter');
   await expect(page).toHaveURL(/\/tools\/app-icon$/);

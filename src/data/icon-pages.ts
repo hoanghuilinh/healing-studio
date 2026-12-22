@@ -24,7 +24,7 @@ export const ICON_PAGES: IconPage[] = [
     intro: 'Every icon a website needs, from one logo: the small one in the tab, the one on a phone\u2019s home screen, and the code that ties them together.',
     uses: 'Websites, blogs, web apps, documentation.',
     looks: [look('Letters on Silk', 'silk', 'Ok', { shape: 'rounded' }), look('One letter, circle', 'mesh', 'A', { shape: 'circle', logoSize: 70 }), look('One letter, square', 'sunrise', 'S', { shape: 'square', logoSize: 75, shadow: false }), look('Glass', 'flow', 'Go', { glass: true })],
-    steps: [place, 'Pick a background and a shape. Look at the 16 pixel preview: if you cannot read it there, use one letter.', 'Press Download all and copy the files of the web folder to the root of your site.', 'Paste the link tags from the HTML file into the head of your page.'],
+    steps: [place, 'Pick a background and a shape. A browser tab shows the icon at 16 pixels, where one letter reads better than three.', 'Press Download all and copy the files of the web folder to the root of your site.', 'Paste the link tags from the HTML file into the head of your page.'],
     faq: [
       { q: 'Do I still need favicon.ico?', a: 'It is a safe thing to have. Browsers ask for /favicon.ico when a page names no icon, and other programs do too. The file holds 16, 32 and 48 pixel versions.' },
       { q: 'Why does my new favicon not show?', a: 'Browsers keep favicons for a long time. Open /favicon.ico itself and reload it, or look in a private window.' },

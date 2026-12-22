@@ -17,7 +17,7 @@ export interface EffectPage {
 
 const PLAIN: Effects = { colour: 'none', duo: 'night-pink', palette: 'iridescent', blur: 0, chroma: 0, halftone: 0, grain: 0 };
 const look = (picture: 'lines' | 'balls' | 'mist' | 'skyline', label: string, set: Partial<Effects>) => ({ picture: `/gradients/${picture}-gradient.webp`, label, set: { ...PLAIN, ...set } });
-const last = 'Download a PNG, JPG or WebP at the size of your picture, or copy it.';
+const last = 'Download a PNG, JPG or WebP at the size of your picture, up to 6000 pixels, or copy it.';
 
 export const EFFECT_PAGES: EffectPage[] = [
   {
