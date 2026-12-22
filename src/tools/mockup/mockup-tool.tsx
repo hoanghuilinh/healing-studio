@@ -7,6 +7,7 @@ import { mockupTemplateBySlug } from '@/data/mockup-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
+import { NO_WEBGL, ToolPoster } from '@/components/tool-poster';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { whenIdle, type ImageType } from '@/engine/renderer';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
@@ -81,10 +82,11 @@ export function MockupTool() {
   const update = (patch: Partial<MockupSettings>) => setM((x) => ({ ...x, ...patch }));
   // The 3D renderer and the samples start once the page has appeared: the poster covers until then.
   const [ready, setReady] = useState(false);
+  const [noWebgl, setNoWebgl] = useState(false);
   useEffect(() => {
     let gl: Perspective | null = null;
     const cancel = whenIdle(() => {
-      gl = new Perspective();
+      try { gl = new Perspective(); } catch { setNoWebgl(true); return; }
       glRef.current = gl;
       setReady(true);
       Promise.all([sample('/tools/sample-desktop.webp'), sample('/tools/sample-phone.webp')])
@@ -248,6 +250,7 @@ export function MockupTool() {
     </div>
   );
 
+  if (noWebgl) return <ToolPoster name="Mockup studio" image="/tools/mockup.webp" note={NO_WEBGL} />;
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Mockup studio" history={hist} pictures theme={<ThemeButton theme={theme} onTheme={setTheme} />}>

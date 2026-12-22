@@ -18,6 +18,8 @@ export default defineConfig({
     },
     // Safari's engine: rendering, exports and shortcuts. Accessibility runs once, in Chromium.
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /a11y/ },
+    // Firefox: that every tool opens and its files are right.
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /(downloads|no-webgl)\.spec/ },
   ],
   webServer: {
     command: 'npx next start -p 4173',

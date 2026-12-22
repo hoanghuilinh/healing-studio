@@ -31,6 +31,7 @@ jobs:
           - { name: chromium-1, browser: chromium, shard: 1/2 }
           - { name: chromium-2, browser: chromium, shard: 2/2 }
           - { name: webkit, browser: webkit, shard: 1/1 }
+          - { name: firefox, browser: firefox, shard: 1/1 }
     name: e2e ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7
@@ -40,8 +41,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: WebGL in software, which Firefox takes from the system
+        if: matrix.browser == 'firefox'
+        run: sudo apt-get install -y xvfb libegl1 libgl1 libgl1-mesa-dri
       - run: npm run build
-      - run: npm run test:e2e -- --fully-parallel --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
+      - run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a' || '' }} npm run test:e2e -- --fully-parallel --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

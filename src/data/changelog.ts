@@ -43,6 +43,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
       { tag: 'new', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
       { tag: 'improved', text: 'On a phone held on its side, every tool shows the picture and its controls next to each other.' },
+      { tag: 'improved', text: 'Showcase video, Logo intro and Mockup say what to do when the browser has WebGL switched off.' },
       { tag: 'improved', text: 'In Safari, blur now works everywhere: Image effects, Soften, the Focus logo intro and the shadow under a mockup.' },
       { tag: 'improved', text: 'A blurred picture in Image effects keeps solid edges.' },
       { tag: 'improved', text: 'In Safari, Mockup, Screenshot and Image effects no longer offer WebP: Safari made a PNG and called it WebP.' },
