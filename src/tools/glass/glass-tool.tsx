@@ -10,7 +10,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { glassPageBySlug } from '@/data/surface-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
-import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
 import { DRAFT_KEY, GLASS_FORMATS, PRESETS, RANGES, filterOf, glassCode, isGlass, readingOf, surfaceOf, type Dial, type GlassFormat, type GlassSettings } from './glass';
@@ -88,7 +88,7 @@ export function GlassTool() {
   const css = behind === 'own' && picture ? `center / cover url("${picture.url}")` : (BEHIND.find((b) => b.id === behind) ?? BEHIND[0]).css;
 
   const copyButton = (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );

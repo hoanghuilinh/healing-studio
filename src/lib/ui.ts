@@ -6,8 +6,16 @@ const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 /** Secondary action (Save, Share). */
 export const btn = `inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3.5 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50 ${focus}`;
 
-/** The one primary action per screen (Export). Its icon goes when there is no room (see `narrow` below). */
-export const btnPrimary = `inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap max-[20rem]:px-3 max-[20rem]:[&>svg]:hidden rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:brightness-95 disabled:opacity-60 ${focus}`;
+/** The one primary action per screen (Export). Its icon goes when there is no room (see `layout` below). */
+export const btnPrimary = `inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap max-[20rem]:px-3 max-[22.5rem]:[&>svg]:hidden rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:brightness-95 disabled:opacity-60 ${focus}`;
+
+/**
+ * For the bar at the bottom of a phone (`layout.actions`), which holds up to four buttons in one row.
+ * `barWords`: an icon and a <span> of words, without the icon on a narrow phone, and the icon alone on
+ * the narrowest. `barIcon`: the icon alone on every phone; its words, max-sm:sr-only, show from 640px.
+ */
+export const barWords = `${btn} max-[20rem]:w-9 max-[20rem]:justify-center max-[20rem]:px-0 max-[20rem]:[&>span]:sr-only min-[20rem]:max-[23.375rem]:[&>svg]:hidden`;
+export const barIcon = `${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0 max-[20rem]:w-9`;
 
 /** Icon-only button; always give it an aria-label. */
 export const iconBtn = `inline-grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 ${focus}`;
@@ -32,7 +40,7 @@ export const focusRing = focus;
 export const layout = {
   main: 'flex flex-1 flex-col pb-20 side:grid side:grid-cols-2 side:grid-rows-[auto_1fr] lg:grid lg:min-h-0 lg:grid-cols-[16.5rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)] lg:pb-0',
   canvas: 'z-20 flex flex-col gap-3 bg-background p-3 max-lg:sticky max-lg:top-0 max-lg:h-[46svh] side:col-start-1 side:row-span-2 side:h-[calc(100svh-7.25rem)] side:gap-2 lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4',
-  actions: 'fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 overflow-x-auto border-t border-border bg-card/95 px-3 py-2.5 backdrop-blur [scrollbar-width:none] max-[20rem]:gap-1 max-[20rem]:px-2 lg:hidden',
+  actions: 'fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 overflow-x-auto border-t border-border bg-card/95 px-3 py-2.5 backdrop-blur [scrollbar-width:none] max-[22.5rem]:gap-1.5 max-[20rem]:gap-1 max-[20rem]:px-2 lg:hidden',
   tabs: 'sticky top-[46svh] z-20 flex gap-1 overflow-x-auto border-y border-border bg-background px-3 py-2.5 [scrollbar-width:none] side:top-0 side:col-start-2 side:row-start-1 side:border-l side:border-t-0 lg:hidden',
   left: 'tool-panel bg-card p-4 side:col-start-2 side:row-start-2 side:border-l side:border-border lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-border',
   right: 'tool-panel bg-card side:col-start-2 side:row-start-2 side:border-l side:border-border lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l lg:border-border',

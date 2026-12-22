@@ -2,6 +2,7 @@ import { buildFrag, VERT } from './shader';
 import { hexToLab, lightness } from './color';
 import type { StyleId } from '../data/styles';
 import { centerOf, finishOf, paramsOf, type Design } from '../state/design';
+import { canvasBlob } from '../lib/save';
 import { isProStyle, loadProPaint, proPaint, whenProPaint, type ProPaint } from './pro/load';
 
 // Copies a picture onto the canvas (Rang is drawn by the original code on a 2D canvas first).
@@ -229,7 +230,7 @@ export async function renderToBlob(d: Design, width: number, height: number, tim
     const k = Math.min(1, max / Math.max(width, height));
     r.render(d, Math.round(width * k), Math.round(height * k), time);
     r.check();
-    return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
+    return await canvasBlob(canvas, type);
   } finally {
     r.dispose();
   }

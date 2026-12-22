@@ -47,7 +47,16 @@ export interface WallSettings {
   type: 'jpg' | 'png';
   sizes: string[];
 }
-export const defaultWall = (bg: string): WallSettings => ({ bg, moment: 0, dim: 0, screen: true, type: 'jpg', sizes: [THIS_DEVICE, 'iphone-pro', 'android', 'ipad-11', 'macbook-14', '4k'] });
+/**
+ * The sizes ticked first. On a phone or tablet: its own screen, for one picture and not a ZIP; a page
+ * about another kind of screen keeps its sizes. On a computer: those of the page, or one of each kind.
+ */
+export const firstSizes = (page?: { kind: Kind; sizes: string[] }) => {
+  const d = thisDevice();
+  if (d && d.kind !== 'desktop' && (!page || page.kind === d.kind)) return [SIZES.find((s) => s.w === d.w && s.h === d.h)?.id ?? THIS_DEVICE];
+  return page?.sizes ?? [THIS_DEVICE, 'iphone-pro', 'android', 'ipad-11', 'macbook-14', '4k'];
+};
+export const defaultWall = (bg: string): WallSettings => ({ bg, moment: 0, dim: 0, screen: true, type: 'jpg', sizes: firstSizes() });
 export function isWall(v: unknown): v is WallSettings {
   if (typeof v !== 'object' || !v) return false;
   const s = v as Record<string, unknown>;

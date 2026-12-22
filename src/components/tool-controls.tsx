@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon';
 import { ratioText } from '@/engine/color';
 import { ColorPicker } from '@/components/color-picker';
 import { copyText } from '@/lib/copy';
+import { saveBlob } from '@/lib/save';
 import { chip, focusRing } from '@/lib/ui';
 import { addRecent, loadRecent } from '@/state/recent';
 
@@ -81,9 +82,5 @@ export function Reads({ label, ratio, children }: { label: string; ratio: number
 export { copyText };
 
 export function downloadText(text: BlobPart, file: string, mime: string) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: mime }));
-  a.download = file;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  saveBlob(new Blob([text], { type: mime }), file);
 }

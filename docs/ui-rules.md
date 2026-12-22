@@ -11,6 +11,8 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
   - Phải 320px (Inspector): Colours, Adjust, Effects, luôn hiện.
 - **Studio, dưới 1024px**: canvas dính trên cùng (46svh), dòng tiêu đề nằm dưới canvas. Ngay dưới là 3 tab Style / Colours / Adjust (cũng dính), chỉ hiện một bảng. Thanh hành động dính dưới đáy: Save, Share (nút icon), Export.
 - **Công cụ khác** (`/tools/<tên>`, dùng `ToolHeader` và `ToolLayout` trong `src/components/tool-shell.tsx`): header gồm logo (về `/`; trên điện thoại chỉ còn ô logo), dấu `/`, h1 là tên công cụ, nút sáng tối, rồi hành động của công cụ (nút vàng là hành động chính, ví dụ Download). Bố cục giống Studio: từ 1024px 3 cột (trái 264px, canvas, phải 320px gồm các khối xếp chồng); dưới 1024px canvas dính trên (46svh), mỗi khối một tab, thanh hành động dính đáy. Mỗi khối có h2; nhóm con h3. Dưới công cụ là phần giới thiệu tĩnh (h2 "About...", cách làm, câu hỏi) cho người cuộn xuống và cho Google.
+- **Thanh hành động dưới đáy** (`layout.actions`): tối đa 4 nút trên một hàng, vừa cả màn 320px. Nút có chữ dùng `barWords` (màn hẹp bỏ icon, rất hẹp chỉ còn icon), nút copy dùng `barIcon`, nút chia sẻ là `ShareButton` (tự ẩn trên máy tính), nút chính là `btnPrimary`.
+- **Sáng tối** theo thiết bị cho tới khi người dùng bấm nút đổi.
 - **Header trang tĩnh** (trang chủ, `/gradients`, trang mẫu): logo, nav Tools / Styles, nút vàng "Make a gradient" trừ khi trang đã có nút chính riêng (trang chủ, trang mẫu). Công cụ mới chỉ thêm vào trang chủ, không thêm tab.
 - **Công cụ có chuyển động** (Showcase video, Logo intro) mở ở trạng thái dừng trên một khung đẹp, bấm Play mới chạy, như trình phát video: không tự chạy khi trang đang mở và với người cần giảm chuyển động.
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
@@ -42,6 +44,8 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 | Hộp thoại | `Dialog` shadcn (`src/components/ui/dialog.tsx`). Export là hộp thoại 3 tab Image / Video / CSS (`export-dialog.tsx`) |
 | Chọn màu | `ColorPicker` trong Popover, mở từ ô màu ở Inspector hoặc bấm (không kéo) vòng màu trên canvas: vùng bão hoà/độ sáng (phím mũi tên), thanh hue, ô hex, ống hút màu (Chrome, Edge), màu gần đây (`gs-recent-v1`) |
 | Thanh trượt | `Slider` trong `inspector.tsx` (shadcn, có số bên phải, nhấp đúp để về mặc định, Shift + mũi tên bước 10%) |
+| Lưu file | `saveBlob`, `canvasBlob`, `fileSlug` trong `src/lib/save.ts` |
+| Chia sẻ file trên điện thoại | `ShareButton`; với video: `toast(..., shareAction([file]))` |
 | Ô đánh dấu | `checkbox` trong `src/lib/ui.ts`, hoặc `Check` (có chú thích) trong `tool-controls.tsx` |
 | Icon | `<Icon name>` từ `src/components/icon.tsx` (sprite [HL] Icons) |
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
+import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { lightness, rgbToHex } from '@/engine/color';
 import { readStored, toolKey } from '@/lib/storage';
@@ -11,7 +12,7 @@ import { useTheme } from '@/lib/theme';
 import { copyText } from '@/lib/copy';
 import { useSample } from '@/lib/sample';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { barIcon, barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { MAX_SCALES } from '@/tools/color-scale/scale';
 import { MAX_COLOURS, MIN_COLOURS, defaultDesign, encodeShare, evenStops } from '@/state/design';
@@ -21,6 +22,7 @@ import { findColours } from './find';
 import { COUNTS, DEFAULTS, LOOKS, ORDERS, isSettings, type Settings } from './settings';
 import { FORMATS, colourText, drawCard, toCode } from '@/lib/tokens';
 import { nameAll } from '@/lib/colour-names';
+import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 
 const DRAFT_KEY = toolKey('image-palette', 'draft');
 const PREVIEW_MAX = 1200;
@@ -139,19 +141,13 @@ export function ImagePaletteTool() {
 
   const format = FORMATS.find((f) => f.id === set.format)!;
   const code = set.format === 'png' || !swatches.length ? null : toCode(swatches, set.format, set.notation);
+  const baseName = `${fileSlug(picture?.name ?? 'sample', 'picture')}-palette`;
+  /** The picture with its colours beside it. */
+  const card = () => canvasBlob(drawCard(source!.image, source!.w, source!.h, swatches, 1600, 1200, getComputedStyle(document.body).fontFamily || 'sans-serif'));
   const download = async () => {
     if (!source || !swatches.length) return;
     try {
-      const blob = code !== null ? new Blob([code], { type: format.mime }) : await new Promise<Blob>((res, rej) => {
-        const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
-        drawCard(source.image, source.w, source.h, swatches, 1600, 1200, family).toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), 'image/png');
-      });
-      const name = (picture?.name ?? 'sample').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'picture';
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${name}-palette.${format.file}`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      saveBlob(code !== null ? new Blob([code], { type: format.mime }) : await card(), `${baseName}.${format.file}`);
       toast(`Downloaded ${swatches.length} colours as ${format.label}`);
     } catch {
       toast('Export failed. Try another format.');
@@ -167,15 +163,16 @@ export function ImagePaletteTool() {
   };
 
   const chooseButton = (short: boolean) => (
-    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short && !picture ? 'Add a picture' : undefined}>
-      <Icon name="image" />{picture ? 'Replace' : short ? 'Add' : 'Choose picture'}
+    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()} aria-label={short && !picture ? 'Add a picture' : undefined}>
+      <Icon name="image" /><span>{picture ? 'Replace' : short ? 'Add' : 'Choose picture'}</span>
     </button>
   );
   const copyButton = (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(swatches.map((s) => colourText(s.hex, set.notation)).join('\n'), 'Colours copied')} disabled={!swatches.length} aria-label="Copy all colours" title="Copy all colours">
+    <button className={barIcon} onClick={() => copyText(swatches.map((s) => colourText(s.hex, set.notation)).join('\n'), 'Colours copied')} disabled={!swatches.length} aria-label="Copy all colours" title="Copy all colours">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
+  const shareButton = <ShareButton label="Share the picture with its colours" disabled={!source || !swatches.length} make={async () => [{ blob: await card(), name: `${baseName}.png` }]} />;
   const downloadButton = (
     <button className={btnPrimary} onClick={download} disabled={!swatches.length}><Icon name="download" />Download</button>
   );
@@ -263,7 +260,7 @@ export function ImagePaletteTool() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Image palette" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
-        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+        <div className="flex gap-2 max-lg:hidden">{shareButton}{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
@@ -313,7 +310,7 @@ export function ImagePaletteTool() {
           { id: 'palette', label: 'Palette', node: palettePanel },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
-        actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
+        actions={<>{chooseButton(true)}<div className="flex-1" />{shareButton}{copyButton}{downloadButton}</>}
       />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">

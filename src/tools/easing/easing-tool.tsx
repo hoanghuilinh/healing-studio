@@ -11,7 +11,7 @@ import { easingPageBySlug } from '@/data/surface-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary } from '@/lib/ui';
+import { barIcon, btn, btnPrimary } from '@/lib/ui';
 import { CurveEditor } from './curve-editor';
 import { BOUNCE_MAX, CURVES, EASING_FORMATS, MS_MAX, MS_MIN, PRESETS, ROLES, Y_MAX, Y_MIN, easingCode, easingCss, isMotionSet, lengthOf, type Curve, type EasingFormat, type Motion, type MotionSet, type RoleId } from './easing';
 import { Samples } from './samples';
@@ -52,7 +52,7 @@ export function EasingTool() {
   const shape = CURVES.find((c) => c.curve.every((x, i) => x === m.curve[i]));
 
   const copyButton = (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );

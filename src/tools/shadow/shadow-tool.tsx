@@ -11,7 +11,7 @@ import { shadowPageBySlug } from '@/data/surface-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, btnPrimary, focusRing } from '@/lib/ui';
 import { LEVELS, PRESETS, RANGES, SHADOW_FORMATS, isShadow, layersOf, shadowCode, shadowCss, type Dial, type ShadowFormat, type ShadowSettings } from './shadow';
 
 const DRAFT_KEY = toolKey('shadow', 'draft');
@@ -76,7 +76,7 @@ export function ShadowTool() {
   const preset = PRESETS.find((p) => (Object.keys(p.set) as (keyof ShadowSettings)[]).every((k) => p.set[k] === set[k]));
 
   const copyButton = (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );

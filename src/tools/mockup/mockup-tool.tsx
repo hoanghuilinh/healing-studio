@@ -9,6 +9,7 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { NO_WEBGL, ToolPoster } from '@/components/tool-poster';
+import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { whenIdle, type ImageType } from '@/engine/renderer';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
@@ -23,8 +24,9 @@ import { openPicture } from '@/lib/sample';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { barIcon, barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { canvasBlob, saveBlob } from '@/lib/save';
 
 const DRAFT_KEY = toolKey('mockup', 'draft');
 // The preview shows at most about 650 css px wide: 1000 stays sharp on 2x screens and opens faster.
@@ -145,20 +147,17 @@ export function MockupTool() {
     const bitmap = await drawStill(bg, size.w, size.h, { soft: 0.5 });
     drawMockup(ctx, size.w, size.h, m, bitmap, (it) => pictureFor(it, added, samples), gl);
     if (gl.lost) throw new Error('The browser stopped drawing.');
-    return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
+    return canvasBlob(c, type);
   };
   const fileName = () => `mockup-${m.scene}`;
+  const fileType = IMAGE_FORMATS.find((x) => x.id === format)!;
+  const makeFile = async () => ({ blob: await renderFull(format), name: `${fileName()}.${fileType.ext}` });
   const download = async () => {
     setBusy(true);
     try {
-      const f = IMAGE_FORMATS.find((x) => x.id === format)!;
-      const blob = await renderFull(format);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${fileName()}.${f.ext}`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast(`Downloaded ${size.w}×${size.h} ${f.label}`);
+      const { blob, name } = await makeFile();
+      saveBlob(blob, name);
+      toast(`Downloaded ${size.w}×${size.h} ${fileType.label}`);
     } catch (e) {
       toast(whyFailed(e, 'Export failed. Try another format.'));
     } finally {
@@ -183,15 +182,16 @@ export function MockupTool() {
   };
 
   const chooseButton = (short: boolean) => (
-    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short ? 'Add a picture' : undefined}>
-      <Icon name="image" />{short ? 'Add' : 'Add picture'}
+    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()} aria-label={short ? 'Add a picture' : undefined}>
+      <Icon name="image" /><span>{short ? 'Add' : 'Add picture'}</span>
     </button>
   );
   const copyButton = canCopyPicture && (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={waiting} aria-label="Copy image" title="Copy image">
+    <button className={barIcon} onClick={copyImage} disabled={waiting} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
+  const shareButton = <ShareButton label="Share picture" disabled={waiting} make={async () => [await makeFile()]} />;
   const downloadButton = <button className={btnPrimary} onClick={download} disabled={waiting}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
 
   const scenesPanel = (
@@ -259,7 +259,7 @@ export function MockupTool() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Mockup studio" history={hist} pictures theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
-        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+        <div className="flex gap-2 max-lg:hidden">{shareButton}{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
@@ -283,7 +283,7 @@ export function MockupTool() {
           { id: 'background', label: 'Background', node: <BackgroundPicker {...pickerProps(offer)} value={m.bg} onPick={(id) => update({ bg: id })} /> },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
-        actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
+        actions={<>{chooseButton(true)}<div className="flex-1" />{shareButton}{copyButton}{downloadButton}</>}
       />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">

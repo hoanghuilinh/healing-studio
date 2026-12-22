@@ -10,7 +10,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { shimmerPageBySlug } from '@/data/surface-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
-import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';
 import { useDraft } from '@/state/draft';
 import { DRAFT_KEY, KINDS, PAGE, RANGES, SHIMMER_FORMATS, coloursOf, framesOf, imageOf, isShimmer, kindById, loopOf, readingOf, shimmerCode, type Dial, type ShimmerFormat, type ShimmerSettings } from './shimmer';
 
@@ -67,7 +67,7 @@ export function ShimmerTool() {
   const reads = { light: readingOf(set, false), dark: readingOf(set, true) };
 
   const copyButton = (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );

@@ -50,7 +50,7 @@ async function WallpaperContent({ params }: { params: Promise<{ slug: string }> 
     `Open the ${styleOf(p.looks[0].bg)} gradient in the tool, or start from one of the others above.`,
     'Drag Moment until you like the shape, and turn up Darken if icons or labels need it.',
     `Check the sizes: ${sizes.map((s) => s.label).join(', ')} ${sizes.length > 1 ? 'are' : 'is'} ticked for you.`,
-    'Download the picture, or all of them in one ZIP.',
+    p.kind === 'desktop' ? 'Download the picture, or all of them in one ZIP.' : `Download the picture. On the ${p.kind} itself, only its own screen is ticked, and the share button sends it to Photos or another app.`,
   ];
   return (
     <TemplatePage

@@ -12,7 +12,8 @@ import { soundPageBySlug } from '@/data/surface-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';
+import { saveBlob } from '@/lib/save';
 import { playSounds, stopSounds } from './play';
 import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, RATE, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, outline, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
 
@@ -56,18 +57,14 @@ export function UiSoundsTool() {
 
   const downloadAll = () => {
     const enc = new TextEncoder();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(zip([
+    saveBlob(zip([
       ...kept.map((x) => ({ path: `wav/${x.id}.wav`, data: wav(soundOf(set, x.id)) })),
       ...SOUND_FORMATS.map((x) => ({ path: x.file, data: enc.encode(soundCode(set, x.id)) })),
-    ]));
-    a.download = 'ui-sounds.zip';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    ]), 'ui-sounds.zip');
     toast(`Downloaded ${kept.length} sounds, the script and the AI guide`);
   };
   const copyButton = (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );

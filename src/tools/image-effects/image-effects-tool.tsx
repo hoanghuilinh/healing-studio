@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ColourField } from '@/components/tool-controls';
+import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { PALETTES } from '@/data/palettes';
 import type { ImageType } from '@/engine/renderer';
@@ -16,8 +17,9 @@ import { effectPageBySlug } from '@/data/effect-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useSample } from '@/lib/sample';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { barIcon, barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { DUOTONES, MAX_MAP, OWN, applyEffects, defaultEffects, duoOf, isEffects, mapOf, type Effects } from './effects';
 
 const DRAFT_KEY = toolKey('image-effects', 'draft');
@@ -117,22 +119,20 @@ export function ImageEffectsTool() {
       g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.drawImage(c, 0, 0);
       c = flat;
     }
-    const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
+    const blob = await canvasBlob(c, type);
     return { blob, w, h };
   };
-  const baseName = () => (picture?.name ?? 'sample').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'image';
+  const baseName = () => fileSlug(picture?.name ?? 'sample', 'image');
+
+  const fileType = IMAGE_FORMATS.find((x) => x.id === format)!;
+  const makeFile = async () => ({ ...await renderFull(format), name: `${baseName()}-effects.${fileType.ext}` });
 
   const download = async () => {
     setBusy(true);
     try {
-      const f = IMAGE_FORMATS.find((x) => x.id === format)!;
-      const { blob, w, h } = await renderFull(format);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${baseName()}-effects.${f.ext}`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast(`Downloaded ${w}×${h} ${f.label}`);
+      const { blob, name, w, h } = await makeFile();
+      saveBlob(blob, name);
+      toast(`Downloaded ${w}×${h} ${fileType.label}`);
     } catch {
       toast('Export failed. Try a smaller size.');
     } finally {
@@ -152,7 +152,7 @@ export function ImageEffectsTool() {
     try {
       const s = Math.min(1, 2048 / Math.max(source.w, source.h));
       const c = applyEffects(source.image, Math.round(source.w * s), Math.round(source.h * s), fx);
-      const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), 'image/png'));
+      const blob = await canvasBlob(c);
       if (!(await handOffImage(blob, `${baseName()}-effects.png`))) { toast('The picture is too large to pass on. Download it instead.'); return; }
       // A full load: the screenshot studio reads ?from= when it starts.
       window.location.assign(new URL('/tools/screenshot?from=image-effects', window.location.href));
@@ -164,15 +164,16 @@ export function ImageEffectsTool() {
   };
 
   const chooseButton = (short: boolean) => (
-    <button className={`${btn} whitespace-nowrap`} onClick={() => fileRef.current?.click()} aria-label={short && !picture ? 'Add a picture' : undefined}>
-      <Icon name="image" />{picture ? 'Replace' : short ? 'Add' : 'Choose picture'}
+    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()} aria-label={short && !picture ? 'Add a picture' : undefined}>
+      <Icon name="image" /><span>{picture ? 'Replace' : short ? 'Add' : 'Choose picture'}</span>
     </button>
   );
   const copyButton = canCopyPicture && (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy || !source} aria-label="Copy image" title="Copy image">
+    <button className={barIcon} onClick={copyImage} disabled={busy || !source} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
+  const shareButton = <ShareButton label="Share picture" disabled={busy || !source} make={async () => [await makeFile()]} />;
   const downloadButton = (
     <button className={btnPrimary} onClick={download} disabled={busy || !source}>
       <Icon name="download" />{busy ? 'Working…' : 'Download'}
@@ -297,7 +298,7 @@ export function ImageEffectsTool() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
       <ToolHeader name="Image effects" history={hist} pictures theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
-        <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
+        <div className="flex gap-2 max-lg:hidden">{shareButton}{copyButton}{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
@@ -320,7 +321,7 @@ export function ImageEffectsTool() {
           { id: 'texture', label: 'Texture', node: texturePanel },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
-        actions={<>{chooseButton(true)}<div className="flex-1" />{copyButton}{downloadButton}</>}
+        actions={<>{chooseButton(true)}<div className="flex-1" />{shareButton}{copyButton}{downloadButton}</>}
       />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">

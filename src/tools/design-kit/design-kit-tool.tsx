@@ -14,7 +14,8 @@ import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { kitPageBySlug } from '@/data/kit-pages';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';
+import { saveBlob } from '@/lib/save';
 import { PRESETS as MOTIONS } from '@/tools/easing/easing';
 import { PRESETS as SHADOWS } from '@/tools/shadow/shadow';
 import { COLOURS, DEFAULTS, DRAFT_KEY, LOADERS, RADIUS_MAX, SOUNDS, formatsOf, isKit, kitCode, kitFiles, kitOf, kitVars, loadOwn, type KitFormat, type KitSettings, type Own } from './kit';
@@ -59,15 +60,11 @@ export function DesignKitTool() {
 
   const downloadAll = () => {
     const enc = new TextEncoder();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(zip(kitFiles(kit).map(([path, text]) => ({ path, data: enc.encode(text) }))));
-    a.download = 'design-kit.zip';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    saveBlob(zip(kitFiles(kit).map(([path, text]) => ({ path, data: enc.encode(text) }))), 'design-kit.zip');
     toast(`Downloaded the kit: ${kitFiles(kit).length} files`);
   };
   const copyButton = (
-    <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
