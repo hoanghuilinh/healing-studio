@@ -32,7 +32,7 @@ const Both: [RoleId, RoleId] = ['move', 'move'];
 
 function Tile({ name, uses, children }: { name: string; uses: string; children: ReactNode }) {
   return (
-    <figure className="flex min-h-36 min-w-0 flex-col overflow-hidden rounded-xl bg-muted lg:min-h-0">
+    <figure className="keep-colours flex min-h-36 min-w-0 flex-col overflow-hidden rounded-xl bg-muted lg:min-h-0">
       <div aria-hidden="true" className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 lg:[zoom:1.4]">{children}</div>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-2 px-3 pb-2.5 text-xs"><span className="font-medium">{name}</span><span className="text-muted-foreground">{uses}</span></figcaption>
     </figure>

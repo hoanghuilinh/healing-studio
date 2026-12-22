@@ -127,7 +127,7 @@ export function UiSoundsTool() {
               <button key={x.id} aria-pressed={picked === x.id} onClick={() => { setPicked(x.id); play([[x.id, 0]]); }}
                 className={`flex min-h-24 min-w-0 flex-col justify-between gap-1 rounded-xl border bg-card p-3 text-left ${picked === x.id ? 'border-foreground' : 'border-border hover:bg-muted'} ${focusRing}`}>
                 <span className="flex items-center gap-1.5 text-sm font-medium"><Icon name="media-play" size={14} />{x.name}{set.tweaks[x.id]?.off && <span className="ml-auto text-xs font-normal text-muted-foreground">Left out</span>}</span>
-                <svg viewBox="0 0 112 40" aria-hidden="true" className={`max-h-16 w-full ${playing === x.id ? 'text-foreground' : 'text-foreground/40'}`} preserveAspectRatio="xMinYMid meet"><path d={lines[x.id]} stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" /></svg>
+                <svg viewBox="0 0 112 40" aria-hidden="true" className={`max-h-16 w-full ${playing === x.id ? '' : 'opacity-40'}`} preserveAspectRatio="xMinYMid meet"><path d={lines[x.id]} stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" /></svg>
                 <span className="text-xs text-muted-foreground max-sm:sr-only">{x.use}</span>
               </button>
             ))}

@@ -173,7 +173,7 @@ test('video export: MP4 and WebM frame by frame, a seamless loop by default; it 
   await dialog.getByText('WebM', { exact: true }).click();
   await dialog.getByRole('button', { name: 'Download WebM' }).click();
   await dialog.getByRole('button', { name: 'Stop' }).click();
-  await expect(page.getByText('Video stopped')).toBeVisible();
+  await expect(page.getByText('Video stopped')).toBeVisible({ timeout: 30_000 }); // after the frame in hand: seconds, without a GPU
 
   await dialog.getByText('MP4', { exact: true }).click();
   const [file] = await Promise.all([page.waitForEvent('download', { timeout: 240_000 }), dialog.getByRole('button', { name: 'Download MP4' }).click()]);
