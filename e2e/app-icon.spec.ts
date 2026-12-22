@@ -54,6 +54,52 @@ test('app icon: one ZIP with every size; iOS icon has no alpha; favicon.ico hold
   await expect(page.getByRole('textbox', { name: /Letters/ })).toHaveValue('Ab');
 });
 
+test('app icon: an Android adaptive icon in layers, themed only for letters', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/app-icon?template=android-app-icon&look=0');
+  await toolReady(page);
+  const all = page.getByRole('banner').getByRole('button', { name: 'Download all' });
+  const files = unzip((await save(page, all)).data), xml = 'android/mipmap-anydpi-v26/ic_launcher.xml';
+  expect(files.get(xml)!.toString()).toContain('<monochrome android:drawable="@mipmap/ic_launcher_monochrome" />');
+  expect(files.get('android/mipmap-anydpi-v26/ic_launcher_round.xml')).toEqual(files.get(xml));
+  const pixels = (name: string) => page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0);
+    const { data } = g.getImageData(0, 0, c.width, c.height);
+    const alpha = (x: number, y: number) => data[(y * c.width + x) * 4 + 3];
+    let drawn = 0, outside = 0;
+    const colours = new Set<number>();
+    // Letters stay in the 72 of 108 units a launcher shows; the background fills everything.
+    const edge = c.width / 6;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      if (alpha(x, y) < 250) continue;
+      drawn++;
+      colours.add(data[(y * c.width + x) * 4]);
+      if (x < edge || y < edge || x >= c.width - edge || y >= c.height - edge) outside++;
+    }
+    return { size: c.width, share: drawn / (c.width * c.height), outside, colours: colours.size };
+  }, `data:image/png;base64,${files.get(`android/mipmap-xxxhdpi/ic_launcher_${name}.png`)!.toString('base64')}`);
+  expect(await pixels('background')).toMatchObject({ size: 432, share: 1 });
+  const front = await pixels('foreground');
+  expect(front).toMatchObject({ size: 432, outside: 0 });
+  expect(front.share).toBeGreaterThan(0.02);
+  expect(front.share).toBeLessThan(0.4);
+  expect(await pixels('monochrome')).toMatchObject({ size: 432, outside: 0, colours: 1 });
+
+  // With a logo there is no themed layer, in the files or in the XML.
+  await page.locator('input[type=file]').setInputFiles({ name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100"><circle cx="5" cy="5" r="5" fill="#fff"/></svg>') });
+  await expect(page.getByRole('button', { name: 'Remove a' })).toBeVisible();
+  const withLogo = unzip((await save(page, all)).data);
+  expect(withLogo.get(xml)!.toString()).not.toContain('monochrome');
+  expect([...withLogo.keys()].filter((k) => k.includes('monochrome'))).toEqual([]);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`app icon: no axe violations, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');

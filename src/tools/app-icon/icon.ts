@@ -75,6 +75,13 @@ export function drawIcon(ctx: CanvasRenderingContext2D, x: number, y: number, s:
   ctx.save();
   shapePath(ctx, shape, x, y, s);
   ctx.clip();
+  drawBack(ctx, x, y, s, art);
+  drawMark(ctx, x, y, s, set, art);
+  if (set.glass) drawGlass(ctx, x, y, s);
+  ctx.restore();
+}
+
+function drawBack(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, art: IconArt) {
   if (art.background) {
     const src = art.background as HTMLCanvasElement;
     const k = Math.max(s / src.width, s / src.height);
@@ -83,7 +90,10 @@ export function drawIcon(ctx: CanvasRenderingContext2D, x: number, y: number, s:
     ctx.fillStyle = '#888';
     ctx.fillRect(x, y, s, s);
   }
+}
 
+/** The logo or the letters, in the middle of the square. */
+function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, set: IconSettings, art: IconArt) {
   const box = s * (0.25 + (set.logoSize / 100) * 0.6);
   if (set.shadow) {
     ctx.shadowColor = 'rgba(0,0,0,0.28)';
@@ -107,15 +117,35 @@ export function drawIcon(ctx: CanvasRenderingContext2D, x: number, y: number, s:
     ctx.fillText(letters, x + s / 2, y + s / 2 + px * 0.04);
   }
   ctx.shadowColor = 'transparent';
+}
 
-  if (set.glass) {
-    const g = ctx.createLinearGradient(0, y, 0, y + s * 0.6);
-    g.addColorStop(0, 'rgba(255,255,255,0.38)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x, y, s, s * 0.6);
+function drawGlass(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
+  const g = ctx.createLinearGradient(0, y, 0, y + s * 0.6);
+  g.addColorStop(0, 'rgba(255,255,255,0.38)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, s, s * 0.6);
+}
+
+export type Layer = 'background' | 'foreground' | 'monochrome';
+
+/**
+ * One layer of an Android adaptive icon. A launcher shows the middle 72 of its 108 units and cuts
+ * the shape itself, so the logo is as large in there as it is in the preview.
+ */
+export function drawLayer(ctx: CanvasRenderingContext2D, size: number, layer: Layer, set: IconSettings, art: IconArt) {
+  const seen = (size * 72) / 108, at = (size - seen) / 2;
+  if (layer === 'background') {
+    drawBack(ctx, 0, 0, size, art);
+    if (set.glass) {
+      drawGlass(ctx, 0, at, size);
+      ctx.fillStyle = 'rgba(255,255,255,0.38)';
+      ctx.fillRect(0, 0, size, at);
+    }
+    return;
   }
-  ctx.restore();
+  // Themed icons take only the shape of this layer: a plain colour, no shadow.
+  drawMark(ctx, at, at, seen, layer === 'monochrome' ? { ...set, tint: 'white', shadow: false } : set, art);
 }
 
 /** macOS: the icon body sits inside the 1024 grid (824 wide) with a drop shadow, as in Apple's template. */
@@ -136,14 +166,15 @@ export type Platform = 'web' | 'ios' | 'android' | 'macos';
 export const PLATFORMS: { id: Platform; label: string; hint: string }[] = [
   { id: 'web', label: 'Web', hint: 'favicon.ico, PNG icons, apple-touch-icon, web manifest' },
   { id: 'ios', label: 'iOS', hint: '1024 App Store icon, square (iOS rounds it)' },
-  { id: 'android', label: 'Android', hint: 'Play Store 512 and launcher icons for each density' },
+  { id: 'android', label: 'Android', hint: 'Adaptive icon, launcher icons for each density, Play Store 512' },
   { id: 'macos', label: 'macOS', hint: 'App icon on Apple\u2019s grid, 16 to 1024' },
 ];
 
 /** Each file to make: its path in the ZIP, its size, and how it is drawn. */
-export interface IconFile { path: string; size: number; kind: 'shape' | 'full' | 'mac'; /** No alpha channel (the App Store refuses one). */ opaque?: boolean }
+export interface IconFile { path: string; size: number; kind: 'shape' | 'full' | 'mac' | Layer; /** No alpha channel (the App Store refuses one). */ opaque?: boolean }
 
-export function filesFor(platforms: Platform[]): IconFile[] {
+/** `mono`: with the layer for themed icons, which suits letters; a logo's outline may be a plain block. */
+export function filesFor(platforms: Platform[], mono = true): IconFile[] {
   const out: IconFile[] = [];
   if (platforms.includes('web')) {
     out.push(
@@ -158,6 +189,9 @@ export function filesFor(platforms: Platform[]): IconFile[] {
     out.push({ path: 'android/play-store-512.png', size: 512, kind: 'full' });
     for (const [d, s] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi', 144], ['xxxhdpi', 192]] as const) {
       out.push({ path: `android/mipmap-${d}/ic_launcher.png`, size: s, kind: 'shape' });
+      for (const layer of ['background', 'foreground', ...(mono ? ['monochrome'] as const : [])] as const) {
+        out.push({ path: `android/mipmap-${d}/ic_launcher_${layer}.png`, size: (s * 108) / 48, kind: layer });
+      }
     }
   }
   if (platforms.includes('macos')) {
@@ -165,6 +199,15 @@ export function filesFor(platforms: Platform[]): IconFile[] {
   }
   return out;
 }
+
+/** Tells Android 8 and later to build the icon from its layers. */
+export const ADAPTIVE_XML = (mono: boolean) => `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+${mono ? '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />\n' : ''}</adaptive-icon>
+`;
+export const ADAPTIVE_FILES = ['android/mipmap-anydpi-v26/ic_launcher.xml', 'android/mipmap-anydpi-v26/ic_launcher_round.xml'];
 
 export const MANIFEST = (name: string) => JSON.stringify({
   name,

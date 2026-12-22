@@ -63,6 +63,8 @@
 
 **Trang ví dụ của Frosted glass và Shimmer** (`/tools/glass/<slug>` 4 trang, `/tools/shimmer/<slug>` 3 trang, `src/data/surface-pages.ts`, `src/components/surface-page.tsx`): kính và vệt sáng vẽ bằng CSS trong HTML tĩnh. Công cụ mở bằng `?template=<slug>&look=<n>`. Ảnh chia sẻ: `npm run images -- surfaces`. Sitemap giờ thêm 7 địa chỉ.
 
+**Adaptive icon Android:** `drawLayer` trong `icon.ts` vẽ từng lớp 108dp (vùng thấy 72dp ở giữa), XML ở `mipmap-anydpi-v26`; lớp monochrome chỉ có khi dùng chữ. Chưa thử trong Android Studio. Chưa deploy.
+
 **Test chập chờn:** `sliders: showcase-video` lỗi một lần trên WebKit CI (22/12, PR #89: phím mũi tên không đổi giá trị trong 5 giây), chạy lại thì đạt. Chưa rõ nguyên nhân; test giờ kiểm tra cả focus để lần sau biết.
 
 **Trang Image palette** (`/tools/image-palette/<slug>`, 4 trang): dữ liệu ở `src/data/palette-pages.ts`; `colours` là màu công cụ lấy từ mẫu đầu, e2e so lại, `npm run images -- palette-pages` in ra khi đổi mẫu. Chưa deploy.

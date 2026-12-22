@@ -29,7 +29,7 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: 'What is in the ZIP?', a: 'favicon.ico (16, 32 and 48 px), icon-192 and icon-512 for the web manifest, apple-touch-icon, a site.webmanifest and the HTML link tags; the 1024 iOS App Store icon; the 512 Play Store icon and Android launcher icons for each density; and macOS icons from 16 to 1024 on Apple\u2019s grid.' },
+  { q: 'What is in the ZIP?', a: 'favicon.ico (16, 32 and 48 px), icon-192 and icon-512 for the web manifest, apple-touch-icon, a site.webmanifest and the HTML link tags; the 1024 iOS App Store icon; the 512 Play Store icon and Android adaptive icon in layers, with plain launcher icons for each density; and macOS icons from 16 to 1024 on Apple\u2019s grid.' },
   { q: 'Why is the iOS icon square?', a: 'iOS and the Play Store cut the rounded shape themselves. A square, edge to edge icon is what they ask for; the preview shows the shape people will see.' },
   { q: 'Can I use the gradient I made?', a: `Yes. The gradient you last made in the gradient generator (${GRADIENT_TOOL}) is first in the list of backgrounds.` },
   { q: 'Is my logo uploaded?', a: 'No. Everything is drawn in your browser and your logo never leaves your device.' },
