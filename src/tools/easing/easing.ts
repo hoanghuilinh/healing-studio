@@ -32,8 +32,8 @@ export const CURVES: { id: string; label: string; curve: Curve }[] = [
   { id: 'over', label: 'Overshoot', curve: [0.34, 1.5, 0.64, 1] },
   { id: 'linear', label: 'Linear', curve: [0, 0, 1, 1] },
 ];
-const bez = (id: string, ms: number): Motion => ({ kind: 'curve', curve: [...CURVES.find((c) => c.id === id)!.curve], bounce: 0.2, ms });
-const spr = (bounce: number, ms: number): Motion => ({ kind: 'spring', curve: [...CURVES[0].curve], bounce, ms });
+export const bez = (id: string, ms: number): Motion => ({ kind: 'curve', curve: [...CURVES.find((c) => c.id === id)!.curve], bounce: 0.2, ms });
+export const spr = (bounce: number, ms: number): Motion => ({ kind: 'spring', curve: [...CURVES[0].curve], bounce, ms });
 
 export const PRESETS: { id: string; label: string; set: MotionSet }[] = [
   { id: 'calm', label: 'Calm', set: { enter: bez('out', 260), exit: bez('in', 160), move: bez('in-out', 240) } },

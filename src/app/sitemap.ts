@@ -5,7 +5,7 @@ import { SHOWCASE_TEMPLATES } from '@/data/showcase-templates';
 import { MOCKUP_TEMPLATES } from '@/data/mockup-templates';
 import { PATTERN_PAGES } from '@/data/pattern-pages';
 import { LOADER_PAGES } from '@/data/loader-pages';
-import { GLASS_PAGES, SHIMMER_PAGES } from '@/data/surface-pages';
+import { EASING_PAGES, GLASS_PAGES, SHADOW_PAGES, SHIMMER_PAGES } from '@/data/surface-pages';
 import { STYLE_PAGES } from '@/data/style-pages';
 import { siteUrl } from '@/lib/site';
 
@@ -31,6 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/tools/design-kit`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     ...LOADER_PAGES.map((p) => ({ url: `${siteUrl}/tools/loader/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...GLASS_PAGES.map((p) => ({ url: `${siteUrl}/tools/glass/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...SHADOW_PAGES.map((p) => ({ url: `${siteUrl}/tools/shadow/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...EASING_PAGES.map((p) => ({ url: `${siteUrl}/tools/easing/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...SHIMMER_PAGES.map((p) => ({ url: `${siteUrl}/tools/shimmer/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...PATTERN_PAGES.map((p) => ({ url: `${siteUrl}/tools/pattern/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${siteUrl}/tools/app-icon`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },

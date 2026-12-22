@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { shadowPageBySlug } from '@/data/surface-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
@@ -60,7 +61,12 @@ function Interface({ g, css }: { g: Ground; css: (level: number) => string }) {
 
 export function ShadowTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<ShadowSettings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isShadow) ?? PRESETS[0].set, isShadow, true);
+  const [set, setSet, hist] = useDraft<ShadowSettings>(DRAFT_KEY, () => {
+    // An example page opens the tool with ?template=<slug>&look=<n>.
+    const q = new URLSearchParams(location.search), page = shadowPageBySlug(q.get('template'));
+    return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).set : readStored(DRAFT_KEY, isShadow) ?? PRESETS[0].set;
+  }, isShadow, true);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [view, setView] = useState<'scale' | 'ui'>('scale');
   const [format, setFormat] = useState<ShadowFormat>('css');
   const update = (patch: Partial<ShadowSettings>) => setSet((s) => ({ ...s, ...patch }));
