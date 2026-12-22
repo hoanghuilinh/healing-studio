@@ -21,6 +21,9 @@ import { NO_ROOM, OTHER_TAB, isTyping, isWork } from '@/state/draft';
 import { same, useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
 import { exportGradientVideo, type VideoFormat } from '@/lib/motion/export';
+import { canCopyPicture, copyPicture, copyText } from '@/lib/copy';
+import { notLoaded, whyFailed } from '@/lib/not-loaded';
+import { useWorkingStyle } from '@/state/style-ready';
 import { REPORT_URL } from '@/lib/site';
 import { addRecent, loadRecent } from '@/state/recent';
 import { btn, btnPrimary, focusRing, iconBtn, layout } from '@/lib/ui';
@@ -60,7 +63,6 @@ const SHORTCUTS: [string, string][] = [
   [`${MOD}K`, 'Search styles, palettes and actions'],
   ['?', 'Show these shortcuts'],
 ];
-const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 /** WebCodecs makes MP4 and WebM frame by frame; browsers without it record one format in real time. */
 const CAN_ENCODE = typeof VideoEncoder !== 'undefined';
 const RECORDS = videoFormat()?.ext as VideoFormat | undefined;
@@ -211,6 +213,7 @@ export function App() {
     // One entry for the other tab, however often the two take turns.
     toast(`${OTHER_TAB} ${keepAside(there, 'Other tab', slot) ? 'Its version is under Saved.' : 'There is no room to keep its version.'}`);
   }, [keepAside, slot]));
+  useWorkingStyle(design.style);
   // The original Rang, Melt and Kasane drawing code stays out of the first load; fetch it once
   // the page is idle, so switching to one of those styles later draws at once.
   useEffect(() => {
@@ -342,25 +345,19 @@ export function App() {
   };
   const pixelsOf = (size: ExportSize) => (size.w ? { w: size.w, h: size.h } : canvasPixels());
 
-  // Paste straight into Figma, Notion, Slides or chat. The ClipboardItem gets a
-  // promise so Safari still sees the click as the user gesture while we render.
   const copyImage = async (size: ExportSize) => {
     setCopySize(size);
     const { w, h } = pixelsOf(size);
     setBusy('Rendering…');
-    try {
-      const png = renderToBlob(design, w, h, stageRef.current?.time() ?? 0);
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-      toast(`Image copied (${w}×${h}). Paste it anywhere`);
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    } finally {
-      setBusy(null);
-    }
+    await copyPicture(renderToBlob(design, w, h, stageRef.current?.time() ?? 0), `Image copied (${w}×${h}). Paste it anywhere`);
+    setBusy(null);
   };
 
   // Failed exports offer a way to tell us, with the reason already in the message.
-  const reportAction = { label: 'Report', onClick: () => window.open(REPORT_URL, '_blank', 'noreferrer') };
+  const sayFailed = (what: string, e: unknown) => toast(
+    whyFailed(e, `${what} failed: ${(e as Error).message}`),
+    notLoaded(e) ? undefined : { action: { label: 'Report', onClick: () => window.open(REPORT_URL, '_blank', 'noreferrer') } },
+  );
 
   const download = (blob: Blob, name: string) => {
     const a = document.createElement('a');
@@ -401,7 +398,7 @@ export function App() {
       download(blob, `${name}.${ext}`);
       toast(`${ext.toUpperCase()} downloaded`);
     } catch (e) {
-      toast(`Export failed: ${(e as Error).message}`, { action: reportAction });
+      sayFailed('Export', e);
     } finally {
       setBusy(null);
     }
@@ -425,7 +422,7 @@ export function App() {
       download(new Blob([text], { type: 'text/plain' }), `${name}.${kind === 'html' ? 'html' : 'tsx'}`);
       toast(`${kind === 'html' ? 'HTML' : 'React component'} downloaded`);
     } catch (e) {
-      toast(`Export failed: ${(e as Error).message}`, { action: reportAction });
+      sayFailed('Export', e);
     } finally {
       setBusy(null);
     }
@@ -444,7 +441,7 @@ export function App() {
       toast(`${ext === 'mp4' ? 'MP4' : 'WebM'} video downloaded`);
     } catch (e) {
       if ((e as Error).name === 'AbortError') { toast('Video stopped'); return; }
-      toast(`Video failed: ${(e as Error).message}`, { action: reportAction });
+      sayFailed('Video', e);
     } finally {
       setBusy(null);
     }
@@ -457,15 +454,6 @@ export function App() {
     setExportOpen(true);
   };
 
-  const copy = async (text: string, msg: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(msg);
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    }
-  };
-
   const save = async () => {
     const thumb = await thumbOf(design);
     const item: SavedItem = { id: crypto.randomUUID(), name: `${title} · ${style.name}`, design, thumb, savedAt: Date.now() };
@@ -476,7 +464,7 @@ export function App() {
     toast('Saved', { action: { label: 'Open Saved', onClick: () => setSavedOpen(true) } });
   };
 
-  const share = () => copy(`${location.origin}${location.pathname}#d=${encodeShare(design)}`, 'Link copied');
+  const share = () => copyText(`${location.origin}${location.pathname}#d=${encodeShare(design)}`, 'Link copied');
 
   const fullScreen = () => {
     const el = stageRef.current?.element();
@@ -504,7 +492,7 @@ export function App() {
       if (!mod || e.altKey) return;
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); h.undo(); }
       else if ((k === 'z' && e.shiftKey) || (k === 'y' && !e.shiftKey)) { e.preventDefault(); h.redo(); }
-      else if (k === 'c' && !e.shiftKey && canCopyImage && !window.getSelection()?.toString()) { e.preventDefault(); copyNow(size); }
+      else if (k === 'c' && !e.shiftKey && canCopyPicture && !window.getSelection()?.toString()) { e.preventDefault(); copyNow(size); }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -666,14 +654,14 @@ export function App() {
           <GalleryView
             toDesign={galleryDesign}
             onOpen={(it) => { setDesign(galleryDesign(it)); setView('studio'); }}
-            onCopyCss={(it) => copy(toCss(galleryDesign(it), 16 / 9).css, `CSS of ${it.name} copied`)}
+            onCopyCss={(it) => copyText(toCss(galleryDesign(it), 16 / 9).css, `CSS of ${it.name} copied`)}
           />
         </main>
       ) : view === 'palettes' ? (
         <main className="flex-1 overflow-y-auto">
           <PaletteView
             current={design.paletteName}
-            onCopy={copy}
+            onCopy={copyText}
             onUse={(p) => { setDesign((d) => ({ ...d, ...fromPalette(p) })); setView('studio'); toast(`${p.name} in use`, { action: { label: 'Undo', onClick: () => hist.undo() } }); }}
           />
         </main>
@@ -807,7 +795,7 @@ export function App() {
           canvasPixels={canvasPixels}
           fileBase={fileBase}
           busy={busy}
-          canCopyImage={canCopyImage}
+          canCopyImage={canCopyPicture}
           copyShortcut={COPY_KEY}
           videoFormats={VIDEO_FORMATS}
           videoRealtime={!CAN_ENCODE}
@@ -825,7 +813,7 @@ export function App() {
             window.location.assign(to);
           }}
           onStopVideo={() => { stopVideo.current = true; }}
-          onCopyCss={() => copy(css.css, 'CSS copied')}
+          onCopyCss={() => copyText(css.css, 'CSS copied')}
         />
       )}
 

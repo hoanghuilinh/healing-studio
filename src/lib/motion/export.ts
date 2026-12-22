@@ -1,7 +1,9 @@
 // Exports videos (showcase, logo intro, gradient) frame by frame: every frame is drawn, then encoded. Faster than
 // recording in real time on most machines, and never drops a frame on slow ones.
 // MP4 and WebM use WebCodecs through mediabunny; GIF uses gifenc. Both load only when exporting.
+import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { Renderer, gradientBitrate, gradientClip, recordGradient } from '@/engine/renderer';
+import { loadGif } from '@/lib/gif';
 import type { Design } from '@/state/design';
 import { drawMotionFrame, type MotionArt } from './draw';
 import { totalSeconds, type Motion } from './model';
@@ -27,7 +29,8 @@ const aborted = () => new DOMException('Export stopped', 'AbortError');
 const breathe = () => new Promise((res) => setTimeout(res, 0));
 
 /** A frame drawer at a size, with its own WebGL renderer for the moving gradient. */
-function framer(job: ExportJob, w: number, h: number) {
+async function framer(job: ExportJob, w: number, h: number) {
+  if (isProStyle(job.design.style)) await loadProPaint();
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -40,13 +43,22 @@ function framer(job: ExportJob, w: number, h: number) {
   return { canvas, ctx, draw: (t: number) => drawMotionFrame(ctx, w, h, job.motion, t, art), dispose: () => gl.dispose() };
 }
 
-/** Which formats this browser can encode frame by frame (WebCodecs); empty means record in real time instead. */
+/** Which codecs go in each format, the best first. */
+const CODECS: Record<VideoFormat, ('avc' | 'vp9' | 'vp8' | 'av1')[]> = { mp4: ['avc', 'vp9', 'av1'], webm: ['vp9', 'vp8', 'av1'] };
+const loadEncoder = () => import('mediabunny');
+/** Fetches the video code ahead of its use, so that an export starts at once, also when the network has gone away since. */
+export const warmEncoder = () => { if (typeof VideoEncoder !== 'undefined') loadEncoder().catch(() => undefined); };
+
+/**
+ * Which formats this browser can encode frame by frame (WebCodecs); empty means record in real
+ * time instead. Fails when its code could not be fetched: nothing is known about the browser then.
+ */
 export async function encodableFormats(width: number, height: number): Promise<VideoFormat[]> {
   if (typeof VideoEncoder === 'undefined') return [];
-  const { getFirstEncodableVideoCodec } = await import('mediabunny');
+  const { getFirstEncodableVideoCodec } = await loadEncoder();
+  const can = (f: VideoFormat) => getFirstEncodableVideoCodec(CODECS[f], { width, height }).catch(() => null);
   const out: VideoFormat[] = [];
-  if (await getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width, height })) out.push('mp4');
-  if (await getFirstEncodableVideoCodec(['vp9', 'vp8', 'av1'], { width, height })) out.push('webm');
+  for (const f of ['mp4', 'webm'] as const) if (await can(f)) out.push(f);
   return out;
 }
 
@@ -63,9 +75,9 @@ interface FrameJob {
 
 /** MP4 (H.264 where the browser has it) or WebM (VP9), 30 frames a second. */
 async function encodeFrames(job: FrameJob, format: VideoFormat): Promise<Blob> {
-  const { Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource, QUALITY_HIGH, getFirstEncodableVideoCodec } = await import('mediabunny');
+  const { Output, Mp4OutputFormat, WebMOutputFormat, BufferTarget, CanvasSource, QUALITY_HIGH, getFirstEncodableVideoCodec } = await loadEncoder();
   const { width, height } = job.canvas;
-  const codec = await getFirstEncodableVideoCodec(format === 'mp4' ? ['avc', 'vp9', 'av1'] : ['vp9', 'vp8', 'av1'], { width, height });
+  const codec = await getFirstEncodableVideoCodec(CODECS[format], { width, height });
   if (!codec) throw new Error(`This browser cannot make ${format.toUpperCase()} files.`);
   const fps = 30;
   const frames = Math.round(job.seconds * fps);
@@ -85,7 +97,7 @@ async function encodeFrames(job: FrameJob, format: VideoFormat): Promise<Blob> {
 }
 
 export async function encodeVideo(job: ExportJob, format: VideoFormat): Promise<Blob> {
-  const f = framer(job, job.width, job.height);
+  const f = await framer(job, job.width, job.height);
   try {
     return await encodeFrames({ canvas: f.canvas, draw: f.draw, seconds: totalSeconds(job.motion), onProgress: job.onProgress, cancelled: job.cancelled }, format);
   } finally {
@@ -101,7 +113,7 @@ export async function exportGradientVideo(
   d: Design, size: { w: number; h: number; seconds: number }, startTime: number, format: VideoFormat,
   opts: { loop: boolean; onProgress: (fraction: number) => void; cancelled: () => boolean },
 ): Promise<{ blob: Blob; ext: string }> {
-  const formats = await encodableFormats(size.w, size.h).catch((): VideoFormat[] => []);
+  const formats = await encodableFormats(size.w, size.h);
   const ext = formats.includes(format) ? format : formats[0];
   if (!ext) return recordGradient(d, size.w, size.h, size.seconds, startTime, opts);
   const clip = await gradientClip(d, size.w, size.h, size.seconds, startTime, opts.loop);
@@ -140,12 +152,12 @@ function dither(data: Uint8ClampedArray, w: number, strength = 8) {
  * than the video; each frame gets its own 256 colours.
  */
 export async function encodeGif(job: ExportJob, maxSide = 720): Promise<Blob> {
-  const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
+  const { GIFEncoder, quantize, applyPalette } = await loadGif();
   const k = Math.min(1, maxSide / Math.max(job.width, job.height));
   const w = Math.round(job.width * k), h = Math.round(job.height * k);
   const fps = 15;
   const frames = Math.round(totalSeconds(job.motion) * fps);
-  const f = framer(job, w, h);
+  const f = await framer(job, w, h);
   const gif = GIFEncoder();
   try {
     for (let i = 0; i < frames; i++) {

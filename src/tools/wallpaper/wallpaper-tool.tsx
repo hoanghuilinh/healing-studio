@@ -9,7 +9,8 @@ import { BackgroundPicker } from '@/components/background-picker';
 import { wallpaperPageBySlug } from '@/data/wallpaper-pages';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS, DRAFT_BG } from '@/lib/backgrounds';
-import { askedBackground, findBackground, isPatternBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { whyFailed } from '@/lib/not-loaded';
+import { askedBackground, drawPreview, findBackground, isPatternBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -55,18 +56,13 @@ export function WallpaperTool() {
   const { moment, dim } = set;
   const start = bg.id === DRAFT_BG ? set.start : undefined;
   useEffect(() => {
-    let live = true;
+    let stop = () => {};
+    const draw = (k: Kind) => drawWallpaper(bg, SCREENS[k].w, SCREENS[k].h, { moment, dim, start });
     // A short wait, so dragging a slider draws the last position and not every one on the way.
-    const id = setTimeout(async () => {
-      try {
-        const draw = (k: Kind) => drawWallpaper(bg, SCREENS[k].w, SCREENS[k].h, { moment, dim, start });
-        const next = { desktop: await draw('desktop'), tablet: await draw('tablet'), phone: await draw('phone') };
-        if (live) setPics(next);
-      } catch {
-        if (live) toast('The background could not be drawn');
-      }
+    const id = setTimeout(() => {
+      stop = drawPreview(async () => ({ desktop: await draw('desktop'), tablet: await draw('tablet'), phone: await draw('phone') }), setPics);
     }, 60);
-    return () => { live = false; clearTimeout(id); };
+    return () => { clearTimeout(id); stop(); };
   }, [bg, moment, dim, start]);
 
   useEffect(() => {
@@ -91,7 +87,7 @@ export function WallpaperTool() {
   };
   const run = async (first: string, work: () => Promise<string>) => {
     setBusy(first);
-    try { toast(await work()); } catch { toast('Export failed. Try fewer or smaller sizes.'); } finally { setBusy(null); }
+    try { toast(await work()); } catch (e) { toast(whyFailed(e, 'Export failed. Try fewer or smaller sizes.')); } finally { setBusy(null); }
   };
   const downloadOne = (s: Size) => run('Working…', async () => {
     const { blob, name } = await fileFor(s);

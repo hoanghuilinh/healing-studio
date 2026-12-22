@@ -1,6 +1,9 @@
 // Patterns as backgrounds, for the tools that place a still picture on one (screenshots, mockups, icons, wallpapers).
+import { toast } from 'sonner';
+import { whenProPaint } from '@/engine/pro/load';
 import { renderToCanvas } from '@/engine/renderer';
 import { draftBackground, type Background } from '@/lib/backgrounds';
+import { notLoaded, whyFailed } from '@/lib/not-loaded';
 import { readStored, toolKey } from '@/lib/storage';
 import { fillCanvas, isPattern, patternById, type PatternSettings } from '@/tools/pattern/pattern';
 
@@ -65,4 +68,19 @@ export function drawStill(bg: StillBackground, w: number, h: number, { soft = 1,
   return isPatternBackground(bg)
     ? fillCanvas(bg.pattern, w, h, (zoom * Math.max(w, h)) / REPEATS_AT)
     : renderToCanvas(bg.design(), Math.round(w * soft), Math.round(h * soft));
+}
+
+/**
+ * Draws a preview's background and hands it to `show`. When its drawing code could not be fetched,
+ * it says so, and draws once that has arrived. Returns how to stop, for an effect.
+ */
+export function drawPreview<T>(draw: () => Promise<T>, show: (drawn: T) => void): () => void {
+  let live = true, stop = () => {};
+  const go = () => draw().then((drawn) => { if (live) show(drawn); });
+  go().catch((e) => {
+    if (!live) return;
+    toast(whyFailed(e, 'The background could not be drawn', 'You are offline. This background shows once you are connected.'), { id: 'background' });
+    if (notLoaded(e)) stop = whenProPaint(() => { go().catch(() => undefined); });
+  });
+  return () => { live = false; stop(); };
 }

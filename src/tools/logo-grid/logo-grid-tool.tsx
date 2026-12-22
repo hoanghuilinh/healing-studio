@@ -9,6 +9,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
+import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
@@ -16,7 +17,6 @@ import { BOX, GUIDES, LINE_COLOURS, PAPER, defaultGrid, isGrid, strokeOf, type G
 import { Guides } from './grid-picture';
 
 const DRAFT_KEY = toolKey('logo-grid', 'draft');
-const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 type Format = 'svg' | 'png';
 const PNG_SIZES = [1024, 2048, 4096];
 
@@ -139,14 +139,8 @@ export function LogoGridTool() {
   };
   const copyImage = async () => {
     setBusy(true);
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng(pngSize) })]);
-      toast(`Image copied (${pngSize}×${pngSize}). Paste it anywhere`);
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    } finally {
-      setBusy(false);
-    }
+    await copyPicture(toPng(pngSize), `Image copied (${pngSize}×${pngSize}). Paste it anywhere`);
+    setBusy(false);
   };
 
   // Opens the screenshot studio with this picture, ready to set on a gradient and post.
@@ -168,7 +162,7 @@ export function LogoGridTool() {
       <Icon name="image" />{logo ? 'Replace' : short ? 'Add' : 'Choose logo'}
     </button>
   );
-  const copyButton = canCopyImage && (
+  const copyButton = canCopyPicture && (
     <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image (PNG)">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>

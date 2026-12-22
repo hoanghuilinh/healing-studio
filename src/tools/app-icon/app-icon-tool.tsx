@@ -8,7 +8,8 @@ import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS } from '@/lib/backgrounds';
-import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
+import { whyFailed } from '@/lib/not-loaded';
+import { askedBackground, drawPreview, drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
 import { ico, pngRgb, zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -99,11 +100,7 @@ export function AppIconTool() {
 
   const update = (patch: Partial<IconSettings>) => setSet((s) => ({ ...s, ...patch }));
 
-  useEffect(() => {
-    let live = true;
-    drawBackground(bg).then((image) => { if (live) setBitmap({ id: bg.id, image }); }).catch(() => toast('The background could not be drawn'));
-    return () => { live = false; };
-  }, [bg]);
+  useEffect(() => drawPreview(() => drawBackground(bg), (image) => setBitmap({ id: bg.id, image })), [bg]);
 
   const art = useCallback((): IconArt => ({
     background: bitmap?.id === bg.id ? bitmap.image : null,
@@ -178,8 +175,8 @@ export function AppIconTool() {
       }
       save(zip(entries), `${slug()}-icons.zip`);
       toast(`Downloaded ${entries.length} files`);
-    } catch {
-      toast('Export failed. Try another browser.');
+    } catch (e) {
+      toast(whyFailed(e, 'Export failed. Try another browser.'));
     } finally {
       setBusy(false);
     }
@@ -189,6 +186,8 @@ export function AppIconTool() {
     try {
       save(new Blob([await favicon(await exportArt()) as BlobPart], { type: 'image/x-icon' }), 'favicon.ico');
       toast('Downloaded favicon.ico (16, 32 and 48 px)');
+    } catch (e) {
+      toast(whyFailed(e, 'Export failed. Try another browser.'));
     } finally {
       setBusy(false);
     }

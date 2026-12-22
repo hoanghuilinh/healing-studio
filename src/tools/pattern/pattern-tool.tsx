@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { ColourField, Group } from '@/components/tool-controls';
+import { ColourField, Group, copyText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { randomHex } from '@/engine/color';
 import { patternPageBySlug } from '@/data/pattern-pages';
@@ -80,14 +80,7 @@ export function PatternTool() {
       setBusy(false);
     }
   };
-  const copyCss = async () => {
-    try {
-      await navigator.clipboard.writeText(css);
-      toast(texture ? 'CSS copied. It needs the PNG tile beside it.' : 'CSS copied, pattern included');
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    }
-  };
+  const copyCss = () => copyText(css, texture ? 'CSS copied. It needs the PNG tile beside it.' : 'CSS copied, pattern included');
   const shuffle = () => {
     const p = PATTERNS[(PATTERNS.indexOf(def) + 1 + Math.floor(Math.random() * (PATTERNS.length - 1))) % PATTERNS.length];
     update({ id: p.id, size: p.size, weight: p.weight, ink: randomHex(), seed: Math.floor(Math.random() * 1e6) });

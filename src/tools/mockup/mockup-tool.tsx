@@ -13,10 +13,13 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { whenIdle, type ImageType } from '@/engine/renderer';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { BACKGROUNDS } from '@/lib/backgrounds';
-import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { canCopyPicture, copyPicture } from '@/lib/copy';
+import { keepTrying, whyFailed } from '@/lib/not-loaded';
+import { drawPreview, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
 import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, isMockup, pictureFor, type MockupSettings } from '@/lib/mockup/scene';
+import { openPicture } from '@/lib/sample';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
@@ -27,12 +30,9 @@ const DRAFT_KEY = toolKey('mockup', 'draft');
 // The preview shows at most about 650 css px wide: 1000 stays sharp on 2x screens and opens faster.
 const PREVIEW_MAX = 1000;
 const MAX_PICTURES = 3;
-const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 
 async function sample(src: string): Promise<Picture> {
-  const img = new Image();
-  img.src = src;
-  await img.decode();
+  const img = await openPicture(src);
   return { image: img, width: img.naturalWidth, height: img.naturalHeight };
 }
 
@@ -96,17 +96,19 @@ export function MockupTool() {
       stop = whenLost(gl.canvas, () => { setReady(false); setRound((n) => n + 1); });
       glRef.current = gl;
       setReady(true);
-      if (round) return;
-      Promise.all([sample('/tools/sample-desktop.webp'), sample('/tools/sample-phone.webp')])
-        .then(([desktop, phone]) => setSamples({ desktop, phone })).catch(() => undefined);
     });
     return () => { cancel(); stop(); gl?.dispose(); glRef.current = null; };
   }, [round]);
+  const sampled = !!samples.desktop;
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || sampled) return;
     let live = true;
-    drawStill(bg, pw, ph, { soft: 0.5 }).then((bitmap) => { if (live) setPreview({ key: previewKey, bitmap }); }).catch(() => undefined);
+    keepTrying(() => Promise.all([sample('/tools/sample-desktop.webp'), sample('/tools/sample-phone.webp')]), () => live)
+      .then((both) => { if (live && both) setSamples({ desktop: both[0], phone: both[1] }); });
     return () => { live = false; };
+  }, [ready, sampled]);
+  useEffect(() => {
+    if (ready) return drawPreview(() => drawStill(bg, pw, ph, { soft: 0.5 }), (bitmap) => setPreview({ key: previewKey, bitmap }));
   }, [ready, bg, pw, ph, previewKey]);
 
   const added: Picture[] = uploads;
@@ -157,30 +159,24 @@ export function MockupTool() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       toast(`Downloaded ${size.w}×${size.h} ${f.label}`);
-    } catch {
-      toast('Export failed. Try another format.');
+    } catch (e) {
+      toast(whyFailed(e, 'Export failed. Try another format.'));
     } finally {
       setBusy(false);
     }
   };
   const copyImage = async () => {
     setBusy(true);
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderFull('image/png') })]);
-      toast('Image copied. Paste it anywhere');
-    } catch {
-      toast('Copy failed. Your browser blocked the clipboard.');
-    } finally {
-      setBusy(false);
-    }
+    await copyPicture(renderFull('image/png'), 'Image copied. Paste it anywhere');
+    setBusy(false);
   };
   const sendToShowcase = async () => {
     setBusy(true);
     try {
       if (!(await handOffImage(await renderFull('image/png'), `${fileName()}.png`))) { toast('The picture is too large to pass on. Download it instead.'); return; }
       window.location.assign(new URL('/tools/showcase-video?from=mockup', window.location.href));
-    } catch {
-      toast('Could not pass the picture on. Download it instead.');
+    } catch (e) {
+      toast(whyFailed(e, 'Could not pass the picture on. Download it instead.'));
     } finally {
       setBusy(false);
     }
@@ -191,7 +187,7 @@ export function MockupTool() {
       <Icon name="image" />{short ? 'Add' : 'Add picture'}
     </button>
   );
-  const copyButton = canCopyImage && (
+  const copyButton = canCopyPicture && (
     <button className={`${btn} max-sm:w-11 max-sm:justify-center max-sm:px-0`} onClick={copyImage} disabled={waiting} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>

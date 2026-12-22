@@ -8,6 +8,8 @@ import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { wantsLightText } from '@/engine/color';
+import { warmGif } from '@/lib/gif';
+import { whyFailed } from '@/lib/not-loaded';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
@@ -49,8 +51,8 @@ export function LoaderTool() {
         a.download = file;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      } catch {
-        toast('The GIF could not be made. Try a smaller size.');
+      } catch (e) {
+        toast(whyFailed(e, 'The GIF could not be made. Try a smaller size.'));
         return;
       } finally {
         setBusy(false);
@@ -95,7 +97,7 @@ export function LoaderTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
-        <Chips label="Format" value={format} options={LOADER_FORMATS} onChange={setFormat} />
+        <Chips label="Format" value={format} options={LOADER_FORMATS} onChange={(f) => { setFormat(f); if (f === 'gif') warmGif(); }} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       {format === 'gif'

@@ -43,6 +43,8 @@ export const CHANGELOG: Release[] = [
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
       { tag: 'new', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
       { tag: 'improved', text: 'On a phone held on its side, every tool shows the picture and its controls next to each other.' },
+      { tag: 'improved', text: 'On a weak connection: a tool that could not start says so, an export says what is missing, and a background picked while offline appears once you are connected.' },
+      { tag: 'improved', text: 'Showcase video and Logo intro: Rang, Melt and Kasane show at once when picked, and a video is always in the format you chose.' },
       { tag: 'improved', text: 'Coming back to a tab after the phone or computer has slept: the picture draws itself again, instead of an error page or a missing device.' },
       { tag: 'improved', text: 'Gradient: a design or shared link with a broken or missing part opens with the rest of it intact, instead of an error page.' },
       { tag: 'improved', text: 'Titles on pictures and videos: Vietnamese keeps one font, Japanese, Chinese and Thai break into lines, and long links no longer run off the edge.' },

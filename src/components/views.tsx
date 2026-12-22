@@ -9,6 +9,7 @@ import { renderThumb } from '@/engine/renderer';
 import { loadProPaint } from '@/engine/pro/load';
 import { LivePreview, reducedMotion } from './live-preview';
 import type { Design, SavedItem } from '@/state/design';
+import { useStyleReady } from '@/state/style-ready';
 import { Icon } from './icon';
 import { btn, chip, focusRing, iconBtn } from '@/lib/ui';
 
@@ -79,7 +80,9 @@ export function GalleryView({ toDesign, onOpen, onCopyCss }: {
   // Stable objects, so a moving preview is not restarted on every render.
   const designs = useMemo(() => Object.fromEntries(GALLERY.map((g) => [g.id, toDesign(g)])), [toDesign]);
 
-  // Draw thumbnails a few at a time so the page stays responsive.
+  // Draw thumbnails a few at a time so the page stays responsive. Gallery picks include Rang, Melt
+  // and Kasane, whose drawing code comes in one piece: wait for it, and draw afresh if it was late.
+  const proReady = useStyleReady('rang');
   useEffect(() => {
     let cancelled = false;
     let i = 0;
@@ -93,10 +96,10 @@ export function GalleryView({ toDesign, onOpen, onCopyCss }: {
       setThumbs({ ...next });
       if (i < GALLERY.length) requestAnimationFrame(step);
     };
-    // Gallery picks include Rang, Melt and Kasane: wait for their drawing code first.
-    loadProPaint().catch(() => {}).finally(() => requestAnimationFrame(step));
+    if (proReady) requestAnimationFrame(step);
+    else loadProPaint().catch(() => requestAnimationFrame(step));
     return () => { cancelled = true; };
-  }, [toDesign]);
+  }, [toDesign, proReady]);
 
   const items = GALLERY.filter((g) => family === 'all' || styleById(g.style).family === family);
 

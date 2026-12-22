@@ -10,16 +10,20 @@ import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { NO_WEBGL, ToolPoster } from '@/components/tool-poster';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { Renderer, videoFormat, whenIdle } from '@/engine/renderer';
+import { isProStyle, loadProPaint } from '@/engine/pro/load';
+import { Renderer, videoFormat, whenIdle, withDuration } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
 import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
-import { encodableFormats, encodeGif, encodeVideo, type VideoFormat } from '@/lib/motion/export';
+import { warmGif } from '@/lib/gif';
+import { encodableFormats, encodeGif, encodeVideo, warmEncoder, type VideoFormat } from '@/lib/motion/export';
 import { strokeFrames } from '@/lib/motion/strokes';
 import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
+import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { logoIntroPageBySlug } from '@/data/logo-intro-pages';
 import { useDraft } from '@/state/draft';
+import { useWorkingStyle } from '@/state/style-ready';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
@@ -70,10 +74,11 @@ function Chips<T extends string | number>({ label, value, options, onChange }: {
 const field = `h-9 w-full rounded-lg border border-border bg-background px-3 text-sm ${focusRing}`;
 
 /** The moving gradient, drawn with WebGL at a small size (it is soft, so it scales up well). */
-function useGradient(design: Design | null, w: number, h: number, onNoWebgl: () => void) {
+function useGradient(design: Design, w: number, h: number, onNoWebgl: () => void) {
   const ref = useRef<{ r: Renderer; canvas: HTMLCanvasElement } | null>(null);
   /** Goes up when the browser took WebGL away and drawing starts afresh. */
   const [round, setRound] = useState(0);
+  const styleReady = useWorkingStyle(design.style);
   useEffect(() => {
     const canvas = document.createElement('canvas');
     let r: Renderer;
@@ -85,13 +90,14 @@ function useGradient(design: Design | null, w: number, h: number, onNoWebgl: () 
     ref.current = { r, canvas };
     return () => { stop(); r.dispose(); ref.current = null; };
   }, [onNoWebgl, round]);
-  // `round` is among what it depends on, so that a still preview is drawn again.
+  // A new function each time the same moment looks different, so that a still preview is drawn again.
+  const look = `${round} ${styleReady}`;
   return useCallback((seconds: number) => {
-    const g = round >= 0 ? ref.current : null;
-    if (!g || !design || g.r.lost) return null;
+    const g = look ? ref.current : null;
+    if (!g || g.r.lost) return null;
     g.r.render(design, w, h, gradientTime(design, seconds));
     return g.canvas;
-  }, [design, w, h, round]);
+  }, [design, w, h, look]);
 }
 
 /** Longest side of a GIF, in pixels. */
@@ -158,12 +164,16 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const encodable = checked?.key === sizeKey ? checked.formats : null;
   useEffect(() => {
     // Through loadImageFile, so a sample SVG gets a size like any SVG the person adds.
-    Promise.all(cfg.samples.map(async (src) => {
+    let live = true;
+    keepTrying(() => Promise.all(cfg.samples.map(async (src) => {
       const blob = await (await fetch(src)).blob();
       const loaded = await loadImageFile(new File([blob], src.split('/').pop() ?? 'sample', { type: blob.type }));
       return { image: loaded.image, width: loaded.width, height: loaded.height, name: 'sample', url: src, svg: loaded.svg };
-    })).then(setSamples).catch(() => undefined);
+    })), () => live).then((all) => { if (live && all) setSamples(all); });
+    return () => { live = false; };
   }, [cfg.samples]);
+  // Making the video is what the tool is for: its code comes once the tool has settled.
+  useEffect(() => { const t = setTimeout(warmEncoder, 5000); return () => clearTimeout(t); }, []);
 
   const pictures: Picture[] = uploads.length ? uploads : samples;
 
@@ -268,40 +278,40 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
 
   /** Draws every frame and encodes it: MP4 or WebM through WebCodecs, or a GIF. */
   const exportVideo = async () => {
-    await loadCanvasFont(WEIGHTS, words);
-    let formats = encodable;
-    if (formats === null) {
-      formats = await encodableFormats(size.w, size.h).catch(() => []);
-      setChecked({ key: sizeKey, formats });
-    }
-    if (format !== 'gif' && !formats.includes(format)) return recordRealtime();
     setPlaying(false);
     cancelRef.current = false;
     const label = format === 'gif' ? 'Making GIF' : 'Exporting';
     setBusy(`${label} 0%`);
     const job = {
       motion, design, width: size.w, height: size.h,
-      art: { images, font: font?.family ?? canvasFamily() },
+      art: { images, font: canvasFamily() },
       onProgress: (f: number) => setBusy(`${label} ${Math.round(f * 100)}%`),
       cancelled: () => cancelRef.current,
     };
     try {
-      const blob = format === 'gif' ? await encodeGif(job, Number(gifSide)) : await encodeVideo(job, format);
-      save(blob, format);
-      toast(`Downloaded ${format.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`);
+      await loadCanvasFont(WEIGHTS, words);
+      let blob: Blob, ext: string = format;
+      if (format === 'gif') blob = await encodeGif(job, Number(gifSide));
+      else {
+        const formats = encodable ?? await encodableFormats(size.w, size.h);
+        setChecked({ key: sizeKey, formats });
+        if (formats.includes(format)) blob = await encodeVideo(job, format);
+        else if (VIDEO) { blob = await recordRealtime(VIDEO.mime); ext = VIDEO.ext; }
+        else { toast('This browser cannot record video. Try Chrome, Edge or Safari.'); return; }
+      }
+      save(blob, ext);
+      toast(`Downloaded ${ext.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`);
     } catch (e) {
-      toast(e instanceof DOMException && e.name === 'AbortError' ? 'Export stopped' : 'Export failed. Try another format.');
+      toast(e instanceof DOMException && e.name === 'AbortError' ? 'Export stopped' : whyFailed(e, 'Export failed. Try another format.'));
     } finally {
       setBusy(null);
     }
   };
 
   /** Fallback where WebCodecs is missing: records in real time with MediaRecorder (as long to make as to watch). */
-  const recordRealtime = async () => {
-    if (!VIDEO) { toast('This browser cannot record video. Try Chrome, Edge or Safari.'); return; }
-    setPlaying(false);
-    cancelRef.current = false;
+  const recordRealtime = async (mime: string): Promise<Blob> => {
     setBusy('Recording 0%');
+    if (isProStyle(design.style)) await loadProPaint();
     const W = size.w, H = size.h;
     const out = document.createElement('canvas');
     out.width = W; out.height = H;
@@ -312,7 +322,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     const a = art(background);
     drawMotionFrame(ctx, W, H, motion, 0, a);
     const stream = out.captureStream(30);
-    const rec = new MediaRecorder(stream, { mimeType: VIDEO.mime, videoBitsPerSecond: Math.round(W * H * 30 * 0.15) });
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.round(W * H * 30 * 0.15) });
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     const stopped = new Promise<void>((res) => { rec.onstop = () => res(); });
@@ -332,16 +342,10 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     stream.getTracks().forEach((t) => t.stop());
     const { lost } = gl;
     gl.dispose();
-    if (lost) { setBusy(null); toast('Export failed. Try again.'); return; }
-    if (cancelRef.current) { setBusy(null); toast('Recording stopped'); return; }
-    let blob = new Blob(chunks, { type: VIDEO.mime.split(';')[0] });
-    if (VIDEO.ext === 'webm') {
-      const { default: fixWebmDuration } = await import('fix-webm-duration');
-      blob = await fixWebmDuration(blob, total * 1000, { logger: false });
-    }
-    save(blob, VIDEO.ext);
-    setBusy(null);
-    toast(`Downloaded ${W}×${H} ${VIDEO.ext.toUpperCase()}, ${total.toFixed(1)} s`);
+    if (lost) throw new Error('The browser stopped drawing.');
+    if (cancelRef.current) throw new DOMException('Export stopped', 'AbortError');
+    const type = mime.split(';')[0], blob = new Blob(chunks, { type });
+    return type === 'video/webm' ? withDuration(blob, total) : blob;
   };
 
   const downloadButton = busy
@@ -438,7 +442,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       <Group title="Text colour"><Chips label="Text colour" value={motion.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} /></Group>
       <Group title="Frame colour"><Chips label="Frame colour" value={motion.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Group>
       <Group title="Export as">
-        <Chips label="Export format" value={format} onChange={setFormat} options={[{ id: 'mp4', label: 'MP4' }, { id: 'webm', label: 'WebM' }, { id: 'gif', label: 'GIF' }]} />
+        <Chips label="Export format" value={format} onChange={(f) => { setFormat(f); if (f === 'gif') warmGif(); }} options={[{ id: 'mp4', label: 'MP4' }, { id: 'webm', label: 'WebM' }, { id: 'gif', label: 'GIF' }]} />
         {format === 'gif' && <Chips label="GIF size" value={gifSide} onChange={setGifSide} options={GIF_SIDES} />}
         <p className="text-xs text-muted-foreground tabular-nums">
           {format === 'gif'

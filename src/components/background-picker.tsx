@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { renderThumb } from '@/engine/renderer';
 import type { Background } from '@/lib/backgrounds';
 import type { PatternBackground } from '@/lib/pattern-backgrounds';
+import { useStyleReady } from '@/state/style-ready';
 import { tileUrl } from '@/tools/pattern/pattern';
 import { chip, focusRing } from '@/lib/ui';
 
@@ -72,9 +73,10 @@ function PatternThumb({ bg, on }: { bg: PatternBackground; on: boolean }) {
   return <span aria-hidden="true" style={style} className={`block aspect-video w-full rounded-lg ${on ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />;
 }
 
-/** The gradient-tool draft has no picture on disk: draw a small one. */
+/** The gradient-tool draft has no picture on disk: draw a small one, once its style can be drawn. */
 function DraftThumb({ bg, on }: { bg: Background; on: boolean }) {
-  const [src] = useState(() => { try { return renderThumb(bg.design(), 192, 108); } catch { return ''; } });
-   
+  const [design] = useState(bg.design);
+  const ready = useStyleReady(design.style);
+  const src = useMemo(() => { try { return ready ? renderThumb(design, 192, 108) : undefined; } catch { return undefined; } }, [design, ready]);
   return <img src={src} alt="" width={192} height={108} className={`aspect-video w-full rounded-lg object-cover ${on ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />;
 }
