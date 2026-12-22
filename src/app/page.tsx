@@ -5,12 +5,13 @@ import { ALL_EXAMPLES } from '@/data/examples';
 import { TOOLS, TOOL_GROUPS } from '@/data/tools';
 import { ToolCards } from '@/components/tool-cards';
 import { ToolSearch } from '@/components/tool-search';
-import { siteUrl } from '@/lib/site';
+import { Facts } from '@/components/page-parts';
+import { listFacts, siteFacts } from '@/lib/seo';
 import { GRADIENT_TOOL, SiteFooter, SiteHeader } from './gradients/site-header';
 
+// Its description and share card are the ones of the whole site (layout.tsx).
 export const metadata: Metadata = {
   title: 'Healing Studio: free design tools in your browser',
-  description: 'Free, open source design tools that run in your browser: a gradient generator, a screenshot studio, a logo grid, an app icon maker, image effects, colour palettes from a picture, accessible colour scales, shadows, easing curves, loading animations, interface sounds, wallpapers, seamless patterns, a showcase video maker, a logo intro maker and a mockup studio. No sign-up, your files never leave your device.',
   alternates: { canonical: '/' },
 };
 
@@ -21,23 +22,6 @@ export const metadata: Metadata = {
 const forwardOldLinks = `if(location.hash.length>1&&!${JSON.stringify(TOOL_GROUPS.map((g) => `#${g.id}`))}.includes(location.hash))location.replace('${GRADIENT_TOOL}'+location.hash)`;
 
 const pill = 'inline-flex h-10 items-center rounded-full bg-muted px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-
-// Tells search engines this is a set of tools, and which ones are ready.
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Healing Studio',
-    url: `${siteUrl}/`,
-    description: 'Free, open source design tools that run in your browser.',
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'Healing Studio tools',
-    itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${siteUrl}${t.href}` })),
-  },
-];
 
 export default function Home() {
   return (
@@ -81,7 +65,7 @@ export default function Home() {
         </section>
       </main>
       <SiteFooter />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <Facts of={[siteFacts, listFacts('Healing Studio tools', TOOLS.map((t) => ({ name: t.name, path: t.href })))]} />
     </>
   );
 }

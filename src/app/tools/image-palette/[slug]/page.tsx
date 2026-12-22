@@ -5,6 +5,7 @@ import { PALETTE_PAGES, paletteImage, palettePageBySlug } from '@/data/palette-p
 import { TemplatePage } from '@/components/template-page';
 import { nameAll } from '@/lib/colour-names';
 import { FORMATS, colourText, toCode } from '@/lib/tokens';
+import { pageMetadata } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
 
 const TOOL = '/tools/image-palette';
@@ -18,15 +19,13 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = palettePageBySlug((await params).slug);
-  if (!p) return {};
-  const title = `${p.title}, free · Healing Studio`;
-  return {
-    title,
+  return p ? pageMetadata({
+    path: `${TOOL}/${p.slug}`,
+    title: `${p.title}, free`,
     description: p.description,
-    alternates: { canonical: `${TOOL}/${p.slug}` },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title, description: p.description, url: `${TOOL}/${p.slug}`, images: [{ url: `/og/palette-${p.slug}.jpg`, width: 1200, height: 630, alt: p.title }] },
-    twitter: { card: 'summary_large_image' },
-  };
+    image: `/og/palette-${p.slug}.jpg`,
+    alt: p.title,
+  }) : {};
 }
 
 export default async function PaletteFromImagePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -48,7 +47,7 @@ async function PaletteContent({ params }: { params: Promise<{ slug: string }> })
   const faq = [...p.faq, { q: 'Is my picture uploaded?', a: 'No. The colors are read in your browser, and the picture never leaves your device.' }];
   return (
     <TemplatePage
-      tool={{ name: 'Image palette', href: TOOL }} words={{ crumb: 'Uses', use: 'Use your own picture', more: 'More palettes' }}
+      tool={{ name: 'Image palette', href: TOOL }} words={{ use: 'Use your own picture', more: 'More palettes' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={p.steps}
       image={paletteImage(p.slug)} og={`/og/palette-${p.slug}.jpg`}
       others={PALETTE_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: o.title, image: paletteImage(o.slug) }))}

@@ -1,24 +1,20 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { preload } from 'react-dom';
-import { SHIMMER_PAGES } from '@/data/surface-pages';
-import { siteUrl } from '@/lib/site';
-import { SiteFooter } from '../../gradients/site-header';
+import { ToolPage } from '@/components/tool-page';
+import { pageMetadata } from '@/lib/seo';
 import { ShimmerLoader } from './loader';
 
-const description = 'Free CSS shimmer generator for skeleton screens, text such as Thinking, and buttons. Set the light, angle and pace for light and dark mode. CSS, Tailwind or an AI guide.';
+const description = 'Free CSS shimmer generator for skeleton screens, text such as Thinking, and buttons, for light and dark mode. Export CSS, Tailwind or an AI guide.';
 
-export const metadata: Metadata = {
-  title: 'Shimmer generator: skeleton loading, shimmering text and buttons in CSS · Healing Studio',
+export const metadata = pageMetadata({
+  path: '/tools/shimmer',
+  title: 'CSS shimmer and skeleton loading generator',
   description,
-  alternates: { canonical: '/tools/shimmer' },
-  openGraph: {
-    title: 'Shimmer for skeletons, text and buttons · Healing Studio',
+  image: '/og/shimmer-tool.jpg',
+  alt: 'A skeleton card, the word Thinking and a button, each with a light passing over it',
+  shared: {
+    title: 'Shimmer for skeletons, text and buttons',
     description: 'A light that passes over skeletons, text or a button, for light and dark mode. CSS or Tailwind. Free, in your browser.',
-    url: '/tools/shimmer',
-    images: [{ url: '/og/shimmer-tool.jpg', width: 1200, height: 630, alt: 'A skeleton card, the word Thinking and a button, each with a light passing over it' }],
   },
-};
+});
 
 const STEPS = [
   'Choose what shimmers: a skeleton, a line of text or a button.',
@@ -35,69 +31,19 @@ const FAQ = [
   { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
 ];
 
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Healing Studio: shimmer',
-    url: `${siteUrl}/tools/shimmer`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    description,
-    image: `${siteUrl}/og/shimmer-tool.jpg`,
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  },
-];
-
 export default function ShimmerPage() {
-  preload('/tools/shimmer.webp', { as: 'image', fetchPriority: 'high' }); // the poster shown until the tool loads
   return (
-    <>
-      {/* The tool renders in the browser only; keep the space so the text below never jumps. */}
-      <div className="min-h-svh">
-        <ShimmerLoader />
-      </div>
-      <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
-        <h2 id="about" className="text-2xl font-semibold tracking-tight">About shimmer</h2>
-        <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">
+    <ToolPage
+      slug="shimmer" name="shimmer" description={description} steps={STEPS} faq={FAQ} examples="Examples"
+      about={{
+        title: 'About shimmer',
+        text: <>
           A light that passes over something says: wait, this is alive. On a skeleton it should be faint, on a line of text
           clear, and on a button rare. Each starts from colours and a pace that fit it.
-        </p>
-        <div className="mt-10 grid gap-10 lg:grid-cols-2">
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight">How to use it</h3>
-            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
-              {STEPS.map((s) => <li key={s}>{s}</li>)}
-            </ol>
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight">Questions</h3>
-            <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
-              {FAQ.map((f) => (
-                <details key={f.q} className="px-4 py-3">
-                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </div>
-        <h3 className="mt-10 text-lg font-semibold tracking-tight">Examples</h3>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {SHIMMER_PAGES.map((p) => (
-            <li key={p.slug}><Link href={`/tools/shimmer/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{p.title.replace(/ in CSS$/, '')}</Link></li>
-          ))}
-        </ul>
-      </section>
-      <SiteFooter />
-      {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}
-      <div aria-hidden="true" className="h-20 lg:hidden" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-    </>
+        </>,
+      }}
+    >
+      <ShimmerLoader />
+    </ToolPage>
   );
 }

@@ -46,7 +46,7 @@ export const GLASS_PAGES: GlassPage[] = [
       { set: glass('frosted'), dark: false, behind: 'mesh-gradient-sunset' }, { set: glass('milky'), dark: false, behind: 'flow-gradient-lagoon' },
       { set: glass('vivid'), dark: true, behind: 'aurora-gradient-orchid' }, { set: glass('frosted', { radius: 8, edge: 60 }), dark: true, behind: 'mesh-gradient-lagoon' },
     ],
-    steps: ['Open the card in the tool, or start from one of the looks above.', 'Put a picture of your own behind it, the busiest one you have.', 'Check Text on it. If it may not read, one click sets the fill it needs.', 'Copy the CSS and put the class glass on your card, with its own padding.'],
+    steps: ['Open the card in the tool, or start from one of the looks above.', 'Put a picture of your own behind it, the busiest one you have.', 'Check Text on it. If it may not read, one press sets the fill it needs.', 'Copy the CSS and put the class glass on your card, with its own padding.'],
     faq: [
       { q: 'Why does my glass card look grey?', a: 'There is nothing behind it. Glass takes all its colour from what it covers, so on a plain page use an ordinary card with a shadow.' },
       { q: 'How do I keep the text readable?', a: 'Raise the fill, not the blur. Blur softens detail but a bright photo stays bright. White glass with dark text needs a little over half to read on anything.' },

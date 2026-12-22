@@ -6,6 +6,7 @@ import { RANG_DIALS, RANG_PALETTES } from '../engine/pro/rang';
 import { MELT_GROUPS, MELT_PALETTES } from '../engine/pro/melt';
 import { KASANE_DIALS, KASANE_PALETTES } from '../engine/pro/kasane';
 import { maxColours } from '../state/design';
+import { DESCRIPTION_MOST, fitting } from '../lib/seo';
 import { isProStyle } from '../engine/pro/load';
 
 interface Copy {
@@ -111,10 +112,10 @@ const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1)
 export function howToSteps(s: StyleDef): string[] {
   const groups = s.id === 'rang' ? RANG_DIALS.map((g) => g.group) : s.id === 'melt' ? [...MELT_GROUPS] : s.id === 'kasane' ? KASANE_DIALS.map((g) => g.group) : null;
   const tune = groups
-    ? `Fine-tune the ${list(groups.map((g) => g.toLowerCase()))} dials on the right, then the Finish: Soften${s.id === 'melt' ? ' and Noise' : ''}.`
+    ? `Fine-tune the ${list(groups.map((g) => g.toLowerCase()))} dials, then the Finish: Soften${s.id === 'melt' ? ' and Noise' : ''}.`
     : s.params.length
-      ? `Fine-tune ${list(s.params.map((x) => x.label.toLowerCase()))} on the right, plus the grain.`
-      : 'Fine-tune the grain and colour effects on the right.';
+      ? `Fine-tune ${list(s.params.map((x) => x.label.toLowerCase()))} with the sliders, plus the grain.`
+      : 'Fine-tune the grain and colour effects with the sliders.';
   return [
     `Open ${s.name} in the Studio. It starts with a palette that suits it.`,
     `Pick a palette or up to ${maxText(s)} colours of your own. ${placeText(s)}`,
@@ -125,17 +126,27 @@ export function howToSteps(s: StyleDef): string[] {
   ];
 }
 
+/** The name of a style inside a sentence: "aurora", and "iOS" as it is. */
+export const styleWord = (s: StyleDef) => (/^[A-Z][a-z]/.test(s.name) ? s.name.toLowerCase() : s.name);
+
+/** The first sentence about a style, then what you can take away, as far as a search result shows it. */
+function descriptionOf(s: StyleDef): string {
+  const first = COPY[s.id].intro.split('. ')[0], short = first.slice(0, first.lastIndexOf(','));
+  const word = styleWord(s), full = `Free online ${word} gradient maker: export PNG up to 5K, CSS or video.`;
+  return fitting(DESCRIPTION_MOST, `${first}. ${full}`, `${first}. Free: export PNG up to 5K, CSS or video.`, `${first}. Free: PNG, CSS or video.`, `${short}. ${full}`);
+}
+
 function faqFor(s: StyleDef): StylePage['faq'] {
-  const name = s.name.toLowerCase();
+  const name = styleWord(s), a = /^[aeiou]/i.test(name) ? 'an' : 'a';
   const place = placeText(s);
   return [
-    { q: `How do I make a ${name} gradient?`, a: `Open the ${s.name} style in Healing Studio, pick a palette or set up to ${maxText(s)} colours of your own. ${place} Then fine-tune the sliders.` },
+    { q: `How do I make ${a} ${name} gradient?`, a: `Open the ${s.name} style in Healing Studio, pick a palette or set up to ${maxText(s)} colours of your own. ${place} Then fine-tune the sliders.` },
     { q: `Can I use the ${name} gradient as CSS?`, a: exactCss(s)
       ? `Yes. ${s.name} exports as exact CSS: the code draws exactly what you see on the canvas.`
       : `Yes, Export gives you CSS that comes close. ${s.name} is drawn with WebGL, so for the exact look export a PNG, JPG or WebP image up to 5K.` },
     { q: `Can the ${name} gradient move?`, a: `Yes. Press play on the canvas to animate it, choose the speed, and export a video in 720p, 1080p or phone size.` },
     ...(isProStyle(s.id) ? [{
-      q: `Can I export a 16-bit PNG of a ${name} gradient?`,
+      q: `Can I export a 16-bit PNG of ${a} ${name} gradient?`,
       a: `Yes. Choose PNG in Export and keep Depth at 16-bit: the file holds 65,536 levels per channel, so long, smooth ramps stay free of banding when you grade or print them. Soften blurs the whole picture${s.id === 'melt' ? ' and Noise adds a film grain' : ''}; both are 8-bit finishes, so set them to 0 for a 16-bit file.`,
     }] : []),
     { q: 'Is it free?', a: 'Yes. Every style, every export size and unlimited saves are free, and the code is open source under the MIT licence. No sign-up.' },
@@ -155,7 +166,7 @@ export const STYLE_PAGES: StylePage[] = STYLES.map((s) => {
     style: s,
     slug: styleSlug(s),
     title: `${s.name} gradient generator`,
-    description: `${copy.intro.split('. ')[0]}. Free online ${s.name.toLowerCase()} gradient maker: export PNG up to 5K, CSS or video.`,
+    description: descriptionOf(s),
     intro: copy.intro,
     uses: copy.uses,
     heroPalette: s.id === 'rang' ? RANG_HERO : s.id === 'melt' ? MELT_HERO : s.id === 'kasane' ? KASANE_HERO : fromGallery,

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MOCKUP_TEMPLATES, mockupTemplateBySlug } from '@/data/mockup-templates';
 import { TemplatePage } from '@/components/template-page';
+import { pageMetadata } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
 
 const TOOL = '/tools/mockup';
@@ -16,14 +17,13 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = mockupTemplateBySlug((await params).slug);
-  if (!t) return {};
-  return {
-    title: `${t.title} · Healing Studio`,
+  return t ? pageMetadata({
+    path: `${TOOL}/${t.slug}`,
+    title: t.title,
     description: t.description,
-    alternates: { canonical: `${TOOL}/${t.slug}` },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title: `${t.title} · Healing Studio`, description: t.description, url: `${TOOL}/${t.slug}`, images: [{ url: `/og/mockup-${t.slug}.jpg`, width: 1200, height: 630, alt: t.title }] },
-    twitter: { card: 'summary_large_image' },
-  };
+    image: `/og/mockup-${t.slug}.jpg`,
+    alt: t.title,
+  }) : {};
 }
 
 export default async function MockupTemplatePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -50,7 +50,8 @@ async function TemplateContent({ params }: { params: Promise<{ slug: string }> }
       tool={{ name: 'Mockup studio', href: TOOL }}
       slug={t.slug} title={t.title} description={t.description} intro={t.intro} uses={t.uses} faq={t.faq} steps={steps}
       image={image(t.slug)} og={`/og/mockup-${t.slug}.jpg`}
-      others={MOCKUP_TEMPLATES.filter((o) => o.slug !== t.slug).slice(0, 4).map((o) => ({ slug: o.slug, title: o.title, image: image(o.slug) }))}
+      // The next four in the list, so that together the pages link to all of them.
+      others={[1, 2, 3, 4].map((k) => MOCKUP_TEMPLATES[(MOCKUP_TEMPLATES.indexOf(t) + k) % MOCKUP_TEMPLATES.length]).map((o) => ({ slug: o.slug, title: o.title, image: image(o.slug) }))}
     />
   );
 }

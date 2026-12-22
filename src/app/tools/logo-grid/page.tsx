@@ -1,25 +1,21 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { preload } from 'react-dom';
+import { ToolPage } from '@/components/tool-page';
 import { GUIDES } from '@/tools/logo-grid/grid';
-import { GRID_PAGES } from '@/data/grid-pages';
-import { siteUrl } from '@/lib/site';
-import { SiteFooter } from '../../gradients/site-header';
+import { pageMetadata } from '@/lib/seo';
 import { LogoGridLoader } from './loader';
 
-const description = 'Free logo grid generator: golden ratio circles, a golden spiral, square grids, diagonals and app icon keylines over your logo. Export a vector SVG or a PNG. Runs in your browser.';
+const description = 'Free logo grid generator: golden ratio circles, a golden spiral, square grids, diagonals and icon keylines over your logo. Export a vector SVG or a PNG.';
 
-export const metadata: Metadata = {
-  title: 'Logo grid generator: golden ratio and construction grids · Healing Studio',
+export const metadata = pageMetadata({
+  path: '/tools/logo-grid',
+  title: 'Logo grid generator: golden ratio circles',
   description,
-  alternates: { canonical: '/tools/logo-grid' },
-  openGraph: {
-    title: 'Logo grid generator · Healing Studio',
+  image: '/og/logo-grid-tool.jpg',
+  alt: 'A logo on golden ratio construction circles',
+  shared: {
+    title: 'Logo grid generator',
     description: 'Golden circles, a golden spiral, grids and keylines over your logo. Export SVG or PNG. Free, in your browser.',
-    url: '/tools/logo-grid',
-    images: [{ url: '/og/logo-grid-tool.jpg', width: 1200, height: 630, alt: 'A logo on golden ratio construction circles' }],
   },
-};
+});
 
 const STEPS = [
   'Drop your logo on the page, paste it with Cmd/Ctrl+V, or press Choose logo. SVG works best.',
@@ -36,69 +32,19 @@ const FAQ = [
   { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
 ];
 
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Healing Studio: logo grid generator',
-    url: `${siteUrl}/tools/logo-grid`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    description,
-    image: `${siteUrl}/og/logo-grid-tool.jpg`,
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  },
-];
-
 export default function LogoGridPage() {
-  preload('/tools/logo-grid.webp', { as: 'image', fetchPriority: 'high' }); // the poster shown until the tool loads
   return (
-    <>
-      {/* The tool renders in the browser only; keep the space so the text below never jumps. */}
-      <div className="min-h-svh">
-        <LogoGridLoader />
-      </div>
-      <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
-        <h2 id="about" className="text-2xl font-semibold tracking-tight">About the logo grid generator</h2>
-        <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">
+    <ToolPage
+      slug="logo-grid" name="logo grid generator" description={description} steps={STEPS} faq={FAQ} examples="Single guides"
+      about={{
+        title: 'About the logo grid generator', how: 'How to make one',
+        text: <>
           Put your logo on a construction grid to check its proportions or to show how it was built.
           The guides: {GUIDES.map((g) => g.label.toLowerCase()).join(', ')}.
-        </p>
-        <div className="mt-10 grid gap-10 lg:grid-cols-2">
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight">How to make one</h3>
-            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
-              {STEPS.map((s) => <li key={s}>{s}</li>)}
-            </ol>
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight">Questions</h3>
-            <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
-              {FAQ.map((f) => (
-                <details key={f.q} className="px-4 py-3">
-                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </div>
-        <h3 className="mt-10 text-lg font-semibold tracking-tight">Single guides</h3>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {GRID_PAGES.map((p) => (
-            <li key={p.slug}><Link href={`/tools/logo-grid/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{p.title}</Link></li>
-          ))}
-        </ul>
-      </section>
-      <SiteFooter />
-      {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}
-      <div aria-hidden="true" className="h-20 lg:hidden" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-    </>
+        </>,
+      }}
+    >
+      <LogoGridLoader />
+    </ToolPage>
   );
 }

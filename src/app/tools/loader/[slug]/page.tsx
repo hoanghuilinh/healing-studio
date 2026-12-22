@@ -4,6 +4,7 @@ import { LOADER_PAGES, loaderPageBySlug, type LoaderPage } from '@/data/loader-p
 import { TemplatePage } from '@/components/template-page';
 import { Live } from '@/tools/loader/live';
 import { loaderCode } from '@/tools/loader/loaders';
+import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
 
 const TOOL = '/tools/loader';
@@ -17,15 +18,13 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = loaderPageBySlug((await params).slug);
-  if (!p) return {};
-  const title = `${p.title}: CSS, SVG and React · Healing Studio`;
-  return {
-    title,
+  return p ? pageMetadata({
+    path: `${TOOL}/${p.slug}`,
+    title: [`${p.title}: CSS, SVG and React`, `${shortTitle(p.title)}: CSS, SVG and React`, `${shortTitle(p.title)}: CSS and SVG`],
     description: p.description,
-    alternates: { canonical: `${TOOL}/${p.slug}` },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title, description: p.description, url: `${TOOL}/${p.slug}`, images: [{ url: `/og/loader-${p.slug}.jpg`, width: 1200, height: 630, alt: p.title }] },
-    twitter: { card: 'summary_large_image' },
-  };
+    image: `/og/loader-${p.slug}.jpg`,
+    alt: p.title,
+  }) : {};
 }
 
 export default async function LoaderTemplatePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -47,13 +46,13 @@ function Stage({ page, at, size, className }: { page: LoaderPage; at: number; si
 async function LoaderContent({ params }: { params: Promise<{ slug: string }> }) {
   const p = loaderPageBySlug((await params).slug);
   if (!p) notFound();
-  const name = p.title.replace(/ generator$/, ''), small = name.toLowerCase();
+  const name = shortTitle(p.title), small = name.toLowerCase();
   const at = LOADER_PAGES.indexOf(p);
   return (
     // The box stops every loader on the page, with no script.
     <div className="has-[[data-pause]:checked]:[&_svg]:[animation-play-state:paused] has-[[data-pause]:checked]:[&_svg_*]:![animation-play-state:paused]">
       <TemplatePage
-        tool={{ name: 'Loaders', href: TOOL }} words={{ crumb: 'Loading animations', use: 'Edit this loader', more: 'More loaders' }}
+        tool={{ name: 'Loaders', href: TOOL }} words={{ use: 'Edit this loader', more: 'More loaders' }}
         slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} og={`/og/loader-${p.slug}.jpg`}
         faq={[
           p.tip,
@@ -77,7 +76,7 @@ async function LoaderContent({ params }: { params: Promise<{ slug: string }> }) 
           </div>
         }
         // The next four in the list, so that together the pages link to all of them.
-        others={[1, 2, 3, 4].map((k) => LOADER_PAGES[(at + k) % LOADER_PAGES.length]).map((o) => ({ slug: o.slug, title: o.title.replace(/ generator$/, ''), media: <Stage page={o} at={0} size={48} className="size-full" /> }))}
+        others={[1, 2, 3, 4].map((k) => LOADER_PAGES[(at + k) % LOADER_PAGES.length]).map((o) => ({ slug: o.slug, title: shortTitle(o.title), media: <Stage page={o} at={0} size={48} className="size-full" /> }))}
       >
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">In other looks</h2>

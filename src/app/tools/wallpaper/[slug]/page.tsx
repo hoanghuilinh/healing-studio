@@ -5,6 +5,7 @@ import { STYLE_PAGES } from '@/data/style-pages';
 import { WALLPAPER_PAGES, wallpaperImage, wallpaperPageBySlug } from '@/data/wallpaper-pages';
 import { TemplatePage } from '@/components/template-page';
 import { SIZES } from '@/tools/wallpaper/wallpaper';
+import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
 
 const TOOL = '/tools/wallpaper';
@@ -18,15 +19,13 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = wallpaperPageBySlug((await params).slug);
-  if (!p) return {};
-  const title = `${p.title}, free · Healing Studio`;
-  return {
-    title,
+  return p ? pageMetadata({
+    path: `${TOOL}/${p.slug}`,
+    title: `${p.title}, free`,
     description: p.description,
-    alternates: { canonical: `${TOOL}/${p.slug}` },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title, description: p.description, url: `${TOOL}/${p.slug}`, images: [{ url: `/og/wallpaper-${p.slug}.jpg`, width: 1200, height: 630, alt: p.title }] },
-    twitter: { card: 'summary_large_image' },
-  };
+    image: `/og/wallpaper-${p.slug}.jpg`,
+    alt: p.title,
+  }) : {};
 }
 
 export default async function WallpaperScreenPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -38,8 +37,6 @@ export default async function WallpaperScreenPage({ params }: { params: Promise<
     </>
   );
 }
-
-const short = (title: string) => title.replace(/ maker$/, '');
 
 async function WallpaperContent({ params }: { params: Promise<{ slug: string }> }) {
   const p = wallpaperPageBySlug((await params).slug);
@@ -54,10 +51,10 @@ async function WallpaperContent({ params }: { params: Promise<{ slug: string }> 
   ];
   return (
     <TemplatePage
-      tool={{ name: 'Wallpapers', href: TOOL }} words={{ crumb: 'By screen', use: 'Make this wallpaper', more: 'For other screens' }}
+      tool={{ name: 'Wallpapers', href: TOOL }} words={{ use: 'Make this wallpaper', more: 'For other screens' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={p.faq} steps={steps}
       image={wallpaperImage(p)} og={`/og/wallpaper-${p.slug}.jpg`}
-      others={WALLPAPER_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: short(o.title), image: wallpaperImage(o) }))}
+      others={WALLPAPER_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), image: wallpaperImage(o) }))}
     >
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">In other gradients</h2>

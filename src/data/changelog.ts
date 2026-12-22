@@ -43,6 +43,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
       { tag: 'new', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
       { tag: 'improved', text: 'On a phone held on its side, every tool shows the picture and its controls next to each other.' },
+      { tag: 'improved', text: 'Pages say where they are, such as Tools / Patterns / Honeycomb pattern, and Healing Studio has an icon of its own on the home screen of a phone.' },
       { tag: 'improved', text: 'Your files never leave your device, and now your browser makes sure of it: every page tells it to refuse connections to any other server.' },
       { tag: 'new', text: 'A page about privacy: what stays on your device, what is counted, and how to check it yourself. A visit through a shared link is counted without the work the link carries.' },
       { tag: 'new', text: 'On phones and tablets, pictures have a share button: send them to another app, or on an iPhone choose Save Image to keep them in Photos. A finished video offers the same.' },

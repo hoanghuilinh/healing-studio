@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { KIT_PAGES, kitImage, kitPageBySlug } from '@/data/kit-pages';
 import { TemplatePage } from '@/components/template-page';
 import { KIT_FORMATS, kitCode, kitOf } from '@/tools/design-kit/kit';
+import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
 
 const TOOL = '/tools/design-kit';
@@ -17,15 +18,13 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = kitPageBySlug((await params).slug);
-  if (!p) return {};
-  const title = `${p.title}, free · Healing Studio`;
-  return {
-    title,
+  return p ? pageMetadata({
+    path: `${TOOL}/${p.slug}`,
+    title: `${p.title}, free`,
     description: p.description,
-    alternates: { canonical: `${TOOL}/${p.slug}` },
-    openGraph: { type: 'website', siteName: 'Healing Studio', title, description: p.description, url: `${TOOL}/${p.slug}`, images: [{ url: `/og/kit-${p.slug}.jpg`, width: 1200, height: 630, alt: p.title }] },
-    twitter: { card: 'summary_large_image' },
-  };
+    image: `/og/kit-${p.slug}.jpg`,
+    alt: p.title,
+  }) : {};
 }
 
 export default async function DesignKitFilePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -47,10 +46,10 @@ async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
   const faq = [...p.faq, { q: 'Is it free?', a: 'Yes, with no sign-up. The file is yours to use in any project, paid work included.' }];
   return (
     <TemplatePage
-      tool={{ name: 'Design kit', href: TOOL }} words={{ crumb: 'By file', use: 'Make your own', more: 'Other files' }}
+      tool={{ name: 'Design kit', href: TOOL }} words={{ use: 'Make your own', more: 'Other files' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={p.steps}
       image={kitImage(p.slug)} og={`/og/kit-${p.slug}.jpg`}
-      others={KIT_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: o.title.replace(/ generator$/, ''), image: kitImage(o.slug) }))}
+      others={KIT_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), image: kitImage(o.slug) }))}
     >
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">The file you get</h2>

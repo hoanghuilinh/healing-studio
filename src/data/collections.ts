@@ -19,7 +19,7 @@ export const COLLECTIONS: Collection[] = [
     slug: 'app-makers',
     name: 'App makers',
     title: 'Free design tools for app makers',
-    description: 'Everything to launch an app without a designer: an app icon and favicon in every size, App Store and launch screenshots, and share images. Free, in your browser.',
+    description: 'Everything to launch an app without a designer: an app icon and favicon in every size, App Store and launch screenshots, and share images. Free, no sign-up.',
     intro: 'Shipping an app means a pile of small design jobs: the icon in a dozen sizes, store screenshots, a launch post. These free tools do each in a minute, and your files never leave your device.',
     steps: [
       { tool: 'app-icon', why: 'Make the icon once: favicon.ico, web manifest icons, the iOS 1024, Android launcher and macOS sizes, in one ZIP.' },
