@@ -63,6 +63,8 @@
 
 **Trang ví dụ của Frosted glass và Shimmer** (`/tools/glass/<slug>` 4 trang, `/tools/shimmer/<slug>` 3 trang, `src/data/surface-pages.ts`, `src/components/surface-page.tsx`): kính và vệt sáng vẽ bằng CSS trong HTML tĩnh. Công cụ mở bằng `?template=<slug>&look=<n>`. Ảnh chia sẻ: `npm run images -- surfaces`. Sitemap giờ thêm 7 địa chỉ.
 
+**Trang hiệu ứng ảnh** (`/tools/image-effects/<slug>`, 5 trang): dữ liệu ở `src/data/effect-pages.ts`; ảnh gốc là ảnh kiểu gradient của chính studio, không dùng ảnh của người khác. Vẽ lại bằng `npm run images -- effect-pages`. Chưa deploy.
+
 **Trang hình nền theo màn hình** (`/tools/wallpaper/<slug>`, 6 trang): dữ liệu ở `src/data/wallpaper-pages.ts`, ảnh vẽ bằng `npm run images -- wallpaper-pages`. Chưa deploy.
 
 **Tìm kiếm ở trang chủ** tìm cả trang ví dụ và kiểu gradient (`ALL_EXAMPLES` trong `src/data/examples.ts`). Enter mở công cụ đầu tiên, trừ khi gõ đúng tên một ví dụ.

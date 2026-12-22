@@ -9,6 +9,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { PALETTES } from '@/data/palettes';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { effectPageBySlug } from '@/data/effect-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
@@ -16,6 +17,11 @@ import { DUOTONES, applyEffects, defaultEffects, isEffects, type Effects } from 
 
 const DRAFT_KEY = toolKey('image-effects', 'draft');
 const PREVIEW_MAX = 1200;
+/** An example page opens the tool with ?template=<slug>&look=<n>: its effect, on its picture. */
+const askedLook = () => {
+  const q = new URLSearchParams(location.search), page = effectPageBySlug(q.get('template'));
+  return page && (page.looks[Number(q.get('look'))] ?? page.looks[0]);
+};
 const SAMPLE = '/tools/screenshot.webp';
 const canCopyImage = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 type Format = 'image/png' | 'image/jpeg' | 'image/webp';
@@ -52,8 +58,10 @@ function Swatch({ colours }: { colours: string[] }) {
 
 export function ImageEffectsTool() {
   const [theme, setTheme] = useTheme();
-  const [fx, setFx, hist] = useDraft<Effects>(DRAFT_KEY, () => readStored(DRAFT_KEY, isEffects) ?? defaultEffects(), isEffects);
+  const [fx, setFx, hist] = useDraft<Effects>(DRAFT_KEY, () => askedLook()?.set ?? readStored(DRAFT_KEY, isEffects) ?? defaultEffects(), isEffects);
   const [picture, setPicture] = useState<LoadedImage | null>(null);
+  const [samplePath] = useState(() => askedLook()?.picture ?? SAMPLE);
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [sample, setSample] = useState<HTMLImageElement | null>(null);
   const [format, setFormat] = useState<Format>('image/png');
   const [maxSize, setMaxSize] = useState(0);
@@ -67,9 +75,9 @@ export function ImageEffectsTool() {
   // Until a picture is added, effects show on a sample: the screenshot studio's own picture.
   useEffect(() => {
     const img = new Image();
-    img.src = SAMPLE;
+    img.src = samplePath;
     img.decode().then(() => setSample(img)).catch(() => undefined);
-  }, []);
+  }, [samplePath]);
 
   const source = useMemo(() => (picture ? { image: picture.image as CanvasImageSource, w: picture.width, h: picture.height }
     : sample ? { image: sample as CanvasImageSource, w: sample.naturalWidth, h: sample.naturalHeight } : null), [picture, sample]);

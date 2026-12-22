@@ -21,6 +21,7 @@
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
 //   public/tools/wallpaper-<page>.webp       pictures of each wallpaper page, and public/og/ (`npm run images -- wallpaper-pages`)
+//   public/tools/effect-<page>.webp          pictures of each effect page, and public/og/ (`npm run images -- effect-pages`)
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
 //   public/og/pattern-tool.jpg               1200x630 share card for the patterns
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
@@ -479,6 +480,35 @@ if (!only.length || only.includes('tools') || only.includes('wallpaper-pages')) 
       await writeFile(`public/og/wallpaper-${w.slug}.jpg`, Buffer.from(og, 'base64'));
     }
   }));
+  await ctx.close();
+}
+
+// Each page of a picture effect: its four looks, downloaded from the tool and made smaller.
+if (!only.length || only.includes('tools') || only.includes('effect-pages')) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/capture`);
+  await p.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
+  for (const { slug, looks } of await p.evaluate(() => window.captureEffects)) {
+    for (let at = 0; at < looks; at++) {
+      await p.goto(`${BASE}/tools/image-effects?template=${slug}&look=${at}`);
+      await p.getByRole('button', { name: 'Original' }).waitFor();
+      await p.waitForFunction(() => document.querySelector('canvas')?.height * 16 === document.querySelector('canvas')?.width * 9);
+      const [file] = await Promise.all([p.waitForEvent('download'), p.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+      const png = (await readFile(await file.path())).toString('base64');
+      const files = at ? [[640, 360, 'webp', `public/tools/effect-${slug}-${at + 1}.webp`]] : [[1200, 675, 'webp', `public/tools/effect-${slug}.webp`], [1200, 630, 'jpeg', `public/og/effect-${slug}.jpg`]];
+      for (const [w, h, type, to] of files) {
+        const out = await p.evaluate(async ([b64, ww, hh, tt]) => {
+          const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+          const c = document.createElement('canvas'); c.width = ww; c.height = hh;
+          const g = c.getContext('2d'), dh = (ww * img.height) / img.width;
+          g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, (hh - dh) / 2, ww, dh);
+          return c.toDataURL(`image/${tt}`, 0.82).split(',')[1];
+        }, [png, w, h, type]);
+        await writeFile(to, Buffer.from(out, 'base64'));
+      }
+    }
+  }
   await ctx.close();
 }
 

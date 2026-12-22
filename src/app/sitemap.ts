@@ -5,6 +5,7 @@ import { SHOWCASE_TEMPLATES } from '@/data/showcase-templates';
 import { MOCKUP_TEMPLATES } from '@/data/mockup-templates';
 import { PATTERN_PAGES } from '@/data/pattern-pages';
 import { WALLPAPER_PAGES } from '@/data/wallpaper-pages';
+import { EFFECT_PAGES } from '@/data/effect-pages';
 import { LOADER_PAGES } from '@/data/loader-pages';
 import { EASING_PAGES, GLASS_PAGES, SCALE_PAGES, SHADOW_PAGES, SHIMMER_PAGES, SOUND_PAGES } from '@/data/surface-pages';
 import { STYLE_PAGES } from '@/data/style-pages';
@@ -38,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SOUND_PAGES.map((p) => ({ url: `${siteUrl}/tools/ui-sounds/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...SHIMMER_PAGES.map((p) => ({ url: `${siteUrl}/tools/shimmer/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...WALLPAPER_PAGES.map((p) => ({ url: `${siteUrl}/tools/wallpaper/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...EFFECT_PAGES.map((p) => ({ url: `${siteUrl}/tools/image-effects/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...PATTERN_PAGES.map((p) => ({ url: `${siteUrl}/tools/pattern/${p.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${siteUrl}/tools/app-icon`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${siteUrl}/tools/logo-grid`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
