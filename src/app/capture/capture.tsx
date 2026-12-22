@@ -8,6 +8,8 @@ import { designFor, isStyleId } from '@/lib/design-for';
 import { STYLE_PAGES } from '@/data/style-pages';
 import { SCREENSHOT_TEMPLATES } from '@/data/screenshot-templates';
 import { SHOWCASE_TEMPLATES } from '@/data/showcase-templates';
+import { WALLPAPER_PAGES, wallpaperImage } from '@/data/wallpaper-pages';
+import { SIZES } from '@/tools/wallpaper/wallpaper';
 import { PATTERN_PAGES } from '@/data/pattern-pages';
 import { MOCKUP_TEMPLATES } from '@/data/mockup-templates';
 
@@ -22,6 +24,7 @@ declare global {
     /** Mockup scene pages, by slug. */
     captureMockups?: string[];
     capturePatterns?: string[];
+    captureWallpapers?: { slug: string; kind: string; label: string; images: { src: string; width: number; height: number }[] }[];
     /** Showcase video templates: slug, the moment of the example picture, and whether it wants phone screens. */
     captureShowcase?: { slug: string; still: number; phone: boolean }[];
     captureTemplates?: { slug: string; sample: 'screenshot' | 'logo'; phone: boolean }[];
@@ -42,6 +45,7 @@ export function Capture() {
   });
 
   useEffect(() => {
+    window.captureWallpapers = WALLPAPER_PAGES.map((p) => ({ slug: p.slug, kind: p.kind, label: SIZES.find((s) => s.id === p.sizes[0])!.label, images: p.looks.map((_, i) => wallpaperImage(p, i)) }));
     window.capturePatterns = PATTERN_PAGES.map((p) => p.slug);
     window.captureMockups = MOCKUP_TEMPLATES.map((t) => t.slug);
     window.captureShowcase = SHOWCASE_TEMPLATES.map((t) => ({ slug: t.slug, still: t.still, phone: t.motion.scenes.some((x) => x.frame === 'phone') }));

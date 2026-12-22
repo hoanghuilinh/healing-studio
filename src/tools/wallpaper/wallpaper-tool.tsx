@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
+import { wallpaperPageBySlug } from '@/data/wallpaper-pages';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS, DRAFT_BG } from '@/lib/backgrounds';
 import { askedBackground, findBackground, isPatternBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
@@ -24,8 +25,12 @@ export function WallpaperTool() {
   const [theme, setTheme] = useTheme();
   const [set, setSet, hist] = useDraft<WallSettings>(DRAFT_KEY, () => {
     const saved = readStored(DRAFT_KEY, isWall) ?? defaultWall(BACKGROUNDS[0].id);
+    const q = new URLSearchParams(location.search);
+    // A page about one screen opens the tool with ?template=<slug>&look=<n>: its gradient, for that screen.
+    const page = wallpaperPageBySlug(q.get('template'));
+    if (page) return { ...saved, ...(page.looks[Number(q.get('look'))] ?? page.looks[0]), start: 0, sizes: page.sizes };
     // "Make wallpapers" in the gradient tool: that gradient, at the moment it showed.
-    const q = new URLSearchParams(location.search), at = Number(q.get('at'));
+    const at = Number(q.get('at'));
     return q.get('from') === 'gradient' ? { ...saved, bg: DRAFT_BG, moment: 0, start: at >= 0 && at <= 1e6 ? at : 0 } : { ...saved, ...askedBackground() };
   }, isWall);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));

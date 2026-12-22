@@ -20,6 +20,7 @@
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
+//   public/tools/wallpaper-<page>.webp       pictures of each wallpaper page, and public/og/ (`npm run images -- wallpaper-pages`)
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
 //   public/og/pattern-tool.jpg               1200x630 share card for the patterns
 //   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
@@ -38,7 +39,7 @@
 //   public/og/showcase-<template>.jpg        1200x630 share card of each showcase template
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 const BASE = process.env.CAPTURE_URL ?? 'http://localhost:3000';
@@ -88,7 +89,7 @@ if (!only.length) {
 if (!only.length || only.includes('tools')) {
   // The screenshot studio, showing what it does with the gradient tool's own screenshot.
   await mkdir('public/tools', { recursive: true });
-  const { readFile, rm } = await import('node:fs/promises');
+  const { rm } = await import('node:fs/promises');
   const hideDevBadge = (p) => p.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   const studioShot = async (viewport, scale) => {
     const c = await browser.newContext({ viewport, deviceScaleFactor: scale });
@@ -439,6 +440,45 @@ if (!only.length || only.includes('tools') || only.includes('wallpaper')) {
     }, [w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
+  await ctx.close();
+}
+
+// Each wallpaper page: its four gradients, downloaded from the tool at full size and made smaller.
+if (!only.length || only.includes('tools') || only.includes('wallpaper-pages')) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const list = await ctx.newPage();
+  await list.goto(`${BASE}/capture`);
+  await list.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
+  const queue = await list.evaluate(() => window.captureWallpapers);
+  await list.close();
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    const p = await ctx.newPage();
+    for (let w = queue.shift(); w; w = queue.shift()) {
+      const pics = [];
+      for (let look = 0; look < w.images.length; look++) {
+        await p.goto(`${BASE}/tools/wallpaper?template=${w.slug}&look=${look}`);
+        const button = p.getByRole('button', { name: `Download ${w.label}`, exact: true });
+        const [file] = await Promise.all([p.waitForEvent('download'), button.click()]);
+        pics.push((await readFile(await file.path())).toString('base64'));
+      }
+      const { small, og } = await p.evaluate(async ([jpgs, images, wide]) => {
+        const all = await Promise.all(jpgs.map(async (b) => { const i = new Image(); i.src = `data:image/jpeg;base64,${b}`; await i.decode(); return i; }));
+        const canvas = (cw, ch) => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; return [c, g]; };
+        const out = all.map((img, i) => { const [c, g] = canvas(images[i].width, images[i].height); g.drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/webp', 0.86).split(',')[1]; });
+        // Share card: a wide picture fills it, upright ones stand side by side.
+        const [c, g] = canvas(1200, 630);
+        g.fillStyle = '#F4F4F5'; g.fillRect(0, 0, 1200, 630);
+        if (wide) { const k = Math.max(1200 / all[0].width, 630 / all[0].height), dw = all[0].width * k, dh = all[0].height * k; g.drawImage(all[0], (1200 - dw) / 2, (630 - dh) / 2, dw, dh); }
+        else {
+          const h = all[0].width / all[0].height > 0.6 ? 500 : 550, y = (630 - h) / 2, ww = (h * all[0].width) / all[0].height, fits = Math.floor(1160 / (ww + 32));
+          all.slice(0, fits).forEach((img, i, shown) => { const x = (1200 - ww * shown.length - 32 * (shown.length - 1)) / 2 + i * (ww + 32); g.save(); g.beginPath(); g.roundRect(x, y, ww, h, 30); g.clip(); g.drawImage(img, x, y, ww, h); g.restore(); });
+        }
+        return { small: out, og: c.toDataURL('image/jpeg', 0.86).split(',')[1] };
+      }, [pics, w.images, w.kind === 'desktop']);
+      for (const [i, b] of small.entries()) await writeFile(`public${w.images[i].src}`, Buffer.from(b, 'base64'));
+      await writeFile(`public/og/wallpaper-${w.slug}.jpg`, Buffer.from(og, 'base64'));
+    }
+  }));
   await ctx.close();
 }
 
