@@ -24,6 +24,7 @@
 //   public/tools/type-scale.webp             1600x900 one line of words in five sizes (`npm run images -- type-scale`)
 //   public/og/type-scale-tool.jpg            1200x630 share card for the type scale, and one for each of its pages
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
+//   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
 //   public/tools/wallpaper-<page>.webp       pictures of each wallpaper page, and public/og/ (`npm run images -- wallpaper-pages`)
@@ -601,6 +602,32 @@ if (!only.length || only.includes('tools') || only.includes('type-scale')) {
   await ctx.close();
 }
 
+// The pages that gather tools: what they are for, beside pictures of their first six.
+if (!only.length || only.includes('tools') || only.includes('for')) {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 } });
+  const p = await ctx.newPage();
+  const slugs = [...(await (await fetch(`${BASE}/sitemap.xml`)).text()).matchAll(/\/for\/([a-z-]+)<\/loc>/g)].map((m) => m[1]);
+  for (const slug of slugs) {
+    await p.goto(`${BASE}/for/${slug}`);
+    await p.evaluate(async () => {
+      const cards = [...document.querySelectorAll('section[aria-labelledby="tools"] img')], d = document.createElement('div');
+      const srcs = cards.slice(0, 6).map((i) => new URL(i.src).searchParams.get('url') ?? new URL(i.src).pathname);
+      const column = (from, up) => `<div style="display:grid;flex:none;gap:18px;margin-top:${up}px">${srcs.filter((_, i) => i % 2 === from).map((src) => `<img src="${src}" style="width:344px;max-width:none;height:193.5px;border-radius:16px;object-fit:cover">`).join('')}</div>`;
+      d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;grid-template:630px / 560px 1fr;overflow:hidden;background:#131316;color:#fff';
+      d.innerHTML = `<div style="display:flex;flex-direction:column;justify-content:space-between;padding:60px 0 56px 64px">
+        <div style="display:flex;align-items:center;gap:14px;font-size:26px;font-weight:600;letter-spacing:-0.02em"><img src="/favicon.svg" style="width:40px;height:40px;border-radius:9px">Healing Studio</div>
+        <div><p style="font-size:64px;font-weight:600;line-height:1.06;letter-spacing:-0.035em;text-wrap:balance">${document.querySelector('h1').textContent}</p>
+        <p style="margin-top:24px;font-size:26px;color:#B4B4BD">In your browser, no sign-up</p></div>
+      </div><div style="display:flex;gap:18px;padding-left:32px;align-items:flex-start">${column(0, -40)}${column(1, 40)}</div>`;
+      document.querySelectorAll('nextjs-portal').forEach((e) => e.remove());
+      document.body.append(d);
+      await Promise.all([...d.querySelectorAll('img')].map((i) => i.decode()));
+    });
+    await p.screenshot({ path: `public/og/for-${slug}.jpg`, type: 'jpeg', quality: 90 });
+  }
+  await ctx.close();
+}
+
 // Wallpapers: the tool's own preview of the three devices.
 if (!only.length || only.includes('tools') || only.includes('wallpaper')) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -786,6 +813,18 @@ if (!only.length || only.includes('tools') || only.includes('intro-pages')) {
   await ctx.close();
 }
 
+/** The two samples of the design kit side by side over the whole picture, as large as they fit. */
+async function fillWithSample(p) {
+  const on = async (group) => (await p.getByRole('group', { name: group, exact: true }).getByRole('button', { name: 'None', pressed: false }).count()) > 0;
+  const type = await on('Type'), glass = await on('Glass');
+  // An open menu shows the deep shadow. With type there is a title where it would lie.
+  if (!type) for (const b of await p.getByRole('button', { name: 'Options' }).all()) await b.click();
+  const [large, small] = type ? (glass ? [1.32, 0.94] : [1.56, 1.08]) : glass ? [1.4, 1] : [1.7, 1.25];
+  await p.addStyleTag({ content: `nextjs-portal{display:none}[aria-label="Preview"]{position:fixed!important;inset:0;z-index:99;gap:0!important;border-radius:0!important;flex-direction:row!important;outline:0!important}
+    [aria-label="Preview"]>section{border-radius:0!important;padding:0 calc(80px / ${small})!important;display:grid;align-content:center;zoom:${small}}[aria-label="Preview"]>section>div{margin-bottom:-44px}
+    @media(min-width:1500px){[aria-label="Preview"]>section{zoom:${large};padding:0 calc(${glass ? 180 : 124}px / ${large})!important}}` });
+}
+
 // Design kit pages: the tool's sample, light beside dark, for each look.
 if (!only.length || only.includes('tools') || only.includes('kit-pages')) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
@@ -797,10 +836,7 @@ if (!only.length || only.includes('tools') || only.includes('kit-pages')) {
     await p.setViewportSize({ width: 1600, height: 900 });
     await p.goto(`${BASE}/tools/design-kit?template=${slug}&look=${at}`);
     await p.getByRole('region', { name: 'Sample, dark' }).waitFor();
-    for (const b of await p.getByRole('button', { name: 'Options' }).all()) await b.click();
-    await p.addStyleTag({ content: 'nextjs-portal{display:none}[aria-label="Preview"]{position:fixed!important;inset:0;z-index:99;gap:0!important;border-radius:0!important;flex-direction:row!important;outline:0!important}[aria-label="Preview"]>section{border-radius:0!important;padding:calc((100vw - 1000px) / 16) calc((100vw - 760px) / 8)!important;justify-content:center;zoom:1.25}@media(min-width:1500px){[aria-label="Preview"]>section{zoom:1.7;padding:0 72px!important}}' });
-    // The glass bar makes the sample taller than the picture: show it a little smaller.
-    if (await p.getByRole('group', { name: 'Glass' }).getByRole('button', { name: 'None', pressed: false }).count()) await p.addStyleTag({ content: '@media(min-width:1500px){[aria-label="Preview"]>section{zoom:1.4!important;padding:0 130px!important}}' });
+    await fillWithSample(p);
     const files = at ? [[1600, 900, 640, 'webp', `public/tools/kit-${slug}-${at + 1}.webp`]] : [[1600, 900, 1200, 'webp', `public/tools/kit-${slug}.webp`], [1200, 630, 1200, 'jpeg', `public/og/kit-${slug}.jpg`]];
     for (const [w, h, to, type, file] of files) {
       await p.setViewportSize({ width: w, height: h });
@@ -911,8 +947,7 @@ if (!only.length || only.includes('tools') || only.includes('interface')) {
   await p.goto(`${BASE}/tools/design-kit`);
   await p.getByRole('region', { name: 'Sample, dark' }).waitFor();
   await p.getByRole('button', { name: 'Violet' }).click();
-  for (const b of await p.getByRole('button', { name: 'Options' }).all()) await b.click();
-  await p.addStyleTag({ content: 'nextjs-portal{display:none}[aria-label="Preview"]{position:fixed!important;inset:0;z-index:99;gap:0!important;border-radius:0!important;flex-direction:row!important;outline:0!important}[aria-label="Preview"]>section{border-radius:0!important;padding:calc((100vw - 1000px) / 16) calc((100vw - 760px) / 8)!important;justify-content:center;zoom:1.25}@media(min-width:1500px){[aria-label="Preview"]>section{zoom:1.7;padding:0 72px!important}}' });
+  await fillWithSample(p);
   for (const [w, h, type, file] of [[1600, 900, 'webp', 'public/tools/design-kit.webp'], [1200, 630, 'jpeg', 'public/og/design-kit-tool.jpg']]) {
     await p.setViewportSize({ width: w, height: h });
     await p.waitForTimeout(900);

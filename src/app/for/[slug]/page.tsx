@@ -18,7 +18,7 @@ export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = collectionBySlug((await params).slug);
-  return c ? pageMetadata({ path: `/for/${c.slug}`, title: c.title, description: c.description, image: '/og.jpg', alt: 'Healing Studio' }) : {};
+  return c ? pageMetadata({ path: `/for/${c.slug}`, title: c.title, description: c.description, image: `/og/for-${c.slug}.jpg`, alt: `${c.title}: pictures of the first ones` }) : {};
 }
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {

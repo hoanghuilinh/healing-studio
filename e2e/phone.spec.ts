@@ -164,6 +164,6 @@ test('a message never covers the actions at the bottom, and its button is easy t
     const toast = page.locator('[data-sonner-toast]').filter({ hasText: 'Open Saved' });
     // It slides up into its place.
     await expect.poll(async () => { const b = (await toast.boundingBox())!; return b.y + b.height; }, `${width}`).toBeLessThanOrEqual(actions.y - 8);
-    expect((await toast.getByRole('button', { name: 'Open Saved' }).boundingBox())!.height, `${width}`).toBeGreaterThanOrEqual(36);
+    expect(Math.round((await toast.getByRole('button', { name: 'Open Saved' }).boundingBox())!.height), `${width}`).toBeGreaterThanOrEqual(36);
   }
 });

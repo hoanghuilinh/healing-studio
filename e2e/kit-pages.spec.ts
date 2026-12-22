@@ -34,7 +34,7 @@ test('design kit: the shadcn/ui file has every name shadcn/ui reads, and text on
   const theirs = blocks(readFileSync('src/app/globals.css', 'utf8'));
   const light = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  const nothing = { colour: null, shadow: null, motion: null, loader: null, sound: null, glass: null, shimmer: null };
+  const nothing = { colour: null, shadow: null, motion: null, loader: null, sound: null, glass: null, shimmer: null, type: null };
   for (const c of COLOURS) {
     const ours = blocks(kitCode(kitOf({ ...KIT_PAGES[0].looks[0].set, colour: c.id }, nothing), 'shadcn'));
     ours.forEach((mode, i) => {

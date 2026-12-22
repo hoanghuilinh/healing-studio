@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
+import { Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { easingPageBySlug } from '@/data/easing-pages';
 import { readStored, toolKey } from '@/lib/storage';
@@ -116,6 +116,7 @@ export function EasingTool() {
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       <CodeBlock label={f.label} code={code} />
+      <InKit part="motion" what="this motion" rest="colours, type and shadows" />
     </div>
   );
 

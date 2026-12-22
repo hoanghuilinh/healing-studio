@@ -2,7 +2,7 @@ import { ToolPage } from '@/components/tool-page';
 import { pageMetadata } from '@/lib/seo';
 import { DesignKitLoader } from './loader';
 
-const description = 'Free design token generator: colours by role, shadows, corners and motion in one CSS file or Tailwind 4 theme, light and dark, with a guide for AI assistants.';
+const description = 'Free design token generator: colours, type, shadows, corners and motion in one CSS file or Tailwind 4 theme, light and dark, with a guide for AI assistants.';
 
 export const metadata = pageMetadata({
   path: '/tools/design-kit',
@@ -11,13 +11,13 @@ export const metadata = pageMetadata({
   image: '/og/design-kit-tool.jpg',
   alt: 'The same small interface in light and in dark, made with one design kit',
   shared: {
-    title: 'One design kit: colours, shadows, corners and motion',
-    description: 'Colours by role, shadows, corners and motion in one CSS file or Tailwind theme, with a guide for AI coding assistants. Free, in your browser.',
+    title: 'One design kit: colours, type, shadows and motion',
+    description: 'Colours by role, type, shadows, corners and motion in one CSS file or Tailwind theme, with a guide for AI coding assistants. Free, in your browser.',
   },
 });
 
 const STEPS = [
-  'Choose colours, shadows and motion: a ready-made set, or Yours from Colour scales, Shadows and Easing.',
+  'Choose colours, type, shadows and motion: a ready-made set, or Yours from Colour scales, Type scale, Shadows and Easing.',
   'Set how round the corners are, and try the sample in light and in dark: open the menu, flip the switch, send the report.',
   'Say how your site turns dark mode on: by the system setting or with a dark class.',
   'Download all in a ZIP: CSS, a Tailwind 4 theme, a shadcn/ui theme, the loader, sounds if you chose them, and DESIGN.md, the guide for your coding assistant.',
@@ -27,7 +27,8 @@ const FAQ = [
   { q: 'What is a colour by role?', a: 'A name for the job, such as page, ink, line or primary, in place of a step such as blue-600. Each role knows its colour in light and in dark, so your code names the job once and both modes work.' },
   { q: 'How do I use it with Claude Code or Cursor?', a: 'Put DESIGN.md in your project and mention it in CLAUDE.md or AGENTS.md. It lists every variable, what it is for and the rules, so the assistant uses your kit and does not make up new values.' },
   { q: 'Does it work with shadcn/ui?', a: 'Yes. Choose shadcn/ui under Export: the file has your colours and corners under the names its components read, for light and dark. Put it in place of :root and .dark in globals.css.' },
-  { q: 'Where do Yours come from?', a: 'From your last work in Colour scales, Shadows and Easing, kept in this browser. Nothing is sent anywhere.' },
+  { q: 'Where do Yours come from?', a: 'From your last work in Colour scales, Type scale, Shadows, Easing and the others, kept in this browser. Nothing is sent anywhere.' },
+  { q: 'Are my fonts in it?', a: 'Their names are, in --font-text and --font-heading. Load the fonts on your site the way you do now, with next/font or @font-face: the kit holds no font files.' },
   { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
 ];
 
@@ -38,7 +39,7 @@ export default function DesignKitPage() {
       about={{
         title: 'About the design kit',
         text: <>
-          Colours, shadows, corners and motion decide how an interface feels, and they work best when they are chosen
+          Colours, type, shadows, corners and motion decide how an interface feels, and they work best when they are chosen
           together. This tool puts them side by side in a working sample, then gives you one file with all of them.
         </>,
       }}

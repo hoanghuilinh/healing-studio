@@ -34,13 +34,19 @@ export function useOf(s: Settings, step: number): string {
 const HEADINGS = ['h1', 'h2', 'h3', 'h4'] as const;
 const set = (name: string) => `font-size: var(--text-${name}); line-height: var(--leading-${name}); letter-spacing: var(--tracking-${name});`;
 
-function css(s: Settings, steps: Step[]): string {
-  const roles = rolesOf(s), all = [...steps].reverse();
-  return `/* ${storyOf(s)} */
-${modes([
+/** Every variable: the fonts, then the sizes with their line heights and letter spacing, small to large. */
+export function typeVars(s: Settings): string[] {
+  const all = stepsOf(s).reverse();
+  return [
     `font-text: ${familyOf(s, 'text')}`, `font-heading: ${familyOf(s, 'heading')}`,
     ...all.map((x) => `text-${x.name}: ${sizeCss(s, x)}`), ...all.map((x) => `leading-${x.name}: ${x.leading}`), ...all.map((x) => `tracking-${x.name}: ${em(x.tracking)}`),
-  ], [])}${s.fluid && s.by === 'container' ? '\n/* The sizes follow the nearest box with this class. */\n.type-box {\n  container-type: inline-size;\n}\n' : ''}
+  ];
+}
+
+/** Without a title, like the theme and the guide below, so that it can be part of a longer file. */
+export function typeCss(s: Settings): string {
+  const roles = rolesOf(s);
+  return `${modes(typeVars(s), [])}${s.fluid && s.by === 'container' ? '\n/* The sizes follow the nearest box with this class. */\n.type-box {\n  container-type: inline-size;\n}\n' : ''}
 body {
   font-family: var(--font-text);
   ${set('base').replaceAll('; ', ';\n  ')}
@@ -55,17 +61,14 @@ ${HEADINGS.map((h) => `${h} { ${set(tag(roles[h]))} }`).join('\n')}
 ${s.down ? `small, figcaption { ${set(tag(roles.small))} }\n` : ''}`;
 }
 
-function tailwind(s: Settings, steps: Step[]): string {
+export function typeTheme(s: Settings): string {
   const roles = rolesOf(s);
-  return `@import "tailwindcss";
-
-/* ${storyOf(s)} */
-@theme {
+  return `@theme {
   --font-sans: ${familyOf(s, 'text')};
   --font-heading: ${familyOf(s, 'heading')};
 
   --text-*: initial;
-${[...steps].reverse().map((x) => `  --text-${x.name}: ${sizeCss(s, x)};\n  --text-${x.name}--line-height: ${x.leading};\n  --text-${x.name}--letter-spacing: ${em(x.tracking)};`).join('\n')}
+${stepsOf(s).reverse().map((x) => `  --text-${x.name}: ${sizeCss(s, x)};\n  --text-${x.name}--line-height: ${x.leading};\n  --text-${x.name}--letter-spacing: ${em(x.tracking)};`).join('\n')}
 }
 
 @layer base {
@@ -93,7 +96,6 @@ function tokens(s: Settings, steps: Step[]): string {
   }, null, 2)}\n`;
 }
 
-/** The rules, without a title, so that they can be part of a longer guide. */
 export function typeGuide(s: Settings): string {
   const steps = stepsOf(s), { small, large } = s, roles = rolesOf(s);
   const sizes = s.fluid ? ['Phone', 'Large screen'] : ['Size'];
@@ -115,9 +117,9 @@ ${steps.map((x) => `| \`--text-${x.name}\` | ${(s.fluid ? [x.small, x.large] : [
 }
 
 export function typeCode(s: Settings, format: TypeFormat): string {
-  const steps = stepsOf(s);
-  if (format === 'css') return css(s, steps);
-  if (format === 'tailwind') return tailwind(s, steps);
-  if (format === 'tokens') return tokens(s, steps);
-  return `# Typography\n\n${typeGuide(s)}\n## CSS\n\n\`\`\`css\n${css(s, steps).trimEnd()}\n\`\`\`\n`;
+  const css = `/* ${storyOf(s)} */\n${typeCss(s)}`;
+  if (format === 'css') return css;
+  if (format === 'tailwind') return `@import "tailwindcss";\n\n/* ${storyOf(s)} */\n${typeTheme(s)}`;
+  if (format === 'tokens') return tokens(s, stepsOf(s));
+  return `# Typography\n\n${typeGuide(s)}\n## CSS\n\n\`\`\`css\n${css.trimEnd()}\n\`\`\`\n`;
 }

@@ -3,6 +3,7 @@ import { Icon } from '@/components/icon';
 import { Live } from '@/tools/loader/live';
 import { filterOf } from '@/tools/glass/glass';
 import { imageOf, loopOf } from '@/tools/shimmer/shimmer';
+import { nameOf, rolesOf, type Role } from '@/tools/type-scale/scale';
 import type { Kit } from './kit';
 import { playSounds } from '@/tools/ui-sounds/play';
 import type { SoundId } from '@/tools/ui-sounds/sounds';
@@ -14,7 +15,14 @@ const STATUS = ['success', 'warning', 'danger', 'info'];
 
 /** A small working interface that takes everything from the kit's variables, as a site using the file would. */
 export function Sample({ title, vars, kit }: { title: string; vars: Record<string, string>; kit: Kit }) {
-  const { loader, sound, skeleton, glass } = kit;
+  const { loader, sound, skeleton, glass, type } = kit, roles = type && rolesOf(type);
+  /** The kit's size for this kind of text. Without a type scale the class beside it stands. */
+  const text = (role: Role): CSSProperties => {
+    if (!roles) return {};
+    const name = nameOf(roles[role]);
+    return { fontSize: v(`text-${name}`), lineHeight: v(`leading-${name}`), letterSpacing: v(`tracking-${name}`) };
+  };
+  const heading = (role: Role): CSSProperties => (type ? { ...text(role), fontFamily: v('font-heading'), fontWeight: type.weight } : {});
   const [menu, setMenu] = useState(false);
   const [weekly, setWeekly] = useState(true);
   const [sent, setSent] = useState(false);
@@ -39,12 +47,13 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
   const card: CSSProperties = { background: v('surface'), boxShadow: v('shadow-sm'), borderRadius: v('radius-lg') };
   const button: CSSProperties = { borderRadius: v('radius-md'), ...move('background-color', 'move') };
   return (
-    <section aria-label={`Sample, ${title.toLowerCase()}`} className="flex min-w-0 flex-1 flex-col gap-4 rounded-xl p-4 text-[0.8125rem] sm:p-5" style={{ ...vars, background: v('page'), color: v('ink') } as CSSProperties}>
+    <section aria-label={`Sample, ${title.toLowerCase()}`} className="min-w-0 flex-1 rounded-xl p-4 text-[0.8125rem] sm:p-5" style={{ ...vars, background: v('page'), color: v('ink'), ...(type ? { fontFamily: v('font-text'), containerType: 'inline-size' } : {}) } as CSSProperties}>
+      <div className="flex flex-col gap-4" style={text('small')}>
       {/* Glass needs something behind it: the bar then floats over a picture. */}
       <div className="relative" style={glass ? { background: `center / cover url(/gradients/mesh-gradient-${title === 'Dark' ? 'orchid' : 'sunset'}.webp)`, borderRadius: v('radius-lg'), padding: '12px 12px 44px' } : undefined}>
         <div className="flex flex-wrap items-center gap-2" style={bar}>
           <span className="size-5 flex-none" style={{ background: v('primary'), borderRadius: v('radius-sm') }} />
-          <span className="text-sm font-semibold">Overview</span>
+          <span className="text-sm font-semibold" style={text('body')}>Overview</span>
           <span style={{ color: glass ? undefined : v('ink-quiet') }}>{title}</span>
           <button className={`ml-auto inline-flex h-8 items-center gap-1 bg-[var(--fill)] px-3 font-medium text-[var(--ink)] ${ring}`} style={button} aria-expanded={menu} onClick={() => { play(menu ? 'close' : 'open'); setMenu(!menu); }}>Options<Icon name="chevron-down" size={14} /></button>
         </div>
@@ -53,18 +62,19 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
           {['Rename', 'Duplicate', 'Archive'].map((x) => <li key={x}><button className={`w-full px-2.5 py-1.5 text-left hover:bg-[var(--fill)] ${ring}`} style={{ borderRadius: v('radius-sm') }} onClick={() => { play('close'); setMenu(false); }}>{x}</button></li>)}
         </ul>
       </div>
+      {type && <div className="flex flex-col gap-1"><p className="text-balance" style={heading('h1')}>Good morning, Sam</p><p style={{ ...text('body'), color: v('ink-quiet') }}>Three reports are waiting for you.</p></div>}
       <div className="relative p-4" style={card} aria-busy={refreshing}>
-        <button aria-disabled={refreshing} className={`absolute top-3 right-3 h-7 px-2.5 text-xs font-medium hover:bg-[var(--fill)] ${ring}`} style={button} onClick={() => { if (refreshing) return; play('tap'); setRefreshing(true); }}>Refresh</button>
+        <button aria-disabled={refreshing} className={`absolute top-3 right-3 h-7 px-2.5 text-xs font-medium hover:bg-[var(--fill)] ${ring}`} style={{ ...button, ...text('caption') }} onClick={() => { if (refreshing) return; play('tap'); setRefreshing(true); }}>Refresh</button>
         {refreshing && <div className="absolute inset-4 flex flex-col justify-between"><span className="sr-only">Loading</span>{bone('h-4 w-32')}{bone('h-7 w-24')}{bone('h-2 w-full')}{bone('h-4 w-40')}</div>}
         <div className={`flex flex-col gap-1 ${refreshing ? 'invisible' : ''}`}>
           <span style={{ color: v('ink-quiet') }}>Visitors this week</span>
-          <span className="text-2xl font-semibold tabular-nums">12,480</span>
+          <span className="text-2xl font-semibold tabular-nums" style={heading('h2')}>12,480</span>
           <span className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: v('fill') }}><span className="block h-full w-[68%] rounded-full" style={{ background: v('primary') }} /></span>
           <span className="mt-1 font-medium underline underline-offset-2" style={{ color: v('link') }}>See where they come from</span>
         </div>
       </div>
       <div className="flex flex-col gap-3 p-4" style={card}>
-        <span className="font-semibold">Send a report</span>
+        <span className="font-semibold" style={heading('h4')}>Send a report</span>
         <span className="flex h-9 items-center border px-3" style={{ borderColor: v('line-strong'), borderRadius: v('radius-md'), color: v('ink-quiet') }}>name@example.com</span>
         <button role="switch" aria-checked={weekly} className={`flex items-center justify-between rounded ${ring}`} onClick={() => { play(weekly ? 'toggle-off' : 'toggle-on'); setWeekly(!weekly); }}>
           Every week
@@ -78,13 +88,14 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {STATUS.map((s) => <span key={s} className="px-2 py-0.5 text-xs font-medium" style={{ background: v(`${s}-soft`), color: v(`on-${s}-soft`), borderRadius: v('radius-sm') }}>{s}</span>)}
+        {STATUS.map((s) => <span key={s} className="px-2 py-0.5 text-xs font-medium" style={{ ...text('caption'), background: v(`${s}-soft`), color: v(`on-${s}-soft`), borderRadius: v('radius-sm') }}>{s}</span>)}
       </div>
       <div className="flex h-11 flex-none items-end overflow-hidden">
         <p role="status" className="flex h-10 w-full items-center gap-2 px-3 font-medium motion-reduce:!transition-none"
           style={{ background: v('success-soft'), color: v('on-success-soft'), borderRadius: v('radius-md'), opacity: sent ? 1 : 0, visibility: sent ? 'visible' : 'hidden', transform: sent ? 'none' : 'translateY(24px)', ...move('opacity, transform, visibility', sent ? 'enter' : 'exit') }}>
           {sent && <><Icon name="check" size={16} />Report sent</>}
         </p>
+      </div>
       </div>
     </section>
   );

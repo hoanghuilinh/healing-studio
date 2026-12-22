@@ -213,10 +213,10 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 // Four tools once shared the icon maker's card, copied along with its page.
-test('every tool page shares its own address and picture', async ({ request }) => {
+test('every page about tools shares its own address and picture', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/<]+(\/tools\/[^<]+)<\/loc>/g)].map((m) => m[1]);
-  expect(paths.length).toBeGreaterThan(8);
+  const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/<]+(\/(?:tools|for)\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(paths.length).toBeGreaterThan(150);
   const pictures = new Set<string>();
   for (const path of paths) {
     const html = await (await request.get(path)).text();
