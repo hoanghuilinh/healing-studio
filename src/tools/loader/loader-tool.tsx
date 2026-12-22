@@ -119,12 +119,12 @@ export function LoaderTool() {
           <>
             <button className={`${btn} self-start`} onClick={() => setPaused((p) => !p)}><Icon name={paused ? 'media-play' : 'media-pause'} />{paused ? 'Play' : 'Pause'}</button>
             <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 lg:grid-rows-[2fr_1fr]">
-              <div role="img" aria-label={`${info.name} loader on white`} className="grid min-h-0 place-items-center overflow-hidden rounded-xl border border-border bg-white" style={{ color: set.colour }}><Live look={set} name="on-white" size={set.size} /></div>
-              <div role="img" aria-label={`${info.name} loader on black`} className="grid min-h-0 place-items-center overflow-hidden rounded-xl border border-border bg-[#111113]" style={{ color: set.colour }}><Live look={set} name="on-black" size={set.size} /></div>
-              <div role="img" aria-label="In a button" className="grid min-h-0 place-items-center overflow-hidden rounded-xl bg-muted">
+              <div role="img" aria-label={`${info.name} loader on white`} className="keep-colours grid min-h-0 place-items-center overflow-hidden rounded-xl border border-border bg-white" style={{ color: set.colour }}><Live look={set} name="on-white" size={set.size} /></div>
+              <div role="img" aria-label={`${info.name} loader on black`} className="keep-colours grid min-h-0 place-items-center overflow-hidden rounded-xl border border-border bg-[#111113]" style={{ color: set.colour }}><Live look={set} name="on-black" size={set.size} /></div>
+              <div role="img" aria-label="In a button" className="keep-colours grid min-h-0 place-items-center overflow-hidden rounded-xl bg-muted">
                 <span className="flex h-11 items-center gap-2.5 rounded-lg px-5 text-sm font-semibold" style={{ background: set.colour, color: ink }}><Live look={set} name="in-button" size={18} />Saving</span>
               </div>
-              <div role="img" aria-label="In a card" className="grid min-h-0 place-items-center overflow-hidden rounded-xl bg-muted">
+              <div role="img" aria-label="In a card" className="keep-colours grid min-h-0 place-items-center overflow-hidden rounded-xl bg-muted">
                 <span className="flex w-4/5 max-w-56 items-center gap-3 rounded-lg bg-card p-3 text-xs"><span style={{ color: set.colour }}><Live look={set} name="in-card" size={28} /></span><span className="flex flex-1 flex-col gap-1.5"><span className="h-2 w-4/5 rounded-full bg-foreground/15" /><span className="h-2 w-1/2 rounded-full bg-foreground/15" /></span></span>
               </div>
             </div>

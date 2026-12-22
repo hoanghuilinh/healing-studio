@@ -5,7 +5,7 @@ import { btn, focusRing } from '@/lib/ui';
 export function Brand({ as: Tag = 'span', compact = false }: { as?: 'h1' | 'span'; compact?: boolean }) {
   return (
     <Link href="/" className={`flex flex-none items-center gap-2.5 rounded-lg ${focusRing}`} aria-label="Healing Studio, all tools">
-      <span aria-hidden="true" className="size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
+      <span aria-hidden="true" className="brand-mark size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
       {/* compact: the logo alone on phones, where the tool's name needs the room. */}
       <Tag className={`text-[15px] font-bold tracking-tight whitespace-nowrap ${compact ? 'max-sm:sr-only' : ''}`}>Healing Studio</Tag>
     </Link>
