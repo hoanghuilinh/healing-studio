@@ -55,3 +55,21 @@ export const MATERIAL_STYLES: [name: string, size: number, line: number, spacing
   ['Body large', 16, 24, 0.5, 400], ['Body medium', 14, 20, 0.25, 400], ['Body small', 12, 16, 0.4, 400],
   ['Label large', 14, 20, 0.1, 500], ['Label medium', 12, 16, 0.5, 500], ['Label small', 11, 16, 0.5, 500],
 ];
+
+/**
+ * Counted with readSizes and nearestScale (src/tools/type-scale/stylesheet.ts) in the main CSS file of each
+ * package on npm, on 22 December 2026. `on`: how many sizes are left once each has moved to the nearest scale.
+ */
+export const STYLESHEETS: { name: string; version: string; sizes: number; from: number; to: number; base: number; ratio: number; on: number }[] = [
+  { name: 'Pico CSS', version: '2.1.1', sizes: 7, from: 14, to: 32, base: 16, ratio: 1.15, on: 7 },
+  { name: 'Bulma', version: '1.0.4', sizes: 8, from: 12, to: 48, base: 16, ratio: 1.25, on: 7 },
+  { name: 'Tachyons', version: '4.12.0', sizes: 9, from: 12, to: 96, base: 16, ratio: 1.25, on: 8 },
+  { name: 'Bootstrap', version: '5.3.9', sizes: 13, from: 12, to: 80, base: 16, ratio: 1.25, on: 9 },
+  { name: 'Element Plus', version: '2.14.10', sizes: 13, from: 12, to: 67, base: 16, ratio: 1.15, on: 9 },
+  { name: 'Ant Design', version: '4.24.16', sizes: 17, from: 7, to: 72, base: 14, ratio: 1.2, on: 11 },
+  { name: 'Foundation', version: '6.9.0', sizes: 18, from: 9.6, to: 48, base: 16, ratio: 1.25, on: 8 },
+  { name: 'Primer CSS', version: '22.3.5', sizes: 18, from: 11, to: 96, base: 16, ratio: 1.15, on: 13 },
+  { name: 'UIkit', version: '3.25.34', sizes: 21, from: 11, to: 500, base: 16, ratio: 1.22, on: 12 },
+  { name: 'Fomantic UI', version: '2.9.4', sizes: 23, from: 9, to: 112, base: 14, ratio: 1.2, on: 12 },
+  { name: 'Materialize', version: '2.4.0', sizes: 52, from: 10, to: 96, base: 16, ratio: 1.15, on: 14 },
+];

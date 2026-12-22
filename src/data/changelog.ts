@@ -19,7 +19,7 @@ export const LATEST: Release = {
   date: '2026-12-22',
   title: 'At home on every device',
   items: [
-    { tag: 'new', about: 'type-scale', text: 'Type scale: text sizes from one ratio that grow from phone to desktop by themselves. See them on real pages in your own font, and copy CSS, a Tailwind theme, tokens or a guide for your AI assistant.' },
+    { tag: 'new', about: 'type-scale', text: 'Type scale: text sizes from one ratio that grow from phone to desktop by themselves. See them on real pages in your own font, and copy CSS, a Tailwind theme, tokens or a guide for your AI assistant. Or paste the CSS you have, and get it back with every size on one scale.' },
     { tag: 'new', about: 'contrast-checker', text: 'Contrast checker: two colours, a whole palette or text on a photo, by WCAG 2.2 and APCA. When a pair fails, it finds the nearest colour that passes. Colour scales and Image palette open their colours in it.' },
     { tag: 'new', about: 'color-converter', text: 'Colour converter: paste a colour in any format and copy it as HEX, RGB, HSL, OKLCH, Display P3, SwiftUI or Compose. Or paste a whole stylesheet and get every colour back in OKLCH.' },
     { tag: 'new', text: 'On phones and tablets, pictures have a share button: send them to another app, or on an iPhone choose Save Image to keep them in Photos. A finished video offers the same.' },

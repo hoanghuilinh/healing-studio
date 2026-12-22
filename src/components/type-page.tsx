@@ -3,15 +3,17 @@ import { Code, Part, Table } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { TYPE_PAGES, type TypePage } from '@/data/type-pages';
 import {
-  BROWSER_HEADINGS, IOS_SIZES, IOS_STYLES, MATERIAL_STYLES, TAILWIND_BREAKPOINTS, TAILWIND_CONTAINERS, TAILWIND_LEADING, TAILWIND_TEXT, TAILWIND_TRACKING, TAILWIND_WEIGHTS,
+  BROWSER_HEADINGS, IOS_SIZES, IOS_STYLES, MATERIAL_STYLES, STYLESHEETS, TAILWIND_BREAKPOINTS, TAILWIND_CONTAINERS, TAILWIND_LEADING, TAILWIND_TEXT, TAILWIND_TRACKING, TAILWIND_WEIGHTS,
 } from '@/data/type-systems';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { ClampMaker } from '@/tools/type-scale/clamp-maker';
+import { CssConverter } from '@/tools/type-scale/css-converter';
 import { typeCode } from '@/tools/type-scale/export';
 import { LineHeightMaker } from '@/tools/type-scale/line-height-maker';
 import { RATIOS, clampOf, pxText, rem, rolesOf, sizeAt, sizeCss, stepsOf } from '@/tools/type-scale/scale';
 import { ScaleMaker } from '@/tools/type-scale/scale-maker';
 import { DEFAULTS, PRESETS } from '@/tools/type-scale/settings';
+import { SizeFinder } from '@/tools/type-scale/size-finder';
 import { SpacingMaker } from '@/tools/type-scale/spacing-maker';
 import { UnitConverter } from '@/tools/type-scale/unit-converter';
 import { onGrid } from '@/tools/type-scale/units';
@@ -64,9 +66,17 @@ const GOOD_FOR: Record<string, string> = {
 /** Inter’s own rule for letter spacing, in em, as published by its designer. */
 const interAt = (size: number) => +(-0.0223 + 0.185 * Math.exp(-0.1745 * size)).toFixed(3) + 0;
 
+/** One line for each text on the page, so that what is pasted counts how often each size is used. */
+const SIZES_OF_A_PAGE = `copy([...document.querySelectorAll('body *')]
+  .filter((el) => el.checkVisibility() && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))
+  .map((el) => \`font-size: \${getComputedStyle(el).fontSize};\`)
+  .join('\\n'))
+`;
+
 const MORE: Record<string, () => ReactNode> = {
   'px-to-rem': () => (
     <>
+      <Part title="A whole stylesheet" note="Paste a file and copy it back in rem. It is worked out in your browser and sent nowhere."><CssConverter to="rem" /></Part>
       <Part title="Common sizes in rem" note="With the text size of the browser at 16px. Press a value to select it. The last two columns are the classes of Tailwind CSS 4.">
         <Table label="Pixels in rem" heads={['Pixels', 'REM', 'Text in Tailwind', 'Space in Tailwind']} rows={PIXELS.map((v) => [`${v}px`, <V key="r">{rem(v)}</V>, textClass(v), spaceClass(v)])} />
       </Part>
@@ -87,6 +97,7 @@ const rem = (px) => \`\${px / 16}rem\`;
   ),
   'rem-to-px': () => (
     <>
+      <Part title="A whole stylesheet" note="For a design file, an email or an old browser. It is worked out in your browser and sent nowhere."><CssConverter to="px" /></Part>
       <Part title="Text and space" note="With the text size of the browser at 16px, and the classes of Tailwind CSS 4 that have the same size.">
         <Table label="REM in pixels" heads={['REM', 'Pixels', 'Text in Tailwind', 'Space in Tailwind']} rows={REMS.map((v) => [`${v}rem`, <V key="p">{px(v * 16)}</V>, textClass(v * 16), spaceClass(v * 16)])} />
       </Part>
@@ -124,6 +135,18 @@ const rem = (px) => \`\${px / 16}rem\`;
     <Part title="Points in pixels" note="The last column is for pictures that are printed: the height of the text in dots at 300 dpi.">
       <Table label="Points in pixels, rem, millimeters and dots" heads={['Points', 'Pixels', 'REM', 'Millimeters', 'At 300 dpi']} rows={POINTS.map((v) => [`${v}pt`, <V key="p">{px((v * 4) / 3)}</V>, <V key="r">{rem((v * 4) / 3)}</V>, <V key="m">{((v * 25.4) / 72).toFixed(2)} mm</V>, <V key="d">{Math.round((v * 300) / 72)}</V>])} />
     </Part>
+  ),
+  'css-font-size-checker': () => (
+    <>
+      <Part title="The sizes of a page that is online" note="Open the page, paste this into the console of your browser, and paste what it copies into the box above. It takes the size that every visible text has in the end, em and % worked out.">
+        <Code label="Copy the size of every text on a page">{SIZES_OF_A_PAGE}</Code>
+      </Part>
+      <Part title="How many others have" note="The main CSS file of each, counted with this checker on 22 December 2026, without sizes in em and %. The third column is how many are left once every size has moved to the nearest scale.">
+        <Table label="Sizes of text in well-known stylesheets" heads={['Stylesheet', 'Sizes', 'On a scale', 'Nearest scale', 'Smallest', 'Largest']} rows={STYLESHEETS.map((s) => [
+          <span key="n" className="whitespace-nowrap">{s.name} <span className="font-normal text-muted-foreground">{s.version}</span></span>, s.sizes, s.on, <V key="s">{s.base}px × {s.ratio}</V>, px(s.from), px(s.to),
+        ])} />
+      </Part>
+    </>
   ),
   'css-clamp-generator': () => (
     <>
@@ -292,6 +315,7 @@ const MEDIA: Record<string, () => ReactNode> = {
   'rem-to-px': () => <UnitConverter from="rem" to="px" value={2.5} />,
   'px-to-em': () => <UnitConverter from="px" to="em" value={12} />,
   'pt-to-px': () => <UnitConverter from="pt" to="px" value={12} />,
+  'css-font-size-checker': () => <SizeFinder tool={`${TOOL}#css`} />,
   'css-clamp-generator': () => <ClampMaker />,
   'tailwind-font-sizes': () => <Specimen label="The text sizes of Tailwind CSS from text-xs to text-7xl" lines={TAILWIND_TEXT.slice(0, 11).map(([name, size]) => ({ name: `text-${name}`, style: { fontSize: `${size}rem`, lineHeight: 1.1, ...(size > 1.2 ? tight : {}) } }))} />,
   'tailwind-fluid-typography': () => (
@@ -325,7 +349,7 @@ const MEDIA: Record<string, () => ReactNode> = {
 
 /** Two words for each page, for the links between them. */
 const THUMBS: Record<string, [string, string]> = {
-  'px-to-rem': ['24px', '1.5rem'], 'rem-to-px': ['2.5rem', '40px'], 'px-to-em': ['12px', '0.75em'], 'pt-to-px': ['12pt', '16px'], 'css-clamp-generator': ['clamp()', '20 to 32px'], 'tailwind-font-sizes': ['text-lg', '18px'],
+  'px-to-rem': ['24px', '1.5rem'], 'rem-to-px': ['2.5rem', '40px'], 'px-to-em': ['12px', '0.75em'], 'pt-to-px': ['12pt', '16px'], 'css-font-size-checker': ['13 sizes', '8 will do'], 'css-clamp-generator': ['clamp()', '20 to 32px'], 'tailwind-font-sizes': ['text-lg', '18px'],
   'tailwind-fluid-typography': ['@theme', 'text-6xl'], 'heading-sizes': ['h1', 'h2, h3, h4'], 'modular-scale': ['× 1.25', '16, 20, 25, 31'], 'golden-ratio-typography': ['× 1.618', '16, 26, 42, 68'], 'line-height-calculator': ['1.5', '16 on 24px'],
   'letter-spacing-calculator': ['−2%', '-0.02em'], 'ios-font-sizes': ['17pt', 'Body on iOS'], 'material-type-scale': ['16sp', 'Body large'],
 };
