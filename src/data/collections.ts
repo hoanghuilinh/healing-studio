@@ -65,6 +65,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'image-effects', why: 'One look for every picture you post: duotone, halftone or grain in your colours.' },
       { tool: 'showcase-video', why: 'Short videos for posts and stories from your screenshots, with titles and a moving gradient.' },
       { tool: 'gradient', why: 'A gradient for any background, or a short looping video for a story.' },
+      { tool: 'wallpaper', why: 'A free wallpaper set to give your followers: phone, tablet and computer in one ZIP.' },
       { tool: 'styles', why: 'Ideas: every gradient style with examples, ready to open and edit.' },
     ],
     faq: [

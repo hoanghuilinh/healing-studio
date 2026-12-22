@@ -14,7 +14,8 @@ import { useTheme } from '@/lib/theme';
 import { FORMATS as ALL_FORMATS, colourText, slug, toCode, tokenOf, type Format, type Notation } from '@/lib/tokens';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { addRecent, loadRecent } from '@/state/recent';
-import { MAX_SCALES, STEPS, grade, greyFor, makeScale, ratioText, type Shade } from './scale';
+import { UiPreview, inkOn, type Scale } from './ui-preview';
+import { MAX_SCALES, STEPS, grade, greyFor, makeScale, ratioText } from './scale';
 
 const DRAFT_KEY = toolKey('color-scale', 'draft');
 const FORMATS = ALL_FORMATS.filter((f) => f.id !== 'png');
@@ -77,31 +78,6 @@ function Check({ checked, onChange, title, children }: { checked: boolean; onCha
   );
 }
 
-/** White where it passes 4.5:1, else black, which then always does. */
-const inkOn = (hex: string) => (contrast(hex, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#000000');
-
-interface Scale { name: string; shades: Shade[] }
-
-/** The scale at work: the pairs of steps an interface uses most. */
-function InUse({ scale }: { scale: Scale }) {
-  const at = (step: number) => scale.shades.find((s) => s.step === step)!.hex;
-  const card = 'flex min-w-0 flex-1 flex-col items-start gap-2 rounded-xl p-4';
-  return (
-    <div className="flex flex-none gap-3 max-lg:hidden" role="img" aria-label={`Sample cards in ${scale.name}, light and dark`}>
-      <div className={card} style={{ background: at(50), color: at(900) }}>
-        <span className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: at(100), color: at(700) }}>700 on 100</span>
-        <span className="text-sm font-semibold">Text in 900 on 50</span>
-        <span className="rounded-full px-3 py-1.5 text-xs font-semibold text-white" style={{ background: at(600) }}>White on 600</span>
-      </div>
-      <div className={card} style={{ background: at(950), color: at(100) }}>
-        <span className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: at(800), color: at(100) }}>100 on 800</span>
-        <span className="text-sm font-semibold">Text in 100 on 950</span>
-        <span className="rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: at(300), color: at(950) }}>950 on 300</span>
-      </div>
-    </div>
-  );
-}
-
 export function ColorScaleTool() {
   const [theme, setTheme] = useTheme();
   const [set, setSet] = useState<Settings>(() => {
@@ -110,6 +86,7 @@ export function ColorScaleTool() {
     return linked ? { ...saved, colours: linked } : saved;
   });
   const [picked, setPicked] = useState(0);
+  const [view, setView] = useState<'scales' | 'ui'>('scales');
   const [ground, setGround] = useState<Ground>('white');
   const [recent, setRecent] = useState<string[]>(loadRecent);
 
@@ -262,7 +239,11 @@ export function ColorScaleTool() {
       <ToolLayout
         canvas={
           <>
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto lg:gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Chips label="View" value={view} onChange={setView} options={[{ id: 'scales', label: 'Scales' }, { id: 'ui', label: 'In an interface' }]} />
+              {view === 'ui' && scales.length > 1 && <Chips label="Main colour" value={current.name} options={scales.map((s) => ({ id: s.name, label: s.name }))} onChange={(n) => setPicked(scales.findIndex((s) => s.name === n))} />}
+            </div>
+            {view === 'ui' ? <UiPreview scales={scales} current={current} hasGrey={set.grey} /> : <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto lg:gap-4">
               {scales.map((s, i) => (
                 <div key={s.name} role="group" aria-label={`${s.name} scale`} className="flex min-h-14 max-h-32 flex-1 flex-col gap-1.5">
                   <p className="flex items-baseline gap-2 text-sm">
@@ -282,8 +263,7 @@ export function ColorScaleTool() {
                   </div>
                 </div>
               ))}
-            </div>
-            <InUse scale={current} />
+            </div>}
           </>
         }
         left={{ id: 'colours', label: 'Colours', node: coloursPanel }}

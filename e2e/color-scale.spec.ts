@@ -84,6 +84,16 @@ test('colour scales: add, name, remove and undo; contrast on other grounds; the 
   await expect(page.getByRole('group', { name: 'my-brand scale' })).toContainText('your colour is 500');
 });
 
+test('colour scales: in an interface, and which text is hard to read', async ({ page }) => {
+  await page.goto('/tools/color-scale#c=8F70A5');
+  await page.getByRole('button', { name: 'In an interface' }).click();
+  await expect(page.getByRole('img', { name: 'Sample interface, dark' })).toBeAttached();
+  // This purple is step 600 but only 4.1:1 against white: said, and fixed by letting the step move.
+  await expect(page.getByText(/button label, light \(4\.1:1\)/)).toBeVisible();
+  await page.getByRole('checkbox', { name: /Keep my colour/ }).uncheck();
+  await expect(page.getByText('All text here can be read.')).toBeVisible();
+});
+
 test('colour scales: the image palette sends its colours over', async ({ page }) => {
   await page.goto('/tools/image-palette');
   await expect(page.getByRole('list', { name: 'Colours' }).getByRole('listitem')).toHaveCount(6);
@@ -103,6 +113,9 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('group', { name: 'neutral scale' }).waitFor();
     let { violations } = await axe(page);
     expect(violations.map((v) => `1280 ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+    await page.getByRole('button', { name: 'In an interface' }).click();
+    ({ violations } = await axe(page));
+    expect(violations.map((v) => `1280 interface ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.setViewportSize({ width: 375, height: 812 });
     const panels = page.getByRole('group', { name: 'Panels' });
     for (const name of ['Contrast', 'Export', 'Colours']) {
