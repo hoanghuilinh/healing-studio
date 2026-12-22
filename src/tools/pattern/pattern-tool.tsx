@@ -102,7 +102,7 @@ export function PatternTool() {
       {KINDS.map((k) => (
         <div key={k.id} className="flex flex-col gap-3">
           <h2 className="text-[13px] font-semibold tracking-[0.02em]">{k.label}</h2>
-          <ul className="grid grid-cols-2 gap-2.5">
+          <ul className="grid grid-cols-2 gap-2.5 sm:max-lg:grid-cols-4 side:grid-cols-3">
             {PATTERNS.map((p, i) => p.kind === k.id && (
               <li key={p.id}>
                 <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={set.id === p.id} onClick={() => update({ id: p.id, size: p.size, weight: p.weight })}>

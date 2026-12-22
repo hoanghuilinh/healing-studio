@@ -28,7 +28,7 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
       )}
       {patterns && tab === 'patterns' ? (
         <>
-          <ul className="grid grid-cols-2 gap-2.5">
+          <ul className="grid grid-cols-2 gap-2.5 sm:max-lg:grid-cols-4 side:grid-cols-3">
             {patterns.map((b) => (
               <li key={b.id}>
                 <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={value === b.id} onClick={() => onPick(b.id)}>
@@ -44,7 +44,7 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
         </>
       ) : (
         <>
-      <ul className="grid grid-cols-2 gap-2.5">
+      <ul className="grid grid-cols-2 gap-2.5 sm:max-lg:grid-cols-4 side:grid-cols-3">
         {backgrounds.map((b, i) => (
           <li key={b.id}>
             <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={value === b.id} onClick={() => onPick(b.id)}>

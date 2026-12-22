@@ -50,6 +50,24 @@ test('on a phone held on its side: the panel is beside the picture, not under it
   }
 });
 
+test('the shimmer samples are shown whole, on a phone and on a tablet', async ({ page }) => {
+  await page.goto('/tools/shimmer');
+  for (const [width, height] of [[375, 760], [820, 1180], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    for (const name of ['Light mode', 'Dark mode']) {
+      const box = await page.getByRole('region', { name, exact: true }).evaluate((s) => { const a = s.getBoundingClientRect(), b = s.firstElementChild!.getBoundingClientRect(); return [b.top - a.top, a.bottom - b.bottom, a.right - b.right]; });
+      expect(Math.min(...box), `${name}, ${width}`).toBeGreaterThanOrEqual(12);
+    }
+  }
+});
+
+test('on the narrowest three-column screen, the gradient tool has its header on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await page.goto('/tools/gradient');
+  await expect(page.getByRole('banner').getByRole('button', { name: /^Export/ })).toBeVisible();
+  expect((await page.getByRole('banner').boundingBox())!.height).toBeLessThan(70);
+});
+
 test('a tablet turned on its side: the sliders that were behind a tab are there', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('/tools/loader');

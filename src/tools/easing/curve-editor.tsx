@@ -21,7 +21,7 @@ export function CurveEditor({ motion, label, onCurve }: { motion: Motion; label:
     onCurve(next);
   };
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label} curve`} className="w-full rounded-lg bg-muted">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label} curve`} className="w-full max-w-sm rounded-lg bg-muted">
       <path d={`M${sx(0)} ${sy(0)}H${sx(1)}M${sx(0)} ${sy(1)}H${sx(1)}`} className="stroke-foreground/20" strokeDasharray="3 3" />
       <path d={d} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="stroke-foreground" />
       {motion.kind === 'curve' && ([0, 2] as const).map((i) => (

@@ -636,7 +636,7 @@ export function App() {
         </nav>
         <div className="flex-1 max-sm:hidden" />
         <button
-          className={`${btn} text-muted-foreground lg:w-60 max-lg:w-9 max-lg:justify-center max-lg:px-0`}
+          className={`${btn} text-muted-foreground lg:w-40 xl:w-60 max-lg:w-9 max-lg:justify-center max-lg:px-0`}
           onClick={() => setCmdOpen(true)}
           title="Search styles, palettes and actions"
           aria-haspopup="dialog"

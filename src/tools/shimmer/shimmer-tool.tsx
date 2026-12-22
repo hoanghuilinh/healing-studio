@@ -31,7 +31,7 @@ function Sample({ set, dark, paused }: { set: ShimmerSettings; dark: boolean; pa
   };
   const shape = (className: string) => <span className={`block ${className}`} style={light} />;
   return (
-    <section aria-label={dark ? 'Dark mode' : 'Light mode'} data-mode={mode} className="flex min-h-56 flex-1 shrink-0 flex-col items-center justify-center rounded-xl border border-border p-5" style={{ background: PAGE[mode] }}>
+    <section aria-label={dark ? 'Dark mode' : 'Light mode'} data-mode={mode} className="flex min-h-56 flex-auto shrink-0 flex-col md:max-lg:flex-1 items-center justify-center rounded-xl border border-border p-5" style={{ background: PAGE[mode] }}>
       {set.kind === 'skeleton' ? (
         <div role="img" aria-label="A card while it loads" className="flex w-full max-w-md flex-col gap-4">
           <div className="flex items-center gap-3">{shape('size-11 shrink-0 rounded-full')}<div className="flex flex-1 flex-col gap-2">{shape('h-3.5 w-2/5 rounded')}{shape('h-3 w-1/4 rounded')}</div></div>
@@ -121,7 +121,7 @@ export function ShimmerTool() {
         canvas={
           <>
             <button className={`${btn} self-start`} onClick={() => setPaused(!paused)}><Icon name={paused ? 'media-play' : 'media-pause'} />{paused ? 'Play' : 'Pause'}</button>
-            <div tabIndex={0} role="region" aria-label="Preview" className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-xl ${focusRing}`}>
+            <div tabIndex={0} role="region" aria-label="Preview" className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-xl md:max-lg:flex-row ${focusRing}`}>
               <Sample set={set} dark={false} paused={paused} />
               <Sample set={set} dark paused={paused} />
             </div>

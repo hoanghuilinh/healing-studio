@@ -65,6 +65,8 @@
 
 **Design kit xuất theme shadcn/ui** (`shadcnCss` trong `kit.ts`, trang `/tools/design-kit/shadcn-theme-generator`). Lý do: file Tailwind dùng chung tên `--primary` và `--accent` với shadcn/ui, dán chung thì chữ trên nút còn 1,8:1. File mới thay hẳn `:root` và `.dark`. Đã biên dịch bằng Tailwind 4 với `globals.css` của chính repo.
 
+**Rà soát máy tính bảng (22/12, 820x1180):** ảnh nền và hoạ tiết xếp 4 cột, mẫu Shimmer hiện đủ, khung đường cong Easing có cỡ tối đa. Các công cụ khác ổn.
+
 **Rà soát điện thoại (22/12):** sửa thanh trượt mất núm ở tab thứ hai (bảng phải giờ gắn lại ở mỗi tab, và khi xoay máy tính bảng), tab Export của Mockup bị cắt, bố cục riêng khi xoay ngang, đầu trang gradient gọn một dòng. Chưa thử trên điện thoại thật.
 
 **Trang Design kit** (`/tools/design-kit/<slug>`, 3 trang theo file): dữ liệu ở `src/data/kit-pages.ts`, mã trên trang do chính `kitCode` viết. Ảnh: `npm run images -- kit-pages`. App icon có thêm xem trước Android theo 3 hình cắt (`drawMasked`). Giờ mọi công cụ đều có trang mẫu. Chưa deploy.

@@ -43,6 +43,7 @@ export const CHANGELOG: Release[] = [
       { tag: 'improved', text: 'The search on the home page finds examples and gradient styles too, such as honeycomb or notification sound.' },
       { tag: 'new', text: 'Favicon and app icon makes Android adaptive icons: background and foreground layers for every density, the XML, and a themed layer for letters.' },
       { tag: 'improved', text: 'On a phone held on its side, every tool shows the picture and its controls next to each other.' },
+      { tag: 'improved', text: 'On tablets, backgrounds and patterns are shown four in a row, and the samples of Shimmer are shown whole.' },
       { tag: 'improved', text: 'On phones, the sliders of Loaders, UI sounds and Wallpapers have their handles again, and every tab of Mockup studio is on the screen.' },
       { tag: 'new', text: 'Favicon and app icon shows the Android icon cut to a circle, a squircle and a teardrop, so you see whether your logo fits.' },
       { tag: 'new', text: 'Design kit exports a shadcn/ui theme: every colour its components read, for light and dark, from one brand colour.' },
