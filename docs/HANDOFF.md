@@ -63,6 +63,8 @@
 
 **Trang ví dụ của Frosted glass và Shimmer** (`/tools/glass/<slug>` 4 trang, `/tools/shimmer/<slug>` 3 trang, `src/data/surface-pages.ts`, `src/components/surface-page.tsx`): kính và vệt sáng vẽ bằng CSS trong HTML tĩnh. Công cụ mở bằng `?template=<slug>&look=<n>`. Ảnh chia sẻ: `npm run images -- surfaces`. Sitemap giờ thêm 7 địa chỉ. Chưa deploy.
 
+**Trang ví dụ của Colour scales và UI sounds** (`/tools/color-scale/<slug>` 5 trang, `/tools/ui-sounds/<slug>` 4 trang): cùng khung. Trang âm thanh có nút Play và tải WAV (`src/components/sound-player.tsx`). Chưa nghe thử bằng tai. Chưa deploy.
+
 **Trang ví dụ của Shadows và Easing** (`/tools/shadow/<slug>` 4 trang, `/tools/easing/<slug>` 4 trang): cùng tệp dữ liệu và khung với glass và shimmer. CSS của trang modal đã thử trên `<dialog>` thật trong Chromium. Chưa deploy.
 
 **Mở công cụ nhanh hơn:** popover (menu lưu, bảng chọn màu) chỉ tải khi cần, qua `src/components/lazy-popover.tsx`: mỗi công cụ nhẹ đi 34 KB script. Công cụ mới dùng `LazyPopover`, không import `ui/popover` thẳng. Đo trực tiếp với 4G chậm và CPU chậm 4 lần: ảnh chính hiện sau 0,7 đến 1,2 giây, công cụ dùng được sau 2,4 đến 3,1 giây; LCP khoảng 3 giây của Lighthouse là số mô phỏng.

@@ -2,14 +2,18 @@ import { axe } from './axe';
 import { expect, test } from '@playwright/test';
 import { COLLECTIONS } from '../src/data/collections';
 import { examplesOf } from '../src/data/examples';
-import { EASING_PAGES, GLASS_PAGES, SHADOW_PAGES, SHIMMER_PAGES } from '../src/data/surface-pages';
+import { EASING_PAGES, GLASS_PAGES, SCALE_PAGES, SHADOW_PAGES, SHIMMER_PAGES, SOUND_PAGES } from '../src/data/surface-pages';
 import { isMotionSet } from '../src/tools/easing/easing';
+import { contrast } from '../src/engine/color';
+import { isSettings, scalesOf } from '../src/tools/color-scale/settings';
+import { isSounds } from '../src/tools/ui-sounds/sounds';
 import { isShadow } from '../src/tools/shadow/shadow';
 import { isGlass, readingOf } from '../src/tools/glass/glass';
 import { isShimmer, readingOf as wordsOf } from '../src/tools/shimmer/shimmer';
 
 const URLS = [...GLASS_PAGES.map((p) => `/tools/glass/${p.slug}`), ...SHIMMER_PAGES.map((p) => `/tools/shimmer/${p.slug}`),
-  ...SHADOW_PAGES.map((p) => `/tools/shadow/${p.slug}`), ...EASING_PAGES.map((p) => `/tools/easing/${p.slug}`)];
+  ...SHADOW_PAGES.map((p) => `/tools/shadow/${p.slug}`), ...EASING_PAGES.map((p) => `/tools/easing/${p.slug}`),
+  ...SCALE_PAGES.map((p) => `/tools/color-scale/${p.slug}`), ...SOUND_PAGES.map((p) => `/tools/ui-sounds/${p.slug}`)];
 
 test('example pages: every look is one the tool accepts, and its text reads', () => {
   for (const p of GLASS_PAGES) p.looks.forEach(({ set, dark }, i) => {
@@ -22,6 +26,12 @@ test('example pages: every look is one the tool accepts, and its text reads', ()
   });
   for (const p of SHADOW_PAGES) p.looks.forEach(({ set }, i) => expect(isShadow(set), `${p.slug} ${i}`).toBe(true));
   for (const p of EASING_PAGES) p.looks.forEach(({ set }, i) => expect(isMotionSet(set), `${p.slug} ${i}`).toBe(true));
+  for (const p of SOUND_PAGES) p.looks.forEach(({ set }, i) => expect(isSounds(set), `${p.slug} ${i}`).toBe(true));
+  // The pages say that step 600 carries text on white, also when it is the colour itself.
+  for (const p of SCALE_PAGES) p.looks.forEach(({ set }, i) => {
+    expect(isSettings(set), `${p.slug} ${i}`).toBe(true);
+    expect(contrast(scalesOf(set)[0].shades.find((s) => s.step === 600)!.hex, '#FFFFFF'), `${p.slug} ${i}`).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 test('example pages: in the sitemap, each with its own title, card, questions and code', async ({ request }) => {
@@ -34,11 +44,11 @@ test('example pages: in the sitemap, each with its own title, card, questions an
     titles.add(html.match(/<title>([^<]+)/)![1]);
     expect(html).toMatch(new RegExp(`rel="canonical" href="[^"]*${url}"`));
     expect(html).toContain('"@type":"FAQPage"');
-    expect(html).toContain({ glass: 'prefers-reduced-transparency', shimmer: '@keyframes', shadow: 'box-shadow: var(', easing: '--ease-enter' }[url.split('/')[2]]!);
+    expect(html).toContain({ glass: 'prefers-reduced-transparency', shimmer: '@keyframes', shadow: 'box-shadow: var(', easing: '--ease-enter', 'color-scale': '-600: #', 'ui-sounds': 'export function play' }[url.split('/')[2]]!);
     expect((await request.get(`/og/${url.split('/').slice(2).join('-')}.jpg`)).status(), url).toBe(200);
   }));
   expect(titles.size).toBe(URLS.length);
-  for (const tool of ['glass', 'shimmer', 'shadow', 'easing']) for (const slug of ['no-such-page', 'x.y']) expect((await request.get(`/tools/${tool}/${slug}`)).status(), slug).toBe(404);
+  for (const tool of ['glass', 'shimmer', 'shadow', 'easing', 'color-scale', 'ui-sounds']) for (const slug of ['no-such-page', 'x.y']) expect((await request.get(`/tools/${tool}/${slug}`)).status(), slug).toBe(404);
 });
 
 test('example pages: phone width, axe in both themes, the box stops the light', async ({ page, browserName }) => {
@@ -114,4 +124,37 @@ test('modal animation: paused, the dialog shows', async ({ page }) => {
   await page.goto('/tools/easing/modal-animation');
   await page.getByRole('checkbox', { name: 'Pause the animations' }).check();
   expect(await page.locator('[data-stage] [data-dialog]').evaluate((e) => [getComputedStyle(e).opacity, e.getAnimations().length])).toEqual(['1', 0]);
+});
+
+test('sound pages: play and download on the page, and the tool opens on that sound', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    const w = window as unknown as { played: number };
+    w.played = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a: []) { w.played++; return start.apply(this, a); };
+  });
+  await page.goto('/tools/ui-sounds/error-sound');
+  const played = () => page.evaluate(() => (window as unknown as { played: number }).played);
+  expect(await played()).toBe(0);
+  await page.getByRole('button', { name: 'Play the error sound, Soft' }).click();
+  await expect.poll(played).toBe(1);
+  await page.getByRole('button', { name: 'Play the error sound, Arcade' }).click();
+  await expect.poll(played).toBe(2);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'WAV' }).click()]);
+  expect(file.suggestedFilename()).toBe('error-sound.wav');
+  const code = await page.getByRole('region', { name: 'JavaScript code' }).textContent();
+  expect(code).toContain('error');
+  expect(code).not.toContain('success');
+  await page.getByRole('link', { name: /^Arcade:/ }).click();
+  await expect(page).toHaveURL(/\/tools\/ui-sounds$/);
+  await expect(page.getByRole('button', { name: 'Arcade', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('palette pages: a look opens in the tool as your colour', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/color-scale/green-color-palette');
+  await page.getByRole('link', { name: /^#0F766E at step/ }).click();
+  await expect(page).toHaveURL(/\/tools\/color-scale$/);
+  await expect(page.getByRole('button', { name: /^Change green, #0F766E/ })).toBeVisible();
 });

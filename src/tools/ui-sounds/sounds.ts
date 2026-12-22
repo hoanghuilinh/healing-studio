@@ -86,6 +86,18 @@ export function render(notes: Played[], character: { attack: number; partials: r
 }
 
 export const soundOf = (s: SoundSettings, id: SoundId) => render(notesOf(s, id), CHARACTERS.find((c) => c.id === s.character)!);
+const LONGEST = 0.75; // seconds across a drawing, so lengths can be compared
+/** The outline of a sound: how loud it is over time. */
+export function outline(samples: Float32Array): string {
+  const bars = 56, per = (LONGEST * RATE) / bars;
+  return Array.from({ length: bars }, (_, b) => {
+    let peak = 0;
+    for (let i = Math.floor(b * per); i < (b + 1) * per && i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+    const h = Math.min(38, Math.max(0.6, Math.sqrt(peak) * 52));
+    return `M${b * 2 + 1} ${(20 - h / 2).toFixed(1)}v${h.toFixed(1)}`;
+  }).join('');
+}
+
 export const included = (s: SoundSettings) => SOUNDS.filter((x) => !s.tweaks[x.id]?.off);
 
 /** A 16-bit mono WAV file. */

@@ -1,7 +1,9 @@
-// Pages for one use of Frosted glass, Shimmer, Shadows or Easing, at /tools/<tool>/<slug>.
+// Pages for one use of Frosted glass, Shimmer, Shadows, Easing, Colour scales or UI sounds, at /tools/<tool>/<slug>.
 // A page opens the tool with ?template=<slug>&look=<n>, which picks one of its looks.
 import { PRESETS as MOTIONS, bez, spr, type Motion, type MotionSet } from '@/tools/easing/easing';
 import { PRESETS, type GlassSettings } from '@/tools/glass/glass';
+import { DEFAULTS as SCALE, type Settings } from '@/tools/color-scale/settings';
+import { DEFAULTS as SOUND, type CharacterId, type SoundId, type SoundSettings } from '@/tools/ui-sounds/sounds';
 import { PRESETS as SHADOWS, type ShadowSettings } from '@/tools/shadow/shadow';
 import { kindById, type Kind, type ShimmerSettings } from '@/tools/shimmer/shimmer';
 
@@ -23,6 +25,10 @@ export interface ShimmerPage extends Copy { kind: Kind; looks: { set: ShimmerSet
 export interface ShadowPage extends Copy { level: number; className: string; looks: { set: ShadowSettings; dark: boolean; colour?: string }[] }
 /** Each look's motion is the set's "enter", the one the tool opens on. */
 export interface EasingPage extends Copy { move: 'slide' | 'dialog'; looks: { set: MotionSet }[] }
+
+export interface ScalePage extends Copy { hue: string; looks: { set: Settings }[] }
+/** The tool opens with all its sounds, on this one. */
+export interface SoundPage extends Copy { sound: SoundId; looks: { set: SoundSettings }[] }
 
 const glass = (id: string, patch: Partial<GlassSettings> = {}): GlassSettings => ({ ...PRESETS.find((p) => p.id === id)!.set, ...patch });
 const shine = (kind: Kind, patch: Partial<ShimmerSettings> = {}): ShimmerSettings => ({ ...kindById(kind).set, ...patch });
@@ -247,6 +253,120 @@ export const EASING_PAGES: EasingPage[] = [
   },
 ];
 
+const scale = (name: string, ...hexes: string[]) => hexes.map((hex) => ({ set: { ...SCALE, colours: [{ hex, name }], grey: false } }));
+const scaleSteps = (hue: string) => [
+  `Open the ${hue} in the tool and type your own hex code in place of it.`,
+  'Leave Keep my colour on to have your exact colour in the scale, at the step nearest to it.',
+  'Check each step as text on white and on black.',
+  'Download CSS, a Tailwind 4 theme or design tokens. Turn on Export roles for names such as page, ink and primary.',
+];
+
+export const SCALE_PAGES: ScalePage[] = [
+  {
+    slug: 'blue-color-palette', name: 'blue palette', hue: 'blue', title: 'Blue color palette, 50 to 950', looks: scale('blue', '#2563EB', '#0EA5E9', '#1E3A8A', '#3B5BDB'),
+    description: 'A blue color palette in eleven steps, 50 to 950, each with its contrast on white. Start from your own blue and copy CSS variables or a Tailwind 4 theme.',
+    intro: 'Eleven blues from almost white to almost black, all of one hue. Blue is the safe choice for links and main buttons, because people already read it as something to press.',
+    uses: 'Links, main buttons, focus rings, information messages.', steps: scaleSteps('blue'),
+    faq: [
+      { q: 'Which blue is right for links?', a: 'Step 600 or darker. On white it reaches at least 4.5:1, which WCAG AA asks for in normal text.' },
+      { q: 'Why do my light blues turn purple?', a: 'Mixing blue with white in RGB shifts the hue. These steps keep one hue in OKLCH, so the light ones stay blue.' },
+    ],
+  },
+  {
+    slug: 'green-color-palette', name: 'green palette', hue: 'green', title: 'Green color palette, 50 to 950', looks: scale('green', '#16A34A', '#0F766E', '#65A30D', '#34D399'),
+    description: 'A green color palette in eleven steps, 50 to 950, with the contrast of each on white. Use your own green, then copy CSS variables or a Tailwind 4 theme.',
+    intro: 'Eleven greens of one hue. Bright greens look strong but are light, so white text on them is often too faint. The scale shows where it starts to read.',
+    uses: 'Success messages, money, health and nature brands.', steps: scaleSteps('green'),
+    faq: [
+      { q: 'Can I put white text on a green button?', a: 'On step 600 or darker, yes: at least 4.5:1. On a brighter green use a very dark green for the text instead.' },
+      { q: 'Is green enough to say that something worked?', a: 'No. Many people cannot tell it from red. Add a word or an icon to the colour.' },
+    ],
+  },
+  {
+    slug: 'purple-color-palette', name: 'purple palette', hue: 'purple', title: 'Purple color palette, 50 to 950', looks: scale('purple', '#7C3AED', '#A855F7', '#581C87', '#8B7CF6'),
+    description: 'A purple color palette in eleven steps, 50 to 950, each made to meet a contrast ratio. Try your own purple and copy CSS variables or a Tailwind 4 theme.',
+    intro: 'Eleven purples of one hue, from a pale lilac to a deep night violet. Purple is dark by nature, so it carries white text well before green or orange do.',
+    uses: 'Creative and AI products, music, anything that should not look like a bank.', steps: scaleSteps('purple'),
+    faq: [
+      { q: 'What goes well with purple?', a: 'A grey with a hint of the same purple, and one warm colour used sparingly. The tool makes the grey for you.' },
+      { q: 'Does purple work in dark mode?', a: 'Take the lighter steps for text and links there, 300 or 400, and keep 600 for buttons with white text.' },
+    ],
+  },
+  {
+    slug: 'orange-color-palette', name: 'orange palette', hue: 'orange', title: 'Orange color palette, 50 to 950', looks: scale('orange', '#EA580C', '#F59E0B', '#9A3412', '#FB923C'),
+    description: 'An orange color palette in eleven steps, 50 to 950, with the contrast of each on white, so text stays readable. Copy CSS variables or a Tailwind 4 theme.',
+    intro: 'Eleven oranges of one hue. The orange people think of is light, and it turns brown as it darkens, so it needs more care with text than any cool colour.',
+    uses: 'Food, sport, sales, warnings and small accents.', steps: scaleSteps('orange'),
+    faq: [
+      { q: 'Why does my dark orange look brown?', a: 'Because brown is dark orange. For text that is fine. To keep the feeling of orange, use a bright step as a surface with dark text on it.' },
+      { q: 'White or black text on orange?', a: 'On the bright middle steps, black reads far better. White needs step 600 or darker.' },
+    ],
+  },
+  {
+    slug: 'gray-color-palette', name: 'gray palette', hue: 'gray', title: 'Gray color palette, 50 to 950', looks: scale('gray', '#6B7280', '#78716C', '#64748B', '#737373'),
+    description: 'A gray color palette in eleven steps, 50 to 950: cool, warm or neutral, each with its contrast on white. Copy CSS variables or a Tailwind 4 theme.',
+    intro: 'Eleven greys, cool, warm or without any tint. They make up most of an interface: pages, cards, lines and nearly all of the text.',
+    uses: 'Backgrounds, borders, body text, disabled controls.', steps: scaleSteps('gray'),
+    faq: [
+      { q: 'Cool or warm gray?', a: 'Lean the way your main colour leans: cool with blue and purple, warm with orange and red. A hint is enough.' },
+      { q: 'What is the lightest gray for text?', a: 'Step 600 on white, for 4.5:1. Placeholders need that too, which is where many forms go wrong.' },
+    ],
+  },
+];
+
+const sound = (length = 1, ...characters: CharacterId[]) => characters.map((character) => ({ set: { ...SOUND, character, length } }));
+const soundSteps = [
+  'Press Play. Browsers stay silent until you do.',
+  'Open it in the tool and set what it is made of, how high and how long it is.',
+  'Hear it with the ten other sounds of the set, so that they belong together.',
+  'Download the WAV for an app or a video, or copy the script for a website.',
+];
+
+export const SOUND_PAGES: SoundPage[] = [
+  {
+    slug: 'button-click-sound', name: 'button click sound', sound: 'tap', title: 'Button click sound', looks: sound(1, 'wood', 'soft', 'glass', 'arcade'),
+    description: 'Free button click sound in five characters. Play it, download a WAV or copy a small script that makes it in the browser. No credit needed, no sign-up.',
+    intro: 'A very short tap, under a tenth of a second. It confirms the press and is gone before anyone thinks about it.',
+    uses: 'Games, kiosks, timers, calculators and toys.', steps: soundSteps,
+    faq: [
+      { q: 'Should every button make a sound?', a: 'On most websites none should. It fits where sound is part of the thing, such as a game, or where the finger covers the button, as on a kiosk.' },
+      { q: 'Why does my click sound come late?', a: 'Loading a file on the first press takes time. The script makes the sound on the spot. With a file, load it before the first press.' },
+    ],
+  },
+  {
+    slug: 'success-sound', name: 'success sound', sound: 'success', title: 'Success sound effect', looks: sound(1, 'soft', 'glass', 'warm', 'arcade'),
+    description: 'Free success sound effect: three rising notes in five characters. Play it, download a WAV or copy a small script for your site or app. No credit needed.',
+    intro: 'Three notes going up, a major chord one note at a time. It says that the job is done, in well under a second.',
+    uses: 'Payments, finished uploads, completed lessons and goals.', steps: soundSteps,
+    faq: [
+      { q: 'Why does it sound happy?', a: 'The notes rise and form a major chord, which many listeners hear as bright and complete. The error sound of the same set goes down instead.' },
+      { q: 'How often should it play?', a: 'For things that matter to the person, a few times a day at most. For small steps use the tap or nothing.' },
+    ],
+  },
+  {
+    slug: 'error-sound', name: 'error sound', sound: 'error', title: 'Error sound effect', looks: sound(1, 'soft', 'wood', 'warm', 'arcade'),
+    description: 'Free error sound effect: two low, falling notes that say no without startling anyone. Play it, download a WAV or copy a small script. No credit needed.',
+    intro: 'Two low notes going down. It says that something did not work, without the harsh buzz that makes people feel told off.',
+    uses: 'Failed payments, wrong codes, scanners and quiz answers.', steps: soundSteps,
+    faq: [
+      { q: 'Can the sound replace the message?', a: 'No. Many people have the sound off or cannot hear it. Say on screen what went wrong and how to fix it, and let the sound only call attention to it.' },
+      { q: 'Why is it so quiet?', a: 'Errors come when people are already annoyed, and sometimes several in a row. Volume in the tool changes the whole set together.' },
+    ],
+  },
+  {
+    slug: 'notification-sound', name: 'notification sound', sound: 'notify', title: 'Notification sound', looks: sound(1, 'glass', 'soft', 'warm', 'wood'),
+    description: 'Free notification sound: two clear notes that carry across a room. Pick from five characters, download a WAV or copy a small script. No credit needed.',
+    intro: 'Two high notes, the second one ringing on. It is made to be noticed from another window, so it is the longest sound of the set.',
+    uses: 'Messages, reminders, timers and calls for help.', steps: soundSteps,
+    faq: [
+      { q: 'Can a website play it in the background?', a: 'Only after the person has clicked something on the page since it opened. Until then browsers block sound.' },
+      { q: 'How do I use it in a phone app?', a: 'Take the WAV and add it to the app as its notification sound. Check the format the system asks for, as some want it converted.' },
+    ],
+  },
+];
+
+export const scalePageBySlug = (slug: string | null) => SCALE_PAGES.find((p) => p.slug === slug);
+export const soundPageBySlug = (slug: string | null) => SOUND_PAGES.find((p) => p.slug === slug);
 export const shadowPageBySlug = (slug: string | null) => SHADOW_PAGES.find((p) => p.slug === slug);
 export const easingPageBySlug = (slug: string | null) => EASING_PAGES.find((p) => p.slug === slug);
 export const glassPageBySlug = (slug: string | null) => GLASS_PAGES.find((p) => p.slug === slug);

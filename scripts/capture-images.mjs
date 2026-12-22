@@ -608,11 +608,11 @@ if (!only.length || only.includes('tools') || only.includes('loaders')) {
   await ctx.close();
 }
 
-// Each example page of Frosted glass, Shimmer, Shadows and Easing: its share card, public/og/<tool>-<page>.jpg.
+// Each example page of Frosted glass, Shimmer, Shadows, Easing, Colour scales and UI sounds: its share card, public/og/<tool>-<page>.jpg.
 if (!only.length || only.includes('tools') || only.includes('surfaces')) {
   const ctx = await browser.newContext({ viewport: { width: 600, height: 315 }, deviceScaleFactor: 2 });
   const p = await ctx.newPage();
-  for (const tool of ['glass', 'shimmer', 'shadow', 'easing']) {
+  for (const tool of ['glass', 'shimmer', 'shadow', 'easing', 'color-scale', 'ui-sounds']) {
     await p.goto(`${BASE}/tools/${tool}`);
     const slugs = await p.locator(`a[href^="/tools/${tool}/"]`).evaluateAll((all) => all.map((a) => a.getAttribute('href').split('/').pop()));
     for (const slug of slugs) {

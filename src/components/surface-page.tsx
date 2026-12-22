@@ -2,20 +2,28 @@ import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import { preload } from 'react-dom';
 import { TemplatePage } from '@/components/template-page';
-import { EASING_PAGES, GLASS_PAGES, SHADOW_PAGES, SHIMMER_PAGES, type EasingPage, type GlassPage, type ShadowPage, type ShimmerPage } from '@/data/surface-pages';
+import { EASING_PAGES, GLASS_PAGES, SCALE_PAGES, SHADOW_PAGES, SHIMMER_PAGES, SOUND_PAGES, type EasingPage, type GlassPage, type ScalePage, type ShadowPage, type ShimmerPage, type SoundPage } from '@/data/surface-pages';
 import { modes } from '@/lib/dark-mode';
+import { contrast, ratioText } from '@/engine/color';
+import { colourCode } from '@/tools/color-scale/roles';
+import { stepOf } from '@/tools/color-scale/scale';
+import { scalesOf } from '@/tools/color-scale/settings';
+import { CHARACTERS, SOUNDS, outline, soundCode, soundOf, type SoundSettings } from '@/tools/ui-sounds/sounds';
+import { SoundPlayer } from './sound-player';
 import { easingCss, lengthOf, pointsOf } from '@/tools/easing/easing';
 import { filterOf, glassCode, surfaceOf } from '@/tools/glass/glass';
 import { shadowCss } from '@/tools/shadow/shadow';
 import { PAGE, coloursOf, framesOf, imageOf, loopOf, shimmerCode } from '@/tools/shimmer/shimmer';
 import { Icon } from './icon';
 
-type Kind = 'glass' | 'shimmer' | 'shadow' | 'easing';
-type Page = GlassPage | ShimmerPage | ShadowPage | EasingPage;
+type Kind = 'glass' | 'shimmer' | 'shadow' | 'easing' | 'color-scale' | 'ui-sounds';
+type Page = GlassPage | ShimmerPage | ShadowPage | EasingPage | ScalePage | SoundPage;
 const TOOLS: Record<Kind, { name: string; more: string; pages: Page[]; note: string }> = {
   glass: { name: 'Frosted glass', more: 'More glass', pages: GLASS_PAGES, note: 'Dark mode is in it, and so are the settings people make on their device for less transparency. In the tool you can copy it for Tailwind 4 too.' },
   shimmer: { name: 'Shimmer', more: 'More shimmer', pages: SHIMMER_PAGES, note: 'Dark mode is in it, and so are the settings people make on their device for less motion. In the tool you can copy it for Tailwind 4 too.' },
   shadow: { name: 'Shadows', more: 'More shadows', pages: SHADOW_PAGES, note: 'Dark mode is in it. In the tool you get all five heights, for CSS, Tailwind 4 and design tokens.' },
+  'color-scale': { name: 'Colour scales', more: 'More palettes', pages: SCALE_PAGES, note: 'The ratio beside each step is its contrast on white. In the tool you can add more colours and a grey, and copy a Tailwind 4 theme or design tokens.' },
+  'ui-sounds': { name: 'UI sounds', more: 'More sounds', pages: SOUND_PAGES, note: 'A small script that makes the sound in the browser, with no audio file to load. Call play() when a person presses something.' },
   easing: { name: 'Easing', more: 'More motion', pages: EASING_PAGES, note: 'People who asked their device for less motion get almost none. In the tool you can copy it for Tailwind 4, Motion and SwiftUI too.' },
 };
 
@@ -114,23 +122,52 @@ function Moving({ page, at, small }: { page: EasingPage; at: number; small?: boo
   );
 }
 
+function Steps({ page, at, small }: { page: ScalePage; at: number; small?: boolean }) {
+  const { shades } = scalesOf(page.looks[at].set)[0];
+  if (small) return <span className="flex size-full">{shades.map((s) => <span key={s.step} className="flex-1" style={{ background: s.hex }} />)}</span>;
+  return (
+    <span className="flex size-full flex-col font-mono text-[11px] sm:text-xs">
+      {shades.map((s) => {
+        const onWhite = contrast(s.hex, '#FFFFFF');
+        return (
+          <span key={s.step} className="flex min-h-0 flex-1 items-center gap-3 px-4" style={{ background: s.hex, color: onWhite >= contrast(s.hex, '#000000') ? '#FFFFFF' : '#000000' }}>
+            <span className="w-8">{s.step}</span><span className="flex-1">{s.hex}</span><span>{ratioText(onWhite)}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+const WAVES: Record<string, [string, string]> = { soft: ['#EEF1FF', '#3A5BFF'], glass: ['#E3F6F5', '#0F766E'], wood: ['#F7EFE5', '#8A4B14'], warm: ['#FFF0EC', '#C2410C'], arcade: ['#1B1033', '#B79CFF'] };
+function Wave({ page, at }: { page: SoundPage; at: number }) {
+  const { set } = page.looks[at], [ground, ink] = WAVES[set.character];
+  return <span className="grid size-full place-items-center p-[8%]" style={{ background: ground }}><svg viewBox="0 0 112 40" aria-hidden="true" className="max-h-full w-full" fill="none" stroke={ink} strokeWidth="1.3" strokeLinecap="round"><path d={outline(soundOf(set, page.sound))} /></svg></span>;
+}
+
 function Stage({ page, at, small }: { page: Page; at: number; small?: boolean }) {
   if ('shape' in page) return <Glass page={page} at={at} small={small} />;
   if ('kind' in page) return <Shimmer page={page} at={at} small={small} />;
   if ('level' in page) return <Shadow page={page} at={at} small={small} />;
+  if ('hue' in page) return <Steps page={page} at={at} small={small} />;
+  if ('sound' in page) return <Wave page={page} at={at} />;
   return <Moving page={page} at={at} small={small} />;
 }
+
+const characterOf = (s: SoundSettings) => CHARACTERS.find((c) => c.id === s.character)!;
 
 /** What tells the looks of a page apart, in words. */
 function lookName(p: Page, at: number) {
   if ('shape' in p) { const { set, dark } = p.looks[at]; return `${dark ? 'Dark' : 'Light'}, fill ${set.fill}%, blur ${set.blur} px, corners ${set.radius} px`; }
   if ('kind' in p) { const { set, dark } = p.looks[at]; return `${dark ? set.dark : set.light} on ${dark ? 'dark' : 'white'}, ${(set.ms / 1000).toFixed(1)} s`; }
   if ('level' in p) { const { set, dark } = p.looks[at]; return `${set.tint} on ${dark ? 'dark' : 'light'}, ${set.layers} layers, ${Math.round(set.strength * 100)}%`; }
+  if ('hue' in p) { const { hex } = p.looks[at].set.colours[0]; return `${hex} at step ${stepOf(hex)}`; }
+  if ('sound' in p) { const c = characterOf(p.looks[at].set); return `${c.name}: ${c.hint.toLowerCase()}`; }
   const m = p.looks[at].set.enter;
   return m.kind === 'spring' ? `Spring, ${m.ms} ms, bounce ${Math.round(m.bounce * 100)}%` : `${easingCss(m)}, ${m.ms} ms`;
 }
 
-/** The CSS a page shows: its first look, for the one thing it is about. */
+/** The code a page shows: its first look, for the one thing it is about. */
 export function pageCode(p: Page): string {
   if ('shape' in p) return glassCode(p.looks[0].set, 'css');
   if ('kind' in p) return shimmerCode(p.looks[0].set, 'css');
@@ -138,6 +175,9 @@ export function pageCode(p: Page): string {
     const { set, colour } = p.looks[0], v = `${p.className}-shadow`, line = (dark: boolean) => `${v}: ${shadowCss(set, p.level, dark)}`;
     return `${modes([line(false)], [line(true)])}\n.${p.className} {\n${colour ? `  color: #FFFFFF;\n  background: ${colour};\n` : ''}  box-shadow: var(--${v});\n}\n`;
   }
+  if ('hue' in p) return colourCode(p.looks[0].set, 'css');
+  // Only the one sound the page is about.
+  if ('sound' in p) return soundCode({ ...p.looks[0].set, tweaks: Object.fromEntries(SOUNDS.filter((x) => x.id !== p.sound).map((x) => [x.id, { off: true }])) }, 'script');
   const { enter, exit } = p.looks[0].set, ease = `  --ease-enter: ${easingCss(enter)};\n  --duration-enter: ${lengthOf(enter)}ms;\n`;
   if (p.move === 'slide') return `:root {\n${ease}}\n\n.box {\n  transition: transform var(--duration-enter) var(--ease-enter);\n}\n.box.moved {\n  transform: translateX(200px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .box { transition-duration: 1ms; }\n}\n`;
   const move = (r: string) => `  transition: opacity var(--duration-${r}) var(--ease-${r}), transform var(--duration-${r}) var(--ease-${r}),\n    display var(--duration-${r}) allow-discrete, overlay var(--duration-${r}) allow-discrete;\n`;
@@ -165,7 +205,7 @@ ${move('enter')}}
 }
 
 export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
-  const { name, more, pages, note } = TOOLS[tool], href = `/tools/${tool}`;
+  const { name, more, pages, note } = TOOLS[tool], href = `/tools/${tool}`, code = tool === 'ui-sounds' ? 'JavaScript' : 'CSS';
   if ('shape' in p) preload(`/gradients/${p.looks[0].behind}.webp`, { as: 'image', fetchPriority: 'high' });
   return (
     // The box stops every light on the page, with no script.
@@ -177,6 +217,7 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
         media={
           <div className="flex flex-col gap-3">
             <div role="img" aria-label={`Example: ${p.name}`} data-stage className="aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-[0_0_0_1px_var(--border)] sm:aspect-video"><Stage page={p} at={0} /></div>
+            {'sound' in p && <SoundPlayer set={p.looks[0].set} id={p.sound} label={`the ${p.name}, ${characterOf(p.looks[0].set).name}`} file={p.slug} />}
             {(tool === 'shimmer' || tool === 'easing') && (
               <label className="flex items-center gap-2 self-start text-sm text-muted-foreground">
                 <input type="checkbox" data-pause className="size-4 accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />
@@ -185,7 +226,7 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
             )}
           </div>
         }
-        others={pages.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: o.title.replace(/ in CSS$/, ''), media: <span aria-hidden="true" className="block size-full"><Stage page={o} at={0} small /></span> }))}
+        others={pages.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: o.title.replace(/( in CSS|, 50 to 950)$/, ''), media: <span aria-hidden="true" className="block size-full"><Stage page={o} at={0} small /></span> }))}
       >
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">In other looks</h2>
@@ -197,14 +238,15 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
                   <span aria-hidden="true" className="block aspect-video overflow-hidden rounded-xl shadow-[0_0_0_1px_var(--border)]"><Stage page={p} at={i + 1} small /></span>
                   <span className="text-sm font-medium underline-offset-2 group-hover:underline">{lookName(p, i + 1)}</span>
                 </a>
+                {'sound' in p && <div className="mt-2"><SoundPlayer set={p.looks[i + 1].set} id={p.sound} label={`the ${p.name}, ${characterOf(p.looks[i + 1].set).name}`} /></div>}
               </li>
             ))}
           </ul>
         </section>
         <section className="mt-14">
-          <h2 className="text-2xl font-semibold tracking-tight">CSS for this {p.name}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{code} for this {p.name}</h2>
           <p className="mt-2 text-[15px] text-muted-foreground">{note}</p>
-          <pre tabIndex={0} role="region" aria-label="CSS code" className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{pageCode(p)}</pre>
+          <pre tabIndex={0} role="region" aria-label={`${code} code`} className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{pageCode(p)}</pre>
         </section>
       </TemplatePage>
     </div>
