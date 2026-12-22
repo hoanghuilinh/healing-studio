@@ -10,10 +10,11 @@ export const CHANGELOG: Release[] = [
   {
     version: '3.1',
     date: '2026-12-22',
-    title: 'Colours from a picture',
+    title: 'Colours, from a picture to a system',
     items: [
       { tag: 'new', text: 'Image palette: 3 to 8 colours from any picture, as CSS, a Tailwind theme, design tokens, SVG or a PNG card. Drag a ring to take another colour.' },
       { tag: 'new', text: 'Open the colours of a picture as a mesh gradient, each colour where it sits on the picture.' },
+      { tag: 'new', text: 'Colour scales: a brand colour in eleven steps, 50 to 950, each made to meet a contrast ratio, as CSS, a Tailwind theme, design tokens or SVG.' },
       { tag: 'improved', text: 'Gradient videos are drawn frame by frame: MP4 or WebM, no dropped frames on slow machines, and a Stop button.' },
       { tag: 'improved', text: 'Mockup studio: the export buttons wait until the scene is ready, so an early press no longer fails.' },
       { tag: 'improved', text: 'Links to Image effects, Showcase video, Logo intro and Mockup studio now show their own picture when shared.' },

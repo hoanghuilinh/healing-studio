@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export interface ToolCard {
   slug: ToolSlug;
@@ -25,6 +25,8 @@ export const TOOLS: ToolCard[] = [
     text: 'Duotone, gradient map, halftone, grain and colour split on your own pictures. Export PNG, JPG or WebP.' },
   { slug: 'image-palette', name: 'Image palette', href: '/tools/image-palette', image: '/tools/image-palette.webp', cta: 'Open the image palette',
     text: 'The colours of any picture as CSS, a Tailwind theme, design tokens or a gradient. Drag a ring to take another colour.' },
+  { slug: 'color-scale', name: 'Colour scales', href: '/tools/color-scale', image: '/tools/color-scale.webp', cta: 'Open colour scales',
+    text: 'Your brand colour in eleven steps, 50 to 950, each made to meet a contrast ratio. Export CSS, Tailwind or design tokens.' },
   { slug: 'showcase-video', name: 'Showcase video', href: '/tools/showcase-video', image: '/tools/showcase-video.webp', cta: 'Open the video maker',
     text: 'Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles and a moving gradient.' },
   { slug: 'logo-intro', name: 'Logo intro', href: '/tools/logo-intro', image: '/tools/logo-intro.webp', cta: 'Open the logo intro maker',

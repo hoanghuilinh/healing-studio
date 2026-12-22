@@ -43,6 +43,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'logo-grid', why: 'Put the mark on golden circles, a golden spiral or keylines, and export the grid as a vector SVG.' },
       { tool: 'gradient', why: 'Build the brand gradient from your colours, in 34 styles, and export it at 5K or as CSS.' },
       { tool: 'image-palette', why: 'Start from a mood board photo: its colours as tokens, CSS or a gradient.' },
+      { tool: 'color-scale', why: 'Turn the brand colour into eleven steps for a design system, with contrast checked.' },
       { tool: 'app-icon', why: 'Turn the mark into a favicon and app icons on the brand gradient.' },
       { tool: 'screenshot', why: 'Present the work: the grid or the icon on a gradient, sized for Dribbble or a case study.' },
       { tool: 'mockup', why: 'Show the identity in use: posters and business cards in 3D for the case study.' },

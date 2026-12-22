@@ -251,7 +251,7 @@ export function ExportDialog(p: Props) {
                     <legend className="sr-only">Video format</legend>
                     <span className="text-sm">
                       Format
-                      <span className="block text-xs text-muted-foreground">{videoType === 'mp4' ? 'MP4 plays everywhere: phones, social apps, editors.' : 'WebM is an open format for websites.'}</span>
+                      <span className="block text-xs text-muted-foreground">{videoType === 'mp4' ? 'MP4 opens almost everywhere: phones, social apps, editors.' : 'WebM is an open format for websites.'}</span>
                     </span>
                     <div className="flex w-[148px] shrink-0 gap-1 rounded-full bg-muted p-[3px]">
                       {p.videoFormats.map((f) => (
