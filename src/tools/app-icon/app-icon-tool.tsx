@@ -16,7 +16,7 @@ import { iconPageBySlug } from '@/data/icon-pages';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
-import { HEAD_HTML, MANIFEST, PLATFORMS, defaultIcon, drawIcon, drawMacIcon, filesFor, isIcon, type IconArt, type IconSettings, type Platform } from './icon';
+import { ADAPTIVE_FILES, ADAPTIVE_XML, HEAD_HTML, MANIFEST, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
 
 const DRAFT_KEY = toolKey('app-icon', 'draft');
 const PREVIEW = 512;
@@ -112,12 +112,13 @@ export function AppIconTool() {
   }, []);
   useImageDrop(takeFile, setDragging);
 
-  const render = (size: number, kind: 'shape' | 'full' | 'mac', a: IconArt) => {
+  const render = (size: number, kind: IconFile['kind'], a: IconArt) => {
     const c = document.createElement('canvas');
     c.width = c.height = size;
     const ctx = c.getContext('2d')!;
     if (kind === 'mac') drawMacIcon(ctx, size, set, a);
-    else drawIcon(ctx, 0, 0, size, set, a, kind === 'full' ? 'square' : set.shape);
+    else if (kind === 'shape' || kind === 'full') drawIcon(ctx, 0, 0, size, set, a, kind === 'full' ? 'square' : set.shape);
+    else drawLayer(ctx, size, kind, set, a);
     return c;
   };
   /** Art at full quality for export: the background drawn at 1024 is enough for every size. */
@@ -138,12 +139,13 @@ export function AppIconTool() {
     try {
       const a = await exportArt();
       const entries: ZipEntry[] = [];
-      for (const f of filesFor(platforms)) {
+      const enc = new TextEncoder(), mono = !logo;
+      for (const f of filesFor(platforms, mono)) {
         const c = render(f.size, f.kind, a);
         entries.push({ path: f.path, data: f.opaque ? await pngRgb(c) : await canvasPng(c) });
       }
+      if (platforms.includes('android')) for (const path of ADAPTIVE_FILES) entries.push({ path, data: enc.encode(ADAPTIVE_XML(mono)) });
       if (platforms.includes('web')) {
-        const enc = new TextEncoder();
         entries.push({ path: 'web/favicon.ico', data: await favicon(a) });
         entries.push({ path: 'web/site.webmanifest', data: enc.encode(MANIFEST(appName.trim() || 'My app')) });
         entries.push({ path: 'web/head.html', data: enc.encode(HEAD_HTML) });

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ICON_PAGES, iconImage, iconPageBySlug } from '@/data/icon-pages';
 import { TemplatePage } from '@/components/template-page';
-import { filesFor } from '@/tools/app-icon/icon';
+import { ADAPTIVE_FILES, filesFor } from '@/tools/app-icon/icon';
 import { SiteFooter, SiteHeader } from '../../../gradients/site-header';
 
 const TOOL = '/tools/app-icon';
@@ -44,6 +44,7 @@ async function IconContent({ params }: { params: Promise<{ slug: string }> }) {
   const files = [
     ...(p.platform === 'web' ? [{ path: 'web/favicon.ico', size: '16, 32 and 48' }] : []),
     ...filesFor([p.platform]).map((f) => ({ path: f.path, size: `${f.size}×${f.size}` })),
+    ...(p.platform === 'android' ? ADAPTIVE_FILES.map((path) => ({ path, size: 'XML' })) : []),
   ];
   const faq = [...p.faq, { q: 'Is my logo uploaded?', a: 'No. The icons are drawn in your browser, and your logo never leaves your device.' }];
   return (

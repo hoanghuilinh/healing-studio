@@ -46,13 +46,14 @@ export const ICON_PAGES: IconPage[] = [
   },
   {
     slug: 'android-app-icon', platform: 'android', title: 'Android app icon generator',
-    description: 'Free Android app icon generator: launcher icons for mdpi to xxxhdpi and the 512 pixel Play Store icon, from your logo on a gradient. No upload.',
-    intro: 'Launcher icons for five screen densities and the 512 pixel icon for Google Play, in folders named the way Android Studio expects them.',
+    description: 'Free Android app icon generator: an adaptive icon, launcher icons for every density and the Play Store icon, from your logo on a gradient. No upload.',
+    intro: 'An adaptive icon in layers, plain launcher icons for older phones and the 512 pixel icon for Google Play, in folders named the way Android Studio expects them.',
     uses: 'Play Store listings, prototypes, internal apps.',
     looks: [look('Circle on Mesh', 'mesh', 'A', { shape: 'circle', logoSize: 70 }), look('Squircle on Waves', 'waves', 'Go'), look('Rounded on Rang', 'rang', 'R', { shape: 'rounded', logoSize: 70 }), look('Circle on Sky', 'sky', 'Hi', { shape: 'circle' })],
-    steps: [place, 'Choose Circle to see what most launchers show.', 'Press Download all and copy the mipmap folders into app/src/main/res.', 'Upload play-store-512.png to your listing in the Play Console.'],
+    steps: [place, 'Choose Circle to see what most launchers show.', 'Press Download all and copy the mipmap folders into app/src/main/res.', 'Delete the ic_launcher.webp files that Android Studio put there: two files of one name stop the build.', 'Upload play-store-512.png to your listing in the Play Console.'],
     faq: [
-      { q: 'Does it make adaptive icons?', a: 'No, these are plain launcher icons. Newer versions of Android may put them on a white shape. For an adaptive icon, use Image Asset in Android Studio, with your logo in front and a background from here.' },
+      { q: 'Does it make adaptive icons?', a: 'Yes. Android 8 and later build the icon from a background and a foreground, cut to the shape of the launcher. The XML files in mipmap-anydpi-v26 tie the two together; older versions use the plain icons.' },
+      { q: 'What about themed icons?', a: 'With letters you also get the one-colour layer that Android 13 tints to match the wallpaper. With a logo it is left out, because the outline of many logos is a plain block; Android then shows the normal icon.' },
       { q: 'Why is the Play Store icon square?', a: 'Google Play rounds it and adds the shadow itself.' },
       { q: 'Which density does my phone use?', a: 'Android picks the right folder on its own. That is why all five are in the ZIP.' },
     ],
