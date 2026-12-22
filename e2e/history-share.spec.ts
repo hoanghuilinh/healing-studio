@@ -10,7 +10,8 @@ function control(page: Page, tool: string) {
   }
   if (tool === 'image-palette') {
     const chips = main.locator('button[aria-pressed]');
-    return { read: async () => (await chips.evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed')))).join(), change: () => main.locator('button[aria-pressed=false]:visible').first().click() };
+    // evaluateAll does not wait for the tool to be there, the way a click does.
+    return { read: async () => { await chips.first().waitFor(); return (await chips.evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed')))).join(); }, change: () => main.locator('button[aria-pressed=false]:visible').first().click() };
   }
   // The first slider of the video tools is the time.
   const slider = tool === 'showcase-video' || tool === 'logo-intro' ? main.getByRole('slider', { name: 'Length' }) : main.getByRole('slider').first();
