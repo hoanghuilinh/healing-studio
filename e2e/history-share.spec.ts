@@ -13,12 +13,12 @@ function control(page: Page, tool: string) {
     // evaluateAll does not wait for the tool to be there, the way a click does.
     return { read: async () => { await chips.first().waitFor({ state: 'attached' }); return (await chips.evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed')))).join(); }, change: () => main.locator('button[aria-pressed=false]:visible').first().click() };
   }
-  // The first slider of the video tools is the time.
-  const slider = tool === 'showcase-video' || tool === 'logo-intro' ? main.getByRole('slider', { name: 'Length' }) : main.getByRole('slider').first();
+  // The first slider of the video tools is the time, and that of the type scale the width on show: neither is a setting.
+  const name = tool === 'showcase-video' || tool === 'logo-intro' ? 'Length' : tool === 'type-scale' ? 'Ratio' : undefined, slider = main.getByRole('slider', { name }).first();
   return { read: () => slider.inputValue(), change: async () => { await slider.focus(); await page.keyboard.press(Number(await slider.inputValue()) > 0.5 ? 'Home' : 'End'); } };
 }
 
-const TOOLS = ['app-icon', 'color-converter', 'color-scale', 'contrast-checker', 'design-kit', 'easing', 'glass', 'image-effects', 'image-palette', 'loader', 'logo-grid', 'logo-intro', 'mockup', 'pattern', 'screenshot', 'shadow', 'shimmer', 'showcase-video', 'ui-sounds', 'wallpaper'];
+const TOOLS = ['app-icon', 'color-converter', 'color-scale', 'contrast-checker', 'design-kit', 'easing', 'glass', 'image-effects', 'image-palette', 'loader', 'logo-grid', 'logo-intro', 'mockup', 'pattern', 'screenshot', 'shadow', 'shimmer', 'showcase-video', 'type-scale', 'ui-sounds', 'wallpaper'];
 
 for (const tool of TOOLS) {
   test(`undo and redo: ${tool}, with the buttons and the keys`, async ({ page }) => {
@@ -41,7 +41,7 @@ for (const tool of TOOLS) {
   });
 }
 
-for (const tool of ['color-converter', 'color-scale', 'contrast-checker', 'easing', 'glass', 'loader', 'pattern', 'shadow', 'shimmer', 'ui-sounds']) {
+for (const tool of ['color-converter', 'color-scale', 'contrast-checker', 'easing', 'glass', 'loader', 'pattern', 'shadow', 'shimmer', 'type-scale', 'ui-sounds']) {
   test(`share link: ${tool} opens as it was sent; a broken link does no harm`, async ({ page, browser, browserName }) => {
     test.skip(browserName === 'webkit', 'Reading the clipboard is for Chromium only');
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);

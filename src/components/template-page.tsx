@@ -41,7 +41,7 @@ export function TemplatePage(p: TemplatePageProps) {
     <>
       <main className="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 lg:pt-12">
         <Breadcrumb way={way} />
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
           <div className="flex flex-col gap-4">
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.title}</h1>
             <p className="text-lg leading-relaxed text-muted-foreground">{p.intro}</p>
@@ -64,7 +64,7 @@ export function TemplatePage(p: TemplatePageProps) {
 
         {p.children}
 
-        <section className="mt-14 grid gap-10 lg:grid-cols-2">
+        <section className="mt-14 grid grid-cols-1 gap-10 wrap-break-word lg:grid-cols-2">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">{words.how ?? 'How to make it'}</h2>
             <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">

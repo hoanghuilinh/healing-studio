@@ -70,11 +70,12 @@ export const COLLECTIONS: Collection[] = [
     slug: 'web-developers',
     name: 'Web developers',
     title: 'Free design tools for web developers',
-    description: 'CSS to paste: gradients, shadows, glass, easing and loaders, color tokens with their contrast checked, and a favicon in every size. Free and open source.',
+    description: 'CSS to paste: gradients, shadows, glass, easing, loaders and fluid type, color tokens with their contrast checked, and a favicon in every size. Free.',
     intro: 'You can build it. These tools help it look designed: they give you CSS, Tailwind, React and tokens to paste, and check the few numbers that matter. Free, open source, in your browser.',
     steps: [
       { tool: 'color-scale', why: 'One brand colour in eleven steps, 50 to 950, as CSS variables, a Tailwind theme or design tokens.' },
       { tool: 'contrast-checker', why: 'See which of your colours may carry text on which, and get the nearest one that passes.' },
+      { tool: 'type-scale', why: 'Text sizes that grow from phone to desktop by themselves, as clamp() or a Tailwind theme.' },
       { tool: 'color-converter', why: 'Move a whole stylesheet to OKLCH, or an OKLCH theme back to HEX, in one paste.' },
       { tool: 'design-kit', why: 'Colours by role, shadows, corners and motion in one file, for you and for your coding assistant.' },
       { tool: 'gradient', why: 'A background of your own, as CSS, SVG, HTML or a React component.' },

@@ -110,7 +110,7 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
  * Takes image files dropped anywhere on the page or pasted with Cmd/Ctrl+V (outside text fields).
  * onDragging tells the tool when to show its drop hint.
  */
-export function useImageDrop(onFile: (file: File) => void, onDragging?: (on: boolean) => void) {
+export function useImageDrop(onFile: (file: File, all: File[]) => void, onDragging?: (on: boolean) => void) {
   const handlers = useRef({ onFile, onDragging });
   useEffect(() => { handlers.current = { onFile, onDragging }; });
   useEffect(() => {
@@ -126,12 +126,12 @@ export function useImageDrop(onFile: (file: File) => void, onDragging?: (on: boo
       handlers.current.onDragging?.(false);
       // With no picture among them the first file goes on, and the person is told what works.
       const files = Array.from(e.dataTransfer?.files ?? []), file = files.find((f) => typeOf(f).startsWith('image/')) ?? files[0];
-      if (file) handlers.current.onFile(file);
+      if (file) handlers.current.onFile(file, files);
     };
     const paste = (e: ClipboardEvent) => {
       if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable]')) return;
       const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
-      if (file) { e.preventDefault(); handlers.current.onFile(file); }
+      if (file) { e.preventDefault(); handlers.current.onFile(file, [file]); }
     };
     window.addEventListener('dragenter', enter);
     window.addEventListener('dragleave', leave);

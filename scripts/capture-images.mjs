@@ -21,6 +21,8 @@
 //   public/og/color-converter-tool.jpg       1200x630 share card for the colour converter, and one for each of its pages
 //   public/tools/contrast-checker.webp       1600x900 eight pairs of colours with their contrast (`npm run images -- contrast-checker`)
 //   public/og/contrast-checker-tool.jpg      1200x630 share card for the contrast checker, and one for each of its pages
+//   public/tools/type-scale.webp             1600x900 one line of words in five sizes (`npm run images -- type-scale`)
+//   public/og/type-scale-tool.jpg            1200x630 share card for the type scale, and one for each of its pages
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
@@ -554,6 +556,47 @@ if (!only.length || only.includes('tools') || only.includes('contrast-checker'))
       await cover(`<div style="display:grid;align-content:center;padding:0 8vw;background:${fields[1]};color:${fields[0]}"><span style="font-size:17vw;letter-spacing:-0.05em">${value}</span><span style="margin-top:0.9em;font-size:3.2vw;letter-spacing:-0.01em">${words}</span></div>`);
     }
     await p.screenshot({ path: `public/og/contrast-${slug}.jpg`, type: 'jpeg', quality: 90 });
+  }
+  await ctx.close();
+}
+
+// Type scale: words in five sizes of the scale the tool opens with, and a share card for each page about type.
+if (!only.length || only.includes('tools') || only.includes('type-scale')) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  const cover = (html) => p.evaluate((inner) => {
+    document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
+    const d = document.createElement('div');
+    d.id = 'cover';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;overflow:hidden;white-space:nowrap;background:#FFC83D;color:#18181b';
+    d.innerHTML = inner;
+    document.body.append(d);
+  }, html);
+
+  await p.goto(`${BASE}/tools/type-scale`);
+  await p.getByRole('list', { name: 'Every size' }).waitFor();
+  const rows = await p.getByRole('list', { name: 'Every size' }).getByRole('listitem').evaluateAll((list) => list.map((l) => { const s = getComputedStyle(l.querySelector('p')); return { size: parseFloat(s.fontSize), spacing: parseFloat(s.letterSpacing) || 0, weight: s.fontWeight }; }));
+  const five = rows.filter((r, i) => i % 2 === 0).slice(0, 5), top = five[0].size;
+  const words = `<div style="display:flex;flex-direction:column;justify-content:center;gap:0.4vw;padding:0 5vw">${five.map((r) => `<div style="display:flex;align-items:baseline;gap:3vw"><span style="width:7vw;text-align:right;font-size:1.9vw;font-weight:500">${Math.round(r.size)}</span><span style="font-size:${(r.size / top) * 17}vw;line-height:1.12;font-weight:600;letter-spacing:${r.spacing / r.size - 0.01}em">Good type</span></div>`).join('')}</div>`;
+  await cover(words);
+  const png = (await p.screenshot()).toString('base64');
+  await writeFile('public/tools/type-scale.webp', Buffer.from(await p.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/webp', 0.9).split(',')[1];
+  }, png), 'base64'));
+  await p.setViewportSize({ width: 1200, height: 630 });
+  await p.screenshot({ path: 'public/og/type-scale-tool.jpg', type: 'jpeg', quality: 90 });
+
+  // What each page says of itself in two words stands beside the links to it.
+  const said = {}, links = () => p.getByRole('main').locator('a[href^="/tools/type-scale/"]').evaluateAll((list) => list.map((a) => [a.getAttribute('href').split('/').pop(), [...a.querySelectorAll('span > span > span')].map((s) => s.textContent)]));
+  await p.goto(`${BASE}/tools/type-scale`);
+  const slugs = (await p.locator('a[href^="/tools/type-scale/"]').evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop())));
+  for (const from of [slugs[0], slugs[8]]) { await p.goto(`${BASE}/tools/type-scale/${from}`); Object.assign(said, Object.fromEntries(await links())); }
+  for (const slug of slugs) {
+    await p.goto(`${BASE}/tools/type-scale/${slug}`);
+    await cover(`<div style="display:grid;align-content:center;padding:0 7vw"><span style="font-size:19vw;line-height:1.1;font-weight:600;letter-spacing:-0.05em">${said[slug][0]}</span><span style="margin-top:0.5em;font-size:4.8vw;font-weight:500;letter-spacing:-0.01em">${said[slug][1]}</span></div>`);
+    await p.screenshot({ path: `public/og/type-scale-${slug}.jpg`, type: 'jpeg', quality: 90 });
   }
   await ctx.close();
 }

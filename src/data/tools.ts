@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -61,6 +61,9 @@ export const TOOLS: ToolCard[] = [
   { slug: 'pattern', group: 'gradients', name: 'Patterns', href: '/tools/pattern', image: '/tools/pattern.webp', cta: 'Open patterns',
     find: 'texture background seamless tile svg noise grain',
     text: 'Dots, waves, honeycomb, cubes, grain and paper in your colours, repeating without a seam. SVG, PNG or CSS.' },
+  { slug: 'type-scale', group: 'interface', name: 'Type scale', href: '/tools/type-scale', image: '/tools/type-scale.webp', cta: 'Open the type scale',
+    find: 'typography font size fluid clamp px rem heading modular responsive line height tailwind text',
+    text: 'Text sizes from one ratio that grow with the screen. See them on real pages in your own font. CSS or Tailwind.' },
   { slug: 'shadow', group: 'interface', name: 'Shadows', href: '/tools/shadow', image: '/tools/shadow.webp', cta: 'Open shadows',
     find: 'box-shadow elevation depth css tailwind',
     text: 'Five smooth, layered shadows from one light, for light and dark mode. Export CSS, Tailwind, design tokens or an AI guide.' },

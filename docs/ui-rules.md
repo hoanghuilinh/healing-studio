@@ -16,9 +16,9 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - **Ô chữ** giữ một giá trị (màu, mã): bấm vào là chọn cả ô, `{...selectsAll}`. Ô chữ trên trang tĩnh nhận cả chữ gõ trước khi script về, `useEarlyText`. Cả hai ở `src/lib/fields.ts`.
 - **Header trang tĩnh** (trang chủ, `/gradients`, trang mẫu): logo, nav Tools / Styles, nút vàng "Make a gradient" trừ khi trang đã có nút chính riêng (trang chủ, trang mẫu). Công cụ mới chỉ thêm vào trang chủ, không thêm tab.
 - **Công cụ có chuyển động** (Showcase video, Logo intro) mở ở trạng thái dừng trên một khung đẹp, bấm Play mới chạy, như trình phát video: không tự chạy khi trang đang mở và với người cần giảm chuyển động.
-- **Công cụ có nhiều kiểu xem** (Contrast checker): kiểu xem nằm trong cài đặt được lưu, để link chia sẻ và lúc tải lại mở đúng chỗ; đổi kiểu xem cũng là một bước undo.
+- **Công cụ có nhiều kiểu xem** (Contrast checker, Type scale): kiểu xem nằm trong cài đặt được lưu, để link chia sẻ và lúc tải lại mở đúng chỗ; đổi kiểu xem cũng là một bước undo.
 - **Chữ mẫu cố ý khó đọc** (cho thấy một cặp màu chưa đạt) vẽ bằng `Drawn` (`src/tools/contrast-checker/parts.tsx`), kèm con số viết bằng chữ thường bên cạnh. Chữ nằm trên ảnh của người dùng: khung ảnh có `forced-color-adjust-none`, không thì Windows lót nền đen dưới chữ.
-- **Bảng trên trang tĩnh** phải vừa màn 320px, không cuộn ngang: dưới `sm` thì xếp chồng nội dung phụ trong ô.
+- **Bảng trên trang tĩnh** dùng `Table` (`src/components/page-parts.tsx`): vừa màn 320px khi có thể; bảng nhiều số thì cuộn ngang trong khung của nó và cột đầu đứng yên. Trang không bao giờ cuộn ngang.
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
 - Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet). What's new là popover, chỉ hiện phần mới của bản mới nhất; đủ mọi bản ở trang `/whats-new`, xếp theo công cụ.
 - Gallery: rê chuột (hoặc focus) vào thẻ thì thẻ chạy chuyển động thật và hiện 2 nút "Copy CSS", "Open in Studio". Màn hình cảm ứng luôn hiện 2 nút. Mỗi lúc chỉ một thẻ chạy, tắt khi bật giảm chuyển động.
@@ -50,14 +50,15 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 | Thanh trượt | `Slider` trong `inspector.tsx` (shadcn, có số bên phải, nhấp đúp để về mặc định, Shift + mũi tên bước 10%) |
 | Lưu file | `saveBlob`, `canvasBlob`, `fileSlug` trong `src/lib/save.ts` |
 | Chia sẻ file trên điện thoại | `ShareButton`; với video: `toast(..., shareAction([file]))` |
-| Ô đánh dấu | `checkbox` trong `src/lib/ui.ts`, hoặc `Check` (có chú thích) trong `tool-controls.tsx` |
+| Ô đánh dấu | `checkbox` trong `src/lib/ui.ts`, hoặc `Check` (có chú thích) trong `choices.tsx` |
+| Ô số | `NumberField` (`src/components/number-field.tsx`): nhận dấu phẩy thập phân, phím mũi tên tăng giảm (Shift: gấp mười), giữ chữ đang gõ cho tới khi rời ô |
 | Icon | `<Icon name>` từ `src/components/icon.tsx` (sprite [HL] Icons) |
 
 ## Trợ năng
 
 - Mọi phần tử bấm được là `button` hoặc `a`, có chữ hoặc `aria-label`. Kích thước chạm tối thiểu 36px trên máy tính, 44px cho thanh hành động điện thoại.
 - Vòng màu và tay nắm thanh dải di chuyển được bằng phím mũi tên (Shift để bước lớn).
-- Cỡ chữ lớn đặt trong trình duyệt (24px): mọi chữ lớn theo, không có gì bị cắt hay tràn ngang ở 375px (`e2e/a11y-text-size.spec.ts`). Màn rất hẹp dùng `max-[20rem]`.
+- Cỡ chữ lớn đặt trong trình duyệt (24px): mọi chữ lớn theo, không có gì bị cắt hay tràn ngang ở 375px (`e2e/a11y-text-size.spec.ts`, mọi công cụ và mọi trang con). Chữ mẫu để xem một cỡ cũng viết bằng rem, như CSS xuất ra. Lưới một cột trên điện thoại ghi rõ `grid-cols-1`, nếu không một từ dài sẽ kéo cả trang rộng ra. Màn rất hẹp dùng `max-[20rem]`.
 - Tôn trọng `prefers-reduced-motion`: tắt chuyển động trang trí (mờ dần khi đổi kiểu, thẻ chạy khi rê chuột). Canvas chỉ chuyển động khi người dùng bật Motion.
 - Chuyển động: đổi kiểu thì canvas mờ dần 200ms; rê chuột vào thẻ kiểu (Studio) hoặc thẻ Gallery thì thẻ chạy, dùng chung một canvas WebGL cho cả trang (`live-preview.tsx`).
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Code, Part } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { CONVERTER_PAGES, type ConverterPage, type FilePage, type ListPage, type PairPage } from '@/data/converter-pages';
 import { contrast } from '@/engine/color';
@@ -18,15 +18,6 @@ const COMMON: [string, string][] = [
   ['Teal', '#14B8A6'], ['Blue', '#3B82F6'], ['Violet', '#8B5CF6'], ['Pink', '#EC4899'], ['Gray', '#6B7280'],
 ];
 const edge = 'shadow-[inset_0_0_0_1px_rgb(127_127_127/0.35)]';
-const code = 'overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-const Code = ({ label, children, className = 'max-h-96' }: { label: string; children: string; className?: string }) => <pre tabIndex={0} role="region" aria-label={label} className={`${code} ${className}`}>{children}</pre>;
-const Part = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
-  <section className="mt-14">
-    <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-    {note && <p className="mt-2 max-w-3xl text-[0.9375rem] text-muted-foreground">{note}</p>}
-    <div className="mt-5">{children}</div>
-  </section>
-);
 
 /** The families of Tailwind, colours first and greys after: that is what people come for. */
 const FAMILIES = (() => {
@@ -86,7 +77,7 @@ function Tailwind() {
           {FAMILIES.map(([family]) => <li key={family}><a href={`#${family}`} className="inline-flex min-h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{capital(family)}</a></li>)}
         </ul>
       </nav>
-      <div className="mt-8 grid gap-x-8 gap-y-10 lg:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-2">
         {FAMILIES.map(([family, shades]) => (
           <section key={family} id={family} aria-labelledby={`${family}-title`} className="scroll-mt-6">
             <h2 id={`${family}-title`} className="text-lg font-semibold tracking-tight">{capital(family)}</h2>

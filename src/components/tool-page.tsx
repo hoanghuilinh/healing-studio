@@ -36,7 +36,7 @@ export function ToolPage({ slug, name, description, poster = `/tools/${slug}.web
       <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
         <h2 id="about" className="text-2xl font-semibold tracking-tight">{about.title}</h2>
         <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">{about.text}</p>
-        <div className="mt-10 grid gap-10 lg:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-10 wrap-break-word lg:grid-cols-2">
           <div>
             <h3 className="text-lg font-semibold tracking-tight">{about.how ?? 'How to use it'}</h3>
             <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">

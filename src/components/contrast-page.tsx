@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Code, Part, Table } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { CONTRAST_PAGES, type ContrastPage } from '@/data/contrast-pages';
 import { pageMetadata, shortTitle } from '@/lib/seo';
@@ -18,29 +19,6 @@ export const contrastMetadata = (p: ContrastPage) => pageMetadata({ path: `${TOO
 
 /* ---------- pieces ---------- */
 
-const Part = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
-  <section className="mt-14">
-    <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-    {note && <p className="mt-2 max-w-3xl text-[0.9375rem] text-muted-foreground">{note}</p>}
-    <div className="mt-5">{children}</div>
-  </section>
-);
-const Code = ({ label, children }: { label: string; children: string }) => (
-  <pre tabIndex={0} role="region" aria-label={label} className="max-h-96 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{children}</pre>
-);
-/** A table that scrolls by itself where a phone is too narrow for it. */
-function Table({ label, heads, rows }: { label: string; heads: string[]; rows: ReactNode[][] }) {
-  return (
-    <div tabIndex={0} role="region" aria-label={label} className="overflow-x-auto rounded-2xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-      <table className="w-full text-left text-sm [&_:is(td,th)]:px-2 [&_:is(td,th)]:py-2.5 [&_:is(td,th)]:sm:px-3 [&_:is(td,th):first-child]:sm:pl-4">
-        <thead className="bg-muted text-xs text-muted-foreground"><tr>{heads.map((h) => <th key={h} scope="col" className="font-medium">{h}</th>)}</tr></thead>
-        <tbody className="divide-y divide-border">
-          {rows.map((row, i) => <tr key={i}>{row.map((cell, k) => (k ? <td key={k}>{cell}</td> : <th key={k} scope="row" className="font-medium">{cell}</th>))}</tr>)}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 /** Something to see and what to call it, one under the other on a phone, so that a table fits. */
 const BESIDE = 'flex gap-x-2.5 gap-y-1 max-sm:flex-col sm:items-center';
 const Shown = ({ text, on, children }: { text: string; on: string; children: ReactNode }) => <span className={BESIDE}><Sample text={text} on={on} className="size-8 text-xs" /><span className="flex flex-col">{children}</span></span>;
@@ -190,7 +168,7 @@ https://coolors.co/3b5bff-ffc83d-0f172a`}</Code>
         })} />
       </Part>
       <Part title="Let the code decide" note="By WCAG 2. In CSS, @supports keeps a fixed color for browsers that do not know contrast-color() yet: without it, they would drop the line.">
-        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[3fr_2fr]">
           <Code label="In JavaScript">{`/** Black or white, whichever reads better on "#EF4444". */
 function inkOn(hex) {
   const light = [1, 3, 5]
