@@ -18,15 +18,22 @@ const KEPT = 'What you had is under Save and share.';
 const tell = (read: boolean, kept: boolean) => toast(!read ? 'That link could not be read. This is your own work.' : kept ? `Opened from a link. ${KEPT}` : 'Opened from a link.');
 
 /**
- * Something else (a link, an example, a template) opens in place of the work of a person: that work
- * goes to their versions, as the undo steps last no longer than the page. What a tool opened with
- * and nobody touched is not work. True when it is kept.
+ * Whether the draft under `key` is the work of a person, now that `next` opens in its place. What
+ * a tool opened with and nobody touched is not; `next` is noted down for the same question later.
  */
-function setAside(key: string, accepts: (v: unknown) => boolean, work: unknown, next: unknown): boolean {
+export function isWork(key: string, work: unknown, next: unknown): boolean {
   const openedKey = key.replace('-draft-', '-opened-');
   const untouched = readStored(openedKey, (v): v is unknown => v !== null);
   writeStored(openedKey, next);
-  if (work === null || same(work, next) || same(work, untouched)) return false;
+  return work !== null && !same(work, next) && !same(work, untouched);
+}
+
+/**
+ * Something else (a link, an example, a template) opens in place of the work of a person: that work
+ * goes to their versions, as the undo steps last no longer than the page. True when it is kept.
+ */
+function setAside(key: string, accepts: (v: unknown) => boolean, work: unknown, next: unknown): boolean {
+  if (!isWork(key, work, next)) return false;
   const list = readSaved({ key, accepts });
   if (list.some((s) => same(s.value, work))) return true;
   const at = Date.now();

@@ -12,11 +12,11 @@ import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { drawThumbs } from '@/engine/thumbs';
 import { renderThumb, renderToBlob, videoFormat, type ImageType } from '@/engine/renderer';
 import {
-  addColour, decodeShare, defaultDesign, encodeShare, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, loadDraft, loadSaved, paramsOf,
+  DRAFT_KEY, addColour, decodeShare, defaultDesign, encodeShare, fromKasanePalette, fromMeltPalette, fromPalette, fromRangPalette, loadDraft, loadSaved, paramsOf,
   finishOf, removeColour, resetLayout, resetParams, saveDraft, shuffle, storeSaved, type Colour, type Design, type SavedItem,
 } from '@/state/design';
-import { isTyping } from '@/state/draft';
-import { useUndoable } from '@/state/history';
+import { isTyping, isWork } from '@/state/draft';
+import { same, useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
 import { exportGradientVideo, type VideoFormat } from '@/lib/motion/export';
 import { REPORT_URL } from '@/lib/site';
@@ -128,8 +128,15 @@ const SPEEDS = [
 ];
 const nearestSpeed = (s: number) => SPEEDS.reduce((a, b) => (Math.abs(b.speed - s) < Math.abs(a.speed - s) ? b : a));
 
+/** The picture of a saved gradient; empty without WebGL. */
+async function thumbOf(design: Design): Promise<string> {
+  if (isProStyle(design.style)) await loadProPaint().catch(() => {});
+  try { return renderThumb(design, 480, 300); } catch { return ''; }
+}
+
 export function App() {
-  const [design, setDesign, hist] = useUndoable<Design>(initialDesign);
+  const [design, setDesign, hist] = useUndoable<Design>(initialDesign, loadDraft);
+  const [old] = useState(loadDraft); // what was here before a link or a style page
   const [view, setView] = useState<View>(() => viewFromHash());
   const [savedOpen, setSavedOpen] = useState(() => openFromHash('saved'));
   const [newsOpen, setNewsOpen] = useState(() => openFromHash('news'));
@@ -151,6 +158,25 @@ export function App() {
   const style = styleById(design.style);
   const ratio = RATIOS.find((r) => r.id === ratioId)!.ratio;
 
+  // A link or a style page opened over the work of a person: that work goes to Saved, first
+  // without its picture, as they may leave at once.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if (same(old, design) || !isWork(DRAFT_KEY, old, design) || !old) return;
+    const now = loadSaved();
+    if (!now.some((s) => same(s.design, old))) {
+      const id = crypto.randomUUID(), name = `Before · ${styleById(old.style).name}`;
+      if (!storeSaved([{ id, name, design: old, thumb: '', savedAt: Date.now() }, ...now])) return;
+      thumbOf(old).then((thumb) => {
+        const next = loadSaved().map((s) => (s.id === id ? { ...s, thumb } : s));
+        storeSaved(next);
+        setSaved(next);
+      });
+    }
+    toast('What you had is under Saved.', { action: { label: 'Open Saved', onClick: () => setSavedOpen(true) } });
+  }, [old, design]);
   useKept(design, saveDraft);
   // The original Rang, Melt and Kasane drawing code stays out of the first load; fetch it once
   // the page is idle, so switching to one of those styles later draws at once.
@@ -408,13 +434,12 @@ export function App() {
   };
 
   const save = async () => {
-    if (isProStyle(design.style)) await loadProPaint().catch(() => {});
-    let thumb = '';
-    try { thumb = renderThumb(design, 480, 300); } catch { /* no WebGL */ }
+    const thumb = await thumbOf(design);
     const item: SavedItem = { id: crypto.randomUUID(), name: `${title} · ${style.name}`, design, thumb, savedAt: Date.now() };
-    const next = [item, ...saved];
+    // Another tab may have saved something since.
+    const next = [item, ...loadSaved()];
+    if (!storeSaved(next)) { toast('This could not be saved. The storage of your browser is full or turned off.'); return; }
     setSaved(next);
-    storeSaved(next);
     toast('Saved', { action: { label: 'Open Saved', onClick: () => setSavedOpen(true) } });
   };
 
@@ -786,11 +811,10 @@ export function App() {
               items={saved}
               onOpen={(it) => { setDesign(it.design); setView('studio'); setSavedOpen(false); }}
               onDelete={(id) => {
-                const before = saved;
-                const next = saved.filter((x) => x.id !== id);
-                setSaved(next);
-                storeSaved(next);
-                toast('Deleted', { action: { label: 'Undo', onClick: () => { setSaved(before); storeSaved(before); } } });
+                const now = loadSaved(), gone = now.find((x) => x.id === id);
+                const put = (next: SavedItem[]) => { setSaved(next); storeSaved(next); };
+                put(now.filter((x) => x.id !== id));
+                toast('Deleted', { action: { label: 'Undo', onClick: () => { if (gone) put([...loadSaved(), gone].sort((a, b) => b.savedAt - a.savedAt)); } } });
               }}
             />
           </div>

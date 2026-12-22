@@ -132,7 +132,7 @@ export function removeColour(d: Design, index: number): Design {
 
 /* ---------- persistence ---------- */
 
-const DRAFT_KEY = 'gs-draft-v1';
+export const DRAFT_KEY = 'gs-draft-v1';
 const SAVED_KEY = 'gs-saved-v1';
 
 const isDesign = (v: unknown): v is Design => {
@@ -178,8 +178,9 @@ export function loadSaved(): SavedItem[] {
   }
 }
 
-export function storeSaved(items: SavedItem[]) {
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(items)); } catch { /* ignore */ }
+/** False when the browser would not store it. */
+export function storeSaved(items: SavedItem[]): boolean {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(items)); return true; } catch { return false; }
 }
 
 /* ---------- share links ---------- */
