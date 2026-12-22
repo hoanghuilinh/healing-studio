@@ -83,6 +83,10 @@ function useGradient(design: Design | null, w: number, h: number) {
   }, [design, w, h]);
 }
 
+/** Longest side of a GIF, in pixels. */
+type GifSide = '360' | '540' | '720';
+const GIF_SIDES: { id: GifSide; label: string }[] = [{ id: '360', label: 'Small' }, { id: '540', label: 'Medium' }, { id: '720', label: 'Large' }];
+
 export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVariant }) {
   const cfg = VARIANTS[variant];
   const DRAFT_KEY = cfg.key;
@@ -114,6 +118,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [format, setFormat] = useState<VideoFormat | 'gif'>('mp4');
+  const [gifSide, setGifSide] = useState<GifSide>('720');
   /** Formats this browser encodes frame by frame, per size; empty means real-time recording only. */
   const [checked, setChecked] = useState<{ key: string; formats: VideoFormat[] } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -269,7 +274,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       cancelled: () => cancelRef.current,
     };
     try {
-      const blob = format === 'gif' ? await encodeGif(job) : await encodeVideo(job, format);
+      const blob = format === 'gif' ? await encodeGif(job, Number(gifSide)) : await encodeVideo(job, format);
       save(blob, format);
       toast(`Downloaded ${format.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`);
     } catch (e) {
@@ -411,6 +416,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     </div>
   );
 
+  const gifScale = Math.min(1, Number(gifSide) / Math.max(size.w, size.h));
   const stylePanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[13px] font-semibold tracking-[0.02em]">Style</h2>
@@ -419,9 +425,10 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       <Group title="Frame colour"><Chips label="Frame colour" value={motion.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Group>
       <Group title="Export as">
         <Chips label="Export format" value={format} onChange={setFormat} options={[{ id: 'mp4', label: 'MP4' }, { id: 'webm', label: 'WebM' }, { id: 'gif', label: 'GIF' }]} />
+        {format === 'gif' && <Chips label="GIF size" value={gifSide} onChange={setGifSide} options={GIF_SIDES} />}
         <p className="text-xs text-muted-foreground tabular-nums">
           {format === 'gif'
-            ? `GIF at 15 fps, ${Math.round(size.w * Math.min(1, 720 / Math.max(size.w, size.h)))}×${Math.round(size.h * Math.min(1, 720 / Math.max(size.w, size.h)))}, loops forever. Best for README files, docs and email.`
+            ? `GIF at 15 fps, ${Math.round(size.w * gifScale)}×${Math.round(size.h * gifScale)}, loops forever. Best for README files, docs and email. A smaller size makes a much lighter file.`
             : encodable === null || encodable.includes(format)
               ? `${size.w}×${size.h}, 30 fps. Drawn frame by frame, usually faster than the video itself.`
               : `This browser cannot make ${format.toUpperCase()} frame by frame: it records ${VIDEO ? VIDEO.ext.toUpperCase() : 'video'} in real time instead.`}
