@@ -105,7 +105,7 @@ function SizeList<T extends ExportSize>({ legend, sizes, value, onChange, pixels
         const { w, h } = pixels(s);
         return (
           <label key={s.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-muted has-[:checked]:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
-            <input type="radio" name={legend} className="accent-foreground" checked={value === s.id} onChange={() => onChange(s)} />
+            <input type="radio" name={legend} className="size-4 flex-none accent-foreground" checked={value === s.id} onChange={() => onChange(s)} />
             <span className="flex-1">{s.label}</span>
             <span className="text-xs text-muted-foreground tabular-nums">{w}×{h}</span>
           </label>
@@ -136,7 +136,7 @@ function Frame({ design, w, h }: { design: Design; w: number; h: number }) {
     try { return renderThumb(design, pw * 2, ph * 2); } catch { return ''; }
   }, [design, pw, ph]);
   return (
-    <div className="grid size-[148px] flex-none place-items-center rounded-xl bg-muted">
+    <div className="grid size-[9.25rem] flex-none place-items-center rounded-xl bg-muted">
       {src ? <img src={src} alt="" width={pw} height={ph} className="rounded-md shadow-[0_0_0_1px_var(--border)]" /> : <span style={{ width: pw, height: ph }} className="rounded-md border border-border" />}
     </div>
   );
@@ -171,13 +171,13 @@ export function ExportDialog(p: Props) {
 
   return (
     <Dialog open={p.open} onOpenChange={p.onOpenChange}>
-      <DialogContent className="gap-4 sm:max-w-xl">
+      <DialogContent className="gap-4 max-[20rem]:p-4 sm:max-w-xl">
         <div className="flex flex-col gap-1">
           <DialogTitle className="text-lg font-semibold">Export</DialogTitle>
           <DialogDescription>Download an image or video, or take the gradient as code.</DialogDescription>
         </div>
         <Tabs value={tab} onValueChange={(v) => { setTab(v as typeof tab); if (v === 'video') warmEncoder(); }}>
-          <TabsList className="w-full">
+          <TabsList className="w-full max-[20rem]:[&_svg]:hidden">
             <TabsTrigger value="image"><Icon name="image" /> Image</TabsTrigger>
             <TabsTrigger value="video"><Icon name="video" /> Video</TabsTrigger>
             <TabsTrigger value="code"><Icon name="code" /> Code</TabsTrigger>
@@ -188,7 +188,7 @@ export function ExportDialog(p: Props) {
               <div className="min-w-0 flex-1">
                 <SizeList legend="Size" sizes={IMAGE_SIZES} value={size.id} onChange={(s) => { setSize(s); setImageName(null); }} pixels={px} />
               </div>
-              <div className="flex flex-col gap-3 sm:w-[148px]">
+              <div className="flex flex-col gap-3 sm:w-[9.25rem]">
                 <Frame key={String(styleReady)} design={p.design} w={img.w} h={img.h} />
                 <fieldset className="flex flex-col gap-1.5">
                   <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Format</legend>
@@ -204,7 +204,7 @@ export function ExportDialog(p: Props) {
               </div>
             </div>
             {isPng && p.png16 === 'ready' && (
-              <fieldset className="flex items-center justify-between gap-3">
+              <fieldset className="flex items-center justify-between gap-3 max-[20rem]:flex-col max-[20rem]:items-stretch">
                 <legend className="sr-only">Colour depth</legend>
                 <span className="text-sm">
                   Depth
@@ -213,7 +213,7 @@ export function ExportDialog(p: Props) {
                     {bits === 16 && ` At this size the file can be up to about ${deepMb(img.w, img.h)}.`}
                   </span>
                 </span>
-                <div className="flex w-[148px] shrink-0 gap-1 rounded-full bg-muted p-[3px]">
+                <div className="flex w-[9.25rem] shrink-0 gap-1 max-[20rem]:w-auto rounded-full bg-muted p-[3px]">
                   {([16, 8] as const).map((b) => (
                     <label key={b} className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-xs font-medium text-muted-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
                       <input type="radio" name="depth" className="sr-only" checked={bits === b} onChange={() => setBits(b)} />
@@ -250,13 +250,13 @@ export function ExportDialog(p: Props) {
                     : 'Drawn frame by frame, so no frame is dropped, even on a slow machine. Keep this tab open until it is done.'}
                 </p>
                 {p.videoFormats.length > 1 && (
-                  <fieldset className="flex items-center justify-between gap-3">
+                  <fieldset className="flex items-center justify-between gap-3 max-[20rem]:flex-col max-[20rem]:items-stretch">
                     <legend className="sr-only">Video format</legend>
                     <span className="text-sm">
                       Format
                       <span className="block text-xs text-muted-foreground">{videoType === 'mp4' ? 'MP4 opens almost everywhere: phones, social apps, editors.' : 'WebM is an open format for websites.'}</span>
                     </span>
-                    <div className="flex w-[148px] shrink-0 gap-1 rounded-full bg-muted p-[3px]">
+                    <div className="flex w-[9.25rem] shrink-0 gap-1 max-[20rem]:w-auto rounded-full bg-muted p-[3px]">
                       {p.videoFormats.map((f) => (
                         <label key={f} className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-xs font-medium text-muted-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
                           <input type="radio" name="video-format" className="sr-only" checked={videoType === f} onChange={() => setVideoType(f)} />
@@ -267,7 +267,7 @@ export function ExportDialog(p: Props) {
                   </fieldset>
                 )}
                 <label className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
-                  <input type="checkbox" className="mt-0.5 accent-foreground" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
+                  <input type="checkbox" className="mt-0.5 size-4 flex-none accent-foreground" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
                   <span className="flex flex-col">
                     <span className="font-medium">Seamless loop</span>
                     <span className="text-xs text-muted-foreground">The end flows into the start, so it repeats without a jump. Best for website backgrounds.</span>

@@ -61,7 +61,7 @@ export function RangPanel({ design, className, onRang, onReset }: {
               const text = `${Math.round(v)}${it.unit ?? (min === 0 && max === 100 ? '%' : '')}`;
               return (
                 <div key={it.key} className="flex flex-col gap-2.5" title={`${it.label}, ${it.hint}. Double-click to reset.`} onDoubleClick={() => onRang({ [it.key]: (RANG_LOOKS[r.form]?.[0]?.rang?.[it.key] ?? 0) as number })}>
-                  <span className="flex justify-between text-[13px]">
+                  <span className="flex justify-between text-[0.8125rem]">
                     <span>{it.label}</span>
                     <span className="text-muted-foreground tabular-nums">{text}</span>
                   </span>

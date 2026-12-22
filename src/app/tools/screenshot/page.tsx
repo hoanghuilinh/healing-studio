@@ -71,7 +71,7 @@ export default function ScreenshotPage() {
       </div>
       <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
         <h2 id="about" className="text-2xl font-semibold tracking-tight">About the screenshot studio</h2>
-        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">
           Make your screenshots ready to post: on a gradient, with rounded corners, a soft shadow and a browser or phone frame.
           Or turn your logo and a title into a share card or a banner. The backgrounds come from the{' '}
           <a className="font-medium text-foreground underline underline-offset-4" href={GRADIENT_TOOL}>gradient generator</a>.
@@ -79,11 +79,11 @@ export default function ScreenshotPage() {
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
           <div>
             <h3 className="text-lg font-semibold tracking-tight">How to make one</h3>
-            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[15px] leading-relaxed">
+            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
               {STEPS.map((s) => <li key={s}>{s}</li>)}
             </ol>
             <h3 className="mt-8 text-lg font-semibold tracking-tight">Templates</h3>
-            <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+            <ul className="mt-3 flex flex-col gap-2 text-[0.9375rem]">
               {SCREENSHOT_TEMPLATES.map((t) => (
                 <li key={t.slug}><Link href={`/tools/screenshot/${t.slug}`} className="underline underline-offset-4">{t.title}</Link></li>
               ))}
@@ -94,7 +94,7 @@ export default function ScreenshotPage() {
             <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
               {FAQ.map((f) => (
                 <details key={f.q} className="px-4 py-3">
-                  <summary className="cursor-pointer text-[15px] font-medium marker:text-muted-foreground">{f.q}</summary>
+                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
                 </details>
               ))}

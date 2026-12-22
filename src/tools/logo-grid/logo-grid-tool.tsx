@@ -11,7 +11,7 @@ import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { btn, btnPrimary, checkbox, chip, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BOX, GUIDES, LINE_COLOURS, PAPER, defaultGrid, isGrid, strokeOf, type GridSettings } from './grid';
 import { Guides } from './grid-picture';
@@ -35,7 +35,7 @@ const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
+      <h3 className="text-[0.8125rem] text-muted-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -175,12 +175,12 @@ export function LogoGridTool() {
 
   const guidesPanel = (
     <div className="flex flex-col gap-3">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Guides</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Guides</h2>
       <ul className="flex flex-col gap-1">
         {GUIDES.map((g) => (
           <li key={g.id}>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-muted">
-              <input type="checkbox" className={`mt-0.5 size-4 flex-none accent-foreground ${focusRing}`} checked={grid.guides.includes(g.id)} onChange={() => toggle(g.id)} />
+              <input type="checkbox" className={`mt-0.5 ${checkbox}`} checked={grid.guides.includes(g.id)} onChange={() => toggle(g.id)} />
               <span className="flex flex-col">
                 <span className="text-sm font-medium">{g.label}</span>
                 <span className="text-xs text-muted-foreground">{g.hint}</span>
@@ -198,7 +198,7 @@ export function LogoGridTool() {
 
   const logoPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Logo</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Logo</h2>
       <div className="flex flex-wrap items-center gap-2">
         {chooseButton(false)}
         {logo && <button className={iconBtn} onClick={() => setLogo((old) => { if (old) URL.revokeObjectURL(old.url); return null; })} aria-label={`Remove ${logo.name}`} title="Remove"><Icon name="xmark" /></button>}
@@ -217,7 +217,7 @@ export function LogoGridTool() {
 
   const linesPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Lines</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Lines</h2>
       <Group title="Colour">
         <Chips label="Line colour" value={grid.colour} onChange={(c) => update({ colour: c })} options={LINE_COLOURS.map((c) => ({ id: c.id, label: c.label }))} />
       </Group>
@@ -231,7 +231,7 @@ export function LogoGridTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={format} onChange={setFormat} options={[{ id: 'svg', label: 'SVG' }, { id: 'png', label: 'PNG' }]} />
       </Group>
@@ -260,7 +260,7 @@ export function LogoGridTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="text-base font-semibold tracking-tight lg:text-lg">{logo ? logo.name : 'Logo grid'}</strong>
-              <span className="text-[13px] text-muted-foreground">{grid.guides.length ? `${grid.guides.length} ${grid.guides.length === 1 ? 'guide' : 'guides'}` : 'No guides'}</span>
+              <span className="text-[0.8125rem] text-muted-foreground">{grid.guides.length ? `${grid.guides.length} ${grid.guides.length === 1 ? 'guide' : 'guides'}` : 'No guides'}</span>
             </p>
             <div className="relative min-h-0 flex-1">
               {/* Transparent paper shows the checkerboard behind; it is not part of the file. */}
@@ -301,7 +301,7 @@ export function LogoGridTool() {
           Drop to add your logo
         </div>
       )}
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

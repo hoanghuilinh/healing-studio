@@ -37,7 +37,7 @@ async function sample(src: string): Promise<Picture> {
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="flex flex-col gap-2.5"><h3 className="text-[13px] text-muted-foreground">{title}</h3>{children}</div>;
+  return <div className="flex flex-col gap-2.5"><h3 className="text-[0.8125rem] text-muted-foreground">{title}</h3>{children}</div>;
 }
 function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
   return (
@@ -196,7 +196,7 @@ export function MockupTool() {
 
   const scenesPanel = (
     <div className="flex flex-col gap-3">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Scene</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Scene</h2>
       <ul className="flex flex-col gap-1">
         {SCENES.map((s) => (
           <li key={s.id}>
@@ -213,7 +213,7 @@ export function MockupTool() {
 
   const picturesPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Pictures</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Pictures</h2>
       <div className="flex flex-wrap items-center gap-2">{chooseButton(false)}</div>
       <p className="text-xs text-muted-foreground">
         {uploads.length ? `${uploads.length} of ${MAX_PICTURES}. Each device shows the next one.` : 'Showing samples. Add up to three screenshots or designs: drop, paste or choose.'} They never leave your device.
@@ -233,7 +233,7 @@ export function MockupTool() {
 
   const devicePanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Device</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Device</h2>
       <Group title="Colour"><Chips label="Device colour" value={m.colour} onChange={(colour) => update({ colour })} options={DEVICE_COLOURS.map((c) => ({ id: c.id, label: c.label }))} /></Group>
       <Slider steps={90} label="Turn" value={fromDeg(m.turn)} defaultValue={0.5} format={() => `${m.turn}°`} onChange={(v) => update({ turn: toDeg(v) })} />
       <Slider steps={90} label="Tilt" value={fromDeg(m.tilt)} defaultValue={0.5} format={() => `${m.tilt}°`} onChange={(v) => update({ tilt: toDeg(v) })} />
@@ -245,7 +245,7 @@ export function MockupTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Shape"><Chips label="Picture shape" value={m.size} onChange={(s) => update({ size: s })} options={Object.entries(OUTPUT_SIZES).map(([id, v]) => ({ id: id as MockupSettings['size'], label: v.label }))} /></Group>
       <p className="text-xs text-muted-foreground tabular-nums">{size.w}×{size.h} px</p>
       <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={IMAGE_FORMATS} /></Group>
@@ -268,7 +268,7 @@ export function MockupTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="text-base font-semibold tracking-tight lg:text-lg">{SCENES.find((s) => s.id === m.scene)?.name}</strong>
-              <span className="text-[13px] text-muted-foreground tabular-nums">{size.w}×{size.h}</span>
+              <span className="text-[0.8125rem] text-muted-foreground tabular-nums">{size.w}×{size.h}</span>
             </p>
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Mockup preview"
@@ -290,7 +290,7 @@ export function MockupTool() {
           Drop to add a picture
         </div>
       )}
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

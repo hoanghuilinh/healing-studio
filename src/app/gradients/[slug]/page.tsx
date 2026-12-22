@@ -118,7 +118,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
         <section className="mt-14 grid gap-10 lg:grid-cols-2">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">How to make it</h2>
-            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[15px] leading-relaxed">
+            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-[0.9375rem] leading-relaxed">
               {howToSteps(s).map((step) => <li key={step}>{step}</li>)}
             </ol>
           </div>
@@ -127,7 +127,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
             <div className="mt-4 flex flex-col divide-y divide-border rounded-2xl border border-border">
               {p.faq.map((f) => (
                 <details key={f.q} className="group px-4 py-3">
-                  <summary className="cursor-pointer text-[15px] font-medium marker:text-muted-foreground">{f.q}</summary>
+                  <summary className="cursor-pointer text-[0.9375rem] font-medium marker:text-muted-foreground">{f.q}</summary>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
                 </details>
               ))}

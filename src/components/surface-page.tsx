@@ -126,7 +126,7 @@ function Steps({ page, at, small }: { page: ScalePage; at: number; small?: boole
   const { shades } = scalesOf(page.looks[at].set)[0];
   if (small) return <span className="flex size-full">{shades.map((s) => <span key={s.step} className="flex-1" style={{ background: s.hex }} />)}</span>;
   return (
-    <span className="flex size-full flex-col font-mono text-[11px] sm:text-xs">
+    <span className="flex size-full flex-col font-mono text-[0.6875rem] sm:text-xs">
       {shades.map((s) => {
         const onWhite = contrast(s.hex, '#FFFFFF');
         return (
@@ -245,7 +245,7 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
         </section>
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">{code} for this {p.name}</h2>
-          <p className="mt-2 text-[15px] text-muted-foreground">{note}</p>
+          <p className="mt-2 text-[0.9375rem] text-muted-foreground">{note}</p>
           <pre tabIndex={0} role="region" aria-label={`${code} code`} className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{pageCode(p)}</pre>
         </section>
       </TemplatePage>

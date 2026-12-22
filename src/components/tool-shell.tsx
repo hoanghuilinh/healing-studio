@@ -27,12 +27,12 @@ export function ThemeButton({ theme, onTheme }: { theme: Theme; onTheme: (t: The
  */
 export function ToolHeader({ name, history, pictures, theme, children }: { name: string; history: Draft; pictures?: boolean; theme?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-2.5 max-sm:gap-2 max-sm:px-3">
+    <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-2.5 max-sm:gap-2 max-sm:px-3 max-[20rem]:flex-wrap">
       <Brand compact />
-      <span aria-hidden="true" className="text-muted-foreground">/</span>
-      <h1 className="min-w-0 truncate text-[15px] font-medium">{name}</h1>
-      <div className="flex-1" />
-      <div className="flex flex-none items-center">
+      <span aria-hidden="true" className="text-muted-foreground max-[23rem]:hidden">/</span>
+      <h1 className="min-w-0 truncate text-[0.9375rem] font-medium max-[20rem]:flex-1">{name}</h1>
+      <div className="flex-1 max-[20rem]:hidden" />
+      <div className="flex flex-none items-center max-[20rem]:w-full max-[20rem]:justify-between">
         <button className={iconBtn} onClick={history.undo} disabled={!history.canUndo} aria-label={`Undo (${UNDO_KEYS})`} title={`Undo (${UNDO_KEYS})`}><Icon name="undo" /></button>
         <button className={iconBtn} onClick={history.redo} disabled={!history.canRedo} aria-label={`Redo (${REDO_KEYS})`} title={`Redo (${REDO_KEYS})`}><Icon name="redo" /></button>
         <SavedMenu draft={history} pictures={pictures} />
@@ -70,7 +70,7 @@ export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode
         {panels.map((p) => (
           <button
             key={p.id}
-            className={`h-9 flex-auto rounded-full font-medium ${panels.length > 4 ? 'px-1.5 text-[13px]' : 'px-2 text-sm'} ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
+            className={`h-9 flex-auto rounded-full font-medium ${panels.length > 4 ? 'px-1.5 text-[0.8125rem]' : 'px-2 text-sm'} ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
             onClick={(e) => { setTab(p.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
             aria-pressed={tab === p.id}
           >
@@ -91,7 +91,7 @@ export function ToolLayout({ canvas, left, right, actions }: { canvas: ReactNode
         ))}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-border bg-card/95 px-3 py-2.5 backdrop-blur lg:hidden">
+      <div className={layout.actions}>
         {actions}
       </div>
     </main>

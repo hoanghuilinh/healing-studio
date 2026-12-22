@@ -48,7 +48,7 @@ export function ToolSearch({ examples, children }: { examples: { href: string; t
               {pages.length > MOST && <li><button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="inline-flex min-h-10 items-center rounded-full px-4 py-2 text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{all ? 'Show fewer' : `Show all ${pages.length}`}</button></li>}
             </ul>
           )}
-          {!first && <p className="text-[15px] text-muted-foreground">Try another word, or tell us what you need with Report an issue at the bottom of this page.</p>}
+          {!first && <p className="text-[0.9375rem] text-muted-foreground">Try another word, or tell us what you need with Report an issue at the bottom of this page.</p>}
         </section>
       ) : children}
     </>

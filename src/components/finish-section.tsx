@@ -22,7 +22,7 @@ export function FinishSection({ design, className, onFinish }: {
           const text = `${v}${it.unit}`;
           return (
             <div key={it.key} className="flex flex-col gap-2.5" title={`${it.label}, ${it.hint}. Double-click to reset.`} onDoubleClick={() => onFinish({ [it.key]: 0 })}>
-              <span className="flex justify-between text-[13px]">
+              <span className="flex justify-between text-[0.8125rem]">
                 <span>{it.label}</span>
                 <span className="text-muted-foreground tabular-nums">{text}</span>
               </span>

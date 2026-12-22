@@ -4,17 +4,20 @@
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /** Secondary action (Save, Share). */
-export const btn = `inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50 ${focus}`;
+export const btn = `inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3.5 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50 ${focus}`;
 
-/** The one primary action per screen (Export). */
-export const btnPrimary = `inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:brightness-95 disabled:opacity-60 ${focus}`;
+/** The one primary action per screen (Export). Its icon goes when there is no room (see `narrow` below). */
+export const btnPrimary = `inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap max-[20rem]:px-3 max-[20rem]:[&>svg]:hidden rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:brightness-95 disabled:opacity-60 ${focus}`;
 
 /** Icon-only button; always give it an aria-label. */
-export const iconBtn = `inline-grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 ${focus}`;
+export const iconBtn = `inline-grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 ${focus}`;
 
 /** Filter chip; pair with aria-pressed. */
 export const chip = (on: boolean) =>
   `h-8 rounded-full px-3 text-xs font-medium ${on ? 'bg-foreground text-background' : 'bg-muted text-foreground hover:bg-accent'} ${focus}`;
+
+/** A checkbox, for input[type=checkbox]. */
+export const checkbox = `size-4 flex-none accent-foreground ${focus}`;
 
 export const focusRing = focus;
 
@@ -22,10 +25,14 @@ export const focusRing = focus;
  * The tool layout below 1024px, shared by ToolLayout and the gradient tool. A phone held upright:
  * the picture sticks to the top, the tabs under it, then the open panel. A phone on its side
  * (`side`, defined in globals.css): the picture on the left, the tabs and the panel on the right.
+ *
+ * Narrow, `max-[20rem]`: a small phone, or any phone with a large text size set in the browser
+ * (24px instead of 16 makes a 375px screen 15.6rem wide).
  */
 export const layout = {
-  main: 'flex flex-1 flex-col pb-20 side:grid side:grid-cols-2 side:grid-rows-[auto_1fr] lg:grid lg:min-h-0 lg:grid-cols-[264px_minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:pb-0',
+  main: 'flex flex-1 flex-col pb-20 side:grid side:grid-cols-2 side:grid-rows-[auto_1fr] lg:grid lg:min-h-0 lg:grid-cols-[16.5rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)] lg:pb-0',
   canvas: 'z-20 flex flex-col gap-3 bg-background p-3 max-lg:sticky max-lg:top-0 max-lg:h-[46svh] side:col-start-1 side:row-span-2 side:h-[calc(100svh-7.25rem)] side:gap-2 lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4',
+  actions: 'fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 overflow-x-auto border-t border-border bg-card/95 px-3 py-2.5 backdrop-blur [scrollbar-width:none] max-[20rem]:gap-1 max-[20rem]:px-2 lg:hidden',
   tabs: 'sticky top-[46svh] z-20 flex gap-1 overflow-x-auto border-y border-border bg-background px-3 py-2.5 [scrollbar-width:none] side:top-0 side:col-start-2 side:row-start-1 side:border-l side:border-t-0 lg:hidden',
   left: 'tool-panel bg-card p-4 side:col-start-2 side:row-start-2 side:border-l side:border-border lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-border',
   right: 'tool-panel bg-card side:col-start-2 side:row-start-2 side:border-l side:border-border lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l lg:border-border',

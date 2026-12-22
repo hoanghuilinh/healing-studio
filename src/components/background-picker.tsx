@@ -20,7 +20,7 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
   const [tab, setTab] = useState<'gradients' | 'patterns'>(() => (patterns?.some((p) => p.id === value) ? 'patterns' : 'gradients'));
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Background</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Background</h2>
       {patterns && (
         <div className="flex gap-1.5" role="group" aria-label="Kind of background">
           {([['gradients', 'Gradients'], ['patterns', 'Patterns']] as const).map(([id, label]) => (

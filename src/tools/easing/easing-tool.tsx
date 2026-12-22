@@ -60,7 +60,7 @@ export function EasingTool() {
 
   const motionPanel = (
     <div className="flex flex-col gap-5">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Motion</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Motion</h2>
       <Group title="Start from"><Chips label="Start from" value={preset?.id ?? null} options={PRESETS} onChange={(id) => setSet(PRESETS.find((p) => p.id === id)!.set)} /></Group>
       <Group title="Edit">
         <Chips label="Edit" value={role} options={ROLES} onChange={setRole} />
@@ -89,7 +89,7 @@ export function EasingTool() {
   const slowExit = lengthOf(set.exit) > lengthOf(set.enter);
   const valuesPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Values</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Values</h2>
       <ul className="flex flex-col gap-3 text-sm">
         {ROLES.map((r) => {
           const css = easingCss(set[r.id]);
@@ -110,7 +110,7 @@ export function EasingTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={format} options={EASING_FORMATS} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
@@ -138,7 +138,7 @@ export function EasingTool() {
         right={[{ id: 'values', label: 'Values', node: valuesPanel }, { id: 'export', label: 'Export', node: exportPanel }]}
         actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

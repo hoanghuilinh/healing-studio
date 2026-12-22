@@ -15,7 +15,7 @@ export function ToolCards({ tools, priority = false, note }: { tools: ToolCard[]
               className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
             <span className="flex flex-col gap-1 p-5">
               <span className="text-xl font-semibold tracking-tight">{t.name}</span>
-              <span className="text-[15px] text-muted-foreground">{note?.(t) ?? t.text}</span>
+              <span className="text-[0.9375rem] text-muted-foreground">{note?.(t) ?? t.text}</span>
               <span className="mt-2 text-sm font-semibold underline-offset-4 group-hover:underline">{t.cta}</span>
             </span>
           </>

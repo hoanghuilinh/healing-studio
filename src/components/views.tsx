@@ -15,7 +15,7 @@ import { btn, chip, focusRing, iconBtn } from '@/lib/ui';
 
 function Page({ title, lead, side, children }: { title: string; lead: string; side?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto w-full max-w-[85rem] px-4 py-6 sm:px-6 lg:py-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
@@ -117,7 +117,7 @@ export function GalleryView({ toDesign, onOpen, onCopyCss }: {
         </div>
       }
     >
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-5">
         {items.map((it) => (
           <GalleryCard
             key={it.id}
@@ -147,7 +147,7 @@ export function PaletteView({ current, onUse, onCopy }: { current: string; onUse
 
   return (
     <Page title="Palettes" lead="Click a colour to copy its hex code. Use a palette to send it to the Studio.">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-5">
         {PALETTES.map((p) => {
           const on = current === p.name;
           return (
@@ -178,7 +178,7 @@ export function PaletteView({ current, onUse, onCopy }: { current: string; onUse
                       aria-label={`Copy ${c.name} ${c.hex}`}
                     >
                       {/* Words sit on a frosted chip so they read on any colour. */}
-                      <span className={`flex min-w-0 flex-col rounded-md px-1.5 py-1 text-left text-[11px] leading-tight backdrop-blur ${light ? 'bg-black/45 text-white' : 'bg-white/70 text-neutral-950'}`}>
+                      <span className={`flex min-w-0 flex-col rounded-md px-1.5 py-1 text-left text-[0.6875rem] leading-tight backdrop-blur ${light ? 'bg-black/45 text-white' : 'bg-white/70 text-neutral-950'}`}>
                         <span className="truncate font-medium">{c.name}</span>
                         <span className="font-mono">{copied === c.hex ? 'Copied' : c.hex}</span>
                       </span>
@@ -250,8 +250,8 @@ export function NewsList() {
           <h3 className="text-sm font-semibold">{r.title}</h3>
           <ul className="flex flex-col gap-1.5">
             {r.items.map((it, i) => (
-              <li key={i} className="flex items-start gap-2 text-[13px] leading-snug">
-                <span className={`mt-px flex-none rounded-full px-1.5 py-px text-[11px] font-semibold ${TAG[it.tag].cls}`}>{TAG[it.tag].label}</span>
+              <li key={i} className="flex items-start gap-2 text-[0.8125rem] leading-snug">
+                <span className={`mt-px flex-none rounded-full px-1.5 py-px text-[0.6875rem] font-semibold ${TAG[it.tag].cls}`}>{TAG[it.tag].label}</span>
                 <span>{it.text}</span>
               </li>
             ))}

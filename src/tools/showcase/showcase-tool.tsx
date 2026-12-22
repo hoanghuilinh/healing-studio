@@ -55,7 +55,7 @@ interface Picture { image: CanvasImageSource; width: number; height: number; nam
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
+      <h3 className="text-[0.8125rem] text-muted-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -360,7 +360,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const scenesPanel = (
     <div className="flex flex-col gap-3">
       <div className="flex min-h-9 items-center justify-between">
-        <h2 className="text-[13px] font-semibold tracking-[0.02em]">Scenes</h2>
+        <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Scenes</h2>
         <button className={iconBtn} onClick={addScene} aria-label="Add a scene after this one" title="Add scene" disabled={motion.scenes.length >= 20}><Icon name="plus" /></button>
       </div>
       <ol className="flex flex-col gap-1.5">
@@ -386,7 +386,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
 
   const scenePanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Scene {selected + 1}</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Scene {selected + 1}</h2>
       <Group title="Motion">
         <Chips label="Motion" value={scene.template} onChange={(template) => updateScene({ template })} options={TEMPLATES.filter((t) => t.kind === cfg.kind || t.kind === 'both').map((t) => ({ id: t.id, label: t.label }))} />
         <p className="text-xs text-muted-foreground">{TEMPLATES.find((t) => t.id === scene.template)!.hint}.</p>
@@ -411,11 +411,11 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
           )}
         </Group>
       )}
-      <label className="flex flex-col gap-1.5 text-[13px]">
+      <label className="flex flex-col gap-1.5 text-[0.8125rem]">
         <span className="text-muted-foreground">Title</span>
         <input className={field} value={scene.title} maxLength={120} onChange={(e) => updateScene({ title: e.target.value })} />
       </label>
-      <label className="flex flex-col gap-1.5 text-[13px]">
+      <label className="flex flex-col gap-1.5 text-[0.8125rem]">
         <span className="text-muted-foreground">Line under the title</span>
         <input className={field} value={scene.subtitle} maxLength={160} onChange={(e) => updateScene({ subtitle: e.target.value })} />
       </label>
@@ -437,7 +437,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const gifScale = Math.min(1, Number(gifSide) / Math.max(size.w, size.h));
   const stylePanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Style</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Style</h2>
       <Group title="Shape"><Chips label="Video shape" value={motion.size} onChange={(s) => update({ size: s })} options={Object.entries(VIDEO_SIZES).map(([id, v]) => ({ id: id as Motion['size'], label: v.label }))} /></Group>
       <Group title="Text colour"><Chips label="Text colour" value={motion.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} /></Group>
       <Group title="Frame colour"><Chips label="Frame colour" value={motion.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Group>
@@ -473,7 +473,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
               <input type="range" min={0} max={total} step={0.01} value={Math.min(time, total)} aria-label="Time" disabled={!!busy}
                 onChange={(e) => { setPlaying(false); setTime(Number(e.target.value)); }}
                 className={`min-w-0 flex-1 accent-foreground ${focusRing}`} />
-              <span className="w-20 text-right text-[13px] text-muted-foreground tabular-nums">{Math.min(time, total).toFixed(1)} / {total.toFixed(1)} s</span>
+              <span className="w-20 text-right text-[0.8125rem] text-muted-foreground tabular-nums">{Math.min(time, total).toFixed(1)} / {total.toFixed(1)} s</span>
             </div>
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Video preview"
@@ -494,7 +494,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
           Drop to add {variant === 'logo' ? 'your logo' : 'a picture'}
         </div>
       )}
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

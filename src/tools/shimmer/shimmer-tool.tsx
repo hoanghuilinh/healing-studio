@@ -44,7 +44,7 @@ function Sample({ set, dark, paused }: { set: ShimmerSettings; dark: boolean; pa
           <span className="text-sm" style={{ ...light, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Searching 12 files</span>
         </div>
       ) : (
-        <span role="img" aria-label="A button: Start free trial" className="rounded-full px-6 py-3 text-[15px] font-semibold" style={{ ...light, color: c.label }}>Start free trial</span>
+        <span role="img" aria-label="A button: Start free trial" className="rounded-full px-6 py-3 text-[0.9375rem] font-semibold" style={{ ...light, color: c.label }}>Start free trial</span>
       )}
     </section>
   );
@@ -75,7 +75,7 @@ export function ShimmerTool() {
 
   const lightPanel = (
     <div className="flex flex-col gap-5">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Shimmer</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Shimmer</h2>
       <Group title="On">
         {/* Each kind has colours and a pace of its own. */}
         <Chips label="On" value={set.kind} options={KINDS} onChange={(id) => { if (id !== set.kind) setSet((s) => ({ ...kindById(id).set, darkBy: s.darkBy })); }} />
@@ -92,7 +92,7 @@ export function ShimmerTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={format} options={SHIMMER_FORMATS} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
@@ -104,7 +104,7 @@ export function ShimmerTool() {
 
   const textPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Words</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Words</h2>
       {reads.light !== null && reads.dark !== null
         ? <><Reads label="Light mode" ratio={reads.light} /><Reads label="Dark mode" ratio={reads.dark} /><p className="text-xs text-muted-foreground">Measured with and without the light. 4.5:1 is the WCAG AA level for normal text.{set.kind === 'button' ? ' If it falls short, lower the brightness or take a darker colour.' : ''}</p></>
         : <p className="text-sm text-muted-foreground">A skeleton has no words to read. Keep it faint: it should not draw more attention than what replaces it.</p>}
@@ -131,7 +131,7 @@ export function ShimmerTool() {
         right={[{ id: 'words', label: 'Words', node: textPanel }, { id: 'export', label: 'Export', node: exportPanel }]}
         actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

@@ -16,7 +16,7 @@ export function SiteHeader({ current, cta = true }: { current?: 'tools' | 'style
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5">
       <Link href="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         <span aria-hidden="true" className="brand-mark size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
-        <span className="text-[15px] font-bold tracking-tight">Healing Studio</span>
+        <span className="text-[0.9375rem] font-bold tracking-tight">Healing Studio</span>
       </Link>
       <nav aria-label="Main" className="flex gap-0.5 rounded-full bg-muted p-[3px] max-sm:order-last max-sm:w-full">
         <Link href="/" aria-current={current === 'tools' ? 'page' : undefined} className={tab(current === 'tools')}>Tools</Link>

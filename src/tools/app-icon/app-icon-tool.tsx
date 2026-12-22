@@ -15,7 +15,7 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { iconPageBySlug } from '@/data/icon-pages';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { ADAPTIVE_FILES, ADAPTIVE_XML, HEAD_HTML, MANIFEST, MASKS, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
@@ -33,7 +33,7 @@ const drawBackground = (bg: StillBackground) => drawStill(bg, 1024, 1024, { zoom
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <h3 className="text-[13px] text-muted-foreground">{title}</h3>
+      <h3 className="text-[0.8125rem] text-muted-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -215,7 +215,7 @@ export function AppIconTool() {
 
   const logoPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Logo</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Logo</h2>
       <div className="flex flex-wrap items-center gap-2">
         {chooseButton(false)}
         {logo && <button className={iconBtn} onClick={() => setLogo((old) => { if (old) URL.revokeObjectURL(old.url); return null; })} aria-label={`Remove ${logo.name}`} title="Remove"><Icon name="xmark" /></button>}
@@ -224,7 +224,7 @@ export function AppIconTool() {
         {logo ? `${logo.name}, ${logo.width}×${logo.height}.` : 'Or drop a file anywhere, or paste with Cmd/Ctrl+V. SVG works best.'} It never leaves your device.
       </p>
       {!logo && (
-        <label className="flex flex-col gap-1.5 text-[13px]">
+        <label className="flex flex-col gap-1.5 text-[0.8125rem]">
           <span className="text-muted-foreground">Letters, when there is no logo</span>
           <input className={field} value={set.letters} maxLength={3} onChange={(e) => update({ letters: e.target.value })} />
         </label>
@@ -233,8 +233,8 @@ export function AppIconTool() {
       <Group title="Colour">
         <Chips label="Logo colour" value={set.tint} onChange={(tint) => update({ tint })} options={[{ id: 'none', label: logo ? 'Original' : 'White' }, ...(logo ? [{ id: 'white' as const, label: 'White' }] : []), { id: 'black', label: 'Black' }]} />
       </Group>
-      <label className="flex items-center gap-2.5 text-[13px]">
-        <input type="checkbox" className={`size-4 accent-foreground ${focusRing}`} checked={set.shadow} onChange={(e) => update({ shadow: e.target.checked })} />
+      <label className="flex items-center gap-2.5 text-[0.8125rem]">
+        <input type="checkbox" className={checkbox} checked={set.shadow} onChange={(e) => update({ shadow: e.target.checked })} />
         Soft shadow under the logo
       </label>
     </div>
@@ -242,12 +242,12 @@ export function AppIconTool() {
 
   const shapePanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Shape</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Shape</h2>
       <Chips label="Shape" value={set.shape} onChange={(shape) => update({ shape })}
         options={[{ id: 'squircle', label: 'Squircle' }, { id: 'rounded', label: 'Rounded' }, { id: 'circle', label: 'Circle' }, { id: 'square', label: 'Square' }]} />
       <p className="text-xs text-muted-foreground">For favicons, web icons and Android launchers. iOS, the Play Store and macOS use their own shape.</p>
-      <label className="flex items-center gap-2.5 text-[13px]">
-        <input type="checkbox" className={`size-4 accent-foreground ${focusRing}`} checked={set.glass} onChange={(e) => update({ glass: e.target.checked })} />
+      <label className="flex items-center gap-2.5 text-[0.8125rem]">
+        <input type="checkbox" className={checkbox} checked={set.glass} onChange={(e) => update({ glass: e.target.checked })} />
         Glass sheen across the top
       </label>
     </div>
@@ -255,8 +255,8 @@ export function AppIconTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
-      <label className="flex flex-col gap-1.5 text-[13px]">
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
+      <label className="flex flex-col gap-1.5 text-[0.8125rem]">
         <span className="text-muted-foreground">App name, for the web manifest</span>
         <input className={field} value={appName} maxLength={40} onChange={(e) => setAppName(e.target.value)} />
       </label>
@@ -265,7 +265,7 @@ export function AppIconTool() {
           {PLATFORMS.map((p) => (
             <li key={p.id}>
               <label className="flex cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-muted">
-                <input type="checkbox" className={`mt-0.5 size-4 flex-none accent-foreground ${focusRing}`} checked={platforms.includes(p.id)}
+                <input type="checkbox" className={`mt-0.5 ${checkbox}`} checked={platforms.includes(p.id)}
                   onChange={() => setPlatforms((ps) => (ps.includes(p.id) ? ps.filter((x) => x !== p.id) : [...ps, p.id]))} />
                 <span className="flex flex-col"><span className="text-sm font-medium">{p.label}</span><span className="text-xs text-muted-foreground">{p.hint}</span></span>
               </label>
@@ -293,7 +293,7 @@ export function AppIconTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="text-base font-semibold tracking-tight lg:text-lg">{appName.trim() || 'App icon'}</strong>
-              <span className="text-[13px] text-muted-foreground">{bg.name}</span>
+              <span className="text-[0.8125rem] text-muted-foreground">{bg.name}</span>
             </p>
             <div className="relative min-h-0 flex-1">
               <canvas ref={mainRef} width={PREVIEW} height={PREVIEW} role="img" aria-label="Icon preview"
@@ -322,7 +322,7 @@ export function AppIconTool() {
           Drop to add your logo
         </div>
       )}
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

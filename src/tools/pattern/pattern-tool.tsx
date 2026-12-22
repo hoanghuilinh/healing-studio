@@ -12,7 +12,7 @@ import { patternPageBySlug } from '@/data/pattern-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { btn, btnPrimary, chip, focusRing } from '@/lib/ui';
+import { btn, btnPrimary, checkbox, chip, focusRing } from '@/lib/ui';
 import { PATTERNS, SIZE_MAX, SIZE_MIN, defaultPattern, fillCanvas, isPattern, patternById, tileCanvas, tileSvg, tileUrl, type PatternSettings } from './pattern';
 
 const DRAFT_KEY = toolKey('pattern', 'draft');
@@ -86,7 +86,7 @@ export function PatternTool() {
     update({ id: p.id, size: p.size, weight: p.weight, ink: randomHex(), seed: Math.floor(Math.random() * 1e6) });
   };
 
-  const shuffleButton = <button className={btn} onClick={shuffle}><Icon name="shuffle" />Shuffle</button>;
+  const shuffleButton = <button className={`${btn} max-[20rem]:[&>svg]:hidden`} onClick={shuffle}><Icon name="shuffle" />Shuffle</button>;
   const cssButton = (short: boolean) => <button className={`${btn} ${short ? 'w-11 justify-center px-0' : ''}`} onClick={copyCss} aria-label={short ? 'Copy CSS' : undefined} title="Copy CSS"><Icon name={short ? 'code' : 'copy'} />{!short && 'Copy CSS'}</button>;
   const downloadButton = <button className={btnPrimary} onClick={download} disabled={busy}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
 
@@ -94,7 +94,7 @@ export function PatternTool() {
     <div className="flex flex-col gap-5">
       {KINDS.map((k) => (
         <div key={k.id} className="flex flex-col gap-3">
-          <h2 className="text-[13px] font-semibold tracking-[0.02em]">{k.label}</h2>
+          <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">{k.label}</h2>
           <ul className="grid grid-cols-2 gap-2.5 sm:max-lg:grid-cols-4 side:grid-cols-3">
             {PATTERNS.map((p, i) => p.kind === k.id && (
               <li key={p.id}>
@@ -113,7 +113,7 @@ export function PatternTool() {
 
   const lookPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Look</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Look</h2>
       <div className="flex flex-col gap-2">
         <ColourField label={texture ? 'Texture' : 'Pattern'} hex={set.ink} onChange={(ink) => update({ ink })} />
         <ColourField label="Background" hex={set.ground} onChange={(ground) => update({ ground })} disabled={set.clear} />
@@ -122,8 +122,8 @@ export function PatternTool() {
         <button className={btn} onClick={() => update({ ink: set.ground, ground: set.ink })} disabled={set.clear}>Swap colours</button>
         {def.random && <button className={btn} onClick={() => update({ seed: (set.seed * 7 + 13) % 1_000_000 })}><Icon name="shuffle" />New arrangement</button>}
       </div>
-      <label className="flex items-center gap-2.5 text-[13px]">
-        <input type="checkbox" className={`size-4 accent-foreground ${focusRing}`} checked={set.clear} onChange={(e) => update({ clear: e.target.checked })} />
+      <label className="flex items-center gap-2.5 text-[0.8125rem]">
+        <input type="checkbox" className={checkbox} checked={set.clear} onChange={(e) => update({ clear: e.target.checked })} />
         No background, to lay over something else
       </label>
       <Slider steps={SIZE_MAX - SIZE_MIN} label="Size" value={(set.size - SIZE_MIN) / (SIZE_MAX - SIZE_MIN)} defaultValue={(def.size - SIZE_MIN) / (SIZE_MAX - SIZE_MIN)} onChange={(v) => update({ size: Math.round(SIZE_MIN + v * (SIZE_MAX - SIZE_MIN)) })} />
@@ -133,7 +133,7 @@ export function PatternTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Download as">
         {outputs.map((o) => <button key={o.id} className={chip(out.id === o.id)} aria-pressed={out.id === o.id} onClick={() => setOutput(o.id)}>{o.label}</button>)}
       </div>
@@ -159,7 +159,7 @@ export function PatternTool() {
           <>
             <p className="flex items-baseline gap-2 max-lg:order-last">
               <strong className="text-base font-semibold tracking-tight lg:text-lg">{def.name}</strong>
-              <span className="text-[13px] text-muted-foreground tabular-nums">repeats every {tile.w}×{tile.h}</span>
+              <span className="text-[0.8125rem] text-muted-foreground tabular-nums">repeats every {tile.w}×{tile.h}</span>
             </p>
             <div className="min-h-0 flex-1 overflow-hidden rounded-2xl" style={set.clear ? CHECKER : undefined}>
               <div role="img" aria-label={`${def.name} ${def.kind}`} className="h-full w-full" style={{ backgroundImage: `url("${tile.url}")`, backgroundSize: `${tile.w}px ${tile.h}px` }} />
@@ -173,7 +173,7 @@ export function PatternTool() {
         ]}
         actions={<>{shuffleButton}<div className="flex-1" />{cssButton(true)}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

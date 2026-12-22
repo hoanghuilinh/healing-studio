@@ -33,7 +33,7 @@ const pairsOf = (r: Roles): { what: string; ratio: number }[] => [
 function Sample({ r, badges, title }: { r: Roles; badges: { name: string; back: string; ink: string }[]; title: string }) {
   const card = { background: r.card, borderColor: r.line };
   return (
-    <div role="img" aria-label={`Sample interface, ${title.toLowerCase()}`} className="flex min-w-0 flex-col gap-3 rounded-xl p-4 text-[13px]" style={{ background: r.page, color: r.text }}>
+    <div role="img" aria-label={`Sample interface, ${title.toLowerCase()}`} className="flex min-w-0 flex-col gap-3 rounded-xl p-4 text-[0.8125rem]" style={{ background: r.page, color: r.text }}>
       <div className="flex items-center gap-2">
         <span className="size-5 rounded-md" style={{ background: r.solid }} />
         <span className="font-semibold">Overview</span>

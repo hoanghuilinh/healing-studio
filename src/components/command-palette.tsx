@@ -74,11 +74,11 @@ export function CommandPalette({ open, onOpenChange, commands }: { open: boolean
             aria-expanded="true"
             aria-controls="cmd-list"
             aria-activedescendant={shown[current] ? `cmd-${shown[current].id}` : undefined}
-            className="h-12 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+            className="h-12 min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground">Esc</kbd>
+          <kbd className="rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground max-[20rem]:hidden">Esc</kbd>
         </div>
-        <div id="cmd-list" role="listbox" aria-label="Results" className="max-h-[min(60svh,440px)] overflow-y-auto p-1.5">
+        <div id="cmd-list" role="listbox" aria-label="Results" className="max-h-[min(60svh,27.5rem)] overflow-y-auto p-1.5">
           {shown.length === 0 && <p className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p>}
           {groups.map((g) => (
             // Options sit in labelled groups so the listbox only holds groups and options.
@@ -103,7 +103,7 @@ export function CommandPalette({ open, onOpenChange, commands }: { open: boolean
                   ) : (
                     <span className="grid w-8 flex-none place-items-center text-muted-foreground"><Icon name={c.icon ?? 'magic-wand'} /></span>
                   )}
-                  <span className="flex-1 truncate">{c.label}</span>
+                  <span className="min-w-0 flex-1 truncate">{c.label}</span>
                   {c.shortcut && <kbd className="rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground">{c.shortcut}</kbd>}
                 </div>
               ))}

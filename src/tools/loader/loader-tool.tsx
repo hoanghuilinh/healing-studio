@@ -69,7 +69,7 @@ export function LoaderTool() {
 
   const loadersPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Loaders</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Loaders</h2>
       <div role="group" aria-label="Loader" className="grid grid-cols-4 gap-2 lg:grid-cols-2">
         {LOADERS.map((l) => (
           <button key={l.id} aria-pressed={set.id === l.id} onClick={() => update({ id: l.id })}
@@ -84,7 +84,7 @@ export function LoaderTool() {
   const span = (v: number, [a, b]: readonly [number, number]) => (v - a) / (b - a);
   const lookPanel = (
     <div className="flex flex-col gap-5">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Look</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Look</h2>
       <ColourField label="Loader" hex={set.colour} onChange={(colour) => update({ colour })} />
       <Slider steps={(SIZE[1] - SIZE[0]) / 2} label="Size" value={span(set.size, SIZE)} format={() => `${set.size} px`} defaultValue={span(DEFAULTS.size, SIZE)} onChange={(v) => update({ size: Math.round((SIZE[0] + v * (SIZE[1] - SIZE[0])) / 2) * 2 })} />
       <Slider label="Weight" value={set.weight} defaultValue={DEFAULTS.weight} onChange={(weight) => update({ weight: +weight.toFixed(2) })} />
@@ -95,7 +95,7 @@ export function LoaderTool() {
 
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={format} options={LOADER_FORMATS} onChange={(f) => { setFormat(f); if (f === 'gif') warmGif(); }} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
@@ -134,7 +134,7 @@ export function LoaderTool() {
         right={[{ id: 'look', label: 'Look', node: lookPanel }, { id: 'export', label: 'Export', node: exportPanel }]}
         actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

@@ -546,10 +546,10 @@ export function App() {
   );
 
   const speed = nearestSpeed(design.speed);
-  const barBtn = 'inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium max-[374px]:px-2 side:px-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
+  const barBtn = 'inline-flex h-7 flex-none items-center rounded-full px-2.5 text-xs font-medium max-[23.375rem]:px-2 side:px-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
   const canvasBar = (
     <div
-      className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-16px)] side:max-w-[calc(100%-8px)] -translate-x-1/2 items-center gap-1 rounded-full bg-neutral-950/75 p-1 text-white shadow-lg backdrop-blur-md"
+      className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-16px)] side:max-w-[calc(100%-8px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full bg-neutral-950/75 p-1 text-white shadow-lg backdrop-blur-md [scrollbar-width:none]"
       role="toolbar"
       aria-label="Canvas"
     >
@@ -567,10 +567,10 @@ export function App() {
         aria-label={`Speed ${speed.label}. Change speed`}
         title="Change speed"
       >
-        <span className="max-[374px]:hidden side:hidden">Speed&nbsp;</span>{speed.label}
+        <span className="max-[23.375rem]:hidden side:hidden">Speed&nbsp;</span>{speed.label}
       </button>
-      <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/25 side:hidden" />
-      <div role="group" aria-label="Canvas shape" className="flex gap-0.5">
+      <span aria-hidden="true" className="mx-0.5 h-5 w-px flex-none bg-white/25 side:hidden" />
+      <div role="group" aria-label="Canvas shape" className="flex flex-none gap-0.5">
         {RATIOS.map((r) => (
           <button
             key={r.id}
@@ -595,16 +595,16 @@ export function App() {
           <Brand as="h1" />
           <Popover open={newsOpen} onOpenChange={(open) => { setNewsOpen(open); if (open) markNewsSeen(); }}>
             <PopoverTrigger
-              className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent max-[340px]:hidden side:hidden aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent max-[21.25rem]:hidden side:hidden aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}
               aria-label={newsSeen === LATEST_VERSION ? "What's new" : "What's new, unread"}
             >
               {newsSeen !== LATEST_VERSION && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />}
               New
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-[min(92vw,380px)] gap-0 rounded-2xl p-0" aria-label="What's new">
+            <PopoverContent align="start" className="w-[min(92vw,23.75rem)] gap-0 rounded-2xl p-0" aria-label="What's new">
               <h2 className="border-b border-border px-4 py-3 text-base font-semibold">What&apos;s new</h2>
               {/* Focusable so keyboard users can scroll the list. */}
-              <div className={`max-h-[min(60svh,500px)] overflow-y-auto p-4 ${focusRing} focus-visible:-outline-offset-2`} tabIndex={0} role="region" aria-label="Release notes">
+              <div className={`max-h-[min(60svh,31.25rem)] overflow-y-auto p-4 ${focusRing} focus-visible:-outline-offset-2`} tabIndex={0} role="region" aria-label="Release notes">
                 <NewsList />
               </div>
               <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
@@ -675,7 +675,7 @@ export function App() {
             <div className="flex items-center gap-2 max-lg:order-last">
               <p className="bar-title flex min-w-0 flex-1 items-baseline gap-2">
                 <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{title}</strong>
-                <span className="truncate text-[13px] text-muted-foreground">{style.name} · {design.colours.length} colours</span>
+                <span className="truncate text-[0.8125rem] text-muted-foreground">{style.name} · {design.colours.length} colours</span>
               </p>
               <button className={iconBtn} onClick={hist.undo} disabled={!hist.canUndo} aria-label={`Undo (${UNDO_KEY})`} title={`Undo (${UNDO_KEY})`}>
                 <Icon name="undo" />
@@ -760,7 +760,7 @@ export function App() {
           </aside>
 
           {/* Phone action bar */}
-          <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-border bg-card/95 px-3 py-2.5 backdrop-blur lg:hidden">
+          <div className={layout.actions}>
             <button className={`${btn} w-11 justify-center px-0`} onClick={save} aria-label="Save" title="Save">
               <Icon name="bookmark" />
             </button>
@@ -818,7 +818,7 @@ export function App() {
       )}
 
       <Sheet open={savedOpen} onOpenChange={setSavedOpen}>
-        <SheetContent className="gap-0 data-[side=right]:w-[min(92vw,380px)]">
+        <SheetContent className="gap-0 data-[side=right]:w-[min(92vw,23.75rem)]">
           <div className="flex flex-col gap-1 border-b border-border p-4 pr-14">
             <SheetTitle className="text-base font-semibold">Saved</SheetTitle>
             <SheetDescription>Gradients you saved on this device.</SheetDescription>
@@ -854,7 +854,7 @@ export function App() {
 
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} commands={commands} />
 
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

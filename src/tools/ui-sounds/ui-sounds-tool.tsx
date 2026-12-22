@@ -76,7 +76,7 @@ export function UiSoundsTool() {
   const span = (v: number, [a, b]: readonly [number, number]) => (v - a) / (b - a);
   const characterPanel = (
     <div className="flex flex-col gap-5">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Character</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Character</h2>
       <Group title="Made of">
         <Chips label="Made of" value={set.character} options={CHARACTERS.map((c) => ({ id: c.id, label: c.name }))} onChange={(character) => { update({ character }); play([[picked, 0]], { ...set, character }); }} />
         <p className="text-xs text-muted-foreground">{CHARACTERS.find((c) => c.id === set.character)!.hint}.</p>
@@ -93,7 +93,7 @@ export function UiSoundsTool() {
   );
   const soundPanel = (
     <div className="flex flex-col gap-5">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Sound</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Sound</h2>
       <p className="text-sm"><strong className="font-semibold">{sound.name}</strong><span className="block text-xs text-muted-foreground">{sound.use}. {Math.round((soundOf(set, picked).length / RATE) * 1000)} ms.</span></p>
       <Slider steps={SHIFT * 2} label="Higher or lower" value={((change.shift ?? 0) + SHIFT) / (SHIFT * 2)} format={() => `${(change.shift ?? 0) > 0 ? '+' : ''}${change.shift ?? 0} semitones`} defaultValue={0.5} onChange={(v) => tweak({ shift: Math.round(v * SHIFT * 2) - SHIFT })} />
       <Check checked={!change.off} onChange={(on) => tweak({ off: !on })} title="In the export">Leave out sounds your interface does not need. Fewer is better.</Check>
@@ -105,7 +105,7 @@ export function UiSoundsTool() {
   );
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
         <Chips label="Format" value={format} options={SOUND_FORMATS} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
@@ -137,7 +137,7 @@ export function UiSoundsTool() {
         right={[{ id: 'sound', label: 'Sound', node: soundPanel }, { id: 'export', label: 'Export', node: exportPanel }]}
         actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }

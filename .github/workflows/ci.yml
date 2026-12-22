@@ -42,15 +42,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The download hangs now and then: apt leaves a server that is silent for 20 seconds, and the
-      # whole step is given up after four minutes and asked for again. The first apt runs as root, so
-      # the time limit cannot stop it: the second one waits for it instead of failing on its lock.
-      - run: printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "20";' 'Acquire::https::Timeout "20";' 'DPkg::Lock::Timeout "300";' | sudo tee /etc/apt/apt.conf.d/99patience
+      # The system packages a browser needs come from Ubuntu's servers, which now and then hang, or give
+      # one machine 80 KB a second. So they are kept from run to run, and only what changed is asked for.
+      - uses: actions/cache@v5
+        with:
+          path: ~/apt-packages
+          key: apt-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: apt-${{ matrix.browser }}-
+      - name: apt keeps its packages, and leaves a server that is silent for 20 seconds
+        run: |
+          mkdir -p ~/apt-packages
+          sudo tee /etc/apt/apt.conf.d/99kept <<EOF
+          Dir::Cache::Archives "$HOME/apt-packages";
+          APT::Keep-Downloaded-Packages "true";
+          Acquire::Retries "3";
+          Acquire::http::Timeout "20";
+          Acquire::https::Timeout "20";
+          DPkg::Lock::Timeout "300";
+          EOF
+      # Given up after four minutes and asked for again. The first apt runs as root, so the time limit
+      # cannot stop it: the second one waits for its lock.
       - run: timeout 240 npx playwright install --with-deps ${{ matrix.browser }} || npx playwright install --with-deps ${{ matrix.browser }}
         timeout-minutes: 12
       - name: WebGL in software, which Firefox takes from the system
         if: matrix.browser == 'firefox'
         run: sudo apt-get install -y xvfb libegl1 libgl1 libgl1-mesa-dri
+      - name: The kept packages, readable for the cache
+        run: sudo apt-get autoclean -y -qq && sudo rm -rf ~/apt-packages/lock ~/apt-packages/partial && sudo chown -R "$USER" ~/apt-packages
       - run: npm run build
       - run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a' || '' }} npm run test:e2e -- --fully-parallel --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
       - if: failure()

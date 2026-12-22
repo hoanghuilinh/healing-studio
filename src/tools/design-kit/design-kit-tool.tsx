@@ -75,7 +75,7 @@ export function DesignKitTool() {
 
   const partsPanel = (
     <div className="flex flex-col gap-6">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Parts</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Parts</h2>
       <Part title="Colours" tool="Colour scales" href="/tools/color-scale" own={!!own.colour}><Chips label="Colours" value={set.colour} options={mine(COLOURS)} onChange={(colour) => update({ colour })} /></Part>
       <Part title="Shadows" tool="Shadows" href="/tools/shadow" own={!!own.shadow}><Chips label="Shadows" value={set.shadow} options={mine(SHADOWS)} onChange={(shadow) => update({ shadow })} /></Part>
       <Part title="Motion" tool="Easing" href="/tools/easing" own={!!own.motion}><Chips label="Motion" value={set.motion} options={mine(MOTIONS)} onChange={(motion) => update({ motion })} /></Part>
@@ -87,7 +87,7 @@ export function DesignKitTool() {
   );
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[13px] font-semibold tracking-[0.02em]">Export</h2>
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Dark mode"><Chips label="Dark mode" value={set.dark} options={DARK} onChange={(d) => update({ dark: d })} /></Group>
       <Group title="Format">
         <Chips label="Format" value={f.id} options={formats} onChange={setFormat} />
@@ -115,7 +115,7 @@ export function DesignKitTool() {
         right={[{ id: 'export', label: 'Export', node: exportPanel }]}
         actions={<><div className="flex-1" />{copyButton}{downloadButton}</>}
       />
-      <Toaster theme={theme} position="bottom-center" offset={{ bottom: 24 }} mobileOffset={{ bottom: 88 }} />
+      <Toaster theme={theme} />
     </div>
   );
 }
