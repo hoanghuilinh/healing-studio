@@ -17,7 +17,7 @@
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
 //   public/og/color-scale-tool.jpg           1200x630 share card for the colour scales
-//   public/tools/{shadow,easing,design-kit}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
+//   public/tools/{shadow,easing,design-kit,loader,ui-sounds}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
 //   public/og/wallpaper-tool.jpg             1200x630 share card for the wallpapers
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
@@ -548,6 +548,31 @@ if (!only.length || only.includes('tools') || only.includes('interface')) {
       return c.toDataURL(`image/${tt}`, 0.88).split(',')[1];
     }, [png, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
+  }
+  // Loaders: all twelve, paused part way. UI sounds: the outlines of six sounds.
+  await p.goto(`${BASE}/tools/loader`);
+  await p.getByRole('button', { name: 'Track' }).waitFor();
+  const loaders = await p.getByRole('group', { name: 'Loader', exact: true }).getByRole('button').evaluateAll((all) => all.map((b) => b.querySelector('svg').outerHTML));
+  await p.goto(`${BASE}/tools/ui-sounds`);
+  await p.getByRole('button', { name: 'Glass' }).click();
+  const outlines = await p.locator('[aria-label="Canvas"] button svg[viewBox="0 0 112 40"]').evaluateAll((all) => all.map((x) => x.querySelector('path').getAttribute('d')));
+  const more = {
+    loader: `<body style="margin:0;height:100vh;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);background:#F6F6F7;color:#3A5BFF"><style>svg{width:9vw;height:9vw}</style>${loaders.map((x) => `<div style="display:grid;place-items:center">${x}</div>`).join('')}`,
+    'ui-sounds': `<body style="margin:0;height:100vh;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:2vw;padding:3vw;box-sizing:border-box;background:#F6F6F7">${[1, 3, 5, 7, 9, 10].map((n, i) => `<div style="background:${['#3A5BFF', '#fff', '#18181B', '#fff', '#18181B', '#F07C7C'][i]};color:${['#fff', '#18181B', '#fff', '#3A5BFF', '#89A8FF', '#18181B'][i]};border-radius:1.6vw;padding:2.4vw;display:grid;align-items:center;min-width:0;min-height:0"><svg viewBox="0 0 112 40" style="width:100%"><path d="${outlines[n]}" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>`).join('')}`,
+  };
+  for (const [slug, html] of Object.entries(more)) {
+    for (const [w, h, type, file] of [[1600, 900, 'webp', `public/tools/${slug}.webp`], [1200, 630, 'jpeg', `public/og/${slug}-tool.jpg`]]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.setContent(html);
+      await p.evaluate(() => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 340; }));
+      const png = (await p.screenshot()).toString('base64');
+      const out = await p.evaluate(async ([b64, tt]) => {
+        const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+        return c.toDataURL(`image/${tt}`, 0.88).split(',')[1];
+      }, [png, type]);
+      await writeFile(file, Buffer.from(out, 'base64'));
+    }
   }
   await ctx.close();
 }

@@ -29,6 +29,8 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'design-kit', why: 'Put colours, shadows, corners and motion in one file your coding assistant can follow.' },
       { tool: 'shadow', why: 'Give cards, menus and dialogs shadows that belong together, in light and dark mode.' },
       { tool: 'easing', why: 'Set how things enter, leave and move, as CSS, Motion or SwiftUI springs.' },
+      { tool: 'loader', why: 'A loading animation in your colour, as SVG, CSS, a React component or a GIF.' },
+      { tool: 'ui-sounds', why: 'A matching set of short sounds for taps, switches, success and errors.' },
       { tool: 'gradient', why: 'Make the gradient behind it all, and use it in your app as CSS, React or a 16-bit PNG.' },
     ],
     faq: [

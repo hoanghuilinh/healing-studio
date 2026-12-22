@@ -20,6 +20,8 @@ Free, open-source design tools that run in your browser. Make gradients, frame s
 | [Shadows](https://healingstudio.vercel.app/tools/shadow) | Five smooth, layered shadows from one light, for light and dark mode. CSS, Tailwind theme, design tokens or an AI guide. |
 | [Easing](https://healingstudio.vercel.app/tools/easing) | Curves and springs for things that enter, leave and move, played on real interface parts. CSS, Tailwind, Motion, SwiftUI or an AI guide. |
 | [Design kit](https://healingstudio.vercel.app/tools/design-kit) | Colours by role, shadows, corners and motion as one CSS file or Tailwind theme, tried on a working interface, with a guide for AI coding assistants. |
+| [Loaders](https://healingstudio.vercel.app/tools/loader) | Twelve loading animations in your colour, size and speed. Animated SVG, HTML and CSS, a React component or a looping GIF, with no script or library. |
+| [UI sounds](https://healingstudio.vercel.app/tools/ui-sounds) | Eleven matching interface sounds in five characters. WAV files, or a small script that makes them in the browser, with a guide for AI coding assistants. |
 | [Showcase video](https://healingstudio.vercel.app/tools/showcase-video) | Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles, transitions and a moving gradient. MP4, WebM or GIF, with three ready templates. |
 | [Logo intro](https://healingstudio.vercel.app/tools/logo-intro) | An SVG logo drawn line by line, or popping, wiping, shining or spinning in with its name. MP4, WebM or GIF. |
 

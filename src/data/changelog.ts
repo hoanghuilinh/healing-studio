@@ -25,6 +25,8 @@ export const CHANGELOG: Release[] = [
       { tag: 'new', text: 'Shadows: five smooth, layered shadows from one light, for light and dark mode, as CSS, a Tailwind theme, design tokens or an AI guide.' },
       { tag: 'new', text: 'Easing: curves and springs for things that enter, leave and move, played on real menus and dialogs, as CSS, Tailwind, Motion or SwiftUI.' },
       { tag: 'new', text: 'Design kit: your colours, shadows, corners and motion in one CSS file or Tailwind theme, tried on a working interface, with a guide for AI coding assistants.' },
+      { tag: 'new', text: 'Loaders: twelve loading animations in your colour, size and speed, as an animated SVG, HTML and CSS, a React component or a GIF that loops exactly.' },
+      { tag: 'new', text: 'UI sounds: eleven matching sounds for taps, switches, success and errors, in five characters, as WAV files or a small script with no audio files.' },
       { tag: 'improved', text: 'The home page sorts the tools into groups: gradients, pictures, colour, logo and video.' },
       { tag: 'improved', text: 'Gradient videos are drawn frame by frame: MP4 or WebM, no dropped frames on slow machines, and a Stop button.' },
       { tag: 'improved', text: 'Mockup studio: the export buttons wait until the scene is ready, so an early press no longer fails.' },
