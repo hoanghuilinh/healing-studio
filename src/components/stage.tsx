@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type Poin
 import { colourName } from '@/data/palettes';
 import { styleById } from '@/data/styles';
 import { Renderer } from '@/engine/renderer';
+import { whenLost } from '@/lib/context-loss';
 import { centerOf, type Colour, type Design } from '@/state/design';
 
 export interface StageHandle {
@@ -60,6 +61,8 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
   const timeRef = useRef(0);
   const designRef = useRef(design);
   const [error, setError] = useState<string | null>(null);
+  /** Goes up when the browser took WebGL away and drawing starts afresh. */
+  const [round, setRound] = useState(0);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [drag, setDrag] = useState<string | null>(null);
 
@@ -73,12 +76,13 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
   }), [size]);
 
   // Create the canvas and renderer on mount. dispose() loses the WebGL context for good,
-  // so each mount gets a fresh canvas (React's dev mode mounts twice).
+  // so each mount gets a fresh canvas (React's dev mode mounts twice), as does each loss.
   useEffect(() => {
     const canvas = document.createElement('canvas');
     canvas.className = 'absolute inset-0 block size-full';
     canvasHostRef.current!.appendChild(canvas);
     canvasRef.current = canvas;
+    const stop = whenLost(canvas, () => setRound((n) => n + 1));
     try {
       // preserve: the last frame stays readable, so a style change can fade from it.
       rendererRef.current = new Renderer(canvas, { preserve: true });
@@ -88,15 +92,16 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
       setError((e as Error).message);
     }
     return () => {
+      stop();
       rendererRef.current?.dispose();
       rendererRef.current = null;
       canvas.remove();
     };
-  }, []);
+  }, [round]);
 
   useEffect(() => {
     canvasRef.current?.setAttribute('aria-label', `${style.name} gradient preview`);
-  }, [style.name]);
+  }, [style.name, round]);
 
   // Track the space the canvas can use, to fit a fixed ratio inside it.
   useEffect(() => {
@@ -157,7 +162,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [design, size]);
+  }, [design, size, round]);
 
   const ctr = centerOf(design);
   const rings: Ring[] =

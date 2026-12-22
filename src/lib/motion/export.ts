@@ -36,7 +36,7 @@ function framer(job: ExportJob, w: number, h: number) {
   const gl = new Renderer(glCanvas, { preserve: true });
   // The gradient is soft: a third of the size is enough and much faster.
   const bw = Math.max(64, Math.round(w / 3)), bh = Math.max(64, Math.round(h / 3));
-  const art: MotionArt = { ...job.art, background: (t) => { gl.render(job.design, bw, bh, gradientTime(job.design, t)); return glCanvas; } };
+  const art: MotionArt = { ...job.art, background: (t) => { gl.render(job.design, bw, bh, gradientTime(job.design, t)); gl.check(); return glCanvas; } };
   return { canvas, ctx, draw: (t: number) => drawMotionFrame(ctx, w, h, job.motion, t, art), dispose: () => gl.dispose() };
 }
 

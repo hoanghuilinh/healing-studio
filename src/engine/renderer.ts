@@ -50,7 +50,7 @@ export class Renderer {
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader error');
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !this.lost) throw new Error(gl.getShaderInfoLog(s) ?? 'shader error');
     return s;
   }
 
@@ -62,12 +62,22 @@ export class Renderer {
     gl.attachShader(prog, this.vert);
     gl.attachShader(prog, this.compile(gl.FRAGMENT_SHADER, buildFrag(id)));
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(`${id}: ${gl.getProgramInfoLog(prog) ?? 'link error'}`);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !this.lost) throw new Error(`${id}: ${gl.getProgramInfoLog(prog) ?? 'link error'}`);
     const u: Uniforms = {};
     NAMES.forEach((n) => (u[n] = gl.getUniformLocation(prog, n)));
     const entry = { prog, u };
     this.programs.set(id, entry);
     return entry;
+  }
+
+  /** The browser took WebGL away: nothing draws until a new Renderer is made (src/lib/context-loss.ts). */
+  get lost(): boolean {
+    return this.gl.isContextLost();
+  }
+
+  /** For files: rather no file than one with the picture missing. */
+  check() {
+    if (this.lost) throw new Error('The browser stopped drawing.');
   }
 
   get maxSize(): number {
@@ -135,6 +145,7 @@ export class Renderer {
   render(d: Design, width: number, height: number, time = 0) {
     const { gl } = this;
     this.last = [d, width, height, time];
+    if (this.lost) return;
     if (isProStyle(d.style)) {
       const pro = proPaint();
       if (pro) {
@@ -217,6 +228,7 @@ export async function renderToBlob(d: Design, width: number, height: number, tim
     const max = r.maxSize;
     const k = Math.min(1, max / Math.max(width, height));
     r.render(d, Math.round(width * k), Math.round(height * k), time);
+    r.check();
     return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
   } finally {
     r.dispose();
@@ -235,6 +247,7 @@ export async function renderToCanvas(d: Design, width: number, height: number, t
     const k = Math.min(1, r.maxSize / Math.max(width, height));
     const w = Math.round(width * k), h = Math.round(height * k);
     r.render(d, w, h, time);
+    r.check();
     const out = document.createElement('canvas');
     out.width = w;
     out.height = h;
@@ -261,7 +274,7 @@ let thumbRenderer: Renderer | null = null;
  * plain ramp until the original drawing code has loaded: await loadProPaint() first if it matters.
  */
 export function renderThumb(d: Design, width: number, height: number): string {
-  if (!thumbRenderer) thumbRenderer = new Renderer(document.createElement('canvas'), { preserve: true });
+  if (!thumbRenderer || thumbRenderer.lost) thumbRenderer = new Renderer(document.createElement('canvas'), { preserve: true });
   thumbRenderer.render(d, width, height, 0);
   return (thumbRenderer.canvas as HTMLCanvasElement).toDataURL('image/png');
 }
@@ -303,6 +316,7 @@ export async function gradientClip(d: Design, width: number, height: number, sec
     draw: (at: number) => {
       const t = startTime + at * rate;
       r.render(d, w, h, t);
+      r.check();
       if (!ctx) return;
       ctx.globalAlpha = 1;
       ctx.drawImage(canvas, 0, 0);
@@ -334,10 +348,10 @@ export async function recordGradient(
     const done = new Promise<void>((res) => (rec.onstop = () => res()));
     rec.start(250);
     const t0 = performance.now();
-    await new Promise<void>((res) => {
+    await new Promise<void>((res, rej) => {
       const tick = (now: number) => {
         const at = Math.max(0, now - t0) / 1000;
-        clip.draw(Math.min(at, seconds));
+        try { clip.draw(Math.min(at, seconds)); } catch (e) { rej(e); return; }
         opts.onProgress(Math.min(1, at / seconds));
         if (at < seconds && !opts.cancelled()) requestAnimationFrame(tick);
         else res();
