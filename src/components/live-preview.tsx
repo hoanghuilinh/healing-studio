@@ -9,7 +9,7 @@ export const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMed
 // in a row would otherwise make a new one each time.
 let shared: { canvas: HTMLCanvasElement; renderer: Renderer } | null | undefined;
 function sharedPreview() {
-  if (shared !== undefined) return shared;
+  if (shared === null || (shared && !shared.renderer.lost)) return shared;
   try {
     const canvas = document.createElement('canvas');
     canvas.className = 'absolute inset-0 block size-full';

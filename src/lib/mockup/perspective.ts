@@ -128,6 +128,11 @@ export class Perspective {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
+  /** The browser took WebGL away: nothing draws until a new one is made (src/lib/context-loss.ts). */
+  get lost(): boolean {
+    return this.gl.isContextLost();
+  }
+
   dispose() {
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }

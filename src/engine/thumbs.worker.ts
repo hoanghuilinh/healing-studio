@@ -17,13 +17,14 @@ self.onmessage = async (e: MessageEvent<ThumbRequest>) => {
   const { id, design, width, height } = e.data;
   const post = (reply: ThumbReply) => (self as unknown as Worker).postMessage(reply);
   try {
-    if (!renderer) renderer = new Renderer(new OffscreenCanvas(width, height), { preserve: true });
+    if (!renderer || renderer.lost) renderer = new Renderer(new OffscreenCanvas(width, height), { preserve: true });
     const canvas = renderer.canvas as OffscreenCanvas;
     let batch: [string, Blob][] = [];
     for (const s of STYLES) {
       // Rang, Melt and Kasane need the original drawing code; fetch it only when their turn comes.
       if (isProStyle(s.id)) await loadProPaint();
       renderer.render({ ...design, style: s.id, params: { [s.id]: defaultParams(s.id) }, grain: 0.08 }, width, height, 0);
+      renderer.check();
       batch.push([s.id, await canvas.convertToBlob({ type: 'image/png' })]);
       if (batch.length === BATCH) { post({ id, thumbs: batch, done: false }); batch = []; }
     }

@@ -1,5 +1,6 @@
 'use client';
 
+import { GRAPHICS_GONE, whenLost } from '@/lib/context-loss';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
@@ -82,18 +83,25 @@ export function MockupTool() {
   const update = (patch: Partial<MockupSettings>) => setM((x) => ({ ...x, ...patch }));
   // The 3D renderer and the samples start once the page has appeared: the poster covers until then.
   const [ready, setReady] = useState(false);
+  /** Goes up when the browser took WebGL away and drawing starts afresh. */
+  const [round, setRound] = useState(0);
   const [noWebgl, setNoWebgl] = useState(false);
   useEffect(() => {
-    let gl: Perspective | null = null;
+    let gl: Perspective | null = null, stop = () => {};
     const cancel = whenIdle(() => {
-      try { gl = new Perspective(); } catch { setNoWebgl(true); return; }
+      try { gl = new Perspective(); } catch {
+        if (round) toast(GRAPHICS_GONE); else setNoWebgl(true);
+        return;
+      }
+      stop = whenLost(gl.canvas, () => { setReady(false); setRound((n) => n + 1); });
       glRef.current = gl;
       setReady(true);
+      if (round) return;
       Promise.all([sample('/tools/sample-desktop.webp'), sample('/tools/sample-phone.webp')])
         .then(([desktop, phone]) => setSamples({ desktop, phone })).catch(() => undefined);
     });
-    return () => { cancel(); gl?.dispose(); glRef.current = null; };
-  }, []);
+    return () => { cancel(); stop(); gl?.dispose(); glRef.current = null; };
+  }, [round]);
   useEffect(() => {
     if (!ready) return;
     let live = true;
@@ -110,7 +118,7 @@ export function MockupTool() {
     // Draw once everything is here (the gradient, and the samples unless pictures were added):
     // each draw of a scene is heavy, and drawing half a scene first is wasted.
     const bgReady = preview?.key === previewKey;
-    if (!c || !gl || !ready || !bgReady || !picturesReady) return;
+    if (!c || !gl || gl.lost || !ready || !bgReady || !picturesReady) return;
     c.width = pw; c.height = ph;
     drawMockup(c.getContext('2d')!, pw, ph, m, preview?.key === previewKey ? preview.bitmap : null, (it) => pictureFor(it, added, samples), gl, 1.1);
   }, [ready, picturesReady, m, preview, previewKey, pw, ph, added, samples]);
@@ -134,6 +142,7 @@ export function MockupTool() {
     if (type === 'image/jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size.w, size.h); }
     const bitmap = await drawStill(bg, size.w, size.h, { soft: 0.5 });
     drawMockup(ctx, size.w, size.h, m, bitmap, (it) => pictureFor(it, added, samples), gl);
+    if (gl.lost) throw new Error('The browser stopped drawing.');
     return new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, 0.92));
   };
   const fileName = () => `mockup-${m.scene}`;

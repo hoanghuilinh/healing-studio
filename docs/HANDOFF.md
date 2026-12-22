@@ -69,6 +69,8 @@
 
 **Mở file tải về của các công cụ còn lại (22/12):** mọi định dạng tải về của 13 công cụ (Mockup, Screenshot studio, App icon, Wallpapers...) đọc được bằng Pillow, zipfile và bộ đọc XML, JSON; 18 hoạ tiết không có đường nối. Thêm cỡ GIF (360, 540, 720), chỉ giữ trong phiên. Vẽ lại `sample-phone.webp` và các ảnh dùng nó, vì ảnh cũ chụp giao diện điện thoại trước khi sửa; ảnh mới chừa thanh trạng thái để camera của khung không đè lên tên.
 
+**Trình duyệt lấy lại WebGL (22/12):** xảy ra khi điện thoại chuyển ứng dụng, máy ngủ dậy, driver khởi động lại. Trước đây gradient và Showcase sập, Mockup xuất ảnh thiếu thiết bị. `whenLost` (`src/lib/context-loss.ts`) đợi trình duyệt trả lại hoặc 2 giây rồi dựng bộ vẽ mới trên canvas mới; canvas WebGL mới nào giữ lâu cũng phải dùng nó. `Renderer.lost` / `check()`: xem trước thì bỏ qua, xuất file thì báo lỗi. Bộ nhớ và số context không tăng sau 3 vòng qua 12 công cụ.
+
 **Dữ liệu lưu bị hỏng (22/12):** đã làm hỏng từng trường của bản nháp theo 10 cách ở cả 19 công cụ (gần 1.900 lần mở). Hai chỗ sập đã sửa: `isDesign` điền phần thiếu (cũng dùng cho link chia sẻ và bản đã lưu), và tra tên cỡ bằng `Object.hasOwn` thay cho `in`. Kiểm tra giá trị là khoá của một object thì luôn dùng `Object.hasOwn`.
 
 **Chữ vẽ lên canvas (22/12):** mọi chỗ dùng `src/lib/text.ts`. Inter tải theo từng bảng chữ, canvas không tự chờ, nên trước đây tiếng Việt bị lẫn font có chân: `useCanvasFont` nạp đúng phần cần cho chữ đang gõ rồi vẽ lại, `loadCanvasFont` chờ trước khi xuất. `fitText` ngắt dòng cho tiếng Nhật, Trung, Thái (`Intl.Segmenter`), bẻ link dài, thêm dấu ba chấm khi vẫn không vừa; `fillLine` đặt chiều đọc cho tiếng Ả Rập, Do Thái.

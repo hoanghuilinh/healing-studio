@@ -1,5 +1,6 @@
 'use client';
 
+import { GRAPHICS_GONE, whenLost } from '@/lib/context-loss';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
@@ -71,19 +72,26 @@ const field = `h-9 w-full rounded-lg border border-border bg-background px-3 tex
 /** The moving gradient, drawn with WebGL at a small size (it is soft, so it scales up well). */
 function useGradient(design: Design | null, w: number, h: number, onNoWebgl: () => void) {
   const ref = useRef<{ r: Renderer; canvas: HTMLCanvasElement } | null>(null);
+  /** Goes up when the browser took WebGL away and drawing starts afresh. */
+  const [round, setRound] = useState(0);
   useEffect(() => {
     const canvas = document.createElement('canvas');
     let r: Renderer;
-    try { r = new Renderer(canvas, { preserve: true }); } catch { onNoWebgl(); return; }
+    try { r = new Renderer(canvas, { preserve: true }); } catch {
+      if (round) toast(GRAPHICS_GONE); else onNoWebgl();
+      return;
+    }
+    const stop = whenLost(canvas, () => setRound((n) => n + 1));
     ref.current = { r, canvas };
-    return () => { r.dispose(); ref.current = null; };
-  }, [onNoWebgl]);
+    return () => { stop(); r.dispose(); ref.current = null; };
+  }, [onNoWebgl, round]);
+  // `round` is among what it depends on, so that a still preview is drawn again.
   return useCallback((seconds: number) => {
-    const g = ref.current;
-    if (!g || !design) return null;
+    const g = round >= 0 ? ref.current : null;
+    if (!g || !design || g.r.lost) return null;
     g.r.render(design, w, h, gradientTime(design, seconds));
     return g.canvas;
-  }, [design, w, h]);
+  }, [design, w, h, round]);
 }
 
 /** Longest side of a GIF, in pixels. */
@@ -315,14 +323,16 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
         const el = (now - t0) / 1000;
         drawMotionFrame(ctx, W, H, motion, Math.min(el, total), a);
         setBusy(`Recording ${Math.round(Math.min(1, el / total) * 100)}%`);
-        if (el < total && !cancelRef.current) requestAnimationFrame(tick); else res();
+        if (el < total && !cancelRef.current && !gl.lost) requestAnimationFrame(tick); else res();
       };
       requestAnimationFrame(tick);
     });
     rec.stop();
     await stopped;
     stream.getTracks().forEach((t) => t.stop());
+    const { lost } = gl;
     gl.dispose();
+    if (lost) { setBusy(null); toast('Export failed. Try again.'); return; }
     if (cancelRef.current) { setBusy(null); toast('Recording stopped'); return; }
     let blob = new Blob(chunks, { type: VIDEO.mime.split(';')[0] });
     if (VIDEO.ext === 'webm') {
