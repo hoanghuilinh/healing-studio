@@ -11,16 +11,26 @@ export interface Read {
   version: number;
   level: Level;
   mask: number;
-  /** Its corners in the picture, without the room around it: top left, top right, bottom right, bottom left. */
+  /** Its corners in the picture, without the room around it: its own top left, top right, bottom right, bottom left. */
   corners: [Point, Point, Point, Point];
   /** How many of its codewords were wrong, and how many wrong ones could have been repaired. */
   wrong: number;
   repairs: number;
+  /** What was used of that where most was, from 0 to 1: each block repairs only itself. */
+  used: number;
   /** Light squares on a dark ground. */
   inverted: boolean;
+  /** As in a mirror. */
+  mirrored: boolean;
   /** One of several codes that belong together. */
   part?: { at: number; of: number };
+  /** Its codewords, put right and without those for repair: `codeOf` makes the same squares of them again. */
+  data: Uint8Array;
+  /** Its squares as they were seen, row by row, 1 for a dark one. */
+  seen: Uint8Array;
 }
+/** What a page gets to know of it. */
+export type Told = Omit<Read, 'used' | 'mirrored' | 'data' | 'seen'>;
 
 /* ---------- light and dark ---------- */
 
@@ -184,10 +194,10 @@ function threes(l: Light, marks: Mark[]): Three[] {
 /* ---------- the grid ---------- */
 
 /** From squares of the code (0 to its size) to pixels. */
-type Map = [number, number, number, number, number, number, number, number];
-const put = (m: Map, u: number, v: number): Point => { const d = m[6] * u + m[7] * v + 1; return [(m[0] * u + m[1] * v + m[2]) / d, (m[3] * u + m[4] * v + m[5]) / d]; };
+export type Map = [number, number, number, number, number, number, number, number];
+export const put = (m: Map, u: number, v: number): Point => { const d = m[6] * u + m[7] * v + 1; return [(m[0] * u + m[1] * v + m[2]) / d, (m[3] * u + m[4] * v + m[5]) / d]; };
 /** The map that takes four places to four others. */
-function mapOf(from: Point[], to: Point[]): Map | null {
+export function mapOf(from: Point[], to: Point[]): Map | null {
   const a: number[][] = [];
   from.forEach(([u, v], i) => { const [x, y] = to[i]; a.push([u, v, 1, 0, 0, 0, -u * x, -v * x, x], [0, 0, 0, u, v, 1, -u * y, -v * y, y]); });
   for (let c = 0; c < 8; c++) {
@@ -430,11 +440,11 @@ type Said = Omit<Read, 'corners' | 'inverted'>;
 function decode(v: Float32Array, size: number): Said | null {
   const version = (size - 17) / 4, { free } = frameOf(version), turned = <T extends Uint8Array | Float32Array>(a: T) => a.map((_, i) => a[(i % size) * size + ((i / size) | 0)]) as T;
   for (const sharp of [0.08, 0, 0.2, 0.35]) {
-    let { dark, doubt } = darkOf(v, size, sharp), info = infoOf(dark, size);
+    let { dark, doubt } = darkOf(v, size, sharp), info = infoOf(dark, size), mirrored = false;
     if (!info.length || info[0].off > 1) {
       // Seen in a mirror, or through the glass it is stuck to.
       const back = infoOf(turned(dark), size);
-      if (back[0]?.off <= 1 && back[0].off < (info[0]?.off ?? 9)) { dark = turned(dark); doubt = turned(doubt); info = back; }
+      if (back[0]?.off <= 1 && back[0].off < (info[0]?.off ?? 9)) { dark = turned(dark); doubt = turned(doubt); info = back; mirrored = true; }
     }
     for (const { level, mask } of info) {
       const total = free.length >>> 3, words = new Uint8Array(total), unsure = new Float32Array(total).fill(-Infinity);
@@ -442,7 +452,8 @@ function decode(v: Float32Array, size: number): Said | null {
       // Dealt out in turn when it was made, so gathered in turn.
       const blocks = BLOCKS[level][version - 1], repair = REPAIR[level][version - 1], room = total - blocks * repair, short = (room / blocks) | 0, longer = room % blocks;
       const parts = Array.from({ length: blocks }, (_, b) => ({ from: [] as number[], data: short + +(b >= blocks - longer) })), out: number[] = [];
-      let k = 0, wrong = 0;
+      const most = Math.floor((repair - (KEPT[`${level}${version}`] ?? 0)) / 2);
+      let k = 0, wrong = 0, used = 0;
       for (let i = 0; i <= short; i++) for (const p of parts) if (i < p.data) p.from.push(k++);
       for (let i = 0; i < repair; i++) for (const p of parts) p.from.push(k++);
       for (const { from, data } of parts) {
@@ -452,10 +463,11 @@ function decode(v: Float32Array, size: number): Said | null {
         for (const share of [0.3, 0.5, 0.7]) if (found < 0) { bytes = take(); found = mend(bytes, repair, worst.slice(0, Math.floor(repair * share)), 2); }
         if (found < 0) { wrong = -1; break; }
         wrong += found;
+        used = Math.max(used, Math.min(1, found / most));
         out.push(...bytes.subarray(0, data));
       }
-      const said = wrong < 0 ? null : wordsIn(Uint8Array.from(out), version);
-      if (said?.text) return { ...said, version, level, mask, wrong, repairs: Math.floor((repair - (KEPT[`${level}${version}`] ?? 0)) / 2) * blocks };
+      const bytes = Uint8Array.from(out), said = wrong < 0 ? null : wordsIn(bytes, version);
+      if (said?.text) return { ...said, version, level, mask, wrong, repairs: most * blocks, used, mirrored, data: bytes, seen: dark };
     }
   }
   return null;
@@ -471,7 +483,7 @@ function readAt(raw: Light, l: Light, { t, p, q, sizes }: Three): Placed | null 
   for (const size of sizes) for (const [pp, qq] of Math.abs(p - 1) + Math.abs(q - 1) > 0.1 ? [[p, q], [1, 1]] : [[p, q]]) {
     const m = mapFor(l, t, size, pp, qq, full), dots = m ? dotted(l, m, size, full) : 0;
     if (!m || dots < 0.2) continue;
-    const placed = (said: Said | null) => said && { ...said, corners: ([[0, 0], [size, 0], [size, size], [0, size]] as Point[]).map(([u, v]) => put(m, u, v)) as Read['corners'] };
+    const placed = (said: Said | null) => said && { ...said, corners: ([[0, 0], said.mirrored ? [0, size] : [size, 0], [size, size], said.mirrored ? [size, 0] : [0, size]] as Point[]).map(([u, v]) => put(m, u, v)) as Read['corners'] };
     // Around the middle of each square; and right there, which is better in a sharp picture. The one with less to repair says more truly what the code has suffered.
     const flat = [0.7, 0].reduce<Said | null>((best, wide) => { const said = best?.wrong === 0 ? null : decode(squaresOf(raw, m, size, wide), size); return said && !(best && best.wrong <= said.wrong) ? said : best; }, null);
     if (flat) return placed(flat);
@@ -480,7 +492,8 @@ function readAt(raw: Light, l: Light, { t, p, q, sizes }: Three): Placed | null 
   return bent?.() ?? null;
 }
 
-const inside = ([x, y]: Point, c: Point[]) => c.every(([ax, ay], i) => { const [bx, by] = c[(i + 1) % 4]; return (bx - ax) * (y - ay) - (by - ay) * (x - ax) >= -1e-6; });
+/** Whichever way round its corners go: in a mirror it is the other one. */
+const inside = ([x, y]: Point, c: Point[]) => { const side = c.map(([ax, ay], i) => { const [bx, by] = c[(i + 1) % 4]; return (bx - ax) * (y - ay) - (by - ay) * (x - ax); }); return side.every((d) => d >= -1e-6) || side.every((d) => d <= 1e-6); };
 /** Every code between the marks, but for those that are there already. */
 function readLight(raw: Light, l: Light, have: Read['corners'][], late: () => boolean): Placed[] {
   const found: Placed[] = [], taken = (m: Mark) => [...have, ...found.map((f) => f.corners)].some((c) => inside([m.x, m.y], c));

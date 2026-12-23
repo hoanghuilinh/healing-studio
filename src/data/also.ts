@@ -118,6 +118,8 @@ const W = {
   qrClear: way('qr-code/transparent-qr-code', 'Transparent QR code', 'Without a background, tried on your own picture first.'),
   qrSvg: way('qr-code/svg-qr-code', 'SVG QR code', 'Sharp at any size, with its width in millimeters.'),
   qrLasting: way('qr-code/qr-code-no-expiration', 'QR code without expiration', 'Your own address in the squares, and no trial that switches it off.'),
+  qrSize: way('qr-code/qr-code-size', 'QR code size', 'How wide to print it for the place where people stand.'),
+  qrCheck: way('qr-code/qr-code-checker', 'QR code checker', 'What a scanner makes of the code in your design, before you print it.'),
   /* pictures */
   ogImage: way('screenshot/open-graph-image-maker', 'Open Graph image', 'The 1200×630 picture that a shared link shows.'),
   dribbble: way('screenshot/dribbble-shot-mockup', 'Dribbble shot', 'A screenshot in a browser frame on a gradient, at 1600×1200.'),
@@ -197,6 +199,8 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'svg-qr-code': to('svgWave', 'dots', 'businessCard'),
     'qr-code-no-expiration': to('businessCard', 'poster', 'paper'),
     'qr-code-scanner': to('imagePalette', 'onImage', 'phone'),
+    'qr-code-size': to('poster', 'businessCard', 'headings'),
+    'qr-code-checker': to('onImage', 'finder', 'poster'),
   },
   shimmer: {
     'skeleton-loading': to('ring', 'cardShadow', 'easeOut'),
@@ -251,7 +255,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'glass-card': to('gradientBorder', 'onImage', 'blob'),
     'glass-navbar': to('onImage', 'softShadow', 'overlay'),
     'glass-login-form': to('modal', 'gradientButton', 'overlay'),
-    'dark-glass-panel': to('darkShadow', 'darkContrast', 'overlay'),
+    'dark-glass-panel': to('darkShadow', 'darkContrast', 'hexToRgb'),
   },
   'color-scale': {
     'blue-color-palette': to('steps', 'paletteContrast', 'tailwindTheme'),
@@ -329,7 +333,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'scallop-pattern': to('divider', 'businessCard', 'poster'),
     'triangle-pattern': to('wide4k', 'poster', 'ogImage'),
     'honeycomb-pattern': to('wide4k', 'ogImage', 'cardShadow'),
-    'isometric-cube-pattern': to('wide4k', 'poster', 'ogImage'),
+    'isometric-cube-pattern': to('ultrawide', 'poster', 'ogImage'),
     'confetti-pattern': to('success', 'drip', 'qrEvent'),
     'grain-texture': to('filmGrain', 'studio', 'overlay'),
     'paper-texture': to('tornPaper', 'businessCard', 'qrMenu'),
@@ -357,7 +361,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'square-grid-logo': to('favicon', 'logoGif', 'qrLogo'),
   },
   'logo-intro': {
-    'youtube-intro-maker': to('launch', 'studio', 'xHeader'),
+    'youtube-intro-maker': to('launch', 'aberration', 'xHeader'),
     'logo-reveal-video': to('goldenLogo', 'logoColors', 'launch'),
     'animated-logo-gif': to('favicon', 'squareGrid', 'logoColors'),
     'video-outro-maker': to('walkthrough', 'studio', 'appShot'),
@@ -375,7 +379,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'laptop-mockup': to('dribbble', 'launch', 'macWall'),
     'laptop-and-phone-mockup': to('dribbble', 'launch', 'ogImage'),
     'tablet-mockup': to('appShot', 'ipadWall', 'launch'),
-    'poster-mockup': to('halftone', 'gradientMap', 'qrEvent'),
+    'poster-mockup': to('halftone', 'qrCheck', 'qrSize'),
     'business-card-mockup': to('goldenLogo', 'qrContact', 'linkedin'),
     'browser-mockup': to('ogImage', 'favicon', 'launch'),
   },

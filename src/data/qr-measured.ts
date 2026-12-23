@@ -58,3 +58,14 @@ export const SCAN_READ: { name: string; of: number; here: number; others: number
   { name: 'A lamp shines in it', of: 300, here: 91, others: [84, 66, 75, 34, 37, 90] },
   { name: 'Something lies on it', of: 300, here: 96, others: [85, 71, 74, 47, 55, 91] },
 ];
+
+/** The page about sizes: of 100 pictures, how many are read when each square gets so many pixels of the camera. Ten codes of 21 to 53 squares, each in 30 pictures as a phone has them while it looks for a code: tilted by up to 20 degrees, turned, a little out of focus and moved, noisy, saved as a JPEG. In the order from above. */
+export const PIXELS_READ: { each: number; here: number; others: number[] }[] = [
+  { each: 1.5, here: 61, others: [0, 0, 0, 0, 0, 2] },
+  { each: 2, here: 100, others: [38, 3, 16, 1, 0, 55] },
+  { each: 2.5, here: 100, others: [94, 34, 81, 36, 22, 96] },
+  { each: 3, here: 100, others: [100, 67, 94, 81, 70, 97] },
+  { each: 4, here: 100, others: [100, 87, 96, 94, 91, 99] },
+  { each: 5, here: 100, others: [100, 91, 96, 95, 96, 98] },
+  { each: 6, here: 100, others: [100, 91, 96, 97, 99, 98] },
+];

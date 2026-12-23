@@ -306,8 +306,52 @@ export const QR_PAGES: PageCopy[] = [
       FREE,
     ],
   },
+  {
+    slug: 'qr-code-size', name: 'QR code size', title: 'QR code size calculator',
+    description: 'How large does a QR code have to be? Say how far away people stand and get the width in cm, inches and pixels for your own link. With a file to print.',
+    intro: 'Say where people will scan it and see how wide to print it, in centimeters, inches and pixels. The answer is for your own link, as a longer one needs a larger code.',
+    uses: 'Business cards, menus, flyers, posters, shop windows, slides, billboards.',
+    steps: [
+      'Type the link that goes into the code. A longer one has more squares and needs more room.',
+      'Choose a place, or move the first slider to how far away people stand.',
+      'Read the width. Move the second slider to see what becomes of it at a size of your own.',
+      'Download the file, which says how wide it is, and print one. Scan it from where people will stand, with an old phone too.',
+    ],
+    faq: [
+      { q: 'What is the smallest size for a QR code?', a: 'In the hand about 3 cm (1¼ in) for a short link, with the white room around it: 2 cm for the squares alone. Some phones read smaller ones, but not all, as many do not see sharply any closer than 15 to 20 cm.' },
+      { q: 'How large should it be on a business card?', a: '3 cm (1¼ in) for a short link. A whole contact has twice as many squares across and needs 5 cm (2 in). With only a name and a number in it, 4 cm (1¾ in) will do.' },
+      { q: 'How large should it be on a poster or a billboard?', a: 'It depends on how near people get. To a poster they walk up until they are 1 m away: 14 cm (5½ in). For a billboard 20 m away it is 2.7 m (9 ft).' },
+      { q: 'How many pixels wide should it be?', a: 'For print 300 for each inch, so 354 for 3 cm. On a website 200 pixels are good for a short link: 4 to 5 cm on most screens, and people hold their phone close to it.' },
+      { q: 'Does the white room around it count?', a: 'In the widths here it does. It is four squares on each side. Scanners need it to find the code, so nothing else may be printed there.' },
+      { q: 'Can a code be too large?', a: 'Only for somebody who stands too near. A phone sees a strip about as wide as it is far away. In front of a code 1 m wide, people step back until it fits.' },
+      { q: 'Does more repair help from far away?', a: 'No. A higher level of repair adds squares, so each of them gets smaller. Choose it when something covers a part of the code, such as a logo, a fold or dirt.' },
+      FREE,
+    ],
+  },
+  {
+    slug: 'qr-code-checker', name: 'QR code checker', title: 'QR code checker: will it scan?',
+    description: 'Will people be able to scan your QR code? Choose the file or a photo of it and see what gets in the way: colors, room, logo, size. Nothing is uploaded. Free.',
+    intro: 'Choose the file that you want to print, or a photo of what is printed already. You see what a scanner makes of the code, what gets in its way, and what to change.',
+    uses: 'A flyer before it goes to the printer, a code with a logo, a menu that guests cannot scan, a label that somebody else made.',
+    steps: [
+      'Press Choose a picture and take the file with the code in it. A screenshot of your layout will do, and so will a photo of a print, taken straight from the front.',
+      'Read the verdict. In the small picture beside it, what gets in the way of a scanner is red.',
+      'Go through the points, the worst first. Each says how far off the code is, and how much is enough.',
+      'Change it and check again, or press Make a clean one for a new code with the same words in it.',
+    ],
+    faq: [
+      { q: 'Does Easy to scan mean that every phone reads it?', a: 'It means that nothing we look for is in the way. The limits come from six open-source scanners; those of phones were not among them. What no picture shows is your paper, your light and how far away people stand. So print one and try it with two phones.' },
+      { q: 'My phone reads it. Why does it say that some may miss it?', a: 'Because you hold a good phone, and you know where to point it. The limits are where weaker scanners begin to fail: with an old phone, in a dark bar, from a bad angle. Some of your guests have all three.' },
+      { q: 'Can I check a code that is already printed?', a: 'Yes, with a photo. Take it straight from the front, in even light, and so near that the code fills about half of the picture. Shade and shine in the photo count as if they were printed, so take a second one if the answer surprises you.' },
+      { q: 'Why is my code not found here?', a: 'Most often a corner is cut off, or the code is tiny in a large picture. If it is whole, sharp and large and still not found, others will hardly read it either: too much of it is hidden, or its colors are too much alike.' },
+      { q: 'Does it check where the link leads?', a: 'It says whose address it is, and warns of short links and of services in between that can end. It does not open the page, as nothing on this site connects to others. Open it yourself once, on your phone.' },
+      { q: 'Is my picture uploaded?', a: 'No. Your browser looks at it in this page, and there is no server here that would take it.' },
+      FREE,
+    ],
+  },
 ];
 
 export const qrPageBySlug = (slug: string) => QR_PAGES.find((p) => p.slug === slug);
-/** These two have a route of their own, so that no other page loads what they need: one reads codes instead of making them, one makes many at once. */
-export const SCANNER = qrPageBySlug('qr-code-scanner')!, BULK = qrPageBySlug('bulk-qr-code-generator')!;
+/** These have a route of their own, so that no other page loads what they need. */
+export const SCANNER = qrPageBySlug('qr-code-scanner')!, BULK = qrPageBySlug('bulk-qr-code-generator')!, SIZE = qrPageBySlug('qr-code-size')!, CHECKER = qrPageBySlug('qr-code-checker')!;
+export const OWN_ROUTE = [SCANNER, BULK, SIZE, CHECKER];

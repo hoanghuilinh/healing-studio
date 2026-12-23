@@ -57,15 +57,15 @@ export function Verdict({ code: { said, wrong, found: [worst] }, beside }: { cod
   );
 }
 
-/** The files, and other things to do with it (`children`). What goes wrong is said next to them. */
-export function Take({ code: { said, look, photo, drawing, wrong }, password, children }: { code: ReturnType<typeof useCode>; password: string; children?: (run: (what: () => Promise<void>, otherwise: string) => void, busy: boolean) => ReactNode }) {
+/** The files, and other things to do with it (`children`). What goes wrong is said next to them. `px`: how many pixels wide the picture is, `cm`: how wide both say they are. */
+export function Take({ code: { said, look, photo, drawing, wrong }, password, px = 2048, cm, children }: { code: ReturnType<typeof useCode>; password: string; px?: number; cm?: number; children?: (run: (what: () => Promise<void>, otherwise: string) => void, busy: boolean) => ReactNode }) {
   const [state, setState] = useState<{ busy?: boolean; says?: string }>({}), title = `QR code. ${said.says}`;
   const run = (what: () => Promise<void>, otherwise: string) => {
     if (wrong) { setState({ says: wrong }); return; }
     setState({ busy: true });
     what().then(() => setState({}), (e) => setState({ says: whyFailed(e, otherwise) }));
   };
-  const save = (format: 'png' | 'svg') => run(async () => saveBlob(await makeFile({ set: look, password, drawing: drawing!, own: photo, title }, format, 2048), `${fileOf(said, !!look.card)}.${format}`), 'The picture could not be made. Try again.');
+  const save = (format: 'png' | 'svg') => run(async () => saveBlob(await makeFile({ set: look, password, drawing: drawing!, own: photo, title }, format, px, cm), `${fileOf(said, !!look.card)}.${format}`), 'The picture could not be made. Try again.');
   return (
     <div className="flex flex-wrap items-center gap-2">
       {children?.(run, !!state.busy)}
