@@ -27,7 +27,7 @@ test('mockup studio: every scene draws its own picture; settings stay; PNG at fu
   // A picture of one's own, a turn, and the export.
   const b64 = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 800; const g = c.getContext('2d')!; g.fillStyle = '#2F6BFF'; g.fillRect(0, 0, 400, 800); return c.toDataURL('image/png').split(',')[1]; });
   await page.locator('input[type=file]').setInputFiles({ name: 'screen.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') });
-  await expect(page.getByText('1. screen, 400×800')).toBeVisible();
+  await expect(page.getByText('screen, 400×800')).toBeVisible();
   await page.getByRole('slider', { name: 'Turn' }).focus();
   await page.keyboard.press('Shift+ArrowRight');
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
@@ -57,9 +57,9 @@ test('mockup studio: Send to Showcase video adds the picture there', async ({ pa
   await toolReady(page);
   await page.getByRole('button', { name: 'Send to Showcase video' }).click();
   await expect(page).toHaveURL(/\/tools\/showcase-video$/);
-  // The list of pictures shows with a picture scene (the first is a title card).
-  await page.getByRole('complementary', { name: 'Scenes' }).getByRole('button', { name: /^2\. / }).click();
-  await expect(page.getByText(/1\. mockup-/)).toBeVisible();
+  // The first scene is a title card: the one that shows the picture is open.
+  await expect(page.getByRole('complementary', { name: 'Scenes' }).getByRole('button', { name: /^2\. / })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'Picture', exact: true }).locator('[aria-pressed=true]')).toHaveAccessibleName(/^mockup-/);
 });
 
 // The 3D renderer starts when the browser is idle. A press before that used to fail.

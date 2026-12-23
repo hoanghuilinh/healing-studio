@@ -35,7 +35,7 @@ export function PaletteCanvas({ tones, rows, goal, onOpen }: PaletteProps) {
         <strong className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{good} of {pairs.length}</strong>
         <span className="text-sm">pairs {goalText(goal)}</span>
       </p>
-      <div tabIndex={0} role="region" aria-label="Every pair" className={`min-h-0 flex-1 overflow-auto rounded-xl ${EDGE} ${focusRing}`}>
+      <div tabIndex={0} role="region" aria-label="Every pair" className={`min-h-0 flex-1 overflow-auto rounded-xl border border-[rgb(127_127_127/0.35)] ${focusRing}`}>
         <table className="h-full w-full table-fixed border-separate border-spacing-1 text-xs" style={{ minWidth: `${6 + tones.length * 4.25}rem` }}>
           <caption className="sr-only">The contrast of every pair of colours: a row for each text, a column for each background</caption>
           <thead>

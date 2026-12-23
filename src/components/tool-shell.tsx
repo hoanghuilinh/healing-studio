@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, type ReactNode, type Ref } from 'react';
+import { useRef, useState, type ReactNode, type Ref } from 'react';
 import { wholeInView } from '@/lib/fields';
 import { focusRing, iconBtn, layout } from '@/lib/ui';
 import type { Theme } from '@/lib/theme';
 import { REDO_KEYS, UNDO_KEYS, type Draft } from '@/state/draft';
+import { usePanelPlaces } from '@/state/places';
 import { Icon } from './icon';
 import { SavedMenu } from './saved-menu';
 import { Brand } from './tool-poster';
@@ -60,6 +61,19 @@ export function ChoosePicture({ w, h, what, at = 0.5, wordsRef, onChoose }: { w:
   );
 }
 
+/**
+ * Under the button for a file: the one that is there, or what else there is to know. Dropping and
+ * pasting take a mouse and a keyboard: a phone is not told about them.
+ */
+export function AboutFile({ file, lead, what = 'a file', kinds }: { file: { name: string; width: number; height: number } | null; lead?: string; what?: string; kinds?: string }) {
+  return (
+    <p className="text-xs text-muted-foreground">
+      {file ? `${file.name}, ${file.width}×${file.height}. ` : <>{lead && `${lead} `}<span className="pointer-coarse:hidden">{lead ? 'Drop' : 'Or drop'} {what} anywhere, or paste with Cmd/Ctrl+V. </span>{kinds && `${kinds} `}</>}
+      {file ? 'It' : 'Your file'} never leaves your device.
+    </p>
+  );
+}
+
 export interface ToolPanel {
   id: string;
   /** Tab name on phones, and the panel's landmark name. */
@@ -79,8 +93,10 @@ export function ToolLayout({ canvas, left, right, actions, start = left.id }: { 
   // The panels may change with what the canvas shows.
   const tab = panels.some((p) => p.id === chosen) ? chosen : start;
   const shown = (id: string) => (tab === id ? '' : 'max-lg:hidden');
+  const mainRef = useRef<HTMLElement>(null);
+  usePanelPlaces(tab, mainRef);
   return (
-    <main className={layout.main} onFocus={wholeInView}>
+    <main ref={mainRef} className={layout.main} onFocus={wholeInView}>
       <section aria-label="Canvas" className={layout.canvas}>
         {canvas}
       </section>

@@ -1,7 +1,7 @@
 'use client';
 
 import { GRAPHICS_GONE, whenLost } from '@/lib/context-loss';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { mockupTemplateBySlug } from '@/data/mockup-templates';
@@ -20,7 +20,8 @@ import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
-import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, isMockup, pictureFor, type MockupSettings } from '@/lib/mockup/scene';
+import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, inOrder, isMockup, pictureFor, placeOf, sceneById, withPicture, type MockupSettings } from '@/lib/mockup/scene';
+import { say } from '@/lib/say';
 import { openPicture } from '@/lib/sample';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -33,7 +34,6 @@ import { canvasBlob, saveBlob } from '@/lib/save';
 const DRAFT_KEY = toolKey('mockup', 'draft');
 // The preview shows at most about 650 css px wide: 1000 stays sharp on 2x screens and opens faster.
 const PREVIEW_MAX = 1000;
-const MAX_PICTURES = 3;
 
 async function sample(src: string): Promise<Picture> {
   const img = await openPicture(src);
@@ -69,6 +69,8 @@ export function MockupTool() {
     if (template) toast(`${template.title.replace(/ generator$/, '')} ready`);
   }, [template]);
   const [uploads, setUploads] = useState<LoadedImage[]>([]);
+  /** The picture somebody wants on the first device of a scene, where that is not the one that would go there. */
+  const [first, setFirst] = useState<{ scene: string; picture: LoadedImage } | null>(null);
   const [samples, setSamples] = useState<{ desktop: Picture | null; phone: Picture | null }>({ desktop: null, phone: null });
   const [format, setFormat] = useState<ImageType>('image/png');
   const [busy, setBusy] = useState(false);
@@ -113,7 +115,11 @@ export function MockupTool() {
   }, [ready, sampled]);
   const background = useStill(`${bg.id}|${pw}x${ph}`, () => drawStill(bg, pw, ph, { soft: 0.5 }), ready);
 
-  const added: Picture[] = uploads;
+  const scene = sceneById(m.scene), alone = scene.items.length === 1;
+  const added = useMemo(() => {
+    const fitting = inOrder(scene, uploads);
+    return first && first.scene === scene.id && first.picture === fitting[1] ? [fitting[1], fitting[0]] : fitting;
+  }, [scene, uploads, first]);
   const picturesReady = added.length > 0 || !!(samples.desktop && samples.phone);
   /** Nothing to export until the 3D renderer runs and there is a picture for the screens. */
   const waiting = busy || !ready || !picturesReady;
@@ -129,12 +135,14 @@ export function MockupTool() {
   const takeFile = useCallback(async (file: File) => {
     try {
       const loaded = await loadImageFile(file);
-      setUploads((u) => (u.length >= MAX_PICTURES ? [...u.slice(1), loaded] : [...u, loaded]));
-      toast('Picture added');
+      setUploads((u) => withPicture(u, loaded));
+      // Whatever its shape, the one just added is the one to see.
+      setFirst(alone ? { scene: m.scene, picture: loaded } : null);
+      say('Picture added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, []);
+  }, [alone, m.scene]);
   useImageDrop(takeFile, setDragging);
 
   const renderFull = async (type: ImageType) => {
@@ -215,17 +223,26 @@ export function MockupTool() {
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Pictures</h2>
       <div className="flex flex-wrap items-center gap-2">{chooseButton(false)}</div>
       <p className="text-xs text-muted-foreground">
-        {uploads.length ? `${uploads.length} of ${MAX_PICTURES}. Each device shows the next one.` : 'Showing samples. Add up to three screenshots or designs: drop, paste or choose.'} They never leave your device.
+        {!uploads.length && <>Showing samples. Add one or two screenshots or designs<span className="pointer-coarse:hidden">: drop, paste or choose</span>. </>}
+        {uploads.length === 1 && !alone && 'Both devices show it. Add another one for the second device. '}
+        They never leave your device.
       </p>
-      {uploads.length > 0 && (
-        <ul className="flex flex-col gap-1">
-          {uploads.map((u, i) => (
-            <li key={u.url} className="flex items-center gap-2 text-xs">
-              <span className="min-w-0 flex-1 truncate">{i + 1}. {u.name}, {u.width}×{u.height}</span>
-              <button className={iconBtn} onClick={() => setUploads((x) => { URL.revokeObjectURL(x[i].url); return x.filter((_, j) => j !== i); })} aria-label={`Remove ${u.name}`} title="Remove"><Icon name="xmark" /></button>
+      {added.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {added.map((u, i) => (
+            <li key={u.url} className="flex items-center gap-2.5 text-xs">
+              <img src={u.url} alt="" className="size-9 flex-none rounded-md bg-muted object-cover shadow-[0_0_0_1px_var(--border)]" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate">{u.name}, {u.width}×{u.height}</span>
+                <span className="text-muted-foreground">{added.length === 1 && !alone ? 'On both devices' : placeOf(scene, i)}</span>
+              </span>
+              <button className={iconBtn} onClick={() => { URL.revokeObjectURL(u.url); setUploads((x) => x.filter((y) => y !== u)); }} aria-label={`Remove ${u.name}`} title="Remove"><Icon name="xmark" /></button>
             </li>
           ))}
         </ul>
+      )}
+      {added.length === 2 && (
+        <button className={`${btn} self-start`} onClick={() => setFirst({ scene: m.scene, picture: added[1] })}><Icon name="swap" />{alone ? 'Show the other one' : 'Swap them'}</button>
       )}
     </div>
   );

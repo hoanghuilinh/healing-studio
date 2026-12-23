@@ -150,6 +150,10 @@
   :root { --toast-bottom: 4.5rem; } /* above the actions */
   .tool-panel :is(a, button, input, textarea, select, [tabindex]) { scroll-margin-block: calc(46svh + 4.5rem) 5rem; }
 }
+/* On a phone a message is as wide as its words: across the screen it covers what is being set. */
+@media (max-width: 600px) {
+  [data-sonner-toaster] .cn-toast[data-sonner-toast] { right: calc(var(--mobile-offset-left) * 2); width: fit-content; max-width: calc(100% - var(--mobile-offset-left) * 2); margin-inline: auto; padding: 0.625rem 1rem; }
+}
 @media (min-width: 560px) and (max-width: 63.998rem) and (max-height: 31.25rem) {
   .tool-panel :is(a, button, input, textarea, select, [tabindex]) { scroll-margin-block: 4.5rem 5rem; }
 }

@@ -155,7 +155,7 @@ export function WordsPanel({ set, look, recent, onSet, onDone, onChoose, onRemov
           <button className={btn} onClick={onChoose}><Icon name="image" />{source?.own ? 'Replace' : 'Choose picture'}</button>
           {source?.own && <button className={iconBtn} onClick={onRemove} aria-label={`Remove ${source.name}`} title="Remove"><Icon name="xmark" /></button>}
         </div>
-        <p className="text-xs text-muted-foreground">{source?.own ? `${source.name}, ${source.w}×${source.h}.` : 'Showing a sample. Drop a picture anywhere, or paste one.'} It never leaves your device.</p>
+        <p className="text-xs text-muted-foreground">{source?.own ? `${source.name}, ${source.w}×${source.h}. ` : <>Showing a sample. <span className="pointer-coarse:hidden">Drop a picture anywhere, or paste one. </span></>}It never leaves your device.</p>
       </div>
       <div className="flex flex-col gap-3">
         <h2 className={HEADING}><label htmlFor="on-picture">Words</label></h2>

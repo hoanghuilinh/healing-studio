@@ -41,8 +41,8 @@ export function FileView({ text, name, steps, fluid, reading, fit, isFit, onText
           </span>
           <input ref={fileRef} type="file" accept={FILES} hidden aria-label="A stylesheet" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) onOpen(file); }} />
         </div>
-        <textarea id="your-css" className={`min-h-0 flex-1 resize-none overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre max-md:min-h-40 ${focusRing}`} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off"
-          placeholder="Paste a stylesheet, or drop a file here" onChange={(e) => onText(e.target.value)} />
+        <textarea id="your-css" className={`min-h-0 flex-1 resize-none overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre max-md:min-h-24 ${focusRing}`} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off"
+          placeholder="Paste your stylesheet here" onChange={(e) => onText(e.target.value)} />
       </div>
       <div tabIndex={0} role="region" aria-label="Your sizes" className={`flex min-h-0 flex-col gap-3 rounded md:overflow-y-auto ${focusRing}`}>
         <div role="status" className="flex flex-col gap-1 text-sm">
@@ -50,7 +50,7 @@ export function FileView({ text, name, steps, fluid, reading, fit, isFit, onText
             <>
               <p className="font-medium">See the sizes you have now</p>
               <p className="text-muted-foreground">Every size of text in your file, where it falls on this scale, and the same file with the sizes of the scale. A stylesheet, a component with Tailwind classes, a theme or design tokens will do.</p>
-              <p className="text-xs text-muted-foreground">The file stays on your device and is not kept.</p>
+              <p className="text-xs text-muted-foreground"><span className="pointer-coarse:hidden">Paste it, open it, or drop it anywhere on the page. </span>The file stays on your device and is not kept.</p>
             </>
           ) : !sizes.length ? <p>There is no size of text in it that holds everywhere.</p> : (
             <>

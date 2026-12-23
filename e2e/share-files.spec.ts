@@ -80,7 +80,7 @@ test.describe('on a phone with a share sheet', () => {
       const input = page.locator('input[type=file]');
       if (await input.count()) {
         await input.first().setInputFiles({ name: 'Ảnh của tôi.png', mimeType: 'image/png', buffer: PNG });
-        await expect(message(page)).toContainText('added');
+        await expect(page.locator('body > [role=status]')).toContainText('added');
       }
       for (const width of [384, 375, 360, 328, 320]) {
         await page.setViewportSize({ width, height: 760 });

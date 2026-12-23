@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FAMILIES, STYLES, defaultParams, type Family, type StyleDef, type StyleId } from '@/data/styles';
 import type { Design } from '@/state/design';
 import { LivePreview, reducedMotion } from './live-preview';
@@ -28,11 +28,22 @@ export function StylePanel({ design, value, thumbs, onPick }: Props) {
     .map((f) => ({ ...f, styles: STYLES.filter((s) => s.family === f.id && (!q || s.name.toLowerCase().includes(q) || s.hint.toLowerCase().includes(q))) }))
     .filter((g) => g.styles.length);
 
+  // The style is chosen elsewhere too: the gallery, a link, Shuffle, Undo. On a large screen, where this
+  // panel scrolls on its own, the list goes to it when it is out of sight.
+  const chosenRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const chosen = chosenRef.current, panel = chosen?.closest('aside');
+    if (!chosen || !panel || panel.scrollHeight <= panel.clientHeight) return;
+    const card = chosen.getBoundingClientRect(), box = panel.getBoundingClientRect();
+    if (card.bottom <= box.top || card.top >= box.bottom) panel.scrollTop += card.top - box.top - (box.height - card.height) / 2;
+  }, [value]);
+
   const card = (s: StyleDef) => {
     const on = value === s.id;
     return (
       <button
         key={s.id}
+        ref={on ? chosenRef : undefined}
         className={`style-card group flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`}
         onClick={() => onPick(s.id)}
         onPointerEnter={(e) => e.pointerType === 'mouse' && setLive(s.id)}

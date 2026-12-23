@@ -7,11 +7,12 @@ import { templateBySlug } from '@/data/screenshot-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ShareButton } from '@/components/share-button';
-import { ChoosePicture, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { AboutFile, ChoosePicture, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import type { ImageType } from '@/engine/renderer';
 import { useImageDrop } from '@/lib/drop';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { BackgroundPicker } from '@/components/background-picker';
+import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
@@ -24,7 +25,7 @@ import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { whyFailed } from '@/lib/not-loaded';
 import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
-import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
+import { SIZES, compose, defaultShot, frameFor, isShot, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
 // The preview shows at most about 650 css px wide: 1200 stays sharp on 2x screens and draws faster on opening.
@@ -72,7 +73,7 @@ export function ScreenshotTool() {
         const loaded = await loadImageFile(file);
         setShot((s) => ({ ...s, mode: 'screenshot', size: 'dribbble', frame: 'none' }));
         setShotImage((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
-        toast(`Picture from ${from === 'image-effects' ? 'image effects' : 'the logo grid'} added`);
+        say(`Picture from ${from === 'image-effects' ? 'image effects' : 'the logo grid'} added`);
       }).catch(() => toast('The picture could not be opened'));
     }
   }, [template, setShot]);
@@ -118,11 +119,12 @@ export function ScreenshotTool() {
       const loaded = await loadImageFile(file);
       const set = shot.mode === 'screenshot' ? setShotImage : setLogo;
       set((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
-      toast(`${shot.mode === 'screenshot' ? 'Screenshot' : 'Logo'} added`);
+      setShot((s) => { const frame = s.mode === 'screenshot' ? frameFor(s.frame, loaded) : s.frame; return frame === s.frame ? s : { ...s, frame }; });
+      say(`${shot.mode === 'screenshot' ? 'Screenshot' : 'Logo'} added`);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, [shot.mode]);
+  }, [shot.mode, setShot]);
   useImageDrop(takeFile, setDragging);
 
   const removeImage = () => {
@@ -217,9 +219,7 @@ export function ScreenshotTool() {
           {chooseButton(false)}
           {image && <button className={iconBtn} onClick={removeImage} aria-label={`Remove ${image.name}`} title="Remove"><Icon name="xmark" /></button>}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {image ? `${image.name}, ${image.width}×${image.height}.` : 'Or drop a file anywhere, or paste with Cmd/Ctrl+V. PNG, JPG, WebP, GIF or SVG.'} It never leaves your device.
-        </p>
+        <AboutFile file={image} kinds="PNG, JPG, WebP, GIF or SVG." />
       </Group>
       {shot.mode === 'screenshot' && (
         <label className="flex items-center gap-2.5 text-[0.8125rem]">

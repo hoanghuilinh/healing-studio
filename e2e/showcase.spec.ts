@@ -30,6 +30,8 @@ test('showcase video: scenes draw over time; add, move and remove scenes; settin
 
   const scenes = page.getByRole('complementary', { name: 'Scenes' });
   await expect(scenes.getByRole('listitem')).toHaveCount(3);
+  // The scene under the time is the open one; the new one comes after it.
+  await time.fill('0.8');
   await page.getByRole('button', { name: 'Add a scene after this one' }).click();
   await expect(scenes.getByRole('listitem')).toHaveCount(4);
   await page.getByRole('button', { name: 'Scroll', exact: true }).click();
@@ -101,7 +103,7 @@ for (const theme of ['light', 'dark'] as const) {
     expect(violations.map((v) => `1280 ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.setViewportSize({ width: 375, height: 812 });
     const panels = page.getByRole('group', { name: 'Panels' });
-    for (const name of ['Scene', 'Style', 'Background', 'Scenes']) {
+    for (const name of ['Edit scene', 'Style', 'Background', 'Scenes']) {
       await panels.getByRole('button', { name, exact: true }).click();
       ({ violations } = await axe(page));
       expect(violations.map((v) => `375 ${name} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);

@@ -8,6 +8,7 @@ import { ShareButton } from '@/components/share-button';
 import { Chips, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { useImageDrop } from '@/lib/drop';
+import { say } from '@/lib/say';
 import { useSample } from '@/lib/sample';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { readStored } from '@/lib/storage';
@@ -87,7 +88,7 @@ export function ContrastCheckerTool() {
     if (!found.length) { toast('There is no colour in what you gave.'); return false; }
     if (pasted && found.length > 1) {
       update({ palette: found.slice(0, MAX_COLOURS) });
-      toast(found.length > MAX_COLOURS ? `The first ${MAX_COLOURS} of ${found.length} colours are here` : `${found.length} colours read`);
+      if (found.length > MAX_COLOURS) toast(`The first ${MAX_COLOURS} of ${found.length} colours are here`); else say(`${found.length} colours read`);
     } else if (room < found.length) toast(`A palette holds ${MAX_COLOURS} colours`);
     else update({ palette: [...set.palette, ...found] });
     return true;
@@ -101,7 +102,7 @@ export function ContrastCheckerTool() {
       const loaded = await loadImageFile(file);
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       setSet((s) => ({ ...s, view: 'picture' }));
-      toast('Picture added');
+      say('Picture added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
@@ -175,9 +176,8 @@ export function ContrastCheckerTool() {
     );
     return (
       <>
-        {bar && <button className={barIcon} onClick={choose} aria-label="Choose a picture"><Icon name="image" /></button>}
         <ShareButton label="Share the picture with its layer" disabled={!source} make={async () => [await makePicture()]} />
-        <button className={words} onClick={() => copyText(pictureCss, 'CSS copied')}><Icon name="code" /><span>Copy CSS</span></button>
+        <button className={barIcon} onClick={() => copyText(pictureCss, 'CSS copied')} aria-label="Copy CSS" title="Copy CSS"><Icon name={bar ? 'copy' : 'code'} /><span className="max-sm:sr-only">Copy CSS</span></button>
         <button className={btnPrimary} disabled={!source} onClick={downloadPicture}><Icon name="download" />Download</button>
       </>
     );
@@ -213,7 +213,7 @@ export function ContrastCheckerTool() {
         <div className="flex gap-2 max-lg:hidden">{actions(false)}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void takeFile(f); e.target.value = ''; }} />
-      <ToolLayout key={view} start={right[0].id} left={left} right={right} actions={<><span className="flex-1" />{actions(true)}</>}
+      <ToolLayout key={view} start={right[0].id} left={left} right={right} actions={<>{view === 'picture' && <button className={barWords} onClick={choose} aria-label={picture ? undefined : 'Add a picture'}><Icon name="image" /><span>{picture ? 'Replace' : 'Add'}</span></button>}<span className="flex-1" />{actions(true)}</>}
         canvas={<><Chips label="Check" value={view} options={VIEWS} onChange={show} />{canvas}</>} />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">

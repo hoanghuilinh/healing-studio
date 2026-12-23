@@ -16,7 +16,7 @@ export const metadata = pageMetadata({
 });
 
 const STEPS = [
-  'Add your screenshots or designs: drop them on the page, paste them, or press Add picture. Until then the video uses samples.',
+  'Add your screenshots or designs: drop them on the page, paste them, or press Add picture. Each one gets a scene, in a frame that fits it.',
   'Build the scenes: each has a motion (rise, slow zoom, scroll, tilt or a title card), a picture, a title and a length.',
   'Pick how each scene comes in (fade, slide, zoom or cut), the shape of the video and the moving gradient behind it.',
   'Press Export video for MP4 or WebM at 1920×1080, 1080×1080 or 1080×1920, or a looping GIF for docs and email.',

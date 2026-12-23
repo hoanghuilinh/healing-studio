@@ -182,6 +182,8 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+      {/* On a phone the overlay stands under the picture and its bar of colours. */}
+      <div className="max-lg:contents lg:relative lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
       <div className="relative min-h-0 flex-1" ref={outerRef}>
       <div
         className="stage absolute overflow-hidden rounded-2xl bg-muted shadow-[0_0_0_1px_var(--border)]"
@@ -222,6 +224,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
             </span>
           </button>
         ))}
+      </div>
       </div>
       {overlay}
       </div>
