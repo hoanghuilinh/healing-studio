@@ -21,6 +21,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - **Bảng trên trang tĩnh** dùng `Table` (`src/components/page-parts.tsx`): vừa màn 320px khi có thể; bảng nhiều số thì cuộn ngang trong khung của nó và cột đầu đứng yên. Trang không bao giờ cuộn ngang.
 - **Khung xem trước còn chờ ảnh** của người dùng là một nút mở hộp chọn file: `ChoosePicture` (`tool-shell.tsx`), lời ngắn, trên màn hình cảm ứng không nhắc kéo thả. Nút cần ảnh mà chưa có (Download, Copy, Share) thì hiện thông báo kèm nút Choose.
 - **Mẫu sáng và mẫu tối** trong khung xem trước: `samplePair` (`ui.ts`). Điện thoại vuốt ngang, mẫu kia ló ra ở mép; từ 768px thấy cả hai. Hàng nút trên khung xem trước chỉ một dòng ở 360 đến 390px: mỗi dòng lấy 40px của khung.
+- **Bảng chọn màu mở từ khung xem trước:** trên điện thoại mở dưới khung, không đè lên thứ người ta đang chỉnh màu (`placed` trong `src/tools/css-gradient/colours.tsx`).
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
 - Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet). What's new là popover, chỉ hiện phần mới của bản mới nhất; đủ mọi bản ở trang `/whats-new`, xếp theo công cụ.
 - Gallery: rê chuột (hoặc focus) vào thẻ thì thẻ chạy chuyển động thật và hiện 2 nút "Copy CSS", "Open in Studio". Màn hình cảm ứng luôn hiện 2 nút. Mỗi lúc chỉ một thẻ chạy, tắt khi bật giảm chuyển động.

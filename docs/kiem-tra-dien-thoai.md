@@ -26,12 +26,14 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 15. **Type scale (*):** tab Text, My font, Open a font file, chọn một file TTF hoặc OTF trong Tệp. Chữ mẫu đổi sang font đó; bấm vào ô tên font, màn hình không tự phóng to. Tab Export, chọn Picture: ảnh hiện ngay dưới, nhấn giữ thì lưu được, nút chia sẻ mở bảng của máy.
 16. **Sáng và tối cạnh nhau (*):** Frosted glass, vuốt ngang trên khung xem trước. Mẫu tối dừng gọn trong khung; vuốt dọc ở đó thì trang vẫn cuộn.
 
+17. **CSS gradient (*):** kéo một chấm trên thanh màu bằng ngón tay: chấm đi theo, trang không cuộn. Chạm vào chấm: bảng màu mở ngay dưới thanh, vẫn thấy gradient. Kéo vòng tròn trên ảnh: hướng đổi theo.
+
 ## C. Cả trang
 
-17. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
-18. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
-19. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
-20. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
+18. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
+19. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
+20. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
+21. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
 
 ## Kết quả
 

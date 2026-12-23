@@ -208,7 +208,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
               moved.current = true;
               pointTo(r, e);
             }}
-            onClick={(e) => { if (!moved.current && r.index !== undefined) onEditColour(r.index, e.currentTarget); }}
+            onClick={(e) => { if (!moved.current && r.index !== undefined) onEditColour(r.index, e.currentTarget); moved.current = false; }}
             aria-haspopup={r.index !== undefined ? 'dialog' : undefined}
             onPointerUp={() => setDrag(null)}
             onKeyDown={(e) => {

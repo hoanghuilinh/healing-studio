@@ -14,7 +14,7 @@ export function readNumber(text: string): number | null {
  * One number, in a round field with its unit. What is typed stays as it was typed for as long as it is
  * the value; a comma may be the decimal mark, and the arrow keys step (with Shift, ten times as far).
  */
-export function NumberField({ label, unit, value, min, max, step = 1, places = 4, onChange }: { label: string; unit?: string; value: number; min: number; max: number; step?: number; places?: number; onChange: (v: number) => void }) {
+export function NumberField({ label, unit, value, min, max, step = 1, places = 4, bare, onChange }: { label: string; unit?: string; value: number; min: number; max: number; step?: number; places?: number; /** In a row that says what it is: its label is only read out. */ bare?: boolean; onChange: (v: number) => void }) {
   const fieldRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState<{ text: string; of: number } | null>(null);
   const now = Number(value.toFixed(places)), short = (v: number) => String(+v.toFixed(places)), written = typed && typed.of === value ? typed.text : short(value);
@@ -28,8 +28,8 @@ export function NumberField({ label, unit, value, min, max, step = 1, places = 4
   const settle = () => { const v = typed && readNumber(typed.text); setTyped(null); if (v !== null && v !== within(v)) onChange(within(v)); };
   return (
     <label className="flex min-w-0 flex-col gap-1.5 text-sm">
-      <span className="font-medium">{label}</span>
-      <span className="flex h-11 items-center gap-2 rounded-full bg-muted px-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
+      <span className={bare ? 'sr-only' : 'font-medium'}>{label}</span>
+      <span className={`flex h-11 items-center gap-2 rounded-full bg-muted ${bare ? 'px-3' : 'px-4'} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring`}>
         <input ref={fieldRef} className="w-full min-w-0 bg-transparent font-mono text-sm tabular-nums outline-none" type="text" inputMode="decimal" autoComplete="off" value={written} {...selectsAll} onBlur={settle}
           role="spinbutton" aria-valuenow={now} aria-valuemin={min} aria-valuemax={max} aria-valuetext={`${short(value)}${unit ? ` ${unit}` : ''}`}
           onChange={(e) => take(e.target.value)}

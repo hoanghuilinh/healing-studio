@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (23/12/2026)
 
-- **Sản phẩm:** 22 công cụ, 34 kiểu gradient, 208 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 23 công cụ, 34 kiểu gradient, 209 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Colour converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ CSS gradient, Colour converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Công cụ mới CSS gradient (linear, radial, conic viết thẳng bằng CSS, Tailwind, SVG, SwiftUI) và các trang của nó; Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+1. Các trang của công cụ CSS gradient (chữ, viền, lớp phủ, Tailwind, OKLCH, conic...); Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -37,6 +37,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Người dùng vừa làm gì thì kết quả phải ở trong màn hình, kể cả trên điện thoại (`e2e/newcomer.spec.ts`). Đã thấy rồi thì dùng `say()`, không dùng toast. Màn hoặc bảng thay nhau ở một chỗ: `src/state/places.ts`, mỗi màn cuộn riêng có `key` riêng.
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.
 - Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa. Tương phản: `src/tools/contrast-checker/contrast.ts`. Mọi màu trong một đoạn chữ: `coloursIn` (`stylesheet.ts`). Cỡ chữ co giãn: `clampOf` (`src/tools/type-scale/scale.ts`). Mọi cỡ chữ trong một file: `readSizes` (`type-scale/stylesheet.ts`); px sang rem cho cả file: `convertUnits` (`type-scale/css-units.ts`).
+- Gradient trong CSS: đọc bằng `readGradient`, viết bằng `imagesOf` (`src/tools/css-gradient/`). Ba trình duyệt không trộn màu giống nhau khi có màu xám (OKLCH) hoặc màu trong suốt; hai hàm này đã lo.
 - Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó).
 
 **Vẽ và xuất file**

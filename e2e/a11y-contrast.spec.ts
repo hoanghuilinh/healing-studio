@@ -62,7 +62,7 @@ for (const theme of ['light', 'dark'] as const) {
     test.use({ contextOptions: { contrast: 'more', reducedMotion: 'reduce' } });
     test('text is at least 7 to 1 on every kind of page', async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
-      for (const path of ['/', '/privacy', '/whats-new', '/gradients', '/gradients/aurora-gradient', '/for/app-makers', '/tools/gradient', '/tools/screenshot', '/tools/image-palette', '/tools/ui-sounds', '/tools/contrast-checker', '/tools/contrast-checker/wcag-contrast-checker', '/tools/type-scale', '/tools/type-scale/css-clamp-generator']) {
+      for (const path of ['/', '/privacy', '/whats-new', '/gradients', '/gradients/aurora-gradient', '/for/app-makers', '/tools/gradient', '/tools/screenshot', '/tools/image-palette', '/tools/ui-sounds', '/tools/contrast-checker', '/tools/contrast-checker/wcag-contrast-checker', '/tools/type-scale', '/tools/type-scale/css-clamp-generator', '/tools/css-gradient']) {
         await page.goto(path);
         await page.locator('#poster').waitFor({ state: 'detached' });
         const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast-enhanced']).analyze();

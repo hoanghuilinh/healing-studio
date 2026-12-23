@@ -18,10 +18,19 @@ test('colour picker edits a colour, and undo brings it back', async ({ page }) =
   await expect(page.getByRole('button', { name: /^Edit Lapis/ })).toBeVisible();
 });
 
-test('clicking a ring on the canvas opens the picker for that colour', async ({ page }) => {
+test('clicking a ring on the canvas opens the picker for that colour, and so does Enter after a drag', async ({ page }) => {
   await page.goto('/tools/gradient');
-  await page.getByRole('button', { name: /^Lapis: drag to move/ }).click();
-  await expect(page.getByRole('textbox', { name: 'Hex code of Lapis' })).toHaveValue('#1E50A2');
+  const ring = page.getByRole('button', { name: /^Lapis: drag to move/ }), hex = page.getByRole('textbox', { name: 'Hex code of Lapis' });
+  await ring.click();
+  await expect(hex).toHaveValue('#1E50A2');
+  await page.keyboard.press('Escape');
+  await expect(hex).toHaveCount(0);
+  const box = (await ring.boundingBox())!;
+  await page.mouse.move(box.x + 13, box.y + 13); await page.mouse.down(); await page.mouse.move(box.x + 60, box.y + 45, { steps: 4 }); await page.mouse.up();
+  await expect(hex).toHaveCount(0);
+  await ring.focus();
+  await page.keyboard.press('Enter');
+  await expect(hex).toHaveValue('#1E50A2');
 });
 
 test('shuffle shows a toast whose Undo puts the rings back', async ({ page }) => {

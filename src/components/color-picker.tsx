@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { hexToHsv, hsvToHex, normaliseHex, type Hsv } from '@/engine/color';
 import { readColour, toHex } from '@/tools/color-converter/convert';
 import { Slider } from '@/components/ui/slider';
@@ -11,10 +11,12 @@ interface Props {
   hex: string;
   recent: string[];
   onChange: (hex: string) => void;
+  /** What else there is to set about this colour, above the recent ones. */
+  children?: ReactNode;
 }
 
 /** Saturation/brightness square, hue bar, hex field, eyedropper and recent colours. */
-export function ColorPicker({ name, hex, recent, onChange }: Props) {
+export function ColorPicker({ name, hex, recent, onChange, children }: Props) {
   // Hue is kept here so it survives greys, where the hex alone has no hue.
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(hex));
   const [text, setText] = useState(hex);
@@ -116,6 +118,7 @@ export function ColorPicker({ name, hex, recent, onChange }: Props) {
         <EyeDropperButton onPick={setFromHex} />
       </div>
 
+      {children}
       <RecentColours recent={recent} onPick={setFromHex} />
     </div>
   );
