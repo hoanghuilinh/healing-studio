@@ -6,7 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ShareButton } from '@/components/share-button';
-import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { ChoosePicture, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
@@ -98,7 +98,6 @@ export function LogoGridTool() {
     el.removeAttribute('class');
     el.removeAttribute('role');
     el.removeAttribute('aria-label');
-    el.querySelector('[data-hint]')?.remove();
     return `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(el)}`;
   };
   const toPng = async (size: number) => {
@@ -152,8 +151,9 @@ export function LogoGridTool() {
     }
   };
 
+  const choose = () => fileRef.current?.click();
   const chooseButton = (short: boolean) => (
-    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()} aria-label={short && !logo ? 'Add a logo' : undefined}>
+    <button className={short ? barWords : btn} onClick={choose} aria-label={short && !logo ? 'Add a logo' : undefined}>
       <Icon name="image" /><span>{logo ? 'Replace' : short ? 'Add' : 'Choose logo'}</span>
     </button>
   );
@@ -275,12 +275,8 @@ export function LogoGridTool() {
                   <image href={logo.dataUrl} x={(BOX - lw) / 2} y={(BOX - lh) / 2} width={lw} height={lh} opacity={grid.logoOpacity / 100} preserveAspectRatio="xMidYMid meet" />
                 )}
                 <Guides grid={grid} />
-                {!logo && (
-                  <text data-hint="" x={BOX / 2} y={BOX - 48} textAnchor="middle" fontSize={28} fontFamily="inherit" fill={grid.paper === 'dark' ? '#FFFFFF' : '#16161A'} opacity={0.55}>
-                    Drop, paste or choose your logo
-                  </text>
-                )}
               </svg>
+              {!logo && <ChoosePicture w={BOX} h={BOX} what="your logo" at={0.92} onChoose={choose} />}
             </div>
           </>
         }

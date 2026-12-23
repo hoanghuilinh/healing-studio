@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import { focusRing, iconBtn, layout } from '@/lib/ui';
 import type { Theme } from '@/lib/theme';
 import { REDO_KEYS, UNDO_KEYS, type Draft } from '@/state/draft';
@@ -40,6 +40,22 @@ export function ToolHeader({ name, history, pictures, theme, children }: { name:
       </div>
       {children}
     </header>
+  );
+}
+
+/**
+ * Over a preview that waits for a picture of the person's own: a press anywhere on it opens the file
+ * picker. It is as tall as the preview, which is `w` by `h` px at most and centred like it, and at least
+ * as wide. Its words stand `at` (0 to 1) of the way down; `wordsRef` moves them later.
+ */
+export function ChoosePicture({ w, h, what, at = 0.5, wordsRef, onChoose }: { w: number; h: number; what: string; at?: number; wordsRef?: Ref<HTMLSpanElement>; onChoose: () => void }) {
+  return (
+    <button className={`group absolute inset-0 m-auto w-full cursor-pointer rounded-lg ${focusRing}`} style={{ aspectRatio: `${w} / ${h}`, maxWidth: w, maxHeight: `min(100%, ${h}px)` }} onClick={onChoose}>
+      <span ref={wordsRef} style={{ top: `${at * 100}%` }}
+        className="absolute left-1/2 flex w-max max-w-[calc(100%-1.5rem)] -translate-1/2 items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg ring-1 ring-black/10 group-hover:bg-muted">
+        <Icon name="image" /><span>Choose<span className="pointer-coarse:hidden">, drop or paste</span> {what}</span>
+      </span>
+    </button>
   );
 }
 

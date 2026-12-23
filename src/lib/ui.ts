@@ -31,6 +31,14 @@ export const checkbox = `size-4 flex-none accent-foreground ${focus}`;
 export const focusRing = focus;
 
 /**
+ * A light and a dark sample in the canvas of a tool. On a phone they are swiped, with the edge of the
+ * next one in view: under each other, the second would be out of sight. From 768px both fit beside
+ * each other. On a large screen they stand under each other, unless the tool says `lg:grid-cols-2`.
+ * A grid, so that both are as tall as the canvas and as what is in them.
+ */
+export const samplePair = `grid min-h-0 flex-1 gap-3 overflow-auto rounded-xl max-lg:snap-x max-lg:snap-mandatory max-lg:auto-cols-[88%] max-lg:grid-flow-col max-lg:*:snap-center md:max-lg:auto-cols-fr side:auto-cols-[88%] ${focus}`;
+
+/**
  * The tool layout below 1024px, shared by ToolLayout and the gradient tool. A phone held upright:
  * the picture sticks to the top, the tabs under it, then the open panel. A phone on its side
  * (`side`, defined in globals.css): the picture on the left, the tabs and the panel on the right.

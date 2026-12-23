@@ -82,7 +82,7 @@ export interface Art {
   image: { image: CanvasImageSource; width: number; height: number } | null;
   /** CSS font family for the text. */
   font: string;
-  /** Show the empty drop hint when there is no screenshot: the preview does, the export does not. */
+  /** Show the empty frame when there is no screenshot: the preview does, the export does not. */
   hint: boolean;
 }
 
@@ -117,15 +117,16 @@ function layoutFrame(frame: Frame, aspect: number, boxW: number, boxH: number, r
   };
 }
 
-export function compose(ctx: CanvasRenderingContext2D, W: number, H: number, s: Shot, art: Art) {
+/** Returns how far down the middle of the empty frame is, 0 to 1, when there is one: the tool puts its button there. */
+export function compose(ctx: CanvasRenderingContext2D, W: number, H: number, s: Shot, art: Art): number | undefined {
   const S = Math.min(W, H);
   ctx.save();
   ctx.clearRect(0, 0, W, H);
   if (art.background) cover(ctx, art.background, W, H);
   else { ctx.fillStyle = '#888'; ctx.fillRect(0, 0, W, H); }
 
-  if (s.mode === 'screenshot') drawScreenshot(ctx, W, H, S, s, art);
-  else drawSocial(ctx, W, H, S, s, art);
+  const middle = s.mode === 'screenshot' ? drawScreenshot(ctx, W, H, S, s, art) : undefined;
+  if (s.mode === 'social') drawSocial(ctx, W, H, S, s, art);
 
   if (s.badge) {
     const px = Math.max(11, S * 0.022);
@@ -142,6 +143,7 @@ export function compose(ctx: CanvasRenderingContext2D, W: number, H: number, s: 
     ctx.fillText(label, W - m - pw + px * 0.8, H - m - ph / 2);
   }
   ctx.restore();
+  return middle;
 }
 
 function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: number, s: Shot, art: Art) {
@@ -167,12 +169,7 @@ function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: 
     ctx.fill();
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `600 ${S * 0.04}px ${art.font}`;
-    ctx.fillText('Drop, paste or choose a screenshot', W / 2, y + f.fh / 2);
-    return;
+    return (y + f.fh / 2) / H;
   }
 
   drawFramed(ctx, img, pad, top, boxW, boxH, S, s);

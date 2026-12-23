@@ -211,7 +211,7 @@ test('type scale: three pages in the sizes, at the width they are for, and nothi
       await page.goto('/privacy');
       await page.goto(`/tools/type-scale#start=${preset.id}`);
       const chips = main.getByRole('group', { name: 'Show' });
-      for (const [view, title, role] of [['Article', 'Good type goes unnoticed', 'h1'], ['Landing page', 'Plan the week in one quiet place', 'display'], ['App', 'Good morning, Sam', 'h2']] as const) {
+      for (const [view, title, role] of [['Article', 'Good type goes unnoticed', 'h1'], ['Landing', 'Plan the week in one quiet place', 'display'], ['App', 'Good morning, Sam', 'h2']] as const) {
         await chips.getByRole('button', { name: view }).click();
         for (const end of [own, own === 'Large' ? 'Phone' : 'Large'] as const) {
           await main.getByRole('button', { name: end, exact: true }).click();
@@ -253,7 +253,7 @@ for (const theme of ['light', 'dark']) {
     for (const [width, height] of [[1280, 860], [375, 760]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/tools/type-scale');
-      for (const view of ['Sizes', 'Article', 'Landing page', 'App']) {
+      for (const view of ['Sizes', 'Article', 'Landing', 'App']) {
         await page.getByRole('main').getByRole('group', { name: 'Show' }).getByRole('button', { name: view }).click();
         expect((await axe(page)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`), `${view} at ${width}`).toEqual([]);
       }

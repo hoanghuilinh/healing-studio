@@ -4,7 +4,7 @@ import { refusals } from './errors';
 // Every format of every tool that saves one file: it opens, and it is what its name says.
 // (ZIPs are opened in the tests of App icon, Wallpapers and Design kit; videos and GIFs in Showcase video.)
 const TOOLS: { tool: string; group?: string; size?: [number, number]; picture?: boolean; formats: string[] }[] = [
-  { tool: 'image-effects', size: [1600, 900], formats: ['PNG', 'JPG', 'WebP'] },
+  { tool: 'image-effects', size: [1600, 1000], formats: ['PNG', 'JPG', 'WebP'] },
   { tool: 'mockup', size: [2000, 1500], formats: ['PNG', 'JPG', 'WebP'] },
   { tool: 'screenshot', size: [1600, 1200], picture: true, formats: ['PNG', 'JPG', 'WebP'] },
   { tool: 'logo-grid', formats: ['SVG', 'PNG'] },

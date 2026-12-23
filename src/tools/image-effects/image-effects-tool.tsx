@@ -36,7 +36,7 @@ const gradientColours = () => {
   // More than fit: evenly from the first to the last, so that neither end is lost.
   return list.length < 2 ? null : list.length <= MAX_MAP ? list : Array.from({ length: MAX_MAP }, (_, i) => list[Math.round((i * (list.length - 1)) / (MAX_MAP - 1))]);
 };
-const SAMPLE = '/tools/screenshot.webp';
+const SAMPLE = '/tools/sample-landscape.svg';
 const SIZES = [{ id: 0, label: 'Original' }, { id: 2048, label: '2048px' }, { id: 1080, label: '1080px' }];
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -72,7 +72,7 @@ export function ImageEffectsTool() {
   const [gradient] = useState(gradientColours);
   const [samplePath] = useState(() => askedLook()?.picture ?? SAMPLE);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
-  // Until a picture is added, effects show on a sample: the screenshot studio's own picture.
+  // Until a picture is added, effects show on a sample: a landscape, with light, dark and plain parts.
   const sample = useSample(samplePath);
   const [format, setFormat] = useState<ImageType>('image/png');
   const [maxSize, setMaxSize] = useState(0);

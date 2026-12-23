@@ -14,7 +14,7 @@ import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { KIT_LOOKS } from '@/data/kit-looks';
 import { useDraft } from '@/state/draft';
-import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, btn, btnPrimary, focusRing, samplePair } from '@/lib/ui';
 import { saveBlob } from '@/lib/save';
 import { PRESETS as MOTIONS } from '@/tools/easing/easing';
 import { PRESETS as SHADOWS } from '@/tools/shadow/shadow';
@@ -130,7 +130,7 @@ export function DesignKitTool() {
       </ToolHeader>
       <ToolLayout
         canvas={
-          <div tabIndex={0} role="region" aria-label="Preview" className={`flex min-h-0 flex-1 gap-3 overflow-y-auto rounded-xl max-md:flex-col lg:flex-col xl:flex-row ${focusRing}`}>
+          <div tabIndex={0} role="region" aria-label="Preview" className={`${samplePair} lg:grid-cols-1 xl:grid-cols-2`}>
             <Sample title="Light" vars={light} kit={kit} />
             <Sample title="Dark" vars={dark} kit={kit} />
           </div>
