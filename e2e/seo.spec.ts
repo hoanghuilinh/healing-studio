@@ -1,3 +1,4 @@
+import { ALSO } from '../src/data/also';
 import { CHANGELOG } from '../src/data/changelog';
 import { ALL_EXAMPLES } from '../src/data/examples';
 import { axe } from './axe';
@@ -226,6 +227,19 @@ test('every page about tools shares its own address and picture', async ({ reque
     expect(pictures.has(picture), `${path} shares ${picture} with another page`).toBe(false);
     pictures.add(picture);
     expect((await request.get(picture)).status(), picture).toBe(200);
+  }
+});
+
+test('pages lead on to pages of other tools that exist, each once and never to themselves', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const paths = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname));
+  for (const [path, ways] of Object.entries(ALSO)) {
+    const to = ways.map((w) => w.href);
+    expect(paths.has(path), path).toBe(true);
+    expect(to.filter((h) => !paths.has(h)), path).toEqual([]);
+    expect(new Set([path, ...to]).size, path).toBe(to.length + 1);
+    const shown = (await (await request.get(path)).text()).match(/>Goes well with<\/h2>[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect([...shown.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]), path).toEqual(to);
   }
 });
 

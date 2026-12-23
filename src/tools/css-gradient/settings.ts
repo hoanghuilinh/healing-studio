@@ -3,7 +3,7 @@ import type { DarkBy } from '../../lib/dark-mode';
 import { toCode } from '../../lib/share';
 import { toolKey } from '../../lib/storage';
 import { CLASS, LINE, RADIUS, USES, classesOf, colourCss, cssOf, spaceOf, svgOf, utilityOf, type Frame, type Use } from './code';
-import { colourAt, inOrder, isGradient, standing, worst, type Gradient } from './gradient';
+import { colourAt, inOrder, isGradient, standing, toldBlend, worst, type Gradient } from './gradient';
 import { READY, SHADES } from './ready';
 
 export const DRAFT_KEY = toolKey('css-gradient', 'draft');
@@ -68,7 +68,7 @@ export function outputOf(s: Settings, format: Format): Output {
   const svg = format === 'svg' ? svgOf(g) : null;
   if (svg) return { label: 'SVG', code: svg, file: `${name}.svg`, mime: 'image/svg+xml', note: 'A picture of 1600×900 to scale as you like. Paste it into Figma or Illustrator and its colours stay a gradient you can edit.' };
   const css = cssOf(g, s);
-  if (format !== 'guide') return { label: 'CSS', code: css, file: `${name}.css`, mime: 'text/css', note: goes + (css.includes(` in ${g.blend}`) ? 'The first line is for browsers from before 2024. Newer ones take the second.' : 'It looks the same in every browser.') };
+  if (format !== 'guide') return { label: 'CSS', code: css, file: `${name}.css`, mime: 'text/css', note: goes + (css.includes(' in ok') ? `The first line is for browsers from before 2024. Newer ones take the second.${toldBlend(g) === g.blend ? '' : ' Beside white, black or grey, Vivid is the same as Even: that is why it says oklab.'}` : 'It looks the same in every browser.') };
   const stops = inOrder(g.stops).map((c) => `${colourCss(c)} at ${c.at}%`).join(', ');
   return {
     label: 'Guide', file: `${name}.md`, mime: 'text/markdown', note: 'The code and when to use it, for Claude, Cursor or any coding assistant.',

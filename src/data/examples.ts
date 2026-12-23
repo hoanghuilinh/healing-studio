@@ -6,6 +6,7 @@ import { SCREENSHOT_TEMPLATES } from './screenshot-templates';
 import { SHOWCASE_TEMPLATES } from './showcase-templates';
 import { CONTRAST_PAGES } from './contrast-pages';
 import { TYPE_PAGES } from './type-pages';
+import { GRADIENT_PAGES } from './css-gradient-pages';
 import { CONVERTER_PAGES } from './converter-pages';
 import { EASING_PAGES } from './easing-pages';
 import { GLASS_PAGES } from './glass-pages';
@@ -27,7 +28,7 @@ import { shortTitle } from '../lib/seo';
 export const PAGES: Partial<Record<ToolSlug, { slug: string; title: string; name?: string; uses?: string; looks?: unknown[] }[]>> = {
   screenshot: SCREENSHOT_TEMPLATES, 'showcase-video': SHOWCASE_TEMPLATES, mockup: MOCKUP_TEMPLATES,
   'app-icon': ICON_PAGES, 'logo-grid': GRID_PAGES, 'image-effects': EFFECT_PAGES, 'design-kit': KIT_PAGES, 'logo-intro': LOGO_INTRO_PAGES, 'image-palette': PALETTE_PAGES, wallpaper: WALLPAPER_PAGES, pattern: PATTERN_PAGES, loader: LOADER_PAGES, glass: GLASS_PAGES, shimmer: SHIMMER_PAGES, shadow: SHADOW_PAGES, easing: EASING_PAGES,
-  'color-scale': SCALE_PAGES, 'color-converter': CONVERTER_PAGES, 'contrast-checker': CONTRAST_PAGES, 'type-scale': TYPE_PAGES, 'ui-sounds': SOUND_PAGES,
+  'color-scale': SCALE_PAGES, 'color-converter': CONVERTER_PAGES, 'contrast-checker': CONTRAST_PAGES, 'type-scale': TYPE_PAGES, 'css-gradient': GRADIENT_PAGES, 'ui-sounds': SOUND_PAGES,
 };
 
 /** The first few pages of a tool; none for a tool without. */

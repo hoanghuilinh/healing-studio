@@ -1,11 +1,12 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { TOOLS } from '../src/data/tools';
 
-/** The scripts a page asks for before it can be used, in KB as the browser reads them (a third of that comes over the network). */
+/** The scripts a page asks for before it can be used, those it names to be loaded ahead too, in KB as the browser reads them (a third of that comes over the network). */
 async function scriptsOf(request: APIRequestContext, path: string, known: Map<string, number>): Promise<number> {
   const html = await (await request.get(path)).text();
   let sum = 0;
-  for (const src of new Set([...html.matchAll(/<script(?![^>]*nomodule)[^>]*\ssrc="([^"]+)"/gi)].map((m) => m[1]))) {
+  const ahead = [...html.matchAll(/<link(?=[^>]*\sas="script")[^>]*\shref="([^"]+)"/g)];
+  for (const src of new Set([...html.matchAll(/<script(?![^>]*nomodule)[^>]*\ssrc="([^"]+)"/gi), ...ahead].map((m) => m[1]))) {
     if (!known.has(src)) known.set(src, (await (await request.get(src)).body()).length / 1024);
     sum += known.get(src)!;
   }

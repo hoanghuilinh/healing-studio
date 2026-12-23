@@ -26,7 +26,7 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 15. **Type scale (*):** tab Text, My font, Open a font file, chọn một file TTF hoặc OTF trong Tệp. Chữ mẫu đổi sang font đó; bấm vào ô tên font, màn hình không tự phóng to. Tab Export, chọn Picture: ảnh hiện ngay dưới, nhấn giữ thì lưu được, nút chia sẻ mở bảng của máy.
 16. **Sáng và tối cạnh nhau (*):** Frosted glass, vuốt ngang trên khung xem trước. Mẫu tối dừng gọn trong khung; vuốt dọc ở đó thì trang vẫn cuộn.
 
-17. **CSS gradient (*):** kéo một chấm trên thanh màu bằng ngón tay: chấm đi theo, trang không cuộn. Chạm vào chấm: bảng màu mở ngay dưới thanh, vẫn thấy gradient. Kéo vòng tròn trên ảnh: hướng đổi theo.
+17. **CSS gradient (*):** kéo một chấm trên thanh màu bằng ngón tay: chấm đi theo, trang không cuộn. Chạm vào chấm: bảng màu mở ngay dưới thanh, vẫn thấy gradient. Kéo vòng tròn trên ảnh: hướng đổi theo. Trang `/tools/css-gradient/gradient-text` (*): chạm vòng màu, bảng màu của máy mở ra và chữ đổi theo.
 
 ## C. Cả trang
 

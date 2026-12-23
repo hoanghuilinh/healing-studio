@@ -19,9 +19,10 @@ import { isTyping, useDraft } from '@/state/draft';
 import { LINE, PAGE, RADIUS, USES, imagesOf } from './code';
 import { CHECKER, ColourBar, ColourList, EditColour, placed, type Editing } from './colours';
 import { BLENDS, SHAPES, closed, deepen, fit, isClosed, standing, type Gradient, type Stop } from './gradient';
+import { WORDS, bestWords, onPages } from './look';
 import { READY, SHADES, surprise } from './ready';
 import { DEFAULTS, DRAFT_KEY, FORMATS, MAX_WORDS, isSettings, outputOf, partOf, pictureLink, type Format, type Settings } from './settings';
-import { Stage, WORDS, bestWords, onPages } from './stage';
+import { Stage } from './stage';
 
 const SAMPLE = '/tools/sample-landscape.svg';
 const WAYS = [0, 45, 90, 135, 180, 225, 270, 315], WAY_NAMES = ['Up', 'Up right', 'Right', 'Down right', 'Down', 'Down left', 'Left', 'Up left'];
@@ -77,7 +78,7 @@ export function CssGradientTool() {
   /** What could not be kept, in words; null when there is nothing to say yet. `solid`: it would hide a photo. */
   const read = useCallback(async (text: string, sure: boolean, solid = false): Promise<string[] | null> => {
     try {
-      const { readGradient } = await import('./read-css'), found = readGradient(text);
+      const { lostOf, readGradient } = await import('./read-css'), found = readGradient(text);
       if ('problem' in found) return sure ? [found.problem] : null;
       setEditing(null);
       setSet((s) => {
@@ -85,7 +86,7 @@ export function CssGradientTool() {
         return same(next[part], found.gradient) ? next : { ...next, [part]: found.gradient };
       });
       say('Gradient opened');
-      return found.notes;
+      return lostOf(found);
     } catch {
       return ['This could not be loaded. Check your connection and try again.'];
     }

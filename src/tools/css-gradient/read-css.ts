@@ -3,7 +3,7 @@ import { readAny } from '../color-converter/settings';
 import { toHex, type Colour } from '../color-converter/convert';
 import { MAX_STOPS, colourAt, inOrder, type Blend, type Gradient, type Shape, type Stop } from './gradient';
 
-export interface Found { gradient: Gradient; /** What could not be kept, in words. */ notes: string[] }
+export interface Found { gradient: Gradient; /** What could not be kept, in words. */ notes: string[]; /** It went from corner to corner, at an angle that depends on its box. The gradient has the one of a square. */ corner?: true }
 export interface Problem { problem: string }
 
 /** The parts between commas or spaces, leaving what is in brackets whole. */
@@ -88,6 +88,7 @@ const VARIABLE = 'It has a variable in it, such as var(--brand). Put the colour 
 function one(shape: Shape, old: boolean, body: string): Found | Problem {
   const args = parts(body, ','), notes: string[] = [];
   const g: Gradient = { shape, angle: shape === 'linear' ? 180 : 0, x: 50, y: 50, circle: false, blend: 'srgb', soft: false, stops: [] };
+  let corner = false;
   if (!args.length) return { problem: 'There are no colours in it.' };
   if (args.some((a) => NEWER.test(a))) g.blend = 'oklab';
   const head = parts(args[0], ' ');
@@ -107,7 +108,7 @@ function one(shape: Shape, old: boolean, body: string): Found | Problem {
       if (angle !== null) g.angle = whole(old ? 90 - angle : angle); // before 2013 angles went the other way, from the right
       else if (to !== null || from !== null) {
         g.angle = whole(to ?? from! + 180);
-        if (g.angle % 90) notes.push(`It went from corner to corner. It is ${g.angle}° now, which is the same in a square.`);
+        corner = g.angle % 90 !== 0;
       }
       else if (head.length) return { problem: `"${args.length ? head.join(' ') : body}" is not a direction.` };
     } else {
@@ -142,7 +143,7 @@ function one(shape: Shape, old: boolean, body: string): Found | Problem {
   if (raw[raw.length - 1]?.half) raw.pop();
   if (!raw.length) return { problem: 'There are no colours in it.' };
   if (lengths) notes.push('Places in px depend on the size of the box. Those colours are spread evenly now.');
-  return { gradient: { ...g, stops: settle(raw, g.blend, notes) }, notes };
+  return { gradient: { ...g, stops: settle(raw, g.blend, notes) }, notes, ...(corner && { corner }) };
 }
 
 const LETTERS: Record<string, string> = { t: 'top', r: 'right', b: 'bottom', l: 'left' };
@@ -167,7 +168,7 @@ function classes(text: string): Found | Problem | null {
   // Black and white stand in for its colours while the rest is read as CSS.
   const got = one(way?.shape ?? 'linear', false, `${way ? way.head && `${way.head}, ` : 'in oklab, '}#000, #fff`);
   if ('problem' in got) return got;
-  const raw: Raw[] = [], { gradient: g, notes } = got, own = (w: string) => w.replace(/^\[(.+)\]$/, '$1');
+  const raw: Raw[] = [], { gradient: g, notes, corner } = got, own = (w: string) => w.replace(/^\[(.+)\]$/, '$1');
   let newer = false;
   for (const [i, as] of (['from', 'via', 'to'] as const).entries()) {
     const words = named(as), at = words.map((w) => percent(own(w))).find((v) => v !== null) ?? null, name = words.find((w) => percent(own(w)) === null);
@@ -181,7 +182,7 @@ function classes(text: string): Found | Problem | null {
   if (raw.length < 2) return { problem: 'There are no colours in it.' };
   if (/\bbg-gradient-to-/.test(text)) { if (/\b(?:from|via|to)-[a-z]+-\d{2,3}\b/.test(text)) notes.push('These are the colours of Tailwind 4, a little stronger than those of version 3.'); }
   else if (newer && !/\bin [a-z]/.test(way?.head ?? 'in oklab')) g.blend = 'oklab'; // as a browser blends them when nothing is said
-  return { gradient: { ...g, stops: settle(raw, g.blend, notes) }, notes };
+  return { gradient: { ...g, stops: settle(raw, g.blend, notes) }, notes, ...(corner && { corner }) };
 }
 
 /** The gradient in a piece of CSS, a style attribute or a list of Tailwind classes; why not, when there is none. */
@@ -205,3 +206,6 @@ export function readGradient(source: string): Found | Problem {
   if (pick[0].repeats) pick[0].it.notes.push('It does not repeat here.');
   return pick[0].it;
 }
+
+/** All that could not be kept, for those who have no words for a corner either. */
+export const lostOf = ({ gradient: { angle }, notes, corner }: Found) => (corner ? [`It went from corner to corner. It is ${angle}° now, which is the same in a square.`, ...notes] : notes);

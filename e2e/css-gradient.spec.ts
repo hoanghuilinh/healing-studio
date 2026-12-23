@@ -7,7 +7,7 @@ import { paste } from './paste';
 import { contrast, hexToRgb } from '../src/engine/color';
 import { classesOf, imagesOf, svgOf, utilityOf } from '../src/tools/css-gradient/code';
 import { closed, colourAt, deepen, fit, inOrder, inSteps, isClosed, isGradient, placeOf, seenOn, standing, turned, widestGap, withStop, worst, type Gradient } from '../src/tools/css-gradient/gradient';
-import { readGradient } from '../src/tools/css-gradient/read-css';
+import { lostOf, readGradient } from '../src/tools/css-gradient/read-css';
 import { READY, SHADES, made, surprise } from '../src/tools/css-gradient/ready';
 import { DEFAULTS, isSettings, outputOf, pictureLink, type Settings } from '../src/tools/css-gradient/settings';
 
@@ -68,6 +68,10 @@ test('css gradient: it counts with the colours that browsers draw, and older bro
   });
   expect(off).toEqual([]);
   expect(Math.max(...ALL.map(({ g }) => inSteps(g, 4).length))).toBeLessThan(26);
+  // Beside white, black or grey the vivid blend is the even one, which all browsers draw alike. Anywhere else a grey takes steps.
+  expect(imagesOf(made('#FFFFFF #F59E0B #18181B')).now).toBe('linear-gradient(135deg in oklab, #ffffff, #f59e0b, #18181b)');
+  expect(imagesOf(made('#7920F1 #F59E0B #FFFFFF')).now).not.toContain(' in ');
+  expect(classesOf(made('#FFFFFF #F59E0B', { angle: 90 }), 'background')).toBe('bg-linear-to-r from-[#ffffff] to-[#f59e0b]');
 });
 
 test('css gradient: Tailwind makes the same gradient, from its own classes and from ours', async ({ page, browserName }) => {
@@ -126,11 +130,13 @@ test('css gradient: it reads the ones people bring, of any age', () => {
     ['bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500', 'linear-gradient(90deg, #615fff, #ad46ff, #f6339a)'],
   ]) expect(now(text), text).toBe(css);
   for (const [text, says] of [
-    ['linear-gradient(to bottom right, red, blue)', /corner to corner/], ['linear-gradient(90deg, red 20px, blue 80px)', /Places in px/], ['repeating-linear-gradient(45deg, red, blue 20%)', /does not repeat/],
+    ['linear-gradient(90deg, red 20px, blue 80px)', /Places in px/], ['repeating-linear-gradient(45deg, red, blue 20%)', /does not repeat/],
     ['radial-gradient(ellipse 80% 50% at 50% -20%, red, blue)', /outside the box.*A size of its own/], ['linear-gradient(90deg, #000,#111,#222,#333,#444,#555,#f66,#777,#888,#999,#aaa)', /11 colours. The 8/],
     ['linear-gradient(red, blue), linear-gradient(lime, gold)', /There are 2 gradients/], ['bg-gradient-to-r from-indigo-500 to-pink-500', /colours of Tailwind 4/],
     ['bg-conic/longer from-red-500 to-red-500', /the long way round/],
   ] as const) { const r = readGradient(text); expect('notes' in r && r.notes.join(' '), text).toMatch(says); expect('gradient' in r && isGradient(r.gradient), text).toBe(true); }
+  const corner = readGradient('linear-gradient(to bottom right, red, blue)');
+  expect('notes' in corner && [corner.corner, corner.notes, lostOf(corner).join()]).toEqual([true, [], 'It went from corner to corner. It is 135° now, which is the same in a square.']);
   for (const [text, says] of [['hello', /no gradient/], ['linear-gradient(to nowhere, red, blue)', /not a direction/], ['linear-gradient(90deg, var(--a), blue)', /a variable/], ['linear-gradient(90deg, redd, blue)', /"redd" is not a colour/], ['from-nope-500 to-blue-500', /not a colour of Tailwind/], ['bg-linear-to-r from-(--brand) to-blue-500', /a variable/], ['linear-gradient()', /no colours/]] as const) {
     const r = readGradient(text); expect('problem' in r && r.problem, text).toMatch(says);
   }

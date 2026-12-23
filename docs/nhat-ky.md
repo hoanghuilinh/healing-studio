@@ -130,6 +130,16 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Trang cho người tìm trên Google
 
+**Tám trang của CSS gradient** (23/12): chữ, viền, nút và gradient chuyển động, lớp phủ trên ảnh, class Tailwind theo tên màu, CSS sang Tailwind và ngược lại, các bước màu giữa hai màu. Mỗi trang làm ra đúng thứ nó nói ngay tại chỗ, rồi "Go on in the full tool" mang việc đang làm sang công cụ. Lời ở `src/data/css-gradient-pages.ts`, phần thêm của từng trang ở `src/components/gradient-page.tsx`, máy nhỏ ở `src/tools/css-gradient/*-maker.tsx`.
+- *Mọi câu nói về trình duyệt đều đã thử* trên Chromium 158, WebKit 26.6 và Firefox 155 trước khi viết; mẫu "Wrong, Right" do chính trình duyệt của người đọc vẽ. Vài điều hoá ra khác với những gì hay được chép lại: `transition: background` giữa hai gradient nhảy ở cả ba trình duyệt; `text-shadow` lộ ra trong chữ gradient còn `drop-shadow()` thì không; `border-area` dùng được ở Chrome 150 và Safari 18.2, chưa có ở Firefox 155; xanh dương và vàng gặp nhau ở xanh nhạt trong OKLab chứ không phải xanh lá.
+- *Lớp phủ:* đen phải đặc 42%, 54% hoặc 65% thì chữ trắng đạt 3:1, 4,5:1, 7:1 trên cả ảnh trắng (`solidFor`, test đòi bớt 1% là trượt).
+- *Nút:* "Deepen" làm nền đậm hơn dưới chữ trắng, nhạt hơn dưới chữ đen, nên chữ luôn dễ đọc hơn lúc đầu. Mẫu "Under the pointer" trên trang và nút thật khi rê chuột là một (có test).
+- *Tailwind:* class cho bản 4 và bản 3, đã so từng điểm ảnh với chính Tailwind 4.3.3 và 3.4.19 trên 200 tổ hợp, lệch 0. Màu của bản 4 rộng hơn một mã hex giữ được, nên bộ đổi nhận ra tên màu qua mã hex giống hệt (`convert-class.ts`). Góc tới góc (`to top right`) giữ nguyên cả hai chiều.
+- *Mã chép ra cũng chạy trên trình duyệt cũ:* viền có bên trong đặc từng mất cả nền ở trình duyệt trước 2023 vì `var()` trong dòng mới làm hỏng cả khai báo; giờ chỉ còn một dòng, viết bằng từng bước màu.
+- *Mỗi trang chỉ tải máy của nó* (`makers.tsx`, `next/dynamic`): cả tám máy trong một route thì trang nào cũng nặng 79 KB, giờ 47 đến 62. `weight.spec.ts` đếm cả những file trang gọi trước bằng `<link rel="preload">`. Phần tới sau nên chữ gõ sớm được giữ bằng `useEarlyText`, giờ nhận cả `textarea`.
+- *"Goes well with"* (`src/data/also.ts`): ba lối đi sang trang của công cụ khác, hai chiều, có test là trang nào cũng tồn tại.
+- Test: `e2e/css-gradient-pages.spec.ts`. Ảnh chia sẻ: `npm run images -- css-gradient` phóng to chính hình nhỏ trong link giữa các trang (`data-thumb`).
+
 **Trang CSS font size checker, và px sang rem cho cả file** (22/12): trang con thứ 15 của Type scale. Dán CSS thì thấy mọi cỡ chữ và cỡ nào quá gần nhau; nút "Put them on a scale" mang đoạn CSS đó sang công cụ (`passText`, cùng tab, xoá ngay khi đọc). Có một đoạn dán vào console để đếm cỡ chữ của trang đang chạy (test chạy thật đoạn đó), và bảng số cỡ chữ của 11 stylesheet nổi tiếng, đếm bằng chính bộ đọc của mình (`STYLESHEETS` trong `src/data/type-systems.ts`; đổi bộ đọc thì đếm lại). Hai trang PX to REM và REM to PX thêm phần đổi cả một file (`convertUnits` trong `css-units.ts`): chuỗi, địa chỉ, chú thích, tên class để nguyên; mặc định viền, bo góc, bóng và nét 1px ở lại px. Trong media query 1rem luôn là 16px, trong container query là cỡ chữ của trang: đã hỏi thẳng Chromium.
 
 **Ảnh chia sẻ cho bốn trang `/for/`** (22/12): tên trang cạnh ảnh của sáu công cụ đầu, vẽ từ chính trang đó (`npm run images -- for`), thay cho `/og.jpg` dùng chung. Tiện thể thấy hai test mở `/for/ui`, một địa chỉ đã không còn: giờ chúng đòi mã 200.
@@ -181,6 +191,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #36 (đã deploy 21/12; Lighthouse `/` Perf 90, `/gradients` và `/gradients/aurora-gradient` 100 cả bốn):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 
 ## Lỗi đã gặp và cách làm rút ra
+
+**WebKit trên Linux tự sập tiến trình mạng** (23/12): test đi qua nhiều trang lúc đỏ lúc xanh, khi thì "WebKit encountered an internal error", khi thì bấm link mà trang đứng yên. Log của trình duyệt (`DEBUG=pw:browser`) nói `malloc_consolidate(): unaligned fastbin chunk`: rời trang lúc Next còn tải trước các trang sau link thì khoảng một phần trăm số lần tiến trình mạng chết. Đo: 4 lần sập trong 329 trang; chặn các lượt tải trước thì 0 trong 360. Kéo dài `keepAliveTimeout` của server không giúp gì. Safari thật dùng phần mạng khác. Test nào đi qua nhiều trang thì gọi `settled(page)` (`e2e/settled.ts`) trước khi rời trang: 40 lần liền đều xanh, trước đó 36 lần đỏ 5.
 
 **Trang trên điện thoại cuộn ngang được 4px** (23/12): vùng chạm vô hình (`::after`) của chấm màu cuối thanh thò qua mép phải, làm cả trang rộng ra. Khung vẽ của mọi công cụ dưới 1024px giờ có `overflow-x: clip` (`layout.canvas`), nên không thứ gì đặt sát mép kéo rộng được trang. Đo bằng `document.documentElement.scrollWidth`; không phần tử nào có `right` lớn hơn màn hình thì nghi phần tử giả.
 

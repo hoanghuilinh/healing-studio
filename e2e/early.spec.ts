@@ -29,3 +29,16 @@ test('a colour typed into a conversion page before its script is there is conver
   await expect(main.locator('output')).toHaveText('rgb(194 24 91)');
   await expect(field).toHaveValue('#C2185B');
 });
+
+test('words and a colour typed into a gradient page before its script is there are in the gradient', async ({ page }) => {
+  const go = await holdScripts(page);
+  await page.goto('/tools/css-gradient/gradient-text', { waitUntil: 'commit' });
+  const main = page.getByRole('main'), words = main.getByRole('textbox', { name: 'Your words' }), code = main.getByRole('region', { name: 'CSS code' });
+  await words.fill('Nine lives');
+  await main.getByRole('textbox', { name: 'First color, in any format' }).fill('teal');
+  await expect(main.getByText('Nine lives', { exact: true })).toHaveCount(0);
+  go();
+  await expect(main.getByText('Nine lives', { exact: true })).toHaveCount(2); // on a light page and on a dark one
+  await expect(code).toContainText('#008080');
+  await expect(words).toHaveValue('Nine lives');
+});

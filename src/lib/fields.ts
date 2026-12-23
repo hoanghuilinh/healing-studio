@@ -27,7 +27,7 @@ export const wholeInView = (e: FocusEvent) => { if (e.target.matches('.tool-pane
  * What was typed into a field of a finished page before its script arrived: the page shows it and
  * knows nothing of it. Hands it over once, when the field comes to life.
  */
-export function useEarlyText(fieldRef: RefObject<HTMLInputElement | null>, take: (text: string) => void) {
+export function useEarlyText(fieldRef: RefObject<Field | null>, take: (text: string) => void) {
   const handOver = useEffectEvent(() => { const field = fieldRef.current; if (field && field.value !== field.defaultValue) take(field.value); });
   useEffect(() => { handOver(); }, []);
 }
