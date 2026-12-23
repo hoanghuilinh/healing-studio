@@ -6,8 +6,8 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 
 ## A. Công cụ gradient: `/tools/gradient`
 
-1. **Mở trang:** hiện trong khoảng 3 giây, không trắng màn hình. Ảnh ở trên, 3 tab Style, Colours, Adjust ở dưới, hàng nút có Export dưới đáy.
-2. **Cuộn:** cuộn xuống trong tab Style, ảnh và 3 tab vẫn dính ở trên. Bấm tab Colours: bảng mở ở đầu; bấm lại Style: về đúng chỗ vừa rời (*).
+1. **Mở trang:** hiện trong khoảng 3 giây, không trắng màn hình. Ảnh ở trên, 3 tab Style, Colors, Adjust ở dưới, hàng nút có Export dưới đáy.
+2. **Cuộn:** cuộn xuống trong tab Style, ảnh và 3 tab vẫn dính ở trên. Bấm tab Colors: bảng mở ở đầu; bấm lại Style: về đúng chỗ vừa rời (*).
 3. **Chuyển động:** bấm Play ngay dưới ảnh (bản cũ: trên ảnh). Gradient chạy mượt, máy không nóng nhanh. Bấm Speed để đổi tốc độ.
 4. **Kéo vòng màu:** kéo một vòng trên ảnh, vòng theo ngón tay, trang không cuộn theo. Chạm (không kéo) vào vòng: bảng chọn màu mở ra, không bị che khuất ngoài màn hình.
 5. **Đổi kiểu:** chọn lần lượt Flow, Aurora, Glassy, Skyline, Glint, Rang, Melt, Kasane. Kiểu nào trắng hoặc đen thì ghi tên.

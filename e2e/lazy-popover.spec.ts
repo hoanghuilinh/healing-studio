@@ -37,7 +37,7 @@ test('menus that load late: on a slow connection only the last one opens, and no
   await page.goto('/tools/glass');
   await page.getByRole('button', { name: 'Save and share' }).waitFor();
   await page.route('**/*.js', async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue(); });
-  const colour = page.getByRole('button', { name: /Light mode colour/ });
+  const colour = page.getByRole('button', { name: /Light mode color/ });
   await colour.click();
   await expect(colour).toHaveAttribute('aria-busy', 'true');
   await page.getByRole('button', { name: 'Save and share' }).click();
@@ -48,7 +48,7 @@ test('menus that load late: on a slow connection only the last one opens, and no
 test('menus that load late: a picker that comes late leaves the text field alone', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/tools/color-scale');
-  const swatch = page.getByRole('button', { name: /^Change / }).first(), name = page.getByRole('textbox', { name: 'Name of colour 1' });
+  const swatch = page.getByRole('button', { name: /^Change / }).first(), name = page.getByRole('textbox', { name: 'Name of color 1' });
   await swatch.waitFor();
   await page.route('**/*.js', async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue(); });
   await swatch.click();

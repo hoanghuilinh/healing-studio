@@ -13,20 +13,20 @@ async function save(page: Page) {
 }
 const cssOf = (text: string) => Object.fromEntries([...text.matchAll(/--([a-z0-9-]+): (#[0-9A-F]{6});/g)].map((m) => [m[1], m[2]]));
 
-test('colour scales: steps keep their promise on any hue; own colour kept or not; every export', async ({ page }) => {
+test('color scales: steps keep their promise on any hue; own color kept or not; every export', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   // Hard ones: a yellow, a pure blue, a pale pink, a near black.
   await page.goto('/tools/color-scale#c=FFD400-0000FF-FFE4EC-101418');
-  await expect(page.getByRole('heading', { level: 1, name: 'Colour scales' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Color scales' })).toBeVisible();
   await expect(page).toHaveURL(/\/tools\/color-scale$/);
 
   // Kept: each colour is in its own scale, untouched.
   const kept = Object.values(cssOf((await save(page)).text));
   for (const hex of ['#FFD400', '#0000FF', '#FFE4EC', '#101418']) expect(kept).toContain(hex);
 
-  await page.getByRole('checkbox', { name: /Keep my colour/ }).uncheck();
+  await page.getByRole('checkbox', { name: /Keep my color/ }).uncheck();
   const css = await save(page);
-  expect(css.name).toBe('colour-scales.css');
+  expect(css.name).toBe('color-scales.css');
   const all = cssOf(css.text);
   expect(Object.keys(all)).toHaveLength(5 * 11);
   for (const [name, hex] of Object.entries(all)) {
@@ -41,7 +41,7 @@ test('colour scales: steps keep their promise on any hue; own colour kept or not
   expect((await save(page)).text).toMatch(/@theme \{\n {2}--color-[a-z]+-50: oklch\(/);
   await format.getByRole('button', { name: 'Tokens' }).click();
   const tokens = await save(page);
-  expect(tokens.name).toBe('colour-scales.tokens.json');
+  expect(tokens.name).toBe('color-scales.tokens.json');
   const { neutral } = JSON.parse(tokens.text);
   expect(neutral.$type).toBe('color');
   expect(neutral['600'].$value.hex).toBe(all['neutral-600'].toLowerCase());
@@ -49,16 +49,16 @@ test('colour scales: steps keep their promise on any hue; own colour kept or not
   expect((await save(page)).text.match(/<rect /g)).toHaveLength(55);
 });
 
-test('colour scales: add, name, remove and undo; contrast on other grounds; the draft comes back', async ({ page }) => {
+test('color scales: add, name, remove and undo; contrast on other grounds; the draft comes back', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/color-scale');
-  const list = page.getByRole('list', { name: 'Your colours' });
+  const list = page.getByRole('list', { name: 'Your colors' });
   await expect(list.getByRole('listitem')).toHaveCount(2);
-  await expect(page.getByRole('group', { name: 'blue scale' })).toContainText('your colour is 600');
+  await expect(page.getByRole('group', { name: 'blue scale' })).toContainText('your color is 600');
 
   // Two colours may ask for the same name: each still gets its own.
-  await page.getByRole('textbox', { name: 'Name of colour 1' }).fill('My Brand');
-  await page.getByRole('textbox', { name: 'Name of colour 2' }).fill('my brand');
+  await page.getByRole('textbox', { name: 'Name of color 1' }).fill('My Brand');
+  await page.getByRole('textbox', { name: 'Name of color 2' }).fill('my brand');
   await expect(page.getByRole('group', { name: 'my-brand scale' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'my-brand-2 scale' })).toBeVisible();
 
@@ -72,7 +72,7 @@ test('colour scales: add, name, remove and undo; contrast on other grounds; the 
   await page.getByRole('group', { name: 'Text on' }).getByRole('button', { name: 'Black' }).click();
   await expect(row).toContainText('Not for text');
 
-  await page.getByRole('button', { name: 'Add colour' }).click();
+  await page.getByRole('button', { name: 'Add color' }).click();
   await expect(list.getByRole('listitem')).toHaveCount(3);
   await page.getByRole('button', { name: 'Remove my-brand-2' }).click();
   await expect(list.getByRole('listitem')).toHaveCount(2);
@@ -81,25 +81,25 @@ test('colour scales: add, name, remove and undo; contrast on other grounds; the 
 
   await page.reload();
   await expect(list.getByRole('listitem')).toHaveCount(3);
-  await expect(page.getByRole('group', { name: 'my-brand scale' })).toContainText('your colour is 500');
+  await expect(page.getByRole('group', { name: 'my-brand scale' })).toContainText('your color is 500');
 });
 
-test('colour scales: in an interface, and which text is hard to read', async ({ page }) => {
+test('color scales: in an interface, and which text is hard to read', async ({ page }) => {
   await page.goto('/tools/color-scale#c=8F70A5');
   await page.getByRole('button', { name: 'In an interface' }).click();
   await expect(page.getByRole('img', { name: 'Sample interface, dark' })).toBeAttached();
   // This purple is step 600 but only 4.1:1 against white: said, and fixed by letting the step move.
   await expect(page.getByText(/button label, light \(4\.1:1\)/)).toBeVisible();
-  await page.getByRole('checkbox', { name: /Keep my colour/ }).uncheck();
+  await page.getByRole('checkbox', { name: /Keep my color/ }).uncheck();
   await expect(page.getByText('All text here can be read.')).toBeVisible();
 });
 
-test('colour scales: roles in light and dark, and in every export', async ({ page }) => {
+test('color scales: roles in light and dark, and in every export', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/color-scale#c=8F70A5');
   await page.getByRole('button', { name: 'Roles', exact: true }).click();
   await expect(page.getByText(/^Hard to read: on-primary, light \(4\.1:1\)\./)).toBeVisible();
-  await page.getByRole('checkbox', { name: /Keep my colour/ }).uncheck();
+  await page.getByRole('checkbox', { name: /Keep my color/ }).uncheck();
   await expect(page.getByText('Every role can be read.')).toBeVisible();
   await expect(page.getByRole('row', { name: /^primary-soft/ })).toContainText('100');
 
@@ -132,18 +132,18 @@ test('colour scales: roles in light and dark, and in every export', async ({ pag
   await expect(page.getByRole('checkbox', { name: /Export roles/ })).toBeChecked();
 });
 
-test('colour scales: the image palette sends its colours over', async ({ page }) => {
+test('color scales: the image palette sends its colors over', async ({ page }) => {
   await page.goto('/tools/image-palette');
-  await expect(page.getByRole('list', { name: 'Colours' }).getByRole('listitem')).toHaveCount(6);
+  await expect(page.getByRole('list', { name: 'Colors' }).getByRole('listitem')).toHaveCount(6);
   const panels = page.getByRole('group', { name: 'Panels' });
   if (await panels.isVisible()) await panels.getByRole('button', { name: 'Palette' }).click();
-  await page.getByRole('link', { name: 'Make colour scales' }).click();
+  await page.getByRole('link', { name: 'Make color scales' }).click();
   await expect(page).toHaveURL(/\/tools\/color-scale$/);
-  await expect(page.getByRole('list', { name: 'Your colours' }).getByRole('listitem')).toHaveCount(6);
+  await expect(page.getByRole('list', { name: 'Your colors' }).getByRole('listitem')).toHaveCount(6);
 });
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`colour scales: no axe violations, ${theme}`, async ({ page, browserName }) => {
+  test(`color scales: no axe violations, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -159,7 +159,7 @@ for (const theme of ['light', 'dark'] as const) {
     expect(violations.map((v) => `1280 roles ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.setViewportSize({ width: 375, height: 812 });
     const panels = page.getByRole('group', { name: 'Panels' });
-    for (const name of ['Contrast', 'Export', 'Colours']) {
+    for (const name of ['Contrast', 'Export', 'Colors']) {
       await panels.getByRole('button', { name }).click();
       await expect(page.getByRole('heading', { name, level: 2, exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
@@ -169,10 +169,10 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('colour scales: accents become plain letters, and a colour called Role keeps its scale', async ({ page }) => {
+test('color scales: accents become plain letters, and a color called Role keeps its scale', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/tools/color-scale');
-  const name = page.getByRole('textbox', { name: 'Name of colour 1' });
+  const name = page.getByRole('textbox', { name: 'Name of color 1' });
   await name.fill('Đỏ tươi');
   await expect(page.getByRole('region', { name: 'CSS code' })).toContainText('--do-tuoi-500:');
   await name.fill('Role');

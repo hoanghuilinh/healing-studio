@@ -80,7 +80,7 @@ const CODES: { id: CodeKind; label: string; ext: string; text: string }[] = [
   { id: 'css', label: 'CSS', ext: 'css', text: '' },
   { id: 'html', label: 'HTML', ext: 'html', text: 'A ready web page: the gradient fills the window, picture included, nothing else to host.' },
   { id: 'react', label: 'React', ext: 'tsx', text: 'One component with no dependencies. It paints the gradient as a background and holds whatever you put inside it.' },
-  { id: 'json', label: 'JSON', ext: 'json', text: 'The design as data: style, dials, and every colour in hex, RGB and OKLCH, with a link to open it again.' },
+  { id: 'json', label: 'JSON', ext: 'json', text: 'The design as data: style, dials, and every color in hex, RGB and OKLCH, with a link to open it again.' },
 ];
 
 /** The picture to make: `name` is without its extension. */
@@ -235,7 +235,7 @@ export function ExportDialog(p: Props) {
             </div>
             {isPng && p.png16 === 'ready' && (
               <fieldset className="flex items-center justify-between gap-3 max-[20rem]:flex-col max-[20rem]:items-stretch">
-                <legend className="sr-only">Colour depth</legend>
+                <legend className="sr-only">Color depth</legend>
                 <span className="text-sm">
                   Depth
                   <span className="block text-xs text-muted-foreground">

@@ -26,7 +26,7 @@ test('image palette pages: settings the tool accepts, pictures, sitemap and 404'
   expect((await request.get('/tools/image-palette/nothing')).status()).toBe(404);
 });
 
-test('image palette pages: the tool opens on the picture and finds the colours on the page', async ({ page, browserName }) => {
+test('image palette pages: the tool opens on the picture and finds the colors on the page', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   for (const p of PALETTE_PAGES) {
     await page.goto(`/tools/image-palette/${p.slug}`);
@@ -40,7 +40,7 @@ test('image palette pages: the tool opens on the picture and finds the colours o
   }
 });
 
-test('image palette: a flat logo gives its own colours, not the blends along its edges', async ({ page }) => {
+test('image palette: a flat logo gives its own colors, not the blends along its edges', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/tools/image-palette?template=logo-color-extractor&look=0');
   const svg = (inside: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 30" width="900" height="300">${inside}</svg>`);
@@ -52,7 +52,7 @@ test('image palette: a flat logo gives its own colours, not the blends along its
   await expect.poll(async () => (await found.allTextContents()).sort()).toEqual(['#1E3A8A', '#FFFFFF']);
 });
 
-test('image palette: thin outlines and palettes of single pixels keep their colours', async ({ page }) => {
+test('image palette: thin outlines and palettes of single pixels keep their colors', async ({ page }) => {
   await page.goto('/tools/image-palette');
   const found = page.locator('.stage-ring-label em');
   const add = (name: string, mimeType: string, buffer: Buffer) => page.locator('input[type=file]').setInputFiles({ name, mimeType, buffer });
@@ -71,7 +71,7 @@ test('image palette: thin outlines and palettes of single pixels keep their colo
   await expect.poll(async () => (await found.allTextContents()).sort()).toEqual(row);
 });
 
-test('image palette: the same colours when the browser cannot start a worker', async ({ page, browserName }) => {
+test('image palette: the same colors when the browser cannot start a worker', async ({ page, browserName }) => {
   await page.addInitScript(() => { Object.defineProperty(window, 'Worker', { value: class { constructor() { throw new Error('blocked'); } } }); });
   const p = PALETTE_PAGES[0];
   await page.goto(`/tools/image-palette?template=${p.slug}&look=0`);

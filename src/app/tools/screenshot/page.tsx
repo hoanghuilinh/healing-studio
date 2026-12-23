@@ -31,7 +31,7 @@ const FAQ = [
   { q: 'Can I make a share card or banner?', a: 'Yes. Switch to Social image, add your logo (SVG, PNG or JPG), a title and a line under it. Sizes include the 1200×630 share card, the X header, the LinkedIn cover and the YouTube banner.' },
   { q: 'Which sizes can I export?', a: 'Dribbble 1600×1200, X post 1600×900, LinkedIn post 1200×627, square 1080×1080 and story 1080×1920 for screenshots; share card, X header, LinkedIn cover, YouTube banner and square for social images.' },
   { q: 'Is there a watermark?', a: 'No. You can add a small "Made with Healing Studio" label if you like, but it is off unless you choose it.' },
-  { q: 'Is it free?', a: 'Yes, free with no sign-up, and open source under the MIT licence.' },
+  { q: 'Is it free?', a: 'Yes, free with no sign-up, and open source under the MIT license.' },
 ];
 
 export default function ScreenshotPage() {

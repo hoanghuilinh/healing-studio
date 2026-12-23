@@ -101,10 +101,10 @@ export function DesignKitTool() {
   const partsPanel = (
     <div className="flex flex-col gap-6">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Parts</h2>
-      <Part title="Colours" tool="Colour scales" href="/tools/color-scale" own={!!own.colour}>
+      <Part title="Colors" tool="Color scales" href="/tools/color-scale" own={!!own.colour}>
         <ColourField label="Main" hex={main} onChange={(colour) => update({ colour })} />
-        <p className="text-xs text-muted-foreground">{buttonNote(main, light, dark, 'colour')}</p>
-        <Chips label="Colours" value={now.colour} options={mine(own.colour, COLOURS)} onChange={(colour) => update({ colour })} />
+        <p className="text-xs text-muted-foreground">{buttonNote(main, light, dark)}</p>
+        <Chips label="Colors" value={now.colour} options={mine(own.colour, COLOURS)} onChange={(colour) => update({ colour })} />
       </Part>
       <Part title="Type" tool="Type scale" href="/tools/type-scale" own={!!own.type}>
         <Chips label="Type" value={now.type ?? 'none'} options={[{ id: 'none', label: 'None' }, ...mine(own.type, SIZES)]} onChange={(type) => update({ type })} />

@@ -40,7 +40,7 @@ test('design kit pages: the tool opens on the same file as the page shows', asyn
   }
 });
 
-test('design kit: the shadcn/ui file has every name shadcn/ui reads, and text on each colour reads', () => {
+test('design kit: the shadcn/ui file has every name shadcn/ui reads, and text on each color reads', () => {
   const blocks = (css: string) => [':root {', '.dark {'].map((s) => block(css, s));
   const theirs = blocks(readFileSync('src/app/globals.css', 'utf8'));
   for (const c of COLOURS) {
@@ -57,7 +57,7 @@ test('design kit: the shadcn/ui file has every name shadcn/ui reads, and text on
   }
 });
 
-test('design kit: the two daisyUI themes are whole, and text on each colour reads', () => {
+test('design kit: the two daisyUI themes are whole, and text on each color reads', () => {
   const filled = ['primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error'];
   // Every name a theme of daisyUI 5 has.
   const names = [...['100', '200', '300', 'content'].map((n) => `color-base-${n}`), ...filled.flatMap((n) => [`color-${n}`, `color-${n}-content`]), 'radius-selector', 'radius-field', 'radius-box', 'size-selector', 'size-field', 'border', 'depth', 'noise'];
@@ -81,7 +81,7 @@ test('design kit: the two daisyUI themes are whole, and text on each colour read
   expect(bySystem).toContain('prefersdark: true;');
 });
 
-test('design kit: text reads on every colour of the Bootstrap file, quiet text and links too', () => {
+test('design kit: text reads on every color of the Bootstrap file, quiet text and links too', () => {
   for (const colour of BRANDS) {
     const css = kitCode(kitOf({ ...KIT_PAGES[0].looks[0].set, colour }, NOTHING), 'bootstrap');
     const day = block(css, ':root,\n[data-bs-theme=light] {'), night = { ...day, ...block(css, '[data-bs-theme=dark] {') };
@@ -132,7 +132,7 @@ function run(code: string) {
   return new Function(...Object.keys(given), `${body}\nreturn { theme, resolver: typeof resolver === 'undefined' ? null : resolver };`)(...Object.values(given));
 }
 
-test('design kit: the Material UI theme is plain JavaScript, whole, and its text reads on every colour', () => {
+test('design kit: the Material UI theme is plain JavaScript, whole, and its text reads on every color', () => {
   for (const colour of BRANDS) {
     const code = kitCode(kitOf({ ...KIT_PAGES[0].looks[0].set, colour }, NOTHING), 'mui'), { theme } = run(code);
     // Next.js takes a theme with functions in it only from a file that says so first.
@@ -156,7 +156,7 @@ test('design kit: the Material UI theme is plain JavaScript, whole, and its text
   expect(theme.components.MuiCssBaseline.styleOverrides['@media (prefers-color-scheme: dark)'][':root']['--focus']).toMatch(/^#/);
 });
 
-test('design kit: the Mantine theme has ten shades of each colour, and text reads on them in both modes', () => {
+test('design kit: the Mantine theme has ten shades of each color, and text reads on them in both modes', () => {
   for (const colour of BRANDS) {
     const kit = kitOf({ ...KIT_PAGES[0].looks[0].set, colour }, NOTHING), code = kitCode(kit, 'mantine'), { theme, resolver } = run(code), { colors } = theme;
     expect(code.startsWith(`'use client';`)).toBe(true);

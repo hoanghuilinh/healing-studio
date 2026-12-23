@@ -66,7 +66,7 @@ export const KIT_PAGES: KitPage[] = [
     steps: [type, 'Look at it in light and in dark, and press Copy.', 'In your main CSS file, paste it in place of the lines that load Tailwind and daisyUI.', 'Dark mode is on with data-theme="dark" on the html element. The design kit has the same file for the system setting.'],
     faq: [
       exact,
-      { q: 'What are secondary and accent when I have one brand color?', a: 'Secondary is a grey that goes with your color, and accent is a deeper shade of it. If you have more colors, make a scale of each in Colour scales: the design kit then takes the second and the third for them.' },
+      { q: 'What are secondary and accent when I have one brand color?', a: 'Secondary is a gray that goes with your color, and accent is a deeper shade of it. If you have more colors, make a scale of each in Color scales: the design kit then takes the second and the third for them.' },
       { q: 'What about a bright color, such as yellow?', a: 'It works as a fill, with black text on it: btn-primary, badge-primary, bg-primary. As text it is too pale on white, and daisyUI has one name for both, so leave out link-primary and btn-outline.' },
       { q: 'Can I keep other daisyUI themes too?', a: 'Yes. Write their names in place of false, such as themes: nord, dim. Your light and dark stay as they are.' },
       { q: 'Does it work with daisyUI 4?', a: 'No. Version 4 keeps its themes in tailwind.config.js. This file is for version 5, which goes with Tailwind 4.' },
@@ -82,7 +82,7 @@ export const KIT_PAGES: KitPage[] = [
     faq: [
       exact,
       { q: 'Do I need Sass?', a: 'No. Bootstrap 5.3 reads CSS variables, and this file sets them. Where Bootstrap has a color written into its rules, as in buttons, it has those rules too. If you build Bootstrap yourself, load this file after yours.' },
-      { q: 'Why is the secondary button so quiet?', a: 'So that the main one stands out. The solid grey of Bootstrap looks as important as the button beside it. If you want a solid one, take btn-dark.' },
+      { q: 'Why is the secondary button so quiet?', a: 'So that the main one stands out. The solid gray of Bootstrap looks as important as the button beside it. If you want a solid one, take btn-dark.' },
       { q: 'White text does not read on my color. What do I do?', a: 'Write text-bg-primary in place of bg-primary text-white. It brings the text color that reads on yours, black on a yellow and white on a navy.' },
       { q: 'Does it work with Bootstrap 4, or 5.2?', a: 'No. Dark mode and many of the variables came with 5.3.' },
     ],

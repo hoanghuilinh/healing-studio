@@ -72,7 +72,7 @@ function settle(raw: Raw[], blend: Blend, notes: string[]): Stop[] {
   if (set.stops[0].at < 0) stops.unshift(colourAt(set, 0));
   if (set.stops[set.stops.length - 1].at > 100) stops.push(colourAt(set, 100));
   if (stops.length === 1) stops = [{ ...stops[0], at: 0 }, { ...stops[0], at: 100 }];
-  if (stops.length > MAX_STOPS) notes.push(`It had ${stops.length} colours. The ${MAX_STOPS} that shape it most are kept.`);
+  if (stops.length > MAX_STOPS) notes.push(`It had ${stops.length} colors. The ${MAX_STOPS} that shape it most are kept.`);
   while (stops.length > MAX_STOPS) {
     // The one that its neighbours stand in for best goes.
     const lost = stops.slice(1, -1).map((s, i) => {
@@ -84,12 +84,12 @@ function settle(raw: Raw[], blend: Blend, notes: string[]): Stop[] {
   return stops.map((s) => ({ ...s, at: Math.round(s.at * 10) / 10 }));
 }
 
-const VARIABLE = 'It has a variable in it, such as var(--brand). Put the colour itself in its place.';
+const VARIABLE = 'It has a variable in it, such as var(--brand). Put the color itself in its place.';
 function one(shape: Shape, old: boolean, body: string): Found | Problem {
   const args = parts(body, ','), notes: string[] = [];
   const g: Gradient = { shape, angle: shape === 'linear' ? 180 : 0, x: 50, y: 50, circle: false, blend: 'srgb', soft: false, stops: [] };
   let corner = false;
-  if (!args.length) return { problem: 'There are no colours in it.' };
+  if (!args.length) return { problem: 'There are no colors in it.' };
   if (args.some((a) => NEWER.test(a))) g.blend = 'oklab';
   const head = parts(args[0], ' ');
   if (!readAny(args[0]) && !readAny(head[0])) {
@@ -98,7 +98,7 @@ function one(shape: Shape, old: boolean, body: string): Found | Problem {
     const blend = head.indexOf('in');
     if (blend >= 0) {
       const [, space] = head.splice(blend, 2);
-      if (/longer|shorter|increasing|decreasing/.test(head[blend] ?? '')) { const [turn] = head.splice(blend, 2); if (turn !== 'shorter') notes.push('It goes the long way round the colour wheel. Here it takes the short way.'); }
+      if (/longer|shorter|increasing|decreasing/.test(head[blend] ?? '')) { const [turn] = head.splice(blend, 2); if (turn !== 'shorter') notes.push('It goes the long way round the color wheel. Here it takes the short way.'); }
       if (!Object.hasOwn(SPACES, space)) return { problem: `The blend "${space}" is not known.` };
       g.blend = SPACES[space];
       if (space !== g.blend) notes.push(`Blended in ${space.toUpperCase()}. The nearest here is ${g.blend === 'srgb' ? 'Classic' : g.blend === 'oklab' ? 'Even' : 'Vivid'}.`);
@@ -115,15 +115,15 @@ function one(shape: Shape, old: boolean, body: string): Found | Problem {
       const at = head.indexOf('at');
       if (at >= 0) {
         const [x, y] = centre(head.splice(at).slice(1));
-        if (Number.isNaN(x) || Number.isNaN(y)) notes.push('Its centre is given in px, which depends on the size of the box. It is in the middle now.');
-        else if (x < 0 || x > 100 || y < 0 || y > 100) notes.push('Its centre lies outside the box. It is on the edge now.');
+        if (Number.isNaN(x) || Number.isNaN(y)) notes.push('Its center is given in px, which depends on the size of the box. It is in the middle now.');
+        else if (x < 0 || x > 100 || y < 0 || y > 100) notes.push('Its center lies outside the box. It is on the edge now.');
         const near = (v: number) => (Number.isNaN(v) ? 50 : Math.min(100, Math.max(0, Math.round(v * 10) / 10)));
         [g.x, g.y] = [near(x), near(y)];
       }
       if (shape === 'conic') { const i = head.indexOf('from'), a = i < 0 ? 0 : degrees(head[i + 1] ?? ''); if (a === null) return { problem: `"${head.join(' ')}" is not a direction.` }; g.angle = whole(a); }
       else {
         g.circle = head.includes('circle') || (head.length === 1 && /^[\d.]+(px|r?em)$/.test(head[0]));
-        if (head.some((w) => !['circle', 'ellipse', 'farthest-corner'].includes(w))) notes.push('A size of its own is not kept: it reaches the farthest corner. Move the last colour to bring it in.');
+        if (head.some((w) => !['circle', 'ellipse', 'farthest-corner'].includes(w))) notes.push('A size of its own is not kept: it reaches the farthest corner. Move the last color to bring it in.');
       }
     }
   }
@@ -136,13 +136,13 @@ function one(shape: Shape, old: boolean, body: string): Found | Problem {
     if (at.some((w) => place(w) === null)) lengths = true;
     if (!name && at.length === 1 && raw.length) { raw.push({ hex: '#000000', alpha: 100, at: place(at[0]), half: true }); continue; }
     const colour = readAny(name)?.colour;
-    if (!colour) return { problem: /var\(/.test(name) ? VARIABLE : `"${name || arg}" is not a colour that can be read.` };
+    if (!colour) return { problem: /var\(/.test(name) ? VARIABLE : `"${name || arg}" is not a color that can be read.` };
     raw.push(rawOf(colour, at[0] ? place(at[0]) : null));
     if (at[1]) raw.push(rawOf(colour, place(at[1])));
   }
   if (raw[raw.length - 1]?.half) raw.pop();
-  if (!raw.length) return { problem: 'There are no colours in it.' };
-  if (lengths) notes.push('Places in px depend on the size of the box. Those colours are spread evenly now.');
+  if (!raw.length) return { problem: 'There are no colors in it.' };
+  if (lengths) notes.push('Places in px depend on the size of the box. Those colors are spread evenly now.');
   return { gradient: { ...g, stops: settle(raw, g.blend, notes) }, notes, ...(corner && { corner }) };
 }
 
@@ -175,12 +175,12 @@ function classes(text: string): Found | Problem | null {
     if (!name) { if (as !== 'via' && way) raw.push({ hex: '#FFFFFF', alpha: 0, at: at ?? (i ? 100 : 0) }); continue; }
     if (name.includes('(--')) return { problem: VARIABLE };
     const [, free, share] = /^(?:\[(.+?)\]|[a-z\d-]+)(?:\/\[?([\d.]+)%?\]?)?$/.exec(name) ?? [], said = (free ?? name.split('/')[0]).replaceAll('_', ' '), colour = readAny(said)?.colour;
-    if (!colour) return { problem: `"${as}-${name}" is not a colour of Tailwind.` };
+    if (!colour) return { problem: `"${as}-${name}" is not a color of Tailwind.` };
     if (share || NEWER.test(said) || /-\d+$/.test(said)) newer = true;
     raw.push(rawOf({ ...colour, a: share ? colour.a * (Number(share) / 100) : colour.a }, at));
   }
-  if (raw.length < 2) return { problem: 'There are no colours in it.' };
-  if (/\bbg-gradient-to-/.test(text)) { if (/\b(?:from|via|to)-[a-z]+-\d{2,3}\b/.test(text)) notes.push('These are the colours of Tailwind 4, a little stronger than those of version 3.'); }
+  if (raw.length < 2) return { problem: 'There are no colors in it.' };
+  if (/\bbg-gradient-to-/.test(text)) { if (/\b(?:from|via|to)-[a-z]+-\d{2,3}\b/.test(text)) notes.push('These are the colors of Tailwind 4, a little stronger than those of version 3.'); }
   else if (newer && !/\bin [a-z]/.test(way?.head ?? 'in oklab')) g.blend = 'oklab'; // as a browser blends them when nothing is said
   return { gradient: { ...g, stops: settle(raw, g.blend, notes) }, notes, ...(corner && { corner }) };
 }

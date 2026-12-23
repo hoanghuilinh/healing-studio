@@ -42,12 +42,12 @@ function Ring({ g, onChange }: { g: Gradient; onChange: (patch: Partial<Gradient
           {linear && <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 h-0.5 origin-left -translate-y-1/2 rounded-full bg-white/70 shadow-[0_0_0_0.5px_rgb(0_0_0/0.25)]" style={{ width: far, rotate: `${g.angle - 90}deg` }} />}
           <button
             type="button" className={`stage-ring is-center before:absolute before:-inset-3 before:content-[''] ${drag ? 'is-drag' : ''}`} style={{ left: at.x, top: at.y }}
-            aria-label={linear ? `Direction, ${g.angle}°. Arrow keys turn it.` : `Centre, ${g.x}% across and ${g.y}% down. Arrow keys move it.`}
+            aria-label={linear ? `Direction, ${g.angle}°. Arrow keys turn it.` : `Center, ${g.x}% across and ${g.y}% down. Arrow keys move it.`}
             onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(true); }}
             onPointerMove={(e) => { if (drag) follow(e); }}
             onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)} onKeyDown={onKeyDown}
           >
-            <span className="stage-ring-label">{linear ? `${g.angle}°` : 'Centre'}</span>
+            <span className="stage-ring-label">{linear ? `${g.angle}°` : 'Center'}</span>
           </button>
         </>
       )}
@@ -65,7 +65,7 @@ function Banner({ words, colour, x = 0, y = 2 }: { words: string; colour: string
   );
 }
 
-const describe = (g: Gradient) => `${{ linear: 'Linear', radial: 'Radial', conic: 'Conic' }[g.shape]} gradient of ${g.stops.length} colours`;
+const describe = (g: Gradient) => `${{ linear: 'Linear', radial: 'Radial', conic: 'Conic' }[g.shape]} gradient of ${g.stops.length} colors`;
 
 function Picture({ set, g, photo, onChange }: { set: Settings; g: Gradient; photo: string; onChange: (patch: Partial<Gradient>) => void }) {
   const over = set.use === 'overlay', at = over ? standing(g) : null;

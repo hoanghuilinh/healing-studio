@@ -1,5 +1,6 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { plain } from '@/lib/fields';
 import { Icon, type IconName } from './icon';
 
 export interface Command {
@@ -16,7 +17,7 @@ export interface Command {
 }
 
 const match = (c: Command, q: string) => {
-  const hay = `${c.label} ${c.group} ${c.keywords ?? ''}`.toLowerCase();
+  const hay = plain(`${c.label} ${c.group} ${c.keywords ?? ''}`);
   return q.split(/\s+/).every((w) => hay.includes(w));
 };
 
@@ -24,7 +25,7 @@ const match = (c: Command, q: string) => {
 export function CommandPalette({ open, onOpenChange, commands }: { open: boolean; onOpenChange: (open: boolean) => void; commands: Command[] }) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const q = query.trim().toLowerCase();
+  const q = plain(query.trim());
   const shown = useMemo(() => (q ? commands.filter((c) => match(c, q)) : commands), [commands, q]);
   const current = Math.min(active, Math.max(shown.length - 1, 0));
   const groups = useMemo(() => {

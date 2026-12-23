@@ -127,7 +127,7 @@ export function ShadowTool() {
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       <CodeBlock label={f.label} code={code} />
-      <InKit part="shadow" what="these shadows" rest="colours, type and motion" />
+      <InKit part="shadow" what="these shadows" rest="colors, type and motion" />
     </div>
   );
 

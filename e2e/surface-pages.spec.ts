@@ -159,7 +159,7 @@ test('sound pages: play and download on the page, and the tool opens on that sou
   await expect(page.getByRole('button', { name: 'Arcade', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('palette pages: a look opens in the tool as your colour', async ({ page }) => {
+test('palette pages: a look opens in the tool as your color', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/tools/color-scale/green-color-palette');
   await page.getByRole('link', { name: /^#0F766E at step/ }).click();

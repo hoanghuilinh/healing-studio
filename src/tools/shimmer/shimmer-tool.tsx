@@ -107,7 +107,7 @@ export function ShimmerTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Words</h2>
       {reads.light !== null && reads.dark !== null
-        ? <><Reads label="Light mode" ratio={reads.light} /><Reads label="Dark mode" ratio={reads.dark} /><p className="text-xs text-muted-foreground">Measured with and without the light. 4.5:1 is the WCAG AA level for normal text.{set.kind === 'button' ? ' If it falls short, lower the brightness or take a darker colour.' : ''}</p></>
+        ? <><Reads label="Light mode" ratio={reads.light} /><Reads label="Dark mode" ratio={reads.dark} /><p className="text-xs text-muted-foreground">Measured with and without the light. 4.5:1 is the WCAG AA level for normal text.{set.kind === 'button' ? ' If it falls short, lower the brightness or take a darker color.' : ''}</p></>
         : <p className="text-sm text-muted-foreground">A skeleton has no words to read. Keep it faint: it should not draw more attention than what replaces it.</p>}
     </div>
   );

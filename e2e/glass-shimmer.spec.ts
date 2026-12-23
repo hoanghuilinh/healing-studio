@@ -91,7 +91,7 @@ for (const theme of ['light', 'dark'] as const) for (const width of [1280, 375])
   });
 }
 
-test('glass: text reads on every colour once the fill is set, mid tones too', () => {
+test('glass: text reads on every color once the fill is set, mid tones too', () => {
   for (let i = 0; i < 4096; i++) {
     const glass = `#${[i >> 8, (i >> 4) & 15, i & 15].map((n) => (n * 17).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
     const { need } = readingOf(glass, 50), after = readingOf(glass, need);

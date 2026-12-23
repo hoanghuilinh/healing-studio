@@ -65,7 +65,7 @@ for (const theme of ['light', 'dark'] as const) {
     expect(violations.map((v) => `1280 ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
     await page.setViewportSize({ width: 375, height: 812 });
     const panels = page.getByRole('group', { name: 'Panels' });
-    for (const name of ['Picture', 'Texture', 'Export', 'Colour']) {
+    for (const name of ['Picture', 'Texture', 'Export', 'Color']) {
       await panels.getByRole('button', { name }).click();
       await expect(page.getByRole('heading', { name, level: 2, exact: true })).toBeVisible();
       ({ violations } = await axe(page));
@@ -84,7 +84,7 @@ test('image effects: Send to Screenshot studio opens the picture there', async (
   await expect(page.getByText('beach-day-effects, 600×400.')).toBeVisible();
 });
 
-test('image effects: your own colours, in a duotone and in a gradient map', async ({ page }) => {
+test('image effects: your own colors, in a duotone and in a gradient map', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   // A gradient made in the gradient tool, to take colours from.
   await page.addInitScript(() => localStorage.setItem('gs-draft-v1', JSON.stringify({ colours: [{ hex: '#00FF00' }, { hex: '#002200' }, { hex: 5 }] })));
@@ -102,8 +102,8 @@ test('image effects: your own colours, in a duotone and in a gradient map', asyn
 
   // It starts from the pair that was on, and takes any colour from there.
   await page.getByRole('button', { name: 'Your own' }).click();
-  await expect(page.getByRole('button', { name: 'Shadows colour #1B1446' })).toBeVisible();
-  await page.getByRole('button', { name: /^Shadows colour/ }).click();
+  await expect(page.getByRole('button', { name: 'Shadows color #1B1446' })).toBeVisible();
+  await page.getByRole('button', { name: /^Shadows color/ }).click();
   const field = page.getByRole('textbox', { name: /hex/i });
   await field.fill('#FF0000');
   await field.press('Enter');
@@ -115,18 +115,18 @@ test('image effects: your own colours, in a duotone and in a gradient map', asyn
   // Sorted by lightness: the dark one goes to the shadows, though it was second.
   await expect.poll(() => at(0)).toEqual([0, 34, 0]);
   await expect.poll(() => at(1)).toEqual([0, 255, 0]);
-  await expect(page.getByRole('button', { name: 'Remove colour 1' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Add a colour' }).click();
+  await expect(page.getByRole('button', { name: 'Remove color 1' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Add a color' }).click();
   await expect.poll(() => at(1)).toEqual([255, 255, 255]);
 
   // The button that goes away hands on the focus.
-  await page.getByRole('button', { name: 'Remove colour 1' }).press('Enter');
-  await expect(page.getByRole('button', { name: 'Add a colour' })).toBeFocused();
-  await page.getByRole('button', { name: 'Add a colour' }).press('Enter');
+  await page.getByRole('button', { name: 'Remove color 1' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Add a color' })).toBeFocused();
+  await page.getByRole('button', { name: 'Add a color' }).press('Enter');
 
   await page.reload();
   await expect(page.getByRole('button', { name: 'Your own' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Remove colour 3' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove color 3' })).toBeVisible();
   expect((await axe(page)).violations.map((v) => v.id)).toEqual([]);
 });
 
@@ -140,7 +140,7 @@ test('image effects: drawn in a worker so that the page goes on answering, and t
     await toolReady(page);
     await page.locator('input[type=file]').setInputFiles(picture);
     await expect(page.getByText('a, 600×300.')).toBeVisible();
-    for (const name of ['Blur', 'Colour split', 'Halftone']) { await page.getByRole('slider', { name }).focus(); for (const key of ['Home', 'Shift+ArrowRight', 'Shift+ArrowRight']) await page.keyboard.press(key); }
+    for (const name of ['Blur', 'Color split', 'Halftone']) { await page.getByRole('slider', { name }).focus(); for (const key of ['Home', 'Shift+ArrowRight', 'Shift+ArrowRight']) await page.keyboard.press(key); }
     const [file] = await Promise.all([page.waitForEvent('download'), download(page).click()]);
     // The preview of the last step: it stays the same.
     let last = '';
@@ -164,7 +164,7 @@ test('image effects: drawn in a worker so that the page goes on answering, and t
   const [preview, file] = await make();
   expect(page.workers()).toHaveLength(1);
   expect(apart(preview, file)).toBeLessThan(1);
-  expect(Math.max(...file.filter((_, i) => i % 4 === 0)) - Math.min(...file.filter((_, i) => i % 4 === 0)), 'a picture, not one colour').toBeGreaterThan(100);
+  expect(Math.max(...file.filter((_, i) => i % 4 === 0)) - Math.min(...file.filter((_, i) => i % 4 === 0)), 'a picture, not one color').toBeGreaterThan(100);
 
   const same = async (what: string) => {
     const [p2, f2] = await make();

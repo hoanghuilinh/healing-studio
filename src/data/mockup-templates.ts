@@ -2,7 +2,7 @@
 // ?template=<slug>, which picks the scene. Devices are drawn, not photographed: generic shapes,
 // so the pages name no brand.
 const faqCommon = [
-  { q: 'Can I use the mockup for clients and in my portfolio?', a: 'Yes. The device is drawn by Healing Studio, not photographed, so there is no photo licence to check and no credit to give.' },
+  { q: 'Can I use the mockup for clients and in my portfolio?', a: 'Yes. The device is drawn by Healing Studio, not photographed, so there is no photo license to check and no credit to give.' },
   { q: 'Are my designs uploaded?', a: 'No. Everything is drawn in your browser and your pictures never leave your device.' },
 ];
 
@@ -46,7 +46,7 @@ export const MOCKUP_TEMPLATES: MockupTemplate[] = [
   t('poster-mockup', 'poster', 'Poster mockup generator', 'your poster or print in a frame',
     'Your poster, print or artwork in a thin frame with a white mount, turned a little on a gradient wall.',
     'Posters, prints, event artwork and illustration portfolios.',
-    { q: 'Which shape is the poster?', a: '2:3 portrait. Your picture fills it, cropped from the centre.' }),
+    { q: 'Which shape is the poster?', a: '2:3 portrait. Your picture fills it, cropped from the center.' }),
   t('business-card-mockup', 'business-cards', 'Business card mockup', 'two business cards',
     'Two business cards lying at an angle, front and back, with soft shadows on a gradient.',
     'Brand identity presentations, print previews and stationery.',
@@ -54,7 +54,7 @@ export const MOCKUP_TEMPLATES: MockupTemplate[] = [
   t('browser-mockup', 'browser', 'Browser mockup generator', 'your website in a browser window',
     'Your website in a clean browser window, tilted in 3D with a soft shadow on a gradient.',
     'Website showcases, landing pages, blog posts and changelogs.',
-    { q: 'Light or dark window?', a: 'Choose the device colour: Black gives a dark window bar, the others a light one.' }),
+    { q: 'Light or dark window?', a: 'Choose the device color: Black gives a dark window bar, the others a light one.' }),
 ];
 
 export const mockupTemplateBySlug = (slug: string | null | undefined) => MOCKUP_TEMPLATES.find((x) => x.slug === slug);

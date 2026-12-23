@@ -82,10 +82,10 @@ ${vars('dark')}
 
 const grey = { ${TEN.map((s) => `${s}: ${q(step('grey', s))}`).join(', ')} };
 const [sm, md, lg, xl] = ['var(--shadow-sm)', 'var(--shadow-md)', 'var(--shadow-lg)', 'var(--shadow-xl)'];
-/** For coloured words with a tint of the same colour behind them. */
+/** For colored words with a tint of the same color behind them. */
 const deeper = (color = 'primary') => 'var(--mui-palette-' + color + '-dark)';
 ${apart ? `
-// Your colour does not read as text everywhere. So primary is a shade of it that does, and what has words on it takes the colour itself.
+// Your color does not read as text everywhere. So primary is a shade of it that does, and what has words on it takes the color itself.
 const brand = { color: 'var(--on-brand)', backgroundColor: 'var(--brand)' };
 const button = { ...brand, '&:hover': { backgroundColor: 'var(--brand-hover)' } };
 ` : ''}${t ? `const text = ${q(familyOf(t, 'text'))};\nconst heading = ${q(familyOf(t, 'heading'))};\n` : ''}
@@ -198,7 +198,7 @@ const warning = colorsTuple(${ten(scale('warning'))});
 ${t ? `const text = ${q(familyOf(t, 'text'))};\nconst heading = ${q(familyOf(t, 'heading'))};\n` : ''}
 const opens = { transitionProps: { duration: ${lengthOf(enter)}, exitDuration: ${lengthOf(exit)}, timingFunction: ${q(easingCss(enter))} } };
 const names = [${['brand', ...more, 'gray', 'red', 'green', 'teal', 'yellow', 'orange', 'blue'].map(q).join(', ')}];
-/** The words of a coloured menu item, readable in dark mode too. */
+/** The words of a colored menu item, readable in dark mode too. */
 const words = Object.fromEntries(names.map((c) => ['--mantine-color-' + c + '-6', 'var(--mantine-color-' + c + '-text)']));
 /** Edges of fields and boxes that can be seen in dark mode too. */
 const edge = { '--mantine-color-dark-4': 'var(--mantine-color-default-border)' };
@@ -206,13 +206,13 @@ const edge = { '--mantine-color-dark-4': 'var(--mantine-color-default-border)' }
 export const theme = createTheme({
   primaryColor: 'brand',
   primaryShade: 6,
-  // White words on a filled colour wherever they read, which is 4.5:1 or more, and black ones on the brighter.
+  // White words on a filled color wherever they read, which is 4.5:1 or more, and black ones on the brighter.
   autoContrast: true,
   luminanceThreshold: 0.1833,
   colors: {
 ${colours.map(([n, v]) => `    ${n}: ${v},`).join('\n')}
   },
-${apart ? `  // Your colour is too bright for lines and ticks, so brand is a deep shade of it. What has words on it is in the colour itself.
+${apart ? `  // Your color is too bright for lines and ticks, so brand is a deep shade of it. What has words on it is in the color itself.
   variantColorResolver: (input) => defaultVariantColorsResolver(input.variant === 'filled' && input.color === 'brand' ? { ...input, color: 'vivid' } : input),
 ` : ''}${t ? `  fontFamily: text,
   headings: {
@@ -245,12 +245,12 @@ ${shadowsOf(kit, false).map(([n, css]) => `    ${n}: ${q(css)},`).join('\n')}
     // Small words that would be too pale.
     Switch: { vars: () => ({ root: { '--mantine-color-gray-6': 'var(--mantine-color-dimmed)' } }) },
     NavLink: { styles: { description: { opacity: 1 } } },
-${apart ? `    // These four ask for their colour only when they are told what they are.
+${apart ? `    // These four ask for their color only when they are told what they are.
 ${['Button', 'ActionIcon', 'Badge', 'ThemeIcon'].map((c) => `    ${c}: { defaultProps: { variant: 'filled' } },`).join('\n')}
 ` : ''}  },
 });
 
-/** One part of every colour, such as its tint, in one of its shades. */
+/** One part of every color, such as its tint, in one of its shades. */
 const each = (part = 'light', shade = 1) => Object.fromEntries(names.map((c) => ['--mantine-color-' + c + '-' + part, 'var(--mantine-color-' + c + '-' + shade + ')']));
 
 /** What createTheme has no place for: page, text and lines, and all that is different in dark mode. */

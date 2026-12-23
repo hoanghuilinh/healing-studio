@@ -223,8 +223,8 @@ export function AppIconTool() {
         </label>
       )}
       <Slider label="Size" value={set.logoSize / 100} defaultValue={0.55} onChange={(v) => update({ logoSize: Math.round(v * 100) })} />
-      <Group title="Colour">
-        <Chips label="Logo colour" value={set.tint} onChange={(tint) => update({ tint })} options={[{ id: 'none', label: logo ? 'Original' : 'White' }, ...(logo ? [{ id: 'white' as const, label: 'White' }] : []), { id: 'black', label: 'Black' }]} />
+      <Group title="Color">
+        <Chips label="Logo color" value={set.tint} onChange={(tint) => update({ tint })} options={[{ id: 'none', label: logo ? 'Original' : 'White' }, ...(logo ? [{ id: 'white' as const, label: 'White' }] : []), { id: 'black', label: 'Black' }]} />
       </Group>
       <label className="flex items-center gap-2.5 text-[0.8125rem]">
         <input type="checkbox" className={checkbox} checked={set.shadow} onChange={(e) => update({ shadow: e.target.checked })} />

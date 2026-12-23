@@ -52,7 +52,7 @@ export const READY: { title: string; list: Ready[] }[] = [
     { name: 'Sunrise', set: made('#FFD667 #FF643D #811968', { ...round, y: 100, blend: 'oklch' }) },
     { name: 'Halo', set: made('#FEFCF4 #E0CBFF', round) },
     { name: 'Lamp', set: made('#FDE89A #F9F5E6', { ...round, x: 25, y: 20 }) },
-    { name: 'Colour wheel', set: made('#FF715D #D6BF1F #2FCF8D #24ABE8 #9C5EEF #FF715D', { ...sweep, angle: 0, blend: 'oklch' }) },
+    { name: 'Color wheel', set: made('#FF715D #D6BF1F #2FCF8D #24ABE8 #9C5EEF #FF715D', { ...sweep, angle: 0, blend: 'oklch' }) },
     { name: 'Steel', set: made('#E1E5EA #8D939C #ECEFF3 #81868F #E1E5EA', { ...sweep, angle: 45 }) },
     { name: 'Gold', set: made('#F3DE90 #BD8630 #FCF0B2 #B47825 #F3DE90', { ...sweep, angle: 30 }) },
     { name: 'Radar', set: made('#003928 #00CE88', { ...sweep, angle: 0, blend: 'oklch' }) },

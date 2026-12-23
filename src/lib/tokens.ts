@@ -7,10 +7,10 @@ export interface Swatch { name: string; hex: string }
 
 export const FORMATS: { id: Format; label: string; file: string; mime: string; note: string }[] = [
   { id: 'css', label: 'CSS', file: 'css', mime: 'text/css', note: 'Custom properties for any website.' },
-  { id: 'tailwind', label: 'Tailwind', file: 'css', mime: 'text/css', note: 'A Tailwind 4 theme: bg-, text- and border- classes for every colour.' },
+  { id: 'tailwind', label: 'Tailwind', file: 'css', mime: 'text/css', note: 'A Tailwind 4 theme: bg-, text- and border- classes for every color.' },
   { id: 'tokens', label: 'Tokens', file: 'tokens.json', mime: 'application/json', note: 'JSON in the Design Tokens Community Group format.' },
-  { id: 'svg', label: 'SVG', file: 'svg', mime: 'image/svg+xml', note: 'Labelled swatches as vectors, for a design tool.' },
-  { id: 'png', label: 'PNG', file: 'png', mime: 'image/png', note: 'A card with the picture and its colours, ready to post.' },
+  { id: 'svg', label: 'SVG', file: 'svg', mime: 'image/svg+xml', note: 'Labeled swatches as vectors, for a design tool.' },
+  { id: 'png', label: 'PNG', file: 'png', mime: 'image/png', note: 'A card with the picture and its colors, ready to post.' },
 ];
 
 /** A name as an identifier. Accents go, letters stay: "Đỏ tươi" is do-tuoi. */

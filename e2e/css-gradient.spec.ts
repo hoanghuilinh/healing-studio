@@ -19,14 +19,14 @@ const READY_ONES = [...READY, ...SHADES].flatMap((g) => g.list.map((r) => ({ nam
 const ODD: { name: string; g: Gradient }[] = [
   { name: 'hard edges', g: made('#FF0000@20 #FF0000@40 #0000FF@40 #0000FF@60 #00FF00@60', { blend: 'srgb', angle: 90 }) },
   { name: 'classic with clear ends', g: made('#FF0000/50@0 #0000FF/80@60 #0000FF/0@100', { blend: 'srgb', angle: 45 }) },
-  { name: 'clear in another colour', g: made('#7C3AED/0 #F59E0B', { angle: 20 }) },
+  { name: 'clear in another color', g: made('#7C3AED/0 #F59E0B', { angle: 20 }) },
   { name: 'less and less solid', g: made('#1234FF #FFA000/85 #FFA000/20 #00AF61/5', { blend: 'oklab', angle: 90 }) },
   { name: 'white, round the wheel', g: made('#FFFFFF #F59E0B #18181B', { angle: 200 }) },
   { name: 'soft, round the wheel', g: made('#7C3AED #22C55E', { soft: true }) },
-  { name: 'a circle off centre', g: made('#0D7DD4 #38E3B5 #F7F9D2', { shape: 'radial', circle: true, x: 10, y: 85 }) },
-  { name: 'an ellipse off centre', g: made('#4B1BB5/85 #F45FB0/45', { shape: 'radial', x: 80, y: 30, blend: 'oklab' }) },
+  { name: 'a circle off center', g: made('#0D7DD4 #38E3B5 #F7F9D2', { shape: 'radial', circle: true, x: 10, y: 85 }) },
+  { name: 'an ellipse off center', g: made('#4B1BB5/85 #F45FB0/45', { shape: 'radial', x: 80, y: 30, blend: 'oklab' }) },
   { name: 'turned about a corner', g: made('#F12848 #FCB52C #38E3B5', { shape: 'conic', angle: 210, x: 15, y: 90 }) },
-  { name: 'eight colours', g: made('#F12848 #FCB52C #DEEF3B #00AF61 #38E3B5 #0D7DD4 #7920F1 #DA1191', { angle: 77 }) },
+  { name: 'eight colors', g: made('#F12848 #FCB52C #DEEF3B #00AF61 #38E3B5 #0D7DD4 #7920F1 #DA1191', { angle: 77 }) },
 ];
 const ALL = [...READY_ONES, ...ODD];
 
@@ -55,7 +55,7 @@ const calm = (g: Gradient, x: number, y: number) => {
   return [...edges, ...(g.shape === 'conic' && !isClosed(g) ? [0, 100] : [])].every((e) => Math.abs(at - e) > 3);
 };
 
-test('css gradient: it counts with the colours that browsers draw, and older browsers get the same ones', async ({ page }) => {
+test('css gradient: it counts with the colors that browsers draw, and older browsers get the same ones', async ({ page }) => {
   expect(new Set(ALL.map(({ name }) => name)).size).toBe(ALL.length);
   const now = await drawn(page, ALL.map(({ g }) => imagesOf(g).now)), any = await drawn(page, ALL.map(({ g }) => imagesOf(g).any));
   const flat = ALL.filter(({ g }) => g.shape !== 'conic'), svg = await drawn(page, flat.map(({ g }, i) => svgOf(g, W, H)!.replace('id="g"', `id="g${i}"`).replace('#g)', `#g${i})`))), off: string[] = [];
@@ -131,20 +131,20 @@ test('css gradient: it reads the ones people bring, of any age', () => {
   ]) expect(now(text), text).toBe(css);
   for (const [text, says] of [
     ['linear-gradient(90deg, red 20px, blue 80px)', /Places in px/], ['repeating-linear-gradient(45deg, red, blue 20%)', /does not repeat/],
-    ['radial-gradient(ellipse 80% 50% at 50% -20%, red, blue)', /outside the box.*A size of its own/], ['linear-gradient(90deg, #000,#111,#222,#333,#444,#555,#f66,#777,#888,#999,#aaa)', /11 colours. The 8/],
-    ['linear-gradient(red, blue), linear-gradient(lime, gold)', /There are 2 gradients/], ['bg-gradient-to-r from-indigo-500 to-pink-500', /colours of Tailwind 4/],
+    ['radial-gradient(ellipse 80% 50% at 50% -20%, red, blue)', /outside the box.*A size of its own/], ['linear-gradient(90deg, #000,#111,#222,#333,#444,#555,#f66,#777,#888,#999,#aaa)', /11 colors. The 8/],
+    ['linear-gradient(red, blue), linear-gradient(lime, gold)', /There are 2 gradients/], ['bg-gradient-to-r from-indigo-500 to-pink-500', /colors of Tailwind 4/],
     ['bg-conic/longer from-red-500 to-red-500', /the long way round/],
   ] as const) { const r = readGradient(text); expect('notes' in r && r.notes.join(' '), text).toMatch(says); expect('gradient' in r && isGradient(r.gradient), text).toBe(true); }
   const corner = readGradient('linear-gradient(to bottom right, red, blue)');
   expect('notes' in corner && [corner.corner, corner.notes, lostOf(corner).join()]).toEqual([true, [], 'It went from corner to corner. It is 135° now, which is the same in a square.']);
-  for (const [text, says] of [['hello', /no gradient/], ['linear-gradient(to nowhere, red, blue)', /not a direction/], ['linear-gradient(90deg, var(--a), blue)', /a variable/], ['linear-gradient(90deg, redd, blue)', /"redd" is not a colour/], ['from-nope-500 to-blue-500', /not a colour of Tailwind/], ['bg-linear-to-r from-(--brand) to-blue-500', /a variable/], ['linear-gradient()', /no colours/]] as const) {
+  for (const [text, says] of [['hello', /no gradient/], ['linear-gradient(to nowhere, red, blue)', /not a direction/], ['linear-gradient(90deg, var(--a), blue)', /a variable/], ['linear-gradient(90deg, redd, blue)', /"redd" is not a color/], ['from-nope-500 to-blue-500', /not a color of Tailwind/], ['bg-linear-to-r from-(--brand) to-blue-500', /a variable/], ['linear-gradient()', /no colors/]] as const) {
     const r = readGradient(text); expect('problem' in r && r.problem, text).toMatch(says);
   }
   // Its own code comes back as it was, but for the soft ones of more colours than fit.
   for (const { name, g } of ALL) for (const format of ['css', 'tailwind'] as const) {
     const again = readGradient(outputOf({ ...DEFAULTS, main: g }, format).code), css = imagesOf(g).now;
     if (css.match(/#|rgb\(/g)!.length <= 8) expect('gradient' in again && imagesOf(again.gradient).now, `${name}, ${format}`).toBe(css);
-    else expect('notes' in again && again.notes.join(' '), `${name}, ${format}`).toMatch(/^It had \d+ colours/);
+    else expect('notes' in again && again.notes.join(' '), `${name}, ${format}`).toMatch(/^It had \d+ colors/);
   }
 });
 
@@ -164,7 +164,7 @@ test('css gradient: words can be made to read on it, and a shade to carry them',
   expect(contrast('#FFFFFF', seenOn(deepen(made('#FFC0BA/20 #FFC0BA/0')).stops[0], '#FFFFFF'))).toBeGreaterThanOrEqual(4.5); // solid is not enough there: darker too
 });
 
-test('css gradient: colours are added, turned round and closed without a jump, and what is stored is checked', () => {
+test('css gradient: colors are added, turned round and closed without a jump, and what is stored is checked', () => {
   const g = made('#7920F1@0 #DA1191@80'), one = { ...g, stops: withStop(g, 40) };
   for (const at of [0, 20, 40, 60, 80, 100]) expect(far(hexToRgb(colourAt(one, at).hex), hexToRgb(colourAt(g, at).hex)), `${at}`).toBeLessThan(0.02);
   expect(widestGap(g)).toBe(40);
@@ -184,15 +184,15 @@ test('css gradient: colours are added, turned round and closed without a jump, a
 
 const code = (page: Page) => page.getByRole('region', { name: / code$/ }).innerText();
 const use = (page: Page, name: string) => page.getByRole('group', { name: 'Use it for' }).getByRole('button', { name, exact: true }).click();
-const bar = (page: Page) => page.getByRole('group', { name: 'Colours along the gradient' });
-const picker = (page: Page) => page.getByRole('dialog', { name: 'Edit colour' });
+const bar = (page: Page) => page.getByRole('group', { name: 'Colors along the gradient' });
+const picker = (page: Page) => page.getByRole('dialog', { name: 'Edit color' });
 async function open(page: Page, desktop = true) {
   if (desktop) await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/tools/css-gradient');
   await expect(bar(page)).toBeVisible();
 }
 
-test('css gradient: colours by mouse and by keys, on the bar and in the list', async ({ page }) => {
+test('css gradient: colors by mouse and by keys, on the bar and in the list', async ({ page }) => {
   const errors = pageErrors(page);
   await open(page);
   expect(await code(page)).toContain('background: linear-gradient(135deg in oklch, #7920f1, #da1191);');
@@ -224,7 +224,7 @@ test('css gradient: colours by mouse and by keys, on the bar and in the list', a
   await page.keyboard.press('Escape');
   await expect(picker(page)).toBeHidden();
   // The list says the same, takes a place as a number and lets a colour go.
-  const list = page.getByRole('region', { name: 'Colours', exact: true });
+  const list = page.getByRole('region', { name: 'Colors', exact: true });
   await expect(list.getByRole('listitem')).toHaveCount(3);
   await list.getByRole('spinbutton', { name: 'Place of #22C55E' }).fill('25');
   expect(await code(page)).toContain('rgb(34 197 94 / 70%) 25%');
@@ -237,14 +237,14 @@ test('css gradient: colours by mouse and by keys, on the bar and in the list', a
   await page.getByRole('button', { name: /^Undo/ }).click();
   expect(await code(page)).toContain('#7920f1, #da1191');
   // Eight is the most.
-  for (let i = 0; i < 6; i++) await list.getByRole('button', { name: 'Add a colour' }).click();
-  await expect(list.getByRole('button', { name: 'Add a colour' })).toBeDisabled();
+  for (let i = 0; i < 6; i++) await list.getByRole('button', { name: 'Add a color' }).click();
+  await expect(list.getByRole('button', { name: 'Add a color' })).toBeDisabled();
   await page.mouse.click(...at(0.33));
   await expect(bar(page).getByRole('button')).toHaveCount(8);
   expect(errors).toEqual([]);
 });
 
-test('css gradient: direction and centre are pulled on the picture, and by keys', async ({ page }) => {
+test('css gradient: direction and center are pulled on the picture, and by keys', async ({ page }) => {
   await open(page);
   const ring = page.getByRole('button', { name: /^Direction/ }), stage = (await page.locator('[data-gradient]').boundingBox())!, middle = [stage.x + stage.width / 2, stage.y + stage.height / 2];
   const from = (await ring.boundingBox())!;
@@ -258,10 +258,10 @@ test('css gradient: direction and centre are pulled on the picture, and by keys'
   await page.getByRole('group', { name: 'Direction' }).getByRole('button', { name: 'Down', exact: true }).click();
   expect(await code(page)).toContain('linear-gradient(180deg in oklch');
   await page.getByRole('group', { name: 'Shape' }).getByRole('button', { name: 'Radial' }).click();
-  const centre = page.getByRole('button', { name: /^Centre/ }), box = (await centre.boundingBox())!;
+  const centre = page.getByRole('button', { name: /^Center/ }), box = (await centre.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
   await page.mouse.move(stage.x + stage.width * 0.25, stage.y + stage.height * 0.2, { steps: 5 }); await page.mouse.up();
-  await expect(centre).toHaveAccessibleName(/^Centre, 25% across and 20% down/);
+  await expect(centre).toHaveAccessibleName(/^Center, 25% across and 20% down/);
   expect(await code(page)).toContain('radial-gradient(at 25% 20% in oklch, #7920f1, #da1191)');
   // SVG has no conic gradients: it is not offered for one.
   await expect(page.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'SVG' })).toBeVisible();
@@ -349,9 +349,9 @@ test('css gradient: one that is there already is pasted, into the field or anywh
   // Half a gradient is not a mistake while somebody types: only once they are done.
   await field.fill('linear-gradient(90deg, red, blu');
   await page.waitForTimeout(200);
-  await expect(page.locator('#paste-notes')).not.toContainText('not a colour');
+  await expect(page.locator('#paste-notes')).not.toContainText('not a color');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#paste-notes')).toContainText('"blu" is not a colour that can be read.');
+  await expect(page.locator('#paste-notes')).toContainText('"blu" is not a color that can be read.');
   expect(await code(page)).toContain('linear-gradient(135deg, #ff0000, #0000ff)');
   await page.locator('body').click({ position: { x: 700, y: 90 } });
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -384,7 +384,7 @@ test('css gradient: copied and downloaded in each format, and sent on to the gra
   expect(errors).toEqual([]);
 });
 
-test('css gradient: on a phone the colour opens under the bar and leaves the gradient in sight', async ({ page }) => {
+test('css gradient: on a phone the color opens under the bar and leaves the gradient in sight', async ({ page }) => {
   for (const size of [{ width: 390, height: 664 }, { width: 320, height: 568 }]) {
     await page.setViewportSize(size);
     await open(page, false);
@@ -401,7 +401,7 @@ test('css gradient: on a phone the colour opens under the bar and leaves the gra
     await inside();
     await page.keyboard.press('Escape');
     await expect(picker(page)).toBeHidden();
-    await page.getByRole('group', { name: 'Panels' }).getByRole('button', { name: 'Colours' }).click();
+    await page.getByRole('group', { name: 'Panels' }).getByRole('button', { name: 'Colors' }).click();
     await page.getByRole('button', { name: /^Change #DA1191/ }).click();
     await expect(picker(page)).toBeVisible();
     await inside();
@@ -445,11 +445,11 @@ for (const theme of ['light', 'dark'] as const) {
     for (const name of ['Background', 'Text', 'Border', 'Overlay']) { await use(page, name); await check(name); }
     await bar(page).getByRole('button').first().click();
     await expect(picker(page)).toBeVisible();
-    await check('a colour');
+    await check('a color');
     await page.keyboard.press('Escape');
     await expect(picker(page)).toBeHidden();
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const name of ['Gradients', 'Colours', 'Shape', 'Words', 'Export']) {
+    for (const name of ['Gradients', 'Colors', 'Shape', 'Words', 'Export']) {
       await page.getByRole('group', { name: 'Panels' }).getByRole('button', { name }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
       await check(`375 ${name}`);

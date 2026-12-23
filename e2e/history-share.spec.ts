@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 function control(page: Page, tool: string) {
   const main = page.getByRole('main');
   if (tool === 'color-scale') {
-    const box = main.getByRole('checkbox', { name: 'Keep my colour' });
+    const box = main.getByRole('checkbox', { name: 'Keep my color' });
     return { read: async () => String(await box.isChecked()), change: () => box.click() };
   }
   if (tool === 'image-palette') {

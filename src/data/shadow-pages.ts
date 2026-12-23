@@ -18,34 +18,34 @@ export const SHADOW_PAGES: ShadowPage[] = [
     steps: ['Open the shadow in the tool, or start from one of the looks above.', 'Set how far it falls, how soft and how strong it is. All five heights follow.', 'Look at it on light and on dark, on a card, a menu and a dialog.', 'Copy the CSS and use the small one on cards at rest, the next one up on hover.'],
     faq: [
       { q: 'Why several shadows instead of one?', a: 'A real shadow is dark and sharp where things touch and fades as it spreads. One box-shadow can only do one of the two; two or three layers do both.' },
-      { q: 'Border or shadow?', a: 'On a grey page a white card can do with either. This one has a hairline built in as its first layer, so do not add a border on top.' },
+      { q: 'Border or shadow?', a: 'On a gray page a white card can do with either. This one has a hairline built in as its first layer, so do not add a border on top.' },
     ],
   },
   {
     slug: 'soft-shadow', name: 'soft shadow', level: 3, className: 'floating', title: 'Soft box shadow in CSS',
-    description: 'Free soft box-shadow generator: wide, faint layers for menus, popovers and floating panels, with no grey smudge at the sides. CSS and Tailwind 4.',
+    description: 'Free soft box-shadow generator: wide, faint layers for menus, popovers and floating panels, with no gray smudge at the sides. CSS and Tailwind 4.',
     intro: 'A wide, faint shadow, as from a window on a cloudy day. It makes a panel float without drawing a dark frame around it.',
     uses: 'Menus, popovers, floating toolbars, pictures on a landing page.',
     looks: [{ set: shadow('airy'), dark: false }, { set: shadow('soft', { softness: 4 }), dark: false }, { set: shadow('airy', { tint: '#7A4B2A', strength: 0.14 }), dark: false }, { set: shadow('side', { softness: 3 }), dark: false }],
-    steps: ['Open the shadow in the tool. It starts from Airy: four layers, much blur.', 'Raise Softness for a cloudier light and lower Strength until you barely see it.', 'Give it a dark tone of your page colour instead of black.', 'Copy the CSS, or the Tailwind theme with shadow-xs to shadow-xl.'],
+    steps: ['Open the shadow in the tool. It starts from Airy: four layers, much blur.', 'Raise Softness for a cloudier light and lower Strength until you barely see it.', 'Give it a dark tone of your page color instead of black.', 'Copy the CSS, or the Tailwind theme with shadow-xs to shadow-xl.'],
     faq: [
-      { q: 'Why does my soft shadow look dirty?', a: 'Pure black at a high opacity does that, most of all on a coloured page. Take a very dark tone of the page colour and stay under about 15%.' },
+      { q: 'Why does my soft shadow look dirty?', a: 'Pure black at a high opacity does that, most of all on a colored page. Take a very dark tone of the page color and stay under about 15%.' },
       { q: 'Are large shadows slow?', a: 'Not when they stand still. Avoid animating the blur itself: fade between two shadows, or fade a second layer in.' },
     ],
   },
   {
     slug: 'colored-shadow', name: 'colored shadow', level: 4, className: 'glow', title: 'Colored box shadow in CSS',
     description: 'Free CSS for a colored box shadow: a glow in the color of the button or card above it, built from thin layers, with a quiet version for dark mode.',
-    intro: 'A shadow in the colour of the thing above it, as if light came through. It gives one button or picture a warm glow that a grey shadow cannot.',
+    intro: 'A shadow in the color of the thing above it, as if light came through. It gives one button or picture a warm glow that a gray shadow cannot.',
     uses: 'The main button, a plan to stand out, album covers.',
     looks: [
       { set: shadow('colour'), dark: false, colour: '#3A5BFF' }, { set: shadow('colour', { tint: '#C2255C' }), dark: false, colour: '#C2255C' },
       { set: shadow('colour', { tint: '#0F6B5C', strength: 0.4 }), dark: false, colour: '#0F6B5C' }, { set: shadow('colour', { tint: '#7C3AED', softness: 4 }), dark: false, colour: '#7C3AED' },
     ],
-    steps: ['Open the shadow in the tool and set Shadow to the colour of your button.', 'Keep Strength between 20 and 40%. More looks like a stain.', 'Use it on one thing per screen and a neutral shadow on the rest.', 'Copy the CSS.'],
+    steps: ['Open the shadow in the tool and set Shadow to the color of your button.', 'Keep Strength between 20 and 40%. More looks like a stain.', 'Use it on one thing per screen and a neutral shadow on the rest.', 'Copy the CSS.'],
     faq: [
-      { q: 'What happens in dark mode?', a: 'The export turns the shadow black there. A coloured glow on a dark page reads as a lamp, which is a stronger effect than most buttons need.' },
-      { q: 'How do I match a picture?', a: 'Take a colour from its lower half with the Image palette tool and use that for the shadow.' },
+      { q: 'What happens in dark mode?', a: 'The export turns the shadow black there. A colored glow on a dark page reads as a lamp, which is a stronger effect than most buttons need.' },
+      { q: 'How do I match a picture?', a: 'Take a color from its lower half with the Image palette tool and use that for the shadow.' },
     ],
   },
   {

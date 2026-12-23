@@ -108,7 +108,7 @@ const NEWS_KEY = 'gs-news-seen-v1';
 type Panel = 'style' | 'colours' | 'adjust';
 const PANELS: { id: Panel; label: string }[] = [
   { id: 'style', label: 'Style' },
-  { id: 'colours', label: 'Colours' },
+  { id: 'colours', label: 'Colors' },
   { id: 'adjust', label: 'Adjust' },
 ];
 
@@ -342,7 +342,7 @@ export function App() {
   const pickerColour = picker ? design.colours[picker.index] : undefined;
 
   /* ---------- actions ---------- */
-  const title = design.paletteName === 'Custom' ? 'Custom colours' : design.paletteName;
+  const title = design.paletteName === 'Custom' ? 'Custom colors' : design.paletteName;
   const fileBase = `${title.toLowerCase().replace(/\s+/g, '-')}-${design.style}`;
 
   const canvasPixels = () => {
@@ -527,7 +527,7 @@ export function App() {
       { id: 'save', group: 'Actions', label: 'Save this gradient', keywords: 'bookmark', icon: 'bookmark' as const, run: save },
       { id: 'share', group: 'Actions', label: 'Copy share link', keywords: 'url link', icon: 'link' as const, run: share },
       { id: 'play', group: 'Actions', label: design.motion ? 'Pause motion' : 'Play motion', keywords: 'animate move', icon: (design.motion ? 'media-pause' : 'media-play') as 'media-pause' | 'media-play', shortcut: 'Space', run: () => update({ motion: !design.motion }) },
-      { id: 'shuffle', group: 'Actions', label: 'Shuffle colours', keywords: 'random', icon: 'shuffle' as const, run: () => withUndo('Shuffled', shuffle) },
+      { id: 'shuffle', group: 'Actions', label: 'Shuffle colors', keywords: 'random', icon: 'shuffle' as const, run: () => withUndo('Shuffled', shuffle) },
       { id: 'tidy', group: 'Actions', label: 'Tidy layout', keywords: 'reset rings', icon: 'magic-wand' as const, run: () => withUndo('Layout tidied', resetLayout) },
     ] : []),
     { id: 'saved', group: 'Actions', label: 'Open Saved', icon: 'bookmark', run: () => setSavedOpen(true) },
@@ -684,7 +684,7 @@ export function App() {
             <div className="flex items-center gap-2 max-lg:order-last">
               <p className="bar-title flex min-w-0 flex-1 items-baseline gap-2">
                 <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{title}</strong>
-                <span className="truncate text-[0.8125rem] text-muted-foreground">{style.name} · {design.colours.length} colours</span>
+                <span className="truncate text-[0.8125rem] text-muted-foreground">{style.name} · {design.colours.length} colors</span>
               </p>
               <button className={iconBtn} onClick={hist.undo} disabled={!hist.canUndo} aria-label={`Undo (${UNDO_KEY})`} title={`Undo (${UNDO_KEY})`}>
                 <Icon name="undo" />
@@ -743,7 +743,7 @@ export function App() {
               editing={picker?.index ?? null}
               onEdit={editColour}
               onAdd={() => setDesign(addColour)}
-              onRemove={(i) => withUndo(`${colourName(design.colours[i].hex) ?? 'Colour'} removed`, (d) => removeColour(d, i))}
+              onRemove={(i) => withUndo(`${colourName(design.colours[i].hex) ?? 'Color'} removed`, (d) => removeColour(d, i))}
               onPreset={pickPreset}
               onShuffle={() => withUndo('Shuffled', shuffle)}
               onTidy={() => withUndo('Layout tidied', resetLayout)}
@@ -783,11 +783,11 @@ export function App() {
       )}
 
       <Popover open={!!picker && !!pickerColour} onOpenChange={(open) => { if (!open) closePicker(); }}>
-        <PopoverContent anchor={picker?.anchor} side="left" align="start" sideOffset={12} className="w-auto rounded-2xl p-3.5" aria-label="Edit colour">
+        <PopoverContent anchor={picker?.anchor} side="left" align="start" sideOffset={12} className="w-auto rounded-2xl p-3.5" aria-label="Edit color">
           {picker && pickerColour && (
             <ColorPicker
               key={picker.index}
-              name={colourName(pickerColour.hex) ?? `Colour ${picker.index + 1}`}
+              name={colourName(pickerColour.hex) ?? `Color ${picker.index + 1}`}
               hex={pickerColour.hex}
               recent={recent}
               onChange={(hex) => setColour(picker.index, hex)}

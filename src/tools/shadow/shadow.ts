@@ -99,7 +99,7 @@ ${LEVELS.map((l) => `| \`var(--shadow-${l.id})\` | ${l.use} |`).join('\n')}
 
 - Higher on the screen means a bigger shadow: a menu over a card takes \`lg\`, the card keeps \`sm\`.
 - A surface has one shadow. Do not nest two raised cards.
-${s.edge ? '- The first layer already draws a hairline edge: do not add a border to the same surface.' : '- These shadows have no edge of their own: on a page of the same colour, add a 1px border.'}
+${s.edge ? '- The first layer already draws a hairline edge: do not add a border to the same surface.' : '- These shadows have no edge of their own: on a page of the same color, add a 1px border.'}
 - In dark mode, also make a raised surface lighter than the page. A shadow alone barely shows there.
 - To animate a hover, fade between \`sm\` and \`md\` in 150 to 200 ms.
 `;

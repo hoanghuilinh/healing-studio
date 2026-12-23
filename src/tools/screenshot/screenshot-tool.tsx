@@ -238,8 +238,8 @@ export function ScreenshotTool() {
             <input className={field} value={shot.subtitle} maxLength={160} onChange={(e) => update({ subtitle: e.target.value })} />
           </label>
           <Group title="Text">
-            {shot.mode === 'social' && <Chips label="Text position" value={shot.align} onChange={(align) => update({ align })} options={[{ id: 'left', label: 'Left' }, { id: 'center', label: 'Centre' }]} />}
-            <Chips label="Text colour" value={shot.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} />
+            {shot.mode === 'social' && <Chips label="Text position" value={shot.align} onChange={(align) => update({ align })} options={[{ id: 'left', label: 'Left' }, { id: 'center', label: 'Center' }]} />}
+            <Chips label="Text color" value={shot.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} />
           </Group>
         </>
       )}
@@ -258,7 +258,7 @@ export function ScreenshotTool() {
         <>
           <Group title="Frame">
             <Chips label="Frame" value={shot.frame} onChange={(frame) => update({ frame })} options={[{ id: 'none', label: 'None' }, { id: 'browser', label: 'Browser' }, { id: 'phone', label: 'Phone' }]} />
-            {shot.frame !== 'none' && <Chips label="Frame colour" value={shot.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} />}
+            {shot.frame !== 'none' && <Chips label="Frame color" value={shot.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} />}
           </Group>
           {shot.frame !== 'phone' && <Slider label="Corners" value={shot.radius / 100} defaultValue={0.3} onChange={(v) => update({ radius: Math.round(v * 100) })} />}
           <Slider label="Shadow" value={shot.shadow / 100} defaultValue={0.5} onChange={(v) => update({ shadow: Math.round(v * 100) })} />

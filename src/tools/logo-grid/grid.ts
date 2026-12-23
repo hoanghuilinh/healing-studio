@@ -9,8 +9,8 @@ export type GuideId = 'square' | 'diagonals' | 'circles' | 'golden' | 'spiral' |
 
 export const GUIDES: { id: GuideId; label: string; hint: string }[] = [
   { id: 'square', label: 'Square grid', hint: 'Even rows and columns' },
-  { id: 'diagonals', label: 'Diagonals', hint: 'Corner to corner, and the centre lines' },
-  { id: 'circles', label: 'Circles', hint: 'Evenly spaced rings from the centre' },
+  { id: 'diagonals', label: 'Diagonals', hint: 'Corner to corner, and the center lines' },
+  { id: 'circles', label: 'Circles', hint: 'Evenly spaced rings from the center' },
   { id: 'golden', label: 'Golden circles', hint: 'Rings that shrink by the golden ratio' },
   { id: 'spiral', label: 'Golden spiral', hint: 'Golden rectangles and their spiral' },
   { id: 'keylines', label: 'Icon keylines', hint: 'Circle, square and rectangles for app icons' },

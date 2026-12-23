@@ -250,7 +250,7 @@ export function MockupTool() {
   const devicePanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Device</h2>
-      <Group title="Colour"><Chips label="Device colour" value={m.colour} onChange={(colour) => update({ colour })} options={DEVICE_COLOURS.map((c) => ({ id: c.id, label: c.label }))} /></Group>
+      <Group title="Color"><Chips label="Device color" value={m.colour} onChange={(colour) => update({ colour })} options={DEVICE_COLOURS.map((c) => ({ id: c.id, label: c.label }))} /></Group>
       <Slider steps={90} label="Turn" value={fromDeg(m.turn)} defaultValue={0.5} format={() => `${m.turn}°`} onChange={(v) => update({ turn: toDeg(v) })} />
       <Slider steps={90} label="Tilt" value={fromDeg(m.tilt)} defaultValue={0.5} format={() => `${m.tilt}°`} onChange={(v) => update({ tilt: toDeg(v) })} />
       <Slider steps={90} label="Spin" value={fromDeg(m.spin)} defaultValue={0.5} format={() => `${m.spin}°`} onChange={(v) => update({ spin: toDeg(v) })} />

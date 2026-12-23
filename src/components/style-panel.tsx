@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FAMILIES, STYLES, defaultParams, type Family, type StyleDef, type StyleId } from '@/data/styles';
 import type { Design } from '@/state/design';
 import { LivePreview, reducedMotion } from './live-preview';
+import { plain } from '@/lib/fields';
 import { chip, focusRing } from '@/lib/ui';
 
 interface Props {
@@ -23,9 +24,9 @@ export function StylePanel({ design, value, thumbs, onPick }: Props) {
     [live, coloursKey, design.seed],
   );
   const [query, setQuery] = useState('');
-  const q = query.trim().toLowerCase();
+  const q = plain(query.trim());
   const groups = FAMILIES.filter((f) => family === 'all' || f.id === family)
-    .map((f) => ({ ...f, styles: STYLES.filter((s) => s.family === f.id && (!q || s.name.toLowerCase().includes(q) || s.hint.toLowerCase().includes(q))) }))
+    .map((f) => ({ ...f, styles: STYLES.filter((s) => s.family === f.id && (!q || plain(`${s.name} ${s.hint}`).includes(q))) }))
     .filter((g) => g.styles.length);
 
   // The style is chosen elsewhere too: the gallery, a link, Shuffle, Undo. On a large screen, where this

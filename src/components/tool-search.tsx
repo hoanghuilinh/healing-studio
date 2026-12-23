@@ -3,19 +3,19 @@
 import Link from 'next/link';
 import { useRef, useState, type ReactNode } from 'react';
 import { TOOLS, type ToolCard } from '@/data/tools';
-import { useEarlyText } from '@/lib/fields';
+import { plain, useEarlyText } from '@/lib/fields';
 import { ToolCards } from './tool-cards';
 
-/** One spelling for words people write in two ways. */
-const plain = (s: string) => s.toLowerCase().replace(/color/g, 'colour').replace(/gray/g, 'grey').replace(/navbar/g, 'navigation bar');
+/** One way of writing for words people write in two. */
+const same = (s: string) => plain(s).replace(/navbar/g, 'navigation bar');
 
-const wordsOf = (query: string) => plain(query).split(/\s+/).filter(Boolean);
+const wordsOf = (query: string) => same(query).split(/\s+/).filter(Boolean);
 
-const inName = (t: ToolCard, words: string[]) => words.every((w) => plain(t.name).includes(w));
+const inName = (t: ToolCard, words: string[]) => words.every((w) => same(t.name).includes(w));
 
 /** The tools whose name, text or other words hold every word typed; those with it in the name come first. */
 function find(words: string[]): ToolCard[] {
-  return TOOLS.filter((t) => { const all = plain(`${t.name} ${t.text} ${t.find}`); return words.every((w) => all.includes(w)); })
+  return TOOLS.filter((t) => { const all = same(`${t.name} ${t.text} ${t.find}`); return words.every((w) => all.includes(w)); })
     .sort((a, b) => Number(inName(b, words)) - Number(inName(a, words)));
 }
 
@@ -27,11 +27,11 @@ export function ToolSearch({ examples, children }: { examples: { href: string; t
   useEarlyText(fieldRef, setQuery);
   const [all, setAll] = useState(false);
   const words = wordsOf(query), found = words.length ? find(words) : null;
-  const inTitle = (e: { title: string }) => words.every((w) => plain(e.title).includes(w));
-  const pages = found ? examples.filter((e) => words.every((w) => plain(`${e.title} ${e.find}`).includes(w)))
+  const inTitle = (e: { title: string }) => words.every((w) => same(e.title).includes(w));
+  const pages = found ? examples.filter((e) => words.every((w) => same(`${e.title} ${e.find}`).includes(w)))
     .sort((a, b) => Number(inTitle(b)) - Number(inTitle(a))) : [];
   // Enter opens an example only when it is named in full, and no tool has those words in its name.
-  const first = (found?.[0] && inName(found[0], words) ? found[0] : undefined) ?? pages.find((e) => [e.title, e.full].some((t) => plain(t) === words.join(' '))) ?? found?.[0] ?? pages[0], count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  const first = (found?.[0] && inName(found[0], words) ? found[0] : undefined) ?? pages.find((e) => [e.title, e.full].some((t) => same(t) === words.join(' '))) ?? found?.[0] ?? pages[0], count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
   return (
     <>
       <form role="search" className="mt-6 max-w-md" onSubmit={(e) => { e.preventDefault(); if (first) location.assign(first.href); }}>

@@ -19,7 +19,7 @@ import { FILE_NOTATIONS, convertFile, fileName } from './stylesheet';
 import { ChangesPanel, FileCanvas, WritePanel } from './whole-file';
 
 type View = 'one' | 'file';
-const VIEWS: { id: View; label: string }[] = [{ id: 'one', label: 'One colour' }, { id: 'file', label: 'A whole file' }];
+const VIEWS: { id: View; label: string }[] = [{ id: 'one', label: 'One color' }, { id: 'file', label: 'A whole file' }];
 const MAX_FILE = 5 * 1024 * 1024;
 
 /** What the address asks for: a colour and the format to copy (#c=3B5BFF&to=hsl), or a whole file (#file=oklch). */
@@ -99,7 +99,7 @@ export function ColorConverterTool() {
   const paste = (text: string) => {
     const found = readAny(text);
     if (found) { take(found.colour); keep(found.colour); setView('one'); } else if (view === 'file' && source.text) toast('Clear the box first, or paste into it.');
-    else if (!takeFile(text)) toast('There is no colour in what you pasted.');
+    else if (!takeFile(text)) toast('There is no color in what you pasted.');
   };
   // Copy and paste with the keys work wherever the focus is.
   const keysRef = useRef({ copy, paste });
@@ -132,7 +132,7 @@ export function ColorConverterTool() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Colour converter" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
+      <ToolHeader name="Color converter" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{buttons}</div>
       </ToolHeader>
       <ToolLayout
@@ -144,7 +144,7 @@ export function ColorConverterTool() {
               : <FileCanvas text={source.text} name={source.name} to={to} result={result} onText={(text) => setSource((s) => (text ? { ...s, text } : { text }))} onOpen={openFile} />}
           </>
         }
-        left={view === 'one' ? { id: 'colour', label: 'Colour', node: <ColourPanel set={set} recent={recent} onColour={take} onMove={move} onSet={update} /> }
+        left={view === 'one' ? { id: 'colour', label: 'Color', node: <ColourPanel set={set} recent={recent} onColour={take} onMove={move} onSet={update} /> }
           : { id: 'colour', label: 'Write as', node: <WritePanel to={to} onTo={(file) => update({ file })} /> }}
         right={view === 'one' ? [{ id: 'formats', label: 'Formats', node: <FormatsPanel set={set} onSet={update} onCopy={copyColour} /> }, { id: 'about', label: 'About it', node: <AboutPanel set={set} /> }]
           : [{ id: 'formats', label: 'Changes', node: <ChangesPanel empty={!source.text} to={to} result={result} /> }]}

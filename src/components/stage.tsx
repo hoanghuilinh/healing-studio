@@ -172,7 +172,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
           move: (x, y) => onColours(design.colours.map((cc, k) => (k === i ? { ...cc, x, y } : cc))),
         }))
       : style.placement === 'center'
-        ? [{ key: 'center', x: ctr.x, y: ctr.y, hex: '#FFFFFF', label: 'Centre', move: (x, y) => onCenter({ x, y }) }]
+        ? [{ key: 'center', x: ctr.x, y: ctr.y, hex: '#FFFFFF', label: 'Center', move: (x, y) => onCenter({ x, y }) }]
         : [];
 
   const pointTo = (r: Ring, e: RPointerEvent) => {
@@ -236,13 +236,13 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
         </div>
       )}
       <p className="m-0 hidden text-xs text-muted-foreground lg:block">
-        {style.placement === 'spots' && 'Drag a ring to move a colour. Arrow keys nudge a focused ring.'}
-        {style.placement === 'ramp' && 'Drag the handles on the bar to set where each colour sits.'}
-        {style.placement === 'center' && 'Drag the ring to move the centre, and the handles to set where each colour sits.'}
-        {style.placement === 'stack' && 'The first colour is the front band, the last is the ground behind the stack. Reorder the colours to restack the bands.'}
+        {style.placement === 'spots' && 'Drag a ring to move a color. Arrow keys nudge a focused ring.'}
+        {style.placement === 'ramp' && 'Drag the handles on the bar to set where each color sits.'}
+        {style.placement === 'center' && 'Drag the ring to move the center, and the handles to set where each color sits.'}
+        {style.placement === 'stack' && 'The first color is the front band, the last is the ground behind the stack. Reorder the colors to restack the bands.'}
         {style.placement === 'bands' && (design.style === 'rang'
-          ? 'The first colour is the deep end of the light, the last the bright end. Drag the lines on the bar to set how far each colour reaches.'
-          : 'The first colour is painted at the top of the sheet, the last at the bottom. Drag the lines on the bar to set how far each colour reaches.')}
+          ? 'The first color is the deep end of the light, the last the bright end. Drag the lines on the bar to set how far each color reaches.'
+          : 'The first color is painted at the top of the sheet, the last at the bottom. Drag the lines on the bar to set how far each color reaches.')}
       </p>
     </div>
   );
@@ -311,7 +311,7 @@ function BandBar({ colours, divs, onDivs }: { colours: Colour[]; divs?: number[]
           key={i}
           className={`band-handle ${drag === i ? 'is-drag' : ''}`}
           style={{ left: `${e * 100}%` }}
-          aria-label={`Where colour ${i + 1} ends and colour ${i + 2} begins: ${Math.round(e * 100)}%`}
+          aria-label={`Where color ${i + 1} ends and color ${i + 2} begins: ${Math.round(e * 100)}%`}
           onPointerDown={(ev) => { (ev.target as HTMLElement).setPointerCapture(ev.pointerId); setDrag(i); }}
           onPointerMove={(ev) => {
             if (drag !== i) return;

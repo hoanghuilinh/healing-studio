@@ -92,7 +92,7 @@ export function GalleryView({ toDesign, onOpen, onCopyCss }: {
   return (
     <Page
       title="Gallery"
-      lead={`${GALLERY.length} starting points. Open one and every colour, ring and slider stays editable.`}
+      lead={`${GALLERY.length} starting points. Open one and every color, ring and slider stays editable.`}
       side={
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter gallery">
           {[{ id: 'all' as const, label: 'All' }, ...FAMILIES].map((f) => (
@@ -132,7 +132,7 @@ export function PaletteView({ current, onUse, onCopy }: { current: string; onUse
   };
 
   return (
-    <Page title="Palettes" lead="Click a colour to copy its hex code. Use a palette to send it to the Studio.">
+    <Page title="Palettes" lead="Click a color to copy its hex code. Use a palette to send it to the Studio.">
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-5">
         {PALETTES.map((p) => {
           const on = current === p.name;

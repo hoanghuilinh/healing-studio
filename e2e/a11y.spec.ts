@@ -45,7 +45,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.goto('/tools/gradient');
     const panels = page.getByRole('group', { name: 'Panels' });
-    for (const name of ['Colours', 'Adjust', 'Style']) {
+    for (const name of ['Colors', 'Adjust', 'Style']) {
       await panels.getByRole('button', { name }).click();
       await expect(panels.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
       if (name !== 'Style') await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();

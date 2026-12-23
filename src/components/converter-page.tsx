@@ -119,7 +119,7 @@ const pictureOf = (p: FilePage | ListPage) => 'list' in p ? (
 export function ConverterPageView({ page: p }: { page: ConverterPage }) {
   return (
     <TemplatePage
-      tool={{ name: 'Colour converter', href: TOOL }} words={{ use: 'Open it in the tool', more: 'More conversions', how: 'How to convert it' }}
+      tool={{ name: 'Color converter', href: TOOL }} words={{ use: 'Open it in the tool', more: 'More conversions', how: 'How to convert it' }}
       start={'file' in p ? `#file=${p.file}` : `#c=${encodeURIComponent(p.sample)}&to=${p.to}`}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} og={ogOf(p)} steps={p.steps} faq={p.faq}
       media={'from' in p ? <PairConverter from={p.from} to={p.to} hex={p.sample} /> : pictureOf(p)}

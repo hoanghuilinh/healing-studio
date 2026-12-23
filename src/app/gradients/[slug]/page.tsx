@@ -80,7 +80,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
 
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">More {styleWord(s)} gradients</h2>
-          <p className="mt-1 text-sm text-muted-foreground">The same style with other palettes{p.variants.some((v) => v.soften) ? ', and one with Soften from the Finish dials' : ''}. Open one to edit every colour.</p>
+          <p className="mt-1 text-sm text-muted-foreground">The same style with other palettes{p.variants.some((v) => v.soften) ? ', and one with Soften from the Finish dials' : ''}. Open one to edit every color.</p>
           <ul className="mt-5 grid gap-5 sm:grid-cols-3">
             {p.variants.map((v) => (
               <li key={v.key}>

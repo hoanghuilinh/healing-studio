@@ -28,7 +28,7 @@ export const RANGES: Record<Dial, [number, number, number]> = { strength: [5, 10
 
 const common = { lean: 20, darkBy: 'system' as const };
 export const KINDS: { id: Kind; label: string; use: string; name: string; set: ShimmerSettings }[] = [
-  { id: 'skeleton', label: 'Skeleton', name: 'skeleton', use: 'Grey shapes that hold the place of what is loading.', set: { ...common, kind: 'skeleton', light: '#E4E4E8', dark: '#2E2E33', strength: 60, width: 70, ms: 1400, rest: 200 } },
+  { id: 'skeleton', label: 'Skeleton', name: 'skeleton', use: 'Gray shapes that hold the place of what is loading.', set: { ...common, kind: 'skeleton', light: '#E4E4E8', dark: '#2E2E33', strength: 60, width: 70, ms: 1400, rest: 200 } },
   { id: 'text', label: 'Text', name: 'shimmer-text', use: 'A line such as Thinking, while an answer is on its way.', set: { ...common, kind: 'text', light: '#6B6B76', dark: '#9B9BA6', strength: 85, width: 60, ms: 1600, rest: 400 } },
   { id: 'button', label: 'Button', name: 'shimmer-button', use: 'One light across the one button that matters most.', set: { ...common, kind: 'button', light: '#2438B8', dark: '#2A3FC4', strength: 22, width: 45, ms: 1200, rest: 3000 } },
 ];

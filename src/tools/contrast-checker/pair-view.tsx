@@ -32,10 +32,10 @@ export function PairCanvas({ set, onPart, onDone, onSwap }: PairProps & { onSwap
         {PARTS.map((p, i) => (
           <div key={p.id} className={`flex flex-col gap-1 ${i ? 'order-3' : 'order-1'}`}>
             <span aria-hidden="true" className="px-1 text-xs text-muted-foreground">{p.label}</span>
-            <ColourInput label={`${p.label} colour, in any format`} value={set[p.id]} shown={within(set[p.id], 'srgb')} swatch onColour={(c) => onPart(p.id, c)} onDone={onDone} />
+            <ColourInput label={`${p.label} color, in any format`} value={set[p.id]} shown={within(set[p.id], 'srgb')} swatch onColour={(c) => onPart(p.id, c)} onDone={onDone} />
           </div>
         ))}
-        <button className={`${iconBtn} order-2 mb-1`} onClick={onSwap} aria-label="Swap the two colours" title="Swap the two colours"><Icon name="swap" /></button>
+        <button className={`${iconBtn} order-2 mb-1`} onClick={onSwap} aria-label="Swap the two colors" title="Swap the two colors"><Icon name="swap" /></button>
       </div>
       <p role="status" className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
         <strong className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{scoreText(ratio, 'wcag')}</strong>
@@ -46,7 +46,7 @@ export function PairCanvas({ set, onPart, onDone, onSwap }: PairProps & { onSwap
       <div role="img" aria-label={`Text, a button and an icon in ${ink} on ${paper}`} className={`flex min-h-0 flex-1 flex-col justify-center-safe overflow-hidden rounded-xl [container-type:size] ${EDGE}`} style={{ background: paper, color: ink }}>
         <div aria-hidden="true" className="flex flex-col gap-2 px-5 py-3 sm:gap-4 lg:px-10">
           <Drawn say="Can everyone read this?" className="text-2xl leading-tight font-semibold tracking-tight lg:text-4xl" />
-          <Drawn say="Most text has about this size. Look at it on a phone outside, or with the screen turned down, where weak colours give up first." className="max-w-prose text-sm leading-relaxed lg:text-base [@container_(max-height:8.5rem)]:hidden" />
+          <Drawn say="Most text has about this size. Look at it on a phone outside, or with the screen turned down, where weak colors give up first." className="max-w-prose text-sm leading-relaxed lg:text-base [@container_(max-height:8.5rem)]:hidden" />
           <Drawn say="Small print, such as a caption or a price note, is the hardest of all." className="text-xs [@container_(max-height:16rem)]:hidden" />
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold [@container_(max-height:13rem)]:hidden">
             <Drawn say="Get started" className="rounded-full px-4 py-2" style={{ background: ink, color: paper }} />
@@ -125,7 +125,7 @@ export function FixPanel({ set, onGoal, onPart }: Pick<PairProps, 'set' | 'onPar
       <h2 className={HEADING}>Make it pass</h2>
       <GoalPicker goal={goal} onGoal={onGoal} />
       {ok && !rooms.length ? <p className="text-sm">It passes, with nothing to spare.</p> : ok ? (
-        <Group title="It passes. How far each colour can go">
+        <Group title="It passes. How far each color can go">
           <ul className="-mx-2 flex flex-col">
             {rooms.map((p) => { const pair: Pair = { text: set.text, on: set.on, [p.id]: p.colour }; return <Offer key={p.id} pair={pair} title={`${p.label} up to ${toHex({ ...p.colour, a: 1 })}`} note={score(pair)} onUse={() => onPart(p.id, p.colour)} />; })}
           </ul>
@@ -138,7 +138,7 @@ export function FixPanel({ set, onGoal, onPart }: Pick<PairProps, 'set' | 'onPar
               return <Offer key={`${c.part} ${c.way}`} pair={pair} title={WORDS[c.part][c.way]} note={`${c.way === 'solid' ? `Opacity ${Math.round(c.colour.a * 100)}%` : toHex({ ...c.colour, a: 1 })}, ${score(pair)}`} onUse={() => onPart(c.part, c.colour)} />;
             })}
           </ul>
-          <p className="text-xs text-muted-foreground">Each keeps the hue and changes one colour only.</p>
+          <p className="text-xs text-muted-foreground">Each keeps the hue and changes one color only.</p>
         </Group>
       ) : <p className="text-sm">Changing one of the two is not enough here. Move them apart: one lighter, the other darker.</p>}
     </div>
@@ -158,7 +158,7 @@ export function ColoursPanel({ set, part, onChoose, recent, onPart }: Pick<PairP
       </div>
       <figure className="flex flex-col gap-2">
         <div className="flex h-44 rounded-lg border border-border p-2"><Chart colour={colour} limit="srgb" css={write({ ...colour, a: 1 }, 'oklch')} holds={holds} onChange={move} /></div>
-        <figcaption className="text-xs text-muted-foreground">Up is lighter, right is stronger. Pale colours do not reach {needText(goal)}.</figcaption>
+        <figcaption className="text-xs text-muted-foreground">Up is lighter, right is stronger. Pale colors do not reach {needText(goal)}.</figcaption>
       </figure>
       <ColourSliders colour={colour} limit="srgb" opacity={part === 'text'} onMove={move} />
       <RecentColours recent={recent} onPick={(hex) => onPart(part, readColour(hex)!)} />
@@ -170,7 +170,7 @@ export function SightPanel({ set }: { set: Settings }) {
   const { text, on } = shownOf(set), { rule } = set.goal, score = (a: Rgb, b: Rgb) => scoreText(scoreOf(a, b, rule), rule);
   return (
     <div className="flex flex-col gap-4">
-      <h2 className={HEADING}>Colour blindness</h2>
+      <h2 className={HEADING}>Color blindness</h2>
       <ul className="flex flex-col gap-2.5">
         {SIGHTS.map((s) => {
           const t = s.as(text), b = s.as(on);
@@ -183,7 +183,7 @@ export function SightPanel({ set }: { set: Settings }) {
           );
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">The contrast that is left when some colours cannot be seen. Do not let colour alone say something either.</p>
+      <p className="text-xs text-muted-foreground">The contrast that is left when some colors cannot be seen. Do not let color alone say something either.</p>
     </div>
   );
 }

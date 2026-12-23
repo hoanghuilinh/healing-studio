@@ -28,9 +28,9 @@ export const PATTERN_PAGES: PatternPage[] = [
   page('dot-pattern', 'dots', 'Dot pattern', [['#3A5BFF', '#EEF1FF'], ['#8A93A8', '#F7F8FB'], ['#F4C95D', '#23213A'], ['#0F6B5C', '#D9F2EA']], [
     'Small dots in straight rows, like dotted notebook paper. The quietest pattern of all, and the easiest to put text on.',
     'Page backgrounds, canvases in web apps, planners and slides.',
-    'How do I make the dots fainter?', 'Choose a dot colour close to the background, or lower Weight for smaller dots. Behind text, the difference should be just visible.']),
+    'How do I make the dots fainter?', 'Choose a dot color close to the background, or lower Weight for smaller dots. Behind text, the difference should be just visible.']),
   page('polka-dot-pattern', 'polka', 'Polka dot pattern', [['#FFF4DC', '#E4572E'], ['#D6336C', '#FFE8F0'], ['#FFFFFF', '#5C7CFA'], ['#2B2D42', '#F8F1E5']], [
-    'Large dots in offset rows, the classic from fabric and wrapping paper. Cheerful in bright colours, retro in cream and red.',
+    'Large dots in offset rows, the classic from fabric and wrapping paper. Cheerful in bright colors, retro in cream and red.',
     'Gift wrap, party invitations, packaging and children’s products.',
     'What is the difference between dots and polka dots?', 'Dots sit in straight rows. Polka dots are larger, and every second row moves half a step, so no lines show between them.']),
   page('grid-pattern', 'grid', 'Grid pattern', [['#A9C4B5', '#F4FAF6'], ['#C5CCDA', '#FFFFFF'], ['#3B4A78', '#141B33'], ['#E9A6A6', '#FFF7F5']], [
@@ -38,13 +38,13 @@ export const PATTERN_PAGES: PatternPage[] = [
     'Technical diagrams, landing pages, notebooks and product shots.',
     'Can I match an 8 pixel layout grid?', 'Yes. Set Size to 8, 16, 24 or 32: the tile is always a whole number of pixels, so the lines stay on your layout.']),
   page('diagonal-stripe-pattern', 'lines', 'Diagonal stripe pattern', [['#F2B705', '#22223B'], ['#C9D3FF', '#EEF1FF'], ['#FFFFFF', '#E4572E'], ['#2D6A4F', '#D8F3DC']], [
-    'Even stripes at 45 degrees. Fine and pale they are a soft shade; wide and in two strong colours they read as a warning.',
+    'Even stripes at 45 degrees. Fine and pale they are a soft shade; wide and in two strong colors they read as a warning.',
     'Banners, disabled or empty areas in an interface, sale labels and sports graphics.',
-    'How do I make stripes of equal width?', 'Set Weight so the stripe and the gap look the same, then use Swap colours to check: the picture should hardly change.']),
+    'How do I make stripes of equal width?', 'Set Weight so the stripe and the gap look the same, then use Swap colors to check: the picture should hardly change.']),
   page('crosshatch-pattern', 'crosshatch', 'Crosshatch pattern', [['#7A5C3E', '#F6EFE4'], ['#4C5B8F', '#E9EDFB'], ['#E0B0FF', '#2C1A3D'], ['#94A3B8', '#F8FAFC']], [
     'Diagonal lines crossing both ways, like the shading in an etching or a woven net.',
     'Labels, book covers, map legends and vintage designs.',
-    'How do I use it to fill part of a chart?', 'Tick No background, download the SVG tile and use it as a fill. The colour behind shows through, so one tile works on every bar.']),
+    'How do I use it to fill part of a chart?', 'Tick No background, download the SVG tile and use it as a fill. The color behind shows through, so one tile works on every bar.']),
   page('checkered-pattern', 'checks', 'Checkered pattern', [['#1F1F1F', '#F5F5F0'], ['#E8C7A0', '#FBF3E9'], ['#D6336C', '#FFD6E4'], ['#2F9E6E', '#EAF7F0']], [
     'Squares that take turns, like a chessboard or a racing flag. Strong in black and white, friendly in two soft tones.',
     'Racing and food graphics, retro posters, picnic themes and shoe prints.',
@@ -68,13 +68,13 @@ export const PATTERN_PAGES: PatternPage[] = [
   page('triangle-pattern', 'triangles', 'Triangle pattern', [['#4263EB', '#DBE4FF'], ['#F76707', '#FFF4E6'], ['#343A40', '#F1F3F5'], ['#66D9E8', '#0B3954']], [
     'Rows of triangles that fit together without a gap. Clean geometry that suits modern and playful designs alike.',
     'Tech and event branding, wrapping paper, quilts and presentations.',
-    'Can I leave space between the triangles?', 'Yes. Lower Weight: each triangle shrinks towards its middle and the background shows around it.']),
+    'Can I leave space between the triangles?', 'Yes. Lower Weight: each triangle shrinks toward its middle and the background shows around it.']),
   page('honeycomb-pattern', 'honeycomb', 'Honeycomb pattern', [['#E8A317', '#FFF6E0'], ['#0F6B5C', '#D9F2EA'], ['#4DABF7', '#102A43'], ['#B8BFCC', '#FAFBFC']], [
     'Hexagons that share their sides, the way bees build. It says honey in yellow, and science or technology in blue.',
     'Honey and food labels, chemistry, blockchain and network graphics.',
     'Are the hexagons regular?', 'Yes, all six sides are equal. The tile height is rounded to a whole pixel, so nothing shows where tiles meet.']),
   page('isometric-cube-pattern', 'cubes', 'Isometric cube pattern', [['#7048E8', '#F0EBFF'], ['#8C3B7A', '#FBE3F1'], ['#495057', '#F1F3F5'], ['#E67700', '#FFF3BF']], [
-    'Stacked cubes that seem to stand out from the page, made from three shades of one colour. Also known as tumbling blocks.',
+    'Stacked cubes that seem to stand out from the page, made from three shades of one color. Also known as tumbling blocks.',
     'Game graphics, architecture, quilts, floors and bold covers.',
     'How do I make the depth stronger?', 'Raise Weight. It darkens the two sides of each cube while the top stays light.']),
   page('confetti-pattern', 'confetti', 'Confetti pattern', [['#FFC76B', '#2A1B4D'], ['#F03E3E', '#FFF5F5'], ['#20C997', '#E6FCF5'], ['#FFFFFF', '#F783AC']], [
@@ -82,11 +82,11 @@ export const PATTERN_PAGES: PatternPage[] = [
     'Birthday and launch announcements, sale banners and greeting cards.',
     'Can I get a different arrangement?', 'Yes. Press New arrangement as often as you like; each one repeats without a seam.']),
   page('grain-texture', 'grain', 'Grain texture', [['#5C6FB1', '#24305E'], ['#C77B58', '#F4DCCB'], ['#9AA0A6', '#F1F3F4'], ['#4F7F6B', '#CFE5DA']], [
-    'Fine, even noise like photographic film. It takes the flat, digital look off a plain colour.',
+    'Fine, even noise like photographic film. It takes the flat, digital look off a plain color.',
     'Posters, hero sections, album covers and anything that looks too smooth.',
     'How do I put grain over my own picture?', 'Tick No background and download the PNG tile. Lay it over your picture as a repeating layer, and lower its opacity if needed.']),
   page('paper-texture', 'paper', 'Paper texture', [['#CDBFA6', '#F6F0E4'], ['#B7BCC4', '#F7F8F9'], ['#B58A5A', '#E3C9A4'], ['#8FA38C', '#E6EDE2']], [
-    'Soft, uneven tone like uncoated or recycled paper. Warm beige reads as old paper, light grey as a fresh sheet.',
+    'Soft, uneven tone like uncoated or recycled paper. Warm beige reads as old paper, light gray as a fresh sheet.',
     'Menus, invitations, book pages, letters and handmade brands.',
     'How do I make it look like kraft paper?', 'Use a brown pair such as the third example on this page, and raise Strength a little.']),
   page('linen-texture', 'linen', 'Linen texture', [['#A9B0BC', '#EEF0F3'], ['#C2A878', '#F5EDDC'], ['#6B7FA8', '#D5DDEC'], ['#4A4E57', '#2B2E34']], [

@@ -36,7 +36,7 @@ export const WALLPAPER_PAGES: WallpaperPage[] = [
     uses: 'Home screens, lock screens, phones handed out at work.',
     faq: [
       { q: 'Which size does my phone need?', a: 'Open the tool on the phone: This device is first on the list, at the size its screen has. On a computer, 1080×2400 suits most phones.' },
-      { q: 'Will the colours of my icons change?', a: 'On phones with themed icons, yes: Android takes colours from the wallpaper. A gradient with one clear colour gives the clearest theme.' },
+      { q: 'Will the colors of my icons change?', a: 'On phones with themed icons, yes: Android takes colors from the wallpaper. A gradient with one clear color gives the clearest theme.' },
       { q: 'Do I need an app?', a: 'No. The picture is made in your browser and saved like any other download.' },
     ],
   },
@@ -46,7 +46,7 @@ export const WALLPAPER_PAGES: WallpaperPage[] = [
     intro: 'A calm gradient at the size of an 11 or 13 inch iPad. Tick your iPhone and Mac as well, and all three get the same one.',
     uses: 'Home Screens, lock screens, iPads on a stand in a shop or at a reception.',
     faq: [
-      { q: 'Does it work when I turn the iPad?', a: 'The picture is upright, so iPadOS shows its middle part when the iPad lies on its side. A gradient without a clear centre looks good both ways.' },
+      { q: 'Does it work when I turn the iPad?', a: 'The picture is upright, so iPadOS shows its middle part when the iPad lies on its side. A gradient without a clear center looks good both ways.' },
       { q: 'Can I match it with my iPhone?', a: 'Yes. Tick both sizes in the tool and download the ZIP: it is the same gradient, drawn for each shape.' },
       { q: 'Which iPads do the two sizes fit?', a: 'They are the pixels of the 11 and 13 inch iPad Pro. Other iPads are close in shape, so little is cropped there.' },
     ],
@@ -59,7 +59,7 @@ export const WALLPAPER_PAGES: WallpaperPage[] = [
     faq: [
       { q: 'How do I set it on a Mac?', a: 'In Finder, right-click the picture and choose Set Desktop Picture. You can also add it in System Settings under Wallpaper.' },
       { q: 'I have another MacBook. Will it fit?', a: 'Yes. Most recent MacBooks have nearly the same shape. Open the tool on yours, and its own size is on the list.' },
-      { q: 'Why do I see stripes in some gradients elsewhere?', a: 'That is banding: too few steps between two close colours. A little grain hides it, and PNG keeps more than JPG does.' },
+      { q: 'Why do I see stripes in some gradients elsewhere?', a: 'That is banding: too few steps between two close colors. A little grain hides it, and PNG keeps more than JPG does.' },
     ],
   },
   {
@@ -81,7 +81,7 @@ export const WALLPAPER_PAGES: WallpaperPage[] = [
     faq: [
       { q: 'What about 2560×1080 or 5120×2160?', a: 'Both have almost the same shape as 3440×1440, so the picture fits. On such a monitor the tool also lists its own exact size.' },
       { q: 'Can I span it over two monitors?', a: 'Not at an exact size. Download the same gradient for each monitor instead, and pick two moments that go together.' },
-      { q: 'Which gradients suit a wide screen?', a: 'The ones that run sideways or have no centre: waves, mist, sunrise and aurora.' },
+      { q: 'Which gradients suit a wide screen?', a: 'The ones that run sideways or have no center: waves, mist, sunrise and aurora.' },
     ],
   },
 ];

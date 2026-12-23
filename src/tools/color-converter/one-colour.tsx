@@ -13,7 +13,7 @@ import { nearestName, nearestTailwind } from './nearest';
 import { colourOf, readAny, type Settings } from './settings';
 import { ColourSliders } from './sliders';
 
-const LIMITS = [{ id: 'srgb', label: 'Every screen' }, { id: 'p3', label: 'Wide colour screens' }] as const;
+const LIMITS = [{ id: 'srgb', label: 'Every screen' }, { id: 'p3', label: 'Wide color screens' }] as const;
 const HEADING = 'text-[0.8125rem] font-semibold tracking-[0.02em]';
 const EDGE = 'shadow-[inset_0_0_0_1px_rgb(127_127_127/0.35)]';
 const ROW = `flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-muted ${focusRing}`;
@@ -34,9 +34,9 @@ export function ColourCanvas({ set, onColour, onDone, onMove, onFile }: Omit<Pro
   const colour = colourOf(set), wide = !fits(colour);
   return (
     <>
-      <ColourInput label="Colour, in any format" value={set.colour} shown={colour} commas={set.commas} strong="No screen shows a colour this strong, so it became the strongest there is." onColour={onColour} onDone={onDone} onFile={onFile} />
+      <ColourInput label="Color, in any format" value={set.colour} shown={colour} commas={set.commas} strong="No screen shows a color this strong, so it became the strongest there is." onColour={onColour} onDone={onDone} onFile={onFile} />
       <div className="grid min-h-0 flex-1 grid-cols-[2fr_3fr] gap-3">
-        <div role="img" aria-label={`The colour, a ${hueWord(toHex(solid(colour)))}${wide ? ', and under it what an ordinary screen makes of it' : ''}`}
+        <div role="img" aria-label={`The color, a ${hueWord(toHex(solid(colour)))}${wide ? ', and under it what an ordinary screen makes of it' : ''}`}
           className={`flex flex-col overflow-hidden rounded-xl bg-[repeating-conic-gradient(#D4D4D8_0_25%,#FFFFFF_0_50%)] bg-[length:1.25rem_1.25rem] ${EDGE}`}>
           <span className="flex-1" style={{ background: write(colour, 'oklch') }} />
           {wide && <span className="flex h-1/3 items-end p-2" style={{ background: toHex(colour) }}><span className="rounded-full bg-background px-2 py-0.5 text-xs text-foreground">As HEX</span></span>}
@@ -54,14 +54,14 @@ export function ColourPanel({ set, recent, onColour, onMove, onSet }: Omit<Props
   const colour = colourOf(set);
   return (
     <div className="flex flex-col gap-5">
-      <h2 className={HEADING}>Colour</h2>
+      <h2 className={HEADING}>Color</h2>
       <ColourSliders colour={colour} limit={set.limit} onMove={onMove} />
       <Group title="Keep it to what shows on">
         <Chips label="Keep it to what shows on" value={set.limit} options={LIMITS} onChange={(limit) => onSet({ limit })} />
-        <p className="text-xs text-muted-foreground">{set.limit === 'srgb' ? 'Chroma stops where ordinary screens (sRGB) stop.' : 'Most phones and newer laptops show these stronger colours (Display P3).'}</p>
+        <p className="text-xs text-muted-foreground">{set.limit === 'srgb' ? 'Chroma stops where ordinary screens (sRGB) stop.' : 'Most phones and newer laptops show these stronger colors (Display P3).'}</p>
       </Group>
       <RecentColours recent={recent} onPick={(hex) => onColour(readAny(hex)!.colour)} />
-      <a className={`${btn} self-start`} href={`/tools/color-scale#c=${toHex(solid(colour)).slice(1)}`}><Icon name="expand" />Make a colour scale</a>
+      <a className={`${btn} self-start`} href={`/tools/color-scale#c=${toHex(solid(colour)).slice(1)}`}><Icon name="expand" />Make a color scale</a>
     </div>
   );
 }
@@ -71,7 +71,7 @@ export function FormatsPanel({ set, onSet, onCopy }: Pick<Props, 'set' | 'onSet'
   return (
     <div className="flex flex-col gap-3">
       <h2 className={HEADING}>Formats</h2>
-      <ul className="-mx-2 flex flex-col" aria-label="This colour in every format">
+      <ul className="-mx-2 flex flex-col" aria-label="This color in every format">
         {NOTATIONS.map((n) => (
           <li key={n.id}>
             <button className={`${ROW} min-h-10`} title={`Copy ${n.label}`} onClick={() => onCopy(n.id)}>
@@ -108,10 +108,10 @@ export function AboutPanel({ set }: Pick<Props, 'set'>) {
             })}
           </ul>
         )}
-        <a className={`${btn} self-start`} href={`/tools/contrast-checker#text=${contrast(hex, '#FFFFFF') >= contrast(hex, '#000000') ? 'FFFFFF' : '000000'}&on=${hex.slice(1)}`}><Icon name="check" />Check it with other colours</a>
+        <a className={`${btn} self-start`} href={`/tools/contrast-checker#text=${contrast(hex, '#FFFFFF') >= contrast(hex, '#000000') ? 'FFFFFF' : '000000'}&on=${hex.slice(1)}`}><Icon name="check" />Check it with other colors</a>
       </Group>
-      <Group title="In an interface"><ToKit query={`colour=${hex.slice(1)}`}>makes the buttons, greys and dark mode of an interface from this colour.</ToKit></Group>
-      <Group title="Nearest colours with a name">
+      <Group title="In an interface"><ToKit query={`colour=${hex.slice(1)}`}>makes the buttons, grays and dark mode of an interface from this color.</ToKit></Group>
+      <Group title="Nearest colors with a name">
         <ul className="-mx-2 flex flex-col">
           {([['Tailwind', nearestTailwind(colour)], ['CSS', nearestName(colour)]] as const).map(([of, it]) => (
             <li key={of}>

@@ -28,7 +28,7 @@ export const LOADER_PAGES: LoaderPage[] = [
   page('ring-spinner', 'ring', 'Ring spinner', [['#3A5BFF', '#EEF1FF', 0.4, 1000], ['#F4C95D', '#23213A', 0.15, 800], ['#0F6B5C', '#D9F2EA', 0.9, 1200], ['#FFFFFF', '#18181B', 0.3, 1000]], [
     'A bright arc running around a faint ring. The most familiar loader there is, so people read it at a glance.',
     'Buttons, form fields, small panels and anywhere a loader has to fit in 16 pixels.',
-    'How do I put it in a button?', 'Set it to 16 or 18 px beside the label and leave the colour alone: the HTML version takes the text colour of the button. Keep the width of the button fixed, so nothing jumps.']),
+    'How do I put it in a button?', 'Set it to 16 or 18 px beside the label and leave the color alone: the HTML version takes the text color of the button. Keep the width of the button fixed, so nothing jumps.']),
   page('circular-progress-spinner', 'stretch', 'Circular progress spinner', [['#C2255C', '#FFF0F6', 0.4, 1400], ['#74C0C4', '#0B3C49', 0.2, 1600], ['#F08C00', '#FFF9DB', 0.8, 1400], ['#9775FA', '#F3F0FF', 0.4, 1200]], [
     'One arc that grows, catches up with itself and turns as it goes. Livelier than a plain ring and well known from Android.',
     'Android style apps, full page loading and media players.',
@@ -40,7 +40,7 @@ export const LOADER_PAGES: LoaderPage[] = [
   page('spokes-spinner', 'spokes', 'Spokes spinner', [['#52525B', '#F4F4F5', 0.4, 1000, 8], ['#FFFFFF', '#2563EB', 0.3, 800, 12], ['#0CA678', '#E6FCF5', 0.9, 1200, 8], ['#A1A1AA', '#18181B', 0.4, 1000, 10]], [
     'Short lines around a circle that light up one after another. It looks at home on Apple devices.',
     'iOS and macOS style interfaces, lists that refresh and video players.',
-    'How do I make it look like the iOS one?', 'Eight parts, a grey colour, a medium weight and a loop of about one second. On iOS itself, use the system spinner instead: it follows the settings of the person.']),
+    'How do I make it look like the iOS one?', 'Eight parts, a gray color, a medium weight and a loop of about one second. On iOS itself, use the system spinner instead: it follows the settings of the person.']),
   page('bouncing-dots-loader', 'hop', 'Bouncing dots loader', [['#E64980', '#FFF0F6', 0.6, 1000, 3], ['#C9D3FF', '#2B2D5B', 0.4, 1200, 4], ['#2F9E6E', '#EAF7F0', 0.8, 1000, 3], ['#F2B705', '#22223B', 0.5, 880, 5]], [
     'Dots that jump one after the other and then rest for a moment. Friendly, and easy to notice from the corner of the eye.',
     'Chat windows, playful apps, onboarding and products for children.',
@@ -56,7 +56,7 @@ export const LOADER_PAGES: LoaderPage[] = [
   page('ripple-loader', 'ripple', 'Ripple loader', [['#0EA5E9', '#EAF8FE', 0.6, 1800, 3], ['#FF9E7A', '#3B1420', 0.4, 2000, 4], ['#16A34A', '#ECFDF3', 0.9, 1600, 2], ['#C4B5FD', '#1E1B3A', 0.5, 2000, 3]], [
     'Rings that open from the middle and fade away, like a stone dropped in water.',
     'Maps and location search, pairing devices, calls that are ringing.',
-    'How do I put an icon in the middle?', 'Place the icon and the loader in one box and centre both. Make the loader about three times as wide as the icon, so the rings come out from behind it.']),
+    'How do I put an icon in the middle?', 'Place the icon and the loader in one box and center both. Make the loader about three times as wide as the icon, so the rings come out from behind it.']),
   page('chasing-dots-loader', 'chase', 'Chasing dots loader', [['#DB2777', '#FDF2F8', 0.5, 1400, 5], ['#A3E635', '#1A2E05', 0.6, 1200, 6], ['#0F766E', '#E6FFFA', 0.4, 1600, 4], ['#FDE68A', '#451A03', 0.8, 1400, 5]], [
     'A string of dots races around a circle, bunching up at the top and stretching out below.',
     'Splash screens, transitions between pages and brands with some speed in them.',
@@ -64,7 +64,7 @@ export const LOADER_PAGES: LoaderPage[] = [
   page('grid-loader', 'grid', 'Grid loader', [['#4F46E5', '#EEF2FF', 0.5, 1400, 3], ['#FFC76B', '#2A1B4D', 0.3, 1200, 4], ['#334155', '#F1F5F9', 0.8, 1600, 2], ['#5EEAD4', '#042F2E', 0.5, 1400, 3]], [
     'A block of squares that light up from corner to corner.',
     'Dashboards, photo galleries, boards and anything else made of tiles.',
-    'Should I use this or a skeleton?', 'A skeleton, when you know the shape of what is coming: grey blocks where the content will be. Use the loader when you do not, or when the wait is short.']),
+    'Should I use this or a skeleton?', 'A skeleton, when you know the shape of what is coming: gray blocks where the content will be. Use the loader when you do not, or when the wait is short.']),
   page('spinning-square-loader', 'tumble', 'Spinning square loader', [['#B45309', '#FFFBEB', 0.5, 1200], ['#F0ABFC', '#3B0764', 0.3, 1000], ['#2563EB', '#EFF6FF', 0.9, 1400], ['#FAFAFA', '#27272A', 0.5, 1200]], [
     'A rounded square that tucks in, turns over and settles, again and again.',
     'Game and crypto interfaces, installers, and brands with a square logo.',

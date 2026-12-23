@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'WAV files or the script?', a: 'On a website the script is smaller: a few kilobytes for every sound, with nothing to load. For iOS, Android, games and video, use the WAV files.' },
   { q: 'When should an interface make a sound?', a: 'In answer to something the person did, or for news they asked to hear about. Never on page load or on hover, and always with a way to turn it off.' },
   { q: 'Why do I hear nothing?', a: 'Check that your device is not muted. On an iPhone, the silent switch also silences websites. Small phone speakers hardly play low notes, so raise the pitch if a sound is too quiet there.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
+  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function UiSoundsPage() {

@@ -14,7 +14,6 @@ import { Output, Row, card, ring, useMaking } from './maker-parts';
 const isClasses = (text: string) => /(?:^|[\s"'`:])-?bg-(?:gradient|linear|radial|conic|\[)|(?:^|[\s"'`])from-/.test(text) || !/gradient\(/i.test(text);
 /** Corners, as Tailwind and as CSS name them. */
 const CORNERS: Record<number, [string, string]> = { 45: ['tr', 'top right'], 135: ['br', 'bottom right'], 225: ['bl', 'bottom left'], 315: ['tl', 'top left'] };
-const american = (text: string) => text.replaceAll('olour', 'olor').replaceAll('entre', 'enter').replaceAll('grey', 'gray');
 
 /** CSS in, Tailwind out, and the other way round. `first` is what the text it starts with becomes. */
 export function ClassConverter({ text: start, first }: { text: string; first: Converted }) {
@@ -46,7 +45,7 @@ export function ClassConverter({ text: start, first }: { text: string; first: Co
         CSS or Tailwind classes
         <textarea ref={fieldRef} className={`h-28 w-full resize-y rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed font-normal pointer-coarse:text-base ${focusRing}`} spellCheck={false} autoCapitalize="none" autoCorrect="off" autoComplete="off" value={text} aria-describedby="converted-notes" onChange={(e) => void take(e.target.value)} />
       </label>
-      <div id="converted-notes" role="status" className="-mt-2 flex flex-col gap-1 text-xs text-muted-foreground empty:hidden">{(problem ? [problem] : made.notes).map((n) => <span key={n}>{american(n)}</span>)}</div>
+      <div id="converted-notes" role="status" className="-mt-2 flex flex-col gap-1 text-xs text-muted-foreground empty:hidden">{(problem ? [problem] : made.notes).map((n) => <span key={n}>{n}</span>)}</div>
       <div role="img" aria-label="The gradient that was read" data-gradient className={`h-20 rounded-xl ${ring}`} style={{ background: cornered(imagesOf(g).now) }} />
       <ul className="flex flex-col gap-1.5 text-xs" aria-label="Its colors">
         {inOrder(g.stops).filter((s, i, all) => all.findIndex((x) => x.hex === s.hex) === i).map(({ hex }) => (

@@ -85,11 +85,11 @@ export function ContrastCheckerTool() {
   /** Colours out of any text: one is added, several take the place of the palette. */
   const takePalette = (text: string, pasted: boolean): boolean => {
     const found = coloursIn(text), room = MAX_COLOURS - set.palette.length;
-    if (!found.length) { toast('There is no colour in what you gave.'); return false; }
+    if (!found.length) { toast('There is no color in what you gave.'); return false; }
     if (pasted && found.length > 1) {
       update({ palette: found.slice(0, MAX_COLOURS) });
-      if (found.length > MAX_COLOURS) toast(`The first ${MAX_COLOURS} of ${found.length} colours are here`); else say(`${found.length} colours read`);
-    } else if (room < found.length) toast(`A palette holds ${MAX_COLOURS} colours`);
+      if (found.length > MAX_COLOURS) toast(`The first ${MAX_COLOURS} of ${found.length} colors are here`); else say(`${found.length} colors read`);
+    } else if (room < found.length) toast(`A palette holds ${MAX_COLOURS} colors`);
     else update({ palette: [...set.palette, ...found] });
     return true;
   };
@@ -138,7 +138,7 @@ export function ContrastCheckerTool() {
     if (view === 'palette') { takePalette(text, true); return; }
     const colour = readAny(text)?.colour;
     if (colour && view === 'pair') { onPart(part, colour); keep(colour); } else if (colour) onPicture({ text: { ...colour, a: 1 } });
-    else if (view === 'pair' && coloursIn(text).length > 1) { takePalette(text, true); show('palette'); } else toast('There is no colour in what you pasted.');
+    else if (view === 'pair' && coloursIn(text).length > 1) { takePalette(text, true); show('palette'); } else toast('There is no color in what you pasted.');
   };
   const keysRef = useRef({ copy, paste });
   useEffect(() => { keysRef.current = { copy, paste }; });

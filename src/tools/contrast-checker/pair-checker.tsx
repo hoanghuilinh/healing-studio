@@ -74,7 +74,7 @@ function Sight({ pair }: { pair: Pair }) {
           return (
             <li key={s.label} className="flex items-center gap-3">
               <span aria-hidden="true" className={`grid h-9 w-16 flex-none grid-cols-2 overflow-hidden rounded-lg ${EDGE}`}><span style={{ background: hexOf(t) }} /><span style={{ background: hexOf(b) }} /></span>
-              <span className="flex min-w-0 flex-1 flex-col"><span className="font-medium">{s.label}</span><span className="text-xs text-muted-foreground">{s.note.replace('colour', 'color')}</span></span>
+              <span className="flex min-w-0 flex-1 flex-col"><span className="font-medium">{s.label}</span><span className="text-xs text-muted-foreground">{s.note}</span></span>
               <span className="text-xs tabular-nums">{scoreText(ratioOf(t, b), 'wcag')}</span>
             </li>
           );

@@ -24,7 +24,7 @@ export const GRID_PAGES: GridPage[] = [
     intro: 'Circles in which each one is 1.618 times smaller than the last, laid over your logo. It shows at a glance which curves share a proportion.',
     uses: 'Logo presentations, case studies, checking curves.',
     looks: [look('Golden circles and diagonals', ['golden', 'diagonals']), look('Only the circles', ['golden'], { colour: 'blue' }), look('On dark', ['golden', 'diagonals'], { paper: 'dark', colour: 'white', opacity: 60 }), look('With a spiral', ['golden', 'spiral'], { colour: 'ink', opacity: 55 })],
-    steps: [add, 'Turn on Golden circles, and Diagonals to find the centre.', 'Change the size of the logo until its main curve meets a ring.', last],
+    steps: [add, 'Turn on Golden circles, and Diagonals to find the center.', 'Change the size of the logo until its main curve meets a ring.', last],
     faq: [
       { q: 'Does a logo have to follow the golden ratio?', a: 'No. Many good logos do not, and a grid drawn afterwards does not make a weak one better. It helps you to keep curves and gaps related to each other.' },
       { q: 'What is the golden ratio?', a: 'About 1.618. Two lengths are in that ratio when the longer one relates to the shorter as both together relate to the longer.' },
@@ -35,7 +35,7 @@ export const GRID_PAGES: GridPage[] = [
     description: 'Free golden spiral overlay for logos and icons: golden rectangles with their spiral on top of your own picture. Export a vector SVG or a PNG. No upload.',
     intro: 'A golden rectangle cut into squares again and again, with the spiral that runs through them. Lay it over a logo to see where its weight sits.',
     uses: 'Case studies, posters about design, teaching.',
-    looks: [look('Spiral', ['spiral'], { weight: 40 }), look('Spiral and thirds', ['spiral', 'thirds'], { colour: 'blue' }), look('On dark', ['spiral'], { paper: 'dark', colour: 'white', weight: 40 }), look('Spiral and centre lines', ['spiral', 'diagonals'], { colour: 'ink', opacity: 60 })],
+    looks: [look('Spiral', ['spiral'], { weight: 40 }), look('Spiral and thirds', ['spiral', 'thirds'], { colour: 'blue' }), look('On dark', ['spiral'], { paper: 'dark', colour: 'white', weight: 40 }), look('Spiral and center lines', ['spiral', 'diagonals'], { colour: 'ink', opacity: 60 })],
     steps: [add, 'Turn on Golden spiral.', 'Turn Logo opacity down a little, so the lines stand out.', last],
     faq: [
       { q: 'Is it the same as the Fibonacci spiral?', a: 'Nearly. The Fibonacci one uses squares of 1, 1, 2, 3, 5 and so on, which come closer to the golden ratio as they grow. By eye you cannot tell them apart.' },

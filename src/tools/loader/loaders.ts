@@ -194,8 +194,8 @@ export function movingBody(s: Look): string {
 export type LoaderFormat = 'svg' | 'html' | 'react' | 'gif';
 export const LOADER_FORMATS: { id: LoaderFormat; label: string; file: string; mime: string; note: string }[] = [
   { id: 'svg', label: 'SVG', file: 'svg', mime: 'image/svg+xml', note: 'One animated file. Works in an img tag, with no script.' },
-  { id: 'html', label: 'HTML', file: 'html', mime: 'text/html', note: 'The markup and its CSS. It takes the text colour around it, so change it with color.' },
-  { id: 'react', label: 'React', file: 'tsx', mime: 'text/plain', note: 'A component with size and label. It takes the text colour around it.' },
+  { id: 'html', label: 'HTML', file: 'html', mime: 'text/html', note: 'The markup and its CSS. It takes the text color around it, so change it with color.' },
+  { id: 'react', label: 'React', file: 'tsx', mime: 'text/plain', note: 'A component with size and label. It takes the text color around it.' },
   { id: 'gif', label: 'GIF', file: 'gif', mime: 'image/gif', note: 'For slides, email and chat, on a white, black or see-through background.' },
 ];
 
@@ -209,7 +209,7 @@ export function loaderCode(s: Look, format: Exclude<LoaderFormat, 'gif'>): strin
   const jsx = inner
     .replace(/ (stroke-[a-z]+)=/g, (_, k: string) => ` ${TAGS[k]}=`)
     .replace(/ style="([^"]*)"/g, (_, v: string) => ` style={{ ${v.split('; ').map((x) => { const [k, y] = x.split(': '); return `${k.replace(/-(.)/g, (_m, c: string) => c.toUpperCase())}: '${y}'`; }).join(', ')} }}`);
-  return `const css = \`\n${style}\n\`;\n\n/** Takes the text colour around it: wrap it in an element with \`color: ${s.colour}\`. */\nexport function ${comp}({ size = ${s.size}, label = 'Loading' }: { size?: number; label?: string }) {\n  return (\n    <span role="status" aria-label={label} style={{ display: 'inline-block' }}>\n      <style>{css}</style>\n      <svg className="${name}" width={size} height={size} viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">\n        ${jsx}\n      </svg>\n    </span>\n  );\n}\n`;
+  return `const css = \`\n${style}\n\`;\n\n/** Takes the text color around it: wrap it in an element with \`color: ${s.colour}\`. */\nexport function ${comp}({ size = ${s.size}, label = 'Loading' }: { size?: number; label?: string }) {\n  return (\n    <span role="status" aria-label={label} style={{ display: 'inline-block' }}>\n      <style>{css}</style>\n      <svg className="${name}" width={size} height={size} viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">\n        ${jsx}\n      </svg>\n    </span>\n  );\n}\n`;
 }
 
 export type GifGround = 'clear' | 'white' | 'black';

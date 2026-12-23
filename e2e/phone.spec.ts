@@ -68,7 +68,7 @@ test.describe('with a finger', () => {
     await expect(page.getByRole('textbox', { name: 'Name of this version' })).toBeVisible();
     expect(await small()).toEqual([]);
     await page.goto('/tools/gradient');
-    await tabs(page).filter({ hasText: 'Colours' }).click();
+    await tabs(page).filter({ hasText: 'Colors' }).click();
     await page.getByRole('button', { name: /^Edit / }).first().click();
     await expect(page.getByRole('dialog').getByRole('textbox')).toBeVisible();
     expect(await small()).toEqual([]);
@@ -128,7 +128,7 @@ test('on a phone, Tab never lands on a control behind the tabs or the actions', 
   }
 });
 
-test('turning a tablet keeps what you are typing in, and the colour picker by its colour', async ({ page }) => {
+test('turning a tablet keeps what you are typing in, and the color picker by its color', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('/tools/app-icon');
   await tabs(page).filter({ hasText: 'Export' }).click();

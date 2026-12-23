@@ -76,7 +76,7 @@ test('with a very large text size, what opens over the page stays on the screen,
   await fits('Search');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await page.getByRole('group', { name: 'Panels' }).getByRole('button', { name: 'Colours' }).click();
+  await page.getByRole('group', { name: 'Panels' }).getByRole('button', { name: 'Colors' }).click();
   await page.getByRole('button', { name: /^Edit / }).filter({ visible: true }).first().click();
-  await fits('Colour');
+  await fits('Color');
 });

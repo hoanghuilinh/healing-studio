@@ -160,13 +160,13 @@ export function WordsPanel({ set, look, recent, onSet, onDone, onChoose, onRemov
       <div className="flex flex-col gap-3">
         <h2 className={HEADING}><label htmlFor="on-picture">Words</label></h2>
         <textarea id="on-picture" rows={2} maxLength={200} value={p.words} onChange={(e) => onSet({ words: e.target.value })} className={`min-h-16 resize-y rounded-xl bg-muted px-3 py-2.5 text-sm leading-relaxed ${focusRing}`} />
-        <ColourInput label="Colour of the words, in any format" value={p.text} swatch onColour={(text) => onSet({ text: { ...text, a: 1 } })} onDone={onDone} />
-        <Chips label="Colour of the words" value={hex === '#FFFFFF' ? 'white' : hex === '#000000' ? 'black' : null} options={[{ id: 'white', label: 'White' }, { id: 'black', label: 'Black' }]} onChange={(v) => onSet({ text: v === 'white' ? WHITE : BLACK })} />
+        <ColourInput label="Color of the words, in any format" value={p.text} swatch onColour={(text) => onSet({ text: { ...text, a: 1 } })} onDone={onDone} />
+        <Chips label="Color of the words" value={hex === '#FFFFFF' ? 'white' : hex === '#000000' ? 'black' : null} options={[{ id: 'white', label: 'White' }, { id: 'black', label: 'Black' }]} onChange={(v) => onSet({ text: v === 'white' ? WHITE : BLACK })} />
         <RecentColours recent={recent} onPick={(h) => onSet({ text: readColour(h)! })} />
       </div>
       <Slider label="Size" steps={180} value={(p.size - 0.02) / 0.18} format={() => `${(p.size * 100).toFixed(1)}%`} onChange={(v) => onSet({ size: 0.02 + v * 0.18 })} />
       <Slider label="Width" steps={90} value={(p.w - 0.1) / 0.9} format={() => `${Math.round(p.w * 100)}%`} onChange={(v) => { const w = 0.1 + v * 0.9; onSet({ w, x: Math.min(p.x, 1 - w) }); }} />
-      <Group title="Lines"><Chips label="Lines" value={p.align} options={[{ id: 'left', label: 'From the left' }, { id: 'center', label: 'Centred' }]} onChange={(align) => onSet({ align })} /></Group>
+      <Group title="Lines"><Chips label="Lines" value={p.align} options={[{ id: 'left', label: 'From the left' }, { id: 'center', label: 'Centered' }]} onChange={(align) => onSet({ align })} /></Group>
     </div>
   );
 }
@@ -180,7 +180,7 @@ export function PlacePanel({ set, look, marks, onMarks, onGoal, onSet }: { set: 
         <button className={btn} disabled={!look.box} onClick={() => { const best = look.best(); if (best) onSet(best); }}><Icon name="magic-wand" />Find the best place</button>
         <p className="text-xs text-muted-foreground">Moves the words to where the picture alone carries them best.</p>
       </div>
-      <Check checked={marks} onChange={onMarks} title="Mark where it fails">Hatched: this colour cannot be read there.</Check>
+      <Check checked={marks} onChange={onMarks} title="Mark where it fails">Hatched: this color cannot be read there.</Check>
     </div>
   );
 }

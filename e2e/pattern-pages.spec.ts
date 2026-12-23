@@ -18,7 +18,7 @@ test('pattern pages: all 18 are in the sitemap with their own title, pictures an
   expect((await request.get('/tools/pattern/no-such-pattern')).status()).toBe(404);
 });
 
-test('pattern pages: a colour pair opens the tool with it; the page fits a phone and passes axe', async ({ page }) => {
+test('pattern pages: a color pair opens the tool with it; the page fits a phone and passes axe', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   for (const slug of ['honeycomb-pattern', 'grain-texture']) {
     await page.goto(`/tools/pattern/${slug}`);

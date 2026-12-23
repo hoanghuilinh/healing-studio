@@ -152,7 +152,7 @@ export function ImagePaletteTool() {
     if (!source || !swatches.length) return;
     try {
       saveBlob(code !== null ? new Blob([code], { type: format.mime }) : await card(), `${baseName}.${format.file}`);
-      toast(`Downloaded ${swatches.length} colours as ${format.label}`);
+      toast(`Downloaded ${swatches.length} colors as ${format.label}`);
     } catch {
       toast('Export failed. Try another format.');
     }
@@ -172,11 +172,11 @@ export function ImagePaletteTool() {
     </button>
   );
   const copyButton = (
-    <button className={barIcon} onClick={() => copyText(swatches.map((s) => colourText(s.hex, set.notation)).join('\n'), 'Colours copied')} disabled={!swatches.length} aria-label="Copy all colours" title="Copy all colours">
+    <button className={barIcon} onClick={() => copyText(swatches.map((s) => colourText(s.hex, set.notation)).join('\n'), 'Colors copied')} disabled={!swatches.length} aria-label="Copy all colors" title="Copy all colors">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const shareButton = <ShareButton label="Share the picture with its colours" disabled={!source || !swatches.length} make={async () => [{ blob: await card(), name: `${baseName}.png` }]} />;
+  const shareButton = <ShareButton label="Share the picture with its colors" disabled={!source || !swatches.length} make={async () => [{ blob: await card(), name: `${baseName}.png` }]} />;
   const downloadButton = (
     <button className={btnPrimary} onClick={download} disabled={!swatches.length}><Icon name="download" />Download</button>
   );
@@ -191,11 +191,11 @@ export function ImagePaletteTool() {
         </div>
         <AboutFile file={picture} lead="Showing a sample." what="a picture" />
       </div>
-      <Group title="Colours"><Chips label="Number of colours" value={set.count} onChange={(count) => update({ count })} options={COUNTS} /></Group>
+      <Group title="Colors"><Chips label="Number of colors" value={set.count} onChange={(count) => update({ count })} options={COUNTS} /></Group>
       <Group title="Look">
         <Chips label="Look" value={set.look} onChange={(look) => update({ look })} options={LOOKS} />
         <p className="text-xs text-muted-foreground">
-          {set.look === 'main' ? 'The colours that cover the most of the picture.' : set.look === 'vivid' ? 'The brightest colours, even from small details.' : 'The quiet colours: greys, earths and pastels.'}
+          {set.look === 'main' ? 'The colors that cover the most of the picture.' : set.look === 'vivid' ? 'The brightest colors, even from small details.' : 'The quiet colors: grays, earths and pastels.'}
         </p>
       </Group>
       <Group title="Order"><Chips label="Order" value={set.order} onChange={(order) => update({ order })} options={ORDERS} /></Group>
@@ -205,12 +205,12 @@ export function ImagePaletteTool() {
   const palettePanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Palette</h2>
-      {source && !picks.length && <p className="text-xs text-muted-foreground">This picture is fully see-through, so it has no colours to take.</p>}
-      <ul className="flex flex-col gap-1" aria-label="Colours">
+      {source && !picks.length && <p className="text-xs text-muted-foreground">This picture is fully see-through, so it has no colors to take.</p>}
+      <ul className="flex flex-col gap-1" aria-label="Colors">
         {picks.map((p, i) => (
           <li key={p.id}>
             <button className={`group flex w-full items-center gap-3 rounded-lg p-1.5 text-left hover:bg-muted ${focusRing}`}
-              onClick={() => copyText(colourText(p.hex, set.notation), `${colourText(p.hex, set.notation)} copied`)} title="Copy this colour">
+              onClick={() => copyText(colourText(p.hex, set.notation), `${colourText(p.hex, set.notation)} copied`)} title="Copy this color">
               <span className="sr-only">Copy</span>
               <span aria-hidden="true" className="size-10 flex-none rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]" style={{ background: p.hex }} />
               <span className="flex min-w-0 flex-1 flex-col">
@@ -223,18 +223,18 @@ export function ImagePaletteTool() {
           </li>
         ))}
       </ul>
-      {picks.length > 0 && picks.length < set.count && <p className="text-xs text-muted-foreground">This picture has {picks.length} clearly different {picks.length === 1 ? 'colour' : 'colours'}.</p>}
+      {picks.length > 0 && picks.length < set.count && <p className="text-xs text-muted-foreground">This picture has {picks.length} clearly different {picks.length === 1 ? 'color' : 'colors'}.</p>}
       {Object.keys(hand).length > 0 && (
-        <button className={`${btn} self-start`} onClick={() => setMoved({ key: '', picks: {} })}><Icon name="undo" />Reset moved colours</button>
+        <button className={`${btn} self-start`} onClick={() => setMoved({ key: '', picks: {} })}><Icon name="undo" />Reset moved colors</button>
       )}
       {picks.length >= MIN_COLOURS && (
         <div className="flex flex-col gap-2">
           <a className={`${btn} self-start`} href={gradientLink()}><Icon name="magic-wand" />Open as a gradient</a>
           <p className="text-xs text-muted-foreground">
-            A mesh gradient with each colour where it sits on the picture{picks.length > MAX_COLOURS ? `, from the ${MAX_COLOURS} most used` : ''}.
+            A mesh gradient with each color where it sits on the picture{picks.length > MAX_COLOURS ? `, from the ${MAX_COLOURS} most used` : ''}.
           </p>
-          <a className={`${btn} self-start`} href={`/tools/color-scale#c=${[...picks].sort((a, b) => b.share - a.share).slice(0, MAX_SCALES).map((p) => p.hex.slice(1)).join('-')}`}><Icon name="expand" />Make colour scales</a>
-          <p className="text-xs text-muted-foreground">Eleven steps of each colour{picks.length > MAX_SCALES ? ` (the ${MAX_SCALES} most used)` : ''}, from 50 to 950, with contrast checked.</p>
+          <a className={`${btn} self-start`} href={`/tools/color-scale#c=${[...picks].sort((a, b) => b.share - a.share).slice(0, MAX_SCALES).map((p) => p.hex.slice(1)).join('-')}`}><Icon name="expand" />Make color scales</a>
+          <p className="text-xs text-muted-foreground">Eleven steps of each color{picks.length > MAX_SCALES ? ` (the ${MAX_SCALES} most used)` : ''}, from 50 to 950, with contrast checked.</p>
           <a className={`${btn} self-start`} href={paletteLink(picks.map((p, i) => ({ name: names[i], hex: p.hex })))}><Icon name="check" />Check the contrast</a>
           <p className="text-xs text-muted-foreground">Which of these can carry text on which others.</p>
         </div>
@@ -249,8 +249,8 @@ export function ImagePaletteTool() {
         <Chips label="Format" value={set.format} onChange={(f) => update({ format: f })} options={FORMATS} />
         <p className="text-xs text-muted-foreground">{format.note}</p>
       </Group>
-      <Group title="Colour values">
-        <Chips label="Colour values" value={set.notation} onChange={(notation) => update({ notation })} options={[{ id: 'hex', label: 'Hex' }, { id: 'oklch', label: 'OKLCH' }]} />
+      <Group title="Color values">
+        <Chips label="Color values" value={set.notation} onChange={(notation) => update({ notation })} options={[{ id: 'hex', label: 'Hex' }, { id: 'oklch', label: 'OKLCH' }]} />
       </Group>
       {code !== null && (
         <>
@@ -281,7 +281,7 @@ export function ImagePaletteTool() {
                   <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Your picture" className="block size-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
                   {picks.map((p, i) => (
                     <button key={p.id} className={`stage-ring ${drag === p.id ? 'is-drag' : ''}`} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, ['--c' as string]: p.hex }}
-                      aria-label={`${names[i]}: drag or use the arrow keys to take another colour`}
+                      aria-label={`${names[i]}: drag or use the arrow keys to take another color`}
                       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(p.id); }}
                       onPointerMove={(e) => {
                         if (drag !== p.id) return;
@@ -306,7 +306,7 @@ export function ImagePaletteTool() {
             <div className="flex h-10 flex-none overflow-hidden rounded-lg max-lg:hidden" aria-hidden="true">
               {picks.map((p) => <span key={p.id} className="flex-1" style={{ background: p.hex }} />)}
             </div>
-            <p className="hidden text-xs text-muted-foreground lg:block">Drag a ring to take a colour from another spot. Arrow keys nudge a focused ring.</p>
+            <p className="hidden text-xs text-muted-foreground lg:block">Drag a ring to take a color from another spot. Arrow keys nudge a focused ring.</p>
           </>
         }
         left={{ id: 'picture', label: 'Picture', node: picturePanel }}
@@ -318,7 +318,7 @@ export function ImagePaletteTool() {
       />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">
-          Drop to take its colours
+          Drop to take its colors
         </div>
       )}
       <Toaster theme={theme} />

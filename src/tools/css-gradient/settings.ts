@@ -53,8 +53,8 @@ const RULES: Record<Use, (s: Settings) => string[]> = {
     return [`Words on it are ${white >= dark ? 'white' : '#17141f'}: ${at(Math.max(white, dark))} at worst${Math.max(white, dark) < 4.5 ? ', which is too little for small text. Keep it to large headings, or put small text on a plain surface' : ''}.`,
       'Use it once on a screen. The rest stays plain.'];
   },
-  text: () => ['For a few words in a heading, from 24px up. Never for running text.', 'Put the class on a `<span>` around the words, not on the whole line: the colours then end where the words end.', 'Do not remove the block for print and high contrast: the words would be gone there.'],
-  border: (s) => [s.hollow ? 'What is behind shows inside the border. The words need to read on that.' : `The inside takes --${CLASS.border}-inside. Set it to the colour of your surface.`, 'For one card or button that matters more than the others.'],
+  text: () => ['For a few words in a heading, from 24px up. Never for running text.', 'Put the class on a `<span>` around the words, not on the whole line: the colors then end where the words end.', 'Do not remove the block for print and high contrast: the words would be gone there.'],
+  border: (s) => [s.hollow ? 'What is behind shows inside the border. The words need to read on that.' : `The inside takes --${CLASS.border}-inside. Set it to the color of your surface.`, 'For one card or button that matters more than the others.'],
   overlay: () => ['Put it between the photo and the words, in a box with `position: relative`.', 'Keep the words where the shade is strongest.', 'Do not darken the photo itself: another photo would need another file.'],
 };
 
@@ -66,15 +66,15 @@ export function outputOf(s: Settings, format: Format): Output {
       : { label: 'Tailwind', code: utilityOf(g, s), file: `${name}.css`, mime: 'text/css', note: `${goes}A class of your own for Tailwind 4: ${s.use === 'border' ? 'it has none for a gradient border' : 'its own ones do not reach this gradient'}. It works with md:, hover: and the rest.` };
   }
   const svg = format === 'svg' ? svgOf(g) : null;
-  if (svg) return { label: 'SVG', code: svg, file: `${name}.svg`, mime: 'image/svg+xml', note: 'A picture of 1600×900 to scale as you like. Paste it into Figma or Illustrator and its colours stay a gradient you can edit.' };
+  if (svg) return { label: 'SVG', code: svg, file: `${name}.svg`, mime: 'image/svg+xml', note: 'A picture of 1600×900 to scale as you like. Paste it into Figma or Illustrator and its colors stay a gradient you can edit.' };
   const css = cssOf(g, s);
-  if (format !== 'guide') return { label: 'CSS', code: css, file: `${name}.css`, mime: 'text/css', note: goes + (css.includes(' in ok') ? `The first line is for browsers from before 2024. Newer ones take the second.${toldBlend(g) === g.blend ? '' : ' Beside white, black or grey, Vivid is the same as Even: that is why it says oklab.'}` : 'It looks the same in every browser.') };
+  if (format !== 'guide') return { label: 'CSS', code: css, file: `${name}.css`, mime: 'text/css', note: goes + (css.includes(' in ok') ? `The first line is for browsers from before 2024. Newer ones take the second.${toldBlend(g) === g.blend ? '' : ' Beside white, black or gray, Vivid is the same as Even: that is why it says oklab.'}` : 'It looks the same in every browser.') };
   const stops = inOrder(g.stops).map((c) => `${colourCss(c)} at ${c.at}%`).join(', ');
   return {
     label: 'Guide', file: `${name}.md`, mime: 'text/markdown', note: 'The code and when to use it, for Claude, Cursor or any coding assistant.',
     code: `# Gradient: ${USES.find((u) => u.id === s.use)!.label.toLowerCase()}
 
-A ${g.shape} gradient, blended in ${spaceOf(g.blend)}: ${stops}. Use the class \`${name}\`. Do not write a new gradient, and do not change its colours one by one.
+A ${g.shape} gradient, blended in ${spaceOf(g.blend)}: ${stops}. Use the class \`${name}\`. Do not write a new gradient, and do not change its colors one by one.
 
 \`\`\`css
 ${css}\`\`\`

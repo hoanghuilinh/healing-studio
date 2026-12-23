@@ -12,7 +12,7 @@ import { convertFile, fileName } from '../src/tools/color-converter/stylesheet';
 /** The same colours in every run, spread over all there are. */
 const HEXES = Array.from({ length: 1500 }, (_, i) => `#${((i * 11184.81 + i * i * 7919) % 0x1000000 | 0).toString(16).padStart(6, '0').toUpperCase()}`);
 
-test('colours are read as the browser reads them', async ({ page, browserName }) => {
+test('colors are read as the browser reads them', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'One browser is enough to check numbers against');
   const texts = [
     '#3B5BFF', '#abc', '#0001', '#3B5BFF80', 'rgb(59 91 255)', 'rgba(59, 91, 255, .4)', 'rgb(23% 36% 100% / 40%)', 'rgb(300 -20 10)', 'hsl(230 100% 62%)', 'hsla(230deg, 100%, 62%, 0.5)', 'hsl(0.6turn 80% 40%)',
@@ -54,7 +54,7 @@ test('a hex code comes back unchanged from every notation, with commas too', () 
   for (const { id } of NOTATIONS) expect(toHex(readColour(write(readColour('#3B5BFF80')!, id))!), id).toBe('#3B5BFF80');
 });
 
-test('colours are understood however they are pasted', () => {
+test('colors are understood however they are pasted', () => {
   const cases: [string, string, Notation | 'name'][] = [
     ['3b5bff', '#3B5BFF', 'hex'], ['  #3B5BFF;', '#3B5BFF', 'hex'], ['--brand: #3b5bff;', '#3B5BFF', 'hex'], ['color: rgb(59, 91, 255) !important;', '#3B5BFF', 'rgb'], ["'#3b5bff'", '#3B5BFF', 'hex'],
     ['59, 91, 255', '#3B5BFF', 'rgb'], ['59 91 255', '#3B5BFF', 'rgb'], ['0 84.2% 60.2%', '#EF4444', 'hsl'], ['0.5564 0.2441 268.25', '#3B5BFF', 'oklch'], ['55.64% 0.2441 268.25 / 50%', '#3B5BFF80', 'oklch'],
@@ -70,7 +70,7 @@ test('colours are understood however they are pasted', () => {
   expect(TAILWIND.length).toBeGreaterThan(240);
 });
 
-test('a whole file: colours change, everything else stays letter for letter', () => {
+test('a whole file: colors change, everything else stays letter for letter', () => {
   const cases: [string, string][] = [
     // Themes with bare values, and the functions around them, change together.
     [':root { --p: 0 84.2% 60.2%; --r: 0.5rem; }\n.a { color: hsl(var(--p)); fill: hsl(var(--p) / 0.5); stroke: hsl(var(--p) / var(--o)) }',
@@ -92,13 +92,13 @@ test('a whole file: colours change, everything else stays letter for letter', ()
   // Once converted, there is nothing left to do.
   for (const [before] of cases) for (const to of ['oklch', 'hex', 'rgb', 'hsl', 'p3'] as const) { const { text } = convertFile(before, to); expect(convertFile(text, to)).toMatchObject({ text, changed: [] }); }
   expect(convertFile('.c { fill: rgb(from var(--x) r g b); color: oklch(70% 0.3 150) }', 'hex')).toMatchObject({ left: 1, cut: 1 });
-  expect(['{"a":1}', '<svg/>', '<p>', 'a{}'].map(fileName)).toEqual(['colours.json', 'colours.svg', 'colours.html', 'colours.css']);
+  expect(['{"a":1}', '<svg/>', '<p>', 'a{}'].map(fileName)).toEqual(['colors.json', 'colors.svg', 'colors.html', 'colors.css']);
 });
 
-const field = (page: Page) => page.getByRole('main').getByRole('textbox', { name: 'Colour, in any format' });
-const row = (page: Page, name: string) => page.getByRole('list', { name: 'This colour in every format' }).getByRole('button', { name: `Copy ${name}`, exact: false }).first();
+const field = (page: Page) => page.getByRole('main').getByRole('textbox', { name: 'Color, in any format' });
+const row = (page: Page, name: string) => page.getByRole('list', { name: 'This color in every format' }).getByRole('button', { name: `Copy ${name}`, exact: false }).first();
 
-test('one colour: type or paste it, copy any format; the draft and the recent colours stay', async ({ page, browserName }) => {
+test('one color: type or paste it, copy any format; the draft and the recent colors stay', async ({ page, browserName }) => {
   const errors = pageErrors(page);
   if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -106,9 +106,9 @@ test('one colour: type or paste it, copy any format; the draft and the recent co
   await expect(row(page, 'HEX')).toContainText('#3B5BFF');
   await field(page).fill('royalblue');
   await expect(row(page, 'HEX')).toContainText('#4169E1');
-  await field(page).fill('not a colour');
+  await field(page).fill('not a color');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('main').getByRole('alert')).toContainText('This is not a colour');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('This is not a color');
   await expect(row(page, 'HEX')).toContainText('#4169E1');
   await field(page).fill('rgb(255 0 0 / 50%)');
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
@@ -130,7 +130,7 @@ test('one colour: type or paste it, copy any format; the draft and the recent co
     await expect.poll(kept).toBe('hsl(221.2, 83.2%, 53.3%)');
   }
   await paste(page, 'nothing here');
-  await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'There is no colour in what you pasted.' })).toBeVisible();
+  await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'There is no color in what you pasted.' })).toBeVisible();
 
   // Only colours someone settled on, not every one on the way.
   const chosen = () => field(page).evaluate((f: HTMLInputElement) => f.value.slice(f.selectionStart!, f.selectionEnd!));
@@ -149,7 +149,7 @@ test('one colour: type or paste it, copy any format; the draft and the recent co
   expect(errors).toEqual([]);
 });
 
-test('one colour: chart and sliders stay within the screens chosen; stronger colours say what others see', async ({ page }) => {
+test('one color: chart and sliders stay within the screens chosen; stronger colors say what others see', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/color-converter');
   const point = page.getByRole('button', { name: /^Lightness \d+%, chroma/ }), chroma = async () => Number((await point.getAttribute('aria-label'))!.match(/chroma (\d\.\d+)/)![1]);
@@ -161,7 +161,7 @@ test('one colour: chart and sliders stay within the screens chosen; stronger col
   expect(await chroma()).toBeCloseTo(mostChroma(l, h), 2);
   await expect(page.getByText('As HEX', { exact: true })).toHaveCount(0);
   const before = await chroma();
-  await page.getByRole('button', { name: 'Wide colour screens' }).click();
+  await page.getByRole('button', { name: 'Wide color screens' }).click();
   await expect.poll(chroma).toBeGreaterThan(before);
   await expect(page.getByText('As HEX', { exact: true })).toBeVisible();
   await expect(page.getByText(/^This is stronger than HEX/)).toBeVisible();
@@ -173,10 +173,10 @@ test('one colour: chart and sliders stay within the screens chosen; stronger col
   // A strong colour that is pasted opens the wide screens by itself.
   await page.getByRole('button', { name: 'Every screen' }).click();
   await field(page).fill('color(display-p3 1 0.2 0.1)');
-  await expect(page.getByRole('button', { name: 'Wide colour screens' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Wide color screens' })).toHaveAttribute('aria-pressed', 'true');
   await expect(row(page, 'Display P3')).toContainText('color(display-p3 1 0.2 0.1)');
   await field(page).fill('oklch(70% 0.37 150)');
-  await expect(page.getByText(/^No screen shows a colour this strong/)).toBeVisible();
+  await expect(page.getByText(/^No screen shows a color this strong/)).toBeVisible();
 
   // A link to a colour, put into the address of the open page. The one before is an undo away, and no saved version.
   await page.goto('/tools/color-converter#c=0891B2&to=hsl');
@@ -205,10 +205,10 @@ test('a whole file: paste or drop it, see what changed, download it; it is not k
   const result = page.getByRole('region', { name: /^Your file in/ });
   await expect(page.getByRole('button', { name: 'A whole file' })).toHaveAttribute('aria-pressed', 'true');
   await expect(result).toHaveText(':root { --primary: oklch(54.6% 0.2153 262.87); }\n.a { color: var(--primary); fill: hsl(var(--gone)) } /* #fff */\n');
-  await expect(page.getByRole('status').filter({ hasText: '1 colour changed.' })).toBeVisible();
-  await expect(page.getByText('1 colour is worked out from variables')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '1 color changed.' })).toBeVisible();
+  await expect(page.getByText('1 color is worked out from variables')).toBeVisible();
   await expect(page.getByText('--primary held bare values')).toBeVisible();
-  await page.getByRole('group', { name: 'Every colour in' }).getByRole('button', { name: 'HEX' }).click();
+  await page.getByRole('group', { name: 'Every color in' }).getByRole('button', { name: 'HEX' }).click();
   await expect(result).toContainText('--primary: #2563eb;');
 
   await page.locator('input[type=file]').setInputFiles({ name: 'theme.css', mimeType: 'text/css', buffer: Buffer.from('a { color: rgb(1 2 3) }') });
@@ -223,14 +223,14 @@ test('a whole file: paste or drop it, see what changed, download it; it is not k
   expect(stored).not.toContain('rgb(1 2 3)');
   expect(stored).not.toContain('--gone');
   await page.reload();
-  await expect(page.getByRole('button', { name: 'One colour' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'One color' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'A whole file' }).click();
   await expect(page.getByRole('textbox', { name: 'Your file' })).toHaveValue('');
   await expect(page.getByRole('banner').getByRole('button', { name: 'Download' })).toBeDisabled();
 });
 
 for (const theme of ['light', 'dark']) {
-  test(`colour converter: no axe violations, ${theme}`, async ({ page, browserName }) => {
+  test(`color converter: no axe violations, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [width, height] of [[1280, 800], [375, 760]]) {
@@ -241,7 +241,7 @@ for (const theme of ['light', 'dark']) {
       expect((await axe(page)).violations.map((v) => v.id)).toEqual([]);
       await page.goto('/tools/color-converter#file=oklch');
       await page.getByRole('button', { name: 'Try an example' }).click();
-      await expect(page.getByText('5 colours changed.')).toBeAttached();
+      await expect(page.getByText('5 colors changed.')).toBeAttached();
       expect((await axe(page)).violations.map((v) => v.id)).toEqual([]);
     }
   });
@@ -335,7 +335,7 @@ test('conversion pages: phone width, and no axe violations in both themes', asyn
   }
 });
 
-test('Tailwind colours: every one is on the page, as the browser shows it', async ({ page, browserName }) => {
+test('Tailwind colors: every one is on the page, as the browser shows it', async ({ page, browserName }) => {
   await page.goto('/tools/color-converter/tailwind-colors');
   const rows = await page.getByRole('main').locator('table tr:has(td)').evaluateAll((all) => all.map((r) => [...r.children].map((c) => c.textContent!)));
   expect(rows.length).toBe(TAILWIND.filter((t) => t.name.includes('-')).length);

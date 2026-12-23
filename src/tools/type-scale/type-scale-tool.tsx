@@ -180,7 +180,7 @@ export function TypeScaleTool() {
       {as === 'picture' ? <PicturePanel set={set} families={families} tone={tone} onTone={setTone} />
         : <CodeBlock label={f.label} code={code.length > SHOWN ? `${code.slice(0, code.lastIndexOf('\n', SHOWN) + 1 || SHOWN)}…` : code} />}
       {code.length > SHOWN && <p className="text-xs text-muted-foreground">This is the beginning. Copy or download it to get all of it.</p>}
-      <InKit part="type" what="this scale" rest="colours, shadows and motion" />
+      <InKit part="type" what="this scale" rest="colors, shadows and motion" />
     </div>
   );
 

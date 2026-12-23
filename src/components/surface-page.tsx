@@ -28,7 +28,7 @@ const TOOLS: Record<Kind, { name: string; more: string; pages: Page[]; note: str
   glass: { name: 'Frosted glass', more: 'More glass', pages: GLASS_PAGES, note: 'Dark mode is in it, and so are the settings people make on their device for less transparency. In the tool you can copy it for Tailwind 4 too.' },
   shimmer: { name: 'Shimmer', more: 'More shimmer', pages: SHIMMER_PAGES, note: 'Dark mode is in it, and so are the settings people make on their device for less motion. In the tool you can copy it for Tailwind 4 too.' },
   shadow: { name: 'Shadows', more: 'More shadows', pages: SHADOW_PAGES, note: 'Dark mode is in it. In the tool you get all five heights, for CSS, Tailwind 4 and design tokens.' },
-  'color-scale': { name: 'Colour scales', more: 'More palettes', pages: SCALE_PAGES, note: 'The ratio beside each step is its contrast on white. In the tool you can add more colours and a grey, and copy a Tailwind 4 theme or design tokens.' },
+  'color-scale': { name: 'Color scales', more: 'More palettes', pages: SCALE_PAGES, note: 'The ratio beside each step is its contrast on white. In the tool you can add more colors and a gray, and copy a Tailwind 4 theme or design tokens.' },
   'ui-sounds': { name: 'UI sounds', more: 'More sounds', pages: SOUND_PAGES, note: 'A small script that makes the sound in the browser, with no audio file to load. Call play() when a person presses something.' },
   easing: { name: 'Easing', more: 'More motion', pages: EASING_PAGES, note: 'People who asked their device for less motion get almost none. In the tool you can copy it for Tailwind 4, Motion and SwiftUI too.' },
 };
@@ -52,7 +52,7 @@ function Glass({ page, at, small }: { page: GlassPage; at: number; small?: boole
   const field: CSSProperties = { background: s.solid, border: `1px solid color-mix(in srgb, ${s.text} 60%, ${s.solid})`, borderRadius: Math.min(12, set.radius / 2) };
   const bar = page.shape === 'navbar';
   const inside: Record<GlassPage['shape'], ReactNode> = {
-    card: <><span className="text-lg font-semibold">Coastal walk</span><span>Twelve kilometres along the cliffs, with a café half way.</span><span className="pt-2 font-semibold">3 h 20 min</span></>,
+    card: <><span className="text-lg font-semibold">Coastal walk</span><span>Twelve kilometers along the cliffs, with a café half way.</span><span className="pt-2 font-semibold">3 h 20 min</span></>,
     navbar: <><span className="flex-1 font-semibold">Studio</span><span>Work</span><span>About</span><span>Contact</span></>,
     form: <><span className="text-lg font-semibold">Welcome back</span><span className="truncate px-3 py-2" style={field}>name@example.com</span><span className="px-3 py-2" style={field}>Password</span><span className="px-3 py-2 text-center font-semibold" style={{ ...field, background: s.text, color: s.solid }}>Sign in</span></>,
     player: <><span className="flex items-center gap-3"><span className="flex flex-1 flex-col"><span className="font-semibold">Evening light</span><span>Three minutes left</span></span><Icon name="media-pause" size={22} /></span><span className="mt-1 h-1 overflow-hidden rounded-full" style={{ background: `color-mix(in srgb, ${s.text} 25%, transparent)` }}><span className="block h-full w-2/5" style={{ background: s.text }} /></span></>,
