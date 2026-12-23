@@ -113,7 +113,7 @@ test('app icon: an Android adaptive icon in layers, themed only for letters', as
 
 for (const theme of ['light', 'dark'] as const) {
   test(`app icon: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/app-icon');

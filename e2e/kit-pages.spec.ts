@@ -142,7 +142,7 @@ test('design kit pages: the names of the colors are those of the file, with the 
 
 for (const theme of ['light', 'dark']) {
   test(`design kit pages: no axe violations and nothing wider than a phone, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [slug, width] of [['tailwind-theme-generator', 320], ['shadcn-theme-generator', 320], ['daisyui-theme-generator', 1280], ['bootstrap-theme-generator', 320], ['design-md-generator', 320], ['css-design-tokens', 1280]] as const) {
       await page.setViewportSize({ width, height: 800 });

@@ -1,18 +1,11 @@
 // A blur for canvas pictures that looks the same in every browser. Safari has no canvas filters
 // (`ctx.filter`): setting one there does nothing, and says nothing.
+import { drawPicture, newCanvas } from './draw-picture';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /** Whether canvas filters work here. Read from the prototype: any object takes a new property, so setting one proves nothing. */
 export const hasFilter = (ctx: Ctx) => 'filter' in Object.getPrototypeOf(ctx);
-
-export function newCanvas(w: number, h: number) {
-  if (typeof document === 'undefined') return new OffscreenCanvas(w, h);
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  return c;
-}
 
 /** The most blur worked out pixel by pixel; for more, the picture is made smaller first, which nobody sees. */
 const SHARPEST = 3;
@@ -72,14 +65,13 @@ function blurPixels({ data, width, height }: ImageData, sigma: number) {
  * Its edges spread outwards; with `solid` they stay in place and as solid as they were.
  */
 export function drawBlurred(ctx: Ctx, src: CanvasImageSource, x: number, y: number, w: number, h: number, sigma: number, solid = false) {
-  if (sigma < 0.05) { ctx.drawImage(src, x, y, w, h); return; }
+  if (sigma < 0.05) { drawPicture(ctx, src, x, y, w, h); return; }
   const pad = solid ? 0 : Math.ceil(sigma * 3), fullW = w + 2 * pad, fullH = h + 2 * pad;
   const k = Math.min(1, SHARPEST / sigma, Math.sqrt(MAX_WORK / (fullW * fullH)));
   const c = newCanvas(Math.max(1, Math.round(fullW * k)), Math.max(1, Math.round(fullH * k)));
   const kx = c.width / fullW, ky = c.height / fullH;
   const g = c.getContext('2d', { willReadFrequently: true }) as Ctx;
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(src, pad * kx, pad * ky, w * kx, h * ky);
+  drawPicture(g, src, pad * kx, pad * ky, w * kx, h * ky);
   const pixels = g.getImageData(0, 0, c.width, c.height);
   blurPixels(pixels, sigma * k);
   g.putImageData(pixels, 0, 0);

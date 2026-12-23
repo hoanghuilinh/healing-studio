@@ -58,7 +58,6 @@ test('example pages: in the sitemap, each with its own title, card, questions an
 });
 
 test('example pages: phone width, axe in both themes, the box stops the light', async ({ page, browserName }) => {
-  test.setTimeout(90_000);
   // The narrowest screen first (WCAG reflow), then a phone.
   await page.setViewportSize({ width: 320, height: 700 });
   for (const url of URLS) {
@@ -109,21 +108,24 @@ test('pages for a kind of maker: every example they link to is a page', async ({
   await Promise.all([...links].map(async (href) => expect((await request.get(href)).status(), href).toBe(200)));
 });
 
-test('modal animation: its CSS opens and closes a real dialog softly', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Closing needs overlay transitions, which only Chromium has');
+test('modal animation: its CSS opens and closes a real dialog softly, and keeps it in its place', async ({ page, browserName }) => {
   await page.goto('/tools/easing/modal-animation');
   const css = await page.getByRole('region', { name: 'CSS code' }).textContent();
-  await page.setContent(`<style>${css!.replaceAll('ms;', '0ms;')}</style><dialog>Hello</dialog>`); // ten times slower, to look inside
-  const state = () => page.evaluate(() => { const d = document.querySelector('dialog')!, s = getComputedStyle(d); return { opacity: +s.opacity, display: s.display, run: d.getAnimations().length }; });
-  await page.evaluate(() => document.querySelector('dialog')!.showModal());
-  await page.waitForTimeout(150);
-  expect((await state()).opacity).toBeGreaterThan(0);
-  expect((await state()).opacity).toBeLessThan(1);
+  // Ten times slower, to look inside. Far down a page, where a dialog that loses its place is nowhere to be seen.
+  await page.setContent(`<!doctype html><style>${css!.replaceAll('ms;', '0ms;')}</style><div style="height: 4000px"></div><dialog>Hello</dialog>`);
+  const state = () => page.evaluate(() => { const d = document.querySelector('dialog')!, s = getComputedStyle(d), box = d.getBoundingClientRect(); return { opacity: +s.opacity, display: s.display, run: d.getAnimations().length, middle: box.top + box.height / 2 - innerHeight / 2 }; });
+  await page.evaluate(() => { scrollTo(0, 1500); document.querySelector('dialog')!.showModal(); });
+  await expect.poll(async () => (await state()).opacity, { intervals: [50] }).toBeGreaterThan(0); // the first frame may take a while
+  const opening = await state();
+  expect(opening.opacity).toBeLessThan(1);
+  expect(Math.abs(opening.middle)).toBeLessThan(2);
   await page.evaluate(() => { document.querySelector('dialog')!.getAnimations().forEach((a) => a.finish()); document.querySelector('dialog')!.close(); });
   await page.waitForTimeout(150);
   const closing = await state();
+  if (browserName !== 'chromium' && closing.display === 'none') return; // closed at once, as the page says of Firefox and some versions of Safari
   expect(closing.display).toBe('block');
   expect(closing.run).toBeGreaterThan(0);
+  expect(Math.abs(closing.middle)).toBeLessThan(2);
 });
 
 test('modal animation: paused, the dialog shows', async ({ page }) => {

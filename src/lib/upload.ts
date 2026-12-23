@@ -1,10 +1,8 @@
-'use client';
+// Pictures people bring into a tool: read and drawn in the browser, never sent anywhere.
+import { isDrawing } from './draw-picture';
+import { SVG_TYPE, typeOf } from './drop';
 
-import { useEffect, useRef } from 'react';
-
-// Files people bring into a tool: read and drawn in the browser, never sent anywhere.
-
-const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', 'image/svg+xml'];
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', SVG_TYPE];
 /** What the file button asks for. Without HEIC, so that an iPhone hands its photos over as JPG. */
 export const IMAGE_ACCEPT = IMAGE_TYPES.join(',');
 const MAX_BYTES = 40 * 1024 * 1024;
@@ -22,16 +20,27 @@ export interface LoadedImage {
   svg?: string;
 }
 
-/** The type of a file, from its name when the system does not know it (HEIC on Windows). */
-const typeOf = (file: File) => {
-  if (file.type) return file.type;
-  const ext = file.name.split('.').pop()!.toLowerCase();
-  return ({ jpg: 'image/jpeg', svg: 'image/svg+xml', heif: 'image/heic' } as Record<string, string>)[ext] ?? (/^(png|jpeg|webp|avif|gif|heic)$/.test(ext) ? `image/${ext}` : '');
-};
 const isHeic = (type: string) => /^image\/hei[cf]/.test(type);
 
 /** The shortest long side an SVG is opened at: icons are often 24 px, and would be exported at that size. */
 const SVG_MIN = 512;
+
+const SVG = 'http://www.w3.org/2000/svg';
+function readSvg(text: string): Document | null {
+  const as = (source: string) => {
+    const doc = new DOMParser().parseFromString(source, SVG_TYPE), { localName, namespaceURI } = doc.documentElement;
+    return localName === 'svg' && namespaceURI === SVG && !doc.querySelector('parsererror') ? doc : null;
+  };
+  const doc = as(text);
+  if (doc) return doc;
+  // Copied out of a web page, which asks for less than a file does: no namespaces, quotes or closed tags. So it is read
+  // as a page would and written out again, without what only a page understands (@click, :class, <x:part>).
+  const svg = new DOMParser().parseFromString(text, 'text/html').querySelector('svg');
+  if (!svg) return null;
+  svg.querySelectorAll('*').forEach((el) => { if (el.localName.includes(':')) el.remove(); });
+  for (const el of [svg, ...svg.querySelectorAll('*')]) for (const { name, namespaceURI } of [...el.attributes]) if (!namespaceURI && !/^[a-z_][\w.-]*$/i.test(name)) el.removeAttribute(name);
+  return as(new XMLSerializer().serializeToString(svg));
+}
 
 /**
  * Makes an SVG safe to draw: drops scripts, foreign HTML, event handlers and links to anything
@@ -41,14 +50,8 @@ const SVG_MIN = 512;
  * a larger one when it is as small as an icon.
  */
 export function sanitizeSvg(text: string): string | null {
-  let doc = new DOMParser().parseFromString(text, 'image/svg+xml');
-  // Copied out of a web page, an SVG has no namespace, and no browser draws it as a picture.
-  if (doc.documentElement.nodeName === 'svg' && !doc.documentElement.namespaceURI) {
-    const links = /xlink:href/.test(text) && !/xmlns:xlink/.test(text) ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : '';
-    doc = new DOMParser().parseFromString(text.replace(/<svg\b/, `<svg xmlns="http://www.w3.org/2000/svg"${links}`), 'image/svg+xml');
-  }
-  const svg = doc.documentElement;
-  if (svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return null;
+  const doc = readSvg(text), svg = doc?.documentElement;
+  if (!doc || !svg) return null;
   doc.querySelectorAll('script, foreignObject, iframe, object, embed, audio, video, handler, listener').forEach((el) => el.remove());
   for (const el of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
     for (const attr of Array.from(el.attributes)) {
@@ -87,11 +90,11 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
   if (file.size > MAX_BYTES) throw new Error('That file is over 40 MB');
   let blob: Blob = file;
   let svg: string | undefined;
-  if (type === 'image/svg+xml') {
+  if (type === SVG_TYPE) {
     const clean = sanitizeSvg(await file.text());
     if (!clean) throw new Error('That SVG could not be read');
     svg = clean;
-    blob = new Blob([clean], { type: 'image/svg+xml' });
+    blob = new Blob([clean], { type: SVG_TYPE });
   }
   const url = URL.createObjectURL(blob);
   const image = new Image();
@@ -103,49 +106,8 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
     URL.revokeObjectURL(url);
     throw new Error(isHeic(type) ? 'Only Safari opens HEIC photos. Save it as JPG first' : 'That image could not be opened');
   }
+  if (svg) isDrawing(image);
   return { image, width: image.naturalWidth, height: image.naturalHeight, name: file.name.replace(/\.[^.]+$/, '') || 'image', url, svg };
-}
-
-/**
- * Takes image files dropped anywhere on the page or pasted with Cmd/Ctrl+V (outside text fields).
- * onDragging tells the tool when to show its drop hint.
- */
-export function useImageDrop(onFile: (file: File, all: File[]) => void, onDragging?: (on: boolean) => void) {
-  const handlers = useRef({ onFile, onDragging });
-  useEffect(() => { handlers.current = { onFile, onDragging }; });
-  useEffect(() => {
-    let depth = 0;
-    const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
-    const enter = (e: DragEvent) => { if (!hasFiles(e)) return; depth++; handlers.current.onDragging?.(true); };
-    const leave = (e: DragEvent) => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) handlers.current.onDragging?.(false); };
-    const over = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault(); };
-    const drop = (e: DragEvent) => {
-      if (!hasFiles(e)) return;
-      e.preventDefault();
-      depth = 0;
-      handlers.current.onDragging?.(false);
-      // With no picture among them the first file goes on, and the person is told what works.
-      const files = Array.from(e.dataTransfer?.files ?? []), file = files.find((f) => typeOf(f).startsWith('image/')) ?? files[0];
-      if (file) handlers.current.onFile(file, files);
-    };
-    const paste = (e: ClipboardEvent) => {
-      if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable]')) return;
-      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
-      if (file) { e.preventDefault(); handlers.current.onFile(file, [file]); }
-    };
-    window.addEventListener('dragenter', enter);
-    window.addEventListener('dragleave', leave);
-    window.addEventListener('dragover', over);
-    window.addEventListener('drop', drop);
-    window.addEventListener('paste', paste);
-    return () => {
-      window.removeEventListener('dragenter', enter);
-      window.removeEventListener('dragleave', leave);
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('drop', drop);
-      window.removeEventListener('paste', paste);
-    };
-  }, []);
 }
 
 /* ---------- passing a picture from one tool to another ---------- */

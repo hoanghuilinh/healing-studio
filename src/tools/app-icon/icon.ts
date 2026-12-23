@@ -1,4 +1,5 @@
 // Draws an app icon or favicon on a 2D canvas, and lists the files each platform wants.
+import { drawPicture } from '@/lib/draw-picture';
 
 export type IconShape = 'squircle' | 'rounded' | 'circle' | 'square';
 export type Tint = 'none' | 'white' | 'black';
@@ -60,7 +61,7 @@ function tinted(logo: NonNullable<IconArt['logo']>, w: number, h: number, colour
   c.width = Math.max(1, Math.round(w));
   c.height = Math.max(1, Math.round(h));
   const g = c.getContext('2d')!;
-  g.drawImage(logo.image, 0, 0, c.width, c.height);
+  drawPicture(g, logo.image, 0, 0, c.width, c.height);
   g.globalCompositeOperation = 'source-in';
   g.fillStyle = colour;
   g.fillRect(0, 0, c.width, c.height);
@@ -85,7 +86,7 @@ function drawBack(ctx: CanvasRenderingContext2D, x: number, y: number, s: number
   if (art.background) {
     const src = art.background as HTMLCanvasElement;
     const k = Math.max(s / src.width, s / src.height);
-    ctx.drawImage(art.background, x + (s - src.width * k) / 2, y + (s - src.height * k) / 2, src.width * k, src.height * k);
+    drawPicture(ctx, src, x + (s - src.width * k) / 2, y + (s - src.height * k) / 2, src.width * k, src.height * k);
   } else {
     ctx.fillStyle = '#888';
     ctx.fillRect(x, y, s, s);
@@ -104,7 +105,7 @@ function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, s: number
     const k = Math.min(box / art.logo.width, box / art.logo.height);
     const w = art.logo.width * k, h = art.logo.height * k;
     const src = set.tint === 'none' ? art.logo.image : tinted(art.logo, w * 2, h * 2, set.tint === 'white' ? '#FFFFFF' : '#111114');
-    ctx.drawImage(src, x + (s - w) / 2, y + (s - h) / 2, w, h);
+    drawPicture(ctx, src, x + (s - w) / 2, y + (s - h) / 2, w, h);
   } else if (set.letters.trim()) {
     ctx.fillStyle = set.tint === 'black' ? '#111114' : '#FFFFFF';
     ctx.textAlign = 'center';

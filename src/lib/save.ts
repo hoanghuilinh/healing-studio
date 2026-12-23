@@ -12,9 +12,16 @@ export function saveBlob(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
 }
 
-/** What is on a canvas, as a picture file. */
-export const canvasBlob = (canvas: HTMLCanvasElement | OffscreenCanvas, type: ImageType = 'image/png', quality = 0.92) => ('convertToBlob' in canvas ? canvas.convertToBlob({ type, quality })
-  : new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, quality)));
+/**
+ * What is on a canvas, as a picture file. The canvas has to stay as it is until then.
+ * Chromium makes a PNG or JPG on the page only while there is nothing else to do there: a busy page waits up to 6.7
+ * seconds for its file, and then stands still for it. So there a worker makes it. Other browsers do not wait.
+ */
+export async function canvasBlob(canvas: HTMLCanvasElement | OffscreenCanvas, type: ImageType = 'image/png', quality = 0.92): Promise<Blob> {
+  if ('convertToBlob' in canvas) return canvas.convertToBlob({ type, quality });
+  const made = 'userAgentData' in navigator && await import('./encode').then((m) => m.encoded(canvas, type, quality)).catch(() => undefined);
+  return made || new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, quality));
+}
 
 /**
  * The name of a file, from the person's own file or words: "Ảnh màn hình 1" gives "anh-man-hinh-1".

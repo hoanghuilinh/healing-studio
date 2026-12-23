@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { whenProPaint } from '@/engine/pro/load';
 import { renderToCanvas } from '@/engine/renderer';
 import { draftBackground, type Background } from '@/lib/backgrounds';
+import { isFinished } from '@/lib/draw-picture';
 import { notLoaded, whyFailed } from '@/lib/not-loaded';
 import { readStored, toolKey } from '@/lib/storage';
 import { fillCanvas, isPattern, patternById, type PatternSettings } from '@/tools/pattern/pattern';
@@ -64,10 +65,10 @@ const REPEATS_AT = 1200;
  * Draws a background w by h. Gradients are soft, so `soft` draws them smaller to save time;
  * `zoom` enlarges a pattern, for pictures that are seen small (icons).
  */
-export function drawStill(bg: StillBackground, w: number, h: number, { soft = 1, zoom = 1 } = {}): Promise<HTMLCanvasElement> {
-  return isPatternBackground(bg)
-    ? fillCanvas(bg.pattern, w, h, (zoom * Math.max(w, h)) / REPEATS_AT)
-    : renderToCanvas(bg.design(), Math.round(w * soft), Math.round(h * soft));
+export async function drawStill(bg: StillBackground, w: number, h: number, { soft = 1, zoom = 1 } = {}): Promise<HTMLCanvasElement> {
+  return isFinished(isPatternBackground(bg)
+    ? await fillCanvas(bg.pattern, w, h, (zoom * Math.max(w, h)) / REPEATS_AT)
+    : await renderToCanvas(bg.design(), Math.round(w * soft), Math.round(h * soft)));
 }
 
 /**

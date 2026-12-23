@@ -54,7 +54,7 @@ test('icon and grid pages: a look opens in the tool', async ({ page }) => {
 
 for (const theme of ['light', 'dark']) {
   test(`icon and grid pages: no axe violations and nothing wider than a phone, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [path, width] of [['app-icon/favicon-generator', 320], ['logo-grid/golden-ratio-logo', 320], ['app-icon/macos-app-icon', 1280], ['logo-grid/square-grid-logo', 1280]] as const) {
       await page.setViewportSize({ width, height: 800 });

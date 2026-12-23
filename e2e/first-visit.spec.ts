@@ -42,10 +42,11 @@ test('screenshot: Download without a picture offers to choose one', async ({ pag
 });
 
 test.describe('with a finger', () => {
+  // Before the page is made: Playwright's Firefox refuses to be a phone.
+  test.skip(({ browserName }) => browserName !== 'chromium', 'WebKit on Linux says that there is no finger');
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 760 } });
 
-  test('the empty preview does not speak of dropping and pasting', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'WebKit on Linux says that there is no finger');
+  test('the empty preview does not speak of dropping and pasting', async ({ page }) => {
     for (const [path, name] of [['/tools/screenshot', 'Choose a screenshot'], ['/tools/logo-grid', 'Choose your logo']]) {
       await page.goto(path);
       const [file] = await Promise.all([chooser(page), page.getByRole('button', { name, exact: true }).click()]);

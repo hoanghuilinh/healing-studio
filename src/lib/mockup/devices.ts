@@ -1,5 +1,6 @@
 // Devices drawn flat with canvas 2D, ready to be tilted in perspective (perspective.ts).
 // All are made up shapes, not any brand's product: no licence or trademark to worry about.
+import { drawPicture } from '@/lib/draw-picture';
 
 export type DeviceKind = 'phone' | 'laptop' | 'tablet' | 'poster' | 'card' | 'browser';
 export type DeviceColour = 'black' | 'silver' | 'white' | 'blush';
@@ -40,7 +41,7 @@ function cover(ctx: CanvasRenderingContext2D, pic: Picture | null, x: number, y:
   }
   const k = Math.max(w / pic.width, h / pic.height);
   const sw = w / k, sh = h / k;
-  ctx.drawImage(pic.image, (pic.width - sw) / 2, top ? 0 : (pic.height - sh) / 2, sw, sh, x, y, w, h);
+  drawPicture(ctx, pic.image, x, y, w, h, [(pic.width - sw) / 2, top ? 0 : (pic.height - sh) / 2, sw, sh]);
 }
 
 /** A soft reflection across a screen: what makes it read as glass. */

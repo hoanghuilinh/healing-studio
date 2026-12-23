@@ -12,6 +12,7 @@ import { NO_WEBGL, ToolPoster } from '@/components/tool-poster';
 import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { whenIdle, type ImageType } from '@/engine/renderer';
+import { useImageDrop } from '@/lib/drop';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
@@ -26,7 +27,7 @@ import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { useStill } from '@/state/still';
 import { barIcon, barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
-import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { canvasBlob, saveBlob } from '@/lib/save';
 
 const DRAFT_KEY = toolKey('mockup', 'draft');

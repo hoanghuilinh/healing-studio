@@ -4,6 +4,7 @@ import { Icon } from '@/components/icon';
 import { RecentColours } from '@/components/colour-parts';
 import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, Group } from '@/components/tool-controls';
+import { drawPicture } from '@/lib/draw-picture';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
 import { ColourInput } from '../color-converter/colour-input';
 import { readColour, type Colour } from '../color-converter/convert';
@@ -24,8 +25,7 @@ function shrink({ image, w, h }: Source): Pixels {
   // A page shows through a see-through picture, and most are white.
   g.fillStyle = '#FFFFFF';
   g.fillRect(0, 0, c.width, c.height);
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(image, 0, 0, c.width, c.height);
+  drawPicture(g, image, 0, 0, c.width, c.height);
   return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
 }
 

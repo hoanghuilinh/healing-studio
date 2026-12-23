@@ -1,6 +1,7 @@
 // Effects for a person's picture, drawn on the CPU so the preview and the export match exactly.
 // Order: blur, colour (duotone or gradient map), chromatic split, halftone, grain.
-import { drawBlurred, newCanvas } from '@/lib/blur';
+import { drawBlurred } from '@/lib/blur';
+import { newCanvas } from '@/lib/draw-picture';
 import { PALETTES } from '@/data/palettes';
 import type { ImageType } from '@/engine/renderer';
 import { canvasBlob } from '@/lib/save';

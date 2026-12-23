@@ -76,7 +76,7 @@ test('shimmer: every kind moves, hides its light at both ends and stands still o
 
 for (const theme of ['light', 'dark'] as const) for (const width of [1280, 375]) {
   test(`glass and shimmer: axe and no sideways scroll, ${theme} ${width}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width, height: 812 });
     for (const [path, tabs] of [['glass', ['Text', 'Export']], ['shimmer', ['Words', 'Export']]] as const) {

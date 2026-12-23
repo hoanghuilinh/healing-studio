@@ -30,7 +30,7 @@ test('effect pages: a look opens in the tool on its picture', async ({ page }) =
 
 for (const theme of ['light', 'dark']) {
   test(`effect pages: no axe violations and nothing wider than a phone, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [slug, width] of [['halftone-image', 320], ['film-grain', 1280]] as const) {
       await page.setViewportSize({ width, height: 800 });

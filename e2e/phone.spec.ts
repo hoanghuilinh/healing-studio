@@ -49,10 +49,11 @@ test('on a small phone held on its side: the gradient tool has one header line a
 });
 
 test.describe('with a finger', () => {
+  // Before the page is made: Playwright's Firefox refuses to be a phone.
+  test.skip(({ browserName }) => browserName !== 'chromium', 'WebKit on Linux says that there is no finger');
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 760 } });
 
-  test('text fields have letters of 16px, or an iPhone zooms the page into them', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'WebKit on Linux says that there is no finger');
+  test('text fields have letters of 16px, or an iPhone zooms the page into them', async ({ page }) => {
     test.slow();
     const small = () => page.locator('input:not([type=range], [type=checkbox], [type=radio], [type=file]), textarea').evaluateAll((all) => all.filter((e) => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.getAttribute('aria-label') ?? e.closest('label')?.textContent ?? e.id));
     for (const path of ['/', ...PAGES, '/tools/color-converter/hex-to-oklch']) {

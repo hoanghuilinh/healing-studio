@@ -238,7 +238,7 @@ test('design kit: every file in a ZIP, the browser and Tailwind read them', asyn
 for (const theme of ['light', 'dark'] as const) {
   for (const [path, first, views] of [['shadow', 'Shadow', ['Levels', 'Export', 'Shadow']], ['easing', 'Motion', ['Values', 'Export', 'Motion']], ['design-kit', 'Parts', ['Export', 'Parts']]] as const) {
     test(`${path}: no axe violations, ${theme}`, async ({ page, browserName }) => {
-      test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+      test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
       await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width: 1280, height: 900 });

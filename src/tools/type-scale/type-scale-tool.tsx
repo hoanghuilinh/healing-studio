@@ -16,7 +16,7 @@ import { readStored } from '@/lib/storage';
 import { canvasFamily, useCanvasFont } from '@/lib/text';
 import { useTheme } from '@/lib/theme';
 import { barIcon, btnPrimary, chip } from '@/lib/ui';
-import { useImageDrop } from '@/lib/upload';
+import { useImageDrop } from '@/lib/drop';
 import { isTyping, useDraft } from '@/state/draft';
 import { TYPE_FORMATS, typeCode, type TypeFormat } from './export';
 import { FileView } from './file-view';

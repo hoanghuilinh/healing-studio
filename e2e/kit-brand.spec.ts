@@ -204,7 +204,7 @@ test('design kit: takes the colour of the colour converter, and keeps the rest o
 
 for (const theme of ['light', 'dark']) {
   test(`design kit and its pages with a brand colour: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 800 });

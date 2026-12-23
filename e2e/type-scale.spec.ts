@@ -82,11 +82,11 @@ test('type scale: a file that holds every weight is known, packed or not', async
 /* ---------- the tool ---------- */
 
 const list = (page: Page) => page.getByRole('list', { name: 'Every size' }).getByRole('listitem').locator('p');
-/** Size, line height and letter spacing of each, in px. */
+/** Size, line height and letter spacing of each, in px. Browsers keep lengths in steps, Chromium of 1/64 px and Firefox of 1/60, so two ways to one line height end up a few steps apart. */
 const measured = (all: Locator) => all.evaluateAll((els) => els.map((el) => { const s = getComputedStyle(el); return [s.fontSize, s.lineHeight, s.letterSpacing].map((v) => Number.parseFloat(v) || 0); }));
 const same = (a: number[][], b: number[][], what: string) => {
   expect(a.length, what).toBe(b.length);
-  a.forEach((row, i) => row.forEach((v, k) => expect(Math.abs(v - b[i][k]), `${what}, line ${i}: ${v} and ${b[i][k]}`).toBeLessThan(0.05)));
+  a.forEach((row, i) => row.forEach((v, k) => expect(Math.abs(v - b[i][k]), `${what}, line ${i}: ${v} and ${b[i][k]}`).toBeLessThan(0.1)));
 };
 const tailwindOf = async (theme: string, classes: string[]) => (await compile(theme, { loadStylesheet: async () => ({ path: '', base: '', content: readFileSync('node_modules/tailwindcss/index.css', 'utf8') }) })).build(classes);
 
@@ -139,7 +139,8 @@ test('type scale: a font of one’s own, by its name, from its file or dropped o
   const errors = pageErrors(page), refused = refusals(page), main = page.getByRole('main');
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/tools/type-scale');
-  const wide = () => list(page).first().evaluate((p) => { const r = document.createRange(); r.selectNodeContents(p); return r.getBoundingClientRect().width; });
+  // In the regular weight: how much wider a made-up bold gets is up to the browser.
+  const wide = () => list(page).evaluateAll((all) => { const r = document.createRange(); r.selectNodeContents(all.find((p) => getComputedStyle(p).fontWeight === '400')!); return r.getBoundingClientRect().width; });
   const code = main.getByRole('region', { name: 'CSS code' }), name = main.getByRole('textbox', { name: 'Name of the font for text' }), plain = main.getByText('The file you opened has no bold letters');
   await main.getByRole('group', { name: 'Font of the text' }).getByRole('button', { name: 'My font' }).click();
   await expect(main.getByText('Type the name of a font on this device')).toBeVisible();
@@ -248,7 +249,7 @@ test('type scale: what to watch follows the settings, a link opens sizes of its 
 
 for (const theme of ['light', 'dark']) {
   test(`type scale: no axe violations in any view, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [width, height] of [[1280, 860], [375, 760]]) {
       await page.setViewportSize({ width, height });
@@ -359,7 +360,7 @@ test('type pages: the tables are those of Tailwind and of the browser', async ({
   expect(all(/--font-weight-(\w+): (\d+);/g)).toEqual(TAILWIND_WEIGHTS);
   expect(all(/--breakpoint-(\w+): ([\d.]+)rem;/g)).toEqual(TAILWIND_BREAKPOINTS);
   expect(all(/--container-(\w+): ([\d.]+)rem;/g)).toEqual(TAILWIND_CONTAINERS);
-  await page.setContent(BROWSER_HEADINGS.map(([tag]) => `<${tag}>x</${tag}>`).join('<p>x</p>'));
+  await page.setContent(`<!doctype html>${BROWSER_HEADINGS.map(([tag]) => `<${tag}>x</${tag}>`).join('<p>x</p>')}`);
   for (const [tag, size, margin] of BROWSER_HEADINGS) {
     const [px, space] = await page.locator(tag).evaluate((h) => [getComputedStyle(h).fontSize, getComputedStyle(h).marginTop].map(Number.parseFloat));
     expect([Math.abs(px - size * 16) < 0.05, Math.abs(space - size * margin * 16) < 0.1], `${tag}: ${px}, ${space}`).toEqual([true, true]);

@@ -1,6 +1,7 @@
 // Draws one frame of a showcase video at a given time. Pure drawing on a 2D canvas, so the
 // preview, the video export and the GIF export all show exactly the same frames.
 import { drawBlurred } from '@/lib/blur';
+import { drawPicture } from '@/lib/draw-picture';
 import { drawFramed, drawHeading, type Art, type Shot } from '@/tools/screenshot/compose';
 import { between, clamp01, easeInOutCubic, easeInOutSine, easeOutCubic, spring } from './easing';
 import { TRANSITION_SECONDS, sceneAt, type Motion, type Scene } from './model';
@@ -152,9 +153,9 @@ function drawLogo(ctx: CanvasRenderingContext2D, W: number, H: number, S: number
       const d = easeInOutCubic(between(p, 0, 0.4));
       const fill = easeOutCubic(between(p, 0.32, 0.5));
       ctx.globalAlpha = 1 - fill;
-      ctx.drawImage(frames[Math.round(d * (frames.length - 1))], x, y, w, h);
+      drawPicture(ctx, frames[Math.round(d * (frames.length - 1))], x, y, w, h);
       ctx.globalAlpha = fill;
-      ctx.drawImage(img.image, x, y, w, h);
+      drawPicture(ctx, img.image, x, y, w, h);
       break;
     }
     case 'logo-pop': {
@@ -163,7 +164,7 @@ function drawLogo(ctx: CanvasRenderingContext2D, W: number, H: number, S: number
       ctx.translate(cx, cy);
       ctx.scale(0.55 + 0.45 * e, 0.55 + 0.45 * e);
       ctx.translate(-cx, -cy);
-      ctx.drawImage(img.image, x, y, w, h);
+      drawPicture(ctx, img.image, x, y, w, h);
       break;
     }
     case 'logo-wipe': {
@@ -176,7 +177,7 @@ function drawLogo(ctx: CanvasRenderingContext2D, W: number, H: number, S: number
       mask.addColorStop(1, 'rgba(0,0,0,0)');
       const layer = logoLayer(W, H);
       const l = layer.getContext('2d')!;
-      l.drawImage(img.image, x, y, w, h);
+      drawPicture(l, img.image, x, y, w, h);
       l.globalCompositeOperation = 'destination-in';
       l.fillStyle = mask;
       l.fillRect(0, 0, W, H);
@@ -188,7 +189,7 @@ function drawLogo(ctx: CanvasRenderingContext2D, W: number, H: number, S: number
       ctx.globalAlpha = easeOutCubic(between(p, 0, 0.2));
       const layer = logoLayer(W, H);
       const l = layer.getContext('2d')!;
-      l.drawImage(img.image, x, y, w, h);
+      drawPicture(l, img.image, x, y, w, h);
       const s2 = easeInOutSine(between(p, 0.15, 0.7));
       const band = w * 0.35;
       const at = x - band + (w + 2 * band) * s2;
@@ -218,7 +219,7 @@ function drawLogo(ctx: CanvasRenderingContext2D, W: number, H: number, S: number
       ctx.rotate((1 - Math.min(1.2, e)) * -Math.PI * 0.75);
       ctx.scale(0.6 + 0.4 * e, 0.6 + 0.4 * e);
       ctx.translate(-cx, -cy);
-      ctx.drawImage(img.image, x, y, w, h);
+      drawPicture(ctx, img.image, x, y, w, h);
       break;
     }
   }
@@ -254,7 +255,7 @@ export function drawMotionFrame(ctx: CanvasRenderingContext2D, W: number, H: num
   if (bg) {
     const b = bg as HTMLCanvasElement;
     const k = Math.max(W / b.width, H / b.height);
-    ctx.drawImage(bg, (W - b.width * k) / 2, (H - b.height * k) / 2, b.width * k, b.height * k);
+    drawPicture(ctx, bg, (W - b.width * k) / 2, (H - b.height * k) / 2, b.width * k, b.height * k);
   } else {
     ctx.fillStyle = '#777';
     ctx.fillRect(0, 0, W, H);

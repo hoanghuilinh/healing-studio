@@ -93,7 +93,7 @@ test('image export downloads PNG and JPG at the chosen size', async ({ page }) =
 });
 
 test('copy image puts a PNG on the clipboard, by button and by shortcut', async ({ page, context, browserName }) => {
-  test.skip(browserName === 'webkit', 'WebKit does not let tests read the clipboard');
+  test.skip(browserName !== 'chromium', 'Reading the clipboard is for Chromium only');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/tools/gradient');
   // null while the clipboard holds no image yet, so expect.poll keeps trying. Reading while the
@@ -159,7 +159,7 @@ test('Code tab: CSS to copy, and HTML, React, JSON and SVG files', async ({ page
 });
 
 test('share link round-trips the design', async ({ page, context, browserName }) => {
-  test.skip(browserName === 'webkit', 'WebKit does not let tests read the clipboard');
+  test.skip(browserName !== 'chromium', 'Reading the clipboard is for Chromium only');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/tools/gradient');
   await page.locator('.style-card', { hasText: 'Mist' }).click();

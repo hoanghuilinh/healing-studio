@@ -4,6 +4,13 @@ import { isSettings } from '../src/tools/image-palette/settings';
 import { toCode } from '../src/lib/tokens';
 import { axe } from './axe';
 
+/** The colours the page names, in its order. Only Chromium makes pictures smaller in exactly the way they were found in: elsewhere a colour moves a little. */
+const same = (found: string[], named: string[], exactly: boolean) => {
+  if (exactly) return found.join() === named.join();
+  const parts = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return found.length === named.length && named.every((n) => found.some((f) => parts(f).every((v, i) => Math.abs(v - parts(n)[i]) <= 12)));
+};
+
 test('image palette pages: settings the tool accepts, pictures, sitemap and 404', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const there = async (src: string) => expect((await request.get(src)).status(), src).toBe(200);
@@ -27,8 +34,8 @@ test('image palette pages: the tool opens on the picture and finds the colours o
     await expect(page).toHaveURL(/\/tools\/image-palette$/);
     const found = page.locator('.stage-ring-label em');
     await expect(found, p.slug).toHaveCount(p.colours.length);
-    // Safari makes pictures smaller in its own way, which moves a colour a little.
-    if (browserName !== 'webkit') expect(await found.allTextContents(), p.slug).toEqual(p.colours);
+    const colours = await found.allTextContents();
+    expect(same(colours, p.colours, browserName === 'chromium'), `${p.slug}: ${colours}, not ${p.colours}`).toBe(true);
     await expect(page.getByRole('group', { name: 'Look' }).getByRole('button', { pressed: true })).toHaveText({ main: 'Main', vivid: 'Vivid', muted: 'Muted' }[p.looks[0].set.look]);
   }
 });
@@ -70,7 +77,8 @@ test('image palette: the same colours when the browser cannot start a worker', a
   await page.goto(`/tools/image-palette?template=${p.slug}&look=0`);
   const found = page.locator('.stage-ring-label em');
   await expect(found).toHaveCount(p.colours.length);
-  if (browserName !== 'webkit') expect(await found.allTextContents()).toEqual(p.colours);
+  const colours = await found.allTextContents();
+  expect(same(colours, p.colours, browserName === 'chromium'), `${colours}, not ${p.colours}`).toBe(true);
 });
 
 test('image palette pages: Tailwind keeps its own black and white', () => {
@@ -81,7 +89,7 @@ test('image palette pages: Tailwind keeps its own black and white', () => {
 
 for (const theme of ['light', 'dark']) {
   test(`image palette pages: no axe violations and nothing wider than a phone, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [slug, width] of [['tailwind-colors-from-image', 320], ['muted-color-palette', 320], ['css-variables-from-image', 1280], ['logo-color-extractor', 1280]] as const) {
       await page.setViewportSize({ width, height: 800 });

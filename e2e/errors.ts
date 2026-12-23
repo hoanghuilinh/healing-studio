@@ -1,12 +1,11 @@
 import type { Page } from '@playwright/test';
 
-/**
- * The errors a page throws, as they come. WebKit also reports the requests that are cut off when
- * a test moves on to another page; those are left out.
- */
+/** Not thrown by the page: requests cut off when a test moves on to another page (WebKit, Firefox), and what Firefox has to say about a broken font file. */
+const OTHER = /due to access control checks|^Load failed$|NS_BINDING_ABORTED|rejected by sanitizer|font load failed/;
+/** The errors a page throws, as they come. */
 export function pageErrors(page: Page): string[] {
   const errors: string[] = [];
-  page.on('pageerror', (e) => { if (!/due to access control checks|^Load failed$/.test(e.message)) errors.push(`${page.url()}: ${e.message}`); });
+  page.on('pageerror', (e) => { const said = e.message || e.name; if (!OTHER.test(said)) errors.push(`${page.url()}: ${said}`); });
   return errors;
 }
 

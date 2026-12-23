@@ -6,6 +6,7 @@ import { PRESETS } from '../src/tools/type-scale/settings';
 import { EXAMPLE, fileName, isStylesheet, nearestScale, onScale, readSizes } from '../src/tools/type-scale/stylesheet';
 import { axe } from './axe';
 import { pageErrors } from './errors';
+import { paste } from './paste';
 
 // Sizes people have already: read out of their CSS, held against a scale, and written back. And px into rem for a whole file.
 
@@ -162,10 +163,9 @@ test('type scale: a stylesheet may be dropped, opened or pasted anywhere; other 
   await expect(page.getByLabel('theme.scss')).toBeVisible();
   // Pasted while nothing is being typed.
   await page.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Article' }).click();
-  const paste = (text: string) => page.evaluate((t) => { const data = new DataTransfer(); data.setData('text', t); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); }, text);
-  await paste('nothing in here');
+  await paste(page, 'nothing in here');
   await expect(page.getByRole('region', { name: /^Article/ })).toBeVisible();
-  await paste('a { font-size: 33px }');
+  await paste(page, 'a { font-size: 33px }');
   await expect(page.getByLabel('Your CSS', { exact: true })).toHaveValue('a { font-size: 33px }');
   // Cleared, the export is the scale again.
   await page.getByRole('button', { name: 'Clear' }).click();
@@ -175,7 +175,7 @@ test('type scale: a stylesheet may be dropped, opened or pasted anywhere; other 
 
 for (const theme of ['light', 'dark'] as const) {
   test(`type scale: your own CSS has no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 760 });

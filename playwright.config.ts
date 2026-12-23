@@ -17,11 +17,10 @@ export default defineConfig({
       // With hinting every letter is rounded to whole pixels: the widest that text gets, the same on every machine.
       use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--font-render-hinting=full'] } },
     },
-    // Safari's engine: rendering, exports and shortcuts. Accessibility runs once, in Chromium.
-    // Without a graphics card it draws WebGL inside the page itself: the first pictures of a new machine hold it up for seconds.
+    // Safari's engine, and Firefox. Accessibility runs once, in Chromium.
+    // Without a graphics card they draw WebGL inside the page itself: the first pictures of a new machine hold it up for seconds.
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /a11y/, expect: { timeout: 15_000 } },
-    // Firefox: that every tool opens and its files are right.
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /(downloads|no-webgl)\.spec/ },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /a11y/, expect: { timeout: 15_000 } },
   ],
   webServer: {
     command: 'npx next start -p 4173',

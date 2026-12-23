@@ -34,7 +34,7 @@ test('logo intro pages: a template opens in the tool, and stays a logo intro', a
 
 for (const theme of ['light', 'dark']) {
   test(`logo intro pages: no axe violations and nothing wider than a phone, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [slug, width] of [['youtube-intro-maker', 320], ['video-outro-maker', 320], ['animated-logo-gif', 1280]] as const) {
       await page.setViewportSize({ width, height: 800 });

@@ -311,7 +311,7 @@ test('collection pages list the tools for one job; unknown ones are 404', async 
 
 for (const theme of ['light', 'dark'] as const) {
   test(`collection page: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 900 });
