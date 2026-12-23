@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { refusals } from './errors';
 
@@ -76,3 +77,22 @@ for (const { tool, group = 'Format', size, picture, formats } of TOOLS) {
     expect(refused).toEqual([]);
   });
 }
+
+// Chromium makes a PNG on the page only while there is nothing else to do there: a busy one waited 6.7 seconds for it.
+test('a picture does not wait for the page to be idle, and comes as well when its worker did not load', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  const save = async () => {
+    await page.goto('/tools/type-scale');
+    await page.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'Picture' }).click();
+    await expect(page.getByRole('img', { name: 'The scale as a picture: every size with its name and your words' })).toBeVisible();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+    return readFileSync(await file.path());
+  };
+  await page.route(/\/worker\//, (r) => r.abort());
+  const png = await save();
+  expect([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['PNG', 1600, 1200]);
+  if (browserName !== 'chromium') return;
+  await page.unroute(/\/worker\//);
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.toBlob = () => undefined; }); // a page that is never idle
+  expect((await save()).equals(png)).toBe(true);
+});

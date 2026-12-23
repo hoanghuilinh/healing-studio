@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { isDrawing } from './draw-picture';
 import { keepTrying } from './not-loaded';
 
 export async function openPicture(src: string): Promise<HTMLImageElement> {
   const img = new Image();
   img.src = src;
   await img.decode();
+  if (src.endsWith('.svg')) isDrawing(img);
   return img;
 }
 

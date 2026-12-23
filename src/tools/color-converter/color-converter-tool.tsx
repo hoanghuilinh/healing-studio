@@ -8,7 +8,7 @@ import { Chips, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
-import { useImageDrop } from '@/lib/upload';
+import { useImageDrop } from '@/lib/drop';
 import { barIcon, btnPrimary } from '@/lib/ui';
 import { isTyping, useDraft } from '@/state/draft';
 import { addRecent, loadRecent } from '@/state/recent';

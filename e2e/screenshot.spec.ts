@@ -96,7 +96,7 @@ test('screenshot: the gradient made in the gradient tool is offered as a backgro
 
 for (const theme of ['light', 'dark'] as const) {
   test(`screenshot studio: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/screenshot');
@@ -134,7 +134,7 @@ test('template pages open the tool with their settings; unknown ones are 404', a
 
 for (const theme of ['light', 'dark'] as const) {
   test(`template page: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 900 });

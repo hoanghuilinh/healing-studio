@@ -95,7 +95,7 @@ test('image palette: moving a ring takes another colour, and the palette opens a
 
 for (const theme of ['light', 'dark'] as const) {
   test(`image palette: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/image-palette');

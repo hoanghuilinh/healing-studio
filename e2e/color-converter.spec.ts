@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { axe } from './axe';
 import { pageErrors } from './errors';
+import { paste } from './paste';
 import { expect, test, type Page } from '@playwright/test';
 import { CONVERTER_PAGES } from '../src/data/converter-pages';
 import { NOTATIONS, channels, mostChroma, read, readColour, toHex, write, type Notation } from '../src/tools/color-converter/convert';
@@ -96,7 +97,6 @@ test('a whole file: colours change, everything else stays letter for letter', ()
 
 const field = (page: Page) => page.getByRole('main').getByRole('textbox', { name: 'Colour, in any format' });
 const row = (page: Page, name: string) => page.getByRole('list', { name: 'This colour in every format' }).getByRole('button', { name: `Copy ${name}`, exact: false }).first();
-const paste = (page: Page, text: string) => page.evaluate((t) => { const data = new DataTransfer(); data.setData('text', t); (document.activeElement ?? document.body).dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); }, text);
 
 test('one colour: type or paste it, copy any format; the draft and the recent colours stay', async ({ page, browserName }) => {
   const errors = pageErrors(page);
@@ -231,7 +231,7 @@ test('a whole file: paste or drop it, see what changed, download it; it is not k
 
 for (const theme of ['light', 'dark']) {
   test(`colour converter: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [width, height] of [[1280, 800], [375, 760]]) {
       await page.setViewportSize({ width, height });

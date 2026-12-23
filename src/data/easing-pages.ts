@@ -53,7 +53,7 @@ export const EASING_PAGES: EasingPage[] = [
     looks: [{ set: enter(bez('out', 260)) }, { set: enter(spr(0.25, 380)) }, { set: enter(bez('out-strong', 480), bez('in', 260)) }, { set: enter(bez('out-strong', 180), bez('in', 110)) }],
     steps: ['Open the motion in the tool and watch the sample menu and toast.', 'Set Enter, then Exit: about two thirds as long.', 'Copy the CSS here for a dialog element, or take the variables from the tool.', 'Open it with showModal(), and close it with close() or a form with method="dialog".'],
     faq: [
-      { q: 'Why does a dialog not animate when it closes?', a: 'It goes to display: none at once. List display and overlay in the transition with allow-discrete, as in this CSS, and it waits for the animation.' },
+      { q: 'Why does a dialog not animate when it closes?', a: 'It goes to display: none at once. List display and overlay in the transition with allow-discrete, as in this CSS, and it waits for the animation. Chrome, Edge and Safari do. Firefox plays the way in, and for now still closes it at once.' },
       { q: 'What do older browsers do?', a: 'They open and close the dialog straight away. Nothing breaks, so it needs no fallback.' },
     ],
   },

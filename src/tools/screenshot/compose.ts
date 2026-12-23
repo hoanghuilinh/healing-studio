@@ -1,5 +1,6 @@
 // Draws a screenshot card or a social image on a 2D canvas. Pure drawing: no React, no state,
 // so the preview and the export draw exactly the same picture at any size.
+import { drawPicture } from '@/lib/draw-picture';
 import { fillLine, fitText } from '@/lib/text';
 
 export type Mode = 'screenshot' | 'social';
@@ -91,7 +92,7 @@ const INK = { light: '#FFFFFF', dark: '#111114' };
 function cover(ctx: CanvasRenderingContext2D, src: CanvasImageSource, W: number, H: number) {
   const sw = (src as HTMLCanvasElement).width, sh = (src as HTMLCanvasElement).height;
   const k = Math.max(W / sw, H / sh);
-  ctx.drawImage(src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
+  drawPicture(ctx, src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
 }
 
 function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number | number[]) {
@@ -230,9 +231,9 @@ export function drawFramed(
   ctx.clip();
   if (view && shape !== img.width / img.height) {
     const sh = img.width / shape;
-    ctx.drawImage(img.image, 0, (img.height - sh) * Math.min(1, Math.max(0, view.y)), img.width, sh, x + f.content.x, y + f.content.y, f.content.w, f.content.h);
+    drawPicture(ctx, img.image, x + f.content.x, y + f.content.y, f.content.w, f.content.h, [0, (img.height - sh) * Math.min(1, Math.max(0, view.y)), img.width, sh]);
   } else {
-    ctx.drawImage(img.image, x + f.content.x, y + f.content.y, f.content.w, f.content.h);
+    drawPicture(ctx, img.image, x + f.content.x, y + f.content.y, f.content.w, f.content.h);
   }
   ctx.restore();
 
@@ -297,9 +298,9 @@ function drawSocial(ctx: CanvasRenderingContext2D, W: number, H: number, S: numb
   if (centre) {
     const total = (logo ? logo.h + gap : 0) + textH;
     y = (H - total) / 2;
-    if (logo && art.image) { ctx.drawImage(art.image.image, (W - logo.w) / 2, y, logo.w, logo.h); y += logo.h + gap; }
+    if (logo && art.image) { drawPicture(ctx, art.image.image, (W - logo.w) / 2, y, logo.w, logo.h); y += logo.h + gap; }
   } else {
-    if (logo && art.image) ctx.drawImage(art.image.image, m, m, logo.w, logo.h);
+    if (logo && art.image) drawPicture(ctx, art.image.image, m, m, logo.w, logo.h);
     y = H - m - textH;
     if (logo && y < m + logo.h + gap) y = m + logo.h + gap; // short banners: keep text below the logo
   }

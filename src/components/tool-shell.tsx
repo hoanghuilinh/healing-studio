@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactNode, type Ref } from 'react';
+import { wholeInView } from '@/lib/fields';
 import { focusRing, iconBtn, layout } from '@/lib/ui';
 import type { Theme } from '@/lib/theme';
 import { REDO_KEYS, UNDO_KEYS, type Draft } from '@/state/draft';
@@ -79,7 +80,7 @@ export function ToolLayout({ canvas, left, right, actions, start = left.id }: { 
   const tab = panels.some((p) => p.id === chosen) ? chosen : start;
   const shown = (id: string) => (tab === id ? '' : 'max-lg:hidden');
   return (
-    <main className={layout.main}>
+    <main className={layout.main} onFocus={wholeInView}>
       <section aria-label="Canvas" className={layout.canvas}>
         {canvas}
       </section>

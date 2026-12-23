@@ -1,5 +1,6 @@
 // Mockup scenes: devices placed and tilted on a gradient, drawn onto a 2D canvas.
 import { drawBlurred } from '@/lib/blur';
+import { drawPicture } from '@/lib/draw-picture';
 import { DEVICE_COLOURS, drawDevice, type DeviceColour, type DeviceKind, type Picture } from './devices';
 import type { Perspective } from './perspective';
 
@@ -95,7 +96,7 @@ export function drawMockup(
   if (background) {
     const b = background as HTMLCanvasElement;
     const k = Math.max(W / b.width, H / b.height);
-    ctx.drawImage(background, (W - b.width * k) / 2, (H - b.height * k) / 2, b.width * k, b.height * k);
+    drawPicture(ctx, background, (W - b.width * k) / 2, (H - b.height * k) / 2, b.width * k, b.height * k);
   }
   const S = Math.min(W, H);
   for (const it of sceneById(m.scene).items) {

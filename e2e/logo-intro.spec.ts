@@ -43,7 +43,7 @@ test('logo intro: logo motions only, each (Draw too) draws its own frame; GIF ex
 
 for (const theme of ['light', 'dark'] as const) {
   test(`logo intro: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/logo-intro');

@@ -34,7 +34,7 @@ test('wallpaper pages: a gradient opens in the tool with the sizes of that scree
 
 for (const [slug, theme] of [['iphone-wallpaper', 'light'], ['ultrawide-wallpaper', 'dark']] as const) {
   test(`wallpaper pages: no axe violations and nothing wider than a phone, ${slug} ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 800 });

@@ -1,5 +1,6 @@
 // Pictures with effects, drawn in a worker when the browser can, else on the page: the same ones, only less smoothly.
 import type { ImageType } from '@/engine/renderer';
+import { drawPicture } from '@/lib/draw-picture';
 import { applyEffects, effectsFile, type Effects } from './effects';
 import type { DrawReply, DrawRequest } from './effects.worker';
 
@@ -56,7 +57,7 @@ export function pictureAt(image: CanvasImageSource, w: number, h: number): HTMLC
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  c.getContext('2d')!.drawImage(image, 0, 0, w, h);
+  drawPicture(c.getContext('2d')!, image, 0, 0, w, h);
   return c;
 }
 

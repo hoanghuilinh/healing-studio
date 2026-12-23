@@ -18,6 +18,12 @@ export const selectsAll = {
 };
 
 /**
+ * For the main part of a tool. Below 1024px, or zoomed in, the picture and the actions lie over its panels, and Firefox
+ * leaves a control where it is when some of it shows. One reached with the keyboard comes into full view, up to its scroll margin.
+ */
+export const wholeInView = (e: FocusEvent) => { if (e.target.matches('.tool-panel :is(a, button):focus-visible')) e.target.scrollIntoView({ block: 'nearest' }); };
+
+/**
  * What was typed into a field of a finished page before its script arrived: the page shows it and
  * knows nothing of it. Hands it over once, when the field comes to life.
  */

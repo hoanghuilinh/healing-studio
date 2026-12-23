@@ -16,8 +16,10 @@ export interface Pick {
 export const MIN_PICKS = 3;
 export const MAX_PICKS = 8;
 
-/** Longest side the picture is read at: enough for the thin lines of a logo to keep a colour of their own. */
-export const SAMPLE_MAX = 480;
+/** Longest side the colours are found at: enough for the thin lines of a logo to keep a colour of their own. */
+const SAMPLE_MAX = 480;
+/** Longest side to hand a picture over at. The rest of the way it is made smaller here, the same in every browser. */
+export const READ_MAX = 4 * SAMPLE_MAX;
 
 /** Colours closer than this look the same side by side, so a plain picture gives fewer. */
 const SAME = 0.05;
@@ -69,8 +71,36 @@ function isBlend(labs: (Lab | null)[], i: number, width: number) {
   });
 }
 
+interface Pixels { data: Uint8ClampedArray; width: number; height: number }
+
+/**
+ * The picture at SAMPLE_MAX, each pixel the average of those that fall on it. Browsers make a picture smaller each in
+ * its own way: left to them, one in ten pictures had other colours in Firefox than in Chrome.
+ */
+function smaller(picture: Pixels): Pixels {
+  const { data, width, height } = picture, k = Math.max(width, height) / SAMPLE_MAX;
+  if (k <= 1) return picture;
+  const w = Math.max(1, Math.round(width / k)), h = Math.max(1, Math.round(height / k));
+  const sums = new Float64Array(w * h * 5), out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0, i = 0; y < height; y++) {
+    const row = Math.floor((y * h) / height) * w;
+    for (let x = 0; x < width; x++, i += 4) {
+      const to = (row + Math.floor((x * w) / width)) * 5, a = data[i + 3];
+      sums[to] += data[i] * a; sums[to + 1] += data[i + 1] * a; sums[to + 2] += data[i + 2] * a;
+      sums[to + 3] += a; sums[to + 4]++;
+    }
+  }
+  for (let i = 0, from = 0; i < out.length; i += 4, from += 5) {
+    const a = sums[from + 3];
+    if (!a) continue;
+    for (let c = 0; c < 3; c++) out[i + c] = sums[from + c] / a;
+    out[i + 3] = a / sums[from + 4];
+  }
+  return { data: out, width: w, height: h };
+}
+
 /** The pixels that carry a colour: not see-through, and without the blends along edges, unless that would leave nothing. */
-function readPixels({ data, width, height }: ImageData) {
+function readPixels({ data, width, height }: Pixels) {
   const all: (Lab | null)[] = new Array(width * height).fill(null);
   for (let i = 0; i < all.length; i++) {
     const k = i * 4;
@@ -81,13 +111,16 @@ function readPixels({ data, width, height }: ImageData) {
   return clean.some(Boolean) ? clean : all;
 }
 /** Read once per picture; choosing another look or number of colours is then quick. */
-const read = new WeakMap<ImageData, (Lab | null)[]>();
+const read = new WeakMap<ImageData, { small: Pixels; labs: (Lab | null)[] }>();
+function readOnce(picture: ImageData) {
+  let known = read.get(picture);
+  if (!known) { const small = smaller(picture); read.set(picture, (known = { small, labs: readPixels(small) })); }
+  return known;
+}
 
 /** Up to `count` colours of the picture, the most used first. The same picture always gives the same ones. */
 export function extractPalette(picture: ImageData, count: number, look: Look): Pick[] {
-  const { data, width, height } = picture;
-  const labs = read.get(picture) ?? readPixels(picture);
-  read.set(picture, labs);
+  const { small: { data, width, height }, labs } = readOnce(picture);
 
   // Alike pixels share a bin (32 steps a channel), so the grouping works on a few thousand at most.
   const bins = new Map<number, Bin>();

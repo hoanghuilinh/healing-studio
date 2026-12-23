@@ -8,6 +8,7 @@ import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS } from '@/lib/backgrounds';
+import { useImageDrop } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';
 import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
 import { ico, pngRgb, zip, type ZipEntry } from '@/lib/files';
@@ -18,7 +19,7 @@ import { useDraft } from '@/state/draft';
 import { useStill } from '@/state/still';
 import { barWords, btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
-import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { ADAPTIVE_FILES, ADAPTIVE_XML, HEAD_HTML, MANIFEST, MASKS, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
 

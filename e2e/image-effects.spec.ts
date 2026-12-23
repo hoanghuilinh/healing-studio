@@ -56,7 +56,7 @@ test('image effects: a picture, a duotone, halftone; export keeps the size, or s
 
 for (const theme of ['light', 'dark'] as const) {
   test(`image effects: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/tools/image-effects');

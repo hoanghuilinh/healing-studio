@@ -8,10 +8,11 @@ import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, ColourField, Group, InKit, Reads, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { glassPageBySlug } from '@/data/glass-pages';
+import { useImageDrop } from '@/lib/drop';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { barIcon, btn, btnPrimary, samplePair } from '@/lib/ui';
-import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
+import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
 import { DRAFT_KEY, GLASS_FORMATS, PRESETS, RANGES, filterOf, glassCode, isGlass, readingOf, surfaceOf, type Dial, type GlassFormat, type GlassSettings } from './glass';
 

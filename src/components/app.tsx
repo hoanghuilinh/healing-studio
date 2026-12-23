@@ -26,6 +26,7 @@ import { notLoaded, whyFailed } from '@/lib/not-loaded';
 import { useWorkingStyle } from '@/state/style-ready';
 import { REPORT_URL } from '@/lib/site';
 import { addRecent, loadRecent } from '@/state/recent';
+import { wholeInView } from '@/lib/fields';
 import { btn, btnPrimary, focusRing, iconBtn, layout } from '@/lib/ui';
 import { saveBlob } from '@/lib/save';
 import { shareAction, type Made } from '@/lib/share-files';
@@ -666,7 +667,7 @@ export function App() {
           />
         </main>
       ) : (
-        <main className={layout.main}>
+        <main className={layout.main} onFocus={wholeInView}>
           {/* Canvas column. On phones it sticks to the top so the picture stays in view while editing. */}
           <section
             aria-label="Canvas"

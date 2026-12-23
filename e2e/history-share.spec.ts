@@ -43,7 +43,7 @@ for (const tool of TOOLS) {
 
 for (const tool of ['color-converter', 'color-scale', 'contrast-checker', 'easing', 'glass', 'loader', 'pattern', 'shadow', 'shimmer', 'type-scale', 'ui-sounds']) {
   test(`share link: ${tool} opens as it was sent; a broken link does no harm`, async ({ page, browser, browserName }) => {
-    test.skip(browserName === 'webkit', 'Reading the clipboard is for Chromium only');
+    test.skip(browserName !== 'chromium', 'Reading the clipboard is for Chromium only');
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`/tools/${tool}`);
@@ -142,7 +142,7 @@ for (const tool of TOOLS) {
 
 for (const theme of ['light', 'dark'] as const) {
   test(`versions: the menu fits a phone and passes axe, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/tools/shadow');

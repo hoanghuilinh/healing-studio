@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { axe } from './axe';
 import { pageErrors } from './errors';
+import { paste } from './paste';
 import { expect, test, type Page } from '@playwright/test';
 import { CONTRAST_PAGES } from '../src/data/contrast-pages';
 import { readColour } from '../src/tools/color-converter/convert';
@@ -86,7 +87,6 @@ test('contrast on a picture: the best place has air around it, the weakest layer
 
 /* ---------- the tool ---------- */
 
-const paste = (page: Page, text: string) => page.evaluate((t) => { const data = new DataTransfer(); data.setData('text', t); (document.activeElement ?? document.body).dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); }, text);
 const leave = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 const field = (page: Page, name: string) => page.getByRole('textbox', { name: `${name} colour, in any format` });
 const score = (page: Page) => page.getByRole('main').getByRole('status').first();
@@ -238,8 +238,7 @@ test('other tools open their colours in it', async ({ page }) => {
 
 for (const theme of ['light', 'dark']) {
   test(`contrast checker: no axe violations, ${theme}`, async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'Accessibility runs once, in Chromium');
-    test.setTimeout(90_000);
+    test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const [width, height] of [[1280, 860], [375, 760]]) {
       await page.setViewportSize({ width, height });
