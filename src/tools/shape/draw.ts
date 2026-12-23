@@ -1,8 +1,8 @@
 // The shapes as a picture file.
 import { drawPicture } from '@/lib/draw-picture';
 import { canvasBlob } from '@/lib/save';
-import { SIDE, blobsOf, closed } from './blob';
-import { WIDTH, boxOf, dividerLayers, groundOf, lineAt, pictureLayers, stopsOf, type Layer } from './code';
+import { SIDE, blobsOf, boxOf, closed, lineAt, stopsOf } from './blob';
+import { WIDTH, dividerLayers, groundOf, pictureLayers, type Layer } from './layers';
 import { sizeOf, type BlobLook, type Settings } from './settings';
 
 function canvasOf(w: number, h: number, k: number) {

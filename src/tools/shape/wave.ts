@@ -12,6 +12,8 @@ export interface Edge {
   seed: number;
   /** Left and right the other way round. */
   mirror: boolean;
+  /** The shape is what lies above the line, which is turned over for it. Paint still runs down. */
+  hangs?: boolean;
 }
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -25,7 +27,7 @@ function shares(n: number, whole: number, uneven: number, next: () => number): n
  * The line along the top of one layer, from the left edge to the right. `top` is as high as it goes and
  * `low` as low. It ends as high as it began, so that it can go on with itself; a slant and steps cannot.
  */
-function edgeLine({ edge, count, uneven }: Edge, w: number, top: number, low: number, next: () => number): Line {
+function edgeLine({ edge, count, uneven, hangs }: Edge, w: number, top: number, low: number, next: () => number): Line {
   const tall = low - top;
   switch (edge) {
     case 'slant':
@@ -45,7 +47,7 @@ function edgeLine({ edge, count, uneven }: Edge, w: number, top: number, low: nu
       const ys = range(count).map((i) => { const even = i % 2 ? low : top; return even + (top + next() * tall - even) * uneven; });
       return { from: [0, ys[0]], to: ys.flatMap((y, i) => { const x = ((i + 1) / count) * w; return [[[x, y]], ...(i < count - 1 ? [[[x, ys[i + 1]]]] : [])] as Piece[]; }) };
     }
-    case 'drips': return drips(count, uneven, w, top, low, next);
+    case 'drips': return drips(count, uneven, w, top, low, next, hangs);
     case 'torn': {
       // Many small steps on a slow drift that ends where it began.
       const n = 48 + count * 14, drift = [0.5];
@@ -78,10 +80,10 @@ function flow(points: Point[]): Line {
   };
 }
 
-/** Paint running down, with round gaps between. It begins and ends in the middle of a gap. */
-function drips(count: number, uneven: number, w: number, top: number, low: number, next: () => number): Line {
+/** Paint running down, each drip as far as chance takes it, with round gaps between that end near the edge. It begins and ends in the middle of a gap; one that hangs, of a drip. */
+function drips(count: number, uneven: number, w: number, top: number, low: number, next: () => number, hangs = false): Line {
   const n = count * 2, tall = low - top, wide = shares(n, w, uneven * 0.55, next);
-  const ends = range(n).map((i) => (i % 2 ? low - tall * uneven * 0.75 * next() : top + tall * uneven * 0.12 * next()));
+  const off = (i: number) => tall * uneven * ((i % 2 === 1) === hangs ? 0.12 : 0.75) * next(), ends = range(n).map((i) => (i % 2 ? low - off(i) : top + off(i)));
   // Half a circle takes as much height as half its width. A drip shorter than that has flatter ends.
   const bow = wide.map((x, i) => Math.min(x / 2, Math.abs(ends[i] - ends[(i + 1) % n]) / 2, Math.abs(ends[i] - ends[(i + n - 1) % n]) / 2));
   const to: Piece[] = [];

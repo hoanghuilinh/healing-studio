@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 import { compile } from 'tailwindcss';
 import { axe } from './axe';
 import { pageErrors } from './errors';
+import { asUrl, far, shot, type Shot } from './shot';
 import { hexToRgb } from '../src/engine/color';
 import { SIDE, blobsOf } from '../src/tools/shape/blob';
-import { outputOf, type Format } from '../src/tools/shape/code';
+import { outputOf } from '../src/tools/shape/code';
+import type { Format } from '../src/tools/shape/markup';
 import type { Line, Point } from '../src/tools/shape/path';
 import { BLOBS, DEFAULTS, DIVIDERS, EDGES, FILLS, PICTURES, isSettings, type BlobLook, type Divider, type Settings } from '../src/tools/shape/settings';
 import { linesOf, twice, type Edge } from '../src/tools/shape/wave';
@@ -79,24 +80,7 @@ test('waves and blobs: settings from outside are looked at', () => {
 
 /* ---------- the code, in this browser ---------- */
 
-interface Shot { w: number; k: number; at: (x: number, y: number) => number[] }
-/** What is on screen, in pixels of the device: `k` of them to one of the page. */
-async function shot(page: Page, scale: 'css' | 'device' = 'css'): Promise<Shot> {
-  const png = (await page.screenshot({ scale })).toString('base64'), wide = page.viewportSize()!.width;
-  const [w, bytes] = await page.evaluate(async (src) => {
-    const i = new Image(); i.src = `data:image/png;base64,${src}`; await i.decode();
-    const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
-    const x = c.getContext('2d')!; x.drawImage(i, 0, 0);
-    const { data } = x.getImageData(0, 0, c.width, c.height);
-    let s = ''; for (let k = 0; k < data.length; k += 0x8000) s += String.fromCharCode(...data.subarray(k, k + 0x8000));
-    return [c.width, btoa(s)] as const;
-  }, png);
-  const data = Buffer.from(bytes, 'base64');
-  return { w, k: w / wide, at: (x, y) => { const i = (Math.round(y) * w + Math.round(x)) * 4; return [data[i], data[i + 1], data[i + 2]]; } };
-}
-const far = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
 const rgb = (hex: string) => hexToRgb(hex).map((v) => v * 255);
-const asUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 
 const PAPER = '#FFF4E6', NIGHT = '#1D1147', TALL = 240;
 /** Two sections with every ready divider between them, one page under the other. `way`: which code draws it. */
@@ -350,8 +334,6 @@ test('waves and blobs: no accessibility errors, on a screen and on a phone', asy
 });
 
 test('waves and blobs: the sample in the tool is what the code draws', async ({ page }) => {
-  const sample = readFileSync('src/tools/shape/stage.tsx', 'utf8');
-  expect(sample).toContain("from './code'"); // both from the same layers
   await open(page);
   const drawn = await page.getByRole('img', { name: /^Swell between/ }).locator('path').first().getAttribute('d'), given = (await code(page)).match(/<path d="([^"]+)"/)![1];
   expect(drawn).toBe(given);

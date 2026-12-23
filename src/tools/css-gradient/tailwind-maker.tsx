@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { Check, Chips } from '@/components/choices';
 import { Icon } from '@/components/icon';
+import { Output, Row, card, ring } from '@/components/maker';
 import { ratioText } from '@/engine/color';
 import { btn, focusRing } from '@/lib/ui';
 import { SHAPES } from './gradient';
 import { WORDS, bestWords, textStyle } from './look';
-import { Output, Row, card, ring, useMaking } from './maker-parts';
+import { useMaking } from './maker-parts';
 import { FAMILY_NAMES, MODES, SHADES, SIDES, classesFour, classesThree, cssOfName, cssOfNamed, imageOf, toolGradient, type Named, type Side } from './tailwind';
 
 const SIDE_NAMES: Record<Side, string> = { t: 'To the top', tr: 'To the top right', r: 'To the right', br: 'To the bottom right', b: 'To the bottom', bl: 'To the bottom left', l: 'To the left', tl: 'To the top left' };

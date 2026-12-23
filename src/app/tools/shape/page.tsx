@@ -32,7 +32,7 @@ const FAQ = [
 export default function ShapePage() {
   return (
     <ToolPage
-      slug="shape" name="waves and blobs" description={description} steps={STEPS} faq={FAQ}
+      slug="shape" name="waves and blobs" description={description} steps={STEPS} faq={FAQ} examples="One shape at a time"
       about={{
         title: 'About the waves and blobs',
         text: <>

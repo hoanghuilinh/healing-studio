@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Code, Part, Table } from '@/components/page-parts';
+import { Case, Cases, Code, Frame, Part, Table, V, ring } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { GRADIENT_PAGES } from '@/data/css-gradient-pages';
 import { BORDER_LOOKS, BUTTON_LOOKS, CSS_TO_CONVERT, MOTION_LOOKS, OVERLAY_LOOKS, STARTS, STEP_LOOK, TAILWIND_LOOKS, TEXT_LOOKS } from '@/data/gradient-looks';
@@ -25,29 +25,6 @@ export const gradientMetadata = (p: PageCopy) => pageMetadata({ path: `${TOOL}/$
 /* ---------- pieces ---------- */
 
 const now = (g: Gradient) => imagesOf(g).now;
-const V = ({ children }: { children: ReactNode }) => <span className="font-mono text-xs whitespace-nowrap select-all">{children}</span>;
-const ring = 'shadow-[inset_0_0_0_1px_rgb(127_127_127/0.25)]';
-
-/** One thing that goes wrong: how it looks, how it looks put right, and what to write. Both are drawn by the reader's own browser. */
-function Case({ title, text, wrong, right, labels = ['Wrong', 'Right'], code }: { title: string; text: string; wrong: ReactNode; right: ReactNode; labels?: [string, string]; code: string }) {
-  return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 sm:p-4">
-      <div aria-hidden="true" className="grid grid-cols-2 gap-2">
-        {[wrong, right].map((node, i) => (
-          <div key={labels[i]} className="flex min-w-0 flex-col gap-1.5">
-            <div className="grid h-28 content-center overflow-clip rounded-lg bg-white px-3 text-[#17141F] shadow-[inset_0_0_0_1px_rgb(127_127_127/0.25)]">{node}</div>
-            <span className="text-xs text-muted-foreground">{labels[i]}</span>
-          </div>
-        ))}
-      </div>
-      <h3 className="font-semibold tracking-tight">{title}</h3>
-      <p className="text-sm text-muted-foreground">{text}</p>
-      <Code label={`${title}: the code`} className="mt-auto max-h-56">{code}</Code>
-    </li>
-  );
-}
-const Cases = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</ul>;
-
 /* ---------- what each page has besides its maker, steps and questions ---------- */
 
 const WORDS = made('#2F5CFA #DF34C6 #FEA92F', { angle: 90 }), clip = textStyle(now(WORDS)), big = 'text-2xl font-bold tracking-tight sm:text-3xl';
@@ -99,7 +76,7 @@ const MORE: Record<string, () => ReactNode> = {
           labels={['As it comes', 'With clone']}
           code={'.gradient-text {\n  -webkit-box-decoration-break: clone;\n  box-decoration-break: clone;\n}\n'}
         />
-        <li className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        <li className="row-span-4 flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4">
           <h3 className="font-semibold tracking-tight">And smaller ones</h3>
           <ul className="flex list-disc flex-col gap-2.5 pl-5 text-sm text-muted-foreground marker:text-foreground">
             <li>In Safari, an element inside the words with display: inline-block is not there at all. Leave the inside inline.</li>
@@ -417,7 +394,7 @@ const colors = Array.from({ length: 7 }, (_, i) => mix('#0d7dd4', '#fea92f', i /
 
 /* ---------- pictures ---------- */
 
-/** For the links between the pages. Measured by the width of its frame, so that a share card can show it large. */
+/** For the links between the pages. */
 const THUMBS: Record<string, () => ReactNode> = {
   'gradient-text': () => <Frame className="bg-white font-bold" size={26}><span style={clip}>Glow</span></Frame>,
   'gradient-border': () => <Frame style={{ background: PAGE.dark, color: '#fff' }} size={10}><span className="px-[1.6em] py-[0.9em] font-semibold" style={{ border: '0.32em solid transparent', borderRadius: '1.6em', background: `linear-gradient(${PAGE.dark}, ${PAGE.dark}) padding-box, ${now(LINE)} border-box` }}>Pro plan</span></Frame>,
@@ -428,10 +405,6 @@ const THUMBS: Record<string, () => ReactNode> = {
   'css-gradient-to-tailwind': () => <Frame style={{ background: '#18181B', color: '#F4F4F5' }} size={6.4}><span className="flex flex-col gap-[0.9em] font-mono"><span>linear-gradient(90deg, …)</span><span className="rounded-[0.6em] px-[0.8em] py-[0.6em] text-white" style={{ background: imageOf(TAILWIND_LOOKS[0].set) }}>bg-linear-to-r from-…</span></span></Frame>,
   'color-steps': () => <span className="flex size-full">{Array.from({ length: 7 }, (_, i) => <span key={i} className="flex-1" style={{ background: colourAt(STEP_LOOK, (i * 100) / 6).hex }} />)}</span>,
 };
-function Frame({ size, className = '', style, children }: { size: number; className?: string; style?: CSSProperties; children: ReactNode }) {
-  return <span className="@container block size-full"><span className={`relative grid size-full place-items-center tracking-tight whitespace-nowrap ${className}`} style={{ ...style, fontSize: `${size}cqw`, lineHeight: 1.15 }}>{children}</span></span>;
-}
-
 /** What the page starts with where that is read from CSS. */
 function first() {
   const found = converted(CSS_TO_CONVERT);

@@ -1,13 +1,14 @@
 'use client';
 
 import { useRef } from 'react';
+import { Output, card, ring } from '@/components/maker';
 import { ratioText } from '@/engine/color';
 import { useEarlyText } from '@/lib/fields';
 import { btn, focusRing } from '@/lib/ui';
 import { PAGE, classesOf, cssOf, imagesOf, utilityOf } from './code';
 import { fit, type Gradient } from './gradient';
 import { WORDS, onPages, textStyle } from './look';
-import { Colours, Looks, Output, card, ring, useMaking } from './maker-parts';
+import { Colours, Looks, useMaking } from './maker-parts';
 import type { Ready } from './ready';
 
 /** Words on a light and on a dark page, with the contrast of each. */

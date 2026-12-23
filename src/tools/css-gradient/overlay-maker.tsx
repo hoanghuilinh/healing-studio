@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { Chips } from '@/components/choices';
+import { Hex, Output, Row, card } from '@/components/maker';
 import { ratioText } from '@/engine/color';
 import { classesOf, cssOf, imagesOf, utilityOf } from './code';
 import { enough, standing, type Gradient } from './gradient';
-import { Hex, Output, Row, card, useMaking } from './maker-parts';
+import { useMaking } from './maker-parts';
 import type { Ready } from './ready';
 
 const NEEDS = [{ id: '3', label: 'Large text, 3:1' }, { id: '4.5', label: 'All text, 4.5:1' }, { id: '7', label: 'AAA, 7:1' }] as const;

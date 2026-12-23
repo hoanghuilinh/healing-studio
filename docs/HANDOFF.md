@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (23/12/2026)
 
-- **Sản phẩm:** 24 công cụ, 34 kiểu gradient, 218 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 24 công cụ, 34 kiểu gradient, 229 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Waves and blobs, CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Waves and blobs và 11 trang của nó, CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Các trang con của Waves and blobs (sóng, đường chia, giấy rách, giọt, ảnh trong giọt); các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+1. Các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); mã QR có logo và gradient; Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -38,7 +38,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.
 - Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa. Tương phản: `src/tools/contrast-checker/contrast.ts`. Mọi màu trong một đoạn chữ: `coloursIn` (`stylesheet.ts`). Cỡ chữ co giãn: `clampOf` (`src/tools/type-scale/scale.ts`). Mọi cỡ chữ trong một file: `readSizes` (`type-scale/stylesheet.ts`); px sang rem cho cả file: `convertUnits` (`type-scale/css-units.ts`).
 - Gradient trong CSS: đọc bằng `readGradient`, viết bằng `imagesOf` (`src/tools/css-gradient/`). Ba trình duyệt không trộn màu giống nhau khi có màu xám (OKLCH) hoặc màu trong suốt; hai hàm này đã lo.
-- Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó). Ba lối đi sang trang của công cụ khác, trang nào cũng phải có: `src/data/also.ts`. Nhiều máy tính nhỏ dưới một route `[slug]` thì mỗi cái một `dynamic()` trong file `'use client'` (mẫu: `src/tools/css-gradient/makers.tsx`), không thì trang nào cũng tải cả loạt.
+- Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó). Ba lối đi sang trang của công cụ khác, trang nào cũng phải có: `src/data/also.ts`. Nhiều máy tính nhỏ dưới một route `[slug]` thì mỗi cái một `dynamic()` trong file `'use client'` (mẫu: `src/tools/css-gradient/makers.tsx`), không thì trang nào cũng tải cả loạt. Khung chung của các máy tính nhỏ (bảng mẫu, ô màu, thanh trượt, khối mã, link sang công cụ kèm cài đặt): `src/components/maker.tsx`. Mã viết tay in trên trang thì thêm vào test dán thử (`e2e/shape-pages.spec.ts`).
 
 **Vẽ và xuất file**
 - Safari: không có `ctx.filter` (làm mờ bằng `drawBlurred`, `src/lib/blur.ts`), không tạo được WebP (`src/lib/image-formats.ts`).
@@ -47,10 +47,10 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Canvas WebGL giữ lâu phải dùng `whenLost` (`src/lib/context-loss.ts`); máy không có WebGL thì hiện `NO_WEBGL`.
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`. Nền của một hình: `useStill` (`src/state/still.ts`), `undefined` là đang vẽ, `null` là không có.
 - Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`; ảnh nhỏ của gradient: `drawPictures` trong `src/engine/thumbs.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
-- Nhiều lớp SVG chồng nhau mà mép cùng nằm trên một hàng: màu lớp sau lộ ra thành vệt mảnh khi hàng đó rơi giữa một điểm ảnh. Lớp trước phải đi quá mép xa hơn lớp sau (`MORE` trong `src/tools/shape/code.ts`). Nền của phần trang kế tiếp không che được SVG tràn ra từ phần trước.
-- `<image>` trong SVG không theo `slice` khi ảnh là SVG (Chrome): tự tính khung (`Cover` trong `src/tools/shape/stage.tsx`). CSS không dừng được `<animate>`: thêm một bản đứng yên trong file (`blobSvg`).
+- Nhiều lớp SVG chồng nhau mà mép cùng nằm trên một hàng: màu lớp sau lộ ra thành vệt mảnh khi hàng đó rơi giữa một điểm ảnh. Lớp trước phải đi quá mép xa hơn lớp sau (`MORE` trong `src/tools/shape/layers.ts`). Nền của phần trang kế tiếp không che được SVG tràn ra từ phần trước.
+- `<image>` trong SVG không theo `slice` khi ảnh là SVG (Chrome): tự tính khung (`Cover` trong `src/tools/shape/drawn.tsx`). CSS không dừng được `<animate>`: thêm một bản đứng yên trong file (`blobSvg`).
 - Lưu và chia sẻ file: `src/lib/save.ts` (ảnh qua `canvasBlob`, không gọi `toBlob`: Chromium để nó chờ tới khi trang rảnh, có lúc 6,7 giây), `src/components/share-button.tsx`.
-- `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt).
+- `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Trang con cũng có mức riêng (65 KB): mỗi loại hình một file viết mã thì trang chỉ lấy file nó cần (mẫu: `code-*.ts` trong `src/tools/shape/`). Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt).
 
 **CI và máy cloud**
 - Đừng đổi tên job `e2e`: ruleset `main` bắt buộc đúng tên đó. File test tên `a11y*` chỉ chạy Chromium, còn lại chạy cả ba trình duyệt. Firefox của Playwright không giả làm điện thoại (`isMobile`) và không cho quyền clipboard: test cần hai thứ đó thì chỉ chạy Chromium, bỏ qua ngay ở `describe`. Dán chữ trong test: `e2e/paste.ts`. Phiên cloud lấy đúng Firefox và WebKit của CI bằng `node scripts/ci-browsers.mjs`, rồi `PLAYWRIGHT_BROWSERS_PATH=node_modules/.cache/ci-browsers xvfb-run -a npm run test:e2e -- --project=webkit --project=firefox` (thiếu `xvfb-run -a` thì Firefox không có WebGL và hơn chục test đỏ).

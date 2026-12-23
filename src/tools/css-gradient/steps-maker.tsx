@@ -1,13 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Chips } from '@/components/choices';
+import { Output, Range, Row, card } from '@/components/maker';
 import { contrast } from '@/engine/color';
-import { useEarlyText } from '@/lib/fields';
-import { focusRing } from '@/lib/ui';
 import { BLENDS, colourAt, toldBlend, type Blend, type Gradient } from './gradient';
 import { WORDS } from './look';
-import { Colours, Output, Row, card, useMaking } from './maker-parts';
+import { Colours, useMaking } from './maker-parts';
 
 const NOTES: Record<Blend, string> = {
   oklab: 'Every step looks as big as the next. Opposite colors meet in gray.',
@@ -19,8 +18,7 @@ const share = (i: number, n: number) => (i * 100) / (n - 1);
 /** Two colors and those between them, as many as somebody needs. */
 export function StepsMaker() {
   const { set, update } = useMaking(), g = set.main, pick = (main: Gradient) => update({ main });
-  const [n, setN] = useState(7), [said, setSaid] = useState({ of: '', text: '' }), rangeRef = useRef<HTMLInputElement>(null);
-  useEarlyText(rangeRef, (v) => setN(Number(v)));
+  const [n, setN] = useState(7), [said, setSaid] = useState({ of: '', text: '' });
   const all = Array.from({ length: n }, (_, i) => colourAt(g, share(i, n)).hex), of = all.join();
   const copy = (hex: string) => navigator.clipboard.writeText(hex).then(() => setSaid({ of, text: `${hex} copied` }), () => setSaid({ of, text: 'Copy failed. Your browser blocked the clipboard.' }));
   const [a, b] = [all[0], all[n - 1]].map((c) => c.toLowerCase());
@@ -36,10 +34,7 @@ export function StepsMaker() {
         ))}
       </ul>
       <Colours g={g} onChange={pick} />
-      <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-        <span className="flex justify-between"><span>Steps, with both ends</span><span className="text-foreground tabular-nums">{n}</span></span>
-        <input ref={rangeRef} type="range" aria-label="Steps, with both ends" min={3} max={21} value={n} onChange={(e) => setN(Number(e.target.value))} className={`h-6 w-full cursor-pointer accent-foreground ${focusRing}`} />
-      </label>
+      <Range label="Steps, with both ends" value={n} within={[3, 21]} onChange={setN} />
       <Row label="Blend"><Chips label="Blend" value={g.blend} options={BLENDS.map((x) => ({ id: x.id, label: `${x.label}, ${x.space}` }))} onChange={(id: Blend) => pick({ ...g, blend: id })} /></Row>
       <p role="status" className="-mt-2 text-xs text-muted-foreground">{said.of === of ? said.text : NOTES[g.blend]}</p>
       <Output pieces={[

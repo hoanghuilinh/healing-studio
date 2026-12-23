@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import { Chips } from '@/components/choices';
+import { Output, Row, card, ring } from '@/components/maker';
 import { ratioText } from '@/engine/color';
 import { btn } from '@/lib/ui';
 import { BUTTON, HOVERS, buttonCss, buttonTailwind, type Hover } from './button';
 import { imagesOf } from './code';
 import { fit, type Gradient } from './gradient';
 import { WORDS, bestWords } from './look';
-import { Colours, Looks, Output, Row, card, ring, useMaking } from './maker-parts';
+import { Colours, Looks, useMaking } from './maker-parts';
 import type { Ready } from './ready';
 
 const CORNERS = [{ id: '0', label: 'Square' }, { id: '8', label: 'Small' }, { id: '14', label: 'Medium' }, { id: '999', label: 'Pill' }];

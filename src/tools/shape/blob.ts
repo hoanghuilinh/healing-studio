@@ -1,5 +1,7 @@
-// A soft closed shape through points round a circle. Pure geometry.
+// A soft closed shape through points round a circle, and the gradient in it. Pure geometry.
+import { mixed } from './mix';
 import { dice, moved, pathOf, type Line, type Piece, type Point } from './path';
+import type { BlobLook } from './settings';
 
 export interface Round {
   /** Points round the circle. */
@@ -35,7 +37,7 @@ function round(ps: Point[]): Line {
 }
 
 /** How far a shape reaches on each side, from points along its curves. */
-function boxOf(s: Line) {
+function reachOf(s: Line) {
   const xs: number[] = [], ys: number[] = [];
   let p = s.from;
   for (const [a, b, q] of s.to) {
@@ -58,8 +60,20 @@ export function blobsOf(r: Round, many = 1): Line[] {
   return range(many).map((i) => {
     const next = dice(r.seed * 131 + i * 17 + 5);
     next();
-    const shape = round(pointsOf(r, start, next)), [x0, y0, x1, y1] = boxOf(shape), k = SIDE / Math.max(x1 - x0, y1 - y0);
+    const shape = round(pointsOf(r, start, next)), [x0, y0, x1, y1] = reachOf(shape), k = SIDE / Math.max(x1 - x0, y1 - y0);
     return moved(shape, ([x, y]) => [(x - (x0 + x1) / 2) * k + SIDE / 2, (y - (y0 + y1) / 2) * k + SIDE / 2]);
   });
 }
 export const closed = (l: Line) => `${pathOf(l)}Z`;
+
+/* ---------- what it is filled with ---------- */
+
+/** The colours of its gradient: five of them, so that it is as even in SVG and on a canvas as mixed in OKLab. */
+export const stopsOf = (b: BlobLook) => [0, 0.25, 0.5, 0.75, 1].map((t) => mixed(b.colour, b.second, t));
+/** Where a gradient at an angle of CSS begins and ends in a square of `side`. */
+export function lineAt(angle: number, side: number): [number, number, number, number] {
+  const a = (angle * Math.PI) / 180, x = Math.sin(a), y = -Math.cos(a), half = (side / 2) * (Math.abs(x) + Math.abs(y)), m = side / 2;
+  return [m - x * half, m - y * half, m + x * half, m + y * half];
+}
+/** The outline needs room for half its width on each side. */
+export const boxOf = (b: BlobLook) => (b.fill === 'outline' ? { from: -b.line / 2, side: SIDE + b.line } : { from: 0, side: SIDE });

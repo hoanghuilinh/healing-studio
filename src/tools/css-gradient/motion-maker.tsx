@@ -1,25 +1,25 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { Chips } from '@/components/choices';
 import { Icon } from '@/components/icon';
+import { Output, Row, card, ring } from '@/components/maker';
 import { btn } from '@/lib/ui';
+import { useLessMotion } from '@/state/less-motion';
 import { PAGE, imagesOf } from './code';
 import type { Gradient } from './gradient';
 import { WORDS, bestWords } from './look';
-import { Colours, Looks, Output, Row, card, ring, useMaking } from './maker-parts';
+import { Colours, Looks, useMaking } from './maker-parts';
 import { MOTIONS, PACES, motionCss, motionTailwind, type Motion } from './motion';
 import type { Ready } from './ready';
 
 const SPEEDS = [{ id: '0', label: 'Slow' }, { id: '1', label: 'Medium' }, { id: '2', label: 'Fast' }];
-const LESS = '(prefers-reduced-motion: reduce)';
-const watch = (tell: () => void) => { const m = matchMedia(LESS); m.addEventListener('change', tell); return () => m.removeEventListener('change', tell); };
 
 /** Drawn by the very code that is copied. It moves until somebody stops it, or stands still where people ask for that. */
 export function MotionMaker({ looks }: { looks: Ready[] }) {
   const { set, update } = useMaking(), g = set.main, pick = (main: Gradient) => update({ main });
   const [motion, setMotion] = useState<Motion>('drift'), [speed, setSpeed] = useState('1'), [asked, setAsked] = useState<boolean | null>(null);
-  const less = useSyncExternalStore(watch, () => matchMedia(LESS).matches, () => false), plays = asked ?? !less;
+  const less = useLessMotion(), plays = asked ?? !less;
   const made = { g, motion, seconds: PACES[motion][Number(speed)] }, edge = motion === 'border';
   return (
     <div className={card}>
