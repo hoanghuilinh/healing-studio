@@ -30,6 +30,7 @@
 //   public/tools/qr-code.webp                1600x900 a card with a code, and four codes in different looks and colors (`npm run images -- qr-code`)
 //   public/og/qr-code-tool.jpg               1200x630 share card for the QR codes, and one for each of its pages
 //   public/tools/sample-codes.webp           1200x800 two codes on a wall, what the page that reads codes begins with (`npm run images -- qr-code`)
+//   public/tools/sample-flyer.webp           1200x800 a flyer with a code that is hard to scan, what the page that checks codes begins with
 //   public/tools/sample-shots.webp           1280x640 a code in eight bad pictures, taken by e2e/photo.ts
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
@@ -753,6 +754,9 @@ if (!only.length || only.includes('tools') || only.includes('qr-code')) {
   await p.setViewportSize({ width: 1200, height: 800 });
   await thumb(p, 'qr-code', await slugsOf(p, 'qr-code'), 'qr-code-scanner', '[data-frames]');
   await webp(p, 'public/tools/sample-codes.webp');
+  // And the one that checks them. With it change FLYER_CODE and FLYER_FACTS in the same file.
+  await thumb(p, 'qr-code', await slugsOf(p, 'qr-code'), 'qr-code-checker', '[data-frames]');
+  await webp(p, 'public/tools/sample-flyer.webp');
   // And how bad a picture may be: one of each kind, taken by the camera of the tests. These two are TypeScript, which Node reads from 22.18 on.
   const { SHOTS, chance, photo } = await import('../e2e/photo.ts'), { encode } = await import('../src/tools/qr-code/encode.ts');
   const code = encode('https://example.com/menu', 'M'), side = 320, around = 0.15, seeds = [66, 40, 27, 53, 66, 27, 40, 14];

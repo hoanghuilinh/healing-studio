@@ -1,6 +1,7 @@
 // A code as a file: a picture with sharp squares, or an SVG with what is in the middle inside it.
 import { lineAt } from '@/lib/blend';
 import { drawPicture, newCanvas } from '@/lib/draw-picture';
+import { withSize } from '@/lib/files';
 import { canvasBlob } from '@/lib/save';
 import type { LoadedImage } from '@/lib/upload';
 import { REACH, inksOf, pixelsFor, sideOf, signInk, type Drawing } from './drawing';
@@ -36,7 +37,11 @@ export function drawCode(d: Drawing, set: Settings, per: number, own?: LoadedIma
   }
   return c;
 }
-export const pngOf = (d: Drawing, set: Settings, px: number, own?: LoadedImage | null) => canvasBlob(drawCode(d, set, pixelsFor(sideOf(d, set), px), own));
+/** `cm`: how wide it is on paper. Word, Pages and most layout programs go by that. */
+export async function pngOf(d: Drawing, set: Settings, px: number, own?: LoadedImage | null, cm?: number): Promise<Blob> {
+  const c = drawCode(d, set, pixelsFor(sideOf(d, set), px), own), png = await canvasBlob(c);
+  return cm ? withSize(png, c.width / (cm * 10)) : png;
+}
 
 /** The most pixels on a side that a photo in the middle takes along: it is a few centimetres wide on a poster. */
 const LARGEST = 1200;

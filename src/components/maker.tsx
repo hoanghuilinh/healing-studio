@@ -61,14 +61,14 @@ export function Looks<T>({ label, looks, on, draw, onPick, columns = 'grid-cols-
   );
 }
 
-/** A slider for a number. */
-export function Range({ label, value, within: [least, most], step = 1, unit = '', onChange }: { label: string; value: number; within: readonly [number, number]; step?: number; unit?: string; onChange: (v: number) => void }) {
+/** A slider for a number. `words`: what it says in place of the number and its unit. */
+export function Range({ label, value, within: [least, most], step = 1, unit = '', words = `${value}${unit}`, onChange }: { label: string; value: number; within: readonly [number, number]; step?: number; unit?: string; words?: string; onChange: (v: number) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   useEarlyText(ref, (v) => onChange(Number(v)));
   return (
     <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
-      <span className="flex justify-between gap-2"><span>{label}</span><span className="text-foreground tabular-nums">{value}{unit}</span></span>
-      <input ref={ref} type="range" aria-label={label} aria-valuetext={`${value}${unit}`} min={least} max={most} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className={`h-6 w-full cursor-pointer accent-foreground ${focusRing}`} />
+      <span className="flex justify-between gap-2"><span>{label}</span><span className="text-foreground tabular-nums">{words}</span></span>
+      <input ref={ref} type="range" aria-label={label} aria-valuetext={words} min={least} max={most} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className={`h-6 w-full cursor-pointer accent-foreground ${focusRing}`} />
     </label>
   );
 }

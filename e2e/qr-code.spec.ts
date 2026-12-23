@@ -205,11 +205,12 @@ test('qr codes: what keeps a scanner from reading it is said, and its button put
   const all = (set: Settings, text = LINK) => [...findingsOf(drawingOf(text, set)!, set), ...thinVeil(set)], found = (more: Partial<Settings>, text = LINK) => { const set = looks(more); return { set, list: all(set, text) }; };
   // Nothing about any color that is offered, nor about most of the looks.
   for (const c of COLOURINGS) expect(found(c.set).list, c.name).toEqual([]);
-  expect(LOOKS.filter((l) => found(l.set).list.length).map((l) => l.name)).toEqual(['Rings', 'Leaf']);
+  expect(LOOKS.filter((l) => found(l.set).list.length).map((l) => l.name)).toEqual(['Fine dots', 'Rings', 'Leaf']);
   const cases: [string, Partial<Settings>, string, number][] = [
     ['pale squares', { ink: '#F2B8C6' }, 'colours', 2], ['a little pale', { ink: '#A3A3A3' }, 'colours', 1], ['a pale end', { ink: '#17141F', second: '#FFD166' }, 'colours', 2], ['pale marks', { marks: '#FFD166' }, 'colours', 2],
     ['light on dark', { ink: '#FFFFFF', ground: '#14532D' }, 'inverted', 2], ['light, nothing behind', { ink: '#FFFFFF', clear: true }, 'inverted', 2], ['on red', { ink: '#000000', ground: '#D01E1E' }, 'ground', 2],
-    ['round marks', { frame: 'circle' }, 'marks', 1], ['no margin', { margin: 0 }, 'margin', 1], ['small squares', { body: 'single', size: 0.6 }, 'small', 1], ['a large logo', { sign: 'heart', share: 0.36, repair: 'L' }, 'middle', 2],
+    ['round marks', { frame: 'circle' }, 'marks', 1], ['no margin', { margin: 0 }, 'margin', 1], ['small squares', { body: 'single', round: 0, size: 0.6 }, 'small', 1], ['small dots', { body: 'single', size: 0.74 }, 'small', 1], ['small diamonds', { body: 'diamond', size: 0.9 }, 'small', 1], ['small stars', { body: 'star', size: 0.96 }, 'small', 1],
+    ['thin rows', { body: 'rows', size: 0.66 }, 'small', 1], ['a large logo', { sign: 'heart', share: 0.36, repair: 'L' }, 'middle', 2],
     ['a thin veil', { veil: 0.4 }, 'veil', 1], ['a veil of a darker color', { veil: 0.6, ground: '#FDE68A' }, 'veil', 1],
   ];
   for (const [what, more, id, grade] of cases) {

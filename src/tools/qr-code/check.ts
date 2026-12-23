@@ -2,7 +2,7 @@
 // and the two of OpenCV) on thousands of pictures made to look like photos: turned, blurred, noisy, badly lit.
 import { mixed } from '../../lib/blend';
 import { SAFE, inksOf, lightness, sideOf, type Drawing } from './drawing';
-import { SHARE, type Settings } from './settings';
+import { SHARE, type Settings, type Shape } from './settings';
 
 export interface Finding {
   id: 'colours' | 'ground' | 'veil' | 'inverted' | 'marks' | 'small' | 'middle' | 'margin' | 'long';
@@ -14,13 +14,17 @@ export interface Finding {
 }
 
 /** How far apart ground and squares have to be, and how light the ground, from 0 to 1. Nothing is lost up to the first number, most of it at the second. */
-const APART = [0.4, 0.26] as const, GROUND = [0.6, 0.45] as const;
+export const APART = [0.4, 0.26] as const, GROUND = [0.6, 0.45] as const;
 /** The color, only as dark as it has to be (or as light). */
 export function until(hex: string, to: '#000000' | '#FFFFFF', enough: (hex: string) => boolean): string {
   for (let t = 0; t < 1; t += 0.02) { const c = mixed(hex, to, t); if (enough(c)) return c; }
   return to;
 }
-const worse = (v: number, [some, most]: readonly [number, number]) => (v < most ? 2 : v < some ? 1 : 0);
+/** Squares by themselves that fill less of their place are too small. */
+export const FULL = 0.44;
+/** How much of its place a square by itself fills when it is as large as that: less when it is round, or a diamond or a star. */
+const filled = ({ body, round }: Shape) => (body === 'diamond' ? 0.5 : body === 'star' ? 0.444 : 1 - (1 - Math.PI / 4) * round * round);
+export const worse = (v: number, [some, most]: readonly [number, number]) => (v < most ? 2 : v < some ? 1 : 0);
 
 export function findingsOf(d: Drawing, set: Settings): Finding[] {
   const found: Finding[] = [], { size } = d.code, inks = [...inksOf(set), ...(set.marks ? [set.marks] : [])].map(lightness);
@@ -40,7 +44,10 @@ export function findingsOf(d: Drawing, set: Settings): Finding[] {
   }
   if (['circle', 'leaf', 'drop', 'tip'].includes(set.frame)) found.push({ id: 'marks', grade: 1, says: 'Three of the six scanners we tried often miss corner marks of this shape.', fix: { label: 'Rounded squares', set: { frame: 'soft', middle: 'soft' } } });
   if (set.margin < 2) found.push({ id: 'margin', grade: 1, says: 'There is almost no room around it. On something dark, most scanners do not find it.', fix: { label: 'Leave room', set: { margin: 4 } } });
-  if (['single', 'rows', 'columns'].includes(set.body) && set.size < 0.7) found.push({ id: 'small', grade: 1, says: 'There is a lot of space between the squares. From far away they fade.', fix: { label: 'Fill more', set: { size: 0.8 } } });
+  // Rows and columns touch in one direction, and only some of their squares are by themselves.
+  if (['rows', 'columns'].includes(set.body) ? set.size < 0.7 : !['joined', 'liquid'].includes(set.body) && filled(set) * set.size ** 2 < FULL) {
+    found.push({ id: 'small', grade: 1, says: 'There is a lot of space between the squares. From far away they fade.', fix: { label: 'Fill more', set: { size: Math.max(0.8, Math.ceil(Math.sqrt(0.5 / filled(set)) * 50) / 50) } } });
+  }
   if (size > 73) found.push({ id: 'long', grade: 1, says: `That is a lot of text: ${size} squares across. Shorten it, or print it large.` });
   return found.sort((a, b) => b.grade - a.grade);
 }
@@ -51,12 +58,13 @@ function darker({ ink, second, marks }: Settings, most: number): Partial<Setting
 }
 
 /**
- * How wide to print it, margin and all, in centimetres: a tenth of the way it is read from, more when its squares
- * are smaller than those of a short link, and never so small that ink runs them together.
+ * How wide to print it, margin and all, in centimetres, rounded up: a tenth of the way it is read from, more when its
+ * squares are smaller than those of a short link, and never so small that ink runs them together.
  */
-export function printed(d: Drawing, set: Settings, metres: number): number {
-  const { size } = d.code, wide = Math.max(2, size * 0.05, (metres * 10 * size) / 25), whole = (wide * (size + set.margin * 2)) / size;
-  return whole < 10 ? Math.ceil(whole * 2) / 2 : Math.ceil(whole);
+export function printed({ code: { size } }: { code: { size: number } }, set: { margin: number }, metres: number): number {
+  const wide = Math.max(2, size * 0.05, (metres * 10 * size) / 25), whole = (wide * (size + set.margin * 2)) / size;
+  const step = whole < 10 ? 0.5 : whole < 100 ? 1 : 10;
+  return Math.ceil(whole / step - 1e-6) * step;
 }
 /** The other way round: how far away it is read, in metres, when it is so many centimetres wide with the room around it. */
 export const readsFrom = (d: Drawing, set: Settings, cm: number) => Math.round((cm / sideOf(d, set)) * 25) / 10;

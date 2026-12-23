@@ -66,7 +66,7 @@ const WifiParts = () => (
 /* ---------- a logo ---------- */
 
 /** Of 100 pictures that were read without a logo, how many still were: three codes, 96 pictures of each, six readers. */
-const READ = [{ share: 0.16, of: 99 }, { share: 0.24, of: 94 }, { share: 0.28, of: 88 }, { share: 0.36, of: 79 }];
+export const READ = [{ share: 0.16, of: 99 }, { share: 0.24, of: 94 }, { share: 0.28, of: 88 }, { share: 0.36, of: 79 }];
 const SITE = { words: { link: 'https://healingstudio.vercel.app' } }, REPAIRS: Record<Level, string> = { L: '7%', M: '15%', Q: '25%', H: '30%' };
 const drawnSign = (id: SignId, fill: string): Own['tag'] => ({ x, y, w }) => `<g fill="${fill}" fill-rule="evenodd" transform="translate(${x} ${y}) scale(${w / 18})">${SIGNS.find((s) => s.id === id)!.d.map((d) => `<path d="${d}"/>`).join('')}</g>`;
 /** A sign laid over a code, where nothing makes room for it. */

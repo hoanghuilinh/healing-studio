@@ -4,6 +4,17 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**QR codes: kiểm tra một mã, cỡ in** (23/12), làm cùng trang `qr-code-checker` và `qr-code-size`.
+- *Kiểm tra mã* đi ba bước: bộ đọc tìm và đọc mã, `factsOf` (`facts.ts`) đo trên chính tấm ảnh (chỗ trống bốn phía, độ chênh sáng, ô nào nhìn khác với mã đúng, ba ô góc, độ nét, ánh sáng không đều), `checkOf` (`points.ts`) phán theo cùng ngưỡng với lời cảnh báo trong công cụ (`check.ts`). Test vẽ 27 mã bằng công cụ rồi đo lại file: hai bên phải nói như nhau.
+- *Bóng đổ không phải lỗi của mã.* Bản đầu coi bóng râm là "không có chỗ trống" và "ô góc bị che". Giờ mỗi chỗ so với nền gần nó, và một ô chỉ bị coi là sai khi bộ đọc cũng nhìn sai ô đó. Ảnh mờ, nhỏ, cong hay nửa tối thì có thêm một câu nói rằng mã thật có thể tốt hơn trong ảnh.
+- *Bốn góc của mã* tính lại theo mép các ô, lệch không quá một phần năm ô (`closer` trong `facts.ts`). Với mẫu chấm nhỏ thì phải biết ô bắt đầu lùi vào bao nhiêu (`inset`), không thì lưới lệch và "Fine dots" lúc bị báo lúc không.
+- *Fine dots* trong công cụ giờ cũng báo "Some may miss it": bảng đo của trang custom vẫn nói 88 trên 100, chỉ công cụ là chưa. Ngưỡng `FULL` 0,44 là phần diện tích mực trong mỗi ô.
+- *Mã gương:* sáu bộ đọc đọc ảnh lật ngang gần như bình thường, nên không coi là lỗi. *Một ô góc bị che một chút* thì cả sáu bộ đọc và bộ đọc của mình đều không tìm ra mã; trang nói vậy khi không thấy mã nào.
+- *Cỡ in* (`sizes.ts`): quy tắc "một phần mười khoảng cách" đến từ máy ảnh. Điện thoại cầm dọc thấy một dải rộng bằng khoảng cách, đưa cho bộ đọc chừng 1.080 điểm ảnh, nên mã 25 ô rộng bằng một phần mười có 4,3 điểm ảnh mỗi ô. Đo 300 ảnh cho mỗi mức: 4 điểm ảnh mỗi ô thì sáu bộ đọc đọc 87 đến 100 trên 100, 3 thì 67 đến 100, 2,5 thì 22 đến 96, 2 thì 0 đến 55 (của mình: 100 từ 2 trở lên). Bề rộng làm tròn lên và đếm cả viền trắng.
+- *Link có đuôi thống kê* (`utm_...`, `fbclid`...) làm mã nhiều ô hơn: trang chỉ ra bản không đuôi nhỏ hơn bao nhiêu và có nút bỏ đi. PNG và SVG đều ghi bề rộng thật trong file.
+- Đã thử với chín ảnh thật từ bộ test của các dự án khác; chưa thử với mã tự in và điện thoại thật.
+- Test: `e2e/qr-check.spec.ts`, `e2e/qr-size.spec.ts`; cách đưa ảnh vào trang ở `e2e/qr-scanner.ts`.
+
 **QR codes: đọc mã từ ảnh và máy ảnh** (23/12), làm cùng trang quét mã và trang "không hết hạn".
 - *Bộ đọc của mình* (`src/tools/qr-code/read.ts`, chạy trong worker): tìm ba ô vuông góc, dựng lại góc nhìn, kéo lưới theo các dấu trong mã khi giấy cong, rồi sửa lỗi Reed-Solomon. Không dùng thư viện vì `zxing-wasm` nặng 958 kB và cần WebAssembly (CSP không cho), còn `jsqr` và `qr` đọc kém hẳn ảnh xấu. `BarcodeDetector` của trình duyệt không có ở Safari, Firefox và Chrome trên Windows.
 - *Đo trên 3.600 ảnh mới* (mười hai mã từ phiên bản 1 tới 24 do thư viện `qrcode` vẽ, mỗi loại ảnh 300 tấm, hạt giống ngẫu nhiên chưa dùng lúc chỉnh). Phần trăm đọc được:
@@ -207,6 +218,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Công cụ gradient cũng cất bản nháp** (22/12): mở link chia sẻ hoặc một kiểu từ `/gradients` đè lên việc đã làm thì bản cũ vào Saved với tên "Before · <kiểu>", và Undo dùng được. Saved đọc lại bộ nhớ trước khi ghi (nhiều tab), và báo khi bộ nhớ đầy.
 
 ## Trang cho người tìm trên Google
+
+**Trang kiểm tra mã và trang cỡ in** (23/12): `qr-code-checker`, `qr-code-size`, mỗi trang một route riêng (22 và 47 KB).
+- *Trang kiểm tra* mở ra với một tờ rơi có ba lỗi: ô quá nhạt, hình ở giữa quá to, cạnh phải chạm vào nền tối. Kết quả có sẵn trong HTML (`FLYER_CODE`, `FLYER_FACTS` trong `src/data/qr-sample.ts`); test đọc lại ảnh và so. Đổi tờ rơi thì chạy `npm run images -- qr-code`, rồi lấy số mới từ test.
+- *Trang cỡ in* có bảng theo nơi đặt mã, ảnh cho thấy máy ảnh nhìn góc mã ra sao ở 2 đến 4 điểm ảnh mỗi ô, và ba mã cùng rộng 5 cm nhưng đọc được từ xa khác nhau. Mọi con số tính từ `sizes.ts` hoặc `PIXELS_READ`; test so chữ trong câu hỏi với phép tính.
+- Hai trang này không xin máy ảnh: lời hứa ở `/privacy` là chỉ trang quét mã được xin.
 
 **Trang quét mã và trang "không hết hạn"** (23/12): `qr-code-scanner`, `qr-code-no-expiration`.
 - *Trang quét* mở ra với một ảnh mẫu có hai mã đã đọc sẵn (một mã Wi-Fi, một mã trên cột đỗ xe dẫn tới trang giả), nên thấy ngay nó làm gì. Test đọc lại đúng ảnh đó rồi so với chữ có sẵn trong HTML. Tám ảnh xấu ở mục "How bad the picture may be" vẽ bằng `e2e/photo.ts`, con số ở `SCAN_READ`.

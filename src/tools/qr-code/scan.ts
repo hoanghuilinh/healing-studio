@@ -37,7 +37,7 @@ export function forget() {
   waiting = null;
 }
 /** The codes in these pixels. A picture takes the place of the one before it. Those of the camera are `quick`, and there is always another one: they never take the place of a picture that somebody chose. */
-export function scan({ data, width, height }: ImageData, how: Pick<ScanRequest, 'most' | 'quick'> = {}): Promise<Scanned[]> {
+export function scan({ data, width, height }: ImageData, how: Pick<ScanRequest, 'most' | 'quick' | 'check'> = {}): Promise<Scanned[]> {
   if (how.quick && waiting && !waiting.quick) return Promise.resolve([]);
   forget();
   return new Promise((done, fail) => {

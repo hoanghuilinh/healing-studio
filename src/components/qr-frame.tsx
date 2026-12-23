@@ -1,10 +1,12 @@
 // The frame of the pages under /tools/qr-code: the words, the links between them and their pictures. What makes a code on them comes from
 // each route, so that a page loads no maker but its own.
 import type { ReactNode } from 'react';
+import { Flyer } from '@/components/qr-check';
 import { CONTACT, KINDS, labelOf } from '@/components/qr-kinds';
 import { Lasting } from '@/components/qr-lasting';
 import { Print, Qr, flat, plain } from '@/components/qr-parts';
 import { Scene } from '@/components/qr-scan';
+import { Measured } from '@/components/qr-size';
 import { Drawn, STYLE_PARTS } from '@/components/qr-styles';
 import { TemplatePage } from '@/components/template-page';
 import type { PageCopy } from '@/data/page-copy';
@@ -56,6 +58,8 @@ const THUMBS: Record<string, () => ReactNode> = {
   'transparent-qr-code': () => <On ground="url(/tools/sample-landscape.svg) center / cover"><Qr set={plain({ ...SHORT, veil: 0.6, margin: 2 })} name="thumb-clear" className="aspect-square h-[80%]" /></On>,
   'qr-code-no-expiration': () => <Lasting />,
   'qr-code-scanner': () => <Scene />,
+  'qr-code-size': () => <On ground="#FFF0C2"><Measured className="h-[88%]" /></On>,
+  'qr-code-checker': () => <Flyer />,
   'svg-qr-code': () => <On ground="linear-gradient(#C9D8F2 1px, transparent 0) 0 0 / 100% 8%, linear-gradient(90deg, #C9D8F2 1px, transparent 0) 0 0 / 4.5% 100% #EEF3FC"><Drawn className="h-[84%]" /></On>,
 };
 

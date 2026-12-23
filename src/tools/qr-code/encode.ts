@@ -203,7 +203,12 @@ export function encode(text: string, least: Level, { raise = true, smallest = 1,
   const room = wordsOf(version, level), data = new Uint8Array(room);
   bits.forEach((b, i) => { data[i >>> 3] |= b << (7 - (i & 7)); });
   for (let i = Math.min(room, Math.ceil((bits.length + 4) / 8)), k = 0; i < room; i++, k++) data[i] = k % 2 ? 0x11 : 0xec;
+  return codeOf(data, version, level, mask);
+}
 
+/** The squares for codewords as they are, before anything for repair is added to them. Without a `mask` the best one is found. */
+export function codeOf(data: Uint8Array, version: number, level: Level, mask?: number): Code {
+  const room = data.length;
   // Cut into blocks, the longer ones last, and dealt out in turn: a scratch hits a little of each.
   const blocks = BLOCKS[level][version - 1], many = REPAIR[level][version - 1], short = Math.floor(room / blocks), longer = room % blocks;
   const parts = Array.from({ length: blocks }, (_, i) => { const from = i * short + Math.max(0, i - (blocks - longer)); return data.subarray(from, from + short + (i >= blocks - longer ? 1 : 0)); });

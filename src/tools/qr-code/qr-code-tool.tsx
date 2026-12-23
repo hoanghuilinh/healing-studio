@@ -116,7 +116,7 @@ export function QrCodeTool() {
   const title = `QR code. ${said.says}`;
   const makeBlob = async () => {
     if (!drawing) throw new Error(wrong!);
-    return fileFrom({ set: look, password, drawing, own: photo, title }, format, width, real ? `${wide}cm` : undefined);
+    return fileFrom({ set: look, password, drawing, own: photo, title }, format, width, real && format === 'svg' ? wide! : undefined);
   };
   const makeFile = async () => ({ blob: await makeBlob(), name: file });
   const orSay = <T,>(what: () => T) => (wrong ? void toast(wrong) : what());

@@ -1,51 +1,22 @@
-import { crc32, deflateSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 import { SAMPLE, SAMPLE_CODES } from '../src/data/qr-sample';
 import { encode } from '../src/tools/qr-code/encode';
-import type { Pixels } from '../src/tools/qr-code/read';
 import { pageErrors, refusals } from './errors';
-import { photo, type Shot } from './photo';
+import { photo } from './photo';
+import { open as openPage } from './qr-maker';
+import { choose, codes, frames, give, live, outside as sent, picture, png, reads, scanner, status } from './qr-scanner';
 import { readPixels } from './read-qr';
-import { settled } from './settled';
 
 // The page that reads codes, and the button in the tool that does. The reader by itself: qr-read.spec.ts; what is said about a code: qr-meaning.spec.ts.
 
 const HERE = '/tools/qr-code/qr-code-scanner', LINK = 'https://garden-cafe.example/menu', WIFI = 'WIFI:T:WPA;S:Garden Cafe;P:lemon-tree-4410;;';
-const live = (page: Page, selector: string) => page.waitForFunction((s) => Object.keys(document.querySelector(s) ?? {}).some((k) => k.startsWith('__react')), selector);
-async function open(page: Page) {
-  await settled(page);
-  await page.goto(HERE);
-  await live(page, 'input[aria-label="A picture with a QR code"]');
-}
-const scanner = (page: Page) => page.getByRole('region', { name: 'Scanner' }), status = (page: Page) => scanner(page).getByRole('status').first(), codes = (page: Page) => page.getByRole('list', { name: 'Codes in the picture' }).locator('> li');
-/** What the codes do, one after the other: until then those of the picture before may still be there. */
-const reads = (page: Page, ...says: string[]) => expect(codes(page).getByRole('heading')).toHaveText(says, { timeout: 20_000 });
-
-function png({ data, width, height }: Pixels): Buffer {
-  const chunk = (type: string, body: Buffer) => { const all = Buffer.concat([Buffer.from(type), body]), long = Buffer.alloc(4), sum = Buffer.alloc(4); long.writeUInt32BE(body.length); sum.writeUInt32BE(crc32(all)); return Buffer.concat([long, all, sum]); };
-  const head = Buffer.alloc(13), rows = Buffer.alloc((width * 4 + 1) * height);
-  head.writeUInt32BE(width, 0); head.writeUInt32BE(height, 4); head.set([8, 6], 8);
-  for (let y = 0; y < height; y++) rows.set(data.subarray(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
-}
-/** A picture of a code with this text, as somebody takes it by hand. */
-const picture = (text: string, shot: Shot = { blur: 0.45, turned: [14, -18, 9] }, name = 'photo.png') => ({ name, mimeType: 'image/png', buffer: png(photo(encode(text, 'M')!, shot)) });
-const choose = (page: Page, file: ReturnType<typeof picture>) => page.getByLabel('A picture with a QR code').setInputFiles(file);
-/** The same dropped on the page, or pasted into it. */
-const give = (page: Page, how: 'drop' | 'paste', { name, mimeType, buffer }: ReturnType<typeof picture>) => page.evaluate(([how, name, type, b64]) => {
-  const file = new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name, { type }), data = new DataTransfer();
-  data.items.add(file);
-  const on = { bubbles: true, cancelable: true }, event = how === 'drop' ? new DragEvent('drop', { dataTransfer: data, ...on }) : new ClipboardEvent('paste', { clipboardData: data, ...on });
-  // Firefox gives an event made by a script no files.
-  if (event instanceof ClipboardEvent && !event.clipboardData?.files.length) Object.defineProperty(event, 'clipboardData', { value: data });
-  document.body.dispatchEvent(event);
-}, [how, name, mimeType, buffer.toString('base64')] as const);
+const open = (page: Page) => openPage(page, 'qr-code-scanner');
 
 test('qr scanner: the picture it begins with is read as the page says', async ({ page, browserName }) => {
   const errors = pageErrors(page), refused = refusals(page);
   await open(page);
   await expect(status(page)).toHaveText('A sample with two codes. Choose a picture to read yours.');
-  const said = await codes(page).allInnerTexts(), frames = () => scanner(page).locator('svg polygon').evaluateAll((all) => all.map((p) => p.getAttribute('points')!.split(/[ ,]+/).map(Number))), before = await frames();
+  const said = await codes(page).allInnerTexts(), before = await frames(page);
   expect(said).toHaveLength(SAMPLE_CODES.length);
   const file = await page.request.get(SAMPLE.src);
   await choose(page, { name: 'sample-codes.webp', mimeType: 'image/webp', buffer: await file.body() });
@@ -53,17 +24,17 @@ test('qr scanner: the picture it begins with is read as the page says', async ({
   // Browsers open a WebP a little differently, and then not as many pieces need repair.
   const plain = (all: string[]) => (browserName === 'chromium' ? all : all.map((t) => t.replace(/\d+ of its pieces had to be repaired|Nothing had to be repaired/, '')));
   expect(plain(await codes(page).allInnerTexts())).toEqual(plain(said));
-  const after = await frames();
-  expect(after.length).toBe(before.length);
-  after.forEach((p, i) => p.forEach((n, k) => expect(Math.abs(n - before[i][k]), `frame ${i}`).toBeLessThan(SAMPLE.width / 200)));
+  const after = await frames(page);
+  expect([before.length, after.length]).toEqual([SAMPLE_CODES.length, SAMPLE_CODES.length]);
+  after.forEach((p, i) => p.forEach((n, k) => expect(Math.abs(n - before[i][k]), `frame ${i}`).toBeLessThan(0.005)));
   expect(errors).toEqual([]);
   expect(refused).toEqual([]);
 });
 
 test('qr scanner: takes a picture that is chosen, dropped or pasted, and says where there is no code', async ({ page }) => {
-  const errors = pageErrors(page), refused = refusals(page), outside: string[] = [];
+  const errors = pageErrors(page), refused = refusals(page);
   await open(page);
-  page.on('request', (r) => { if (r.method() !== 'GET' || !/^(blob:|data:|https?:\/\/(127\.0\.0\.1|localhost)[:/])/.test(r.url())) outside.push(`${r.method()} ${r.url()}`); });
+  const outside = sent(page);
   await choose(page, picture(LINK));
   await expect(status(page)).toHaveText('1 QR code in this picture');
   await reads(page, 'Opens garden-cafe.example');

@@ -4,11 +4,10 @@ import { qrMetadata } from '@/components/qr-frame';
 import { makerOf } from '@/components/qr-makers';
 import { QrPageView } from '@/components/qr-page';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
-import { BULK, QR_PAGES, SCANNER, qrPageBySlug } from '@/data/qr-pages';
+import { OWN_ROUTE, QR_PAGES, qrPageBySlug } from '@/data/qr-pages';
 
 export function generateStaticParams() {
-  // These two have a route of their own, next to this one.
-  return QR_PAGES.filter((p) => p !== SCANNER && p !== BULK).map((p) => ({ slug: p.slug }));
+  return QR_PAGES.filter((p) => !OWN_ROUTE.includes(p)).map((p) => ({ slug: p.slug }));
 }
 
 // Every page is prerendered; unknown ones 404 in src/proxy.ts.
