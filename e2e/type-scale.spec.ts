@@ -82,11 +82,11 @@ test('type scale: a file that holds every weight is known, packed or not', async
 /* ---------- the tool ---------- */
 
 const list = (page: Page) => page.getByRole('list', { name: 'Every size' }).getByRole('listitem').locator('p');
-/** Size, line height and letter spacing of each, in px. */
+/** Size, line height and letter spacing of each, in px. Browsers keep lengths in steps, Chromium of 1/64 px and Firefox of 1/60, so two ways to one line height end up a few steps apart. */
 const measured = (all: Locator) => all.evaluateAll((els) => els.map((el) => { const s = getComputedStyle(el); return [s.fontSize, s.lineHeight, s.letterSpacing].map((v) => Number.parseFloat(v) || 0); }));
 const same = (a: number[][], b: number[][], what: string) => {
   expect(a.length, what).toBe(b.length);
-  a.forEach((row, i) => row.forEach((v, k) => expect(Math.abs(v - b[i][k]), `${what}, line ${i}: ${v} and ${b[i][k]}`).toBeLessThan(0.05)));
+  a.forEach((row, i) => row.forEach((v, k) => expect(Math.abs(v - b[i][k]), `${what}, line ${i}: ${v} and ${b[i][k]}`).toBeLessThan(0.1)));
 };
 const tailwindOf = async (theme: string, classes: string[]) => (await compile(theme, { loadStylesheet: async () => ({ path: '', base: '', content: readFileSync('node_modules/tailwindcss/index.css', 'utf8') }) })).build(classes);
 

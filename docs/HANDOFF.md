@@ -49,7 +49,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt).
 
 **CI và máy cloud**
-- Đừng đổi tên job `e2e`: ruleset `main` bắt buộc đúng tên đó. File test tên `a11y*` chỉ chạy Chromium, còn lại chạy cả ba trình duyệt. Firefox của Playwright không giả làm điện thoại (`isMobile`) và không cho quyền clipboard: test cần hai thứ đó thì chỉ chạy Chromium, bỏ qua ngay ở `describe`. Dán chữ trong test: `e2e/paste.ts`.
+- Đừng đổi tên job `e2e`: ruleset `main` bắt buộc đúng tên đó. File test tên `a11y*` chỉ chạy Chromium, còn lại chạy cả ba trình duyệt. Firefox của Playwright không giả làm điện thoại (`isMobile`) và không cho quyền clipboard: test cần hai thứ đó thì chỉ chạy Chromium, bỏ qua ngay ở `describe`. Dán chữ trong test: `e2e/paste.ts`. Phiên cloud lấy đúng Firefox và WebKit của CI bằng `node scripts/ci-browsers.mjs`, rồi `PLAYWRIGHT_BROWSERS_PATH=node_modules/.cache/ci-browsers npm run test:e2e -- --project=webkit --project=firefox`.
 - Hàng nút xếp vừa khít thì chừa ít nhất 8px: máy khác vẽ chữ rộng hơn vài điểm ảnh.
 - WebKit lỗi trên CI mà không rõ vì sao: cài WebKitGTK trên máy cloud để thử (cách làm trong nhật ký).
 - Vercel Hobby: 100 lần deploy mỗi ngày cho **cả tài khoản**, kể cả dự án khác. Hobby chỉ nhận commit do Linh làm tác giả (email noreply). Web Analytics gói này chỉ đếm lượt xem trang.

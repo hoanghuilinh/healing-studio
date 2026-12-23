@@ -115,15 +115,14 @@ test('modal animation: its CSS opens and closes a real dialog softly, and keeps 
   await page.setContent(`<!doctype html><style>${css!.replaceAll('ms;', '0ms;')}</style><div style="height: 4000px"></div><dialog>Hello</dialog>`);
   const state = () => page.evaluate(() => { const d = document.querySelector('dialog')!, s = getComputedStyle(d), box = d.getBoundingClientRect(); return { opacity: +s.opacity, display: s.display, run: d.getAnimations().length, middle: box.top + box.height / 2 - innerHeight / 2 }; });
   await page.evaluate(() => { scrollTo(0, 1500); document.querySelector('dialog')!.showModal(); });
-  await page.waitForTimeout(150);
+  await expect.poll(async () => (await state()).opacity, { intervals: [50] }).toBeGreaterThan(0); // the first frame may take a while
   const opening = await state();
-  expect(opening.opacity).toBeGreaterThan(0);
   expect(opening.opacity).toBeLessThan(1);
   expect(Math.abs(opening.middle)).toBeLessThan(2);
   await page.evaluate(() => { document.querySelector('dialog')!.getAnimations().forEach((a) => a.finish()); document.querySelector('dialog')!.close(); });
   await page.waitForTimeout(150);
   const closing = await state();
-  if (browserName === 'firefox' && closing.display === 'none') return; // closed at once, as the page says
+  if (browserName !== 'chromium' && closing.display === 'none') return; // closed at once, as the page says of Firefox and some versions of Safari
   expect(closing.display).toBe('block');
   expect(closing.run).toBeGreaterThan(0);
   expect(Math.abs(closing.middle)).toBeLessThan(2);

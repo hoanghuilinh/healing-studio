@@ -188,7 +188,7 @@ export function pageCode(p: Page): string {
   const move = (r: string) => `  transition: opacity var(--duration-${r}) var(--ease-${r}), transform var(--duration-${r}) var(--ease-${r}),\n    display var(--duration-${r}) allow-discrete, overlay var(--duration-${r}) allow-discrete;\n`;
   return `:root {\n${ease}  --ease-exit: ${easingCss(exit)};\n  --duration-exit: ${lengthOf(exit)}ms;\n}
 
-/* Closed, and on its way out. Safari lets go of its place before that is over, so it is given here. */
+/* Closed, and on its way out. Some versions of Safari let go of its place before that is over, so it is given here. */
 dialog {
   position: fixed;
   inset: 0;

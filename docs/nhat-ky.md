@@ -161,7 +161,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 **Chạy cả bộ test trên Firefox** (23/12): trước đó Firefox chỉ chạy hai file. 410 test xanh ngay, 25 đỏ; phần lớn là test viết cho Chromium, còn lại là lỗi thật, đã sửa cùng hai lỗi trên:
 - *SVG copy từ trang web* có thuộc tính của khung giao diện (`@click`, `:class`), thiếu namespace hay thẻ đóng thì Firefox và Safari không mở. `readSvg` (`upload.ts`) đọc lại nó như một trang HTML, bỏ những thứ chỉ trang web hiểu, rồi viết ra SVG đúng.
-- *Hộp thoại ở trang `modal-animation`*: lúc đóng, Safari bỏ vị trí của `dialog` trước khi hiệu ứng xong nên hộp nhảy chỗ. CSS cho sẵn giờ ghi rõ `position: fixed; inset: 0; margin: auto`. Firefox (tới bản 162) đóng ngay không hiệu ứng: trang có nói.
+- *Hộp thoại ở trang `modal-animation`*: lúc đóng, Safari bỏ vị trí của `dialog` trước khi hiệu ứng xong nên hộp nhảy chỗ. CSS cho sẵn giờ ghi rõ `position: fixed; inset: 0; margin: auto`. Firefox (tới bản 162) và WebKit mới (26.6) đóng ngay, không hiệu ứng; WebKit 2.52 thì có: trang nói đúng như vậy.
 - *Phím Tab tới một nút bị che một phần*: Firefox để nguyên chỗ đó. `wholeInView` (`fields.ts`) cuộn cho nó hiện cả.
 
 **Hình đứng im khi mã vẽ của nền không tải được** (23/12): chọn Melt lúc mạng yếu thì có lời báo, nhưng từ đó Mockup không vẽ gì nữa: nó chờ nền xong mới vẽ, mà nền không bao giờ xong. `drawPreview` giờ báo `null` khi thất bại, và `useStill` (`src/state/still.ts`, dùng ở Mockup, Screenshot, App icon) phân biệt "đang vẽ" (`undefined`: giữ hình cũ) với "không có" (`null`: vẽ tiếp, không nền). Nhờ vậy đổi khung hay đổi nền cũng chỉ vẽ một lần thay vì hai, và khung không chớp trống. Công cụ nào chờ một thứ tải về rồi mới vẽ thì phải thử cả lúc thứ đó không tới.
@@ -263,6 +263,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Mốc Lighthouse trước deploy** (21/12, bản build trên máy cloud, Lighthouse 12, giả lập điện thoại, WebGL bằng SwiftShader nên Perf thấp hơn máy thật): `/` 95/100/100/100 (Perf/A11y/Best/SEO, LCP 2,8 s); `/tools/gradient` 82 (LCP 3,5 s, TBT 390 ms); `/tools/screenshot` 81 (LCP 3,7 s); `/tools/logo-grid` 94; `/tools/app-icon` 82 (LCP 4,0 s); `/tools/image-effects` 90; `/for/app-makers` 97. A11y, Best, SEO đều 100. Sau deploy đo lại trên bản thật để so.
 
 ## Deploy và CI
+
+**Firefox và WebKit của CI chạy được trong phiên cloud** (23/12): mạng chặn `cdn.playwright.dev`, nhưng image Docker chính thức của Playwright (`mcr.microsoft.com`) có sẵn cả hai. `node scripts/ci-browsers.mjs` lấy ra đúng bản mà CI dùng (25 giây, 600 MB trong `node_modules/.cache`), kèm vài thư viện WebKit cần. Trước đó một lỗi chỉ có ở WebKit phải đoán qua log CI, mỗi lượt 9 phút.
 
 **Firefox chạy cả bộ test** (23/12), chia hai phần như Chromium. Firefox của Playwright khác bản thường ở vài chỗ: `isMobile` báo lỗi ngay khi tạo trang nên phải `test.skip` ở `describe`, `grantPermissions` cho clipboard cũng báo lỗi, sự kiện dán do test tạo ra không có `clipboardData` (`e2e/paste.ts` gắn vào), ảnh chụp trang không có `backdrop-filter`. Lời báo riêng của từng trình duyệt trong console nằm ở `OTHER` (`e2e/errors.ts`).
 
