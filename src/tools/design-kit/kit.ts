@@ -122,7 +122,7 @@ export function kitVars(kit: Kit, dark: boolean): Record<string, string> {
   ]);
 }
 
-export type KitFormat = 'css' | 'tailwind' | 'shadcn' | 'daisyui' | 'bootstrap' | 'loader' | 'sounds' | 'guide';
+export type KitFormat = 'css' | 'tailwind' | 'shadcn' | 'daisyui' | 'bootstrap' | 'mui' | 'mantine' | 'loader' | 'sounds' | 'guide';
 /** `dark`: what turns dark mode on there, where it is not the class .dark. */
 export const KIT_FORMATS: { id: KitFormat; label: string; file: string; mime: string; note: string; dark?: string }[] = [
   { id: 'css', label: 'CSS', file: 'design-kit.css', mime: 'text/css', note: 'Every variable in one file, for any website.' },
@@ -130,6 +130,8 @@ export const KIT_FORMATS: { id: KitFormat; label: string; file: string; mime: st
   { id: 'shadcn', label: 'shadcn/ui', file: 'design-kit.shadcn.css', mime: 'text/css', note: 'Colours and corners under the names shadcn/ui uses. Put it in place of :root and .dark in your globals.css, and every component follows.' },
   { id: 'daisyui', label: 'daisyUI', file: 'design-kit.daisyui.css', mime: 'text/css', note: 'A light and a dark theme for daisyUI 5. Put it in place of the lines that load Tailwind and daisyUI in your CSS.', dark: 'data-theme' },
   { id: 'bootstrap', label: 'Bootstrap', file: 'design-kit.bootstrap.css', mime: 'text/css', note: 'Bootstrap 5.3 in your colours, type, shadows and corners. Link it after bootstrap.min.css: there is nothing to build.', dark: 'data-bs-theme' },
+  { id: 'mui', label: 'Material UI', file: 'design-kit.mui.ts', mime: 'text/plain', note: 'A theme for Material UI 9 with both modes in it, for ThemeProvider. The top of the file says how, and which two lines to take out for version 7 or 6.' },
+  { id: 'mantine', label: 'Mantine', file: 'design-kit.mantine.ts', mime: 'text/plain', note: 'A theme and a resolver for Mantine 9, 8 or 7, for MantineProvider. The words on a button are white or black in both modes there, so its colour hardly changes: the sample shows it.', dark: 'setColorScheme' },
   { id: 'loader', label: 'Loader', file: 'loader.html', mime: 'text/html', note: 'The loader in your main colour, with its CSS. The ZIP has it as a React component too.' },
   { id: 'sounds', label: 'Sounds', file: 'ui-sounds.js', mime: 'text/javascript', note: 'Makes the sounds in the browser: play(\'success\'). No audio files.' },
   { id: 'guide', label: 'AI guide', file: 'DESIGN.md', mime: 'text/markdown', note: 'What each variable is for, with the rules. Put it in your project and name it in CLAUDE.md or AGENTS.md.' },

@@ -9,11 +9,15 @@ import { shadowGuide, shadowTheme, shadowVars } from '@/tools/shadow/shadow';
 import { framesOf, shimmerRule, shimmerVars } from '@/tools/shimmer/shimmer';
 import { storyOf, typeCss, typeGuide, typeTheme } from '@/tools/type-scale/export';
 import { included, soundCode } from '@/tools/ui-sounds/sounds';
-import { formatsOf, radiusVars, type Kit, type KitFormat } from './kit';
+import { formatsOf, kitVars, radiusVars, type Kit, type KitFormat } from './kit';
 import { bootstrapCss, daisyuiCss, shadcnCss } from './libraries';
+import { mantineNight, mantineTheme, muiTheme } from './react-themes';
 
 // The pages for one file make a kit too: they take all of it from here.
-export { NOTHING, kitOf, kitVars } from './kit';
+export { NOTHING, kitOf } from './kit';
+
+/** What the sample beside a file shows: the variables of the kit, with main buttons as they come out there. */
+export const shownVars = (kit: Kit, dark: boolean, format: KitFormat): Record<string, string> => ({ ...kitVars(kit, dark), ...(dark && format === 'mantine' && mantineNight(kit)) });
 
 /** Every file in the ZIP. */
 export const kitFiles = (kit: Kit): [name: string, text: string][] => [
@@ -35,6 +39,8 @@ export function kitCode(kit: Kit, format: KitFormat): string {
   if (format === 'shadcn') return shadcnCss(kit);
   if (format === 'daisyui') return daisyuiCss(kit);
   if (format === 'bootstrap') return bootstrapCss(kit);
+  if (format === 'mui') return muiTheme(kit);
+  if (format === 'mantine') return mantineTheme(kit);
   if (format === 'loader') return loaderCode(kit.loader, 'html');
   if (format === 'sounds') return kit.sound ? soundCode(kit.sound, 'script') : '';
   const p = paletteOf(kit.colour), { notation } = kit.colour;
@@ -78,6 +84,8 @@ With Tailwind, drop \`var(--…)\` and use the class: \`bg-primary text-on-prima
 With shadcn/ui, \`design-kit.shadcn.css\` has the same colours under its names: \`page\` is \`background\`, \`surface\` is \`card\`, \`ink\` is \`foreground\`, \`fill\` is \`muted\` and \`accent\`, \`line\` is \`border\`, \`danger\` is \`destructive\`.
 With daisyUI 5, \`design-kit.daisyui.css\` is the theme: \`page\` is \`base-200\`, \`surface\` is \`base-100\`, \`line\` is \`base-300\`, \`ink\` is \`base-content\`, \`danger\` is \`error\`.
 With Bootstrap 5.3, \`design-kit.bootstrap.css\` goes after its own file: use its classes and \`--bs-\` variables. For text on a filled colour take \`text-bg-primary\`, not \`bg-primary text-white\`.
+With Material UI, \`design-kit.mui.ts\` is the theme: \`page\` is \`background.default\`, \`surface\` is \`background.paper\`, \`line\` is \`divider\`, \`ink\` is \`text.primary\`, \`danger\` is \`error\`. In \`sx\`, write these names, not hex codes.
+With Mantine, \`design-kit.mantine.ts\` is the theme: the main colour is \`brand\`, \`danger\` is \`red\`, \`success\` is \`green\`, \`warning\` is \`yellow\`, \`info\` is \`blue\`, and quiet text is \`dimmed\`.
 
 Dark mode ${kit.dark === 'class' ? 'is on when the `dark` class is on the `html` element.' : 'follows the system.'}
 

@@ -41,6 +41,24 @@ export const KIT_LOOKS: Record<string, { format: KitFormat; looks: { label: stri
       look('Ink, square', 'ink', 'crisp', 'quick', 0, { type: 'article' }),
     ],
   },
+  'mui-theme-generator': {
+    format: 'mui',
+    looks: [
+      look('Indigo', '#4F46E5', 'soft', 'calm', 10, { type: 'app' }),
+      look('Green, round', 'green', 'airy', 'calm', 18, { type: 'website' }),
+      look('Yellow with black text', '#FFC83D', 'soft', 'calm', 8, { type: 'app' }),
+      look('Ink, square', 'ink', 'crisp', 'quick', 0, { type: 'article' }),
+    ],
+  },
+  'mantine-theme-generator': {
+    format: 'mantine',
+    looks: [
+      look('Pink', '#BE185D', 'soft', 'calm', 10, { type: 'app' }),
+      look('Blue, round', 'blue', 'airy', 'springy', 18, { type: 'website' }),
+      look('Orange, small corners', 'orange', 'soft', 'calm', 6, { type: 'app' }),
+      look('Teal, square', '#0F766E', 'crisp', 'quick', 0, { type: 'app' }),
+    ],
+  },
   'css-design-tokens': {
     format: 'css',
     looks: [

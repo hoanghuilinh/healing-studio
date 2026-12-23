@@ -16,6 +16,8 @@ export interface KitPage {
   faq: { q: string; a: string }[];
   /** The main colors of the file by their names there, each with the one for text on it, if there is one. Without the first dashes. */
   names?: [name: string, text: string][];
+  /** For a file of scales, ten shades each: which, and what to call them. */
+  scales?: [name: string, label: string][];
 }
 
 const type = 'Type your brand color above, as a hex code, rgb(), oklch() or a name such as blue-600, and choose the corners.';
@@ -83,6 +85,41 @@ export const KIT_PAGES: KitPage[] = [
       { q: 'Why is the secondary button so quiet?', a: 'So that the main one stands out. The solid grey of Bootstrap looks as important as the button beside it. If you want a solid one, take btn-dark.' },
       { q: 'White text does not read on my color. What do I do?', a: 'Write text-bg-primary in place of bg-primary text-white. It brings the text color that reads on yours, black on a yellow and white on a navy.' },
       { q: 'Does it work with Bootstrap 4, or 5.2?', a: 'No. Dark mode and many of the variables came with 5.3.' },
+    ],
+  },
+  {
+    slug: 'mui-theme-generator', title: 'Material UI (MUI) theme generator', ...KIT_LOOKS['mui-theme-generator'],
+    description: 'Free Material UI theme generator: one brand color becomes a createTheme file with light and dark palettes, type, shadows and corners, for MUI 9, 7 and 6.',
+    intro: 'Material UI in your own colors: one file for createTheme with a light and a dark palette, type, shadows, corners and motion, and with text that reads on every button, chip and alert.',
+    uses: 'React apps with Material UI: Next.js, Vite, dashboards and admin panels.',
+    names: [
+      ...paired(['background.default', 'background.paper'], () => 'text.primary'), ['divider', ''], ['text.primary', ''], ['text.secondary', ''],
+      ...paired(['primary.main', 'primary.dark', 'secondary.main', 'success.main', 'info.main', 'warning.main', 'error.main'], (n) => n.replace(/main|dark/, 'contrastText')),
+    ],
+    steps: [type, 'Download the file and put it in your project, as theme.ts or theme.js: there is nothing in it that needs TypeScript.', 'Hand it to ThemeProvider, with CssBaseline inside. The first lines of the file show how.', 'Dark mode follows the system until your own switch says otherwise. The design kit has the same file without a switch, by the system alone.'],
+    faq: [
+      exact,
+      { q: 'What about a bright color, such as yellow?', a: 'Buttons, chips, badges and the app bar take it as it is, with black text. Links, outlines and ticks cannot be read or seen in it on white, so they take a deeper shade of it. That shade is primary.main, and the color itself is var(--brand).' },
+      { q: 'Does it work with Material UI 7 or 6?', a: 'Yes, once two lines are out, motion and focusVisible, which came with later versions. The file says so at the top. Version 5 is too old: its createTheme has one palette for one mode.' },
+      { q: 'How do I make a dark mode switch?', a: 'Take setMode from useColorScheme and call setMode("dark"), "light" or "system". Material UI remembers it. In Next.js, put InitColorSchemeScript with attribute="class" first in the body, so that a dark page does not start light.' },
+      { q: 'Can I use it in a Next.js layout?', a: 'Yes. The file starts with the line use client, so a layout on the server can hand the theme to ThemeProvider. Without that line, Next.js stops at the functions in it.' },
+      { q: 'Material UI has 24 heights. Which shadows do they get?', a: 'Four, for what they are used for: low ones for cards, the next for sticky bars, then menus, and the highest for dialogs. In dark mode a surface does not get lighter as it rises: its shadow has an edge that shows it.' },
+    ],
+  },
+  {
+    slug: 'mantine-theme-generator', title: 'Mantine theme generator', ...KIT_LOOKS['mantine-theme-generator'],
+    description: 'Free Mantine theme generator: ten shades from your brand color, type, shadows and corners in one createTheme file, with a dark mode where all text reads.',
+    intro: 'Your brand color in, a whole Mantine theme out: ten shades of it, a gray that goes with it, colors for success, warnings and errors, your type, corners and shadows, and a dark mode in the same gray.',
+    uses: 'React apps with Mantine: Next.js, Vite, dashboards and internal tools.',
+    scales: [['brand', 'brand'], ['vivid', 'vivid'], ['gray', 'gray'], ['dark', 'dark'], ['red', 'red'], ['success', 'green, teal'], ['warning', 'yellow, orange'], ['blue', 'blue']],
+    steps: [type, 'Download the file and put it in your project, as theme.ts or theme.js: there is nothing in it that needs TypeScript.', 'Hand theme and resolver to MantineProvider. The first lines of the file show how.', 'Dark mode is on with setColorScheme("dark") from useMantineColorScheme. The design kit has the same file for the system setting.'],
+    faq: [
+      exact,
+      { q: 'Why do buttons hardly change in dark mode?', a: 'Mantine decides once, for both modes, whether the text on a color is white or black. So the fill has to suit that text in both. Only a color so dark that it would fade into the page gets a lighter shade there.' },
+      { q: 'What does cssVariablesResolver do?', a: 'createTheme has one set of colors for both modes. The resolver has what differs: the page, text, lines, the tints behind quiet buttons and alerts, and the shadows of dark mode. Without it dark mode still works, with less contrast in places.' },
+      { q: 'Does it work with Mantine 8 or 7?', a: 'Yes, it is the same file for 9, 8 and 7.' },
+      { q: 'What about a bright color, such as yellow?', a: 'Filled buttons and badges take it as it is, with black text. Ticks, outlines and links would be lost on white in it, so brand is a deeper shade. The color itself is there as vivid.' },
+      { q: 'Which color names can I use?', a: 'All those of Mantine. Red is for errors, green and teal for success, yellow and orange for warnings, and blue for information, each made to go with yours. Grape, lime and the others stay as Mantine has them.' },
     ],
   },
   {

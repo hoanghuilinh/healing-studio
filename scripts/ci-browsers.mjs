@@ -1,6 +1,7 @@
 // The Firefox and WebKit that CI runs, for a Linux machine that cannot reach cdn.playwright.dev (a cloud session),
 // taken from Playwright's own Docker image: `node scripts/ci-browsers.mjs`, once. After that:
-//   PLAYWRIGHT_BROWSERS_PATH=node_modules/.cache/ci-browsers npm run test:e2e -- --project=webkit --project=firefox
+//   PLAYWRIGHT_BROWSERS_PATH=node_modules/.cache/ci-browsers xvfb-run -a npm run test:e2e -- --project=webkit --project=firefox
+// Without xvfb-run -a, Firefox has no WebGL here.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -42,4 +43,4 @@ for (const n of readdirSync(browsers)) {
   renameSync(join(browsers, n), join(TO, n));
 }
 rmSync(all, { recursive: true });
-console.log(`Ready. Now: PLAYWRIGHT_BROWSERS_PATH=${TO} npm run test:e2e -- --project=webkit --project=firefox`);
+console.log(`Ready. Now: PLAYWRIGHT_BROWSERS_PATH=${TO} xvfb-run -a npm run test:e2e -- --project=webkit --project=firefox`);

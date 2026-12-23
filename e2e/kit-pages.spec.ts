@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { KIT_PAGES, kitImage } from '../src/data/kit-pages';
 import { contrast, hexToLab, labToHex } from '../src/engine/color';
-import { NOTHING, kitCode, kitOf } from '../src/tools/design-kit/files';
+import { NOTHING, kitCode, kitOf, shownVars } from '../src/tools/design-kit/files';
 import { COLOURS, KIT_FORMATS, isKit } from '../src/tools/design-kit/kit';
 import { axe } from './axe';
 
@@ -125,18 +125,77 @@ test('design kit: Bootstrap reads the file: a button, a card and dark mode by it
   expect(dark[3]).not.toBe(dark[5]);
 });
 
+/** Runs a theme file the way a JavaScript project does. Of the library there is only what the file takes from it. */
+function run(code: string) {
+  const given = { createTheme: (t: unknown) => t, colorsTuple: (c: unknown) => c, defaultVariantColorsResolver: (input: unknown) => input };
+  const body = code.replace(/^import .*$/m, '').replace(/^export /gm, '');
+  return new Function(...Object.keys(given), `${body}\nreturn { theme, resolver: typeof resolver === 'undefined' ? null : resolver };`)(...Object.values(given));
+}
+
+test('design kit: the Material UI theme is plain JavaScript, whole, and its text reads on every colour', () => {
+  for (const colour of BRANDS) {
+    const code = kitCode(kitOf({ ...KIT_PAGES[0].looks[0].set, colour }, NOTHING), 'mui'), { theme } = run(code);
+    // Next.js takes a theme with functions in it only from a file that says so first.
+    expect(code.startsWith(`'use client';`)).toBe(true);
+    expect(theme.shadows).toHaveLength(25);
+    const own = theme.components.MuiCssBaseline.styleOverrides;
+    for (const [mode, vars] of [['light', own[':root']], ['dark', own[':root.dark']]] as const) {
+      const { palette: p } = theme.colorSchemes[mode], reads = (text: string, back: string, what: string) => expect(contrast(text, back), `${colour} ${mode}: ${what}`).toBeGreaterThanOrEqual(4.5);
+      for (const c of ['primary', 'secondary', 'error', 'warning', 'info', 'success']) for (const shade of ['main', 'dark']) reads(p[c].contrastText, p[c][shade], `${c}.${shade}`);
+      for (const back of ['default', 'paper']) for (const text of [p.text.primary, p.text.secondary, p.primary.main, p.primary.dark]) reads(text, p.background[back], `${text} on ${back}`);
+      for (const s of ['error', 'warning', 'info', 'success']) { reads(p.Alert[`${s}Color`], p.Alert[`${s}StandardBg`], `${s} alert`); reads(p.Alert[`${s}FilledColor`], p.Alert[`${s}FilledBg`], `filled ${s} alert`); }
+      reads(p.SnackbarContent.color, p.SnackbarContent.bg, 'snackbar');
+      // Where primary is a deeper shade, buttons have the colour itself.
+      if (vars['--brand']) for (const back of ['--brand', '--brand-hover']) reads(vars['--on-brand'], vars[back], back);
+      for (const size of ['sm', 'md', 'lg', 'xl']) expect(vars[`--shadow-${size}`], size).toBeTruthy();
+    }
+    if (colour === '#FFC83D') expect([own[':root']['--brand'], own[':root.dark']['--brand']]).toEqual([colour, colour]);
+  }
+  const system = kitCode(kitOf({ ...KIT_PAGES[0].looks[0].set, dark: 'system' }, NOTHING), 'mui'), { theme } = run(system);
+  expect(theme.cssVariables.colorSchemeSelector).toBe('media');
+  expect(theme.components.MuiCssBaseline.styleOverrides['@media (prefers-color-scheme: dark)'][':root']['--focus']).toMatch(/^#/);
+});
+
+test('design kit: the Mantine theme has ten shades of each colour, and text reads on them in both modes', () => {
+  for (const colour of BRANDS) {
+    const kit = kitOf({ ...KIT_PAGES[0].looks[0].set, colour }, NOTHING), code = kitCode(kit, 'mantine'), { theme, resolver } = run(code), { colors } = theme;
+    expect(code.startsWith(`'use client';`)).toBe(true);
+    for (const [name, shades] of Object.entries<string[]>(colors)) { expect(shades, name).toHaveLength(10); expect(new Set(shades).size, `${colour}: ten different shades of ${name}`).toBe(10); for (const s of shades) expect(s, name).toMatch(/^#[0-9A-F]{6}$/); }
+    // Words on what is filled: white, or black where Mantine finds the sixth shade light. The same in both modes.
+    const wordsOn = (hex: string) => (contrast(hex, BLACK) * 0.05 - 0.05 > theme.luminanceThreshold ? BLACK : WHITE);
+    const { light, dark } = resolver();
+    for (const name of Object.keys(colors).filter((n) => n !== 'dark')) for (const shade of [6, 7]) expect(contrast(colors[name][shade], wordsOn(colors[name][6])), `${colour}: ${name}.${shade}`).toBeGreaterThanOrEqual(4.5);
+    const button = colors.vivid ?? colors.brand, night = shownVars(kit, true, 'mantine');
+    // The sample of dark mode has the button that comes out there.
+    expect([night['--primary'], night['--on-primary']]).toEqual([colors.vivid ? button[6] : dark['--mantine-color-brand-filled'] ?? button[6], wordsOn(button[6])]);
+    if (dark['--mantine-color-brand-filled']) expect(contrast(dark['--mantine-color-brand-filled'], wordsOn(colors.brand[6])), `${colour}: filled in dark mode`).toBeGreaterThanOrEqual(4.5);
+    for (const [mode, vars] of [['light', light], ['dark', dark]] as const) {
+      const value = (name: string): string => { const v = vars[`--mantine-color-${name}`] ?? name, step = /^var\(--mantine-color-(.+)\)$/.exec(v)?.[1]; return step ? value(step) : /^\w+-\d$/.test(v) ? colors[v.split('-')[0]][v.at(-1)] : v; };
+      const [page, card, ink, quiet] = mode === 'light' ? [value('body'), WHITE, value('text'), value('dimmed')] : [colors.dark[7], colors.dark[6], colors.dark[0], colors.dark[2]];
+      const reads = (text: string, back: string, what: string) => expect(contrast(text, back), `${colour} ${mode}: ${what}`).toBeGreaterThanOrEqual(4.5);
+      for (const back of [page, card]) for (const text of [ink, quiet, value('anchor'), value('error'), value('placeholder')]) reads(text, back, `${text} on ${back}`);
+      for (const name of ['brand', 'gray', 'red', 'green', 'yellow', 'blue']) for (const back of ['light', 'light-hover']) reads(value(`${name}-light-color`), value(`${name}-${back}`), `${name} ${back}`);
+    }
+  }
+});
+
 test('design kit pages: the names of the colors are those of the file, with the colors it has', async ({ page }) => {
-  for (const { slug, format, looks, names } of KIT_PAGES) {
+  for (const { slug, format, looks, names, scales } of KIT_PAGES) {
     await page.goto(`/tools/design-kit/${slug}`);
     const list = page.locator('section', { has: page.getByRole('heading', { name: 'Its colors by name' }) }).getByRole('listitem');
-    await expect(list, slug).toHaveText(names?.map(([name, text]) => `${text && 'AaAa'}${name.replace(/^(bs|color)-/, '')}`) ?? []);
-    if (!names) continue;
+    // The scale for bright colors is there only for those.
+    await expect(list, slug).toHaveText(names?.map(([name, text]) => `${text && 'AaAa'}${name.replace(/^(bs|color)-/, '')}`) ?? scales?.map(([, label]) => label).filter((label) => label !== 'vivid') ?? []);
+    if (!names && !scales) continue;
     // Its main color, before and after another one is typed.
-    const main = list.filter({ hasText: /primary$/ }).first().locator('span span').first(), field = page.getByRole('textbox', { name: 'Your brand color, in any format' });
+    const main = names ? list.filter({ hasText: /^AaAaprimary(\.main)?$/ }).first().locator('span span').first() : list.first().locator('span span').nth(6), field = page.getByRole('textbox', { name: 'Your brand color, in any format' });
     const from = async () => (await main.evaluate((el) => getComputedStyle(el).backgroundColor)).match(/\d+/g)!.map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase();
     expect(kitCode(kitOf(looks[0].set, NOTHING), format), slug).toContain(await from());
     await field.fill('#1E3A8A');
     await expect.poll(from, { message: slug }).toBe('1E3A8A');
+    if (!scales) continue;
+    await field.fill('#FFC83D');
+    await expect(list, slug).toHaveCount(scales.length);
+    expect(await list.nth(1).locator('span span').nth(6).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 200, 61)');
   }
 });
 
@@ -144,7 +203,7 @@ for (const theme of ['light', 'dark']) {
   test(`design kit pages: no axe violations and nothing wider than a phone, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
-    for (const [slug, width] of [['tailwind-theme-generator', 320], ['shadcn-theme-generator', 320], ['daisyui-theme-generator', 1280], ['bootstrap-theme-generator', 320], ['design-md-generator', 320], ['css-design-tokens', 1280]] as const) {
+    for (const [slug, width] of [['tailwind-theme-generator', 320], ['shadcn-theme-generator', 320], ['daisyui-theme-generator', 1280], ['bootstrap-theme-generator', 320], ['mui-theme-generator', 320], ['mantine-theme-generator', 320], ['design-md-generator', 320], ['css-design-tokens', 1280]] as const) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(`/tools/design-kit/${slug}`);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBe(width);
