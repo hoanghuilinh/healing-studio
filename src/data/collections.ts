@@ -57,6 +57,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'contrast-checker', why: 'Put a table in the guidelines that says which brand color may carry text on which.' },
       { tool: 'pattern', why: 'Make a brand pattern in the same colors for packaging, slides and social posts, as a vector tile.' },
       { tool: 'app-icon', why: 'Turn the mark into a favicon and app icons on the brand gradient.' },
+      { tool: 'qr-code', why: 'A code for the business card, the menu or the packaging, in the brand colors with the mark in the middle.' },
       { tool: 'screenshot', why: 'Present the work: the grid or the icon on a gradient, sized for Dribbble or a case study.' },
       { tool: 'mockup', why: 'Show the identity in use: posters and business cards in 3D for the case study.' },
       { tool: 'logo-intro', why: 'Bring the mark to life: a short animated intro for the brand\u2019s videos and the case study.' },
@@ -110,6 +111,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'gradient', why: 'A gradient for any background, or a short looping video for a story.' },
       { tool: 'wallpaper', why: 'A free wallpaper set to give your followers: phone, tablet and computer in one ZIP.' },
       { tool: 'shape', why: 'Layered waves, hills or torn paper in your colors, to put a quote or an announcement on.' },
+      { tool: 'qr-code', why: 'A code for a poster, a sticker or a slide that takes people to your profile.' },
       { tool: 'styles', why: 'Ideas: every gradient style with examples, ready to open and edit.' },
     ],
     faq: [

@@ -1,6 +1,7 @@
 // A blob as SVG, with its gradient, its photo or its outline.
 import { useMemo } from 'react';
-import { SIDE, blobsOf, boxOf, closed, lineAt, stopsOf } from './blob';
+import { lineAt } from '@/lib/blend';
+import { SIDE, blobsOf, boxOf, closed, stopsOf } from './blob';
 import { Cover, type Photo } from './drawn';
 import type { BlobLook } from './settings';
 

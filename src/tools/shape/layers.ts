@@ -1,6 +1,6 @@
 // What a divider and a picture of many layers are made of: lines and their colors. The preview, the files
 // and the code are all drawn from these.
-import { along, mixed } from './mix';
+import { along, mixed } from '../../lib/blend';
 import { moved } from './path';
 import { sizeOf, type Divider, type Picture } from './settings';
 import { linesOf, twice, under } from './wave';

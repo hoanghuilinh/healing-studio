@@ -1,0 +1,382 @@
+import { expect, test, type Page } from '@playwright/test';
+import jsQR from 'jsqr';
+import { axe } from './axe';
+import { pageErrors, refusals } from './errors';
+import { shot } from './shot';
+import { findingsOf, printed } from '../src/tools/qr-code/check';
+import { SAFE, costOf, drawingOf, inSpace, lightness, spaceOf } from '../src/tools/qr-code/drawing';
+import { LEVELS, encode, type Code } from '../src/tools/qr-code/encode';
+import { COLOURINGS, DEFAULTS, DRAFT_KEY, FRAMES, LOOKS, isSettings, type Settings } from '../src/tools/qr-code/settings';
+import { SIGNS } from '../src/tools/qr-code/signs';
+import { svgOf } from '../src/tools/qr-code/svg';
+import { linkOf, said, type Kind, type Words } from '../src/tools/qr-code/words';
+
+// QR codes: what is in them, whether another program reads them however they are drawn, what is said about them,
+// and the tool itself. The reader is jsQR, which shares nothing with the code under test.
+
+const LINK = 'https://healingstudio.vercel.app';
+const looks = (more: Partial<Settings>): Settings => ({ ...DEFAULTS, ...more });
+/** A square picture at `side` pixels, each the mean of what it covers. */
+function resized(data: Uint8ClampedArray, w: number, side: number): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(side * side * 4).fill(255), k = w / side;
+  // Which rows (and columns) of the picture a new pixel covers, and how much of each.
+  const covers = Array.from({ length: side }, (_, i) => {
+    const from = i * k, to = Math.min(w, from + k), all: [number, number][] = [];
+    for (let p = Math.floor(from); p < to - 1e-9; p++) all.push([p, Math.min(to, p + 1) - Math.max(from, p)]);
+    return all;
+  });
+  for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) for (let c = 0; c < 3; c++) {
+    let sum = 0, all = 0;
+    for (const [py, high] of covers[y]) for (const [px, wide] of covers[x]) { sum += data[(py * w + px) * 4 + c] * high * wide; all += high * wide; }
+    out[(y * side + x) * 4 + c] = sum / all;
+  }
+  return out;
+}
+/** What the reader finds in a square picture. It moves away until it reads, as people do with a phone: close up it sees dots, not squares. */
+function readPixels(data: Uint8ClampedArray, w: number): string | null {
+  for (let side = w; side > 60; side = Math.round(side * 0.93)) {
+    const read = jsQR(side === w ? data : resized(data, w, side), side, side)?.data;
+    if (read) return read;
+  }
+  return null;
+}
+
+/* ---------- squares ---------- */
+
+/** The code as a plain picture, without the drawing of the tool. */
+function plain(code: Code, per = 3): string | null {
+  const side = (code.size + 8) * per, data = new Uint8ClampedArray(side * side * 4).fill(255);
+  for (let y = 0; y < code.size * per; y++) for (let x = 0; x < code.size * per; x++) if (code.dark[Math.floor(y / per) * code.size + Math.floor(x / per)]) data.fill(0, ((y + 4 * per) * side + x + 4 * per) * 4, ((y + 4 * per) * side + x + 4 * per) * 4 + 3);
+  return readPixels(data, side);
+}
+
+test('qr codes: every size and level is read back, filled to the last letter', () => {
+  test.setTimeout(120_000);
+  const words = ['Quán', '2027', 'MENU', 'https://example.com/a?b=c&d=1', '0123456789', 'trà sữa', 'A-1/B:2', '京都', 'oat milk, 45,000đ'], off: string[] = [];
+  let long = '';
+  for (let i = 0; long.length < 3200; i++) long += `${words[(i * 7) % words.length]} `;
+  for (let version = 1; version <= 40; version++) {
+    const level = LEVELS[version % 4], fits = (n: number) => { const c = encode(long.slice(0, n), level, { raise: false }); return c && c.version <= version ? c : null; };
+    let least = 1, most = long.length;
+    while (least < most) { const n = Math.ceil((least + most) / 2); if (fits(n)) least = n; else most = n - 1; }
+    const full = fits(least)!;
+    if (full.version !== version) off.push(`${version}${level}: the fullest is a version ${full.version}`);
+    if (plain(full) !== long.slice(0, least)) off.push(`${version}${level}: full, not read back`);
+    const short = encode(LINK, level, { raise: false, smallest: version })!;
+    if (version > 5 && (short.version !== version || plain(short) !== LINK)) off.push(`${version}${level}: short, not read back`);
+  }
+  expect(off).toEqual([]);
+  // Whatever there is too much of has no code.
+  expect(encode('1'.repeat(7089), 'L')?.version).toBe(40);
+  expect(encode('1'.repeat(7090), 'L')).toBeNull();
+});
+
+test('qr codes: a level that costs nothing is taken, and no text is larger than it has to be', () => {
+  const link = 'https://example.com', raised = encode(link, 'L')!, as = encode(link, 'L', { raise: false })!;
+  expect([as.version, as.level, raised.version, raised.level]).toEqual([2, 'L', 2, 'Q']); // as small, and it repairs three times as much
+  // Digits and capitals take less room, also in the middle of other words.
+  expect(encode('0'.repeat(77), 'L')!.version).toBe(2);
+  expect(encode(`https://example.com/${'0'.repeat(60)}`, 'L')!.version).toBeLessThan(encode(`https://example.com/${'x'.repeat(60)}`, 'L')!.version);
+});
+
+/* ---------- drawn ---------- */
+
+test('qr codes: every look, color and logo is read back as each browser draws it', async ({ page }) => {
+  test.setTimeout(120_000);
+  const all: { what: string; set: Settings }[] = [
+    ...LOOKS.map((l) => ({ what: l.name, set: looks(l.set) })),
+    ...LOOKS.map((l, i) => ({ what: `${l.name} with a sign`, set: looks({ ...l.set, ...COLOURINGS[i].set, sign: SIGNS[i].id, share: [0.2, 0.24, 0.3][i % 3], ...(i % 2 && { badge: '#C2410C' }) }) })),
+    ...FRAMES.map((id) => ({ what: `marks: ${id}`, set: looks({ frame: id, middle: id, marks: '#9D174D' }) })),
+    { what: 'round gradient', set: looks({ ...COLOURINGS[7].set, blend: 'radial', corners: 1, sign: 'heart' }) },
+    { what: 'nothing behind', set: looks({ clear: true, margin: 2 }) },
+  ], off: string[] = [];
+  await page.setViewportSize({ width: 420, height: 420 });
+  for (const { what, set } of all) {
+    expect(isSettings(set), what).toBe(true);
+    const text = `${LINK}/${what.replace(/\W+/g, '-')}`, svg = svgOf(drawingOf(text, set)!, set, { title: 'A <code> & "more"', width: 420 });
+    await page.setContent(`<body style="margin:0;background:#fff">${svg}`);
+    const { w, h, at } = await shot(page), data = new Uint8ClampedArray(w * h * 4).fill(255);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(at(x, y), (y * w + x) * 4);
+    const read = readPixels(data, w);
+    if (read !== text) off.push(`${what}: ${read}`);
+  }
+  expect(off).toEqual([]);
+});
+
+test('qr codes: what is in the middle stays clear of the marks, and the code repairs what it covers', () => {
+  const off: string[] = [];
+  for (const n of [5, 40, 90, 200, 400, 900]) for (const share of [0.12, 0.24, 0.36]) for (const ratio of [0.2, 1, 1.6, 5]) for (const corners of [0, 0.4, 1]) {
+    const text = 'menu of the day '.repeat(60).slice(0, n), set = looks({ sign: 'own', share, corners }), d = drawingOf(text, set, ratio)!, { size } = d.code, what = JSON.stringify({ n, share, ratio, corners, size, space: d.space });
+    const { across, down } = d.space!, gone = inSpace(size, d.space!);
+    if (across % 2 === 0 || down % 2 === 0 || Math.max(across, down) > size - 14) off.push(`${what}: not in the middle, or over a mark`);
+    if (share === 0.12 && d.cost > SAFE) off.push(`${what}: ${d.cost}`);
+    // A wide one gets a wide space, a tall one a tall one.
+    if (Math.max(across, down) > 7 && Math.sign(across - down) !== Math.sign(Math.round(Math.log2(ratio)))) off.push(`${what}: ${across} by ${down}`);
+    let holes = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (gone(x, y)) { holes++; if (!gone(size - 1 - x, y) || !gone(x, size - 1 - y)) off.push(`${what}: leans to one side`); }
+    if (corners === 0 ? holes !== across * down : holes >= across * down && Math.min(across, down) > 4 && corners === 1) off.push(`${what}: ${holes} squares`);
+  }
+  expect(off.slice(0, 5)).toEqual([]);
+  // The estimate counts: nothing gone costs nothing, and all of it more than there is.
+  const code = encode(LINK, 'H')!;
+  expect(costOf(code, () => false)).toBe(0);
+  expect(costOf(code, () => true)).toBeGreaterThan(1);
+  expect(costOf(code, inSpace(code.size, spaceOf(code.size, { share: 0.12, corners: 0 }, 1)))).toBeLessThan(costOf(code, inSpace(code.size, spaceOf(code.size, { share: 0.36, corners: 0 }, 1))));
+});
+
+/* ---------- words ---------- */
+
+const words = (kind: Kind, w: Words['words'] = {}, more: Partial<Words> = {}): Words => ({ kind, words: w, lock: 'WPA', hidden: false, ...more });
+
+test('qr codes: each kind says what phones expect, and what happens', () => {
+  const of = (w: Words, password = '') => said(w, password);
+  // Links: complete, in letters every phone reads, and otherwise as typed.
+  expect(of(words('link', { link: 'example.com/Menu?a=1#top' }))).toEqual({ text: 'https://example.com/Menu?a=1#top', says: 'Opens example.com/Menu?a=1#top' });
+  expect(linkOf(' http://EXAMPLE.com/ ')).toEqual({ href: 'http://EXAMPLE.com/', says: 'EXAMPLE.com' });
+  expect(linkOf('quán.vn/thực đơn')).toEqual({ href: 'https://xn--qun-fla.vn/th%E1%BB%B1c%20%C4%91%C6%A1n', says: 'quán.vn/thực đơn' });
+  expect(linkOf('https://example.com/%E1%BB%9F')!.says).toBe('example.com/ở');
+  expect(linkOf('whatsapp://send?text=hi')!.href).toBe('whatsapp://send?text=hi');
+  for (const half of ['', 'example', 'https://', 'example.', 'two words']) expect(of(words('link', { link: half })).text, half).toBe('');
+  // Wi-Fi: what has a meaning of its own is written with a backslash.
+  expect(of(words('wifi', { network: 'Café "1;2"' }), 'a:b,c\\d').text).toBe('WIFI:T:WPA;S:Café \\"1\\;2\\";P:a\\:b\\,c\\\\d;;');
+  expect(of(words('wifi', { network: 'Open' }, { lock: 'nopass', hidden: true }), 'left over').text).toBe('WIFI:T:nopass;S:Open;H:true;;');
+  expect(of(words('wifi', { network: 'Home' }))).toEqual({ text: '', says: 'Type the password, or choose No password.' });
+  expect(of(words('wifi', { network: 'Home' }), 'secret').says).not.toContain('secret');
+  // A person, and only the lines that are filled in.
+  expect(of(words('contact', { first: 'Linh', last: 'Hoang', tel: '+84 (90) 123-45', site: 'example.com', address: '12 Lake Street, Hanoi; floor 2', company: 'A, B' })).text.split('\r\n')).toEqual([
+    'BEGIN:VCARD', 'VERSION:3.0', 'N:Hoang;Linh;;;', 'FN:Linh Hoang', 'ORG:A\\, B', 'TEL;TYPE=CELL:+849012345', 'URL:https://example.com', 'ADR;TYPE=WORK:;;12 Lake Street\\, Hanoi\\; floor 2;;;;', 'END:VCARD',
+  ]);
+  expect(of(words('contact', { company: 'Bakery' })).says).toBe('Saves Bakery as a contact');
+  expect(of(words('contact', { tel: '123' })).text).toBe('');
+  expect(of(words('email', { to: 'a+b@example.com', subject: 'Hi & bye', body: 'One\nTwo' })).text).toBe('mailto:a+b@example.com?subject=Hi%20%26%20bye&body=One%0D%0ATwo');
+  expect(of(words('email', { to: 'nobody' })).text).toBe('');
+  expect(of(words('phone', { number: '+84 90 123' })).text).toBe('tel:+8490123');
+  expect(of(words('sms', { smsto: '+84 90 123', sms: 'A table: 7 pm' })).text).toBe('SMSTO:+8490123:A table: 7 pm');
+  expect(of(words('event', { title: 'Opening, night 1', from: '2027-03-05T19:00', until: '2027-03-05T22:30', where: 'Hanoi' })).text.split('\r\n')).toEqual([
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'SUMMARY:Opening\\, night 1', 'DTSTART:20270305T190000', 'DTEND:20270305T223000', 'LOCATION:Hanoi', 'END:VEVENT', 'END:VCALENDAR',
+  ]);
+  expect(of(words('event', { title: 'x', from: '2027-03-05T19:00', until: '2027-03-05T18:00' }))).toEqual({ text: '', says: 'It ends before it starts.' });
+  expect(of(words('place', { place: 'Hoan Kiem Lake,  Hanoi' })).text).toBe('https://maps.google.com/?q=Hoan+Kiem+Lake,+Hanoi');
+  expect(of(words('place', { place: '21.0287, 105.8524' })).text).toBe('https://maps.google.com/?q=21.0287,+105.8524');
+  expect(of(words('text', { text: ' Hello\nthere ' })).text).toBe(' Hello\nthere ');
+});
+
+test('qr codes: settings from outside are looked at', () => {
+  for (const l of LOOKS) for (const c of COLOURINGS) expect(isSettings(JSON.parse(JSON.stringify(looks({ ...l.set, ...c.set })))), `${l.name}, ${c.name}`).toBe(true);
+  for (const broken of [null, {}, { ...DEFAULTS, kind: 'other' }, { ...DEFAULTS, words: { link: 5 } }, { ...DEFAULTS, words: { password: 'x' } }, { ...DEFAULTS, body: 'wild' }, { ...DEFAULTS, margin: 900 }, { ...DEFAULTS, share: 1 }, { ...DEFAULTS, repair: 'X' }, { ...DEFAULTS, sign: 'skull' },
+    { ...DEFAULTS, ink: 'red"/><script>' }, { ...DEFAULTS, badge: 'url(x)' }, { ...DEFAULTS, size: 'large' }]) expect(isSettings(broken), JSON.stringify(broken)).toBe(false);
+});
+
+/* ---------- what is said about them ---------- */
+
+test('qr codes: what keeps a scanner from reading it is said, and its button puts it right', () => {
+  const found = (more: Partial<Settings>, text = LINK) => { const set = looks(more); return { set, list: findingsOf(drawingOf(text, set)!, set) }; };
+  // Nothing about any color that is offered, nor about most of the looks.
+  for (const c of COLOURINGS) expect(found(c.set).list, c.name).toEqual([]);
+  expect(LOOKS.filter((l) => found(l.set).list.length).map((l) => l.name)).toEqual(['Rings', 'Leaf']);
+  const cases: [string, Partial<Settings>, string, number][] = [
+    ['pale squares', { ink: '#F2B8C6' }, 'colours', 2], ['a little pale', { ink: '#A3A3A3' }, 'colours', 1], ['a pale end', { ink: '#17141F', second: '#FFD166' }, 'colours', 2], ['pale marks', { marks: '#FFD166' }, 'colours', 2],
+    ['light on dark', { ink: '#FFFFFF', ground: '#14532D' }, 'inverted', 2], ['light, nothing behind', { ink: '#FFFFFF', clear: true }, 'inverted', 2], ['on red', { ink: '#000000', ground: '#D01E1E' }, 'ground', 2],
+    ['round marks', { frame: 'circle' }, 'marks', 1], ['no margin', { margin: 0 }, 'margin', 1], ['small squares', { body: 'single', size: 0.6 }, 'small', 1], ['a large logo', { sign: 'heart', share: 0.36, repair: 'L' }, 'middle', 2],
+  ];
+  for (const [what, more, id, grade] of cases) {
+    const { set, list } = found(more), f = list.find((x) => x.id === id);
+    expect(f?.grade, `${what}: ${JSON.stringify(list)}`).toBe(grade);
+    let now = set;
+    // A logo may take a few presses: smaller each time.
+    for (let i = 0; i < 6; i++) { const next = findingsOf(drawingOf(LINK, now)!, now).find((x) => x.id === id); if (!next) break; now = { ...now, ...next.fix!.set }; }
+    expect(isSettings(JSON.parse(JSON.stringify(now))), what).toBe(true);
+    expect(findingsOf(drawingOf(LINK, now)!, now).map((x) => x.id), `${what}, put right`).toEqual([]);
+  }
+  expect(found({}, 'word '.repeat(150)).list.map((f) => f.id)).toEqual(['long']);
+  expect(lightness('#FFFFFF')).toBeCloseTo(1);
+  // Further away is larger, and a code of many squares larger still.
+  const [near, far, dense] = [printed(drawingOf(LINK, DEFAULTS)!, DEFAULTS, 0.25), printed(drawingOf(LINK, DEFAULTS)!, DEFAULTS, 2), printed(drawingOf('word '.repeat(60), DEFAULTS)!, DEFAULTS, 2)];
+  expect(near).toBeGreaterThanOrEqual(2);
+  expect(far).toBeGreaterThan(20);
+  expect(dense).toBeGreaterThan(far * 1.5);
+});
+
+/* ---------- the tool ---------- */
+
+const card = (page: Page) => page.getByRole('main').getByRole('img', { name: /QR code/ });
+const field = (page: Page, name: string) => page.getByRole('complementary', { name: 'Content' }).getByLabel(name, { exact: true });
+const press = (page: Page, group: string, name: string) => page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click();
+async function open(page: Page) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/qr-code');
+  await expect(card(page)).toBeVisible();
+}
+async function save(page: Page) {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+  return { name: file.suggestedFilename(), data: Buffer.concat(await (await file.createReadStream()).toArray()) };
+}
+/** What another program reads in a file, opened by the browser as a picture `px` wide (its own width without it). */
+async function readFile(page: Page, data: Buffer, mime: string, px = 0) {
+  const { w, h, bytes } = await page.evaluate(async ([b64, type, px]) => {
+    const img = new Image(); img.src = `data:${type};base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'), w = c.width = Number(px) || img.naturalWidth, h = c.height = Number(px) || img.naturalHeight, g = c.getContext('2d')!;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+    const { data } = g.getImageData(0, 0, w, h);
+    let s = ''; for (let k = 0; k < data.length; k += 0x8000) s += String.fromCharCode(...data.subarray(k, k + 0x8000));
+    return { w: img.naturalWidth, h: img.naturalHeight, bytes: btoa(s) };
+  }, [data.toString('base64'), mime, String(px)] as const);
+  const all = new Uint8ClampedArray(Buffer.from(bytes, 'base64')), side = Math.sqrt(all.length / 4);
+  return { w, h, says: readPixels(all, side) };
+}
+
+test('qr code tool: a link becomes a code, and both files are read back', async ({ page }) => {
+  const errors = pageErrors(page), refused = refusals(page);
+  await open(page);
+  await expect(card(page)).toHaveAccessibleName('QR code. Opens healingstudio.vercel.app');
+  await expect(page.getByRole('main').getByText('Easy to scan', { exact: true })).toBeVisible();
+  // Going into the field selects what is there: typing takes its place.
+  await field(page, 'Link').click();
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString() || (document.activeElement as HTMLInputElement).value.slice((document.activeElement as HTMLInputElement).selectionStart ?? 0, (document.activeElement as HTMLInputElement).selectionEnd ?? 0))).toBe(LINK);
+  await page.waitForTimeout(50); // Safari needs a moment more
+  await page.keyboard.type('example.com/menu');
+  await expect(card(page)).toHaveAccessibleName('QR code. Opens example.com/menu');
+  const png = await save(page), seen = await readFile(page, png.data, 'image/png');
+  expect(png.name).toBe('example-com-menu-qr-code.png');
+  expect(seen.says).toBe('https://example.com/menu');
+  // As many pixels as its button says, a whole number of them for each of its 25 squares and the room round them.
+  await expect(page.getByRole('group', { name: 'Pixels' }).getByRole('button', { pressed: true })).toHaveText(String(seen.w));
+  expect([seen.h, seen.w % 33]).toEqual([seen.w, 0]);
+  await press(page, 'Format', 'SVG');
+  const svg = await save(page);
+  expect(svg.name).toBe('example-com-menu-qr-code.svg');
+  expect(svg.data.toString()).toContain('<title>QR code. Opens example.com/menu</title>');
+  expect((await readFile(page, svg.data, 'image/svg+xml', 600)).says).toBe('https://example.com/menu');
+  // Nothing in it: it says so instead of making a file.
+  await field(page, 'Link').fill('');
+  await expect(card(page)).toHaveAccessibleName('No QR code yet');
+  await page.getByRole('banner').getByRole('button', { name: 'Download' }).click();
+  await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Type the link that the code opens.' })).toBeVisible();
+  await press(page, 'Kind of content', 'Text');
+  await field(page, 'Text').fill('ă'.repeat(1999));
+  await expect(page.getByRole('main').getByText(/^That is too long for one code/)).toBeVisible();
+  expect(errors).toEqual([]);
+  expect(refused).toEqual([]);
+});
+
+test('qr code tool: a Wi-Fi password is in the code, and nowhere else', async ({ page, browserName }) => {
+  await open(page);
+  await press(page, 'Kind of content', 'Wi-Fi');
+  await field(page, 'Name of the network').fill('Cafe guests');
+  await expect(card(page)).toHaveAccessibleName('No QR code yet');
+  await field(page, 'Password').fill('oat-milk-2027');
+  await expect(card(page)).toHaveAccessibleName('QR code. Joins the Wi-Fi Cafe guests');
+  const { name, data } = await save(page);
+  expect(name).toBe('wi-fi-cafe-guests-qr-code.png');
+  expect((await readFile(page, data, 'image/png')).says).toBe('WIFI:T:WPA;S:Cafe guests;P:oat-milk-2027;;');
+  await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), DRAFT_KEY)).toContain('Cafe guests');
+  const kept = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, document.cookie]));
+  expect(kept).not.toContain('oat-milk');
+  if (browserName === 'chromium') {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Save and share' }).click();
+    await page.getByRole('button', { name: /^Copy link/ }).click();
+    const code = (await page.evaluate(() => navigator.clipboard.readText())).split('#s=')[1], sent = Buffer.from(code, 'base64url').toString();
+    expect(sent).toContain('Cafe guests');
+    expect(sent).not.toContain('oat-milk');
+  }
+  // Back later: the network is there, the password is asked for again.
+  await page.reload();
+  await expect(field(page, 'Name of the network')).toHaveValue('Cafe guests');
+  await expect(field(page, 'Password')).toHaveValue('');
+  await press(page, 'Security', 'No password');
+  await expect(card(page)).toHaveAccessibleName('QR code. Joins the Wi-Fi Cafe guests');
+  await expect(field(page, 'Password')).toHaveCount(0);
+});
+
+test('qr code tool: looks and colors, what they do to a scanner, and the button that puts it right', async ({ page }) => {
+  await open(page);
+  const main = page.getByRole('main'), looksList = page.getByRole('list', { name: 'Looks' });
+  await looksList.getByRole('button', { name: 'Rings' }).click();
+  await expect(looksList.getByRole('button', { name: 'Rings' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(main.getByText(/often miss corner marks of this shape/)).toBeVisible();
+  await page.waitForTimeout(450); // a step of its own for Undo
+  await main.getByRole('button', { name: 'Rounded squares' }).click();
+  await expect(main.getByText('Easy to scan', { exact: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Corner marks' }).getByRole('button', { name: 'Soft' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('banner').getByRole('button', { name: /^Undo/ }).click();
+  await expect(main.getByText(/often miss corner marks/)).toBeVisible();
+  // A look changes the shapes and leaves the colors, a color leaves the shapes.
+  await page.getByRole('list', { name: 'Ready colors' }).getByRole('button', { name: 'Ocean' }).click();
+  await expect(looksList.getByRole('button', { name: 'Rings' })).toHaveAttribute('aria-pressed', 'true');
+  await looksList.getByRole('button', { name: 'Classic' }).click();
+  await expect(page.getByRole('list', { name: 'Ready colors' }).getByRole('button', { name: 'Ocean' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('main').getByRole('checkbox', { name: 'No background' }).check();
+  await expect(main.getByText('Easy to scan on something light')).toBeVisible();
+  const { data } = await save(page), corner = await page.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = c.height = 1; g.drawImage(img, 0, 0);
+    return [...g.getImageData(0, 0, 1, 1).data];
+  }, data.toString('base64'));
+  expect(corner[3]).toBe(0);
+});
+
+test('qr code tool: a logo of your own is in both files, and is not kept', async ({ page }) => {
+  const errors = pageErrors(page);
+  await open(page);
+  const input = page.locator('input[type=file]'), logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 10" onload="alert(1)"><rect width="30" height="10" fill="#E11D48"/></svg>';
+  await input.setInputFiles({ name: 'mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(logo) });
+  await expect(page.getByRole('group', { name: 'In the middle' }).getByRole('button', { name: 'Your logo' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(card(page).locator('image')).toHaveCount(1);
+  const { data } = await save(page), red = await page.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'), w = c.width = c.height = img.naturalWidth, g = c.getContext('2d')!; g.drawImage(img, 0, 0);
+    // How wide and high the red is, through the middle.
+    const line = (x: number, y: number) => { let n = 0; for (let i = 0; i < w; i++) { const p = g.getImageData(x < 0 ? i : x, y < 0 ? i : y, 1, 1).data; if (p[0] > 200 && p[1] < 60) n++; } return n / w; };
+    return [line(-1, Math.floor(w / 2)), line(Math.floor(w / 2), -1)];
+  }, data.toString('base64'));
+  expect(red[0] / red[1], 'as wide for its height as it was').toBeCloseTo(3, 0);
+  expect((await readFile(page, data, 'image/png')).says).toBe(LINK);
+  // In an SVG a drawing stays a drawing, without what does not belong in a picture.
+  await press(page, 'Format', 'SVG');
+  const svg = (await save(page)).data;
+  expect(svg.toString()).toMatch(/<svg [^>]*viewBox="0 0 30 10"[\s\S]*#E11D48/);
+  expect(svg.toString()).not.toMatch(/onload|blob:|<image/);
+  expect((await readFile(page, svg, 'image/svg+xml', 600)).says).toBe(LINK);
+  // A photo goes in as one.
+  await input.setInputFiles('public/tools/sample-desktop.webp');
+  await expect(page.getByText(/^sample-desktop, \d+×\d+\./)).toBeVisible();
+  const photo = (await save(page)).data;
+  expect(photo.toString()).toContain('<image href="data:image/png;base64,');
+  expect((await readFile(page, photo, 'image/svg+xml', 600)).says).toBe(LINK);
+  // After a visit the code is whole again, and asks for the picture.
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Choose it again' })).toBeVisible();
+  await expect(card(page).locator('image')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('qr code tool: the scanner of the device has a say, where there is one', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { reads: boolean; asked: number; BarcodeDetector: unknown };
+    w.reads = true; w.asked = 0;
+    w.BarcodeDetector = class { static getSupportedFormats() { return Promise.resolve(['qr_code']); } detect(c: HTMLCanvasElement) { w.asked = c.width; return Promise.resolve(w.reads ? [{ rawValue: 'x' }] : []); } };
+  });
+  await open(page);
+  await expect(page.getByText('Easy to scan, says the scanner of this device too')).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBeGreaterThan(100);
+  await page.evaluate(() => { (window as unknown as { reads: boolean }).reads = false; });
+  await page.getByRole('list', { name: 'Looks' }).getByRole('button', { name: 'Stars' }).click();
+  await expect(page.getByText('The scanner of this device did not read it.')).toBeVisible();
+  await expect(page.getByText(/^Easy to scan/)).toHaveCount(0);
+});
+
+test('qr code tool: every kind and every panel passes axe, on a phone too', async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page);
+  const kinds = page.getByRole('group', { name: 'Kind of content' }).getByRole('button'), off: string[] = [];
+  const look = async (where: string) => { for (const v of (await axe(page)).violations) off.push(`${where}: ${v.id} ${v.nodes[0].target}`); };
+  for (let i = 0; i < await kinds.count(); i++) { await kinds.nth(i).click(); await look(`kind ${i}`); }
+  await page.setViewportSize({ width: 375, height: 740 });
+  for (const tab of ['Content', 'Style', 'Colors', 'Logo', 'Export']) {
+    await press(page, 'Panels', tab);
+    await look(tab);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), tab).toBe(375);
+  }
+  expect(off).toEqual([]);
+});

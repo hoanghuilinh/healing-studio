@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shape' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shape' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'qr-code' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -11,7 +11,7 @@ export const TOOL_GROUPS: { id: ToolGroup; title: string }[] = [
   { id: 'pictures', title: 'Screenshots and pictures' },
   { id: 'colour', title: 'Color' },
   { id: 'interface', title: 'Interface and motion' },
-  { id: 'brand', title: 'Logo and icons' },
+  { id: 'brand', title: 'Logo, icons and QR codes' },
   { id: 'video', title: 'Video' },
 ];
 
@@ -40,6 +40,9 @@ export const TOOLS: ToolCard[] = [
   { slug: 'app-icon', group: 'brand', name: 'Favicon and app icon', href: '/tools/app-icon', image: '/tools/app-icon.webp', cta: 'Open the icon maker',
     find: 'ico ios android macos pwa launcher logo',
     text: 'Your logo on a gradient, as favicon.ico and every web, iOS, Android and macOS icon size, in one ZIP.' },
+  { slug: 'qr-code', group: 'brand', name: 'QR codes', href: '/tools/qr-code', image: '/tools/qr-code.webp', cta: 'Open QR codes',
+    find: 'qr code generator logo wifi vcard contact link scan barcode menu print svg transparent dots rounded',
+    text: 'For a link, Wi-Fi, a contact or an event, in your colors with your logo. Tells you what would keep it from being read. PNG or SVG.' },
   { slug: 'image-effects', group: 'pictures', name: 'Image effects', href: '/tools/image-effects', image: '/tools/image-effects.webp', cta: 'Open image effects',
     find: 'filter photo duotone halftone noise dither',
     text: 'Duotone, gradient map, halftone, grain and color split on your own pictures. Export PNG, JPG or WebP.' },

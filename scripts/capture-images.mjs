@@ -27,6 +27,8 @@
 //   public/og/css-gradient-tool.jpg          1200x630 share card for the CSS gradient tool, and one for each of its pages
 //   public/tools/shape.webp                  1600x900 a wave between two sections, layered peaks and a photo in a blob (`npm run images -- shape`)
 //   public/og/shape-tool.jpg                 1200x630 share card for the waves and blobs, and one for each of its pages
+//   public/tools/qr-code.webp                1600x900 five codes in different looks and colors (`npm run images -- qr-code`)
+//   public/og/qr-code-tool.jpg               1200x630 share card for the QR codes
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
@@ -712,6 +714,37 @@ if (!only.length || only.includes('tools') || only.includes('shape')) {
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/shape-tool.jpg', type: 'jpeg', quality: 90 });
   await thumbCards(p, 'shape');
+  await ctx.close();
+}
+
+// QR codes: five looks, each as the tool draws it. They work: all of them open this site.
+if (!only.length || only.includes('tools') || only.includes('qr-code')) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage(), press = (role, part, name) => p.getByRole(role, { name: part, exact: true }).getByRole('button', { name, exact: true }).click();
+  await p.goto(`${BASE}/tools/qr-code`);
+  const codes = [];
+  for (const [look, colour, sign, behind] of [['Liquid', 'Aurora', 'Heart', '#ECE8FF'], ['Dots', 'Sunset', 'Nothing', '#FFE3CC'], ['Leaf', 'Forest', 'Nothing', '#DDEFD8'], ['Tiles', 'Cobalt', 'Speech bubble', '#DCE6FF'], ['Rows', 'Grape', 'Nothing', '#F6DDF1']]) {
+    await press('list', 'Looks', look);
+    await press('list', 'Ready colors', colour);
+    await press('group', 'In the middle', sign);
+    codes.push({ behind, svg: (await p.getByRole('img', { name: /^QR code/ }).locator('svg').evaluate((e) => e.outerHTML)).replaceAll('page-', `code${codes.length}-`) });
+  }
+  await p.evaluate((codes) => {
+    document.querySelectorAll('nextjs-portal').forEach((e) => e.remove());
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;grid-template:1fr 1fr / 48fr 26fr 26fr;gap:0.9vw;overflow:hidden;background:#fff';
+    d.innerHTML = codes.map(({ behind, svg }, i) => `<div style="${i ? '' : 'grid-row:1/3;'}display:grid;place-items:center;background:${behind}"><div style="width:${i ? 19 : 34}vw;border-radius:${i ? 1.4 : 2.2}vw;overflow:hidden;box-shadow:0 1.2vw 3vw rgb(20 16 60 / 0.12)">${svg.replace('<svg', '<svg style="display:block;width:100%"')}</div></div>`).join('');
+    document.body.append(d);
+  }, codes);
+  await p.waitForTimeout(300);
+  const png = (await p.screenshot()).toString('base64');
+  await writeFile('public/tools/qr-code.webp', Buffer.from(await p.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/webp', 0.9).split(',')[1];
+  }, png), 'base64'));
+  await p.setViewportSize({ width: 1200, height: 630 });
+  await p.screenshot({ path: 'public/og/qr-code-tool.jpg', type: 'jpeg', quality: 90 });
   await ctx.close();
 }
 

@@ -1,5 +1,5 @@
 // A soft closed shape through points round a circle, and the gradient in it. Pure geometry.
-import { mixed } from './mix';
+import { fiveOf } from '../../lib/blend';
 import { dice, moved, pathOf, type Line, type Piece, type Point } from './path';
 import type { BlobLook } from './settings';
 
@@ -68,12 +68,7 @@ export const closed = (l: Line) => `${pathOf(l)}Z`;
 
 /* ---------- what it is filled with ---------- */
 
-/** The colours of its gradient: five of them, so that it is as even in SVG and on a canvas as mixed in OKLab. */
-export const stopsOf = (b: BlobLook) => [0, 0.25, 0.5, 0.75, 1].map((t) => mixed(b.colour, b.second, t));
-/** Where a gradient at an angle of CSS begins and ends in a square of `side`. */
-export function lineAt(angle: number, side: number): [number, number, number, number] {
-  const a = (angle * Math.PI) / 180, x = Math.sin(a), y = -Math.cos(a), half = (side / 2) * (Math.abs(x) + Math.abs(y)), m = side / 2;
-  return [m - x * half, m - y * half, m + x * half, m + y * half];
-}
+/** The colours of its gradient. */
+export const stopsOf = (b: BlobLook) => fiveOf(b.colour, b.second);
 /** The outline needs room for half its width on each side. */
 export const boxOf = (b: BlobLook) => (b.fill === 'outline' ? { from: -b.line / 2, side: SIDE + b.line } : { from: 0, side: SIDE });

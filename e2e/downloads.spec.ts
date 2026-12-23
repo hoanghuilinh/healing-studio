@@ -16,6 +16,7 @@ const TOOLS: { tool: string; group?: string; size?: [number, number]; picture?: 
   { tool: 'glass', formats: ['CSS', 'Tailwind', 'AI guide'] },
   { tool: 'loader', formats: ['SVG', 'HTML', 'React', 'GIF'] },
   { tool: 'shape', formats: ['HTML', 'CSS', 'Tailwind', 'React', 'SVG', 'PNG', 'AI guide'] },
+  { tool: 'qr-code', formats: ['PNG', 'SVG'] },
   { tool: 'pattern', group: 'Download as', formats: ['SVG tile', 'PNG tile', '1920×1080', '3840×2160'] },
 ];
 const PICTURES: Record<string, { mime: string; starts: string }> = {

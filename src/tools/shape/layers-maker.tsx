@@ -3,10 +3,10 @@
 import { Chips } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { Hex, Looks, Output, Range, Row, card } from '@/components/maker';
+import { along } from '@/lib/blend';
 import { btn } from '@/lib/ui';
 import { pictureOutput } from './code-picture';
 import { SavePng, newSeed, piecesOf, useMaking } from './maker-parts';
-import { along } from './mix';
 import { COLOURINGS, PICTURES, PICTURE_LAYERS, SHARE, SIZES, TALL, sizeOf, type Picture } from './settings';
 import { PictureStage } from './stage-picture';
 import { PictureThumb } from './thumbs';
