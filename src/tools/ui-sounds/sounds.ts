@@ -65,18 +65,21 @@ export function notesOf(s: SoundSettings, id: SoundId): Played[] {
   return sound.notes.map((n: Note) => [Math.round((n.at ?? 0) * s.length), Math.round(n.ms * s.length), hz(n.from), hz(n.to ?? n.from), +(sound.gain * (n.gain ?? 1) * s.volume * 0.5).toFixed(4)]);
 }
 
+/** How long a sound lasts, in milliseconds. */
+export const lengthOf = (notes: Played[]) => Math.max(...notes.map((n) => n[0] + n[1]));
+
 /** The samples of a sound, -1 to 1. */
-export function render(notes: Played[], character: { attack: number; partials: readonly (readonly [number, number, number])[] }): Float32Array<ArrayBuffer> {
-  const out = new Float32Array(Math.ceil((Math.max(...notes.map((n) => n[0] + n[1])) / 1000) * RATE));
+export function render(notes: Played[], character: { attack: number; partials: readonly (readonly [number, number, number])[] }, rate = RATE): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(Math.ceil((lengthOf(notes) / 1000) * rate));
   const top = character.partials.reduce((sum, p) => sum + p[1], 0);
   for (const [at, ms, from, to, gain] of notes) {
-    const start = Math.round((at / 1000) * RATE), size = Math.round((ms / 1000) * RATE);
+    const start = Math.round((at / 1000) * rate), size = Math.round((ms / 1000) * rate);
     let phase = 0;
     for (let i = 0; i < size && start + i < out.length; i++) {
       const t = i / size;
-      phase += (2 * Math.PI * from * (to / from) ** t) / RATE;
+      phase += (2 * Math.PI * from * (to / from) ** t) / rate;
       // In quickly, out like something struck, and down to silence at the very end.
-      const edge = Math.min(1, ((i / RATE) * 1000) / character.attack) * Math.min(1, (1 - t) * 8);
+      const edge = Math.min(1, ((i / rate) * 1000) / character.attack) * Math.min(1, (1 - t) * 8);
       let v = 0;
       for (const [times, loud, fade] of character.partials) v += loud * Math.sin(phase * times) * Math.exp(-4 * t * fade);
       out[start + i] += (v / top) * gain * edge;
@@ -85,11 +88,13 @@ export function render(notes: Played[], character: { attack: number; partials: r
   return out;
 }
 
-export const soundOf = (s: SoundSettings, id: SoundId) => render(notesOf(s, id), CHARACTERS.find((c) => c.id === s.character)!);
+export const soundOf = (s: SoundSettings, id: SoundId, rate?: number) => render(notesOf(s, id), CHARACTERS.find((c) => c.id === s.character)!, rate);
 const LONGEST = 0.75; // seconds across a drawing, so lengths can be compared
+/** All eleven are drawn at every step of a slider: few samples say as much about how loud they are. */
+const DRAWN = RATE / 4;
 /** The outline of a sound: how loud it is over time. */
-export function outline(samples: Float32Array): string {
-  const bars = 56, per = (LONGEST * RATE) / bars;
+export function outline(s: SoundSettings, id: SoundId): string {
+  const samples = soundOf(s, id, DRAWN), bars = 56, per = (LONGEST * DRAWN) / bars;
   return Array.from({ length: bars }, (_, b) => {
     let peak = 0;
     for (let i = Math.floor(b * per); i < (b + 1) * per && i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));

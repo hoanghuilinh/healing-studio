@@ -60,7 +60,7 @@ export function WallpaperTool() {
     const draw = (k: Kind) => drawWallpaper(bg, SCREENS[k].w, SCREENS[k].h, { moment, dim, start });
     // A short wait, so dragging a slider draws the last position and not every one on the way.
     const id = setTimeout(() => {
-      stop = drawPreview(async () => ({ desktop: await draw('desktop'), tablet: await draw('tablet'), phone: await draw('phone') }), setPics);
+      stop = drawPreview(async () => ({ desktop: await draw('desktop'), tablet: await draw('tablet'), phone: await draw('phone') }), (made) => { if (made) setPics(made); });
     }, 60);
     return () => { clearTimeout(id); stop(); };
   }, [bg, moment, dim, start]);

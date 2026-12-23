@@ -129,3 +129,53 @@ test('image effects: your own colours, in a duotone and in a gradient map', asyn
   await expect(page.getByRole('button', { name: 'Remove colour 3' })).toBeVisible();
   expect((await axe(page)).violations.map((v) => v.id)).toEqual([]);
 });
+
+test('image effects: drawn in a worker so that the page goes on answering, and the same without one', async ({ page, browserName }) => {
+  test.slow();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const picture = { name: 'a.png', mimeType: 'image/png', buffer: await samplePng(page, 600, 300) };
+  /** The preview and the downloaded file: the average colour of every 10 by 10 pixels. */
+  const make = async () => {
+    await page.goto('/tools/image-effects');
+    await toolReady(page);
+    await page.locator('input[type=file]').setInputFiles(picture);
+    await expect(page.getByText('a, 600×300.')).toBeVisible();
+    for (const name of ['Blur', 'Colour split', 'Halftone']) { await page.getByRole('slider', { name }).focus(); for (const key of ['Home', 'Shift+ArrowRight', 'Shift+ArrowRight']) await page.keyboard.press(key); }
+    const [file] = await Promise.all([page.waitForEvent('download'), download(page).click()]);
+    await page.waitForTimeout(500); // the preview of the last step
+    const b64 = Buffer.concat(await (await file.createReadStream()).toArray()).toString('base64');
+    return page.evaluate(async (data) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      return [document.querySelector<HTMLCanvasElement>('canvas[aria-label="Preview with effects"]')!, img].map((from) => {
+        const c = document.createElement('canvas');
+        c.width = 600; c.height = 300;
+        const g = c.getContext('2d')!, out = new Array<number>(60 * 30 * 4).fill(0);
+        g.drawImage(from, 0, 0);
+        g.getImageData(0, 0, 600, 300).data.forEach((v, i) => { const at = i >> 2; out[(Math.floor(at / 6000) * 60 + Math.floor((at % 600) / 10)) * 4 + (i & 3)] += v / 100; });
+        return out;
+      });
+    }, b64);
+  };
+  const apart = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
+  const [preview, file] = await make();
+  expect(page.workers()).toHaveLength(1);
+  expect(apart(preview, file)).toBeLessThan(1);
+  expect(Math.max(...file.filter((_, i) => i % 4 === 0)) - Math.min(...file.filter((_, i) => i % 4 === 0)), 'a picture, not one colour').toBeGreaterThan(100);
+
+  const same = async (what: string) => {
+    const [p2, f2] = await make();
+    expect(page.workers(), what).toHaveLength(0);
+    expect(apart(preview, p2), `${what}: preview`).toBeLessThan(1);
+    expect(apart(file, f2), `${what}: file`).toBeLessThan(1);
+  };
+  if (browserName === 'chromium') {
+    // The script of the worker is lost on the way.
+    await page.route(/worker/, (r) => r.abort());
+    await same('without its script');
+    await page.unrouteAll();
+  }
+  await page.addInitScript(() => { window.Worker = class { constructor() { throw new Error('none here'); } } as unknown as typeof Worker; });
+  await same('without workers');
+});

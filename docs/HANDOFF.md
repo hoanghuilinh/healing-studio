@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Đo thời gian phản hồi khi kéo thanh trượt và đổi màu ở từng công cụ, trên CPU chậm gấp 6 (cỡ điện thoại tầm trung). Design kit vừa lộ ra 22 ms chỉ để tính màu mỗi lần đổi; các công cụ khác chưa đo.
+1. Thử bằng tay từng công cụ như người dùng lần đầu, trên khung điện thoại, mỗi đợt vài công cụ; ý tưởng tiếp theo: Colour scales xuất ảnh bảng màu, trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -42,7 +42,8 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Safari: không có `ctx.filter` (làm mờ bằng `drawBlurred`, `src/lib/blur.ts`), không tạo được WebP (`src/lib/image-formats.ts`).
 - Chữ trên canvas: `src/lib/text.ts` (`useCanvasFont`, `loadCanvasFont`, `fitText`, `fillLine`, cắt chữ bằng `pieces` và `split`), không thì tiếng Việt lẫn font.
 - Canvas WebGL giữ lâu phải dùng `whenLost` (`src/lib/context-loss.ts`); máy không có WebGL thì hiện `NO_WEBGL`.
-- Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`.
+- Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`. Nền của một hình: `useStill` (`src/state/still.ts`), `undefined` là đang vẽ, `null` là không có.
+- Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
 - Lưu và chia sẻ file: `src/lib/save.ts`, `src/components/share-button.tsx`.
 - `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt).
 

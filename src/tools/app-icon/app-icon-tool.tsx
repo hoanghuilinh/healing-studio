@@ -9,12 +9,13 @@ import { BackgroundPicker } from '@/components/background-picker';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { whyFailed } from '@/lib/not-loaded';
-import { askedBackground, drawPreview, drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
+import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
 import { ico, pngRgb, zip, type ZipEntry } from '@/lib/files';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { iconPageBySlug } from '@/data/icon-pages';
 import { useDraft } from '@/state/draft';
+import { useStill } from '@/state/still';
 import { barWords, btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
@@ -54,10 +55,10 @@ const field = `h-9 w-full rounded-lg border border-border bg-background px-3 tex
 const canvasPng = async (c: HTMLCanvasElement) => new Uint8Array(await (await canvasBlob(c)).arrayBuffer());
 
 /** The icon as phones cut it. It draws itself, since on a phone the Export panel opens long after the main icon was drawn. */
-function PhoneShapes({ set, art }: { set: IconSettings; art: () => IconArt }) {
+function PhoneShapes({ set, art }: { set: IconSettings; art: (() => IconArt) | null }) {
   const refs = useRef<(HTMLCanvasElement | null)[]>([]);
   useEffect(() => {
-    MASKS.forEach((m, i) => {
+    if (art) MASKS.forEach((m, i) => {
       const ctx = refs.current[i]?.getContext('2d');
       if (!ctx) return;
       ctx.clearRect(0, 0, MASKED, MASKED);
@@ -92,7 +93,7 @@ export function AppIconTool() {
   const [busy, setBusy] = useState(false);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
   const bg = findBackground(offer, set.bg) ?? BACKGROUNDS[0];
-  const [bitmap, setBitmap] = useState<{ id: string; image: HTMLCanvasElement } | null>(null);
+  const background = useStill(bg.id, () => drawBackground(bg));
   const font = useCanvasFont('700', set.letters);
   const mainRef = useRef<HTMLCanvasElement>(null);
   const smallRefs = useRef<(HTMLCanvasElement | null)[]>([]);
@@ -100,16 +101,15 @@ export function AppIconTool() {
 
   const update = (patch: Partial<IconSettings>) => setSet((s) => ({ ...s, ...patch }));
 
-  useEffect(() => drawPreview(() => drawBackground(bg), (image) => setBitmap({ id: bg.id, image })), [bg]);
-
   const art = useCallback((): IconArt => ({
-    background: bitmap?.id === bg.id ? bitmap.image : null,
+    background: background ?? null,
     logo: logo ? { image: logo.image, width: logo.width, height: logo.height } : null,
     font: font?.family ?? canvasFamily(),
-  }), [bitmap, bg.id, logo, font]);
+  }), [background, logo, font]);
+  const ready = background !== undefined && !!font;
 
   useEffect(() => {
-    if (!font) return;
+    if (!ready) return;
     const draw = (c: HTMLCanvasElement | null, size: number) => {
       if (!c) return;
       const ctx = c.getContext('2d');
@@ -119,7 +119,7 @@ export function AppIconTool() {
     };
     draw(mainRef.current, PREVIEW);
     SMALL.forEach((s, i) => draw(smallRefs.current[i], s));
-  }, [set, art, font]);
+  }, [set, art, ready]);
 
   const takeFile = useCallback(async (file: File) => {
     try {
@@ -144,7 +144,7 @@ export function AppIconTool() {
   /** Art at full quality for export: the background drawn at 1024 is enough for every size. */
   const exportArt = async (): Promise<IconArt> => {
     await loadCanvasFont('700', set.letters);
-    return { ...art(), background: bitmap?.id === bg.id ? bitmap.image : await drawBackground(bg) };
+    return { ...art(), background: background ?? await drawBackground(bg) };
   };
   const slug = () => fileSlug(appName, 'app');
   const favicon = async (a: IconArt) => ico(await Promise.all([16, 32, 48].map(async (s) => ({ size: s, data: await canvasPng(render(s, 'shape', a)) }))));
@@ -266,7 +266,7 @@ export function AppIconTool() {
           ))}
         </ul>
       </Group>
-      {platforms.includes('android') && font && <PhoneShapes set={set} art={art} />}
+      {platforms.includes('android') && font && <PhoneShapes set={set} art={ready ? art : null} />}
       <div className="flex flex-wrap gap-2">
         <button className={btn} onClick={downloadIco} disabled={busy}>favicon.ico</button>
         <button className={btn} onClick={downloadPng} disabled={busy}>PNG 1024</button>

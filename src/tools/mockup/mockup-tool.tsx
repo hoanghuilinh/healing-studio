@@ -16,7 +16,7 @@ import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
-import { drawPreview, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
 import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, isMockup, pictureFor, type MockupSettings } from '@/lib/mockup/scene';
@@ -24,6 +24,7 @@ import { openPicture } from '@/lib/sample';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
+import { useStill } from '@/state/still';
 import { barIcon, barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { canvasBlob, saveBlob } from '@/lib/save';
@@ -76,11 +77,11 @@ export function MockupTool() {
   const size = OUTPUT_SIZES[m.size];
   const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
   const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
+  // Set once here, then with each drawing: the last picture stays until the next one is there.
+  const [opened] = useState({ width: pw, height: ph });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const glRef = useRef<Perspective | null>(null);
-  const [preview, setPreview] = useState<{ key: string; bitmap: HTMLCanvasElement } | null>(null);
-  const previewKey = `${bg.id}|${pw}x${ph}`;
 
   const update = (patch: Partial<MockupSettings>) => setM((x) => ({ ...x, ...patch }));
   // The 3D renderer and the samples start once the page has appeared: the poster covers until then.
@@ -109,9 +110,7 @@ export function MockupTool() {
       .then((both) => { if (live && both) setSamples({ desktop: both[0], phone: both[1] }); });
     return () => { live = false; };
   }, [ready, sampled]);
-  useEffect(() => {
-    if (ready) return drawPreview(() => drawStill(bg, pw, ph, { soft: 0.5 }), (bitmap) => setPreview({ key: previewKey, bitmap }));
-  }, [ready, bg, pw, ph, previewKey]);
+  const background = useStill(`${bg.id}|${pw}x${ph}`, () => drawStill(bg, pw, ph, { soft: 0.5 }), ready);
 
   const added: Picture[] = uploads;
   const picturesReady = added.length > 0 || !!(samples.desktop && samples.phone);
@@ -121,11 +120,10 @@ export function MockupTool() {
     const c = canvasRef.current, gl = glRef.current;
     // Draw once everything is here (the gradient, and the samples unless pictures were added):
     // each draw of a scene is heavy, and drawing half a scene first is wasted.
-    const bgReady = preview?.key === previewKey;
-    if (!c || !gl || gl.lost || !ready || !bgReady || !picturesReady) return;
+    if (!c || !gl || gl.lost || !ready || background === undefined || !picturesReady) return;
     c.width = pw; c.height = ph;
-    drawMockup(c.getContext('2d')!, pw, ph, m, preview?.key === previewKey ? preview.bitmap : null, (it) => pictureFor(it, added, samples), gl, 1.1);
-  }, [ready, picturesReady, m, preview, previewKey, pw, ph, added, samples]);
+    drawMockup(c.getContext('2d')!, pw, ph, m, background, (it) => pictureFor(it, added, samples), gl, 1.1);
+  }, [ready, picturesReady, m, background, pw, ph, added, samples]);
 
   const takeFile = useCallback(async (file: File) => {
     try {
@@ -271,7 +269,7 @@ export function MockupTool() {
               <span className="text-[0.8125rem] text-muted-foreground tabular-nums">{size.w}×{size.h}</span>
             </p>
             <div className="relative min-h-0 flex-1">
-              <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Mockup preview"
+              <canvas ref={canvasRef} {...opened} role="img" aria-label="Mockup preview"
                 className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
             </div>
           </>

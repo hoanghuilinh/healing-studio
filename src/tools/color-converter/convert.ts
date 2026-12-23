@@ -47,17 +47,25 @@ export const channels = (c: Lch, on: Gamut = 'srgb'): Three => {
 /** What a screen makes of it: browsers cut each channel off at its end. */
 const shown = (c: Lch, on: Gamut = 'srgb') => channels(c, on).map((v) => clamp(v)) as Three;
 
-const HALF = 0.5 / 255; // less than this is lost in the rounding anyway
+/** The least and the most light a channel can have, give or take `slack` of what a screen counts in. */
+const room = (slack: number) => [toLinear(-slack), toLinear(1 + slack)] as const;
+const ROUNDED = room(0.5 / 255), EXACT = room(1e-6); // half a step is lost in the rounding anyway
+/** Whether a kind of screen has this light. The curve that turns light into steps is left out: this is asked thousands of times for one drawing. */
+function has(linear: Three, on: Gamut, [least, most]: readonly [number, number]): boolean {
+  const [r, g, b] = on === 'p3' ? times(TO_P3, linear) : linear;
+  return r > least && r < most && g > least && g < most && b > least && b < most;
+}
 /** Whether this kind of screen can show it. */
-export const fits = (c: Lch, on: Gamut = 'srgb', slack = HALF) => channels(c, on).every((v) => v > -slack && v < 1 + slack);
+export const fits = (c: Lch, on: Gamut = 'srgb') => has(linearOf(c), on, ROUNDED);
 
 /** The strongest chroma a kind of screen has at this lightness and hue. */
 export function mostChroma(l: number, h: number, on: Gamut = 'srgb'): number {
   if (l <= 0 || l >= 1) return 0;
+  const a = Math.cos(h * RAD), b = Math.sin(h * RAD);
   let lo = 0, hi = 0.5;
   for (let i = 0; i < 20; i++) {
     const mid = (lo + hi) / 2;
-    if (fits({ l, c: mid, h }, on, 1e-6)) lo = mid; else hi = mid;
+    if (has(labToLinear([l, mid * a, mid * b]), on, EXACT)) lo = mid; else hi = mid;
   }
   return lo;
 }

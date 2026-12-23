@@ -41,6 +41,7 @@ export const LATEST: Release = {
     { tag: 'new', about: 'site', text: 'A page for web developers: the tools that give you CSS, Tailwind and React, in the order of a project.' },
     { tag: 'improved', about: 'mockup', text: 'Mockup studio shows a phone screenshot from edge to edge. Its phones used to cut a little off both sides.' },
     { tag: 'improved', about: 'color-scale', text: 'Colour scales shows the code of every colour and takes it in any format, as every colour picker does now.' },
+    { tag: 'improved', about: 'image-effects', text: 'Image effects follows your finger as you drag, on a slow phone too, and the page no longer stands still while a large picture is made.' },
     { tag: 'improved', text: 'Press the empty picture in Screenshot studio or Logo grid to choose your file. On a phone, Frosted glass, Shimmer and Design kit show light and dark next to each other: swipe between them.' },
     { tag: 'improved', text: 'Press a colour field and its text is selected, in Safari too, so you can type over it. What you type while a page is still loading counts now.' },
     { tag: 'improved', text: 'An iPhone no longer zooms into the page when you tap a text field, and code is set in letters of one width.' },

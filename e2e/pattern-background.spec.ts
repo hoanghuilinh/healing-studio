@@ -56,3 +56,15 @@ for (const [tool, canvas] of [['screenshot', 'Preview, '], ['mockup', 'Mockup pr
     await expect.poll(edge).toBe(true);
   });
 }
+
+test('pattern backgrounds: each one is a picture of itself, also the textures, which are drawn once the list is open', async ({ page }) => {
+  await page.goto('/tools/screenshot');
+  await toolReady(page);
+  const kinds = page.getByRole('group', { name: 'Kind of background' }), thumbs = page.locator('ul button[aria-pressed] > span[aria-hidden]');
+  const empty = () => thumbs.evaluateAll((all) => [all.length, all.filter((t) => !getComputedStyle(t).backgroundImage.startsWith('url(')).length]);
+  await kinds.getByRole('button', { name: 'Patterns' }).click();
+  await expect.poll(empty).toEqual([16, 0]);
+  await kinds.getByRole('button', { name: 'Gradients' }).click();
+  await kinds.getByRole('button', { name: 'Patterns' }).click();
+  expect(await empty(), 'opened again').toEqual([16, 0]);
+});

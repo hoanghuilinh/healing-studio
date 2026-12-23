@@ -14,7 +14,7 @@ import { contrast, ratioText } from '@/engine/color';
 import { colourCode } from '@/tools/color-scale/roles';
 import { stepOf } from '@/tools/color-scale/scale';
 import { scalesOf } from '@/tools/color-scale/settings';
-import { CHARACTERS, SOUNDS, outline, soundCode, soundOf, type SoundSettings } from '@/tools/ui-sounds/sounds';
+import { CHARACTERS, SOUNDS, outline, soundCode, type SoundSettings } from '@/tools/ui-sounds/sounds';
 import { SoundPlayer } from './sound-player';
 import { easingCss, lengthOf, pointsOf } from '@/tools/easing/easing';
 import { filterOf, glassCode, surfaceOf } from '@/tools/glass/glass';
@@ -147,7 +147,7 @@ function Steps({ page, at, small }: { page: ScalePage; at: number; small?: boole
 const WAVES: Record<string, [string, string]> = { soft: ['#EEF1FF', '#3A5BFF'], glass: ['#E3F6F5', '#0F766E'], wood: ['#F7EFE5', '#8A4B14'], warm: ['#FFF0EC', '#C2410C'], arcade: ['#1B1033', '#B79CFF'] };
 function Wave({ page, at }: { page: SoundPage; at: number }) {
   const { set } = page.looks[at], [ground, ink] = WAVES[set.character];
-  return <span className="grid size-full place-items-center p-[8%]" style={{ background: ground }}><svg viewBox="0 0 112 40" aria-hidden="true" className="max-h-full w-full" fill="none" stroke={ink} strokeWidth="1.3" strokeLinecap="round"><path d={outline(soundOf(set, page.sound))} /></svg></span>;
+  return <span className="grid size-full place-items-center p-[8%]" style={{ background: ground }}><svg viewBox="0 0 112 40" aria-hidden="true" className="max-h-full w-full" fill="none" stroke={ink} strokeWidth="1.3" strokeLinecap="round"><path d={outline(set, page.sound)} /></svg></span>;
 }
 
 function Stage({ page, at, small }: { page: Page; at: number; small?: boolean }) {

@@ -38,9 +38,14 @@ function draw(canvas: HTMLCanvasElement, h: number, limit: Gamut, holds?: Holds)
   const field = document.createElement('canvas');
   field.width = field.height = FIELD;
   const f = field.getContext('2d', { colorSpace: space === 'p3' ? 'display-p3' : 'srgb' })!, pixels = f.createImageData(FIELD, FIELD);
-  for (let y = 0, i = 0; y < FIELD; y++) for (let x = 0; x < FIELD; x++) {
-    for (const v of channels({ l: 1 - (y + 0.5) / FIELD, c: ((x + 0.5) / FIELD) * MOST, h }, space)) pixels.data[i++] = clamp(v) * 255;
-    pixels.data[i++] = 255;
+  const lightness = (y: number) => 1 - (y + 0.5) / FIELD, ends = Array.from({ length: FIELD }, (_, y) => mostChroma(lightness(y), h, limit));
+  for (let y = 0; y < FIELD; y++) {
+    // What lies past the edge is cut off below: only as much of it as the edge itself is mixed from.
+    const end = Math.min(FIELD, (Math.max(...ends.slice(Math.max(0, y - 2), y + 3)) / MOST) * FIELD + 3);
+    for (let x = 0, i = y * FIELD * 4; x < end; x++) {
+      for (const v of channels({ l: lightness(y), c: ((x + 0.5) / FIELD) * MOST, h }, space)) pixels.data[i++] = clamp(v) * 255;
+      pixels.data[i++] = 255;
+    }
   }
   f.putImageData(pixels, 0, 0);
   const edge = (on: Gamut) => {
