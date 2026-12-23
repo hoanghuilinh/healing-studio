@@ -230,17 +230,24 @@ test('every page about tools shares its own address and picture', async ({ reque
   }
 });
 
-test('pages lead on to pages of other tools that exist, each once and never to themselves', async ({ request }) => {
+test('every page under a tool leads on to three pages of other tools', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const paths = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname));
-  for (const [path, ways] of Object.entries(ALSO)) {
-    const to = ways.map((w) => w.href);
-    expect(paths.has(path), path).toBe(true);
-    expect(to.filter((h) => !paths.has(h)), path).toEqual([]);
-    expect(new Set([path, ...to]).size, path).toBe(to.length + 1);
-    const shown = (await (await request.get(path)).text()).match(/>Goes well with<\/h2>[\s\S]*?<\/section>/)?.[0] ?? '';
-    expect([...shown.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]), path).toEqual(to);
-  }
+  const pages = [...paths].filter((p) => /^\/tools\/[^/]+\/[^/]+$/.test(p)), toolOf = (p: string) => p.split('/')[2];
+  expect(Object.keys(ALSO).sort()).toEqual(pages.sort());
+  const wrong: Record<string, unknown> = {}, ledTo = new Set<string>();
+  await Promise.all([0, 1, 2, 3].map(async (n) => {
+    for (const path of pages.filter((_, i) => i % 4 === n)) {
+      const to = ALSO[path].map((w) => w.href);
+      for (const h of to) ledTo.add(toolOf(h));
+      const shown = (await (await request.get(path)).text()).match(/>Goes well with<\/h2>[\s\S]*?<\/section>/)?.[0] ?? '';
+      const links = [...shown.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+      if (new Set(to).size !== 3 || to.some((h) => !paths.has(h) || toolOf(h) === toolOf(path)) || links.join() !== to.join()) wrong[path] = { to, links };
+    }
+  }));
+  expect(wrong).toEqual({});
+  // And every tool with pages is found from another one.
+  expect([...new Set(pages.map(toolOf))].filter((t) => !ledTo.has(t))).toEqual([]);
 });
 
 // A result on Google shows about 60 characters of a title and 160 of a description.

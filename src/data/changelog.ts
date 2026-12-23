@@ -40,7 +40,7 @@ export const LATEST: Release = {
     { tag: 'new', about: 'design-kit', text: 'Pages for each file of the design kit: Tailwind theme, CSS design tokens and DESIGN.md for coding assistants.' },
     { tag: 'new', about: 'app-icon', text: 'A page for each kind of icon: favicon, iOS, Android and macOS.' },
     { tag: 'new', about: 'logo-grid', text: 'A page for each of four logo guides: golden ratio, golden spiral, app icon and square grid.' },
-    { tag: 'new', about: 'site', text: 'Pages lead on to what goes well with them: from gradient text to a text shimmer, from a shade over a photo to the check of the words on it.' },
+    { tag: 'new', about: 'site', text: 'Every page leads on to three that go well with it: from gradient text to a text shimmer, from an app icon to a phone mockup, from px to rem to a file of design tokens.' },
     { tag: 'new', about: 'site', text: 'A page for web developers: the tools that give you CSS, Tailwind and React, in the order of a project.' },
     { tag: 'improved', about: 'mockup', text: 'Mockup studio shows a phone screenshot from edge to edge. Its phones used to cut a little off both sides.' },
     { tag: 'improved', about: 'mockup', text: 'In a scene with two devices, a tall picture goes to the phone and a wide one to the laptop, and a press swaps them. Laptops are whole in square and 4:5 pictures.' },

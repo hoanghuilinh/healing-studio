@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Mục "Goes well with" cho mọi trang con (`src/data/also.ts`, giờ có 20 trang); một cách viết tiếng Anh trên trang con (tiêu đề "color", thân bài còn chỗ "colour"); các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+1. Các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -38,7 +38,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.
 - Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa. Tương phản: `src/tools/contrast-checker/contrast.ts`. Mọi màu trong một đoạn chữ: `coloursIn` (`stylesheet.ts`). Cỡ chữ co giãn: `clampOf` (`src/tools/type-scale/scale.ts`). Mọi cỡ chữ trong một file: `readSizes` (`type-scale/stylesheet.ts`); px sang rem cho cả file: `convertUnits` (`type-scale/css-units.ts`).
 - Gradient trong CSS: đọc bằng `readGradient`, viết bằng `imagesOf` (`src/tools/css-gradient/`). Ba trình duyệt không trộn màu giống nhau khi có màu xám (OKLCH) hoặc màu trong suốt; hai hàm này đã lo.
-- Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó). Lối đi sang trang của công cụ khác: `ALSO` trong `src/data/also.ts`. Nhiều máy tính nhỏ dưới một route `[slug]` thì mỗi cái một `dynamic()` trong file `'use client'` (mẫu: `src/tools/css-gradient/makers.tsx`), không thì trang nào cũng tải cả loạt.
+- Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó). Ba lối đi sang trang của công cụ khác, trang nào cũng phải có: `src/data/also.ts`. Nhiều máy tính nhỏ dưới một route `[slug]` thì mỗi cái một `dynamic()` trong file `'use client'` (mẫu: `src/tools/css-gradient/makers.tsx`), không thì trang nào cũng tải cả loạt.
 
 **Vẽ và xuất file**
 - Safari: không có `ctx.filter` (làm mờ bằng `drawBlurred`, `src/lib/blur.ts`), không tạo được WebP (`src/lib/image-formats.ts`).
