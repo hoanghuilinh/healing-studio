@@ -1,7 +1,7 @@
 'use client';
 
 import { GRAPHICS_GONE, whenLost } from '@/lib/context-loss';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { motionOf, showcaseTemplateBySlug } from '@/data/showcase-templates';
@@ -467,7 +467,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
               </button>
               <input type="range" min={0} max={total} step={0.01} value={Math.min(time, total)} aria-label="Time" disabled={!!busy}
                 onChange={(e) => { setPlaying(false); setTime(Number(e.target.value)); }}
-                className={`min-w-0 flex-1 accent-foreground ${focusRing}`} />
+                className={`time min-w-0 flex-1 ${focusRing}`} style={{ '--at': Math.min(1, time / total) } as CSSProperties} />
               <span className="w-20 text-right text-[0.8125rem] text-muted-foreground tabular-nums">{Math.min(time, total).toFixed(1)} / {total.toFixed(1)} s</span>
             </div>
             <div className="relative min-h-0 flex-1">

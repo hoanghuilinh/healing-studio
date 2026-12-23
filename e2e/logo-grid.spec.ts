@@ -25,7 +25,7 @@ test('logo grid: guides, a cleaned SVG logo, and SVG and PNG exports', async ({ 
   const svg = Buffer.concat(await (await svgFile.createReadStream()).toArray()).toString();
   expect(svg).toContain('<line');
   expect(svg).toContain('href="data:image/svg+xml;base64,');
-  expect(svg).not.toContain('Drop, paste');
+  expect(svg).not.toMatch(/Choose|<text/);
   const inner = Buffer.from(svg.match(/base64,([^"]+)"/)![1], 'base64').toString();
   expect(inner).not.toMatch(/<script|onload/);
 

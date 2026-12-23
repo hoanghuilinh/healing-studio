@@ -19,6 +19,8 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - **Công cụ có nhiều kiểu xem** (Contrast checker, Type scale): kiểu xem nằm trong cài đặt được lưu, để link chia sẻ và lúc tải lại mở đúng chỗ; đổi kiểu xem cũng là một bước undo.
 - **Chữ mẫu cố ý khó đọc** (cho thấy một cặp màu chưa đạt) vẽ bằng `Drawn` (`src/tools/contrast-checker/parts.tsx`), kèm con số viết bằng chữ thường bên cạnh. Chữ nằm trên ảnh của người dùng: khung ảnh có `forced-color-adjust-none`, không thì Windows lót nền đen dưới chữ.
 - **Bảng trên trang tĩnh** dùng `Table` (`src/components/page-parts.tsx`): vừa màn 320px khi có thể; bảng nhiều số thì cuộn ngang trong khung của nó và cột đầu đứng yên. Trang không bao giờ cuộn ngang.
+- **Khung xem trước còn chờ ảnh** của người dùng là một nút mở hộp chọn file: `ChoosePicture` (`tool-shell.tsx`), lời ngắn, trên màn hình cảm ứng không nhắc kéo thả. Nút cần ảnh mà chưa có (Download, Copy, Share) thì hiện thông báo kèm nút Choose.
+- **Mẫu sáng và mẫu tối** trong khung xem trước: `samplePair` (`ui.ts`). Điện thoại vuốt ngang, mẫu kia ló ra ở mép; từ 768px thấy cả hai. Hàng nút trên khung xem trước chỉ một dòng ở 360 đến 390px: mỗi dòng lấy 40px của khung.
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
 - Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet). What's new là popover, chỉ hiện phần mới của bản mới nhất; đủ mọi bản ở trang `/whats-new`, xếp theo công cụ.
 - Gallery: rê chuột (hoặc focus) vào thẻ thì thẻ chạy chuyển động thật và hiện 2 nút "Copy CSS", "Open in Studio". Màn hình cảm ứng luôn hiện 2 nút. Mỗi lúc chỉ một thẻ chạy, tắt khi bật giảm chuyển động.
@@ -49,6 +51,8 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 | Hộp thoại | `Dialog` shadcn (`src/components/ui/dialog.tsx`). Export là hộp thoại 3 tab Image / Video / CSS (`export-dialog.tsx`) |
 | Chọn màu | `ColorPicker` trong Popover, mở từ ô màu ở Inspector hoặc bấm (không kéo) vòng màu trên canvas: vùng bão hoà/độ sáng (phím mũi tên), thanh hue, ô hex, ống hút màu (Chrome, Edge), màu gần đây (`gs-recent-v1`) |
 | Thanh trượt | `Slider` trong `inspector.tsx` (shadcn, có số bên phải, nhấp đúp để về mặc định, Shift + mũi tên bước 10%) |
+| Thời gian của video | `<input type="range">` với class `time` và biến `--at` (0 đến 1): thẻ gốc của trình duyệt vì phải chạy theo từng khung hình, dáng như `Slider` |
+| Mã màu | `ColourInput` (`src/tools/color-converter/colour-input.tsx`): nhận mọi cách viết |
 | Lưu file | `saveBlob`, `canvasBlob`, `fileSlug` trong `src/lib/save.ts` |
 | Chia sẻ file trên điện thoại | `ShareButton`; với video: `toast(..., shareAction([file]))` |
 | Ô đánh dấu | `checkbox` trong `src/lib/ui.ts`, hoặc `Check` (có chú thích) trong `choices.tsx` |

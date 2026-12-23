@@ -47,7 +47,7 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
   const card: CSSProperties = { background: v('surface'), boxShadow: v('shadow-sm'), borderRadius: v('radius-lg') };
   const button: CSSProperties = { borderRadius: v('radius-md'), ...move('background-color', 'move') };
   return (
-    <section aria-label={`Sample, ${title.toLowerCase()}`} className="min-w-0 flex-1 rounded-xl p-4 text-[0.8125rem] sm:p-5" style={{ ...vars, background: v('page'), color: v('ink'), ...(type ? { fontFamily: v('font-text'), containerType: 'inline-size' } : {}) } as CSSProperties}>
+    <section aria-label={`Sample, ${title.toLowerCase()}`} className="min-w-0 rounded-xl p-4 text-[0.8125rem] sm:p-5" style={{ ...vars, background: v('page'), color: v('ink'), ...(type ? { fontFamily: v('font-text'), containerType: 'inline-size' } : {}) } as CSSProperties}>
       <div className="flex flex-col gap-4" style={text('small')}>
       {/* Glass needs something behind it: the bar then floats over a picture. */}
       <div className="relative" style={glass ? { background: `center / cover url(/gradients/mesh-gradient-${title === 'Dark' ? 'orchid' : 'sunset'}.webp)`, borderRadius: v('radius-lg'), padding: '12px 12px 44px' } : undefined}>

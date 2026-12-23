@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { hexToHsv, hsvToHex, normaliseHex, type Hsv } from '@/engine/color';
+import { readColour, toHex } from '@/tools/color-converter/convert';
 import { Slider } from '@/components/ui/slider';
 import { EyeDropperButton, RecentColours } from './colour-parts';
 
@@ -35,8 +36,9 @@ export function ColorPicker({ name, hex, recent, onChange }: Props) {
     onChange(out);
   };
 
+  /** A hex code, or a colour in any other notation, which becomes one. */
   const setFromHex = (value: string) => {
-    const h = normaliseHex(value);
+    const other = readColour(value), h = normaliseHex(value) ?? (other && toHex({ ...other, a: 1 }));
     if (!h) return false;
     const next = hexToHsv(h);
     setHsv(next.s === 0 ? { ...next, h: hsv.h } : next);
@@ -96,7 +98,7 @@ export function ColorPicker({ name, hex, recent, onChange }: Props) {
       />
 
       <div className="flex gap-2">
-        <label className="flex h-9 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-[0.8125rem]">
+        <label className="flex h-9 flex-1 items-center gap-2 rounded-full bg-muted px-3 text-[0.8125rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
           <span className="text-muted-foreground">Hex</span>
           <input
             className="w-full bg-transparent font-mono text-[0.8125rem] uppercase outline-none"

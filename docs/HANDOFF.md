@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Mở từng công cụ còn lại như người dùng lần đầu, chưa có gì trong bộ nhớ trình duyệt. Lượt vừa rồi (Colour converter, Contrast checker, Type scale, Design kit) thấy ngay hai chỗ sai ở Design kit mà không test nào bắt được.
+1. Design kit xuất thêm theme cho daisyUI 5 và Bootstrap 5.3, mỗi loại một trang con: hai thư viện nhiều người dùng mà bộ kit chưa nói được tiếng của chúng.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 

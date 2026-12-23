@@ -11,7 +11,7 @@
 //   public/og/logo-grid-tool.jpg             1200x630 share card for the logo grid
 //   public/tools/app-icon.webp               1600x900 picture of the app icon maker (home page card)
 //   public/og/app-icon-tool.jpg              1200x630 share card for the app icon maker
-//   public/tools/image-effects.webp          1600x900 picture of image effects (home page card)
+//   public/tools/image-effects.webp          1600x900 picture of image effects (`npm run images -- image-effects`)
 //   public/og/image-effects-tool.jpg         1200x630 share card for image effects
 //   public/tools/image-palette.webp          1600x900 sample picture and its palette (`npm run images -- image-palette`)
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
@@ -43,7 +43,7 @@
 //   public/og/pattern-<page>.jpg             1200x630 share card of each pattern page
 //   public/tools/sample-desktop.webp         samples shown in the mockup studio before pictures are added
 //   public/tools/sample-phone.webp
-//   public/tools/mockup.webp                 1600x900 picture of the mockup studio (home page card)
+//   public/tools/mockup.webp                 1600x900 picture of the mockup studio (`npm run images -- mockup`)
 //   public/og/mockup-tool.jpg                1200x630 share card for the mockup studio
 //   public/tools/mockup-<scene page>.webp    1200x900 picture of each mockup scene page
 //   public/og/mockup-<scene page>.jpg        1200x630 share card of each scene page
@@ -51,7 +51,7 @@
 //   public/og/showcase-<template>.jpg        1200x630 share card of each showcase template
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 const BASE = process.env.CAPTURE_URL ?? 'http://localhost:3000';
@@ -97,11 +97,57 @@ if (!only.length) {
   await card('public/og.jpg', { style: 'melt', palette: 'd-melt', title: 'Healing Studio', line: 'Free design tools in your browser. No sign-up.' });
 }
 
+/** A page to work a tool in, and what saves its picture and makes a share card of it. */
+async function toolPage() {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
+  const shot = await ctx.newPage();
+  const save = async (format, file) => {
+    await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: format }).click();
+    const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+    await dl.saveAs(file);
+  };
+  /** The picture the tool makes, as PNG in base64. */
+  const made = async () => {
+    const png = 'public/tools/.made.png';
+    await save('PNG', png);
+    const b64 = (await readFile(png)).toString('base64');
+    await rm(png);
+    return b64;
+  };
+  // Share card from the picture: blurred to fill, the whole picture on top, 1200x630.
+  const ogFrom = async (file) => {
+    const jpg = await shot.evaluate(async (src) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = 1200; c.height = 630;
+      const g = c.getContext('2d');
+      const cover = Math.max(1200 / img.width, 630 / img.height);
+      g.filter = 'blur(40px)';
+      g.drawImage(img, (1200 - img.width * cover) / 2, (630 - img.height * cover) / 2, img.width * cover, img.height * cover);
+      g.filter = 'none';
+      const fit = Math.min(1200 / img.width, 630 / img.height);
+      g.drawImage(img, (1200 - img.width * fit) / 2, (630 - img.height * fit) / 2, img.width * fit, img.height * fit);
+      return c.toDataURL('image/jpeg', 0.86).split(',')[1];
+    }, await made());
+    await writeFile(file, Buffer.from(jpg, 'base64'));
+  };
+  // A PNG cut to another shape.
+  const cut = async (b64, w, h, type, file) => writeFile(file, Buffer.from(await shot.evaluate(async ([src, ww, hh, tt]) => {
+    const img = new Image(); img.src = `data:image/png;base64,${src}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = ww; c.height = hh;
+    const k = Math.max(ww / img.width, hh / img.height);
+    c.getContext('2d').drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
+    return c.toDataURL(tt, 0.86).split(',')[1];
+  }, [b64, w, h, type]), 'base64'));
+  return { ctx, shot, save, made, ogFrom, cut };
+}
+
 // `npm run images -- tools` redraws only these.
 if (!only.length || only.includes('tools')) {
   // The screenshot studio, showing what it does with the gradient tool's own screenshot.
   await mkdir('public/tools', { recursive: true });
-  const { rm } = await import('node:fs/promises');
   const hideDevBadge = (p) => p.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   const studioShot = async (viewport, scale, css) => {
     const c = await browser.newContext({ viewport, deviceScaleFactor: scale });
@@ -129,36 +175,7 @@ if (!only.length || only.includes('tools')) {
   }
   const logo = await readFile('public/favicon.svg');
 
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
-  const shot = await ctx.newPage();
-  const save = async (format, file) => {
-    await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: format }).click();
-    const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
-    await dl.saveAs(file);
-  };
-  // Share card from the picture: blurred to fill, the whole picture on top, 1200x630.
-  const ogFrom = async (file) => {
-    const png = 'public/tools/.og.png';
-    await save('PNG', png);
-    const b64 = (await readFile(png)).toString('base64');
-    await rm(png);
-    const jpg = await shot.evaluate(async (src) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${src}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = 1200; c.height = 630;
-      const g = c.getContext('2d');
-      const cover = Math.max(1200 / img.width, 630 / img.height);
-      g.filter = 'blur(40px)';
-      g.drawImage(img, (1200 - img.width * cover) / 2, (630 - img.height * cover) / 2, img.width * cover, img.height * cover);
-      g.filter = 'none';
-      const fit = Math.min(1200 / img.width, 630 / img.height);
-      g.drawImage(img, (1200 - img.width * fit) / 2, (630 - img.height * fit) / 2, img.width * fit, img.height * fit);
-      return c.toDataURL('image/jpeg', 0.86).split(',')[1];
-    }, b64);
-    await writeFile(file, Buffer.from(jpg, 'base64'));
-  };
+  const { ctx, shot, save, ogFrom } = await toolPage();
 
   // The tool's own pictures: the home page card and its share card.
   await shot.goto(`${BASE}/tools/screenshot`);
@@ -253,22 +270,6 @@ if (!only.length || only.includes('tools')) {
     await writeFile(file, Buffer.from(out, 'base64'));
   }
 
-  // Image effects: its own sample (the screenshot studio picture, drawn above) in duotone.
-  await shot.evaluate(() => localStorage.clear());
-  await shot.goto(`${BASE}/tools/image-effects`);
-  await shot.getByRole('button', { name: 'Night and pink' }).click();
-  // Duotone and a light colour split only: grain and halftone dots do not compress (over 500 kB),
-  // and this picture is shown on the home page and as the tool's poster.
-  await shot.getByRole('slider', { name: 'Colour split' }).focus();
-  await shot.keyboard.press('Shift+ArrowRight');
-  await shot.getByRole('slider', { name: 'Grain' }).focus();
-  await shot.keyboard.press('Home');
-  await shot.waitForTimeout(1500);
-  await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'WebP' }).click();
-  const [fxDl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
-  await fxDl.saveAs('public/tools/image-effects.webp');
-  await ogFrom('public/og/image-effects-tool.jpg');
-
   // Showcase video: a frame from its sample video (scene 2, the picture risen into place).
   await shot.evaluate(() => localStorage.clear());
   await shot.goto(`${BASE}/tools/showcase-video`);
@@ -291,30 +292,6 @@ if (!only.length || only.includes('tools')) {
       return c.toDataURL(tt, 0.86).split(',')[1];
     }, [frame64, w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
-  }
-
-  // Mockup studio: each scene page's picture (its scene with the samples), and the tool's own card.
-  const mockups = await page.evaluate(() => window.captureMockups);
-  const still = async () => shot.evaluate(() => document.querySelector('canvas[aria-label="Mockup preview"]').toDataURL('image/png').split(',')[1]);
-  const fit = async (b64, ww, hh, type) => shot.evaluate(async ([src, w2, h2, tt]) => {
-    const img = new Image(); img.src = `data:image/png;base64,${src}`; await img.decode();
-    const c = document.createElement('canvas'); c.width = w2; c.height = h2;
-    const k = Math.max(w2 / img.width, h2 / img.height);
-    c.getContext('2d').drawImage(img, (w2 - img.width * k) / 2, (h2 - img.height * k) / 2, img.width * k, img.height * k);
-    return c.toDataURL(tt, 0.86).split(',')[1];
-  }, [b64, ww, hh, type]);
-  for (const slug of mockups) {
-    await shot.evaluate(() => localStorage.clear());
-    await shot.goto(`${BASE}/tools/mockup?template=${slug}`);
-    await shot.waitForTimeout(2500);
-    const b64 = await still();
-    await writeFile(`public/tools/mockup-${slug}.webp`, Buffer.from(await fit(b64, 1200, 900, 'image/webp'), 'base64'));
-    await writeFile(`public/og/mockup-${slug}.jpg`, Buffer.from(await fit(b64, 1200, 630, 'image/jpeg'), 'base64'));
-    if (slug === 'laptop-and-phone-mockup') {
-      await writeFile('public/tools/mockup.webp', Buffer.from(await fit(b64, 1600, 900, 'image/webp'), 'base64'));
-      await writeFile('public/og/mockup-tool.jpg', Buffer.from(await fit(b64, 1200, 630, 'image/jpeg'), 'base64'));
-    }
-    process.stdout.write(`${slug} `);
   }
 
   // Logo intro: its sample (the Healing Studio logo) with the name risen in under it.
@@ -376,6 +353,48 @@ if (!only.length || only.includes('tools')) {
     }, still);
     await writeFile(`public/og/showcase-${t.slug}.jpg`, Buffer.from(jpg, 'base64'));
     process.stdout.write(`${t.slug} `);
+  }
+  await ctx.close();
+}
+
+// Image effects: its own sample in duotone.
+if (!only.length || only.includes('tools') || only.includes('image-effects')) {
+  const { ctx, shot, made, cut } = await toolPage();
+  await shot.goto(`${BASE}/tools/image-effects`);
+  await shot.getByRole('button', { name: 'Night and pink' }).click();
+  // Duotone and a light colour split only: grain and halftone dots do not compress (over 500 kB),
+  // and this picture is shown on the home page and as the tool's poster.
+  await shot.getByRole('slider', { name: 'Colour split' }).focus();
+  await shot.keyboard.press('Shift+ArrowRight');
+  await shot.getByRole('slider', { name: 'Grain' }).focus();
+  await shot.keyboard.press('Home');
+  await shot.waitForTimeout(1500);
+  const b64 = await made();
+  await cut(b64, 1600, 900, 'image/webp', 'public/tools/image-effects.webp');
+  await cut(b64, 1200, 630, 'image/jpeg', 'public/og/image-effects-tool.jpg');
+  await ctx.close();
+}
+
+// Mockup studio: each scene page's picture (its scene with the samples), and the tool's own card.
+if (!only.length || only.includes('tools') || only.includes('mockup')) {
+  const { ctx, shot, made, cut } = await toolPage();
+  const mockups = await page.evaluate(() => window.captureMockups);
+  const at = async (shape) => {
+    await shot.getByRole('group', { name: 'Picture shape' }).getByRole('button', { name: shape }).click();
+    return made();
+  };
+  for (const slug of mockups) {
+    await shot.goto(`${BASE}/tools/mockup?template=${slug}`);
+    await shot.waitForTimeout(2500);
+    await cut(await at('4:3'), 1200, 900, 'image/webp', `public/tools/mockup-${slug}.webp`);
+    // The share cards are wide: from the wide shape, or they would cut off the top and bottom of the device.
+    const wide = await at('16:9');
+    await cut(wide, 1200, 630, 'image/jpeg', `public/og/mockup-${slug}.jpg`);
+    if (slug === 'laptop-and-phone-mockup') {
+      await cut(wide, 1600, 900, 'image/webp', 'public/tools/mockup.webp');
+      await cut(wide, 1200, 630, 'image/jpeg', 'public/og/mockup-tool.jpg');
+    }
+    process.stdout.write(`${slug} `);
   }
   await ctx.close();
 }
@@ -820,7 +839,7 @@ async function fillWithSample(p) {
   // An open menu shows the deep shadow. With type there is a title where it would lie.
   if (!type) for (const b of await p.getByRole('button', { name: 'Options' }).all()) await b.click();
   const [large, small] = type ? (glass ? [1.32, 0.94] : [1.56, 1.08]) : glass ? [1.4, 1] : [1.7, 1.25];
-  await p.addStyleTag({ content: `nextjs-portal{display:none}[aria-label="Preview"]{position:fixed!important;inset:0;z-index:99;gap:0!important;border-radius:0!important;flex-direction:row!important;outline:0!important}
+  await p.addStyleTag({ content: `nextjs-portal{display:none}[aria-label="Preview"]{position:fixed!important;inset:0;z-index:99;gap:0!important;border-radius:0!important;grid-template-columns:1fr 1fr!important;outline:0!important}
     [aria-label="Preview"]>section{border-radius:0!important;padding:0 calc(80px / ${small})!important;display:grid;align-content:center;zoom:${small}}[aria-label="Preview"]>section>div{margin-bottom:-44px}
     @media(min-width:1500px){[aria-label="Preview"]>section{zoom:${large};padding:0 calc(${glass ? 180 : 124}px / ${large})!important}}` });
 }

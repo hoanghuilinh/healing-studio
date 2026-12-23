@@ -24,7 +24,7 @@ const item = (device: DeviceKind, x: number, y: number, size: number, tilt = 0, 
 export const SCENES: MockupScene[] = [
   { id: 'phone', name: 'Phone', items: [item('phone', 0.5, 0.5, 0.84)] },
   { id: 'phone-tilted', name: 'Phone, tilted', items: [item('phone', 0.5, 0.5, 0.84, 14, -30, 4)] },
-  { id: 'two-phones', name: 'Two phones', items: [item('phone', 0.37, 0.52, 0.78, 0, 24, 0, 0), item('phone', 0.63, 0.48, 0.78, 0, -24, 0, 1)] },
+  { id: 'two-phones', name: 'Two phones', items: [item('phone', 0.36, 0.52, 0.78, 0, 24, 0, 0), item('phone', 0.64, 0.48, 0.78, 0, -24, 0, 1)] },
   { id: 'laptop', name: 'Laptop', items: [item('laptop', 0.5, 0.52, 1.05, 0, 0, 0, 0)] },
   { id: 'laptop-tilted', name: 'Laptop, tilted', items: [item('laptop', 0.5, 0.52, 1.0, 16, -26, 0, 0)] },
   { id: 'laptop-and-phone', name: 'Laptop and phone', items: [item('laptop', 0.44, 0.5, 0.98, 0, 0, 0, 0), item('phone', 0.78, 0.6, 0.6, 0, -12, 0, 1)] },

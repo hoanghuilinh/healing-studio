@@ -7,7 +7,7 @@ import { templateBySlug } from '@/data/screenshot-templates';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ShareButton } from '@/components/share-button';
-import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { ChoosePicture, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import type { ImageType } from '@/engine/renderer';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
 import { BackgroundPicker } from '@/components/background-picker';
@@ -83,6 +83,7 @@ export function ScreenshotTool() {
   const image = shot.mode === 'screenshot' ? shotImage : logo;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const wordsRef = useRef<HTMLSpanElement>(null);
   const [preview, setPreview] = useState<{ key: string; bitmap: HTMLCanvasElement } | null>(null);
   // The text is drawn with the page's font, once the parts it needs have loaded.
   const font = useCanvasFont(WEIGHTS, shot.title + shot.subtitle);
@@ -102,12 +103,13 @@ export function ScreenshotTool() {
     c.height = ph;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    compose(ctx, pw, ph, shot, {
+    const middle = compose(ctx, pw, ph, shot, {
       background: preview?.key === previewKey ? preview.bitmap : null,
       image: image ? { image: image.image, width: image.width, height: image.height } : null,
       font: font.family,
       hint: true,
     });
+    if (middle && wordsRef.current) wordsRef.current.style.top = `${middle * 100}%`;
   }, [shot, image, preview, previewKey, pw, ph, font]);
 
   const takeFile = useCallback(async (file: File) => {
@@ -151,12 +153,14 @@ export function ScreenshotTool() {
   };
 
   const needsImage = shot.mode === 'screenshot' && !shotImage;
+  const choose = () => fileRef.current?.click();
+  const askForImage = () => toast('Add a screenshot first', { action: { label: 'Choose', onClick: choose } });
 
   const fileType = IMAGE_FORMATS.find((x) => x.id === format)!;
   const makeFile = async () => ({ blob: await renderFull(format), name: `${fileName()}.${fileType.ext}` });
 
   const download = async () => {
-    if (needsImage) { toast('Add a screenshot first'); return; }
+    if (needsImage) { askForImage(); return; }
     setBusy(true);
     try {
       const { blob, name } = await makeFile();
@@ -170,14 +174,14 @@ export function ScreenshotTool() {
   };
 
   const copyImage = async () => {
-    if (needsImage) { toast('Add a screenshot first'); return; }
+    if (needsImage) { askForImage(); return; }
     setBusy(true);
     await copyPicture(renderFull('image/png'), `Image copied (${size.w}×${size.h}). Paste it anywhere`);
     setBusy(false);
   };
 
   const chooseButton = (short: boolean) => (
-    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()}
+    <button className={short ? barWords : btn} onClick={choose}
       aria-label={short && !image ? `Add a ${shot.mode === 'screenshot' ? 'screenshot' : 'logo'}` : undefined}>
       <Icon name="image" />
       <span>{image ? 'Replace' : short ? 'Add' : shot.mode === 'screenshot' ? 'Choose screenshot' : 'Choose logo'}</span>
@@ -190,7 +194,7 @@ export function ScreenshotTool() {
   );
   const shareButton = (
     <ShareButton label="Share picture" disabled={busy} make={async () => {
-      if (needsImage) { toast('Add a screenshot first'); return null; }
+      if (needsImage) { askForImage(); return null; }
       return [await makeFile()];
     }} />
   );
@@ -293,6 +297,7 @@ export function ScreenshotTool() {
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label={`Preview, ${size.w} by ${size.h}`}
                 className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+              {needsImage && <ChoosePicture w={pw} h={ph} what="a screenshot" wordsRef={wordsRef} onChoose={choose} />}
             </div>
           </>
         }

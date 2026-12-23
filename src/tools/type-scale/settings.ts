@@ -15,7 +15,7 @@ export type FontId = (typeof FONTS)[number]['id'];
 /** Running text and headings may each have a font. */
 export type Kind = 'text' | 'heading';
 
-export const VIEWS = [{ id: 'sizes', label: 'Sizes' }, { id: 'article', label: 'Article' }, { id: 'landing', label: 'Landing page' }, { id: 'app', label: 'App' }] as const;
+export const VIEWS = [{ id: 'sizes', label: 'Sizes' }, { id: 'article', label: 'Article' }, { id: 'landing', label: 'Landing' }, { id: 'app', label: 'App' }] as const;
 export type View = (typeof VIEWS)[number]['id'];
 
 export interface Settings extends Scale {

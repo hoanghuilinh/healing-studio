@@ -14,6 +14,8 @@ import { colourText } from '@/lib/tokens';
 import { barIcon, barWords, btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { scalePageBySlug } from '@/data/scale-pages';
 import { addRecent, loadRecent } from '@/state/recent';
+import { ColourInput } from '@/tools/color-converter/colour-input';
+import { readColour, toHex, type Colour } from '@/tools/color-converter/convert';
 import { paletteLink } from '@/tools/contrast-checker/link';
 import { RolesView } from './roles-view';
 import { colourCode, paletteOf } from './roles';
@@ -26,6 +28,17 @@ function fromLink(): Settings['colours'] | null {
   const m = location.hash.match(/^#c=([0-9a-f-]+)$/i);
   const hexes = m ? m[1].split('-').map(normaliseHex).filter((h): h is string => !!h) : [];
   return hexes.length ? hexes.slice(0, MAX_SCALES).map((hex) => ({ hex })) : null;
+}
+
+/** A colour as a scale keeps it. */
+const solid = (c: Colour) => toHex({ ...c, a: 1 });
+/** A code that ended up in the field for the name: #FF5500 or rgb(255 85 0), but not "tomato". */
+const codeIn = (text: string) => (/^#[0-9a-f]{6}$|^[a-z]+\(.+\)$/i.test(text.trim()) ? readColour(text) : null);
+
+/** The code of a colour, in any notation. What was typed stays for as long as it comes to the code that is kept. */
+function CodeField({ label, hex, onHex, onDone }: { label: string; hex: string; onHex: (hex: string) => void; onDone: (hex: string) => void }) {
+  const [typed, setTyped] = useState<Colour | null>(null);
+  return <ColourInput label={label} value={typed && solid(typed) === hex ? typed : readColour(hex)!} pick={false} onColour={(c) => { setTyped(c); onHex(solid(c)); }} onDone={(c) => onDone(solid(c))} />;
 }
 
 type Ground = 'white' | 'black' | '50' | '950';
@@ -82,23 +95,26 @@ export function ColorScaleTool() {
   const coloursPanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Colours</h2>
-      <ul className="flex flex-col gap-2" aria-label="Your colours">
+      <ul className="flex flex-col gap-4" aria-label="Your colours">
         {set.colours.map((c, i) => (
-          <li key={i} className="flex items-center gap-2">
+          <li key={i} className="flex items-start gap-2">
             <LazyPopover
               bring={picker} open={editing === i} onOpenChange={(o) => { setEditing(o ? i : null); if (!o) setRecent((r) => addRecent(r, c.hex)); }}
-              trigger={{ className: `size-9 flex-none rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)] ${focusRing}`, style: { background: c.hex }, 'aria-label': `Change ${scales[i].name}, ${c.hex}`, title: 'Change colour' }}
+              trigger={{ className: `size-11 flex-none rounded-xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)] ${focusRing}`, style: { background: c.hex }, 'aria-label': `Change ${scales[i].name}, ${c.hex}`, title: 'Change colour' }}
               side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour"
             >
               {({ ColorPicker }) => <ColorPicker name={scales[i].name} hex={c.hex} recent={recent} onChange={(hex) => { setPicked(i); setColour(i, { hex }); }} />}
             </LazyPopover>
-            <label className="flex h-9 min-w-0 flex-1 items-center rounded-full bg-muted px-3 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
-              <span className="sr-only">Name of colour {i + 1}</span>
-              <input className="w-full min-w-0 bg-transparent outline-none placeholder:text-foreground" value={c.name ?? ''} placeholder={scales[i].name} maxLength={24} spellCheck={false}
-                onChange={(e) => setColour(i, { name: e.target.value || undefined })} />
-            </label>
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <CodeField label={`Code of colour ${i + 1}, in any format`} hex={c.hex} onHex={(hex) => { setPicked(i); setColour(i, { hex }); }} onDone={(hex) => setRecent((r) => addRecent(r, hex))} />
+              <label className="flex h-9 items-center gap-3 rounded-full bg-muted px-4 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
+                <span className="flex-none text-xs text-muted-foreground">Name<span className="sr-only"> of colour {i + 1}</span></span>
+                <input className="w-full min-w-0 bg-transparent outline-none placeholder:text-foreground" value={c.name ?? ''} placeholder={scales[i].name} maxLength={24} spellCheck={false}
+                  onChange={(e) => { const code = codeIn(e.target.value); setColour(i, code ? { hex: solid(code), name: undefined } : { name: e.target.value || undefined }); }} />
+              </label>
+            </div>
             {set.colours.length > 1 && (
-              <button className={iconBtn} aria-label={`Remove ${scales[i].name}`} title="Remove" onClick={() => {
+              <button className={`${iconBtn} mt-1`} aria-label={`Remove ${scales[i].name}`} title="Remove" onClick={() => {
                 const before = set.colours;
                 setPicked(0);
                 update({ colours: before.filter((_, j) => j !== i) });

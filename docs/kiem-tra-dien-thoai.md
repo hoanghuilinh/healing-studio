@@ -16,21 +16,22 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 
 ## B. Ảnh của bạn và chia sẻ
 
-8. **Đưa ảnh vào:** Screenshot studio, bấm Add, chọn một ảnh trong Photos. Ảnh hiện trong khung, không bị xoay.
+8. **Đưa ảnh vào:** Screenshot studio, bấm Add, chọn một ảnh trong Photos. Ảnh hiện trong khung, không bị xoay. Tải lại trang, chạm vào giữa khung trống (*): cũng mở bảng chọn ảnh.
 9. **Chia sẻ (*):** bấm nút hình hộp có mũi tên lên. Bảng chia sẻ của máy mở. iPhone: chọn Save Image, ảnh vào Photos. Mở lại rồi đóng bảng: không có lời báo lỗi.
 10. **Hình nền (*):** Wallpapers, tab Sizes chỉ chọn sẵn This device, số đo đúng bằng màn hình máy. Chia sẻ, Save Image, đặt làm hình nền: không bị kéo giãn, không phải phóng.
 11. **Video (*):** Showcase video, Export video. Xong có thông báo kèm nút Share; lưu vào Photos phát được.
-12. **Mockup studio:** đổi lần lượt 10 cảnh. Thiết bị nghiêng vẽ đúng, không cảnh nào trống.
+12. **Mockup studio:** đổi lần lượt 10 cảnh. Thiết bị nghiêng vẽ đúng, không cảnh nào trống. Thêm một ảnh chụp màn hình của chính máy: chữ sát hai mép còn đủ (*).
 13. **UI sounds:** bấm Tap, Success, Error (iPhone: tắt chế độ im lặng). Nghe rõ, không lụp bụp.
 14. **Contrast checker (*):** chọn On a picture, thêm một ảnh trong Photos, kéo dòng chữ bằng ngón tay. Chữ theo tay, trang không cuộn, con số đổi theo.
 15. **Type scale (*):** tab Text, My font, Open a font file, chọn một file TTF hoặc OTF trong Tệp. Chữ mẫu đổi sang font đó; bấm vào ô tên font, màn hình không tự phóng to. Tab Export, chọn Picture: ảnh hiện ngay dưới, nhấn giữ thì lưu được, nút chia sẻ mở bảng của máy.
+16. **Sáng và tối cạnh nhau (*):** Frosted glass, vuốt ngang trên khung xem trước. Mẫu tối dừng gọn trong khung; vuốt dọc ở đó thì trang vẫn cuộn.
 
 ## C. Cả trang
 
-16. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
-17. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
-18. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
-19. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
+17. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
+18. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
+19. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
+20. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
 
 ## Kết quả
 

@@ -10,7 +10,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { glassPageBySlug } from '@/data/glass-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
-import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, btn, btnPrimary, samplePair } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
 import { DRAFT_KEY, GLASS_FORMATS, PRESETS, RANGES, filterOf, glassCode, isGlass, readingOf, surfaceOf, type Dial, type GlassFormat, type GlassSettings } from './glass';
@@ -39,10 +39,10 @@ function Sample({ set, dark, css }: { set: GlassSettings; dark: boolean; css: st
   };
   const title = dark ? 'Dark mode' : 'Light mode';
   return (
-    <div role="img" aria-label={`${title}: a bar and a player made of glass over a picture`} data-glass={dark ? 'dark' : 'light'} className="relative flex min-h-52 flex-1 sm:min-h-60 shrink-0 flex-col justify-between gap-6 overflow-hidden rounded-xl p-4 text-[0.8125rem] lg:p-6" style={{ background: css }}>
+    <div role="img" aria-label={`${title}: a bar and a player made of glass over a picture`} data-glass={dark ? 'dark' : 'light'} className="relative flex min-h-52 min-w-0 flex-col justify-between gap-6 overflow-hidden rounded-xl p-4 text-[0.8125rem] lg:p-6" style={{ background: css }}>
       <div className="flex items-center gap-4 px-4 py-2.5 font-medium" style={glass}>
         <span className="flex-1 text-sm font-semibold">{title}</span>
-        <span className="max-[20rem]:hidden">Albums</span><span>People</span>
+        <span className="max-[23rem]:hidden">Albums</span><span>People</span>
         <Icon name="search" />
       </div>
       <div className="flex w-full max-w-sm flex-col gap-3 self-center p-4" style={glass}>
@@ -140,12 +140,15 @@ export function GlassTool() {
       <ToolLayout
         canvas={
           <>
-            <div className="flex flex-wrap items-center gap-2">
-              <Chips label="Behind the glass" value={behind} onChange={setBehind} options={[...BEHIND, ...(picture ? [{ id: 'own' as const, label: 'Your picture' }] : [])]} />
-              <button className={btn} onClick={() => input.current?.click()}><Icon name="image" />{picture ? 'Change picture' : 'Try your picture'}</button>
+            {/* One line on a phone, where the glass needs the height: the pictures are swiped. */}
+            <div className="flex items-center gap-2 lg:flex-wrap">
+              <div className="max-lg:-m-1 max-lg:min-w-0 max-lg:overflow-x-auto max-lg:p-1 max-lg:[scrollbar-width:none] max-lg:*:w-max">
+                <Chips label="Behind the glass" value={behind} onChange={setBehind} options={[...(picture ? [{ id: 'own' as const, label: 'Your picture' }] : []), ...BEHIND]} />
+              </div>
+              <button className={btn} onClick={() => input.current?.click()}><Icon name="image" /><span><span className="max-md:sr-only side:sr-only">{picture ? 'Change' : 'Try your'} </span><span className="inline-block max-md:first-letter:uppercase side:first-letter:uppercase">picture</span></span></button>
               <input ref={input} type="file" accept={IMAGE_ACCEPT} className="hidden" aria-label="Picture to put behind the glass" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) take(file); }} />
             </div>
-            <div tabIndex={0} role="region" aria-label="Preview" className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-xl ${focusRing}`}>
+            <div tabIndex={0} role="region" aria-label="Preview" className={`${samplePair} lg:grid-cols-1`}>
               <Sample set={set} dark={false} css={css} />
               <Sample set={set} dark css={css} />
             </div>

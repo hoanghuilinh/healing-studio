@@ -62,7 +62,7 @@ export function drawDevice(kind: DeviceKind, colour: DeviceColour, pic: Picture 
   const screen = DEVICES[kind].screen;
   // Whole device size, in units where the screen is 1 wide.
   const dims: Record<DeviceKind, [number, number]> = {
-    phone: [1.08, 1.08 / screen + 0.08],
+    phone: [1.08, 1 / screen + 0.08],
     laptop: [1.36, 1 / screen + 0.16],
     tablet: [1.1, 1 / screen + 0.1],
     poster: [1.16, 1 / screen + 0.16],
