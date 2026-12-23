@@ -46,3 +46,15 @@ export const ON = {
 };
 
 export type Pair = Pick<Settings, 'ink' | 'ground'>;
+
+/** The page that reads codes: of 100 pictures of a kind, how many it reads, and how many each of the six does. Twelve codes of versions 1 to 24, made by another program (npm qrcode), each in 25 pictures of a kind that the reader was not tuned on. The names are those of e2e/photo.ts, which draws the samples. */
+export const SCAN_READ: { name: string; of: number; here: number; others: number[] }[] = [
+  { name: 'Out of focus', of: 300, here: 100, others: [0, 0, 0, 0, 0, 8] },
+  { name: 'Moved', of: 300, here: 100, others: [97, 71, 82, 56, 65, 93] },
+  { name: 'From the side', of: 300, here: 99, others: [73, 41, 53, 40, 39, 57] },
+  { name: 'Round a bottle', of: 300, here: 88, others: [69, 38, 29, 8, 2, 38] },
+  { name: 'Half in the shade', of: 300, here: 99, others: [50, 46, 65, 3, 23, 89] },
+  { name: 'In the dark', of: 300, here: 99, others: [100, 86, 86, 76, 69, 97] },
+  { name: 'A lamp shines in it', of: 300, here: 91, others: [84, 66, 75, 34, 37, 90] },
+  { name: 'Something lies on it', of: 300, here: 96, others: [85, 71, 74, 47, 55, 91] },
+];

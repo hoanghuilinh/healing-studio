@@ -29,4 +29,5 @@ export const STARTS: Record<string, Settings> = {
   'colored-qr-code': inLook('Sunset', PLAIN),
   'transparent-qr-code': inLook('Ink', { ...PLAIN, clear: true }),
   'svg-qr-code': inLook('Cobalt', PLAIN),
+  'qr-code-no-expiration': inLook('Forest', { ...PLAIN, words: { link: 'https://example.com/menu' } }),
 };

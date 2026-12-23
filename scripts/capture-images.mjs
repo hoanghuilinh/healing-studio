@@ -29,6 +29,8 @@
 //   public/og/shape-tool.jpg                 1200x630 share card for the waves and blobs, and one for each of its pages
 //   public/tools/qr-code.webp                1600x900 a card with a code, and four codes in different looks and colors (`npm run images -- qr-code`)
 //   public/og/qr-code-tool.jpg               1200x630 share card for the QR codes, and one for each of its pages
+//   public/tools/sample-codes.webp           1200x800 two codes on a wall, what the page that reads codes begins with (`npm run images -- qr-code`)
+//   public/tools/sample-shots.webp           1280x640 a code in eight bad pictures, taken by e2e/photo.ts
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
@@ -67,6 +69,16 @@ await mkdir('public/og', { recursive: true });
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+
+/** What the window of this page shows, as WebP. */
+const webp = async (p, file) => {
+  const png = (await p.screenshot()).toString('base64');
+  await writeFile(file, Buffer.from(await p.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/webp', 0.9).split(',')[1];
+  }, png), 'base64'));
+};
 
 const card = async (file, q) => {
   await page.goto(`${BASE}/capture?${new URLSearchParams(q)}`);
@@ -492,12 +504,7 @@ if (!only.length || only.includes('tools') || only.includes('color-converter')) 
   await lay({ colour: rows[0][1], ink: await inkOn(rows[0][1]), rows });
   await p.screenshot({ path: 'public/og/color-converter-tool.jpg', type: 'jpeg', quality: 90 });
   await p.setViewportSize({ width: 1600, height: 900 });
-  const png = (await p.screenshot()).toString('base64');
-  await writeFile('public/tools/color-converter.webp', Buffer.from(await p.evaluate(async (b64) => {
-    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-    return c.toDataURL('image/webp', 0.9).split(',')[1];
-  }, png), 'base64'));
+  await webp(p, 'public/tools/color-converter.webp');
 
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.goto(`${BASE}/tools/color-converter`);
@@ -545,12 +552,7 @@ if (!only.length || only.includes('tools') || only.includes('contrast-checker'))
   }
   const all = `<div style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr">${tiles.map((t) => tile(t, 8)).join('')}</div>`;
   await cover(all);
-  const png = (await p.screenshot()).toString('base64');
-  await writeFile('public/tools/contrast-checker.webp', Buffer.from(await p.evaluate(async (b64) => {
-    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-    return c.toDataURL('image/webp', 0.9).split(',')[1];
-  }, png), 'base64'));
+  await webp(p, 'public/tools/contrast-checker.webp');
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/contrast-checker-tool.jpg', type: 'jpeg', quality: 90 });
 
@@ -605,12 +607,7 @@ if (!only.length || only.includes('tools') || only.includes('type-scale')) {
   const five = rows.filter((r, i) => i % 2 === 0).slice(0, 5), top = five[0].size;
   const words = `<div style="display:flex;flex-direction:column;justify-content:center;gap:0.4vw;padding:0 5vw">${five.map((r) => `<div style="display:flex;align-items:baseline;gap:3vw"><span style="width:7vw;text-align:right;font-size:1.9vw;font-weight:500">${Math.round(r.size)}</span><span style="font-size:${(r.size / top) * 17}vw;line-height:1.12;font-weight:600;letter-spacing:${r.spacing / r.size - 0.01}em">Good type</span></div>`).join('')}</div>`;
   await cover(words);
-  const png = (await p.screenshot()).toString('base64');
-  await writeFile('public/tools/type-scale.webp', Buffer.from(await p.evaluate(async (b64) => {
-    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-    return c.toDataURL('image/webp', 0.9).split(',')[1];
-  }, png), 'base64'));
+  await webp(p, 'public/tools/type-scale.webp');
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/type-scale-tool.jpg', type: 'jpeg', quality: 90 });
 
@@ -627,22 +624,33 @@ if (!only.length || only.includes('tools') || only.includes('type-scale')) {
   await ctx.close();
 }
 
-/** Share cards for the pages of a tool. Each has pictures of others in its links, mostly of the next ones, which are drawn by their width, so that they can fill a card. */
+/**
+ * Lays the picture of a page over the whole window. Each page has those of others in its links, mostly of the next ones: it goes back from one
+ * to the one before until there is one that has it. They are drawn by their width, so that they can fill a card. `without`: parts of it to leave out.
+ */
+async function thumb(p, tool, slugs, slug, without) {
+  for (let back = 1; !(await p.locator(`[data-thumb="${slug}"]`).count()) && back < slugs.length; back++) await p.goto(`${BASE}/tools/${tool}/${slugs.at(slugs.indexOf(slug) - back)}`);
+  await p.locator(`[data-thumb="${slug}"]`).evaluate((thumb, without) => {
+    document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
+    const d = document.createElement('div');
+    d.id = 'cover';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99';
+    d.append(thumb.cloneNode(true));
+    if (without) d.querySelectorAll(without).forEach((e) => e.remove());
+    document.body.append(d);
+  }, without);
+  await p.waitForTimeout(300); // the photo in some of them
+}
+const slugsOf = async (p, tool) => {
+  await p.goto(`${BASE}/tools/${tool}`);
+  return p.locator(`a[href^="/tools/${tool}/"]`).evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop()));
+};
+/** Share cards for the pages of a tool. */
 async function thumbCards(p, tool) {
   await p.setViewportSize({ width: 1200, height: 630 });
-  await p.goto(`${BASE}/tools/${tool}`);
-  const slugs = await p.locator(`a[href^="/tools/${tool}/"]`).evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop()));
+  const slugs = await slugsOf(p, tool);
   for (const slug of slugs) {
-    for (let back = 1; !(await p.locator(`[data-thumb="${slug}"]`).count()) && back < slugs.length; back++) await p.goto(`${BASE}/tools/${tool}/${slugs.at(slugs.indexOf(slug) - back)}`);
-    await p.locator(`[data-thumb="${slug}"]`).evaluate((thumb) => {
-      document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
-      const d = document.createElement('div');
-      d.id = 'cover';
-      d.style.cssText = 'position:fixed;inset:0;z-index:99';
-      d.append(thumb.cloneNode(true));
-      document.body.append(d);
-    });
-    await p.waitForTimeout(300); // the photo in some of them
+    await thumb(p, tool, slugs, slug);
     await p.screenshot({ path: `public/og/${tool}-${slug}.jpg`, type: 'jpeg', quality: 90 });
   }
 }
@@ -668,12 +676,7 @@ if (!only.length || only.includes('tools') || only.includes('css-gradient')) {
     document.body.append(d);
   }, { ember, signal, lagoon, grape });
   await p.waitForTimeout(500);
-  const png = (await p.screenshot()).toString('base64');
-  await writeFile('public/tools/css-gradient.webp', Buffer.from(await p.evaluate(async (b64) => {
-    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-    return c.toDataURL('image/webp', 0.9).split(',')[1];
-  }, png), 'base64'));
+  await webp(p, 'public/tools/css-gradient.webp');
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/css-gradient-tool.jpg', type: 'jpeg', quality: 90 });
 
@@ -705,12 +708,7 @@ if (!only.length || only.includes('tools') || only.includes('shape')) {
     document.body.append(d);
   }, { wave, peaks, blob, line });
   await p.waitForTimeout(500);
-  const png = (await p.screenshot()).toString('base64');
-  await writeFile('public/tools/shape.webp', Buffer.from(await p.evaluate(async (b64) => {
-    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-    return c.toDataURL('image/webp', 0.9).split(',')[1];
-  }, png), 'base64'));
+  await webp(p, 'public/tools/shape.webp');
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/shape-tool.jpg', type: 'jpeg', quality: 90 });
   await thumbCards(p, 'shape');
@@ -748,14 +746,22 @@ if (!only.length || only.includes('tools') || only.includes('qr-code')) {
     document.body.append(d);
   }, codes);
   await p.waitForTimeout(300);
-  const png = (await p.screenshot()).toString('base64');
-  await writeFile('public/tools/qr-code.webp', Buffer.from(await p.evaluate(async (b64) => {
-    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-    return c.toDataURL('image/webp', 0.9).split(',')[1];
-  }, png), 'base64'));
+  await webp(p, 'public/tools/qr-code.webp');
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/qr-code-tool.jpg', type: 'jpeg', quality: 90 });
+  // What the page that reads codes begins with. When it changes, so do the numbers in src/data/qr-sample.ts, which the share card has frames from.
+  await p.setViewportSize({ width: 1200, height: 800 });
+  await thumb(p, 'qr-code', await slugsOf(p, 'qr-code'), 'qr-code-scanner', '[data-frames]');
+  await webp(p, 'public/tools/sample-codes.webp');
+  // And how bad a picture may be: one of each kind, taken by the camera of the tests. These two are TypeScript, which Node reads from 22.18 on.
+  const { SHOTS, chance, photo } = await import('../e2e/photo.ts'), { encode } = await import('../src/tools/qr-code/encode.ts');
+  const code = encode('https://example.com/menu', 'M'), side = 320, around = 0.15, seeds = [66, 40, 27, 53, 66, 27, 40, 14];
+  const shots = SHOTS.map(({ shot }, i) => photo(code, { ...shot(chance(seeds[i])), px: side / ((code.size + 8) * (1 + around * 2)), around }, i + 1));
+  await writeFile('public/tools/sample-shots.webp', Buffer.from(await p.evaluate(({ shots, side }) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = side * 4; c.height = side * 2;
+    shots.forEach((b64, i) => g.putImageData(new ImageData(Uint8ClampedArray.from(atob(b64), (x) => x.charCodeAt(0)), side, side), (i % 4) * side, Math.floor(i / 4) * side));
+    return c.toDataURL('image/webp', 0.75).split(',')[1];
+  }, { shots: shots.map((t) => Buffer.from(t.data).toString('base64')), side }), 'base64'));
   await thumbCards(p, 'qr-code');
   await ctx.close();
 }

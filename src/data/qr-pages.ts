@@ -263,6 +263,51 @@ export const QR_PAGES: PageCopy[] = [
       FREE,
     ],
   },
+  {
+    slug: 'qr-code-no-expiration', name: 'QR code without expiration', title: 'QR code generator with no expiration',
+    description: 'A QR code that never expires: your own address is in the squares, with no service in between that could switch it off. No account, no trial. Free.',
+    intro: 'Type your link and take the code. Your address itself is in the squares, so there is no trial that ends and nobody who can switch it off. It works for as long as your page does.',
+    uses: 'Anything printed: menus, packaging, signs, business cards, stickers, books.',
+    steps: [
+      'Type the link that the code opens. Take an address that you own and that will stay.',
+      'Choose a look and colors, and the size of the card if you want one.',
+      'Download the PNG or the SVG, or print it.',
+      'Scan it and look at the address that your phone shows: it is yours, letter by letter.',
+    ],
+    faq: [
+      { q: 'Do QR codes expire?', a: 'The squares do not. They are a text, like a printed address, and phones will read it in twenty years as they do today. What can end is what the text leads to: your page, or the address of a service that sends people on to it.' },
+      { q: 'Why did my old code stop working?', a: 'Probably it holds an address of the service that made it. Such a service can send people on to your page only while it wants to: many stop when a trial or a subscription ends. Read the code with our scanner, and you see whose address is in it.' },
+      { q: 'Can I change where it leads after it is printed?', a: 'Not in the code. But you can on your own site: put an address of yours in it, such as example.com/go/menu, and send people on from there. You can change that at any time and pay nobody for it. This page shows how.' },
+      { q: 'Can I see how many people scan it?', a: 'Yes, in the statistics of your own site. Add something to the link that only the code has, such as ?from=poster. The code itself counts nobody.' },
+      { q: 'Is there a limit to how often it can be scanned?', a: 'No. Nobody counts, so there is nothing to use up.' },
+      { q: 'What if Healing Studio closes one day?', a: 'Your codes go on working. They do not know this site: nothing of it is in them.' },
+      FREE,
+    ],
+  },
+  {
+    slug: 'qr-code-scanner', name: 'QR code scanner', title: 'QR code scanner for pictures and camera',
+    description: 'Read a QR code from a screenshot, a photo or your camera, and see what is in it before anything opens. Your picture stays on your device. No app. Free.',
+    intro: 'Choose a screenshot or a photo, paste one, or hold a code in front of your camera. You see what is in it, down to the whole address of a link, before anything is opened.',
+    uses: 'A code on the screen you are looking at, a photo that somebody sent, a sticker you do not trust, a code that your phone does not read.',
+    steps: [
+      'Press Choose a picture. On a phone you can take a photo right then. On a computer you can also drop a file on the page, or paste a screenshot.',
+      'Or press Use the camera and hold the code in front of it. It turns itself off as soon as it has read one.',
+      'Look at what the code does. In the name of a site the part that counts is in bold.',
+      'Open the link, copy what you need, or press Make it again for a sharp copy of the code.',
+    ],
+    faq: [
+      { q: 'How do I scan a code that is on the screen of my own phone?', a: 'Take a screenshot and choose it here. The code does not have to be cut out, and there may be several in one picture.' },
+      { q: 'Is my picture uploaded?', a: 'No. Your browser reads it in this page, and there is no server here that would take it. The same goes for the camera: its pictures are looked at and thrown away, and nothing is recorded.' },
+      { q: 'Can a QR code be dangerous?', a: 'A code is only a text, and reading it does nothing. What it leads to can be a trap: a page that looks like your bank, or one that wants the number of your card. So nothing is opened here by itself, and you see the whole address first.' },
+      { q: 'Why is my code not found?', a: 'Most often a corner is cut off, or the code is tiny in a large photo. All three corner squares have to be in the picture, whole. Cut the picture to the code and try again.' },
+      { q: 'How do I get the password out of a Wi-Fi code?', a: 'Read the code here and press the button beside the password. It stands in the code in plain letters, so a laptop without a camera gets online too, from a photo of the card.' },
+      { q: 'What does Make it again do?', a: 'It puts what was read into our QR code maker, as a fresh code with sharp edges, for print or a slide. Good when all you have is a blurred photo. Codes that are keys, such as those for sign-in apps, are left out: they should not be lying around twice.' },
+      { q: 'Does it read barcodes too?', a: 'No, only QR codes. The bars on goods, Data Matrix, Aztec and the small Micro QR codes are other kinds.' },
+      FREE,
+    ],
+  },
 ];
 
 export const qrPageBySlug = (slug: string) => QR_PAGES.find((p) => p.slug === slug);
+/** These two have a route of their own, so that no other page loads what they need: one reads codes instead of making them, one makes many at once. */
+export const SCANNER = qrPageBySlug('qr-code-scanner')!, BULK = qrPageBySlug('bulk-qr-code-generator')!;

@@ -29,13 +29,14 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 17. **CSS gradient (*):** kéo một chấm trên thanh màu bằng ngón tay: chấm đi theo, trang không cuộn. Chạm vào chấm: bảng màu mở ngay dưới thanh, vẫn thấy gradient. Kéo vòng tròn trên ảnh: hướng đổi theo. Trang `/tools/css-gradient/gradient-text` (*): chạm vòng màu, bảng màu của máy mở ra và chữ đổi theo.
 18. **Waves and blobs (*):** chọn Blob, tab Colors, Photo, thêm một ảnh trong Photos: ảnh nằm trong hình giọt. Tab Adjust, It moves: hình chảy đều, không giật. Đổi sang Section divider, It moves: ba lớp sóng trôi, chỗ nối không thấy vết. Trang `/tools/shape/css-blob` (*): kéo bốn chấm quanh hình bằng ngón tay, hình đổi theo mà trang không cuộn. Trang `/tools/shape/blob-image-mask` (*): Choose your photo, rồi Download the cut-out: ảnh PNG lưu được, quanh hình trong suốt.
 19. **QR codes (*):** mở `/tools/qr-code` trên máy tính, quét màn hình bằng máy ảnh của điện thoại: kiểu Soft, Liquid, Dots, Rings, rồi một mã có logo của bạn; ghi kiểu nào không nhận. Thử cả Wi-Fi (có mật khẩu thật), Contact và Event: máy hỏi vào mạng, lưu người, thêm lịch, chữ có dấu còn đúng. Rồi bật Card, bấm Print: cửa sổ in của điện thoại có đúng một trang với các tấm thẻ (không phải trang web), đóng lại thì trang vẫn như cũ. Có máy in thì in một tờ nhãn và đo thử: 40 × 50 mm. Trang `/tools/qr-code/whatsapp-qr-code` (*): gõ số của bạn, quét, WhatsApp mở đúng cuộc trò chuyện với câu chào có sẵn. Trang `/tools/qr-code/wifi-qr-code` (*): làm mã cho mạng nhà bạn ngay trên điện thoại, đưa cho máy khác quét. Trang `/tools/qr-code/transparent-qr-code` (*): bấm Your picture, chọn một ảnh trong Photos, chọn A white veil, quét bằng máy khác; kéo xuống phần chọn màu, mã vẫn ở trên cùng màn hình.
+20. **Quét mã (*):** mở `/tools/qr-code/qr-code-no-expiration`, kéo xuống More QR codes, bấm QR code scanner, rồi Use the camera: máy hỏi quyền (trang có thể tải lại một lần), giơ một mã trước máy ảnh, đọc xong thì chấm báo máy ảnh tắt. Bấm Choose a picture, chụp một mã hơi mờ và nghiêng, rồi chọn một ảnh chụp màn hình có mã. Với mã Wi-Fi: bấm Make it again, công cụ mở ra có sẵn tên mạng và mật khẩu.
 
 ## C. Cả trang
 
-20. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
-21. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
-22. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
-23. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
+21. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
+22. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
+23. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
+24. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
 
 ## Kết quả
 

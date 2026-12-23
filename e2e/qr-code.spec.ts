@@ -359,7 +359,7 @@ test('qr code tool: looks and colors, what they do to a scanner, and the button 
 test('qr code tool: a logo of your own is in both files, and is not kept', async ({ page }) => {
   const errors = pageErrors(page);
   await open(page);
-  const input = page.locator('input[type=file]'), logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 10" onload="alert(1)"><rect width="30" height="10" fill="#E11D48"/></svg>';
+  const input = page.getByLabel('Logo to use'), logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 10" onload="alert(1)"><rect width="30" height="10" fill="#E11D48"/></svg>';
   await input.setInputFiles({ name: 'mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(logo) });
   await expect(page.getByRole('group', { name: 'In the middle' }).getByRole('button', { name: 'Your logo' })).toHaveAttribute('aria-pressed', 'true');
   await expect(card(page).locator('image')).toHaveCount(1);

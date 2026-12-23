@@ -4,6 +4,32 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**QR codes: đọc mã từ ảnh và máy ảnh** (23/12), làm cùng trang quét mã và trang "không hết hạn".
+- *Bộ đọc của mình* (`src/tools/qr-code/read.ts`, chạy trong worker): tìm ba ô vuông góc, dựng lại góc nhìn, kéo lưới theo các dấu trong mã khi giấy cong, rồi sửa lỗi Reed-Solomon. Không dùng thư viện vì `zxing-wasm` nặng 958 kB và cần WebAssembly (CSP không cho), còn `jsqr` và `qr` đọc kém hẳn ảnh xấu. `BarcodeDetector` của trình duyệt không có ở Safari, Firefox và Chrome trên Windows.
+- *Đo trên 3.600 ảnh mới* (mười hai mã từ phiên bản 1 tới 24 do thư viện `qrcode` vẽ, mỗi loại ảnh 300 tấm, hạt giống ngẫu nhiên chưa dùng lúc chỉnh). Phần trăm đọc được:
+
+  | Loại ảnh | Của mình | ZXing | jsQR | ZBar | OpenCV | Aruco | WeChat |
+  |---|---|---|---|---|---|---|---|
+  | Bình thường | 100,0 | 100,0 | 63,0 | 81,3 | 64,0 | 67,3 | 95,0 |
+  | Nhỏ (2,2 điểm ảnh một ô) | 100,0 | 93,3 | 20,3 | 53,7 | 3,3 | 0,3 | 85,3 |
+  | Ngoài nét | 100,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 8,0 |
+  | Rung tay | 100,0 | 97,3 | 71,0 | 81,7 | 56,0 | 65,0 | 93,0 |
+  | Chụp nghiêng (tới 48°) | 99,0 | 73,3 | 41,3 | 53,3 | 40,0 | 39,3 | 56,7 |
+  | Nhỏ, nghiêng, mờ, nhiễu cùng lúc | 99,0 | 21,0 | 1,7 | 11,7 | 0,0 | 0,0 | 29,0 |
+  | Quanh thân chai | 88,0 | 69,3 | 38,3 | 28,7 | 7,7 | 1,7 | 38,3 |
+  | Bóng gắt cắt ngang | 99,3 | 50,3 | 46,0 | 65,0 | 3,0 | 22,7 | 89,0 |
+  | Chụp tối | 99,7 | 100,0 | 86,0 | 85,7 | 75,7 | 68,7 | 96,7 |
+  | Đèn chói một chỗ | 91,0 | 84,0 | 66,3 | 75,0 | 34,0 | 37,3 | 89,7 |
+  | Bị che một góc | 96,0 | 85,0 | 71,3 | 74,3 | 47,3 | 55,3 | 91,0 |
+  | Giấy nhăn thành sóng | 27,7 | 2,7 | 1,7 | 0,3 | 0,0 | 0,0 | 1,0 |
+
+  Không ảnh nào bị đọc ra chữ sai. Thêm 5.184 ảnh của các kiểu, màu và logo trong công cụ: đọc hết. 85 ảnh thật lấy từ bộ test của các dự án khác: 81 tấm có ít nhất một bộ đọc đọc được thì đọc đủ 81.
+- *Bốn cách nhìn* (`PASSES`): một ảnh không đọc được thì nhìn lại bằng cách khác. Thứ tự và con số là kết quả đo từng cách một; cách thứ hai (bỏ bóng, mỗi chỗ so với chỗ sáng nhất quanh nó) đưa ảnh có bóng gắt từ 90 lên 99, cách không làm nét cần cho ảnh tối. Ảnh không có mã thì xem hết mọi cách, khoảng 1,5 giây trên máy cloud, tối đa 8 giây.
+- *Nói trước khi mở* (`meaning.ts`, `link-notes.ts`): mã Wi-Fi, danh bạ, lịch, WhatsApp, chuyển khoản, khoá đăng nhập... được tách ra từng dòng. Với link: phần nào của tên miền là chủ thật (in đậm), chữ giả chữ, `@` trong địa chỉ, link rút gọn, địa chỉ số, file cài đặt. Khoá (mã đăng nhập hai bước, eSIM, Matter) bị che và không bao giờ được vẽ lại.
+- *From another code* trong công cụ: chọn ảnh một mã có sẵn, nội dung điền vào đúng loại (Wi-Fi có cả mật khẩu, mật khẩu vẫn chỉ ở `useState`), undo trả lại bản cũ. Cả bộ đọc lẫn phần này chỉ tải khi bấm: công cụ nặng thêm 1 KB.
+- *Máy ảnh* bật khi bấm nút, tắt ngay khi đọc xong, khi rời trang hay khi thả ảnh vào. Ảnh từ máy ảnh đọc một cách nhìn (nhanh), ảnh người dùng chọn thì đọc cả bốn, và khung hình của máy ảnh không bao giờ chen vào một ảnh đang đọc. Quyền chỉ mở ở trang quét mã. Chromium giữ quyền của trang đầu tiên trong tab, nên ai vào bằng link trong site thì trang tự tải lại một lần rồi mở máy ảnh luôn.
+- Test: `e2e/qr-read.spec.ts` (mọi phiên bản, mã do hai chương trình khác viết, ảnh chụp giả lập từ `e2e/photo.ts`, mã hỏng không bao giờ đọc ra chữ sai), `e2e/qr-meaning.spec.ts`, `e2e/qr-scan.spec.ts` (chọn, thả, dán, máy ảnh giả ở cả ba trình duyệt).
+
 **QR codes: nền trắng trong mờ, SVG ghi cỡ in** (23/12), làm cùng bốn trang về kiểu dáng của mã.
 - *Behind the squares* có ba lựa chọn: Background, See-through (một lớp trắng nhìn xuyên được, `Settings.veil` 30% đến 90%), Nothing. Người ta muốn đặt mã lên ảnh mà không che ảnh bằng một ô trắng, còn bỏ hẳn nền thì gần như không máy nào đọc.
 - *Đo trên 47 loại nền,* cùng cách với lần đo các kiểu: trên ảnh phong cảnh, không nền còn 19 trên 100, lớp trắng 60% đọc như trên giấy; hoạ tiết rối dưới 40% còn 15, dưới 80% đọc như trên giấy. Từ đó ra luật: lớp trắng phải làm cho chỗ tối nhất sáng ít nhất 0,6 (`veil.ts`), mặc định 70%.
@@ -181,6 +207,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Công cụ gradient cũng cất bản nháp** (22/12): mở link chia sẻ hoặc một kiểu từ `/gradients` đè lên việc đã làm thì bản cũ vào Saved với tên "Before · <kiểu>", và Undo dùng được. Saved đọc lại bộ nhớ trước khi ghi (nhiều tab), và báo khi bộ nhớ đầy.
 
 ## Trang cho người tìm trên Google
+
+**Trang quét mã và trang "không hết hạn"** (23/12): `qr-code-scanner`, `qr-code-no-expiration`.
+- *Trang quét* mở ra với một ảnh mẫu có hai mã đã đọc sẵn (một mã Wi-Fi, một mã trên cột đỗ xe dẫn tới trang giả), nên thấy ngay nó làm gì. Test đọc lại đúng ảnh đó rồi so với chữ có sẵn trong HTML. Tám ảnh xấu ở mục "How bad the picture may be" vẽ bằng `e2e/photo.ts`, con số ở `SCAN_READ`.
+- *Trang "không hết hạn"* nói vì sao có mã ngừng chạy (mã động trỏ tới địa chỉ của dịch vụ), bốn dịch vụ tự nói gì về việc đó (có link), cách nhìn địa chỉ để biết mình đang có loại nào, và sáu cách tự chuyển hướng trên hosting của mình để đổi đích mà không cần dịch vụ.
+- *Nhẹ:* trang quét chỉ thêm 22 KB vì nó có route riêng, không tải phần làm mã. Trang bulk cũng có route riêng: từ 65 còn 59 KB. Trước đó mọi trang dưới `[slug]` đều tải danh sách các phần làm mã, thêm một trang là các trang khác nặng theo.
 
 **Bốn trang về kiểu dáng của mã QR** (23/12): `custom-qr-code`, `colored-qr-code`, `transparent-qr-code`, `svg-qr-code`. Các trang khác chỉ cho chọn kiểu; ở đây mỗi kiểu, mỗi cặp màu, mỗi loại nền có ghi đo được bao nhiêu trên 100. Phần giữa trang ở `src/components/qr-styles.tsx` (tám trang trước nay ở `qr-kinds.tsx`), con số ở `src/data/qr-measured.ts` kèm cách đo; test so từng con số trong câu chữ với file đó.
 - *Màu:* hai ảnh nhỏ cho thấy điện thoại và máy quét ánh sáng đỏ ở quầy thấy gì. Chênh lệch sáng từ 35 trên 100 trở lên thì không mất gì; đỏ trên lục chênh gần 0 nên chỉ 3 trên 100 đọc được. Vàng làm nền thì 95, vàng làm ô thì 70.

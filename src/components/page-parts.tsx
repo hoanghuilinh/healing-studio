@@ -66,11 +66,11 @@ export function Case({ title, text, wrong, right, labels = ['Wrong', 'Right'], c
     </li>
   );
 }
-/** One way to do something: how it looks, a few words, and what to write. */
-export function Sample({ title, text, code, className = 'h-40 bg-white text-[#17141F]', children }: { title: string; text: string; code: string; className?: string; children: ReactNode }) {
+/** One way to do something: how it looks, where there is something to see, a few words, and what to write. */
+export function Sample({ title, text, code, className = 'h-40 bg-white text-[#17141F]', children }: { title: string; text: string; code: string; className?: string; children?: ReactNode }) {
   return (
-    <li className={`${box} row-span-4`}>
-      <div aria-hidden="true" className={`relative overflow-clip rounded-lg ${edge} ${className}`}>{children}</div>
+    <li className={`${box} ${children ? 'row-span-4' : 'row-span-3'}`}>
+      {children && <div aria-hidden="true" className={`relative overflow-clip rounded-lg ${edge} ${className}`}>{children}</div>}
       <h3 className="font-semibold tracking-tight">{title}</h3>
       <p className="text-sm text-muted-foreground">{text}</p>
       <Code label={`${title}: the code`} className="max-h-80">{code}</Code>
