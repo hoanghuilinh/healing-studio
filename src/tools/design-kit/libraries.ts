@@ -1,5 +1,5 @@
-// The kit under the names component libraries read: shadcn/ui, daisyUI and Bootstrap. It comes with
-// the first file somebody asks for, not with the tool.
+// The kit under the names component libraries read: shadcn/ui, daisyUI and Bootstrap. Material UI and
+// Mantine, which take an object, are in react-themes.ts. Both come with the files, not with the tool.
 import { hexToLab, hexToRgb, labToHex, type Lab } from '@/engine/color';
 import { modes } from '@/lib/dark-mode';
 import { colourText } from '@/lib/tokens';
@@ -9,12 +9,13 @@ import { shadowVars } from '@/tools/shadow/shadow';
 import { storyOf, typeCss } from '@/tools/type-scale/export';
 import { corner, type Kit } from './kit';
 
-type Mode = 'light' | 'dark';
+export type Mode = 'light' | 'dark';
 
-const between = (a: string, b: string) => { const other = hexToLab(b); return labToHex(hexToLab(a).map((v, i) => (v + other[i]) / 2) as Lab); };
+/** The colour halfway between two. */
+export const between = (a: string, b: string) => { const other = hexToLab(b); return labToHex(hexToLab(a).map((v, i) => (v + other[i]) / 2) as Lab); };
 
 /** What the libraries draw from: the kit's roles, and the steps of its scales, in one mode. */
-function coloursOf(kit: Kit) {
+export function coloursOf(kit: Kit) {
   const p = paletteOf(kit.colour), text = (hex: string) => colourText(hex, kit.colour.notation);
   const grey = p.scales.length - 1;
   return {

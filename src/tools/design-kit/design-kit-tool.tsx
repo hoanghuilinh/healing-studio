@@ -79,7 +79,9 @@ export function DesignKitTool() {
   const code = useMemo(() => write?.kitCode(kit, f.id) ?? '', [write, kit, f.id]);
   /** A font of the person's own that this device does not have. Files opened in Type scale are not kept. */
   const missing = useMemo(() => kit.type && (['text', 'heading'] as const).map((k) => fontOf(kit.type!, k)).find((f) => f.id === 'own' && f.name && !onDevice(f.name))?.name, [kit.type]);
-  const light = useMemo(() => kitVars(kit, false), [kit]), dark = useMemo(() => kitVars(kit, true), [kit]);
+  /** One library has main buttons of its own in dark mode, and the sample shows them. */
+  const theirs = f.id === 'mantine' && write;
+  const light = useMemo(() => kitVars(kit, false), [kit]), dark = useMemo(() => (theirs ? theirs.shownVars(kit, true, 'mantine') : kitVars(kit, true)), [kit, theirs]);
   /** What there is to choose from: the person's own first, once they have made it. */
   const mine = <T extends { id: string; label: string }>(made: unknown, list: readonly T[]) => [...(made ? [{ id: 'own', label: 'Yours' }] : []), ...list.map(({ id, label }) => ({ id, label }))];
   const main = COLOURS.some((c) => c.id === now.colour) ? light['--primary'] : kit.colour.colours[0].hex;

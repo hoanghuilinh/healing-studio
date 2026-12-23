@@ -118,6 +118,7 @@ test('design kit pages: the color typed there is in the file, the copy, and the 
     ['shadcn-theme-generator', 'design-kit.shadcn.css', 'shadcn/ui', '#ffc83d', '#FFC83D'], ['tailwind-theme-generator', 'design-kit.tailwind.css', 'Tailwind', 'rgb(30 58 138)', '#1E3A8A'],
     ['css-design-tokens', 'design-kit.css', 'CSS', 'teal-700', '#00786F'], ['design-md-generator', 'DESIGN.md', 'AI guide', '#3B82F6', '#3B82F6'],
     ['daisyui-theme-generator', 'design-kit.daisyui.css', 'daisyUI', 'hsl(330 81% 40%)', '#B91366'], ['bootstrap-theme-generator', 'design-kit.bootstrap.css', 'Bootstrap', 'gold', '#FFD700'],
+    ['mui-theme-generator', 'design-kit.mui.ts', 'Material UI', 'yellow', '#FFFF00'], ['mantine-theme-generator', 'design-kit.mantine.ts', 'Mantine', '#0f766e', '#0F766E'],
   ] as const) {
     await page.goto(`/tools/design-kit/${slug}`);
     const shown = page.getByRole('region', { name: file, exact: true }), look = KIT_PAGES.find((p) => p.slug === slug)!;

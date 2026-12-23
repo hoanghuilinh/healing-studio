@@ -32,9 +32,9 @@ export function KitProvider({ first, children, ...start }: Start & { first: Made
     const next = { ...chosen, ...patch };
     setChosen(next);
     try {
-      const { NOTHING, kitCode, kitOf, kitVars } = await maker();
+      const { NOTHING, kitCode, kitOf, shownVars } = await maker();
       const kit = kitOf({ ...start.look, ...next, colour: next.colour ?? start.look.colour }, NOTHING);
-      setMade({ light: kitVars(kit, false), dark: kitVars(kit, true), code: kitCode(kit, start.format), of: next });
+      setMade({ light: shownVars(kit, false, start.format), dark: shownVars(kit, true, start.format), code: kitCode(kit, start.format), of: next });
       setFailed('');
     } catch (e) {
       setFailed(whyFailed(e, 'The colors could not be worked out. Reload the page.'));
@@ -114,9 +114,14 @@ export function KitLink({ className, children }: { className: string; children: 
 /** The colors of the file by their names there, light beside dark, each under the text that goes on it. */
 export function KitNames({ names }: { names: [name: string, text: string][] }) {
   const { code } = useKit().made;
-  /** In light and in dark. What is the same in both is in the file once, and a role may stand for the step of a scale. */
+  /**
+   * In light and in dark. What is the same in both is in the file once, and a role may stand for the step of a scale.
+   * In a theme that is an object, primary.main is `primary: { main: '#…' }`.
+   */
   const both = (name: string): string[] => {
-    const all = [...code.matchAll(new RegExp(`--${name}: ([^;]+);`, 'g'))].map((m) => { const step = /^var\(--([\w-]+)\)$/.exec(m[1]); return step ? both(step[1])[0] : m[1]; });
+    const [group, key] = name.split('.');
+    const all = [...code.matchAll(new RegExp(key ? `\\b${group}: {[^}]*\\b${key}: '([^']+)'` : `(?:--${name}: ([^;]+);|\\b${name}: '([^']+)')`, 'g'))]
+      .map((m) => { const value = m[1] ?? m[2], step = /^var\(--([\w-]+)\)$/.exec(value); return step ? both(step[1])[0] : value; });
     return [all[0], all[1] ?? all[0]];
   };
   return (
@@ -129,6 +134,24 @@ export function KitNames({ names }: { names: [name: string, text: string][] }) {
               {[0, 1].map((i) => <span key={i} className="grid place-items-center" style={{ background: back[i], color: on ? on[i] : undefined }}>{on && 'Aa'}</span>)}
             </span>
             <span className="truncate font-mono text-xs">{name.replace(/^(bs|color)-/, '')}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** For a file of scales, ten shades each. One that this color does not need is left out. */
+export function KitScales({ scales }: { scales: [name: string, label: string][] }) {
+  const { code } = useKit().made;
+  return (
+    <ul className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+      {scales.map(([name, label]) => {
+        const shades = new RegExp(`\\b${name}(?:: | = colorsTuple\\()\\[([^\\]]+)`).exec(code)?.[1].match(/#\w{6}/g);
+        return shades && (
+          <li key={name} className="flex min-w-0 flex-col gap-1.5">
+            <span aria-hidden="true" className="grid h-12 grid-cols-10 overflow-clip rounded-xl border border-border">{shades.map((c, i) => <Bar key={i} style={{ background: c }} />)}</span>
+            <span className="truncate font-mono text-xs">{label}</span>
           </li>
         );
       })}

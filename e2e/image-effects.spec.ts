@@ -36,12 +36,12 @@ test('image effects: a picture, a duotone, halftone; export keeps the size, or s
   const png = Buffer.concat(await (await file.createReadStream()).toArray());
   expect([file.suggestedFilename(), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['beach-day-effects.png', 1200, 800]);
 
-  // The duotone's dark colour is in the picture: read one pixel back from the preview.
-  const corner = await page.evaluate(() => {
+  // The duotone's dark colour is in the picture: read one pixel back from the preview, which a worker may still be drawing.
+  await expect.poll(() => page.evaluate(() => {
     const c = document.querySelector('canvas[aria-label="Preview with effects"]') as HTMLCanvasElement;
-    return Array.from(c.getContext('2d')!.getImageData(2, Math.floor(c.height / 2), 1, 1).data.slice(0, 3));
-  });
-  expect(corner[1]).toBeGreaterThan(corner[0]); // ink and lime: green leads red in the shadows too
+    const [red, green] = c.getContext('2d')!.getImageData(2, Math.floor(c.height / 2), 1, 1).data;
+    return green - red;
+  })).toBeGreaterThan(0); // ink and lime: green leads red in the shadows too
 
   await page.getByRole('group', { name: 'Longest side' }).getByRole('button', { name: '1080px' }).click();
   const [small] = await Promise.all([page.waitForEvent('download'), download(page).click()]);
@@ -142,7 +142,9 @@ test('image effects: drawn in a worker so that the page goes on answering, and t
     await expect(page.getByText('a, 600×300.')).toBeVisible();
     for (const name of ['Blur', 'Colour split', 'Halftone']) { await page.getByRole('slider', { name }).focus(); for (const key of ['Home', 'Shift+ArrowRight', 'Shift+ArrowRight']) await page.keyboard.press(key); }
     const [file] = await Promise.all([page.waitForEvent('download'), download(page).click()]);
-    await page.waitForTimeout(500); // the preview of the last step
+    // The preview of the last step: it stays the same.
+    let last = '';
+    await expect.poll(async () => { const before = last; last = await page.evaluate(() => document.querySelector<HTMLCanvasElement>('canvas[aria-label="Preview with effects"]')!.toDataURL()); return last === before; }, { intervals: [400] }).toBe(true);
     const b64 = Buffer.concat(await (await file.createReadStream()).toArray()).toString('base64');
     return page.evaluate(async (data) => {
       const img = new Image();
