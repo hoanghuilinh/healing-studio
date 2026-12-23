@@ -90,6 +90,21 @@ for (const tool of ['showcase-video', 'logo-intro', 'mockup', 'wallpaper', 'app-
   });
 }
 
+test('mockup: while the code of a background is missing, the devices still follow the other settings', async ({ page }) => {
+  const away = await cut(page);
+  await page.goto('/tools/mockup');
+  await expect(background(page, /^Melt/)).toBeVisible();
+  await page.waitForTimeout(1500);
+  away(true);
+  await background(page, /^Melt/).click();
+  await says(page, /did not load/);
+  await page.waitForTimeout(500);
+  const before = await small(page);
+  await page.getByRole('slider', { name: 'Tilt' }).focus();
+  await page.keyboard.press('End');
+  await expect.poll(async () => apart(before, await small(page))).toBeGreaterThan(2);
+});
+
 test('your own Melt gradient is a picture of itself in the background list', async ({ page }) => {
   await page.goto('/tools/gradient?style=melt');
   await expect(page.getByRole('heading', { name: 'Style' })).toBeVisible();

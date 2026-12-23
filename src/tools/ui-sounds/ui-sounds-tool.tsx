@@ -15,7 +15,7 @@ import { useDraft } from '@/state/draft';
 import { barIcon, btn, btnPrimary, focusRing } from '@/lib/ui';
 import { saveBlob } from '@/lib/save';
 import { playSounds, stopSounds } from './play';
-import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, RATE, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, outline, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
+import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, lengthOf, notesOf, outline, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
 
 /** Sounds in a row, as a person would hear them. */
 const STORIES: { id: string; label: string; steps: [SoundId, number][] }[] = [
@@ -40,7 +40,7 @@ export function UiSoundsTool() {
 
   const update = (patch: Partial<SoundSettings>) => setSet((s) => ({ ...s, ...patch }));
   const tweak = (patch: NonNullable<SoundSettings['tweaks'][SoundId]>) => update({ tweaks: { ...set.tweaks, [picked]: { ...set.tweaks[picked], ...patch } } });
-  const lines = useMemo(() => Object.fromEntries(SOUNDS.map((x) => [x.id, outline(soundOf(set, x.id))])), [set]);
+  const lines = useMemo(() => Object.fromEntries(SOUNDS.map((x) => [x.id, outline(set, x.id)])), [set]);
 
   /** Plays sounds and lights up the tile of each as it sounds. */
   const play = (steps: [SoundId, number][], s = set) => {
@@ -91,7 +91,7 @@ export function UiSoundsTool() {
   const soundPanel = (
     <div className="flex flex-col gap-5">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Sound</h2>
-      <p className="text-sm"><strong className="font-semibold">{sound.name}</strong><span className="block text-xs text-muted-foreground">{sound.use}. {Math.round((soundOf(set, picked).length / RATE) * 1000)} ms.</span></p>
+      <p className="text-sm"><strong className="font-semibold">{sound.name}</strong><span className="block text-xs text-muted-foreground">{sound.use}. {lengthOf(notesOf(set, picked))} ms.</span></p>
       <Slider steps={SHIFT * 2} label="Higher or lower" value={((change.shift ?? 0) + SHIFT) / (SHIFT * 2)} format={() => `${(change.shift ?? 0) > 0 ? '+' : ''}${change.shift ?? 0} semitones`} defaultValue={0.5} onChange={(v) => tweak({ shift: Math.round(v * SHIFT * 2) - SHIFT })} />
       <Check checked={!change.off} onChange={(on) => tweak({ off: !on })} title="In the export">Leave out sounds your interface does not need. Fewer is better.</Check>
       <div className="flex flex-wrap gap-2">

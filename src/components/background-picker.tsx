@@ -1,12 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { renderThumb } from '@/engine/renderer';
 import type { Background } from '@/lib/backgrounds';
 import type { PatternBackground } from '@/lib/pattern-backgrounds';
 import { useStyleReady } from '@/state/style-ready';
-import { tileUrl } from '@/tools/pattern/pattern';
+import { patternById, tileUrl, type PatternSettings } from '@/tools/pattern/pattern';
 import { chip, focusRing } from '@/lib/ui';
 
 /**
@@ -65,12 +65,25 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
   );
 }
 
-function PatternThumb({ bg, on }: { bg: PatternBackground; on: boolean }) {
-  const [style] = useState(() => {
-    const { url, w, h } = tileUrl(bg.pattern);
-    return { backgroundImage: `url("${url}")`, backgroundSize: `${w / 2}px ${h / 2}px` };
-  });
-  return <span aria-hidden="true" style={style} className={`block aspect-video w-full rounded-lg ${on ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />;
+/** The tiles drawn so far: the list is opened again and again. */
+const tiles = new WeakMap<PatternSettings, { backgroundImage: string; backgroundSize: string }>();
+function tileOf(pattern: PatternSettings) {
+  const known = tiles.get(pattern);
+  if (known) return known;
+  const { url, w, h } = tileUrl(pattern), style = { backgroundImage: `url("${url}")`, backgroundSize: `${w / 2}px ${h / 2}px` };
+  tiles.set(pattern, style);
+  return style;
+}
+
+/** Textures are made dot by dot: each is drawn on its own once the list is there, so that a slow phone opens it at once. */
+function PatternThumb({ bg: { pattern }, on }: { bg: PatternBackground; on: boolean }) {
+  const [style, setStyle] = useState(() => (tiles.has(pattern) || patternById(pattern.id).kind !== 'texture' ? tileOf(pattern) : null));
+  useEffect(() => {
+    if (style) return;
+    const turn = setTimeout(() => setStyle(tileOf(pattern)));
+    return () => clearTimeout(turn);
+  }, [pattern, style]);
+  return <span aria-hidden="true" style={style ?? { background: pattern.ground }} className={`block aspect-video w-full rounded-lg ${on ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />;
 }
 
 /** The gradient-tool draft has no picture on disk: draw a small one, once its style can be drawn. */

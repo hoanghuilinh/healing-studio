@@ -19,8 +19,9 @@ import { useSample } from '@/lib/sample';
 import { useDraft } from '@/state/draft';
 import { barIcon, barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, useImageDrop, type LoadedImage } from '@/lib/upload';
-import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
-import { DUOTONES, MAX_MAP, OWN, applyEffects, defaultEffects, duoOf, isEffects, mapOf, type Effects } from './effects';
+import { fileSlug, saveBlob } from '@/lib/save';
+import { fileOf, pictureAt, preview } from './draw';
+import { DUOTONES, MAX_MAP, OWN, defaultEffects, duoOf, isEffects, mapOf, type Effects } from './effects';
 
 const DRAFT_KEY = toolKey('image-effects', 'draft');
 const PREVIEW_MAX = 1200;
@@ -85,16 +86,12 @@ export function ImageEffectsTool() {
 
   const source = useMemo(() => (picture ? { image: picture.image as CanvasImageSource, w: picture.width, h: picture.height }
     : sample ? { image: sample as CanvasImageSource, w: sample.naturalWidth, h: sample.naturalHeight } : null), [picture, sample]);
-  const k = source ? Math.min(1, PREVIEW_MAX / Math.max(source.w, source.h)) : 1;
-  const pw = source ? Math.round(source.w * k) : 800, ph = source ? Math.round(source.h * k) : 500;
-
-  useEffect(() => {
-    const c = canvasRef.current;
-    if (!c || !source) return;
-    c.width = pw;
-    c.height = ph;
-    c.getContext('2d')!.drawImage(applyEffects(source.image, pw, ph, fx), 0, 0);
-  }, [fx, source, pw, ph]);
+  const small = useMemo(() => {
+    if (!source) return null;
+    const k = Math.min(1, PREVIEW_MAX / Math.max(source.w, source.h));
+    return pictureAt(source.image, Math.max(1, Math.round(source.w * k)), Math.max(1, Math.round(source.h * k)));
+  }, [source]);
+  useEffect(() => { if (small && canvasRef.current) void preview(canvasRef.current, small, fx); }, [fx, small]);
 
   const takeFile = useCallback(async (file: File) => {
     try {
@@ -107,20 +104,11 @@ export function ImageEffectsTool() {
   }, []);
   useImageDrop(takeFile, setDragging);
 
-  const renderFull = async (type: ImageType) => {
+  /** The whole picture as a file, its longest side at most `most` pixels. */
+  const renderFull = async (type: ImageType, most = maxSize || 6000) => {
     if (!source) throw new Error('no picture');
-    const s = maxSize ? Math.min(1, maxSize / Math.max(source.w, source.h)) : Math.min(1, 6000 / Math.max(source.w, source.h));
-    const w = Math.round(source.w * s), h = Math.round(source.h * s);
-    let c = applyEffects(source.image, w, h, fx);
-    if (type === 'image/jpeg') {
-      const flat = document.createElement('canvas');
-      flat.width = w; flat.height = h;
-      const g = flat.getContext('2d')!;
-      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.drawImage(c, 0, 0);
-      c = flat;
-    }
-    const blob = await canvasBlob(c, type);
-    return { blob, w, h };
+    const s = Math.min(1, most / Math.max(source.w, source.h)), w = Math.max(1, Math.round(source.w * s)), h = Math.max(1, Math.round(source.h * s));
+    return { blob: await fileOf(pictureAt(source.image, w, h), fx, type), w, h };
   };
   const baseName = () => fileSlug(picture?.name ?? 'sample', 'image');
 
@@ -150,9 +138,7 @@ export function ImageEffectsTool() {
     if (!source) return;
     setBusy(true);
     try {
-      const s = Math.min(1, 2048 / Math.max(source.w, source.h));
-      const c = applyEffects(source.image, Math.round(source.w * s), Math.round(source.h * s), fx);
-      const blob = await canvasBlob(c);
+      const { blob } = await renderFull('image/png', 2048);
       if (!(await handOffImage(blob, `${baseName()}-effects.png`))) { toast('The picture is too large to pass on. Download it instead.'); return; }
       // A full load: the screenshot studio reads ?from= when it starts.
       window.location.assign(new URL('/tools/screenshot?from=image-effects', window.location.href));
@@ -310,7 +296,7 @@ export function ImageEffectsTool() {
               {source && <span className="text-[0.8125rem] text-muted-foreground tabular-nums">{source.w}×{source.h}</span>}
             </p>
             <div className="relative min-h-0 flex-1">
-              <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Preview with effects"
+              <canvas ref={canvasRef} width={800} height={500} role="img" aria-label="Preview with effects"
                 className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
             </div>
           </>

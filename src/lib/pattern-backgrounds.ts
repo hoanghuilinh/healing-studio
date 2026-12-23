@@ -72,13 +72,14 @@ export function drawStill(bg: StillBackground, w: number, h: number, { soft = 1,
 
 /**
  * Draws a preview's background and hands it to `show`. When its drawing code could not be fetched,
- * it says so, and draws once that has arrived. Returns how to stop, for an effect.
+ * it says so and shows null, and draws once that has arrived. Returns how to stop, for an effect.
  */
-export function drawPreview<T>(draw: () => Promise<T>, show: (drawn: T) => void): () => void {
+export function drawPreview<T>(draw: () => Promise<T>, show: (drawn: T | null) => void): () => void {
   let live = true, stop = () => {};
   const go = () => draw().then((drawn) => { if (live) show(drawn); });
   go().catch((e) => {
     if (!live) return;
+    show(null);
     toast(whyFailed(e, 'The background could not be drawn', 'You are offline. This background shows once you are connected.'), { id: 'background' });
     if (notLoaded(e)) stop = whenProPaint(() => { go().catch(() => undefined); });
   });

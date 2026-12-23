@@ -13,8 +13,8 @@ export function saveBlob(blob: Blob, name: string) {
 }
 
 /** What is on a canvas, as a picture file. */
-export const canvasBlob = (canvas: HTMLCanvasElement, type: ImageType = 'image/png', quality = 0.92) =>
-  new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, quality));
+export const canvasBlob = (canvas: HTMLCanvasElement | OffscreenCanvas, type: ImageType = 'image/png', quality = 0.92) => ('convertToBlob' in canvas ? canvas.convertToBlob({ type, quality })
+  : new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, quality)));
 
 /**
  * The name of a file, from the person's own file or words: "Ảnh màn hình 1" gives "anh-man-hinh-1".

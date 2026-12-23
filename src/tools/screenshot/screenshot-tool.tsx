@@ -14,13 +14,14 @@ import { BackgroundPicker } from '@/components/background-picker';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
+import { useStill } from '@/state/still';
 import { barIcon, barWords, btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, useImageDrop, type LoadedImage } from '@/lib/upload';
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { whyFailed } from '@/lib/not-loaded';
-import { askedBackground, drawPreview, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
+import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { SIZES, compose, defaultShot, isShot, sizeOf, type Shot } from './compose';
 
@@ -84,7 +85,6 @@ export function ScreenshotTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const wordsRef = useRef<HTMLSpanElement>(null);
-  const [preview, setPreview] = useState<{ key: string; bitmap: HTMLCanvasElement } | null>(null);
   // The text is drawn with the page's font, once the parts it needs have loaded.
   const font = useCanvasFont(WEIGHTS, shot.title + shot.subtitle);
 
@@ -92,25 +92,25 @@ export function ScreenshotTool() {
 
   const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
   const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
-  const previewKey = `${bg.id}|${pw}x${ph}`;
-
-  useEffect(() => drawPreview(() => drawStill(bg, pw, ph), (bitmap) => setPreview({ key: previewKey, bitmap })), [bg, pw, ph, previewKey]);
+  // Set once here, then with each drawing: the last picture stays until the next one is there.
+  const [opened] = useState({ width: pw, height: ph });
+  const background = useStill(`${bg.id}|${pw}x${ph}`, () => drawStill(bg, pw, ph));
 
   useEffect(() => {
     const c = canvasRef.current;
-    if (!c || !font) return;
+    if (!c || !font || background === undefined) return;
     c.width = pw;
     c.height = ph;
     const ctx = c.getContext('2d');
     if (!ctx) return;
     const middle = compose(ctx, pw, ph, shot, {
-      background: preview?.key === previewKey ? preview.bitmap : null,
+      background,
       image: image ? { image: image.image, width: image.width, height: image.height } : null,
       font: font.family,
       hint: true,
     });
     if (middle && wordsRef.current) wordsRef.current.style.top = `${middle * 100}%`;
-  }, [shot, image, preview, previewKey, pw, ph, font]);
+  }, [shot, image, background, pw, ph, font]);
 
   const takeFile = useCallback(async (file: File) => {
     try {
@@ -295,7 +295,7 @@ export function ScreenshotTool() {
             </p>
             {/* Absolute with auto margins: the canvas keeps its shape and fits both ways. */}
             <div className="relative min-h-0 flex-1">
-              <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label={`Preview, ${size.w} by ${size.h}`}
+              <canvas ref={canvasRef} {...opened} role="img" aria-label={`Preview, ${size.w} by ${size.h}`}
                 className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
               {needsImage && <ChoosePicture w={pw} h={ph} what="a screenshot" wordsRef={wordsRef} onChoose={choose} />}
             </div>
