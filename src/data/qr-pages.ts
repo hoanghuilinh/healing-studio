@@ -256,7 +256,7 @@ export const QR_PAGES: PageCopy[] = [
     faq: [
       { q: 'Why an SVG and not a PNG?', a: 'A PNG has a fixed number of pixels, and its edges get soft when it is made larger. An SVG says where the edges are, and each screen and printer draws them as sharp as it can. Take a PNG for what opens no SVG, such as chats and most social networks.' },
       { q: 'Can I change the colors later?', a: 'Yes, in any program that draws, or in the file itself with a text editor: the colors stand there as hex codes.' },
-      { q: 'My print shop asks for PDF or EPS.', a: 'Open the SVG in Illustrator, Inkscape or Affinity and save it as what they ask for. It stays a drawing, with sharp edges.' },
+      { q: 'My print shop asks for PDF or EPS.', a: 'Both are there, below the code of the SVG: the same shapes, as wide as you chose. Set the squares to #000000 for them, and they are printed in black ink alone. From four inks one upon the other small squares get soft edges.' },
       { q: 'Will it have the right size?', a: 'Choose a size in millimeters: it is written into the file, and programs that go by it open it at that size. Some have their own idea of how large a pixel is, so measure once before you print many.' },
       { q: 'Can I cut or engrave it?', a: 'Yes. The squares are closed shapes that do not overlap, holes included. Turn the background off. For vinyl take a look whose squares touch, such as Classic or Soft: hundreds of single dots are hard to lift off.' },
       { q: 'Does the code expire?', a: EXPIRY },
@@ -349,9 +349,52 @@ export const QR_PAGES: PageCopy[] = [
       FREE,
     ],
   },
+  {
+    slug: 'qr-code-to-vector', name: 'QR code to vector', title: 'QR code to vector: SVG, PDF and EPS',
+    description: 'Turn a picture of a QR code into a vector file for print: the very same code, square for square, as SVG, PDF or EPS. Read in your browser, not uploaded. Free.',
+    intro: 'The print shop asks for a vector file, and all you have is a small picture. Choose it: the code in it is read and drawn anew, square for square, as sharp on a poster as on a card.',
+    uses: 'Print shops, sign makers, engravers, cutting machines, old codes that nobody has the file of.',
+    steps: [
+      'Choose the picture with the code, drop it on the page or paste it. A photo of a printed one works as well.',
+      'Pull the edge across the code and see that every square is where it was.',
+      'Set how wide it is on paper. Its color, its background and the room around it can change, too.',
+      'Take the PDF or the EPS for a print shop and the SVG for everything else. Scan the first print before you order the rest.',
+    ],
+    faq: [
+      { q: 'Is it the same code?', a: 'Yes, square for square, with the same pattern and the same repair level. Where the picture is too blurred to tell, the code itself says what belongs there: it carries that along for repairs. So both open the same, and only their edges tell them apart.' },
+      { q: 'How is that different from Image Trace?', a: 'Tracing follows the edges in the pixels, blur and all: corners get round, and squares that lie close grow together. Here the code is read first, as a scanner would, and then drawn from what it says.' },
+      { q: 'Which file do I send to the print shop?', a: 'The PDF, unless they ask for another one. Black in it is black ink alone, which stays sharp, and it says how wide the code is. The EPS says the same to older programs. An SVG knows no inks, so its black may be mixed of four on the way.' },
+      { q: 'What if there is a logo in it?', a: 'The squares under it come back, and the logo stays behind. Put it on top again in your layout, no larger than it was, or make a new code with a logo in the full tool.' },
+      { q: 'How bad may the picture be?', a: 'Two pixels for each square are enough, so 60 to 80 pixels for a short link. It may be tilted, a little blurred or in the shade. All three corner squares have to be in it.' },
+      { q: 'Can I change where it leads?', a: 'No, the address is in the squares. For another one make a new code. If yours goes through a service that sends people on, you can change the target there, and the squares stay the same.' },
+      { q: 'Is my picture uploaded?', a: 'No. Your own browser reads it and draws the files. Nothing goes to us, and nothing is kept.' },
+      FREE,
+    ],
+  },
+  {
+    slug: 'qr-code-error-correction', name: 'QR code error correction', title: 'QR code error correction levels: try them',
+    description: 'Spill ink on a QR code, scratch it, tear off a corner, and see which of the levels L, M, Q and H still reads. And which one to take for yours. Free.',
+    intro: 'A QR code carries spare words, so that it can lose some and still be read. Paint over this one: you see how much each of its four levels takes, and what no level brings back.',
+    uses: 'Labels, packages, signs outdoors, tools and machines, anything that gets dirty or scratched.',
+    steps: [
+      'Type the link that your code opens.',
+      'Choose what happens to it, or paint over it yourself.',
+      'Compare the four levels. Take the lowest one that stands it: a higher one has smaller squares.',
+      'Download the clean code, or go on in the full tool. The level goes along.',
+    ],
+    faq: [
+      { q: 'Which error correction level should I use?', a: 'M for nearly everything, as most codes do. Q for what gets dirty, wet or scratched: in our pictures it stood as much as H, and it is read from further away. H when you cover a large part yourself, as with a logo. L for a screen, or for a long text whose squares would get too small.' },
+      { q: 'What do 30% mean?', a: 'Of 100 words in the code 30 may be wrong. A word is eight squares, and one wrong square spoils all of it. So a blot need not cover 30 of 100 squares: in one piece about 5 are enough at level L, 10 at M, 16 at Q and 21 at H.' },
+      { q: 'Does a higher level scan better?', a: 'Only when something lies on the code. It takes more squares, so in the same width each of them is smaller. From far away six scanners read 62 of 100 pictures of codes at level M, and 40 at level H, with nothing on either.' },
+      { q: 'Why is it lost when only a corner is covered?', a: 'The three large squares in the corners are how a scanner finds the code at all. They are not words, and nothing repairs them. Keep them clean, whole and free of logos.' },
+      { q: 'Can I change the level of a code that is printed?', a: 'No, another level has other squares. Make a new code with the same link: the old ones go on working beside it.' },
+      { q: 'What does the full tool take by itself?', a: 'M at least, more where that makes the code no larger, and as much as a logo in the middle needs. You can set it yourself: under Logo, Can repair.' },
+      FREE,
+    ],
+  },
 ];
 
 export const qrPageBySlug = (slug: string) => QR_PAGES.find((p) => p.slug === slug);
 /** These have a route of their own, so that no other page loads what they need. */
-export const SCANNER = qrPageBySlug('qr-code-scanner')!, BULK = qrPageBySlug('bulk-qr-code-generator')!, SIZE = qrPageBySlug('qr-code-size')!, CHECKER = qrPageBySlug('qr-code-checker')!;
-export const OWN_ROUTE = [SCANNER, BULK, SIZE, CHECKER];
+export const SCANNER = qrPageBySlug('qr-code-scanner')!, BULK = qrPageBySlug('bulk-qr-code-generator')!, SIZE = qrPageBySlug('qr-code-size')!, CHECKER = qrPageBySlug('qr-code-checker')!, VECTOR = qrPageBySlug('qr-code-to-vector')!, REPAIR = qrPageBySlug('qr-code-error-correction')!;
+export const OWN_ROUTE = [SCANNER, BULK, SIZE, CHECKER, VECTOR, REPAIR];

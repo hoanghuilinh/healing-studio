@@ -32,6 +32,7 @@
 //   public/tools/sample-codes.webp           1200x800 two codes on a wall, what the page that reads codes begins with (`npm run images -- qr-code`)
 //   public/tools/sample-flyer.webp           1200x800 a flyer with a code that is hard to scan, what the page that checks codes begins with
 //   public/tools/sample-shots.webp           1280x640 a code in eight bad pictures, taken by e2e/photo.ts
+//   public/tools/sample-mail-code.jpg        100x100 a code as it comes by mail: small, and saved twice as a JPG
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
@@ -766,6 +767,15 @@ if (!only.length || only.includes('tools') || only.includes('qr-code')) {
     shots.forEach((b64, i) => g.putImageData(new ImageData(Uint8ClampedArray.from(atob(b64), (x) => x.charCodeAt(0)), side, side), (i % 4) * side, Math.floor(i / 4) * side));
     return c.toDataURL('image/webp', 0.75).split(',')[1];
   }, { shots: shots.map((t) => Buffer.from(t.data).toString('base64')), side }), 'base64'));
+  // What the page that draws codes anew begins with: a code made as small as mail programs make it, and saved twice. With it change MAIL_CODE, and sample-mail-traced.svg (mkbitmap, then Potrace).
+  const mail = encode('https://example.com/spring-fair', 'M');
+  await writeFile('public/tools/sample-mail-code.jpg', Buffer.from(await p.evaluate(async ({ size, dark }) => {
+    const sheet = (side, draw) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = side; g.imageSmoothingQuality = 'high'; draw(g, side); return c; }, smaller = (from, side) => sheet(side, (g) => g.drawImage(from, 0, 0, side, side));
+    let from = sheet((size + 8) * 16, (g, side) => { g.fillStyle = '#fff'; g.fillRect(0, 0, side, side); g.fillStyle = '#000'; dark.forEach((on, i) => on && g.fillRect(((i % size) + 4) * 16, (Math.floor(i / size) + 4) * 16, 16, 16)); }), url = '';
+    while (from.width > 200) from = smaller(from, Math.round(from.width / 2));
+    for (let i = 0; i < 2; i++) { url = smaller(from, 100).toDataURL('image/jpeg', 0.35); from = new Image(); from.src = url; await from.decode(); }
+    return url.split(',')[1];
+  }, { size: mail.size, dark: [...mail.dark] }), 'base64'));
   await thumbCards(p, 'qr-code');
   await ctx.close();
 }

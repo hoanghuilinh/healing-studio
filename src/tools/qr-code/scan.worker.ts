@@ -4,9 +4,13 @@ import { factsOf } from './facts';
 import { meaningOf, type Meaning } from './meaning';
 import { checkOf, type Check } from './points';
 import { readCodes, type Read, type Told } from './read';
+import { tracedOf } from './trace';
+import type { Traced } from './traced';
 
-/** `most`: for how many milliseconds it may look. `quick`: only in the way that finds nearly all, for one picture of many. `check`: whether others will read them, too. */
-export interface ScanRequest { id: number; data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number; most?: number; quick?: boolean; check?: boolean }
+/** `most`: for how many milliseconds it may look. `quick`: only in the way that finds nearly all, for one picture of many. `want`: what else to tell of each. */
+export interface ScanRequest { id: number; data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number; most?: number; quick?: boolean; want?: Want }
+/** Whether others will read it, too; or the same code, drawn anew. */
+export type Want = 'check' | 'traced';
 export interface Scanned extends Told {
   /** Squares along a side. */
   size: number;
@@ -14,6 +18,7 @@ export interface Scanned extends Told {
   /** How many it has when it is made here, if that is fewer. */
   least?: number;
   check?: Check;
+  traced?: Traced;
 }
 /** Without `found` something went wrong here. */
 export interface ScanReply { id: number; found?: Scanned[] }
@@ -28,17 +33,17 @@ function inOrder(found: Read[]): Read[] {
   return out;
 }
 
-self.onmessage = ({ data: { id, data, width, height, most, quick, check } }: MessageEvent<ScanRequest>) => {
+self.onmessage = ({ data: { id, data, width, height, most, quick, want } }: MessageEvent<ScanRequest>) => {
   const post = (reply: ScanReply) => (self as unknown as Worker).postMessage(reply), pixels = { data, width, height };
   try {
     post({
       id,
       found: inOrder(readCodes(pixels, most, quick)).map((read) => {
         const { text, version, level, mask, corners, wrong, repairs, inverted, part } = read, size = version * 4 + 17, own = encode(text, 'M')?.size ?? size, least = own < size ? own : undefined, meaning = meaningOf(text);
-        const code = check && codeOf(read.data, version, level, mask), facts = code && factsOf(pixels, read, code);
+        const code = want && codeOf(read.data, version, level, mask), facts = code && factsOf(pixels, read, code);
         // Where it is, as a part of the picture.
         const at = (facts ? facts.corners : corners).map(([x, y]) => [x / width, y / height]) as Read['corners'];
-        return { text, version, level, mask, corners: at, wrong, repairs, inverted, part, size, meaning, least, ...(code && facts && { check: checkOf(facts, code, read, meaning, least) }) };
+        return { text, version, level, mask, corners: at, wrong, repairs, inverted, part, size, meaning, least, ...(code && facts && (want === 'check' ? { check: checkOf(facts, code, read, meaning, least) } : { traced: tracedOf(pixels, code, facts) })) };
       }),
     });
   } catch {

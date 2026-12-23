@@ -7,13 +7,11 @@ import { Icon } from '@/components/icon';
 import { Row, card as box } from '@/components/maker';
 import { useEarlyText } from '@/lib/fields';
 import { whyFailed } from '@/lib/not-loaded';
-import { fileSlug, saveBlob } from '@/lib/save';
 import { btn, focusRing } from '@/lib/ui';
 import { CardLooks } from './card-looks';
 import { pageCard } from './card';
 import { drawingOf } from './drawing';
 import { filesOf, listOf, tableOf, type Entry } from './list';
-import { makeFile } from './make-file';
 import { useMaking } from './maker-parts';
 import type { Card, Settings } from './settings';
 import { PAPERS, sheetOf, usualPaper, type PaperId } from './sheet';
@@ -56,10 +54,10 @@ export function ListMaker() {
     try { setState({ says: await what() }); } catch (e) { setState({ says: whyFailed(e, otherwise) }); }
   };
   const save = () => run(async () => {
-    const { zip } = await import('@/lib/files'), files = filesOf(entries, (name) => fileSlug(name, 'code')), out: { path: string; data: Uint8Array }[] = [], bytes = async (b: Blob) => new Uint8Array(await b.arrayBuffer()), long: string[] = [];
+    const [{ zip }, { fileSlug, saveBlob }, { makeFile }] = await Promise.all([import('@/lib/files'), import('@/lib/save'), import('./make-file')]), files = filesOf(entries, (name) => fileSlug(name, 'code')), out: { path: string; data: Uint8Array }[] = [], bytes = async (b: Blob) => new Uint8Array(await b.arrayBuffer()), long: string[] = [];
     for (let i = 0, pause = performance.now(); i < entries.length; i++) {
       const s = one(entries[i]), drawing = drawingOf(entries[i].text, s);
-      if (drawing) out.push({ path: `${files[i]}.${format}`, data: await bytes(await makeFile({ set: s, password: '', drawing, own: null, title: `QR code. ${entries[i].name}` }, format, px)) }); else long.push(entries[i].name);
+      if (drawing) out.push({ path: `${files[i]}.${format}`, data: await bytes(await makeFile({ set: s, password: '', drawing, own: null, says: entries[i].name }, format, px)) }); else long.push(entries[i].name);
       // The page stays awake, and says how far it is.
       if (performance.now() - pause > 60) { setState({ done: i + 1 }); await new Promise((next) => { setTimeout(next); }); pause = performance.now(); }
     }

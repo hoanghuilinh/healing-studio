@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (23/12/2026)
 
-- **Sản phẩm:** 25 công cụ, 34 kiểu gradient, 246 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 25 công cụ, 34 kiểu gradient, 248 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ QR codes, tấm thẻ để in, đọc mã từ ảnh và máy ảnh, và 16 trang của nó, Waves and blobs và 11 trang của nó, CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ QR codes, tấm thẻ để in, đọc mã từ ảnh và máy ảnh, PDF cho nhà in, và 18 trang của nó, Waves and blobs và 11 trang của nó, CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -21,12 +21,12 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Điện thoại, máy tính bảng, Safari trên iPhone: danh sách 15 phút ở `docs/kiem-tra-dien-thoai.md`.
 - Trình đọc màn hình, giao diện tương phản của Windows, chữ viết từ phải sang trái.
 - Icon trong Xcode và Android Studio, mã SwiftUI của Easing, nghe âm thanh của UI sounds bằng tai.
-- Mã QR: máy ảnh của iPhone và Android (mới đo bằng sáu bộ đọc mã nguồn mở), Wi-Fi, danh bạ và lịch trên máy thật, SVG trong Illustrator; tấm thẻ in ra giấy, in từ iPhone; trang quét mã bằng máy ảnh thật (mới thử bằng máy ảnh giả của Chromium và đoạn phim vẽ trên canvas); bề rộng của trang cỡ in từ khoảng cách thật, trang kiểm tra mã với mã tự in.
+- Mã QR: máy ảnh của iPhone và Android (mới đo bằng sáu bộ đọc mã nguồn mở), Wi-Fi, danh bạ và lịch trên máy thật, SVG trong Illustrator; tấm thẻ in ra giấy, in từ iPhone; trang quét mã bằng máy ảnh thật (mới thử bằng máy ảnh giả của Chromium và đoạn phim vẽ trên canvas); bề rộng của trang cỡ in từ khoảng cách thật, trang kiểm tra mã với mã tự in; PDF và EPS trong Illustrator, InDesign và ở nhà in.
 - Đoạn CSS theo Dynamic Type ở trang `/tools/type-scale/ios-font-sizes`: cần một chiếc iPhone đổi cỡ chữ trong Cài đặt.
 
 ## Việc tiếp theo
 
-1. Hai trang còn lại của QR codes (mức sửa lỗi, chép lại mã mờ cho nét); đặt mã lên ảnh của mình rồi tải cả ảnh về; bộ đọc nhận cả mã bị che một ô góc; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+1. QR codes: bộ đọc nhận cả mã bị che một ô góc; trang kiểm tra tự chụp thử mã nhiều lần rồi nói đọc được mấy lần; đặt mã lên ảnh của mình rồi tải cả ảnh về; PDF trong file ZIP của trang bulk; mã thanh toán (VietQR, SEPA). PDF cho nhà in ở Waves and blobs và Patterns, dùng lại `print-files.ts`; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -50,6 +50,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`; ảnh nhỏ của gradient: `drawPictures` trong `src/engine/thumbs.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
 - Nhiều lớp SVG chồng nhau mà mép cùng nằm trên một hàng: màu lớp sau lộ ra thành vệt mảnh khi hàng đó rơi giữa một điểm ảnh. Lớp trước phải đi quá mép xa hơn lớp sau (`MORE` trong `src/tools/shape/layers.ts`). Nền của phần trang kế tiếp không che được SVG tràn ra từ phần trước.
 - Mã QR: khung xem trước và file cùng đi qua `svgOf` (`src/tools/qr-code/svg.ts`). Ngưỡng cảnh báo trong `check.ts` là số đo, bảng ở nhật ký; muốn đổi thì đo lại, đừng ước chừng. Con số viết trên các trang con lấy từ `src/data/qr-measured.ts`, đừng gõ tay vào câu chữ. Mật khẩu Wi-Fi ở `useState`, không bao giờ vào `Settings`. Tấm thẻ: mọi chỗ vẽ (khung xem trước, SVG, PNG, bản in) theo `cardOf` (`card.ts`), đừng tính vị trí ở nơi khác. In một thứ ra giấy đúng cỡ: mẫu ở `printCards` (`card-files.ts`).
+- File cho nhà in: `pdfOf` và `epsOf` (`src/lib/print-files.ts`) nhận các lớp (đường viền SVG và màu), mẫu ở `print-code.ts`. Thứ làm ra file chỉ `import()` khi bấm nút (`make-file.ts`), không nhập thẳng: trang con hết chỗ rất nhanh. Mã bị phủ một phần: `laid` rồi `harmOf` (`harm.ts`), ngưỡng là số đo.
 - Đọc mã QR: `scan` (`src/tools/qr-code/scan.ts`, chạy trong worker) và `meaningOf` (`meaning.ts`). Kiểm tra một mã: `factsOf` (`facts.ts`) đo, `checkOf` (`points.ts`) phán, cùng ngưỡng với `check.ts`. Bốn cách nhìn trong `PASSES` (`read.ts`) là kết quả đo; sửa bộ đọc thì chạy `e2e/qr-read.spec.ts` và đo lại, số trên trang ở `SCAN_READ`. Trang nào có phần nặng của riêng nó thì có thư mục route riêng cạnh `[slug]` (mẫu: `qr-code-scanner`, `bulk-qr-code-generator`): nó không tải phần của trang khác.
 - `<image>` trong SVG không theo `slice` khi ảnh là SVG (Chrome): tự tính khung (`Cover` trong `src/tools/shape/drawn.tsx`). CSS không dừng được `<animate>`: thêm một bản đứng yên trong file (`blobSvg`).
 - Lưu và chia sẻ file: `src/lib/save.ts` (ảnh qua `canvasBlob`, không gọi `toBlob`: Chromium để nó chờ tới khi trang rảnh, có lúc 6,7 giây), `src/components/share-button.tsx`.

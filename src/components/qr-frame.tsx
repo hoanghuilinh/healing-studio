@@ -5,12 +5,14 @@ import { Flyer } from '@/components/qr-check';
 import { CONTACT, KINDS, labelOf } from '@/components/qr-kinds';
 import { Lasting } from '@/components/qr-lasting';
 import { Print, Qr, flat, plain } from '@/components/qr-parts';
+import { Spoiled } from '@/components/qr-repair';
 import { Scene } from '@/components/qr-scan';
 import { Measured } from '@/components/qr-size';
 import { Drawn, STYLE_PARTS } from '@/components/qr-styles';
+import { Redrawn } from '@/components/qr-vector';
 import { TemplatePage } from '@/components/template-page';
 import type { PageCopy } from '@/data/page-copy';
-import { QR_PAGES } from '@/data/qr-pages';
+import { CHECKER, QR_PAGES, REPAIR, SCANNER, SIZE, VECTOR, qrPageBySlug } from '@/data/qr-pages';
 import { SAMPLE_PASSWORD, STARTS } from '@/data/qr-starts';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { listOf } from '@/tools/qr-code/list';
@@ -60,13 +62,18 @@ const THUMBS: Record<string, () => ReactNode> = {
   'qr-code-scanner': () => <Scene />,
   'qr-code-size': () => <On ground="#FFF0C2"><Measured className="h-[88%]" /></On>,
   'qr-code-checker': () => <Flyer />,
+  'qr-code-to-vector': () => <On ground="#DCE3FF"><Redrawn /></On>,
+  'qr-code-error-correction': () => <On ground="#FFE0CC"><Spoiled className="h-[84%]" /></On>,
   'svg-qr-code': () => <On ground="linear-gradient(#C9D8F2 1px, transparent 0) 0 0 / 100% 8%, linear-gradient(90deg, #C9D8F2 1px, transparent 0) 0 0 / 4.5% 100% #EEF3FC"><Drawn className="h-[84%]" /></On>,
 };
 
-/** One row of them. The pages about the look of a code lead to each other, the others to three of their own and one of these. */
-const LOOK = QR_PAGES.filter((p) => p.slug in STYLE_PARTS || p.slug === 'qr-code-with-logo'), KIND = QR_PAGES.filter((p) => !LOOK.includes(p));
+/** One row of them: those about the look of a code, those about what a finished code has to stand, and those for what is in it. Each leads to the next ones of its own row, and to one of the others. */
+const LOOK = QR_PAGES.filter((p) => p.slug in STYLE_PARTS || p.slug === 'qr-code-with-logo'), DONE = [qrPageBySlug('qr-code-no-expiration')!, SCANNER, SIZE, CHECKER, VECTOR, REPAIR], KIND = QR_PAGES.filter((p) => !LOOK.includes(p) && !DONE.includes(p));
 const after = (list: PageCopy[], p: PageCopy, many: number) => Array.from({ length: many }, (_, i) => list[(list.indexOf(p) + 1 + i) % list.length]);
-const others = (p: PageCopy) => (LOOK.includes(p) ? after(LOOK, p, 4) : [...after(KIND, p, 3), LOOK[KIND.indexOf(p) % LOOK.length]]);
+function others(p: PageCopy) {
+  const own = [LOOK, DONE, KIND].find((list) => list.includes(p))!, at = own.indexOf(p), look = LOOK[at % LOOK.length], done = DONE[DONE.length - 1 - (at % DONE.length)];
+  return own === LOOK ? [...after(LOOK, p, 3), done] : own === DONE ? [...after(DONE, p, 3), look] : [...after(KIND, p, 2), look, done];
+}
 
 /** `open`: the way into the tool, or what the page is there for. `media`: what does it right there. */
 export function QrFrame({ page: p, open, use = 'Go on in the full tool', how = 'How to make it', media, children }: { page: PageCopy; open: (className: string, words: string) => ReactNode; use?: string; how?: string; media: ReactNode; children: ReactNode }) {

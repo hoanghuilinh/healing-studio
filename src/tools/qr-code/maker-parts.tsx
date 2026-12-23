@@ -4,14 +4,12 @@
 import { createContext, use, useState, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/icon';
 import { makingOf } from '@/components/maker';
-import { whyFailed } from '@/lib/not-loaded';
 import { passText } from '@/lib/pass-text';
-import { saveBlob } from '@/lib/save';
 import { btn } from '@/lib/ui';
 import type { LoadedImage } from '@/lib/upload';
-import { makeFile } from './make-file';
+import { useRun } from '@/state/run';
 import type { Paint, Settings } from './settings';
-import { fileOf, type useCode } from './use-code';
+import type { useCode } from './use-code';
 
 const making = makingOf<Settings>('/tools/qr-code');
 export const useMaking = making.useMaking;
@@ -59,19 +57,15 @@ export function Verdict({ code: { said, wrong, found: [worst] }, beside }: { cod
 
 /** The files, and other things to do with it (`children`). What goes wrong is said next to them. `px`: how many pixels wide the picture is, `cm`: how wide both say they are. */
 export function Take({ code: { said, look, photo, drawing, wrong }, password, px = 2048, cm, children }: { code: ReturnType<typeof useCode>; password: string; px?: number; cm?: number; children?: (run: (what: () => Promise<void>, otherwise: string) => void, busy: boolean) => ReactNode }) {
-  const [state, setState] = useState<{ busy?: boolean; says?: string }>({}), title = `QR code. ${said.says}`;
-  const run = (what: () => Promise<void>, otherwise: string) => {
-    if (wrong) { setState({ says: wrong }); return; }
-    setState({ busy: true });
-    what().then(() => setState({}), (e) => setState({ says: whyFailed(e, otherwise) }));
-  };
-  const save = (format: 'png' | 'svg') => run(async () => saveBlob(await makeFile({ set: look, password, drawing: drawing!, own: photo, title }, format, px, cm), `${fileOf(said, !!look.card)}.${format}`), 'The picture could not be made. Try again.');
+  const { busy, says, run: start, say } = useRun();
+  const run: typeof start = (what, otherwise) => { if (wrong) say(wrong); else start(what, otherwise); };
+  const save = (format: 'png' | 'svg') => run(async () => (await import('./make-file')).saveFile({ set: look, password, drawing: drawing!, own: photo, says: said.says }, format, px, cm), 'The picture could not be made. Try again.');
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {children?.(run, !!state.busy)}
-      <button type="button" className={btn} disabled={state.busy} onClick={() => save('png')}><Icon name="download" />Download PNG</button>
-      <button type="button" className={btn} disabled={state.busy} onClick={() => save('svg')}><Icon name="download" />Download SVG</button>
-      <span role="status" className="text-xs text-muted-foreground empty:hidden">{state.says}</span>
+      {children?.(run, !!busy)}
+      <button type="button" className={btn} disabled={busy} onClick={() => save('png')}><Icon name="download" />Download PNG</button>
+      <button type="button" className={btn} disabled={busy} onClick={() => save('svg')}><Icon name="download" />Download SVG</button>
+      <span role="status" className="text-xs text-muted-foreground empty:hidden">{says}</span>
     </div>
   );
 }

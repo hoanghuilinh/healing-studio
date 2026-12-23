@@ -1,7 +1,7 @@
 // What may keep a scanner from reading a code. The limits are measured: six free readers (ZXing, jsQR, ZBar, WeChat's
 // and the two of OpenCV) on thousands of pictures made to look like photos: turned, blurred, noisy, badly lit.
 import { mixed } from '../../lib/blend';
-import { SAFE, inksOf, lightness, sideOf, type Drawing } from './drawing';
+import { SAFE, inksOf, lightness, sideOf, type Drawing, type Drawn } from './drawing';
 import { SHARE, type Settings, type Shape } from './settings';
 
 export interface Finding {
@@ -26,7 +26,7 @@ export const FULL = 0.44;
 const filled = ({ body, round }: Shape) => (body === 'diamond' ? 0.5 : body === 'star' ? 0.444 : 1 - (1 - Math.PI / 4) * round * round);
 export const worse = (v: number, [some, most]: readonly [number, number]) => (v < most ? 2 : v < some ? 1 : 0);
 
-export function findingsOf(d: Drawing, set: Settings): Finding[] {
+export function findingsOf(d: Drawn & Pick<Drawing, 'cost'>, set: Settings): Finding[] {
   const found: Finding[] = [], { size } = d.code, inks = [...inksOf(set), ...(set.marks ? [set.marks] : [])].map(lightness);
   const lightest = Math.max(...inks), darkest = Math.min(...inks);
   // Without a ground of its own it is taken for one on white, unless it is light itself.
@@ -67,4 +67,4 @@ export function printed({ code: { size } }: { code: { size: number } }, set: { m
   return Math.ceil(whole / step - 1e-6) * step;
 }
 /** The other way round: how far away it is read, in metres, when it is so many centimetres wide with the room around it. */
-export const readsFrom = (d: Drawing, set: Settings, cm: number) => Math.round((cm / sideOf(d, set)) * 25) / 10;
+export const readsFrom = (d: Drawn, set: Settings, cm: number) => Math.round((cm / sideOf(d, set)) * 25) / 10;

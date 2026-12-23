@@ -11,7 +11,7 @@ import { whyFailed } from '@/lib/not-loaded';
 import { dropPassedText, passText, passedText } from '@/lib/pass-text';
 import { btn } from '@/lib/ui';
 import { Frames, VIEW } from './frames';
-import type { Scanned } from './scan';
+import type { Scanned, Want } from './scan';
 
 /** As high while it is on its way: else what is below keeps its place on the screen, and pushes the camera out at the top. */
 const Camera = dynamic(() => import('./camera').then((m) => m.Camera), { ssr: false, loading: () => <div className="flex flex-col gap-3"><div className={VIEW} /><div className="h-9" /></div> });
@@ -25,14 +25,14 @@ export interface Shown {
   /** The one that is there at the start. */
   sample?: boolean;
 }
-/** What a page does with the codes: `says` stands under its sample, `code` shows one. `check`: whether other scanners will read them, too. `camera`: only where the rules of the site allow it (next.config.ts). */
-interface Job { says: string; code: ComponentType<{ code: Scanned; number?: number }>; check?: boolean; withCamera?: boolean }
+/** What a page does with the codes: `says` stands under its sample, `code` shows one. `want`: what else to find out about them. `itself`: a single one shows itself, and needs no picture above it. `withCamera`: only where the rules of the site allow it (next.config.ts). */
+interface Job { says: string; code: ComponentType<{ code: Scanned; number?: number }>; want?: Want; itself?: boolean; withCamera?: boolean }
 interface Scanning extends Job { shown: Shown; camera: boolean; failed: string; choose: () => void; openCamera: () => void; closeCamera: (why?: string) => void; show: (next: Shown) => void; stageRef: RefObject<HTMLElement | null> }
 const Scan = createContext<Scanning | null>(null);
 
 /** Around the page: the buttons stand beside its title, the picture next to them. */
 export function ScanPage({ sample, children, ...job }: Job & { sample: Shown; children: ReactNode }) {
-  const { check } = job;
+  const { want } = job;
   const [shown, setShown] = useState(sample), [camera, setCamera] = useState(false), [failed, setFailed] = useState(''), turn = useRef(0), inputRef = useRef<HTMLInputElement>(null), stageRef = useRef<HTMLElement>(null);
   const show = useCallback((next: Shown) => {
     setShown((old) => { if (!old.sample && old.src !== next.src) URL.revokeObjectURL(old.src); return next; });
@@ -52,14 +52,14 @@ export function ScanPage({ sample, children, ...job }: Job & { sample: Shown; ch
       if (mine !== turn.current) { URL.revokeObjectURL(url); return; }
       // Most pictures are read at once. One that takes longer is shown meanwhile.
       const soon = setTimeout(() => { if (mine === turn.current) show({ src: url, width, height, found: null }); }, 200);
-      const found = await scan(pixelsOf(image, width, height), { check }).finally(() => clearTimeout(soon));
+      const found = await scan(pixelsOf(image, width, height), { want }).finally(() => clearTimeout(soon));
       if (mine === turn.current) show({ src: url, width, height, found });
     } catch (e) {
       if (mine !== turn.current) return;
       setCamera(false);
       setFailed(whyFailed(e, (e as Error).message));
     }
-  }, [show, check]);
+  }, [show, want]);
   useImageDrop(take);
   const startCamera = useCallback(() => {
     turn.current++;
@@ -97,10 +97,10 @@ export function ScanButtons({ className }: { className: string }) {
 const many = (n: number) => (n ? `${n} QR code${n > 1 ? 's' : ''} in this picture` : 'No QR code found in this picture');
 
 export function Scanner() {
-  const { shown, camera, failed, choose, closeCamera, show, stageRef, says, code: Code, check } = use(Scan)!, { src, width, height, found, sample } = shown;
+  const { shown, camera, failed, choose, closeCamera, show, stageRef, says, code: Code, want, itself } = use(Scan)!, { src, width, height, found, sample } = shown;
   return (
     <section ref={stageRef} aria-label="Scanner" className={`scroll-mt-4 ${card}`}>
-      {camera ? <Camera onFound={show} onEnd={closeCamera} /> : <Picture shown={shown} key={src} ratio={width / height} />}
+      {camera ? <Camera onFound={show} onEnd={closeCamera} /> : !(itself && found?.length === 1) && <Picture shown={shown} key={src} ratio={width / height} />}
       <div className="flex flex-col gap-1">
         <p role="status" className="text-sm font-medium">{failed || (camera ? 'Hold a QR code in front of the camera' : !found ? 'Reading the picture' : sample ? says : many(found.length))}</p>
         {!camera && <p className="text-xs text-muted-foreground"><span className="pointer-coarse:hidden">Drop a picture anywhere on this page, or paste one with Cmd/Ctrl+V. </span>It is read on your device and goes nowhere.</p>}
@@ -118,7 +118,7 @@ export function Scanner() {
             <li>Cut the picture so that the code fills most of it, or go closer.</li>
             <li>Tilt it a little when it shines. Behind foil and glass a lamp hides many squares.</li>
             <li>It has to be a QR code. Bars, Data Matrix, Aztec and Micro QR codes are not read here.</li>
-            {check && <li>If all of this is as it should be, other scanners will hardly read it either: something covers a part of a corner square, too much of the rest is hidden, or its colors are too much alike.</li>}
+            {want === 'check' && <li>If all of this is as it should be, other scanners will hardly read it either: something covers a part of a corner square, too much of the rest is hidden, or its colors are too much alike.</li>}
           </ul>
           <button type="button" className={btn} onClick={choose}><Icon name="image" />Another picture</button>
         </div>

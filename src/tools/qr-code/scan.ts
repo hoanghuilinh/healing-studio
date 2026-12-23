@@ -1,8 +1,8 @@
 // Reads the codes in a picture. Its pixels go to a worker of this page, and nowhere else.
 import { drawPicture } from '@/lib/draw-picture';
-import type { ScanReply, ScanRequest, Scanned } from './scan.worker';
+import type { ScanReply, ScanRequest, Scanned, Want } from './scan.worker';
 
-export type { Scanned };
+export type { Scanned, Want };
 
 let worker: Worker | null = null, id = 0;
 let waiting: { done: (found: Scanned[]) => void; fail: (e: Error) => void; quick?: boolean } | null = null;
@@ -37,7 +37,7 @@ export function forget() {
   waiting = null;
 }
 /** The codes in these pixels. A picture takes the place of the one before it. Those of the camera are `quick`, and there is always another one: they never take the place of a picture that somebody chose. */
-export function scan({ data, width, height }: ImageData, how: Pick<ScanRequest, 'most' | 'quick' | 'check'> = {}): Promise<Scanned[]> {
+export function scan({ data, width, height }: ImageData, how: Pick<ScanRequest, 'most' | 'quick' | 'want'> = {}): Promise<Scanned[]> {
   if (how.quick && waiting && !waiting.quick) return Promise.resolve([]);
   forget();
   return new Promise((done, fail) => {

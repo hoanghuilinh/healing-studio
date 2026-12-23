@@ -1,7 +1,7 @@
 // The page under /tools/qr-code that reads codes: the picture it begins with, and what it says besides its words (src/data/qr-pages.ts).
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Out, Part, Table, V, ring } from '@/components/page-parts';
+import { Out, Part, Table, V, link, ring } from '@/components/page-parts';
 import { Print, Tips, flat } from '@/components/qr-parts';
 import { SCAN_READ } from '@/data/qr-measured';
 import { SAMPLE, SAMPLE_CODES } from '@/data/qr-sample';
@@ -37,7 +37,6 @@ export const SAMPLE_SHOWN: Shown = { ...SAMPLE, sample: true, found: SAMPLE_CODE
 
 /* ---------- what it says besides its words ---------- */
 
-const link = 'rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 /** Links that want to pass for others. What is said of them is what the page says when it reads them. */
 const TRICKS = [LINK, 'https://yourbank.com@m7x.example/login', 'https://yourb\u0430nk.com/login', 'https://bit.ly/3xAmpLe', 'http://203.0.113.7/login', 'https://m7x.example/parcel-tracking.apk'];
 function Trick({ text }: { text: string }) {

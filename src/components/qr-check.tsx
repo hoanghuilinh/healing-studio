@@ -1,9 +1,8 @@
 // The page under /tools/qr-code that says whether others will read a code: the picture it begins with, and what it says besides its words (src/data/qr-pages.ts).
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Out, Part, Table } from '@/components/page-parts';
 import { READ } from '@/components/qr-kinds';
-import { Qr, Tips, flat } from '@/components/qr-parts';
+import { Qr, Tips, flat, page } from '@/components/qr-parts';
 import { ON, PAIRS } from '@/data/qr-measured';
 import { FLYER, FLYER_CODE, FLYER_FACTS } from '@/data/qr-sample';
 import { AsSeen } from '@/tools/qr-code/as-seen';
@@ -12,7 +11,7 @@ import { meaningOf } from '@/tools/qr-code/meaning';
 import { checkOf } from '@/tools/qr-code/points';
 import type { Shown } from '@/tools/qr-code/scanner';
 import { DEFAULTS, type Settings } from '@/tools/qr-code/settings';
-import { bodyPath } from '@/tools/qr-code/shapes';
+import { plainPath } from '@/tools/qr-code/shapes';
 
 /* ---------- the flyer that it begins with ---------- */
 
@@ -46,14 +45,12 @@ export const FLYER_SHOWN: Shown = { ...FLYER, sample: true, found: [{ ...read, s
 
 /* ---------- what it says besides its words ---------- */
 
-const link = 'rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-const page = (slug: string, words: string) => <Link href={`/tools/qr-code/${slug}`} className={link}>{words}</Link>;
 
 const CODE = encode('https://example.com', 'M')!, N = CODE.size;
 /** The same code, where some of its squares were taken for something else. `seen`: what a square looks like, or nothing where it looks as it should. */
 const seenAs = (seen: (x: number, y: number) => 0 | 1 | undefined, room = [4, 4, 4, 4]) => {
-  const wrong = (k: number) => { const v = seen(k % N, Math.floor(k / N)); return v !== undefined && v !== CODE.dark[k]; }, path = (on: (k: number) => boolean) => bodyPath((x, y) => x >= 0 && y >= 0 && x < N && y < N && on(y * N + x), N, 'joined', 0, 1);
-  return { size: N, squares: path((k) => CODE.dark[k] === 1 && !wrong(k)), off: path(wrong), room };
+  const wrong = (k: number) => { const v = seen(k % N, Math.floor(k / N)); return v !== undefined && v !== CODE.dark[k]; };
+  return { size: N, squares: plainPath(N, (k) => CODE.dark[k] === 1 && !wrong(k)), off: plainPath(N, wrong), room };
 };
 const inMark = (x: number, y: number) => (y < 8 && (x < 8 || x > N - 9)) || (x < 8 && y > N - 9);
 const RED: { title: string; text: ReactNode; drawing: ReturnType<typeof seenAs> }[] = [

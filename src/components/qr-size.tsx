@@ -1,8 +1,7 @@
 // The page under /tools/qr-code about how large a code has to be: what it says besides its words (src/data/qr-pages.ts).
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Out, Part, Table, ring } from '@/components/page-parts';
-import { Qr, Tips, plain } from '@/components/qr-parts';
+import { Qr, Tips, page, plain } from '@/components/qr-parts';
 import { PIXELS_READ } from '@/data/qr-measured';
 import { printed } from '@/tools/qr-code/check';
 import { drawingOf, sideOf } from '@/tools/qr-code/drawing';
@@ -12,7 +11,6 @@ import { reachOf, sayFar, sayWide } from '@/tools/qr-code/sizes';
 import { svgOf } from '@/tools/qr-code/svg';
 import { said } from '@/tools/qr-code/words';
 
-const link = 'rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 const made = (some: Partial<Settings>) => { const set = plain(some); return { set, drawing: drawingOf(said(set, '').text, set)! }; };
 const SHORT = made({ words: { link: 'https://example.com/menu' } }), TAGS = made({ words: { link: 'https://example.com/menu?utm_source=flyer&utm_medium=print&utm_campaign=spring' } });
 const PERSON = { first: 'Mai', last: 'Tran', tel: '+44 7700 900123' }, CONTACT = made({ kind: 'contact', words: { ...PERSON, role: 'Architect', company: 'Lotus Studio', mail: 'mai@example.com' } }), NUMBER = made({ kind: 'contact', words: PERSON });
@@ -54,7 +52,7 @@ export const SizeParts = () => (
           </li>
         ))}
       </ul>
-      <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">That is what six open-source scanners made of 300 pictures of each kind, of ten different codes, as a phone has them while it looks for one: tilted, a little blurred, noisy. From 4 pixels on, more hardly help. <Link href="/tools/qr-code/qr-code-scanner" className={link}>Our own scanner</Link> reads all of them from 2 on.</p>
+      <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">That is what six open-source scanners made of 300 pictures of each kind, of ten different codes, as a phone has them while it looks for one: tilted, a little blurred, noisy. From 4 pixels on, more hardly help. {page('qr-code-scanner', 'Our own scanner')} reads all of them from 2 on.</p>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">Not every app gives them that many. The usual building block for cameras on Android hands over <Out href="https://developer.android.com/media/camera/camerax/configuration">480 across</Out> unless the app asks for more. With such an app people come twice as near, or you print the code twice as wide.</p>
     </Part>
     <Part title="More squares, less reach" note="Three codes, each printed 5 cm wide. The more there is in one, the smaller its squares are, and the nearer people have to come.">
@@ -71,7 +69,7 @@ export const SizeParts = () => (
       <div className="mt-4">
         <Tips tips={[
           { title: 'Cut the link', text: <>What follows the question mark is often there for statistics only. One tag is enough to tell a poster from a flyer: example.com/menu?from=poster.</> },
-          { title: 'Take a shorter address', text: <>Put example.com/m in the code and send people on from there, <Link href="/tools/qr-code/qr-code-no-expiration" className={link}>on your own site</Link>.</> },
+          { title: 'Take a shorter address', text: <>Put example.com/m in the code and send people on from there, {page('qr-code-no-expiration', 'on your own site')}.</> },
           { title: 'Leave lines out', text: `A contact with a name and a number has ${across(NUMBER)} squares across in place of ${across(CONTACT)}. The rest can be on your website.` },
         ]} />
       </div>

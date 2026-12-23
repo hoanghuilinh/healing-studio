@@ -1,8 +1,7 @@
 // The pages under /tools/qr-code about one kind of code each: what they say besides their words (src/data/qr-pages.ts).
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Case, Cases, Code, Out, Part, Sample, Table, V } from '@/components/page-parts';
-import { INK, PINK, Print, Qr, Sizes, Square, Tips, flat, plain } from '@/components/qr-parts';
+import { INK, PINK, Print, Qr, Sizes, Square, Tips, flat, page, plain } from '@/components/qr-parts';
 import { SAMPLE_PASSWORD, STARTS } from '@/data/qr-starts';
 import { fileSlug } from '@/lib/save';
 import { printed } from '@/tools/qr-code/check';
@@ -91,8 +90,8 @@ const LogoParts = () => (
         <Case bare title="Hands off the corner marks" text="The three large squares are what a scanner looks for first, and nothing repairs them. With a logo over one of them, not a single one of our pictures was read." wrong={<Square><Over at="top-[13%] left-[13%]"><Qr set={plain({ ...SITE, repair: 'H' })} name="corner" /></Over></Square>} right={<Square><Qr set={plain({ ...SITE, sign: 'heart' })} own={{ ratio: 1, tag: drawnSign('heart', PINK) }} name="middle" /></Square>} />
       </Cases>
     </Part>
-    <Part title="How much a code can repair" note="There are four levels. More of it takes more squares, and more squares are smaller ones. This page takes the lowest that leaves half of the repair for dirt and bad light.">
-      <Table label="Levels of repair" heads={['Level', 'May be missing', 'Squares across for a link of 32 letters', 'Good for']} rows={LEVELS.map((l) => [l, REPAIRS[l], encode(SITE.words.link, l)!.size, { L: 'A screen, or a long text', M: 'Print without a logo', Q: 'A small logo', H: 'A logo, or a place where the code gets dirty' }[l]])} />
+    <Part title="How much a code can repair" note={<>There are four levels. More of it takes more squares, and more squares are smaller ones. This page takes the lowest that leaves half of the repair for dirt and bad light. {page('qr-code-error-correction', 'Spill ink on a code')} and see which of them still reads.</>}>
+      <Table label="Levels of repair" heads={['Level', 'May be missing', 'Squares across for a link of 32 letters', 'Good for']} rows={LEVELS.map((l) => [l, REPAIRS[l], encode(SITE.words.link, l)!.size, { L: 'A screen, or a long text', M: 'Print without a logo', Q: 'A small logo, or a place where the code gets dirty', H: 'A large logo' }[l]])} />
     </Part>
   </>
 );
@@ -221,7 +220,7 @@ const MenuParts = () => (
     <Part title="Before it goes on the tables">
       <Tips tips={[
         { title: 'Scan it with your Wi-Fi off', text: 'That is how your guests come in. A link that only opens in your own network, or asks for a password, shows itself right there.' },
-        { title: 'One for each table', text: <>If your ordering page wants to know the table, <Link href={`/tools/qr-code/bulk-qr-code-generator`} className="rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">make all of them at once</Link>, each with its number on it.</> },
+        { title: 'One for each table', text: <>If your ordering page wants to know the table, {page('bulk-qr-code-generator', 'make all of them at once')}, each with its number on it.</> },
         { title: 'Matte, not glossy', text: 'A shiny surface throws the lamps back at the camera, right where the squares are. Matte film keeps the cards dry as well.' },
       ]} />
     </Part>
