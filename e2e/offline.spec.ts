@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { GALLERY } from '../src/data/gallery';
 import { pageErrors } from './errors';
 
 // Code that comes only when it is needed, and does not come: the network is away, or the site was
@@ -124,6 +125,37 @@ test('your own Melt gradient is a picture of itself in the background list', asy
     return sum / (18 * 16);
   })).toBeGreaterThan(8);
 });
+
+for (const [where, lost] of [['in a worker', false], ['on the page', true]] as const) {
+  test(`the gallery drawn ${where}: pictures whose code comes late show once it has arrived`, async ({ page }) => {
+    const errors = pageErrors(page);
+    if (lost) await page.addInitScript(() => { Reflect.deleteProperty(window, 'OffscreenCanvas'); });
+    // Only the code of Rang, Melt and Kasane stays away, known by a line of the drawing of Melt.
+    let away = true;
+    await page.route(/\/_next\/static\/.*\.js/, async (r) => {
+      const got = await r.fetch();
+      await (away && (await got.text()).includes('uniform vec2 u_one') ? r.abort() : r.fulfill({ response: got }));
+    });
+    await page.goto('/tools/gradient#gallery');
+    const cards = page.locator('.g-card'), pictures = cards.locator('img');
+    const late = GALLERY.filter((g) => ['rang', 'melt', 'kasane'].includes(g.style));
+    expect(late.length).toBeGreaterThan(2);
+    await expect(pictures).toHaveCount(GALLERY.length - late.length, { timeout: 30_000 });
+    for (const g of late) await expect(cards.filter({ hasText: g.name }).locator('img'), g.name).toHaveCount(0);
+    away = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(pictures).toHaveCount(GALLERY.length, { timeout: 15_000 });
+    // Open again: all of them are there at once, the same ones.
+    const all = () => pictures.evaluateAll((list) => list.map((i) => (i as HTMLImageElement).src));
+    const first = await all();
+    await page.getByRole('button', { name: 'Palettes', exact: true }).click();
+    await expect(cards).toHaveCount(0);
+    await page.getByRole('button', { name: 'Gallery', exact: true }).click();
+    await expect(cards).toHaveCount(GALLERY.length);
+    expect(await all()).toEqual(first);
+    expect(errors).toEqual([]);
+  });
+}
 
 test('an export that could not fetch its code says so, and works the next time', async ({ page }) => {
   const errors = pageErrors(page);

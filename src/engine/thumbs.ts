@@ -1,19 +1,36 @@
 import { STYLES, defaultParams, type StyleId } from '@/data/styles';
 import type { Design } from '@/state/design';
 import { renderThumb } from './renderer';
-import { isProStyle, loadProPaint } from './pro/load';
-import type { ThumbReply, ThumbRequest } from './thumbs.worker';
+import { isProStyle, loadProPaint, whenProPaint } from './pro/load';
+import type { ThumbReply, ThumbRequest, Wanted } from './thumbs.worker';
 
-type Thumbs = Partial<Record<StyleId, string>>;
+/** Addresses of pictures, by the key they were asked for with. */
+export type Pictures = Record<string, string>;
+interface Job { left: number; take: (drawn: [string, Blob][]) => void; here: () => void }
 
 let worker: Worker | null | undefined;
 let nextId = 0;
-let urls: string[] = [];
+const waiting = new Map<number, Job>();
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** A worker that fails or stays silent this long is given up for the page. */
 const WORKER_TIMEOUT_MS = 8000;
 /** On the page itself, the page gets a turn after this long. */
 const TURN_MS = 30;
+
+function giveUpOnWorker() {
+  clearTimeout(timer);
+  worker?.terminate();
+  worker = null;
+  const jobs = [...waiting.values()];
+  waiting.clear();
+  jobs.forEach((j) => j.here());
+}
+/** Any word from the worker is a sign of life for everything it still has to do. */
+function watch() {
+  clearTimeout(timer);
+  if (waiting.size) timer = setTimeout(giveUpOnWorker, WORKER_TIMEOUT_MS);
+}
 
 // One worker for the page; null when the browser cannot draw WebGL off-screen.
 function getWorker(): Worker | null {
@@ -24,80 +41,77 @@ function getWorker(): Worker | null {
   } catch {
     worker = null;
   }
+  worker?.addEventListener('message', ({ data }: MessageEvent<ThumbReply>) => {
+    const job = waiting.get(data.id);
+    if (!job) return;
+    if ('error' in data) { giveUpOnWorker(); return; }
+    job.left -= data.pictures.length;
+    if (job.left <= 0) waiting.delete(data.id);
+    watch();
+    job.take(data.pictures);
+  });
+  worker?.addEventListener('error', giveUpOnWorker);
   return worker;
 }
 
-function giveUpOnWorker() {
-  worker?.terminate();
-  worker = null;
-}
-
-/** On the page itself, a few at a time so that it keeps answering, and only until a newer set is asked for. */
-async function drawHere(design: Design, width: number, height: number, onPart?: (part: Thumbs) => void): Promise<Thumbs> {
-  const id = ++nextId, out: Thumbs = {};
-  let part: Thumbs = {}, since = performance.now();
-  for (const s of STYLES) {
-    // Rang, Melt and Kasane need the original drawing code; without it only they stay empty.
-    if (isProStyle(s.id) && !(await loadProPaint().catch(() => null))) continue;
-    part[s.id] = renderThumb({ ...design, style: s.id, params: { [s.id]: defaultParams(s.id) }, grain: 0.08 }, width, height);
+/** On the page itself, a few at a time so that it keeps answering. */
+async function drawHere(items: Wanted[], width: number, height: number, onPart: (part: Pictures) => void, signal: AbortSignal) {
+  let part: Pictures = {}, since = performance.now();
+  const late: Wanted[] = [];
+  for (const [key, design] of items) {
+    // Rang, Melt and Kasane need the original drawing code: where it did not arrive, only they wait for it.
+    const ready = !isProStyle(design.style) || await loadProPaint().catch(() => null);
+    if (signal.aborted) return;
+    if (!ready) { late.push([key, design]); continue; }
+    try { part[key] = renderThumb(design, width, height); } catch { return; } // no WebGL: no pictures
     if (performance.now() - since < TURN_MS) continue;
-    onPart?.(part);
-    Object.assign(out, part);
+    onPart(part);
     part = {};
     await new Promise((next) => setTimeout(next));
-    if (id !== nextId) return out;
+    if (signal.aborted) return;
     since = performance.now();
   }
-  return Object.assign(out, part);
+  onPart(part);
+  if (late.length) signal.addEventListener('abort', whenProPaint(() => { void drawHere(late, width, height, onPart, signal); }));
 }
 
 /**
- * All 34 style thumbnails in the design's colours: in a worker when possible, else here.
- * `onPart` gets each batch as soon as it is drawn, in panel order; the promise resolves with the
- * full set.
+ * Small pictures of designs: in a worker when possible, else here. `onPart` gets them a few at a time, in
+ * the order asked, as soon as they are drawn. What was asked for last comes first; aborting stops the rest.
  */
-export function drawThumbs(design: Design, width: number, height: number, onPart?: (part: Thumbs) => void): Promise<Thumbs> {
+export function drawPictures(items: Wanted[], width: number, height: number, onPart: (part: Pictures) => void, signal: AbortSignal) {
+  if (signal.aborted || !items.length) return;
   const w = getWorker();
-  if (!w) return drawHere(design, width, height, onPart);
+  if (!w) { void drawHere(items, width, height, onPart, signal); return; }
   const id = ++nextId;
-  return new Promise((resolve) => {
-    const out: Thumbs = {};
-    const fresh: string[] = [];
-    const fallBack = () => {
-      cleanup();
-      giveUpOnWorker();
-      fresh.forEach((u) => URL.revokeObjectURL(u));
-      resolve(drawHere(design, width, height, onPart));
-    };
-    let timer = setTimeout(fallBack, WORKER_TIMEOUT_MS);
-    const onMessage = (e: MessageEvent<ThumbReply>) => {
-      if (e.data.id !== id) return;
-      if ('error' in e.data) { fallBack(); return; }
-      // Progress: give the worker a fresh allowance for the next batch.
-      clearTimeout(timer);
-      timer = setTimeout(fallBack, WORKER_TIMEOUT_MS);
-      const part: Thumbs = {};
-      for (const [style, blob] of e.data.thumbs) {
-        const u = URL.createObjectURL(blob);
-        fresh.push(u);
-        part[style as StyleId] = u;
-      }
-      Object.assign(out, part);
-      onPart?.(part);
-      if (!e.data.done) return;
-      cleanup();
-      // Free the previous set now that every card shows the new one.
-      urls.forEach((u) => URL.revokeObjectURL(u));
-      urls = fresh;
-      resolve(out);
-    };
-    function cleanup() {
-      clearTimeout(timer);
-      w!.removeEventListener('message', onMessage);
-      w!.removeEventListener('error', fallBack);
-    }
-    w.addEventListener('message', onMessage);
-    w.addEventListener('error', fallBack);
-    w.postMessage({ id, design, width, height } satisfies ThumbRequest);
+  const missing = new Map(items);
+  waiting.set(id, {
+    left: items.length,
+    take: (drawn) => {
+      const part: Pictures = {};
+      for (const [key, blob] of drawn) { part[key] = URL.createObjectURL(blob); missing.delete(key); }
+      onPart(part);
+    },
+    here: () => { void drawHere([...missing], width, height, onPart, signal); },
   });
+  signal.addEventListener('abort', () => {
+    if (!waiting.delete(id)) return;
+    worker?.postMessage({ stop: id } satisfies ThumbRequest);
+    watch();
+  });
+  w.postMessage({ id, items, width, height } satisfies ThumbRequest);
+  watch();
+}
+
+const shown = new Map<string, string>();
+/** Every style in the colours of a design, for the cards of the Style panel. */
+export function drawThumbs(design: Design, width: number, height: number, onPart: (part: Partial<Record<StyleId, string>>) => void, signal: AbortSignal) {
+  const items = STYLES.map((s): Wanted => [s.id, { ...design, style: s.id, params: { [s.id]: defaultParams(s.id) }, grain: 0.08 }]);
+  drawPictures(items, width, height, (part) => {
+    onPart(part);
+    // The picture a card had goes once the card shows the new one.
+    const old = Object.keys(part).map((key) => shown.get(key));
+    Object.entries(part).forEach(([key, url]) => shown.set(key, url));
+    setTimeout(() => old.forEach((url) => { if (url?.startsWith('blob:')) URL.revokeObjectURL(url); }), 1000);
+  }, signal);
 }

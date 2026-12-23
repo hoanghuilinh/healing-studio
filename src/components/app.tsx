@@ -271,16 +271,12 @@ export function App() {
   const thumbKey = JSON.stringify([design.colours, design.seed]);
   const firstThumbs = useRef(true);
   useEffect(() => {
-    let stale = false;
+    const stop = new AbortController();
     // The first set draws at once (the cards are what people see first); later ones wait for
     // a pause in colour edits.
-    const t = setTimeout(() => {
-      drawThumbs(design, 192, 128, (part) => { if (!stale) setThumbs((cur) => ({ ...cur, ...part })); })
-        .then((next) => { if (!stale) setThumbs(next); })
-        .catch(() => { /* WebGL unavailable: cards show names only */ });
-    }, firstThumbs.current ? 0 : 120);
+    const t = setTimeout(() => drawThumbs(design, 192, 128, (part) => setThumbs((cur) => ({ ...cur, ...part })), stop.signal), firstThumbs.current ? 0 : 120);
     firstThumbs.current = false;
-    return () => { stale = true; clearTimeout(t); };
+    return () => { stop.abort(); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thumbKey]);
 

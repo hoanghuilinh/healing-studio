@@ -5,11 +5,9 @@ import { GALLERY, type GalleryItem } from '@/data/gallery';
 import { PALETTES, type Palette } from '@/data/palettes';
 import { FAMILIES, styleById, type Family } from '@/data/styles';
 import { wantsLightText } from '@/engine/color';
-import { renderThumb } from '@/engine/renderer';
-import { loadProPaint } from '@/engine/pro/load';
+import { drawPictures, type Pictures } from '@/engine/thumbs';
 import { LivePreview, reducedMotion } from './live-preview';
 import type { Design, SavedItem } from '@/state/design';
-import { useStyleReady } from '@/state/style-ready';
 import { Changes } from './changes';
 import { Icon } from './icon';
 import { btn, chip, focusRing, iconBtn } from '@/lib/ui';
@@ -70,37 +68,24 @@ function GalleryCard({ item, design, thumb, live, onLive, onOpen, onCopyCss }: {
   );
 }
 
+/** Its pictures never change: drawn once a visit, and there at once the next time it opens. */
+let drawn: Pictures = {};
+
 export function GalleryView({ toDesign, onOpen, onCopyCss }: {
   toDesign: (item: GalleryItem) => Design;
   onOpen: (item: GalleryItem) => void;
   onCopyCss: (item: GalleryItem) => void;
 }) {
   const [family, setFamily] = useState<Family | 'all'>('all');
-  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [thumbs, setThumbs] = useState(drawn);
   const [live, setLive] = useState<string | null>(null);
   // Stable objects, so a moving preview is not restarted on every render.
   const designs = useMemo(() => Object.fromEntries(GALLERY.map((g) => [g.id, toDesign(g)])), [toDesign]);
-
-  // Draw thumbnails a few at a time so the page stays responsive. Gallery picks include Rang, Melt
-  // and Kasane, whose drawing code comes in one piece: wait for it, and draw afresh if it was late.
-  const proReady = useStyleReady('rang');
   useEffect(() => {
-    let cancelled = false;
-    let i = 0;
-    const next: Record<string, string> = {};
-    const step = () => {
-      if (cancelled) return;
-      for (let k = 0; k < 4 && i < GALLERY.length; k++, i++) {
-        const it = GALLERY[i];
-        try { next[it.id] = renderThumb(toDesign(it), 560, 380); } catch { /* no WebGL */ }
-      }
-      setThumbs({ ...next });
-      if (i < GALLERY.length) requestAnimationFrame(step);
-    };
-    if (proReady) requestAnimationFrame(step);
-    else loadProPaint().catch(() => requestAnimationFrame(step));
-    return () => { cancelled = true; };
-  }, [toDesign, proReady]);
+    const stop = new AbortController();
+    drawPictures(GALLERY.filter((g) => !drawn[g.id]).map((g) => [g.id, designs[g.id]]), 560, 380, (part) => { drawn = { ...drawn, ...part }; setThumbs(drawn); }, stop.signal);
+    return () => stop.abort();
+  }, [designs]);
 
   const items = GALLERY.filter((g) => family === 'all' || styleById(g.style).family === family);
 
