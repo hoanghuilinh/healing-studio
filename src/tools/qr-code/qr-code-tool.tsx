@@ -25,14 +25,16 @@ import { DRAFT_KEY, isSettings } from './draft';
 import { pixelsFor, sideOf } from './drawing';
 import { LEVELS, type Level } from './encode';
 import { COLOURINGS, LOOKS } from './looks';
-import { makeFile as fileFrom } from './make-file';
+import type { Format } from './make-file';
 import { readBack } from './read-back';
 import { CARDS, CORNERS, DEFAULTS, FRAMES, MARGIN, SHARE, SIZE, VEIL, firstCard, type CornerId, type Settings } from './settings';
 import { SIGNS, signOf } from './signs';
 import { LookThumb, MarkThumb } from './thumbs';
-import { fileOf, useCode } from './use-code';
+import { useCode } from './use-code';
 import { CALM, thinVeil } from './veil';
 
+/** To a page under this tool, beside what is being made. */
+const more = (page: string, words: string) => <a className={`rounded-sm font-medium text-foreground underline underline-offset-2 ${focusRing}`} href={`/tools/qr-code/${page}`} target="_blank">{words}</a>;
 /** What writes the files comes with the first one, and so does what reads a picture. */
 const files = () => import('./files'), pictures = () => import('@/lib/upload');
 
@@ -68,12 +70,12 @@ export function QrCodeTool() {
   /** Never kept, and never in a link. */
   const [password, setPassword] = useState('');
   const [own, setOwn] = useState<LoadedImage | null>(null);
-  const [format, setFormat] = useState<'png' | 'svg'>('png'), [width, setWidth] = useState(1024), [real, setReal] = useState(false), [busy, setBusy] = useState(false);
+  const [chosen, setFormat] = useState<Format>('png'), [width, setWidth] = useState(1024), [real, setReal] = useState(false), [busy, setBusy] = useState(false);
   const [place, setPlace] = useState<(typeof PLACES)[number]['id']>('counter');
   const input = useRef<HTMLInputElement>(null);
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
 
-  const { card } = set, sign = signOf(set.sign), { said, look, photo, drawing, wrong, shown, svg, found: seen } = useCode(set, password, own, sign), found = drawing ? [...seen, ...thinVeil(look)] : seen;
+  const { card } = set, format = card && chosen === 'pdf' ? 'svg' : chosen, sign = signOf(set.sign), { said, look, photo, drawing, wrong, shown, svg, found: seen } = useCode(set, password, own, sign), found = drawing ? [...seen, ...thinVeil(look)] : seen;
 
   /** What draws a card. It comes with the first one. */
   const [parts, setParts] = useState<typeof import('./card-parts') | null>(null), [printing, setPrinting] = useState<import('./card-parts').Printing>({}), wants = !!card && !parts;
@@ -112,13 +114,12 @@ export function QrCodeTool() {
   /* ---------- out ---------- */
 
   const side = sideOf(shown, look), pixels = pixelsFor(side, width) * side, wide = drawing && printed(drawing, look, PLACES.find((p) => p.id === place)!.metres);
-  const file = `${fileOf(said, !!card)}.${format}`;
-  const title = `QR code. ${said.says}`;
-  const makeBlob = async () => {
+  const makeFile = async () => {
     if (!drawing) throw new Error(wrong!);
-    return fileFrom({ set: look, password, drawing, own: photo, title }, format, width, real && format === 'svg' ? wide! : undefined);
+    const { makeFile, nameOf } = await import('./make-file'), made = { set: look, password, drawing, own: photo, says: said.says };
+    return { blob: await makeFile(made, format, width, format === 'pdf' || (real && format === 'svg') ? wide! : undefined), name: nameOf(made, format) };
   };
-  const makeFile = async () => ({ blob: await makeBlob(), name: file });
+  const makeBlob = async () => (await makeFile()).blob;
   const orSay = <T,>(what: () => T) => (wrong ? void toast(wrong) : what());
   const download = async () => {
     setBusy(true);
@@ -135,7 +136,7 @@ export function QrCodeTool() {
   };
   const shuffleButton = <button className={barWords} onClick={shuffle}><Icon name="shuffle" /><span>Shuffle</span></button>;
   const shareButton = <ShareButton label="Share the QR code" disabled={busy} make={async () => { if (wrong) { toast(wrong); return null; } return [await makeFile()]; }} />;
-  const copyButton = (format === 'svg' || canCopyPicture) && <button className={barIcon} onClick={() => orSay(copy)} aria-label={`Copy ${format.toUpperCase()}`} title={`Copy ${format.toUpperCase()}`}><Icon name="copy" /><span className="max-sm:sr-only">Copy</span></button>;
+  const copyButton = (format === 'svg' || (canCopyPicture && format === 'png')) && <button className={barIcon} onClick={() => orSay(copy)} aria-label={`Copy ${format.toUpperCase()}`} title={`Copy ${format.toUpperCase()}`}><Icon name="copy" /><span className="max-sm:sr-only">Copy</span></button>;
   const downloadButton = <button className={btnPrimary} onClick={() => orSay(download)} disabled={busy}><Icon name="download" />{busy ? 'Drawing' : 'Download'}</button>;
 
   /* ---------- panels ---------- */
@@ -223,7 +224,7 @@ export function QrCodeTool() {
       )}
       <Group title="Can repair">
         <Chips label="Can repair" value={set.repair ?? 'auto'} options={[{ id: 'auto', label: `Auto (${REPAIRS[shown.code.level]})` }, ...LEVELS.map((id) => ({ id, label: REPAIRS[id] }))]} onChange={(id) => update({ repair: id === 'auto' ? undefined : id as Level })} />
-        <p className={small}>How much of the code may be dirty, torn or covered. More of it takes more squares. Auto takes what the middle needs.</p>
+        <p className={small}>How much of the code may be dirty, torn or covered. More of it takes more squares. Auto takes what the middle needs. {more('qr-code-error-correction', 'Try what each level stands')}</p>
       </Group>
     </div>
   );
@@ -232,7 +233,7 @@ export function QrCodeTool() {
     <div className="flex flex-col gap-4">
       <h2 className={heading}>Card</h2>
       <Check checked={!!card} onChange={(on) => update({ card: on ? firstCard(set.kind) : undefined })} title="Put it on a card">With a few words, to print or to post.</Check>
-      {card && parts && <parts.CardPanel set={look} card={card} password={password} drawing={shown} own={photo} sign={sign} title={title} missing={wrong} printing={printing} onPrinting={setPrinting} onCard={(next) => update({ card: next })} />}
+      {card && parts && <parts.CardPanel set={look} card={card} password={password} drawing={shown} own={photo} sign={sign} title={`QR code. ${said.says}`} missing={wrong} printing={printing} onPrinting={setPrinting} onCard={(next) => update({ card: next })} />}
     </div>
   );
 
@@ -240,13 +241,13 @@ export function QrCodeTool() {
   const exportPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={heading}>Export</h2>
-      <Chips label="Format" value={format} options={[{ id: 'png', label: 'PNG' }, { id: 'svg', label: 'SVG' }]} onChange={setFormat} />
+      <Chips label="Format" value={format} options={[{ id: 'png', label: 'PNG' }, { id: 'svg', label: 'SVG' }, ...(card ? [] : [{ id: 'pdf', label: 'PDF' } as const])]} onChange={setFormat} />
       {paper ? <p className={small}>{format === 'png' ? `${paper.px} pixels wide${paper.id === 'slide' ? '' : `, ${Math.round((paper.px / paper.w) * 2.54) * 10} for each inch of paper`}. ` : 'The words stay words: a program without the font Inter shows them in another one. '}The card as you see it, with the code on it.</p> : format === 'png' ? (
         <Group title="Pixels">
           <Chips label="Pixels" value={String(width)} options={WIDTHS.map((w) => ({ id: String(w), label: `${pixelsFor(side, w) * side}` }))} onChange={(w) => setWidth(Number(w))} />
           <p className={small}>Every square is a whole number of pixels, so its edges stay sharp. In print up to {sharp} cm ({(sharp / 2.54).toFixed(1)} in) wide.</p>
         </Group>
-      ) : (
+      ) : format === 'pdf' ? <p className={small}>For a print shop: sharp at any size, and as wide as it says below. Squares in black (#000000) take black ink alone.</p> : (
         <Group title="Width in the file">
           <Chips label="Width in the file" value={real ? 'cm' : 'px'} options={[{ id: 'px', label: '1024 px' }, { id: 'cm', label: wide ? `${wide} cm, to print` : 'To print' }]} onChange={(id) => setReal(id === 'cm')} />
           <p className={small}>Sharp at any size, in one path for each color. Opens in Illustrator, Figma, Inkscape and cutting machines.</p>
@@ -254,8 +255,9 @@ export function QrCodeTool() {
       )}
       {!card && <Group title="Where people scan it">
         <Chips label="Where people scan it" value={place} options={PLACES} onChange={setPlace} />
-        {wide && <p className={small}>Print it at least <strong className="font-semibold text-foreground">{wide} cm ({(wide / 2.54).toFixed(1)} in)</strong> wide, with the room around it.</p>}
+        {wide && <p className={small}>Print it at least <strong className="font-semibold text-foreground">{wide} cm ({(wide / 2.54).toFixed(1)} in)</strong> wide, with the room around it. {more('qr-code-size', 'See from how far it is read')}</p>}
       </Group>}
+      <p className={small}>Already in your design? {more('qr-code-checker', 'Check it there')}</p>
       <p className={small}>QR Code is a registered trademark of DENSO WAVE INCORPORATED in Japan and in other countries.</p>
     </div>
   );

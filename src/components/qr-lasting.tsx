@@ -1,15 +1,13 @@
 // The page under /tools/qr-code about codes that do not expire: what it says besides its words (src/data/qr-pages.ts).
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Case, Cases, Out, Part, Sample, Table, V } from '@/components/page-parts';
-import { Qr, Tips, plain } from '@/components/qr-parts';
+import { Qr, Tips, page, plain } from '@/components/qr-parts';
 import { drawingOf } from '@/tools/qr-code/drawing';
 import type { Settings } from '@/tools/qr-code/settings';
 import { svgOf } from '@/tools/qr-code/svg';
 import { said } from '@/tools/qr-code/words';
 
-const link = 'rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-const scanner = (words: string) => <Link href="/tools/qr-code/qr-code-scanner" className={link}>{words}</Link>;
+const scanner = (words: string) => page('qr-code-scanner', words);
 const OWN: Settings = plain({ words: { link: 'https://example.com' }, margin: 1 }), THEIRS: Settings = plain({ words: { link: 'https://qr.example/a1B2' }, margin: 1 });
 
 /** For the links between the pages: one that was switched off, and one that nobody can. */

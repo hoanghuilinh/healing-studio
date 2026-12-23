@@ -1,6 +1,6 @@
 // How wide a code is printed for the place it is read from, and how much of it a camera gets from there. Widths are in centimetres and
 // count the white room around it. They are said in inches as well: a page does not know which of the two somebody measures with.
-import { sideOf, type Drawing } from './drawing';
+import { sideOf, type Drawn } from './drawing';
 import type { Settings } from './settings';
 
 /** Across an upright phone: what its camera hands to a scanner, over a strip about as wide as it is far away. */
@@ -11,9 +11,9 @@ export const WELL = 4.3, SOME = 2.5;
 const SHARP = 0.15;
 
 /** How many pixels a camera has for each square of a code so wide from so many metres away. */
-export const pixelsEach = (d: Drawing, set: Settings, cm: number, metres: number) => ((cm / 100 / metres) * ACROSS) / sideOf(d, set);
+export const pixelsEach = (d: Drawn, set: Settings, cm: number, metres: number) => ((cm / 100 / metres) * ACROSS) / sideOf(d, set);
 /** In metres: from how far every reader does well, from how far some still do, and how near one may come until the picture ends before the code does. */
-export function reachOf(d: Drawing, set: Settings, cm: number) {
+export function reachOf(d: Drawn, set: Settings, cm: number) {
   const one = pixelsEach(d, set, cm, 1);
   return { well: one / WELL, some: one / SOME, near: Math.max(SHARP, (cm / 100) * 1.3) };
 }

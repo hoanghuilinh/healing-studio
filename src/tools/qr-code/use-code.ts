@@ -2,13 +2,12 @@
 
 // What the settings come to, for the tool and for the makers on the pages under it: the text, the code, and what may keep a scanner from reading it.
 import { useMemo } from 'react';
-import { fileSlug } from '@/lib/save';
 import type { LoadedImage } from '@/lib/upload';
 import { findingsOf } from './check';
 import { drawingOf } from './drawing';
 import type { Settings } from './settings';
 import { imageTag, svgOf } from './svg';
-import { said as saidOf, type Said } from './words';
+import { said as saidOf } from './words';
 
 /** `own`: a picture for the middle, which is not among the settings, as it is not kept. Neither is the password. `sign`: the shapes of the one that the settings name. */
 export function useCode(set: Settings, password: string, own: LoadedImage | null, sign: string[] | undefined) {
@@ -23,6 +22,3 @@ export function useCode(set: Settings, password: string, own: LoadedImage | null
   const found = useMemo(() => (drawing ? findingsOf(drawing, look) : []), [drawing, look]);
   return { said, look, photo, drawing, wrong, shown, svg, found };
 }
-
-/** What a file is called: after what happens when somebody scans it. */
-export const fileOf = ({ says }: Said, card: boolean) => `${fileSlug(says.replace(/^(Opens( an?| the)?( invitation to)?( your)?|Joins the|Saves|Starts an?|Puts|Shows|Calls)\s+| (as a contact|in the calendar|in Google Maps)$/g, ''), 'code').slice(0, 48).replace(/-$/, '')}-qr-${card ? 'card' : 'code'}`;

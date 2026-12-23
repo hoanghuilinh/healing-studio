@@ -4,6 +4,29 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**QR codes: file cho nhà in, vẽ lại một mã, mức sửa lỗi** (23/12), làm cùng trang `qr-code-to-vector` và `qr-code-error-correction`.
+- *PDF và EPS* do `src/lib/print-files.ts` viết, không thêm thư viện: một file nói bằng mười mấy chữ của PostScript, EPS mở đầu bằng cách giải nghĩa các chữ của PDF. Đường viền đi qua `stepsOf` (`src/lib/path-steps.ts`): mọi lệnh của SVG, kể cả cung tròn, thành bốn thứ máy in biết. Đen, trắng và xám chỉ dùng mực đen (nhà in nào cũng dặn vậy với mã: bốn mực chồng lên nhau lệch một chút là mép nhoè); mực mặc định `#17141F` thì vẫn lấy cả bốn mực, nên chỗ tải file có nhắc chọn #000000. Không làm PDF cho tấm thẻ: tấm thẻ có chữ và đã in được từ cửa sổ in.
+- *Đã so* với hình Chromium vẽ từ SVG cho 21 kiểu, đọc PDF bằng poppler, mupdf, pdfium và Ghostscript: lệch trung bình 0,2 đến 1,6 trên 255. Trong repo thì test tự đọc file bằng một trình đọc nhỏ (`e2e/print-file.ts`) rồi vẽ lại và so. Chưa mở bằng Illustrator, InDesign hay ở nhà in.
+- *Vẽ lại một mã:* đọc mã trong ảnh, dựng lại đúng từng ô với cùng mẫu và mức sửa lỗi (`codeOf`), nên mã mới giống hệt mã cũ, không phải một mã khác cùng nội dung. Vì sao không cho người ta dò nét: bốn mã lưu thành JPG nhỏ, sáu bộ đọc, trong 100 ảnh của bản vẽ lại đọc được thì bản phóng to còn 71, bản dò nét (mkbitmap rồi Potrace) còn 67.
+- *Mức sửa lỗi* (`harm.ts`): thứ phủ lên mã làm hỏng ô nào, từ đó hỏng bao nhiêu từ mã, so với số từ mỗi khối sửa được. Bản đầu chỉ xét đúng tâm mỗi ô, nên nói "không ai đọc được" với một vết xước mảnh mà thật ra hơn nửa số ảnh vẫn đọc được. Giờ mỗi ô xét 81 điểm, càng gần tâm càng nặng: so với bộ đọc trên 115 mã bị phủ thì lệch trung bình nửa từ (chỉ xét tâm: 1,2 từ).
+- *Đo bốn mức* (sáu link, mỗi mức cùng những góc chụp, mã rộng bằng nhau, sáu bộ đọc, phần trăm đọc được):
+
+  | Trên mã | L | M | Q | H |
+  |---|---|---|---|---|
+  | Không có gì, gần | 97,9 | 99,5 | 98,4 | 94,2 |
+  | Không có gì, xa (90 điểm ảnh cả mã) | 59,1 | 62,4 | 54,9 | 40,2 |
+  | Vệt mực | 0,2 | 71,5 | 97,2 | 92,6 |
+  | Vết xước | 56,7 | 95,1 | 97,9 | 92,1 |
+  | Nếp gấp | 47,7 | 91,0 | 92,1 | 92,6 |
+  | Nhãn dán | 6,7 | 85,4 | 97,7 | 92,1 |
+  | Rách góc | 97,5 | 99,5 | 98,6 | 84,5 |
+  | Che một ô góc | 9,0 | 6,7 | 1,2 | 0,7 |
+
+  Q chịu được ngang H mà ô to hơn. Vì vậy các trang giờ khuyên Q cho chỗ dễ bẩn, H chỉ khi logo to. Công cụ để Auto thì vẫn như cũ: nó chỉ lên mức cao hơn khi mã không phải nhiều ô hơn.
+- *Theo phần sửa lỗi đã dùng:* tới một nửa thì 98 trên 100 ảnh gần vẫn đọc được (xa: 86), tới 0,7 thì 97 (80), dùng hết thì 73 (65), gấp 1,3 lần thì 32 (33), hơn nữa thì 3 (2). Lời trên trang theo các mốc này.
+- *Ô góc:* che một góc ba ô vuông của ô góc thì còn 43 trên 100, một vạch cao một ô đi ngang giữa nó thì còn 4. Bảng ở `HIDDEN` (`src/data/qr-measured.ts`).
+- Test: `e2e/qr-print.spec.ts`, `e2e/qr-vector.spec.ts`, `e2e/qr-repair.spec.ts`.
+
 **QR codes: kiểm tra một mã, cỡ in** (23/12), làm cùng trang `qr-code-checker` và `qr-code-size`.
 - *Kiểm tra mã* đi ba bước: bộ đọc tìm và đọc mã, `factsOf` (`facts.ts`) đo trên chính tấm ảnh (chỗ trống bốn phía, độ chênh sáng, ô nào nhìn khác với mã đúng, ba ô góc, độ nét, ánh sáng không đều), `checkOf` (`points.ts`) phán theo cùng ngưỡng với lời cảnh báo trong công cụ (`check.ts`). Test vẽ 27 mã bằng công cụ rồi đo lại file: hai bên phải nói như nhau.
 - *Bóng đổ không phải lỗi của mã.* Bản đầu coi bóng râm là "không có chỗ trống" và "ô góc bị che". Giờ mỗi chỗ so với nền gần nó, và một ô chỉ bị coi là sai khi bộ đọc cũng nhìn sai ô đó. Ảnh mờ, nhỏ, cong hay nửa tối thì có thêm một câu nói rằng mã thật có thể tốt hơn trong ảnh.
@@ -219,6 +242,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Trang cho người tìm trên Google
 
+**Trang chuyển mã thành vector và trang mức sửa lỗi** (23/12): `qr-code-to-vector`, `qr-code-error-correction`, mỗi trang một route riêng (50 và 51 KB).
+- *Trang vector* mở ra với một ảnh mã nhỏ như trong email (100 × 100, `public/tools/sample-mail-code.jpg`, `npm run images -- qr-code` vẽ), kéo một mép qua lại để so ảnh với bản vẽ mới. Test đọc lại ảnh mẫu rồi so với `MAIL_CODE`; lần đầu chạy nó bắt được một góc ghi sai. Bản dò nét để so (`sample-mail-traced.svg`) làm tay bằng Potrace.
+- *Trang mức sửa lỗi:* vẽ mực lên mã bằng chuột hoặc ngón tay, thấy ngay bốn mức còn đọc được không; bảng đo ở giữa trang lấy từ `STANDS`. Ngón tay đi lên xuống thì cuộn trang, đi ngang thì vẽ.
+- *Hàng "More QR codes"* giờ chia ba nhóm (kiểu dáng, nội dung, mã đã làm xong), trang nào cũng dẫn tới hai nhóm kia. Trước đó hai trang mới chỉ dẫn tới trang Wi-Fi, danh thiếp và WhatsApp. Trong công cụ, ba chỗ có link mở ở tab mới: mức sửa lỗi, cỡ in, kiểm tra mã.
+- Link giữa câu chữ của các trang QR dùng chung `page()` (`qr-parts.tsx`) và class `link` (`page-parts.tsx`).
+
 **Trang kiểm tra mã và trang cỡ in** (23/12): `qr-code-checker`, `qr-code-size`, mỗi trang một route riêng (22 và 47 KB).
 - *Trang kiểm tra* mở ra với một tờ rơi có ba lỗi: ô quá nhạt, hình ở giữa quá to, cạnh phải chạm vào nền tối. Kết quả có sẵn trong HTML (`FLYER_CODE`, `FLYER_FACTS` trong `src/data/qr-sample.ts`); test đọc lại ảnh và so. Đổi tờ rơi thì chạy `npm run images -- qr-code`, rồi lấy số mới từ test.
 - *Trang cỡ in* có bảng theo nơi đặt mã, ảnh cho thấy máy ảnh nhìn góc mã ra sao ở 2 đến 4 điểm ảnh mỗi ô, và ba mã cùng rộng 5 cm nhưng đọc được từ xa khác nhau. Mọi con số tính từ `sizes.ts` hoặc `PIXELS_READ`; test so chữ trong câu hỏi với phép tính.
@@ -407,6 +436,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #40 (đã deploy 21/12; trên bản thật giả lập iPhone và Pixel đã hết 2 lỗi; Lighthouse `/` Perf 95, `/gradients` 100, `/gradients/aurora-gradient` 99, các mục khác 100):** thử giả lập iPhone 13 và Pixel 7 thì thấy 2 lỗi có từ trước: (1) thanh trượt ở tab Adjust trên điện thoại mất nút kéo ở mọi kiểu, vì Base UI đo nút kéo lúc tạo, mà tab đang ẩn (`display: none`) nên đo ra 0 và không đo lại; sửa bằng `key` cho Inspector theo tab, để thanh trượt tạo lại khi tab hiện. (2) Hộp Export cao hơn màn hình điện thoại, không cuộn tới nút Download; mọi Dialog giờ có `max-h` và cuộn được. Có test e2e ở 375px.
 
 ## Tốc độ
+
+**Phần làm file chỉ tới khi bấm nút** (23/12): thêm PDF làm các trang mã QR lên 65,1 KB (mức là 65), trang vector 68,2. `make-file.ts` cùng tên file và cách lưu giờ tải một lần ở cú bấm đầu tiên (`import('./make-file')`), mọi trang nhẹ đi 1,4 KB. Trang vector kéo theo cả bộ đọc 17 KB chỉ vì hai hàm nhỏ của nó: phần dùng trong worker tách sang `trace.ts`, trang còn 49,8 KB.
 
 **Trang chữ nhẹ đi 14 KB** (23/12): `TemplatePage` nhập `next/image`, nên trang không có ảnh nào cũng tải mã của nó. Nay phần ảnh ở `src/components/picture-page.tsx` (`PicturePage`), chỉ mười loại trang có ảnh dùng. Trang CSS gradient từ 49 còn 34 KB, Waves and blobs từ 59 còn 43 KB, trang chỉ có chữ thì không thêm gì.
 - Bốn trang mã QR sau đó (51 đến 58 KB) lại đẩy các trang cũ lên 65,3 KB: các trang dưới một route `[slug]` dùng chung danh sách máy tính nhỏ, và hàm kiểm tra dùng chung phình thêm. Đưa thứ chỉ một trang cần (câu chào WhatsApp, luật về link Google) về cho trang đó gửi xuống dưới dạng prop, và luật về nền trong mờ thành file riêng của công cụ (`veil.ts`): còn 64,4 đến 64,9 KB.

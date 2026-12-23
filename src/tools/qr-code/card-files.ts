@@ -6,7 +6,7 @@ import { canvasFamily, loadCanvasFont } from '@/lib/text';
 import type { LoadedImage } from '@/lib/upload';
 import { MONO, TIGHT, cardOf, cardSvg, type CardDrawing, type Fonts } from './card';
 import { wordsOf } from './card-words';
-import { lightness, sideOf, type Drawing } from './drawing';
+import { lightness, sideOf, type Drawn } from './drawing';
 import { drawCode, insideOf } from './files';
 import { paperOf, type Card, type Settings } from './settings';
 import { sheetOf, type PaperId, type Sheet } from './sheet';
@@ -16,7 +16,7 @@ import { plate, short } from './svg';
 /** What another program calls the fonts of the page. */
 const NAMED: Fonts = { sans: 'Inter, system-ui, sans-serif', mono: MONO };
 
-export interface Subject { set: Settings; card: Card; password: string; drawing: Drawing; own?: LoadedImage | null; title: string }
+export interface Subject { set: Settings; card: Card; password: string; drawing: Drawn; own?: LoadedImage | null; title: string }
 const drawn = async ({ set, card, password, drawing }: Subject) => {
   const fonts: Fonts = { sans: canvasFamily(), mono: MONO }, first = cardOf(set, card, password, sideOf(drawing, set), fonts);
   // Letters from another script come in a file of their own: ask for those that are on it, and measure again.

@@ -38,13 +38,17 @@ export const SAFE = 0.5;
 
 /* ---------- all of it ---------- */
 
-export interface Drawing {
-  code: Code;
+/** What a picture or a file of it needs. */
+export interface Drawn {
+  code: Pick<Code, 'size'>;
   /** The squares, the frames of the corner marks and their middles, as paths. One square is one unit, the first at 0. */
   body: string;
   marks: string;
   space: Space | null;
-  /** What that space costs: see `costOf`. */
+}
+export interface Drawing extends Drawn {
+  code: Code;
+  /** What its space costs: see `costOf`. */
   cost: number;
 }
 
@@ -84,6 +88,6 @@ export function lightness(hex: string): number {
 /** The color of what stands in the middle, by itself or on a plate. */
 export const signInk = (set: Settings) => (set.badge ? (lightness(set.badge) < 0.55 ? '#FFFFFF' : inksOf(set)[0]) : set.marks ?? (set.second ? mixed(set.ink, set.second, 0.5) : set.ink));
 /** How many squares wide it is, with the room around it. */
-export const sideOf = (d: Drawing, { margin }: Settings) => d.code.size + margin * 2;
+export const sideOf = (d: Drawn, { margin }: Settings) => d.code.size + margin * 2;
 /** Whole pixels for a square: no edge falls between two. */
 export const pixelsFor = (side: number, px: number) => Math.max(1, Math.floor(px / side));

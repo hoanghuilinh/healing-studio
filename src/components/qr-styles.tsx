@@ -2,8 +2,8 @@
 // The numbers are measured: see src/data/qr-measured.ts.
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
-import { Case, Cases, Out, Part, Sample, Table } from '@/components/page-parts';
-import { INK, Qr, Square, plain } from '@/components/qr-parts';
+import { Case, Cases, Out, Part, Sample, Table, link } from '@/components/page-parts';
+import { INK, Qr, Square, page, plain } from '@/components/qr-parts';
 import { APART, LOOK_READ, ON, PAIRS } from '@/data/qr-measured';
 import { drawingOf, lightness, sideOf } from '@/tools/qr-code/drawing';
 import { encode } from '@/tools/qr-code/encode';
@@ -12,7 +12,6 @@ import { DEFAULTS, type Settings } from '@/tools/qr-code/settings';
 import { svgOf } from '@/tools/qr-code/svg';
 import { LookThumb } from '@/tools/qr-code/thumbs';
 
-const link = 'rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 /** The tool itself starts in the browser: a plain link. */
 // eslint-disable-next-line @next/next/no-html-link-for-pages
 const WHOLE = <a href="/tools/qr-code" className={link}>the full tool</a>;
@@ -120,7 +119,7 @@ const ColourParts = () => (
         {([
           ['Put it behind the squares', 'Black or another dark color on top, and it is read as well as on white. Yellow, orange, mint and light blue all work that way.', <Qr key="q" set={code({ ground: BRAND })} name="brand-behind" className="h-[82%] aspect-square" />, BRAND],
           ['Take a darker one of it', <>The button under the code keeps the color and makes it only as dark as it has to be. <Link href="/tools/color-scale" className={link}>Color scales</Link> shows all its steps.</>, <Qr key="q" set={code({ ink: '#8A5A00' })} name="brand-darker" className="h-[82%] aspect-square" />, '#FFFFFF'],
-          ['Put it around the code', <>Leave the code black on white, and give the color to the card around it. The <Link href="/tools/qr-code/menu-qr-code" className={link}>page for menus</Link> makes one.</>, <span key="q" className="grid h-[82%] aspect-square place-items-center rounded-[8%]" style={{ background: BRAND }}><Qr set={code({ margin: 3 })} name="brand-around" className="size-[74%] overflow-clip rounded-[4%]" /></span>, '#FFFFFF'],
+          ['Put it around the code', <>Leave the code black on white, and give the color to the card around it. The {page('menu-qr-code', 'page for menus')} makes one.</>, <span key="q" className="grid h-[82%] aspect-square place-items-center rounded-[8%]" style={{ background: BRAND }}><Qr set={code({ margin: 3 })} name="brand-around" className="size-[74%] overflow-clip rounded-[4%]" /></span>, '#FFFFFF'],
         ] as [string, ReactNode, ReactNode, string][]).map(([title, text, picture, ground]) => (
           <li key={title} className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3 sm:p-4">
             <span aria-hidden="true" className="grid h-40 grid-rows-[100%] place-items-center overflow-clip rounded-lg shadow-[inset_0_0_0_1px_rgb(127_127_127/0.25)]" style={{ background: ground }}>{picture}</span>

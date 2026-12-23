@@ -4,12 +4,12 @@ import { drawPicture, newCanvas } from '@/lib/draw-picture';
 import { withSize } from '@/lib/files';
 import { canvasBlob } from '@/lib/save';
 import type { LoadedImage } from '@/lib/upload';
-import { REACH, inksOf, pixelsFor, sideOf, signInk, type Drawing } from './drawing';
+import { REACH, inksOf, pixelsFor, sideOf, signInk, type Drawn } from './drawing';
 import type { Settings } from './settings';
 import { signOf } from './signs';
 import { imageTag, placesOf, plate, short, svgOf, type Own } from './svg';
 
-export function drawCode(d: Drawing, set: Settings, per: number, own?: LoadedImage | null): HTMLCanvasElement {
+export function drawCode(d: Drawn, set: Settings, per: number, own?: LoadedImage | null): HTMLCanvasElement {
   const { size } = d.code, side = sideOf(d, set), c = newCanvas(side * per, side * per) as HTMLCanvasElement, g = c.getContext('2d');
   if (!g) throw new Error('This picture is too large for your browser.');
   g.scale(per, per);
@@ -38,7 +38,7 @@ export function drawCode(d: Drawing, set: Settings, per: number, own?: LoadedIma
   return c;
 }
 /** `cm`: how wide it is on paper. Word, Pages and most layout programs go by that. */
-export async function pngOf(d: Drawing, set: Settings, px: number, own?: LoadedImage | null, cm?: number): Promise<Blob> {
+export async function pngOf(d: Drawn, set: Settings, px: number, own?: LoadedImage | null, cm?: number): Promise<Blob> {
   const c = drawCode(d, set, pixelsFor(sideOf(d, set), px), own), png = await canvasBlob(c);
   return cm ? withSize(png, c.width / (cm * 10)) : png;
 }
@@ -63,4 +63,4 @@ export async function insideOf(own: LoadedImage): Promise<Own> {
   });
 }
 /** 1024 wide wherever it is opened without a size of its own. */
-export const svgFile = async (d: Drawing, set: Settings, title: string, own?: LoadedImage | null, width: number | string = 1024) => svgOf(d, set, { own: own ? await insideOf(own) : undefined, sign: signOf(set.sign), title, width });
+export const svgFile = async (d: Drawn, set: Settings, title: string, own?: LoadedImage | null, width: number | string = 1024) => svgOf(d, set, { own: own ? await insideOf(own) : undefined, sign: signOf(set.sign), title, width });

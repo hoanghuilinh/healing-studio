@@ -4,7 +4,7 @@ import { lineAt } from '@/lib/blend';
 import { newCanvas } from '@/lib/draw-picture';
 import { fitText, split, wrap, type Pen } from '@/lib/lines';
 import { factsOf, paintOf, wordsOf, type Fact } from './card-words';
-import { sideOf, type Drawing } from './drawing';
+import { sideOf, type Drawn } from './drawing';
 import { pagePen } from './letters';
 import { CARDS, type Card, type Settings } from './settings';
 import { partOf, plate, short, escaped, type Middle } from './svg';
@@ -145,7 +145,7 @@ export const codeOn = (c: CardDrawing, mm: number) => ((c.code.side / c.w) * mm)
 /** What SVG calls the place of a text: one that runs from right to left starts at its right. */
 const anchorOf = ({ at, rtl }: Run) => (at === 'middle' ? ' text-anchor="middle"' : (at === 'right') !== rtl ? ' text-anchor="end"' : '');
 /** The card as an SVG. Its words stay words. `mm`: how large it is on paper. */
-export function cardSvg(c: CardDrawing, d: Drawing, set: Settings, { fonts, own, sign, title, mm, name = 'card' }: Middle & { fonts: Fonts; title?: string; mm?: { w: number; h: number }; name?: string }): string {
+export function cardSvg(c: CardDrawing, d: Drawn, set: Settings, { fonts, own, sign, title, mm, name = 'card' }: Middle & { fonts: Fonts; title?: string; mm?: { w: number; h: number }; name?: string }): string {
   const { x, y, side, r } = c.code, squares = sideOf(d, set), part = partOf(d, set, { own, sign, name }), [x1, y1, x2, y2] = c.line.map(short);
   const stops = c.inks.map((ink, i) => `<stop offset="${i / 4}" stop-color="${ink}"/>`).join(''), fill = c.inks.length > 1 ? `url(#${name}-ground)` : c.inks[0];
   const defs = `${c.inks.length > 1 ? `<linearGradient id="${name}-ground" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops}</linearGradient>` : ''}${part.defs}`;
@@ -155,4 +155,4 @@ export function cardSvg(c: CardDrawing, d: Drawing, set: Settings, { fonts, own,
     + `<g transform="translate(${short(x + (set.margin * side) / squares)} ${short(y + (set.margin * side) / squares)}) scale(${(side / squares).toFixed(5)})">${part.drawn}</g>${said.join('')}</svg>`;
 }
 /** The same with what a page has: no canvas, and its own font. */
-export const pageCard = (set: Settings, card: Card, password: string, d: Drawing, sign: string[] | undefined, name: string) => cardSvg(cardOf(set, card, password, sideOf(d, set), PAGE), d, set, { fonts: PAGE, sign, name });
+export const pageCard = (set: Settings, card: Card, password: string, d: Drawn, sign: string[] | undefined, name: string) => cardSvg(cardOf(set, card, password, sideOf(d, set), PAGE), d, set, { fonts: PAGE, sign, name });

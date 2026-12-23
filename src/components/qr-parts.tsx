@@ -1,5 +1,7 @@
 // What the pages under /tools/qr-code draw with: a code, a card, tips.
+import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { link } from '@/components/page-parts';
 import { PAGE, cardOf, codeOn, pageCard } from '@/tools/qr-code/card';
 import { readsFrom } from '@/tools/qr-code/check';
 import { drawingOf, sideOf } from '@/tools/qr-code/drawing';
@@ -13,6 +15,9 @@ export const INK = '#17141F', PINK = '#D6246C';
 /** With plain squares, which take the fewest letters in the page: for every code but the one of the maker. */
 export const flat = (set: Settings): Settings => ({ ...set, ...LOOKS[0].set });
 export const plain = (set: Partial<Settings>): Settings => flat({ ...DEFAULTS, ...set });
+
+/** To another page about them, among words. */
+export const page = (slug: string, words: string) => <Link href={`/tools/qr-code/${slug}`} className={link}>{words}</Link>;
 
 /** A code. `name` keeps it apart from the others on the page. */
 export function Qr({ set, own, name, className = 'size-full' }: { set: Settings; own?: Own; name: string; className?: string }) {

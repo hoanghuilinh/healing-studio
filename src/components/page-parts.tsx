@@ -35,10 +35,10 @@ export const Code = ({ label, children, className = 'max-h-96' }: { label: strin
   <pre tabIndex={0} role="region" aria-label={label} className={`overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${className}`}>{children}</pre>
 );
 
+/** A link among words. */
+export const link = 'rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 /** A link to another site: the source of a fact. */
-export const Out = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} className="rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{children}</a>
-);
+export const Out = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} className={link}>{children}</a>;
 
 /** Something short to copy, such as a class or a value: one press selects all of it. */
 export const V = ({ children }: { children: ReactNode }) => <span className="font-mono text-xs whitespace-nowrap select-all">{children}</span>;

@@ -9,6 +9,10 @@ export const SAMPLE_CODES: Told[] = [
   { text: 'https://parking.city.gov.m7x.example/pay', version: 3, level: 'M', mask: 3, corners: [[0.6487, 0.3052], [0.8254, 0.324], [0.8092, 0.6027], [0.6292, 0.5735]], wrong: 0, repairs: 13, inverted: false },
 ];
 
+/** The small picture that the page which draws codes anew begins with (also by `npm run images -- qr-code`), and the code in it. Read again by e2e/qr-vector.spec.ts. The last file is the same picture traced, made by hand: mkbitmap, then Potrace. */
+export const MAIL = { src: '/tools/sample-mail-code.jpg', width: 100, height: 100 }, MAIL_TRACED = '/tools/sample-mail-traced.svg';
+export const MAIL_CODE: Told = { text: 'https://example.com/spring-fair', version: 3, level: 'Q', mask: 3, corners: [[0.1092, 0.1092], [0.8928, 0.1083], [0.8926, 0.8936], [0.1092, 0.8914]], wrong: 0, repairs: 18, inverted: false };
+
 /** The flyer that the page with the checker begins with, the code in it, and what is measured there. Read again by e2e/qr-check.spec.ts. */
 export const FLYER = { src: '/tools/sample-flyer.webp', width: 1200, height: 800 };
 export const FLYER_CODE: Told & { used: number } = { text: 'https://linden.example/menu', version: 3, level: 'Q', mask: 6, corners: [[0.3879, 0.2255], [0.7505, 0.2243], [0.7499, 0.769], [0.388, 0.7679]], wrong: 14, repairs: 18, inverted: false, used: 0.7778 };

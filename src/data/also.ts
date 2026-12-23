@@ -119,6 +119,8 @@ const W = {
   qrSvg: way('qr-code/svg-qr-code', 'SVG QR code', 'Sharp at any size, with its width in millimeters.'),
   qrLasting: way('qr-code/qr-code-no-expiration', 'QR code without expiration', 'Your own address in the squares, and no trial that switches it off.'),
   qrSize: way('qr-code/qr-code-size', 'QR code size', 'How wide to print it for the place where people stand.'),
+  qrRepair: way('qr-code/qr-code-error-correction', 'QR code error correction', 'Spill ink on a code, and see which of the four levels still reads.'),
+  qrVector: way('qr-code/qr-code-to-vector', 'QR code to vector', 'A small picture of a code becomes an SVG, a PDF or an EPS.'),
   qrCheck: way('qr-code/qr-code-checker', 'QR code checker', 'What a scanner makes of the code in your design, before you print it.'),
   /* pictures */
   ogImage: way('screenshot/open-graph-image-maker', 'Open Graph image', 'The 1200×630 picture that a shared link shows.'),
@@ -201,6 +203,8 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'qr-code-scanner': to('imagePalette', 'onImage', 'phone'),
     'qr-code-size': to('poster', 'businessCard', 'headings'),
     'qr-code-checker': to('onImage', 'finder', 'poster'),
+    'qr-code-to-vector': to('svgWave', 'businessCard', 'squareGrid'),
+    'qr-code-error-correction': to('paper', 'onImage', 'dots'),
   },
   shimmer: {
     'skeleton-loading': to('ring', 'cardShadow', 'easeOut'),

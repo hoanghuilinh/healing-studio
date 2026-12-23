@@ -72,6 +72,9 @@ export function bodyPath(on: (x: number, y: number) => boolean, side: number, bo
   return parts.join('');
 }
 
+/** Squares as squares, by their place in the rows: for a code of which only that is shown. */
+export const plainPath = (size: number, on: (at: number) => boolean) => bodyPath((x, y) => x >= 0 && y >= 0 && x < size && y < size && on(y * size + x), size, 'joined', 0, 1);
+
 /** How the four corners of a mark lie when it is turned to stand at the top left, the top right and the bottom left. */
 const TURNED = [[0, 1, 2, 3], [1, 0, 3, 2], [3, 2, 1, 0]];
 /** The frame of a mark, one unit wide, and its middle. `at`: 0 to 2, from the top left on. */

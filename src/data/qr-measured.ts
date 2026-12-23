@@ -2,6 +2,7 @@
 // Each code, with three texts, was turned into 144 pictures like photos of it (tilted, turned, blurred, noisy, darker on one
 // side), half of them good ones and half bad ones, and shown to six open-source scanners: ZXing, jsQR, ZBar, WeChat's and
 // the two of OpenCV. The cameras of phones were not among them. (Server and tests only.)
+import type { HarmId } from '../tools/qr-code/harms';
 import type { Settings } from '../tools/qr-code/settings';
 
 /** Of 100 pictures that were read in black on white, how many still were. */
@@ -58,6 +59,19 @@ export const SCAN_READ: { name: string; of: number; here: number; others: number
   { name: 'A lamp shines in it', of: 300, here: 91, others: [84, 66, 75, 34, 37, 90] },
   { name: 'Something lies on it', of: 300, here: 96, others: [85, 71, 74, 47, 55, 91] },
 ];
+
+const left = (got: number) => of(got, 78.4);
+/** The page about repair: of 100 pictures that are read when the code is whole, how many are left when something white lies on a part of it. The outer 3 by 3 and 4 by 4 squares of the mark at the top left, a line one square high through its middle, the small mark near the fourth corner, two rows on the dotted line, and 5 by 5 squares in the middle. Three codes at level Q, 24 pictures of each in two kinds, and the six from above. */
+export const HIDDEN = { corner: left(34), most: left(8.2), across: left(3.4), small: left(37.1), dotted: left(59.5), elsewhere: left(74) };
+
+/** What each level stood, L to H: of 100 pictures, how many the same six read. Six texts at every level, all codes equally wide: 150 pixels of the camera with the room around them, and 90 `far` away. 72 pictures of each, 144 of those. What lies on them is what the page has to try (HARMS in src/tools/qr-code/harms.ts). */
+export const STANDS: Record<HarmId | 'far', readonly [L: number, M: number, Q: number, H: number]> = {
+  none: [97.9, 99.5, 98.4, 94.2], far: [59.1, 62.4, 54.9, 40.2],
+  ink: [0.2, 71.5, 97.2, 92.6], scratch: [56.7, 95.1, 97.9, 92.1], fold: [47.7, 91, 92.1, 92.6], sticker: [6.7, 85.4, 97.7, 92.1], torn: [97.5, 99.5, 98.6, 84.5], mark: [9, 6.7, 1.2, 0.7],
+};
+
+/** The page that draws a code anew: of 100 pictures that are read then, how many are left when the small JPG it came as is only made larger (by the browser), or traced (mkbitmap and Potrace 1.16 as they come). Four codes of 25 to 37 squares at 2.7 pixels each, saved twice at 35 of 100; 40 pictures of each in three kinds, and the six from above. */
+export const REDRAWN = { enlarged: of(48.5, 68.7), traced: of(46.3, 68.7) };
 
 /** The page about sizes: of 100 pictures, how many are read when each square gets so many pixels of the camera. Ten codes of 21 to 53 squares, each in 30 pictures as a phone has them while it looks for a code: tilted by up to 20 degrees, turned, a little out of focus and moved, noisy, saved as a JPEG. In the order from above. */
 export const PIXELS_READ: { each: number; here: number; others: number[] }[] = [

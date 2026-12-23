@@ -11,7 +11,7 @@ export default function QrCheckerPage() {
   return (
     <>
       <SiteHeader cta={false} />
-      <ScanPage sample={FLYER_SHOWN} says="A sample with three mistakes. Choose a picture to check yours." code={CheckedCode} check>
+      <ScanPage sample={FLYER_SHOWN} says="A sample with three mistakes. Choose a picture to check yours." code={CheckedCode} want="check">
         <QrFrame page={CHECKER} how="How to check one" open={(className) => <ScanButtons className={className} />} media={<Scanner />}><CheckParts /></QrFrame>
       </ScanPage>
       <SiteFooter />

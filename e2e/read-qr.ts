@@ -28,8 +28,8 @@ export function readPixels(data: Uint8ClampedArray, w: number, h = w): string | 
   }
   return null;
 }
-/** What it reads in a file, opened by the browser as a picture `px` wide (its own width without it), and the size of the file. */
-export async function readFile(page: Page, data: Buffer, mime: string, px = 0) {
+/** A file opened by the browser as a picture `px` wide (its own width without it): the size of the file, and the pixels on white. */
+export async function pixelsIn(page: Page, data: Buffer, mime: string, px = 0) {
   const { w, h, wide, bytes } = await page.evaluate(async ([b64, type, px]) => {
     const img = new Image(); img.src = `data:${type};base64,${b64}`; await img.decode();
     const c = document.createElement('canvas'), w = c.width = Number(px) || img.naturalWidth, h = c.height = Math.round((w * img.naturalHeight) / img.naturalWidth), g = c.getContext('2d')!;
@@ -39,5 +39,10 @@ export async function readFile(page: Page, data: Buffer, mime: string, px = 0) {
     return { w: img.naturalWidth, h: img.naturalHeight, wide: w, bytes: btoa(s) };
   }, [data.toString('base64'), mime, String(px)] as const);
   const all = new Uint8ClampedArray(Buffer.from(bytes, 'base64'));
-  return { w, h, says: readPixels(all, wide, all.length / 4 / wide) };
+  return { w, h, data: all, width: wide, height: all.length / 4 / wide };
+}
+/** What it reads in a file, and the size of the file. */
+export async function readFile(page: Page, file: Buffer, mime: string, px = 0) {
+  const { w, h, data, width, height } = await pixelsIn(page, file, mime, px);
+  return { w, h, says: readPixels(data, width, height) };
 }

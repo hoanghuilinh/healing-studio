@@ -5,12 +5,16 @@ import { useMemo, useState } from 'react';
 import { Check, Chips } from '@/components/choices';
 import { Output, type Piece } from '@/components/code-output';
 import { Hex } from '@/components/hex-field';
+import { Icon } from '@/components/icon';
 import { Row, card } from '@/components/maker';
 import { svgUrl } from '@/lib/svg-url';
+import { btn } from '@/lib/ui';
+import { useRun } from '@/state/run';
+import { fileOf } from './file-name';
 import { LinkField, Preview, ReadyColours, ReadyLooks, columns } from './look-parts';
 import { useMaking } from './maker-parts';
 import { escaped, svgOf } from './svg';
-import { fileOf, useCode } from './use-code';
+import { useCode } from './use-code';
 
 const SIZES = [{ id: '1024', label: '1,024 px' }, { id: '20mm', label: '20 mm' }, { id: '30mm', label: '30 mm' }, { id: '50mm', label: '50 mm' }, { id: '100mm', label: '100 mm' }, { id: '', label: 'None' }];
 
@@ -31,8 +35,8 @@ function reactOf(svg: string, title: string): string {
 }
 
 export function SvgMaker() {
-  const { set, update } = useMaking(), code = useCode(set, '', null, undefined), { said, look, shown, wrong } = code, [size, setSize] = useState('1024');
-  const title = `QR code. ${said.says}`, name = `${fileOf(said, false)}.svg`, svg = useMemo(() => svgOf(shown, look, { sign: undefined, title, width: size || undefined }), [shown, look, title, size]);
+  const { set, update } = useMaking(), code = useCode(set, '', null, undefined), { said, look, shown, wrong } = code, [size, setSize] = useState('1024'), { busy, says, run } = useRun();
+  const title = `QR code. ${said.says}`, name = `${fileOf(said.says, false)}.svg`, cm = size.endsWith('mm') ? parseInt(size) / 10 : 5, svg = useMemo(() => svgOf(shown, look, { sign: undefined, title, width: size || undefined }), [shown, look, title, size]);
   const pieces = useMemo<Piece[]>(() => [
     { id: 'svg', label: 'SVG', code: lines(svg), wrap: true, file: name, note: size.endsWith('mm') ? `Opens ${size.replace('mm', ' mm')} wide in programs that go by the size in the file. Measure it once before you print many.` : size ? undefined : 'Without a size it is as large as the place it is in.' },
     { id: 'html', label: 'HTML', code: `<a href="${escaped(said.text)}">\n  <img src="${name}" alt="${escaped(title)}" width="200" height="200">\n</a>`, note: 'A link as well, because nobody can scan the phone in their own hand.' },
@@ -60,6 +64,11 @@ export function SvgMaker() {
         <>
           <Output pieces={pieces} />
           <p className="text-xs text-muted-foreground">This file has {(new TextEncoder().encode(svg).length / 1000).toFixed(1)} KB, in {shapes}.</p>
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+            <p className="min-w-0 flex-1 basis-56 text-xs leading-relaxed text-muted-foreground"><strong className="block text-sm font-medium text-foreground">For a print shop</strong>The same shapes, {cm} cm wide. Squares in #000000 are black ink alone.</p>
+            <span className="flex flex-wrap gap-2">{(['pdf', 'eps'] as const).map((format) => <button key={format} type="button" className={btn} disabled={busy} onClick={() => run(async () => (await import('./make-file')).saveFile({ set: look, password: '', drawing: shown, own: null, says: said.says }, format, 0, cm), 'The file could not be made. Try again.')}><Icon name="download" />Download {format.toUpperCase()}</button>)}</span>
+            <span role="status" className="text-xs text-muted-foreground empty:hidden">{says}</span>
+          </div>
         </>
       )}
     </div>

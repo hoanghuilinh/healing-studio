@@ -5,7 +5,7 @@ import { SAFE } from './drawing';
 import type { Code } from './encode';
 import type { Facts, Room } from './facts';
 import type { Meaning } from './meaning';
-import { bodyPath } from './shapes';
+import { plainPath } from './shapes';
 import { sayWide } from './sizes';
 
 /** 0: fine. 1: some scanners miss it. 2: most do. Null: the picture does not show it. */
@@ -74,12 +74,12 @@ export function checkOf(facts: Measured, { size, dark, level }: Pick<Code, 'size
         : { grade: 0, says: `${size} across: at least ${wide(0.4)} wide on a table, ${wide(1)} on a poster.${least ? ` The same text fits into ${least}, which can be read from further away.` : ''}` }) },
     ...(site ? [{ id: 'link', title: 'Link', ...(meaning.notes.length ? { grade: 1, says: meaning.notes.join(' ') } : { grade: 0, says: `Straight to ${site}: no service in between, as far as we can tell.` }) } as Point] : []),
   ];
-  const grade = Math.max(...points.filter((p) => p.id !== 'link').map((p) => p.grade ?? 0)) as Check['grade'], path = (on: (k: number) => boolean) => bodyPath((x, y) => x >= 0 && y >= 0 && x < size && y < size && on(y * size + x), size, 'joined', 0, 1);
+  const grade = Math.max(...points.filter((p) => p.id !== 'link').map((p) => p.grade ?? 0)) as Check['grade'];
   const doubt = drawn ? '' : each < 2.5 ? `This picture has only ${each.toFixed(1)} pixels for each square, too few for most scanners. The code may be better than it looks here.` : sharp < 0.55 ? 'This picture is not sharp. The code may be better than it looks here.'
     : room.some((r) => r.bent) ? 'The code is bent in this picture. Flat it may be better than it looks here.' : even < 0.6 ? 'A part of it is much darker in this picture. If that is a shadow, the code may be better than it looks here.' : '';
   return {
     grade, points: points.sort((a, b) => (b.grade ?? 0.5) - (a.grade ?? 0.5)), colors: facts.colors, ...(doubt && { doubt }),
     // Its own top side is the one that shows upward when it is not turned.
-    drawing: { size, squares: path((k) => dark[k] === 1 && !lost.has(k)), off: path((k) => lost.has(k)), lies: `rotate(${turn * 90})${mirrored ? ' scale(-1 1)' : ''}`, room: [0, 1, 2, 3].map((side) => room[(mirrored ? turn - side + 4 : turn + side) % 4]).map((r) => (r.bent || (r.cut && !drawn) ? Math.max(2, r.squares) : r.squares)) },
+    drawing: { size, squares: plainPath(size, (k) => dark[k] === 1 && !lost.has(k)), off: plainPath(size, (k) => lost.has(k)), lies: `rotate(${turn * 90})${mirrored ? ' scale(-1 1)' : ''}`, room: [0, 1, 2, 3].map((side) => room[(mirrored ? turn - side + 4 : turn + side) % 4]).map((r) => (r.bent || (r.cut && !drawn) ? Math.max(2, r.squares) : r.squares)) },
   };
 }
