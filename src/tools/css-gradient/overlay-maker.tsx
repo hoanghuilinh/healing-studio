@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { Chips } from '@/components/choices';
-import { Hex, Output, Row, card } from '@/components/maker';
+import { Output } from '@/components/code-output';
+import { Hex } from '@/components/hex-field';
+import { Row, card } from '@/components/maker';
 import { ratioText } from '@/engine/color';
 import { classesOf, cssOf, imagesOf, utilityOf } from './code';
 import { enough, standing, type Gradient } from './gradient';

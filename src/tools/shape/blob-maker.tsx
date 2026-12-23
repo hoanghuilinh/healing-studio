@@ -2,8 +2,10 @@
 
 import { useRef, useState } from 'react';
 import { Chips } from '@/components/choices';
+import { Output } from '@/components/code-output';
+import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
-import { Hex, Looks, Output, Range, card } from '@/components/maker';
+import { Looks, Range, card } from '@/components/maker';
 import { useImageDrop } from '@/lib/drop';
 import { btn } from '@/lib/ui';
 import { useLessMotion } from '@/state/less-motion';
@@ -34,7 +36,7 @@ function usePhoto() {
 
 /** A blob: in colors, around a photo, or on the move. */
 export function BlobMaker({ mode, formats }: { mode: 'colour' | 'photo' | 'moving'; formats: Format[] }) {
-  const { set, update } = useMaking(), b = set.blob, change = (patch: Partial<BlobLook>) => update({ blob: { ...b, ...patch } });
+  const { set, update } = useMaking(), b = set.blob, change = (patch: Partial<BlobLook>) => update((now) => ({ blob: { ...now.blob, ...patch } }));
   const [asked, setAsked] = useState<boolean | null>(null), less = useLessMotion(), plays = asked ?? !less;
   const { own, failed, take } = usePhoto(), inputRef = useRef<HTMLInputElement>(null), photo = own ?? SAMPLE;
   useImageDrop((file) => { if (mode === 'photo') void take(file); });

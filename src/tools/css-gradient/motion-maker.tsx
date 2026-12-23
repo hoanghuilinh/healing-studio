@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { Chips } from '@/components/choices';
+import { Output } from '@/components/code-output';
 import { Icon } from '@/components/icon';
-import { Output, Row, card, ring } from '@/components/maker';
+import { Row, card, ring } from '@/components/maker';
 import { btn } from '@/lib/ui';
 import { useLessMotion } from '@/state/less-motion';
 import { PAGE, imagesOf } from './code';
@@ -36,7 +37,7 @@ export function MotionMaker({ looks }: { looks: Ready[] }) {
       <p className="-mt-2 text-xs text-muted-foreground">{MOTIONS.find((m) => m.id === motion)!.note}</p>
       <Row label="Speed"><Chips label="Speed" value={speed} options={SPEEDS} onChange={setSpeed} /></Row>
       <Looks looks={looks} on={g} draw={(x) => ({ background: imagesOf(x).now })} onPick={pick} />
-      <Colours g={g} onChange={pick} />
+      <Colours />
       <Output pieces={[
         { id: 'css', label: 'CSS', code: motionCss(made) },
         { id: 'tailwind', label: 'Tailwind', code: motionTailwind(made), note: 'With this in your CSS file, moving-gradient is a class of Tailwind CSS 4.' },

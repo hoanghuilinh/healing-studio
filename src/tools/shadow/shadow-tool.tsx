@@ -11,7 +11,8 @@ import { shadowPageBySlug } from '@/data/shadow-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { barIcon, btnPrimary, focusRing } from '@/lib/ui';
+import { btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon } from '@/lib/ui-tool';
 import { LEVELS, PRESETS, RANGES, SHADOW_FORMATS, isShadow, layersOf, shadowCode, shadowCss, type Dial, type ShadowFormat, type ShadowSettings } from './shadow';
 
 const DRAFT_KEY = toolKey('shadow', 'draft');

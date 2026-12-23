@@ -2,7 +2,7 @@
 
 // The gradient where it is used: a banner, words, a card, a photo with words on it.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { samplePair } from '@/lib/ui';
+import { samplePair } from '@/lib/ui-tool';
 import { PAGE, imagesOf } from './code';
 import { CHECKER } from './colours';
 import { standing, type Gradient } from './gradient';

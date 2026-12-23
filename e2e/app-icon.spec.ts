@@ -1,22 +1,10 @@
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
+import { unzip } from './unzip';
 
 /** The tool itself, not the poster shown before its script runs (both have the h1). */
 const toolReady = (page: Page) => page.getByRole('group', { name: 'Panels', includeHidden: true }).waitFor({ state: 'attached' });
 
-/** Files in a stored (uncompressed) ZIP, by path. */
-function unzip(buf: Buffer) {
-  const files = new Map<string, Buffer>();
-  let at = 0;
-  while (buf.readUInt32LE(at) === 0x04034b50) {
-    const size = buf.readUInt32LE(at + 18), nameLen = buf.readUInt16LE(at + 26), extra = buf.readUInt16LE(at + 28);
-    const name = buf.subarray(at + 30, at + 30 + nameLen).toString();
-    const start = at + 30 + nameLen + extra;
-    files.set(name, buf.subarray(start, start + size));
-    at = start + size;
-  }
-  return files;
-}
 const save = async (page: Page, button: ReturnType<Page['getByRole']>) => {
   const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), button.click()]);
   return { name: file.suggestedFilename(), data: Buffer.concat(await (await file.createReadStream()).toArray()) };

@@ -3,25 +3,10 @@
 // What the code says: the kind, its fields, and what comes of them.
 import { Check, Chips, CodeBlock, Group } from '@/components/tool-controls';
 import { focusRing } from '@/lib/ui';
-import { selectsAll } from '@/lib/fields';
 import type { Drawing } from './drawing';
+import { TextField } from './field';
 import type { Settings } from './settings';
-import { FIELDS, KINDS, LOCKS, MOST, type Field, type Said } from './words';
-
-const line = `h-10 w-full min-w-0 rounded-full bg-muted px-4 text-sm placeholder:text-muted-foreground ${focusRing}`;
-/** The keyboard a phone shows, and whether it capitalises. */
-const KEYS: Partial<Record<NonNullable<Field['type']>, 'url' | 'email' | 'tel'>> = { url: 'url', email: 'email', tel: 'tel' };
-
-export function TextField({ label, example, value, lines, most = MOST, type, whole, onChange }: { label: string; example: string; value: string; lines?: boolean; most?: number; type?: Field['type']; whole?: boolean; onChange: (v: string) => void }) {
-  const same = { value, maxLength: most, placeholder: example, onChange: (e: { target: { value: string } }) => onChange(e.target.value), ...(whole && selectsAll) }, plain = type && KEYS[type];
-  return (
-    <label className="flex flex-col gap-1.5 text-[0.8125rem]">
-      <span className="text-muted-foreground">{label}</span>
-      {lines ? <textarea className={`h-24 w-full resize-y rounded-xl bg-muted p-3 text-sm placeholder:text-muted-foreground ${focusRing}`} {...same} />
-        : <input className={line} type={type === 'datetime-local' ? type : 'text'} inputMode={plain} autoComplete="off" autoCapitalize={plain ? 'none' : undefined} autoCorrect={plain ? 'off' : undefined} spellCheck={plain ? false : undefined} {...same} />}
-    </label>
-  );
-}
+import { FIELDS, KINDS, LOCKS, type Said } from './words';
 
 export function Content({ set, said, drawing, password, onPassword, onSet }: { set: Settings; said: Said; drawing: Drawing | null; password: string; onPassword: (v: string) => void; onSet: (patch: Partial<Settings>) => void }) {
   const { kind, words } = set, word = (id: string, v: string) => onSet({ words: { ...words, [id]: v } });
@@ -43,7 +28,8 @@ export function Content({ set, said, drawing, password, onPassword, onSet }: { s
             <Check checked={set.hidden} onChange={(hidden) => onSet({ hidden })} title="A hidden network">It does not show its name. Not every phone joins such a network from a code.</Check>
           </>
         )}
-        {kind === 'event' && <p className="text-xs text-muted-foreground">The times are those of the place: nine o&rsquo;clock there is nine o&rsquo;clock in every calendar.</p>}
+        {kind === 'event' && <Check checked={!!set.moment} onChange={(moment) => onSet({ moment })} title="People scan it in other time zones">{set.moment ? 'Every calendar shows the hour that it is there at that moment. The times above are those of this device.' : 'Without it nine o\u2019clock is nine o\u2019clock in every calendar, right for people who are where it happens.'}</Check>}
+        {kind === 'chat' && <p className="text-xs text-muted-foreground">The message is written but not sent: people can change it first. Healing Studio has nothing to do with WhatsApp.</p>}
         {kind === 'contact' && <p className="text-xs text-muted-foreground">Fill in what matters. Each line makes the squares smaller.</p>}
       </div>
       {drawing && (

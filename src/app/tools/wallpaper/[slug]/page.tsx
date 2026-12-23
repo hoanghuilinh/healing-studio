@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { STYLE_PAGES } from '@/data/style-pages';
 import { WALLPAPER_PAGES, wallpaperImage, wallpaperPageBySlug } from '@/data/wallpaper-pages';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { SIZES } from '@/tools/wallpaper/wallpaper';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
@@ -50,7 +50,7 @@ async function WallpaperContent({ params }: { params: Promise<{ slug: string }> 
     p.kind === 'desktop' ? 'Download the picture, or all of them in one ZIP.' : `Download the picture. On the ${p.kind} itself, only its own screen is ticked, and the share button sends it to Photos or another app.`,
   ];
   return (
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Wallpapers', href: TOOL }} words={{ use: 'Make this wallpaper', more: 'For other screens' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={p.faq} steps={steps}
       image={wallpaperImage(p)} og={`/og/wallpaper-${p.slug}.jpg`}
@@ -79,6 +79,6 @@ async function WallpaperContent({ params }: { params: Promise<{ slug: string }> 
           {sizes.map((s) => <li key={s.id} className="flex justify-between gap-4 py-2.5"><span>{s.label}</span><span className="text-muted-foreground tabular-nums">{s.w}×{s.h}</span></li>)}
         </ul>
       </section>
-    </TemplatePage>
+    </PicturePage>
   );
 }

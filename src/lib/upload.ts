@@ -1,10 +1,8 @@
 // Pictures people bring into a tool: read and drawn in the browser, never sent anywhere.
 import { isDrawing } from './draw-picture';
-import { SVG_TYPE, typeOf } from './drop';
+import { IMAGE_TYPES, SVG_TYPE, typeOf } from './drop';
 
-const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', SVG_TYPE];
-/** What the file button asks for. Without HEIC, so that an iPhone hands its photos over as JPG. */
-export const IMAGE_ACCEPT = IMAGE_TYPES.join(',');
+export { IMAGE_ACCEPT } from './drop';
 const MAX_BYTES = 40 * 1024 * 1024;
 
 export interface LoadedImage {
@@ -144,7 +142,7 @@ export async function takeHandOff(): Promise<File | null> {
   try {
     const v: unknown = JSON.parse(raw ?? 'null');
     const { name, dataUrl } = (v ?? {}) as { name?: unknown; dataUrl?: unknown };
-    if (typeof name !== 'string' || typeof dataUrl !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(dataUrl)) return null;
+    if (typeof name !== 'string' || typeof dataUrl !== 'string' || !/^data:image\/(png|jpeg|webp|avif|gif|svg\+xml);base64,/.test(dataUrl)) return null;
     const blob = await (await fetch(dataUrl)).blob();
     return new File([blob], name, { type: blob.type });
   } catch {

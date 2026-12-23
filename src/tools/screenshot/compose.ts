@@ -1,7 +1,7 @@
 // Draws a screenshot card or a social image on a 2D canvas. Pure drawing: no React, no state,
 // so the preview and the export draw exactly the same picture at any size.
 import { drawPicture } from '@/lib/draw-picture';
-import { fillLine, fitText } from '@/lib/text';
+import { fillLine, fitText } from '@/lib/lines';
 
 export type Mode = 'screenshot' | 'social';
 export type Frame = 'none' | 'browser' | 'phone';

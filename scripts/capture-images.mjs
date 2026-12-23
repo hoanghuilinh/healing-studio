@@ -28,7 +28,7 @@
 //   public/tools/shape.webp                  1600x900 a wave between two sections, layered peaks and a photo in a blob (`npm run images -- shape`)
 //   public/og/shape-tool.jpg                 1200x630 share card for the waves and blobs, and one for each of its pages
 //   public/tools/qr-code.webp                1600x900 a card with a code, and four codes in different looks and colors (`npm run images -- qr-code`)
-//   public/og/qr-code-tool.jpg               1200x630 share card for the QR codes
+//   public/og/qr-code-tool.jpg               1200x630 share card for the QR codes, and one for each of its pages
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
@@ -756,6 +756,7 @@ if (!only.length || only.includes('tools') || only.includes('qr-code')) {
   }, png), 'base64'));
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/qr-code-tool.jpg', type: 'jpeg', quality: 90 });
+  await thumbCards(p, 'qr-code');
   await ctx.close();
 }
 

@@ -13,7 +13,8 @@ import { patternPageBySlug } from '@/data/pattern-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { barIcon, barWords, btn, btnPrimary, checkbox, chip, focusRing } from '@/lib/ui';
+import { btn, btnPrimary, checkbox, chip, focusRing } from '@/lib/ui';
+import { barIcon, barWords } from '@/lib/ui-tool';
 import { canvasBlob, saveBlob } from '@/lib/save';
 import { PATTERNS, SIZE_MAX, SIZE_MIN, defaultPattern, fillCanvas, isPattern, patternById, tileCanvas, tileSvg, tileUrl, type PatternSettings } from './pattern';
 

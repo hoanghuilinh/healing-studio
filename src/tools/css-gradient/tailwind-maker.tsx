@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { Check, Chips } from '@/components/choices';
+import { Output } from '@/components/code-output';
 import { Icon } from '@/components/icon';
-import { Output, Row, card, ring } from '@/components/maker';
+import { Row, card, ring } from '@/components/maker';
 import { ratioText } from '@/engine/color';
 import { btn, focusRing } from '@/lib/ui';
 import { SHAPES } from './gradient';

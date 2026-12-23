@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
 import { readFile } from './read-qr';
-import { CARDS, DEFAULTS, DRAFT_KEY, isSettings, type Card, type Settings } from '../src/tools/qr-code/settings';
+import { DRAFT_KEY, isSettings } from '../src/tools/qr-code/draft';
+import { CARDS, DEFAULTS, type Card, type Settings } from '../src/tools/qr-code/settings';
 import { PAPERS, sheetOf } from '../src/tools/qr-code/sheet';
 
 // The card around a QR code: its words and colors, its files, and what goes to the printer.
@@ -16,7 +17,8 @@ const press = (page: Page, group: string, name: string) => page.getByRole('group
 /** The tool as somebody left it. */
 async function open(page: Page, more: Partial<Settings> = {}, wide = 1280, high = 900) {
   await page.setViewportSize({ width: wide, height: high });
-  await page.goto('/privacy');
+  // A page of the site without links: what they load ahead, cut off, now and then ends WebKit's network process on Linux.
+  await page.goto('/robots.txt');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [DRAFT_KEY, JSON.stringify({ ...DEFAULTS, card: CARD, ...more })]);
   await page.goto('/tools/qr-code');
   await expect(pic(page).locator('text, path').first()).toBeAttached();
@@ -189,7 +191,7 @@ test('qr card: the printer gets the cards and nothing else, as large as they say
   await expect(page.locator('#print')).toBeHidden();
   await page.emulateMedia({ media: 'print' });
   const sheet = await page.evaluate(() => {
-    const seen = [...document.body.children].filter((e) => getComputedStyle(e).display !== 'none' && !['SCRIPT', 'STYLE'].includes(e.tagName)).map((e) => e.id || e.tagName), b = document.querySelector('#print > svg')!.getBoundingClientRect();
+    const seen = [...document.body.children].filter((e) => getComputedStyle(e).display !== 'none' && !['SCRIPT', 'STYLE'].includes(e.tagName)).map((e) => e.id || e.tagName), b = document.querySelector('#print > div > svg')!.getBoundingClientRect();
     return { seen, at: [b.left, b.top], size: [b.width, b.height], cards: document.querySelectorAll('#print use').length, titles: [...document.querySelectorAll('#print symbol text')].map((t) => t.textContent) };
   });
   expect(sheet.seen).toEqual(['print']);

@@ -108,6 +108,11 @@ const W = {
   logoGif: way('logo-intro/animated-logo-gif', 'Animated logo GIF', 'The lines of your SVG logo draw themselves, then fill in.'),
   youtubeIntro: way('logo-intro/youtube-intro-maker', 'YouTube intro', 'Your logo springs in on a moving gradient, as an MP4.'),
   outro: way('logo-intro/video-outro-maker', 'Video outro', 'An end card with your logo and address, for vertical video.'),
+  /* codes to scan */
+  qrLogo: way('qr-code/qr-code-with-logo', 'QR code with logo', 'Your logo in the middle, and what it costs to have it there.'),
+  qrContact: way('qr-code/vcard-qr-code', 'vCard QR code', 'One scan, one press, and you are in their contacts.'),
+  qrMenu: way('qr-code/menu-qr-code', 'Menu QR code', 'A card for every table, in your colors, ready to print.'),
+  qrEvent: way('qr-code/event-qr-code', 'Event QR code', 'Puts the day, the hour and the place in the calendar.'),
   /* pictures */
   ogImage: way('screenshot/open-graph-image-maker', 'Open Graph image', 'The 1200×630 picture that a shared link shows.'),
   dribbble: way('screenshot/dribbble-shot-mockup', 'Dribbble shot', 'A screenshot in a browser frame on a gradient, at 1600×1200.'),
@@ -171,6 +176,16 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'blob-image-mask': to('duotone', 'gradientBorder', 'gradientMap'),
     'animated-blob': to('moving', 'pulsingDots', 'spring'),
     'css-blob': to('gradientBorder', 'softShadow', 'gradientButton'),
+  },
+  'qr-code': {
+    'wifi-qr-code': to('poster', 'contrast', 'iphoneWall'),
+    'qr-code-with-logo': to('logoColors', 'squareGrid', 'favicon'),
+    'vcard-qr-code': to('businessCard', 'linkedin', 'logoColors'),
+    'whatsapp-qr-code': to('poster', 'xHeader', 'contrast'),
+    'menu-qr-code': to('paper', 'headings', 'poster'),
+    'google-review-qr-code': to('businessCard', 'contrast', 'muted'),
+    'event-qr-code': to('confetti', 'poster', 'halftone'),
+    'bulk-qr-code-generator': to('logoColors', 'contrast', 'businessCard'),
   },
   shimmer: {
     'skeleton-loading': to('ring', 'cardShadow', 'easeOut'),
@@ -280,7 +295,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
   'image-palette': {
     'tailwind-colors-from-image': to('tailwindTheme', 'tailwindColors', 'scales'),
     'css-variables-from-image': to('cssTokens', 'paletteContrast', 'steps'),
-    'logo-color-extractor': to('scales', 'paletteContrast', 'shadcn'),
+    'logo-color-extractor': to('scales', 'paletteContrast', 'qrLogo'),
     'muted-color-palette': to('paper', 'paletteContrast', 'duotone'),
   },
   'image-effects': {
@@ -304,10 +319,10 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'triangle-pattern': to('wide4k', 'poster', 'ogImage'),
     'honeycomb-pattern': to('wide4k', 'ogImage', 'cardShadow'),
     'isometric-cube-pattern': to('wide4k', 'poster', 'ogImage'),
-    'confetti-pattern': to('success', 'drip', 'ogImage'),
+    'confetti-pattern': to('success', 'drip', 'qrEvent'),
     'grain-texture': to('filmGrain', 'studio', 'overlay'),
-    'paper-texture': to('tornPaper', 'businessCard', 'muted'),
-    'linen-texture': to('businessCard', 'poster', 'muted'),
+    'paper-texture': to('tornPaper', 'businessCard', 'qrMenu'),
+    'linen-texture': to('businessCard', 'qrMenu', 'muted'),
     'speckle-texture': to('filmGrain', 'poster', 'muted'),
   },
   wallpaper: {
@@ -328,7 +343,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'golden-ratio-logo': to('logoReveal', 'goldenType', 'businessCard'),
     'golden-spiral-logo': to('logoReveal', 'goldenType', 'favicon'),
     'app-icon-grid': to('iosIcon', 'androidIcon', 'macIcon'),
-    'square-grid-logo': to('favicon', 'logoGif', 'logoColors'),
+    'square-grid-logo': to('favicon', 'logoGif', 'qrLogo'),
   },
   'logo-intro': {
     'youtube-intro-maker': to('launch', 'studio', 'xHeader'),
@@ -341,7 +356,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'dribbble-shot-mockup': to('laptopPhone', 'reel', 'studio'),
     'app-screenshot-mockup': to('phone', 'walkthrough', 'iosIcon'),
     'twitter-header-maker': to('studio', 'duotone', 'onImage'),
-    'linkedin-banner-maker': to('businessCard', 'studio', 'onImage'),
+    'linkedin-banner-maker': to('businessCard', 'studio', 'qrContact'),
   },
   mockup: {
     'phone-mockup': to('appShot', 'walkthrough', 'iosIcon'),
@@ -349,8 +364,8 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'laptop-mockup': to('dribbble', 'launch', 'macWall'),
     'laptop-and-phone-mockup': to('dribbble', 'launch', 'ogImage'),
     'tablet-mockup': to('appShot', 'ipadWall', 'launch'),
-    'poster-mockup': to('halftone', 'gradientMap', 'reel'),
-    'business-card-mockup': to('goldenLogo', 'logoColors', 'linkedin'),
+    'poster-mockup': to('halftone', 'gradientMap', 'qrEvent'),
+    'business-card-mockup': to('goldenLogo', 'qrContact', 'linkedin'),
     'browser-mockup': to('ogImage', 'favicon', 'launch'),
   },
   'showcase-video': {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { KIT_PAGES, kitImage, kitPageBySlug } from '@/data/kit-pages';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { NOTHING, kitCode, kitOf, shownVars } from '@/tools/design-kit/files';
 import { KIT_FORMATS } from '@/tools/design-kit/kit';
 import { KitFile, KitLink, KitNames, KitPreview, KitProvider, KitScales } from '@/tools/design-kit/kit-starter';
@@ -51,7 +51,7 @@ async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
   const faq = [...p.faq, { q: 'Is it free?', a: 'Yes, with no sign-up. The file is yours to use in any project, paid work included.' }];
   return (
     <KitProvider slug={p.slug} look={look} format={p.format} file={file} mime={mime} first={{ light: seen(false), dark: seen(true), code: kitCode(kit, p.format) }}>
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Design kit', href: TOOL }} words={{ use: 'Open the design kit', more: 'Other files' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={p.steps}
       open={(className, words) => <KitLink className={className}>{words}</KitLink>} media={<KitPreview />} og={`/og/kit-${p.slug}.jpg`}
@@ -74,7 +74,7 @@ async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
           ))}
         </ul>
       </section>
-    </TemplatePage>
+    </PicturePage>
     </KitProvider>
   );
 }

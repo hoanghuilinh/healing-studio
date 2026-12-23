@@ -11,7 +11,7 @@ const WIDTHS = [320, 375, 768, 1024, 1280, 1440, 1920], BY = [{ id: 'vw', label:
 /** One size that grows with the screen, as clamp(). */
 export function ClampMaker({ small = 20, large = 32, from = 360, to = 1280 }: { small?: number; large?: number; from?: number; to?: number }) {
   const [s, setS] = useState({ small, large, from, to }), [by, setBy] = useState<'vw' | 'cqi'>('vw');
-  const set = (patch: Partial<typeof s>) => setS({ ...s, ...patch });
+  const set = (patch: Partial<typeof s>) => setS((now) => ({ ...now, ...patch }));
   const right = s.to > s.from, code = right ? clampOf(s.small, s.large, s.from, s.to, by) : `${+(s.small / 16).toFixed(4)}rem`;
   const ends = { small: { width: s.from, base: 0, ratio: 1 }, large: { width: s.to, base: 0, ratio: 1 } }, at = (width: number) => (right ? sizeAt(ends, s, width) : s.small);
   const stuck = Math.max(s.small, s.large) > 2.5 * Math.min(s.small, s.large);

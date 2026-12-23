@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { EFFECT_PAGES, effectImage, effectPageBySlug } from '@/data/effect-pages';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
@@ -43,7 +43,7 @@ async function EffectContent({ params }: { params: Promise<{ slug: string }> }) 
   if (!p) notFound();
   const faq = [...p.faq, { q: 'Is my picture uploaded?', a: 'No. The effect is drawn in your browser, and the picture never leaves your device.' }];
   return (
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Image effects', href: TOOL }} words={{ use: 'Try it on your picture', more: 'More effects' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={p.steps}
       image={effectImage(p.slug)} og={`/og/effect-${p.slug}.jpg`}
@@ -74,6 +74,6 @@ async function EffectContent({ params }: { params: Promise<{ slug: string }> }) 
           ))}
         </ul>
       </section>
-    </TemplatePage>
+    </PicturePage>
   );
 }

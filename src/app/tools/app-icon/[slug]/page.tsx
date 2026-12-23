@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ICON_PAGES, iconImage, iconPageBySlug } from '@/data/icon-pages';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { ADAPTIVE_FILES, filesFor } from '@/tools/app-icon/icon';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
@@ -47,7 +47,7 @@ async function IconContent({ params }: { params: Promise<{ slug: string }> }) {
   ];
   const faq = [...p.faq, { q: 'Is my logo uploaded?', a: 'No. The icons are drawn in your browser, and your logo never leaves your device.' }];
   return (
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Favicon and app icon', href: TOOL }} words={{ use: 'Make your icon', more: 'For other platforms' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={p.steps}
       image={iconImage(p.slug)} og={`/og/icon-${p.slug}.jpg`}
@@ -74,6 +74,6 @@ async function IconContent({ params }: { params: Promise<{ slug: string }> }) {
         </ul>
         {p.platform === 'web' && <p className="mt-3 text-[0.9375rem] text-muted-foreground">Also in the ZIP: site.webmanifest and an HTML file with the link tags.</p>}
       </section>
-    </TemplatePage>
+    </PicturePage>
   );
 }

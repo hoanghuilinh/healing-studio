@@ -1,10 +1,10 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { Chips, Group } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { NumberField } from '@/components/number-field';
-import { selectsAll } from '@/lib/fields';
+import { selectsAll, useEarlyText } from '@/lib/fields';
 import { btnPrimary, focusRing } from '@/lib/ui';
 import { convertUnits, type Part } from './css-units';
 
@@ -45,6 +45,8 @@ const BOX = `h-72 overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leadin
 export function CssConverter({ to }: { to: 'rem' | 'px' }) {
   const from = to === 'rem' ? 'px' : 'rem';
   const [text, setText] = useState(EXAMPLE[to]), [root, setRoot] = useState(16), [part, setPart] = useState<Part>('most'), [said, setSaid] = useState<{ of: string; text: string } | null>(null);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  useEarlyText(fieldRef, setText);
   const late = useDeferredValue(text), { text: out, count } = useMemo(() => convertUnits(late, to, root, part), [late, to, root, part]);
   const copy = () => { const all = convertUnits(text, to, root, part).text; navigator.clipboard.writeText(all).then(() => setSaid({ of: all, text: 'Copied' }), () => setSaid({ of: all, text: 'Copy failed. Your browser blocked the clipboard.' })); };
   return (
@@ -52,7 +54,7 @@ export function CssConverter({ to }: { to: 'rem' | 'px' }) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="css-to-convert" className="text-sm font-medium">Your CSS</label>
-          <textarea id="css-to-convert" className={`${BOX} resize-none`} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off" placeholder={`Paste CSS, SCSS or Less with values in ${from}`}
+          <textarea ref={fieldRef} id="css-to-convert" className={`${BOX} resize-none`} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off" placeholder={`Paste CSS, SCSS or Less with values in ${from}`}
             {...(text === EXAMPLE[to] && selectsAll)} onChange={(e) => setText(e.target.value)} />
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">

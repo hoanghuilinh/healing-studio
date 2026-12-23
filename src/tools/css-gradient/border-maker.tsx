@@ -1,7 +1,8 @@
 'use client';
 
 import { Check, Chips } from '@/components/choices';
-import { Output, Row, card, ring } from '@/components/maker';
+import { Output } from '@/components/code-output';
+import { Row, card, ring } from '@/components/maker';
 import { PAGE, cssOf, imagesOf, utilityOf } from './code';
 import type { Gradient } from './gradient';
 import { WORDS, borderStyle } from './look';
@@ -29,7 +30,7 @@ export function BorderMaker({ looks }: { looks: Ready[] }) {
         })}
       </div>
       <Looks looks={looks} on={g} draw={(x) => ({ background: imagesOf(x).now })} onPick={pick} />
-      <Colours g={g} onChange={pick} />
+      <Colours />
       <div className="flex flex-wrap gap-x-6 gap-y-3">
         <Row label="Width"><Chips label="Width" value={`${set.line}`} options={LINES.map((v) => ({ id: `${v}`, label: `${v}px` }))} onChange={(v) => update({ line: Number(v) })} /></Row>
         <Row label="Corners"><Chips label="Corners" value={`${set.radius}`} options={CORNERS} onChange={(v) => update({ radius: Number(v) })} /></Row>

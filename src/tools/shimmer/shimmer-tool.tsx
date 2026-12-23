@@ -10,7 +10,8 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { shimmerPageBySlug } from '@/data/shimmer-pages';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
-import { barIcon, btn, btnPrimary, samplePair } from '@/lib/ui';
+import { btn, btnPrimary } from '@/lib/ui';
+import { barIcon, samplePair } from '@/lib/ui-tool';
 import { useDraft } from '@/state/draft';
 import { DRAFT_KEY, KINDS, PAGE, RANGES, SHIMMER_FORMATS, coloursOf, framesOf, imageOf, isShimmer, kindById, loopOf, readingOf, shimmerCode, type Dial, type ShimmerFormat, type ShimmerSettings } from './shimmer';
 
