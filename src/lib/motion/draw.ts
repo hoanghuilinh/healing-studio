@@ -4,7 +4,7 @@ import { drawBlurred } from '@/lib/blur';
 import { drawPicture } from '@/lib/draw-picture';
 import { drawFramed, drawHeading, type Art, type Shot } from '@/tools/screenshot/compose';
 import { between, clamp01, easeInOutCubic, easeInOutSine, easeOutCubic, spring } from './easing';
-import { TRANSITION_SECONDS, sceneAt, type Motion, type Scene } from './model';
+import { TRANSITION_SECONDS, pictureOf, sceneAt, type Motion, type Scene } from './model';
 
 export interface MotionArt {
   /** The moving gradient at a time, already drawn at the canvas size or larger. */
@@ -26,7 +26,7 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, m: Motio
   const S = Math.min(W, H);
   const pad = S * 0.08;
   const shot = shotOf(m, sc);
-  const img = sc.image >= 0 ? art.images[sc.image] ?? null : null;
+  const img = art.images[pictureOf(sc, art.images.length)] ?? null;
 
   if (sc.template === 'title' || !img) {
     // Words alone, centred: the title rises in, then the line under it.

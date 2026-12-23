@@ -35,7 +35,7 @@ export interface Scene {
   template: TemplateId;
   /** Seconds, 1 to 10. */
   duration: number;
-  /** Index into the pictures added this visit; -1 for none. */
+  /** Which of the pictures added this visit, from 0 (see pictureOf); -1 for none. */
   image: number;
   title: string;
   subtitle: string;
@@ -85,7 +85,16 @@ export function defaultLogoIntro(): Motion {
   };
 }
 
+export const MAX_SCENES = 20;
+
 export const totalSeconds = (m: Pick<Motion, 'scenes'>) => m.scenes.reduce((s, x) => s + x.duration, 0);
+/** When a scene starts, in seconds. */
+export const startOf = (m: Pick<Motion, 'scenes'>, i: number) => totalSeconds({ scenes: m.scenes.slice(0, i) });
+/** A moment at which a scene has come in whole: what it looks like. */
+export const lookOf = (m: Pick<Motion, 'scenes'>, i: number) => startOf(m, i) + m.scenes[i].duration * 0.6;
+
+/** Which of `count` pictures a scene shows, -1 for none. With fewer than its number they go round: a video of one picture has no empty scenes. */
+export const pictureOf = (s: Pick<Scene, 'image'>, count: number) => (s.image >= 0 && count ? s.image % count : -1);
 
 /** The scene playing at `time` seconds, with its index and how far into it we are (0 to 1). */
 export function sceneAt(m: Pick<Motion, 'scenes'>, time: number) {
@@ -110,5 +119,5 @@ function isScene(v: unknown): v is Scene {
 export function isMotion(v: unknown): v is Motion {
   const m = v as Motion;
   return !!m && typeof m === 'object' && Object.hasOwn(VIDEO_SIZES, m.size) && typeof m.bg === 'string' && ['light', 'dark'].includes(m.chrome)
-    && ['light', 'dark'].includes(m.ink) && Array.isArray(m.scenes) && m.scenes.length >= 1 && m.scenes.length <= 20 && m.scenes.every(isScene);
+    && ['light', 'dark'].includes(m.ink) && Array.isArray(m.scenes) && m.scenes.length >= 1 && m.scenes.length <= MAX_SCENES && m.scenes.every(isScene);
 }

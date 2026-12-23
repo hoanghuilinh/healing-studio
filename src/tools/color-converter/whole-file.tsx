@@ -1,13 +1,13 @@
 // The canvas and the panels for every colour of a file.
 import { useRef } from 'react';
-import { Icon } from '@/components/icon';
 import { Chips, Group } from '@/components/tool-controls';
-import { btn, focusRing } from '@/lib/ui';
+import { focusRing } from '@/lib/ui';
 import { labelOf } from './convert';
 import { FILE_NOTATIONS, type Converted, type FileNotation } from './stylesheet';
 
 const HEADING = 'text-[0.8125rem] font-semibold tracking-[0.02em]';
 const BOX = `min-h-0 flex-1 resize-none overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre ${focusRing}`;
+const LINK = `flex-none rounded px-1 font-medium underline underline-offset-2 ${focusRing}`;
 const FILES = '.css,.scss,.sass,.less,.pcss,.json,.js,.mjs,.cjs,.ts,.jsx,.tsx,.vue,.svelte,.astro,.html,.svg,.txt';
 const ROWS = 100;
 
@@ -29,15 +29,20 @@ const EXAMPLE = `:root {
 }
 `;
 
-export function FileCanvas({ text, name, to, result, onText }: { text: string; name?: string; to: FileNotation; result: Converted; onText: (text: string) => void }) {
+export function FileCanvas({ text, name, to, result, onText, onOpen }: { text: string; name?: string; to: FileNotation; result: Converted; onText: (text: string) => void; onOpen: (file: File) => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
   return (
     <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-3 md:grid-cols-2 md:grid-rows-1">
       <div className="flex min-h-0 flex-col gap-1.5">
         <div className="flex h-6 items-center justify-between gap-3 text-xs">
-          <label htmlFor="your-file" className="truncate text-muted-foreground">{name ?? 'Your file'}</label>
-          <button className={`flex-none rounded px-1 font-medium underline underline-offset-2 ${focusRing}`} onClick={() => onText(text ? '' : EXAMPLE)}>{text ? 'Clear' : 'Try an example'}</button>
+          <label htmlFor="your-file" className="min-w-0 truncate text-muted-foreground">{name ?? 'Your file'}</label>
+          <span className="flex gap-2">
+            <button className={LINK} onClick={() => fileRef.current?.click()}>Open a file</button>
+            <button className={LINK} onClick={() => onText(text ? '' : EXAMPLE)}>{text ? 'Clear' : 'Try an example'}</button>
+          </span>
+          <input ref={fileRef} type="file" accept={FILES} hidden aria-label="A stylesheet" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) onOpen(file); }} />
         </div>
-        <textarea id="your-file" className={BOX} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off" placeholder="Paste a stylesheet, or drop a file here" onChange={(e) => onText(e.target.value)} />
+        <textarea id="your-file" className={BOX} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off" placeholder="Paste your stylesheet here" onChange={(e) => onText(e.target.value)} />
       </div>
       <div className="flex min-h-0 flex-col gap-1.5">
         <p className="flex h-6 items-center text-xs text-muted-foreground">In {labelOf(to)}</p>
@@ -47,15 +52,12 @@ export function FileCanvas({ text, name, to, result, onText }: { text: string; n
   );
 }
 
-export function WritePanel({ to, onTo, onOpen }: { to: FileNotation; onTo: (to: FileNotation) => void; onOpen: (file: File) => void }) {
-  const fileRef = useRef<HTMLInputElement>(null);
+export function WritePanel({ to, onTo }: { to: FileNotation; onTo: (to: FileNotation) => void }) {
   return (
     <div className="flex flex-col gap-5">
       <h2 className={HEADING}>Write as</h2>
       <Group title="Every colour in"><Chips label="Every colour in" value={to} options={FILE_NOTATIONS.map((id) => ({ id, label: labelOf(id) }))} onChange={onTo} /></Group>
-      <button className={`${btn} self-start`} onClick={() => fileRef.current?.click()}><Icon name="plus" />Open a file</button>
-      <input ref={fileRef} type="file" accept={FILES} hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) onOpen(file); }} />
-      <p className="text-xs text-muted-foreground">CSS, a Tailwind or shadcn/ui theme, design tokens, a script or an SVG. The file stays on your device and is not kept.</p>
+      <p className="text-xs text-muted-foreground"><span className="pointer-coarse:hidden">Paste your file, open it, or drop it anywhere on the page. </span>CSS, a Tailwind or shadcn/ui theme, design tokens, a script or an SVG will do. It stays on your device and is not kept.</p>
       <p className="text-xs text-muted-foreground">Comments, links and names such as white stay as they are.</p>
     </div>
   );

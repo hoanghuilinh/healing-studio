@@ -4,6 +4,7 @@ import { canWebp } from '@/lib/image-formats';
 import { useTheme } from '@/lib/theme';
 import { writeStored } from '@/lib/storage';
 import { useKeptDraft } from '@/state/kept';
+import { usePanelPlaces, useViewPlaces } from '@/state/places';
 import { Brand } from './tool-poster';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
@@ -150,6 +151,9 @@ export function App() {
   const [newsOpen, setNewsOpen] = useState(() => openFromHash('news'));
   const [newsSeen, setNewsSeen] = useState(() => { try { return localStorage.getItem(NEWS_KEY); } catch { return null; } });
   const [panel, setPanel] = useState<Panel>('style');
+  const mainRef = useRef<HTMLElement>(null);
+  useViewPlaces(view, mainRef);
+  usePanelPlaces(view === 'studio' ? panel : '', mainRef);
   const [saved, setSaved] = useState<SavedItem[]>(loadSaved);
   const [theme, setTheme] = useTheme();
   const [exportOpen, setExportOpen] = useState(false);
@@ -231,7 +235,11 @@ export function App() {
     const target = view === 'studio' ? location.pathname + location.search : `#${view}`;
     // Only real page hashes count; #d=, #saved and #news are tidied by the effect below.
     const onPage = /^#(gallery|palettes)$/.test(location.hash);
-    if ((view === 'studio' && onPage) || (view !== 'studio' && location.hash !== `#${view}`)) history.pushState(null, '', target);
+    if ((view === 'studio' && onPage) || (view !== 'studio' && location.hash !== `#${view}`)) {
+      // By now the page shows the new view: a browser that puts its place back on Back would put this one.
+      history.scrollRestoration = 'manual';
+      history.pushState(null, '', target);
+    }
   }, [view]);
   useEffect(() => {
     const on = () => {
@@ -547,15 +555,17 @@ export function App() {
   );
 
   const speed = nearestSpeed(design.speed);
-  const barBtn = 'inline-flex h-7 flex-none items-center rounded-full px-2.5 text-xs font-medium max-[23.375rem]:px-2 side:px-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white';
+  const barBtn = 'inline-flex h-7 flex-none items-center rounded-full px-2.5 text-xs font-medium max-[23.375rem]:px-2 side:px-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring lg:focus-visible:outline-white';
+  const barOn = 'max-lg:bg-background max-lg:shadow-sm max-lg:dark:bg-foreground/20 lg:bg-white lg:text-neutral-950';
+  // Over the picture on a large screen. Under it on a phone, where it would hide the lower rings.
   const canvasBar = (
     <div
-      className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-16px)] side:max-w-[calc(100%-8px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full bg-neutral-950/75 p-1 text-white shadow-lg backdrop-blur-md [scrollbar-width:none]"
+      className="flex flex-none items-center gap-1 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] max-lg:order-1 max-sm:justify-between sm:max-lg:max-w-full sm:max-lg:self-center lg:absolute lg:bottom-3 lg:left-1/2 lg:z-10 lg:max-w-[calc(100%-16px)] lg:-translate-x-1/2 lg:bg-neutral-950/75 lg:text-white lg:shadow-lg lg:backdrop-blur-md"
       role="toolbar"
       aria-label="Canvas"
     >
       <button
-        className={`${barBtn} size-8 justify-center bg-white px-0 text-neutral-950`}
+        className={`${barBtn} size-8 justify-center px-0 ${barOn}`}
         onClick={() => update({ motion: !design.motion })}
         aria-label={design.motion ? 'Pause motion' : 'Play motion'}
         title={design.motion ? 'Pause (Space)' : 'Play (Space)'}
@@ -563,19 +573,19 @@ export function App() {
         <Icon name={design.motion ? 'media-pause' : 'media-play'} />
       </button>
       <button
-        className={`${barBtn} whitespace-nowrap bg-white/15 hover:bg-white/25`}
+        className={`${barBtn} whitespace-nowrap hover:bg-accent lg:bg-white/15 lg:hover:bg-white/25`}
         onClick={() => update({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length].speed })}
         aria-label={`Speed ${speed.label}. Change speed`}
         title="Change speed"
       >
         <span className="max-[23.375rem]:hidden side:hidden">Speed&nbsp;</span>{speed.label}
       </button>
-      <span aria-hidden="true" className="mx-0.5 h-5 w-px flex-none bg-white/25 side:hidden" />
+      <span aria-hidden="true" className="mx-0.5 h-5 w-px flex-none bg-foreground/15 lg:bg-white/25 side:hidden" />
       <div role="group" aria-label="Canvas shape" className="flex flex-none gap-0.5">
         {RATIOS.map((r) => (
           <button
             key={r.id}
-            className={`${barBtn} ${ratioId === r.id ? 'bg-white text-neutral-950' : 'hover:bg-white/15'}`}
+            className={`${barBtn} ${ratioId === r.id ? barOn : 'hover:bg-accent lg:hover:bg-white/15'}`}
             onClick={() => setRatioId(r.id)}
             aria-pressed={ratioId === r.id}
           >
@@ -583,7 +593,7 @@ export function App() {
           </button>
         ))}
       </div>
-      <button className={`${barBtn} size-8 justify-center px-0 hover:bg-white/15`} onClick={fullScreen} aria-label="Full screen preview" title="Full screen preview">
+      <button className={`${barBtn} size-8 justify-center px-0 hover:bg-accent lg:hover:bg-white/15`} onClick={fullScreen} aria-label="Full screen preview" title="Full screen preview">
         <Icon name="expand" />
       </button>
     </div>
@@ -650,8 +660,9 @@ export function App() {
         {view === 'studio' && <div className="max-lg:hidden">{exportButton}</div>}
       </header>
 
+      {/* Each view a <main> of its own: Safari takes the place of the one before into one that is used again. */}
       {view === 'gallery' ? (
-        <main className="flex-1 overflow-y-auto">
+        <main key="gallery" ref={mainRef} className="flex-1 overflow-y-auto">
           <GalleryView
             toDesign={galleryDesign}
             onOpen={(it) => { setDesign(galleryDesign(it)); setView('studio'); }}
@@ -659,7 +670,7 @@ export function App() {
           />
         </main>
       ) : view === 'palettes' ? (
-        <main className="flex-1 overflow-y-auto">
+        <main key="palettes" ref={mainRef} className="flex-1 overflow-y-auto">
           <PaletteView
             current={design.paletteName}
             onCopy={copyText}
@@ -667,7 +678,7 @@ export function App() {
           />
         </main>
       ) : (
-        <main className={layout.main} onFocus={wholeInView}>
+        <main key="studio" ref={mainRef} className={layout.main} onFocus={wholeInView}>
           {/* Canvas column. On phones it sticks to the top so the picture stays in view while editing. */}
           <section
             aria-label="Canvas"

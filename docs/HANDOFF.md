@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Thử bằng tay từng công cụ như người dùng lần đầu, trên khung điện thoại, mỗi đợt vài công cụ; ý tưởng tiếp theo: Colour scales xuất ảnh bảng màu, trang chủ nhắc lại công cụ dùng gần đây.
+1. Gallery của công cụ gradient vẽ ảnh trong worker như danh sách kiểu (đang vẽ trên trang, 4 ảnh mỗi khung hình); Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -34,6 +34,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 **Dữ liệu và bản nháp**
 - Công cụ mới giữ cài đặt bằng `useDraft` (`src/state/draft.ts`): lưu nháp, undo, nhiều tab, link mở đè lên việc đang làm, bộ nhớ đầy đều đã lo ở đó. Đừng `useState` cộng `writeStored`.
 - Hàm kiểm tra dữ liệu ngoài: xét `typeof` trước regex; giá trị là khoá của một object thì `Object.hasOwn`, không `in`. Trường mới luôn tuỳ chọn để bản cũ đọc được.
+- Người dùng vừa làm gì thì kết quả phải ở trong màn hình, kể cả trên điện thoại (`e2e/newcomer.spec.ts`). Đã thấy rồi thì dùng `say()`, không dùng toast. Màn hoặc bảng thay nhau ở một chỗ: `src/state/places.ts`, mỗi màn cuộn riêng có `key` riêng.
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.
 - Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa. Tương phản: `src/tools/contrast-checker/contrast.ts`. Mọi màu trong một đoạn chữ: `coloursIn` (`stylesheet.ts`). Cỡ chữ co giãn: `clampOf` (`src/tools/type-scale/scale.ts`). Mọi cỡ chữ trong một file: `readSizes` (`type-scale/stylesheet.ts`); px sang rem cho cả file: `convertUnits` (`type-scale/css-units.ts`).
 - Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó).

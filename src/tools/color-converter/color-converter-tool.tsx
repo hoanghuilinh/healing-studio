@@ -141,11 +141,11 @@ export function ColorConverterTool() {
           <>
             <Chips label="Convert" value={view} onChange={setView} options={VIEWS} />
             {view === 'one' ? <ColourCanvas set={set} onColour={take} onDone={keep} onMove={move} onFile={takeFile} />
-              : <FileCanvas text={source.text} name={source.name} to={to} result={result} onText={(text) => setSource((s) => (text ? { ...s, text } : { text }))} />}
+              : <FileCanvas text={source.text} name={source.name} to={to} result={result} onText={(text) => setSource((s) => (text ? { ...s, text } : { text }))} onOpen={openFile} />}
           </>
         }
         left={view === 'one' ? { id: 'colour', label: 'Colour', node: <ColourPanel set={set} recent={recent} onColour={take} onMove={move} onSet={update} /> }
-          : { id: 'colour', label: 'Write as', node: <WritePanel to={to} onTo={(file) => update({ file })} onOpen={openFile} /> }}
+          : { id: 'colour', label: 'Write as', node: <WritePanel to={to} onTo={(file) => update({ file })} /> }}
         right={view === 'one' ? [{ id: 'formats', label: 'Formats', node: <FormatsPanel set={set} onSet={update} onCopy={copyColour} /> }, { id: 'about', label: 'About it', node: <AboutPanel set={set} /> }]
           : [{ id: 'formats', label: 'Changes', node: <ChangesPanel empty={!source.text} to={to} result={result} /> }]}
         actions={<><div className="flex-1" />{buttons}</>}

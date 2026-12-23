@@ -11,6 +11,7 @@ import { ShareButton } from '@/components/share-button';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { whyFailed } from '@/lib/not-loaded';
 import { dropPassedText, passedText } from '@/lib/pass-text';
+import { say } from '@/lib/say';
 import { canvasBlob, saveBlob } from '@/lib/save';
 import { readStored } from '@/lib/storage';
 import { canvasFamily, useCanvasFont } from '@/lib/text';
@@ -85,7 +86,7 @@ export function TypeScaleTool() {
       const name = opened.get(now)?.family === font.family ? now : font.name;
       setOpened((o) => new Map([...o].map(([n, f]) => [n, f.family === font.family ? font : f] as const)).set(name, font));
       update({ [kind]: 'own', [NAMES[kind]]: name });
-      toast(`${name} is open`);
+      say(`${name} is open`);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That font could not be opened');
     }

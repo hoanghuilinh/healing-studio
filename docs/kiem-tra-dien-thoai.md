@@ -7,8 +7,8 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 ## A. Công cụ gradient: `/tools/gradient`
 
 1. **Mở trang:** hiện trong khoảng 3 giây, không trắng màn hình. Ảnh ở trên, 3 tab Style, Colours, Adjust ở dưới, hàng nút có Export dưới đáy.
-2. **Cuộn:** cuộn xuống trong tab Style, ảnh và 3 tab vẫn dính ở trên.
-3. **Chuyển động:** bấm Play trên ảnh. Gradient chạy mượt, máy không nóng nhanh. Bấm Speed để đổi tốc độ.
+2. **Cuộn:** cuộn xuống trong tab Style, ảnh và 3 tab vẫn dính ở trên. Bấm tab Colours: bảng mở ở đầu; bấm lại Style: về đúng chỗ vừa rời (*).
+3. **Chuyển động:** bấm Play ngay dưới ảnh (bản cũ: trên ảnh). Gradient chạy mượt, máy không nóng nhanh. Bấm Speed để đổi tốc độ.
 4. **Kéo vòng màu:** kéo một vòng trên ảnh, vòng theo ngón tay, trang không cuộn theo. Chạm (không kéo) vào vòng: bảng chọn màu mở ra, không bị che khuất ngoài màn hình.
 5. **Đổi kiểu:** chọn lần lượt Flow, Aurora, Glassy, Skyline, Glint, Rang, Melt, Kasane. Kiểu nào trắng hoặc đen thì ghi tên.
 6. **Xuất video:** Export, tab Video, chọn Phone (Seamless loop đang bật), xuất. File MP4 mở được, phát lặp lại thì chỗ nối không bị giật.
@@ -19,8 +19,8 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 8. **Đưa ảnh vào:** Screenshot studio, bấm Add, chọn một ảnh trong Photos. Ảnh hiện trong khung, không bị xoay. Tải lại trang, chạm vào giữa khung trống (*): cũng mở bảng chọn ảnh.
 9. **Chia sẻ (*):** bấm nút hình hộp có mũi tên lên. Bảng chia sẻ của máy mở. iPhone: chọn Save Image, ảnh vào Photos. Mở lại rồi đóng bảng: không có lời báo lỗi.
 10. **Hình nền (*):** Wallpapers, tab Sizes chỉ chọn sẵn This device, số đo đúng bằng màn hình máy. Chia sẻ, Save Image, đặt làm hình nền: không bị kéo giãn, không phải phóng.
-11. **Video (*):** Showcase video, Export video. Xong có thông báo kèm nút Share; lưu vào Photos phát được.
-12. **Mockup studio:** đổi lần lượt 10 cảnh. Thiết bị nghiêng vẽ đúng, không cảnh nào trống. Thêm một ảnh chụp màn hình của chính máy: chữ sát hai mép còn đủ (*).
+11. **Video (*):** Showcase video, thêm hai ảnh chụp màn hình: mỗi ảnh hiện ngay khi thêm, có khung điện thoại. Export video. Xong có thông báo kèm nút Share; lưu vào Photos phát được.
+12. **Mockup studio:** đổi lần lượt 10 cảnh. Thiết bị nghiêng vẽ đúng, không cảnh nào trống. Thêm một ảnh chụp màn hình của chính máy: chữ sát hai mép còn đủ (*), và ở cảnh Laptop and phone nó nằm trên điện thoại (*).
 13. **UI sounds:** bấm Tap, Success, Error (iPhone: tắt chế độ im lặng). Nghe rõ, không lụp bụp.
 14. **Contrast checker (*):** chọn On a picture, thêm một ảnh trong Photos, kéo dòng chữ bằng ngón tay. Chữ theo tay, trang không cuộn, con số đổi theo.
 15. **Type scale (*):** tab Text, My font, Open a font file, chọn một file TTF hoặc OTF trong Tệp. Chữ mẫu đổi sang font đó; bấm vào ô tên font, màn hình không tự phóng to. Tab Export, chọn Picture: ảnh hiện ngay dưới, nhấn giữ thì lưu được, nút chia sẻ mở bảng của máy.

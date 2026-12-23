@@ -63,6 +63,13 @@ export function defaultShot(): Shot {
 
 const MODES: Mode[] = ['screenshot', 'social'];
 const FRAMES: Frame[] = ['none', 'browser', 'phone'];
+
+/** The frame for a picture that was just added: the screen of a phone goes into a phone, a wide picture out of one. */
+export function frameFor(frame: Frame, { width, height }: { width: number; height: number }): Frame {
+  const tall = height / width;
+  if (frame === 'browser' && tall > 1.6 && tall < 2.4) return 'phone';
+  return frame === 'phone' && tall < 1.2 ? 'browser' : frame;
+}
 const INKS: Ink[] = ['light', 'dark'];
 const pct = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 100;
 const text = (v: unknown) => typeof v === 'string' && v.length <= 200;

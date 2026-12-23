@@ -1,8 +1,8 @@
 // Mockup scenes: devices placed and tilted on a gradient, drawn onto a 2D canvas.
 import { drawBlurred } from '@/lib/blur';
 import { drawPicture } from '@/lib/draw-picture';
-import { DEVICE_COLOURS, drawDevice, type DeviceColour, type DeviceKind, type Picture } from './devices';
-import type { Perspective } from './perspective';
+import { DEVICES, DEVICE_COLOURS, deviceSize, drawDevice, type DeviceColour, type DeviceKind, type Picture } from './devices';
+import { reach, type Perspective } from './perspective';
 
 export interface SceneItem {
   device: DeviceKind;
@@ -70,10 +70,51 @@ export function isMockup(v: unknown): v is MockupSettings {
     && deg(m.tilt) && deg(m.turn) && deg(m.spin) && pct(m.depth) && pct(m.shadow) && typeof m.bg === 'string' && Object.hasOwn(OUTPUT_SIZES, m.size);
 }
 
+const isTall = (p: Picture) => p.height > p.width;
+
+/** Two pictures at most, as no scene has more devices. A third takes the place of the one that is tall or wide like it, else of the older one. */
+export function withPicture<T extends Picture>(pics: T[], next: T): T[] {
+  if (pics.length < 2) return [...pics, next];
+  const alike = pics.filter((p) => isTall(p) === isTall(next));
+  const out = alike.length === 1 ? alike[0] : pics[0];
+  return [...pics.filter((p) => p !== out), next];
+}
+
+/** The pictures in the order of the devices of a scene: a tall one goes to a phone, a wide one to a laptop. */
+export function inOrder<T extends Picture>(scene: MockupScene, pics: T[]): T[] {
+  if (pics.length < 2) return pics;
+  const [older, newer] = pics;
+  if (isTall(older) !== isTall(newer)) return isTall(older) === (DEVICES[scene.items[0].device].screen < 1) ? [older, newer] : [newer, older];
+  // Alike: two devices take them as they came, a single one shows the newer.
+  return scene.items.length > 1 ? [older, newer] : [newer, older];
+}
+
+/** Where a scene shows the first and the second of its pictures: "On the laptop", "On the left phone". */
+export function placeOf(scene: MockupScene, slot: number) {
+  const it = scene.items[slot], other = scene.items[1 - slot];
+  if (!it) return 'Not in this scene';
+  const name = DEVICES[it.device].label.toLowerCase();
+  return `On the ${other?.device === it.device ? `${it.x < other.x ? 'left' : 'right'} ` : ''}${name}`;
+}
+
 /** Which picture a device shows: added pictures in turn, or a sample of the right shape. */
 export function pictureFor(it: SceneItem, added: Picture[], samples: { desktop: Picture | null; phone: Picture | null }) {
   if (added.length) return added[it.slot % added.length];
   return it.device === 'phone' || it.device === 'tablet' || it.device === 'card' ? samples.phone : samples.desktop;
+}
+
+/**
+ * Sizes go by the shorter side of a picture, so in a square or a tall one a laptop would run out at the
+ * sides: there the whole scene gets smaller, round the middle. How much, 1 for as it is. From the scene's
+ * own angles, not the ones somebody adds, or a device would grow and shrink while it is turned.
+ */
+export function roomFor(scene: MockupScene, W: number, H: number, depth: number) {
+  const S = Math.min(W, H);
+  const sides = scene.items.flatMap((it) => {
+    const [w, h] = deviceSize(it.device), k = (it.size * S) / Math.max(w, h);
+    return reach({ width: w * k, tilt: it.tilt, turn: it.turn, spin: it.spin, depth }, h * k).map((x) => Math.abs((it.x - 0.5) * W + x));
+  });
+  return Math.min(1, (W * 0.46) / Math.max(...sides));
 }
 
 const shadows = new Map<string, HTMLCanvasElement>();
@@ -98,13 +139,13 @@ export function drawMockup(
     const k = Math.max(W / b.width, H / b.height);
     drawPicture(ctx, background, (W - b.width * k) / 2, (H - b.height * k) / 2, b.width * k, b.height * k);
   }
-  const S = Math.min(W, H);
-  for (const it of sceneById(m.scene).items) {
-    const longest = it.size * S;
+  const S = Math.min(W, H), scene = sceneById(m.scene), depth = m.depth / 100, room = roomFor(scene, W, H, depth);
+  for (const it of scene.items) {
+    const longest = it.size * S * room;
     const flat = drawDevice(it.device, m.colour, picture(it), Math.min(2400, Math.round(longest * detail)));
     const width = longest * (flat.width / Math.max(flat.width, flat.height));
     gl.begin(W, H);
-    gl.draw(flat, { cx: it.x * W, cy: it.y * H, width, tilt: it.tilt + m.tilt, turn: it.turn + m.turn, spin: it.spin + m.spin, depth: m.depth / 100 });
+    gl.draw(flat, { cx: (0.5 + (it.x - 0.5) * room) * W, cy: (0.5 + (it.y - 0.5) * room) * H, width, tilt: it.tilt + m.tilt, turn: it.turn + m.turn, spin: it.spin + m.spin, depth });
     if (m.shadow > 0) {
       // A soft shadow: the tilted device itself, black, blurred and dropped a little. Blurred at
       // a quarter of the size, then scaled up: it is soft anyway, and that is 16 times less work.

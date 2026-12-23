@@ -6,8 +6,9 @@ import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ShareButton } from '@/components/share-button';
-import { ChoosePicture, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { AboutFile, ChoosePicture, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { useImageDrop } from '@/lib/drop';
+import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
@@ -77,7 +78,7 @@ export function LogoGridTool() {
       const loaded = await loadImageFile(file);
       const dataUrl = await blobToDataUrl(await (await fetch(loaded.url)).blob());
       setLogo((old) => { if (old) URL.revokeObjectURL(old.url); return { ...loaded, dataUrl }; });
-      toast('Logo added');
+      say('Logo added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
@@ -200,9 +201,7 @@ export function LogoGridTool() {
         {chooseButton(false)}
         {logo && <button className={iconBtn} onClick={() => setLogo((old) => { if (old) URL.revokeObjectURL(old.url); return null; })} aria-label={`Remove ${logo.name}`} title="Remove"><Icon name="xmark" /></button>}
       </div>
-      <p className="text-xs text-muted-foreground">
-        {logo ? `${logo.name}, ${logo.width}×${logo.height}.` : 'Or drop a file anywhere, or paste with Cmd/Ctrl+V. SVG works best; PNG, JPG and WebP too.'} It never leaves your device.
-      </p>
+      <AboutFile file={logo} kinds="SVG works best; PNG, JPG and WebP too." />
       {logo && (
         <>
           <Slider label="Logo size" value={grid.logoSize / 100} defaultValue={0.6} onChange={(v) => update({ logoSize: Math.round(v * 100) })} />
@@ -232,10 +231,11 @@ export function LogoGridTool() {
       <Group title="Format">
         <Chips label="Format" value={format} onChange={setFormat} options={[{ id: 'svg', label: 'SVG' }, { id: 'png', label: 'PNG' }]} />
       </Group>
-      <Group title="PNG size">
-        <Chips label="PNG size" value={pngSize} onChange={setPngSize} options={PNG_SIZES.map((s) => ({ id: s, label: `${s}px` }))} />
-      </Group>
-      <p className="text-xs text-muted-foreground">SVG keeps every guide as a vector, with your logo inside, ready for Figma or Illustrator.</p>
+      {format === 'png' ? (
+        <Group title="PNG size">
+          <Chips label="PNG size" value={pngSize} onChange={setPngSize} options={PNG_SIZES.map((s) => ({ id: s, label: `${s}px` }))} />
+        </Group>
+      ) : <p className="text-xs text-muted-foreground">SVG keeps every guide as a vector, with your logo inside, ready for Figma or Illustrator.</p>}
       <Group title="Post it">
         <button className={`${btn} self-start`} onClick={sendToScreenshot} disabled={busy}>
           <Icon name="image" />Send to Screenshot studio

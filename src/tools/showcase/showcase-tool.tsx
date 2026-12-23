@@ -13,12 +13,12 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { Renderer, videoFormat, whenIdle, withDuration } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
-import { useImageDrop } from '@/lib/drop';
+import { typeOf, useImageDrop } from '@/lib/drop';
 import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
 import { warmGif } from '@/lib/gif';
 import { encodableFormats, encodeGif, encodeVideo, warmEncoder, type VideoFormat } from '@/lib/motion/export';
 import { strokeFrames } from '@/lib/motion/strokes';
-import { TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, newScene, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
+import { MAX_SCENES, TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, lookOf, newScene, pictureOf, sceneAt, startOf, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -29,7 +29,9 @@ import { barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, type LoadedImage } from '@/lib/upload';
 import { saveBlob } from '@/lib/save';
+import { say } from '@/lib/say';
 import { shareAction } from '@/lib/share-files';
+import { frameFor } from '@/tools/screenshot/compose';
 import type { Design } from '@/state/design';
 
 
@@ -115,24 +117,9 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   // A template page opens the tool with ?template=<slug>: the template's video replaces the draft.
   const [template] = useState(() => (variant === 'showcase' ? showcaseTemplateBySlug : logoIntroPageBySlug)(new URLSearchParams(location.search).get('template')));
   const [motion, setMotion, hist] = useDraft<Motion>(DRAFT_KEY, () => (template ? motionOf(template) : null) ?? readStored(DRAFT_KEY, isMotion) ?? cfg.defaults(), isMotion);
-  useEffect(() => {
-    if (!location.search) return;
-    const from = new URLSearchParams(location.search).get('from');
-    history.replaceState(null, '', location.pathname);
-    if (template) toast(`${template.title} template ready`);
-    // Another tool sent a picture (the mockup studio's "Send to Showcase video").
-    if (from) {
-      takeHandOff().then(async (file) => {
-        if (!file) return;
-        const loaded = await loadImageFile(file);
-        setUploads((u) => [...u, loaded].slice(-MAX_PICTURES));
-        toast('Picture from the mockup studio added');
-      }).catch(() => toast('The picture could not be opened'));
-    }
-  }, [template]);
   const [asked, setSelected] = useState(0);
   const [samples, setSamples] = useState<Picture[]>([]);
-  const [time, setTime] = useState(() => motion.scenes[0].duration * 0.6);
+  const [time, setTime] = useState(() => lookOf(motion, 0));
   // Opens paused on a good still (into the first scene), like a video player: playing draws every
   // frame, which is heavy while the page is still opening, and some people want no motion at all.
   const [playing, setPlaying] = useState(false);
@@ -230,43 +217,100 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
 
   const update = (patch: Partial<Motion>) => setMotion((m) => ({ ...m, ...patch }));
   const updateScene = (patch: Partial<Scene>) => setMotion((m) => ({ ...m, scenes: m.scenes.map((s, i) => (i === selected ? { ...s, ...patch } : s)) }));
-  const startOf = (i: number) => motion.scenes.slice(0, i).reduce((s, x) => s + x.duration, 0);
-  const pick = (i: number) => { setSelected(i); setTime(startOf(i) + 0.01); };
+  /** The scene to edit is the one on show. */
+  const show = useCallback((i: number, scenes: Scene[]) => { setPlaying(false); setSelected(i); setTime(lookOf({ scenes }, i)); }, []);
+  const setScenes = (scenes: Scene[], i: number) => { update({ scenes }); show(i, scenes); followRef.current = true; };
+  /** A scene with one of the pictures, in a frame that fits it. */
+  const withImage = (s: Scene, image: number, from = pictures): Scene => {
+    const picture = from[pictureOf({ image }, from.length)];
+    return { ...s, image, frame: picture && variant !== 'logo' ? frameFor(s.frame, picture) : s.frame };
+  };
+  const scrub = (t: number) => { setPlaying(false); setTime(t); setSelected(sceneAt(motion, t).index); };
+  const play = () => {
+    // From the start of the scene on show, not from the moment that shows it best.
+    if (!playing && time === lookOf(motion, selected)) setTime(startOf(motion, selected));
+    if (playing) setSelected(sceneAt(motion, time).index);
+    setPlaying(!playing);
+  };
   const addScene = () => {
-    if (motion.scenes.length >= 20) return;
+    if (motion.scenes.length >= MAX_SCENES) return;
     const next = variant === 'logo'
       ? newScene({ template: 'logo-blur', image: Math.max(0, scene.image), frame: 'none' })
-      : newScene({ image: pictures.length ? (scene.image + 1) % pictures.length : -1 });
-    setMotion((m) => ({ ...m, scenes: [...m.scenes.slice(0, selected + 1), next, ...m.scenes.slice(selected + 1)] }));
-    setSelected(selected + 1);
+      : withImage(newScene(), pictures.length ? (scene.image + 1) % pictures.length : -1);
+    setScenes([...motion.scenes.slice(0, selected + 1), next, ...motion.scenes.slice(selected + 1)], selected + 1);
   };
   const removeScene = (i: number) => {
     if (motion.scenes.length <= 1) return;
     const before = motion;
-    setMotion((m) => ({ ...m, scenes: m.scenes.filter((_, j) => j !== i) }));
-    setSelected(Math.max(0, Math.min(i, motion.scenes.length - 2)));
-    toast('Scene removed', { action: { label: 'Undo', onClick: () => setMotion(before) } });
+    setScenes(motion.scenes.filter((_, j) => j !== i), Math.max(0, Math.min(i, motion.scenes.length - 2)));
+    toast('Scene removed', { action: { label: 'Undo', onClick: () => { setMotion(before); show(i, before.scenes); } } });
   };
   const moveScene = (i: number, by: -1 | 1) => {
     const j = i + by;
     if (j < 0 || j >= motion.scenes.length) return;
-    setMotion((m) => { const s = [...m.scenes]; [s[i], s[j]] = [s[j], s[i]]; return { ...m, scenes: s }; });
-    setSelected(j);
+    const moved = [...motion.scenes];
+    [moved[i], moved[j]] = [moved[j], moved[i]];
+    setScenes(moved, j);
   };
 
-  const takeFile = useCallback(async (file: File) => {
-    try {
-      const loaded = await loadImageFile(file);
-      setUploads((u) => (u.length >= MAX_PICTURES ? u : [...u, loaded]));
-      toast('Picture added');
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'That file could not be opened');
+  // A scene that was added or moved stays in sight in the list.
+  const followRef = useRef(false), openRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (followRef.current) { followRef.current = false; openRef.current?.scrollIntoView({ block: 'nearest' }); } }, [motion.scenes, selected]);
+
+  // What is there once a file has been read, which takes a moment.
+  const nowRef = useRef({ uploads, motion, selected });
+  useEffect(() => { nowRef.current = { uploads, motion, selected }; });
+  /** Puts new pictures into the video and shows the first: into the open scene (`here`), into the one that waits for it, or into a scene of its own. */
+  const place = useCallback((loaded: LoadedImage[], here: boolean) => {
+    const now = nowRef.current, first = now.uploads.length, added = loaded.slice(0, MAX_PICTURES - first);
+    if (added.length < loaded.length) toast(`A video holds ${MAX_PICTURES} ${cfg.picture}s`);
+    if (!added.length) return;
+    let scenes = now.motion.scenes, at = -1;
+    if (variant === 'logo') {
+      // A new logo takes the place of the one before, everywhere.
+      const last = first + added.length - 1;
+      scenes = scenes.map((s) => (s.image < 0 ? s : { ...s, image: last }));
+      at = now.selected;
+    } else {
+      added.forEach((picture, k) => {
+        const image = first + k, own = here && k === 0;
+        let i = own ? now.selected : scenes.findIndex((s) => s.template !== 'title' && s.image === image);
+        if (i < 0 && scenes.length < MAX_SCENES) { i = scenes.length; scenes = [...scenes, newScene()]; }
+        if (i < 0) return;
+        scenes = scenes.map((s, j) => (j === i ? { ...s, image, frame: frameFor(s.frame, picture) } : s));
+        if (at < 0) at = i;
+      });
     }
-  }, []);
-  useImageDrop(takeFile, setDragging);
+    setUploads((u) => [...u, ...added]);
+    setMotion((m) => ({ ...m, scenes }));
+    if (at >= 0) show(at, scenes);
+    say(at >= 0 ? `${added.length > 1 ? `${added.length} ${cfg.picture}s` : cfg.picture} added, showing scene ${at + 1}` : `${cfg.picture} added`);
+  }, [cfg.picture, setMotion, show, variant]);
+  const takeFiles = useCallback(async (files: File[], here = false) => {
+    const loaded: LoadedImage[] = [];
+    for (const file of files) {
+      try { loaded.push(await loadImageFile(file)); } catch (e) { toast(e instanceof Error ? e.message : 'That file could not be opened'); }
+    }
+    place(loaded, here);
+  }, [place]);
+  useImageDrop((file, all) => { const some = all.filter((f) => typeOf(f).startsWith('image/')); takeFiles(some.length ? some : [file]); }, setDragging);
+  /** Whether the pictures to be chosen are for the open scene. */
+  const hereRef = useRef(false);
+  const choose = (here: boolean) => { hereRef.current = here; fileRef.current?.click(); };
+  useEffect(() => {
+    if (!location.search) return;
+    const from = new URLSearchParams(location.search).get('from');
+    history.replaceState(null, '', location.pathname);
+    if (template) toast(`${template.title} template ready`);
+    // Another tool sent a picture (the mockup studio's "Send to Showcase video").
+    if (from) takeHandOff().then(async (file) => { if (file) place([await loadImageFile(file)], false); }).catch(() => toast('The picture could not be opened'));
+  }, [template, place]);
   const removePicture = (i: number) => {
-    setUploads((u) => { URL.revokeObjectURL(u[i].url); return u.filter((_, j) => j !== i); });
-    setMotion((m) => ({ ...m, scenes: m.scenes.map((s) => ({ ...s, image: s.image === i ? -1 : s.image > i ? s.image - 1 : s.image })) }));
+    URL.revokeObjectURL(uploads[i].url);
+    const left = uploads.filter((_, j) => j !== i);
+    setUploads(left);
+    // The scenes that had it show the next one.
+    setMotion((m) => ({ ...m, scenes: m.scenes.map((s) => (s.image < i ? s : withImage(s, s.image > i ? s.image - 1 : i, left.length ? left : samples))) }));
     // Steps from before point at pictures by number, and the numbers have moved.
     hist.forget();
   };
@@ -348,23 +392,27 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     ? <button className={btn} onClick={() => { cancelRef.current = true; }}><Icon name="xmark" />{busy}</button>
     : <button className={btnPrimary} onClick={exportVideo}><Icon name="video" />Export video</button>;
   const chooseButton = (short: boolean) => (
-    <button className={short ? barWords : btn} onClick={() => fileRef.current?.click()} disabled={uploads.length >= MAX_PICTURES} aria-label={short ? (variant === 'logo' ? 'Add a logo' : 'Add a picture') : undefined}>
+    <button className={short ? barWords : btn} onClick={() => choose(!short)} disabled={uploads.length >= MAX_PICTURES} aria-label={short ? (variant === 'logo' ? 'Add a logo' : 'Add a picture') : undefined}>
       <Icon name="image" /><span>{short ? 'Add' : variant === 'logo' ? 'Add logo' : 'Add picture'}</span>
     </button>
   );
+
+  /** Which picture the open scene shows, and what a picture is called. */
+  const at = pictureOf(scene, pictures.length);
+  const nameOf = (i: number) => (i < 0 ? `No ${cfg.picture}` : uploads.length ? uploads[i].name : variant === 'logo' ? 'Sample logo' : `Sample ${i + 1}`);
 
   const scenesPanel = (
     <div className="flex flex-col gap-3">
       <div className="flex min-h-9 items-center justify-between">
         <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Scenes</h2>
-        <button className={iconBtn} onClick={addScene} aria-label="Add a scene after this one" title="Add scene" disabled={motion.scenes.length >= 20}><Icon name="plus" /></button>
+        <button className={iconBtn} onClick={addScene} aria-label="Add a scene after this one" title="Add scene" disabled={motion.scenes.length >= MAX_SCENES}><Icon name="plus" /></button>
       </div>
       <ol className="flex flex-col gap-1.5">
         {motion.scenes.map((s, i) => (
           <li key={s.id} className={`flex items-center gap-1 rounded-xl ${i === selected ? 'bg-muted' : ''}`}>
-            <button className={`flex min-w-0 flex-1 flex-col items-start rounded-xl px-3 py-2 text-left ${focusRing}`} aria-pressed={i === selected} onClick={() => pick(i)}>
+            <button ref={i === selected ? openRef : undefined} className={`flex min-w-0 flex-1 flex-col items-start rounded-xl px-3 py-2 text-left ${focusRing}`} aria-pressed={i === selected} onClick={() => show(i, motion.scenes)}>
               <span className="text-sm font-medium">{i + 1}. {TEMPLATES.find((t) => t.id === s.template)!.label}</span>
-              <span className="w-full truncate text-xs text-muted-foreground">{s.title.trim() || (s.image >= 0 ? `Picture ${s.image + 1}` : 'No picture')} · {s.duration.toFixed(1)} s</span>
+              <span className="w-full truncate text-xs text-muted-foreground">{s.title.trim() || (s.template === 'title' ? s.subtitle.trim() || 'No words yet' : nameOf(pictureOf(s, pictures.length)))} · {s.duration.toFixed(1)} s</span>
             </button>
             {i === selected && (
               <span className="flex flex-none pr-1">
@@ -389,22 +437,24 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       </Group>
       {scene.template !== 'title' && (
         <Group title={variant === 'logo' ? 'Logo' : 'Picture'}>
-          <Chips label={variant === 'logo' ? 'Logo' : 'Picture'} value={scene.image} onChange={(image) => updateScene({ image })}
-            options={[{ id: -1, label: 'None' }, ...pictures.map((_, i) => ({ id: i, label: `${i + 1}` }))]} />
+          <div className="flex flex-wrap gap-2" role="group" aria-label={variant === 'logo' ? 'Logo' : 'Picture'}>
+            {[-1, ...pictures.keys()].map((i) => (
+              <button key={i} aria-pressed={i === at} aria-label={i < 0 ? undefined : nameOf(i)} title={nameOf(i)} onClick={() => updateScene(withImage(scene, i))}
+                className={`grid size-12 place-items-center overflow-hidden rounded-lg text-xs ${i === at ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : 'ring-1 ring-border hover:ring-foreground'} ${variant === 'logo' && i >= 0 ? 'bg-neutral-400 p-1.5' : 'bg-muted'} ${focusRing}`}>
+                {i < 0 ? 'None' : <img src={pictures[i].url} alt="" className={`size-full ${variant === 'logo' ? 'object-contain' : 'object-cover'}`} />}
+              </button>
+            ))}
+          </div>
+          {at >= 0 && uploads.length > 0 && (
+            <p className="flex items-center gap-2 text-xs">
+              <span className="min-w-0 flex-1 truncate">{uploads[at].name}, {uploads[at].width}×{uploads[at].height}</span>
+              <button className={iconBtn} onClick={() => removePicture(at)} aria-label={`Remove ${uploads[at].name}`} title="Remove"><Icon name="xmark" /></button>
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2">{chooseButton(false)}</div>
           <p className="text-xs text-muted-foreground">
             {uploads.length ? `${uploads.length} of ${MAX_PICTURES} ${cfg.picture}s. ` : variant === 'logo' ? 'Showing a sample logo until you add yours. SVG works best. ' : 'Showing samples until you add your own. '}They never leave your device.
           </p>
-          {uploads.length > 0 && (
-            <ul className="flex flex-col gap-1">
-              {uploads.map((u, i) => (
-                <li key={u.url} className="flex items-center gap-2 text-xs">
-                  <span className="min-w-0 flex-1 truncate">{i + 1}. {u.name}</span>
-                  <button className={iconBtn} onClick={() => removePicture(i)} aria-label={`Remove ${u.name}`} title="Remove"><Icon name="xmark" /></button>
-                </li>
-              ))}
-            </ul>
-          )}
         </Group>
       )}
       <label className="flex flex-col gap-1.5 text-[0.8125rem]">
@@ -436,7 +486,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Style</h2>
       <Group title="Shape"><Chips label="Video shape" value={motion.size} onChange={(s) => update({ size: s })} options={Object.entries(VIDEO_SIZES).map(([id, v]) => ({ id: id as Motion['size'], label: v.label }))} /></Group>
       <Group title="Text colour"><Chips label="Text colour" value={motion.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} /></Group>
-      <Group title="Frame colour"><Chips label="Frame colour" value={motion.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Group>
+      {variant === 'showcase' && <Group title="Frame colour"><Chips label="Frame colour" value={motion.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Group>}
       <Group title="Export as">
         <Chips label="Export format" value={format} onChange={(f) => { setFormat(f); if (f === 'gif') warmGif(); }} options={[{ id: 'mp4', label: 'MP4' }, { id: 'webm', label: 'WebM' }, { id: 'gif', label: 'GIF' }]} />
         {format === 'gif' && <Chips label="GIF size" value={gifSide} onChange={setGifSide} options={GIF_SIDES} />}
@@ -458,16 +508,16 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
         <div className="max-lg:hidden">{downloadButton}</div>
       </ToolHeader>
       <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
+        multiple={variant === 'showcase'} onChange={(e) => { const chosen = [...e.target.files ?? []]; if (chosen.length) takeFiles(chosen, hereRef.current); e.target.value = ''; }} />
       <ToolLayout
         canvas={
           <>
             <div className="flex items-center gap-3 max-lg:order-last">
-              <button className={iconBtn} onClick={() => setPlaying((p) => !p)} disabled={!!busy} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause' : 'Play'}>
+              <button className={iconBtn} onClick={play} disabled={!!busy} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause' : 'Play'}>
                 <Icon name={playing ? 'media-pause' : 'media-play'} />
               </button>
               <input type="range" min={0} max={total} step={0.01} value={Math.min(time, total)} aria-label="Time" disabled={!!busy}
-                onChange={(e) => { setPlaying(false); setTime(Number(e.target.value)); }}
+                onChange={(e) => scrub(Number(e.target.value))}
                 className={`time min-w-0 flex-1 ${focusRing}`} style={{ '--at': Math.min(1, time / total) } as CSSProperties} />
               <span className="w-20 text-right text-[0.8125rem] text-muted-foreground tabular-nums">{Math.min(time, total).toFixed(1)} / {total.toFixed(1)} s</span>
             </div>
@@ -479,7 +529,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
         }
         left={{ id: 'scenes', label: 'Scenes', node: scenesPanel }}
         right={[
-          { id: 'scene', label: 'Scene', node: scenePanel },
+          { id: 'scene', label: 'Edit scene', node: scenePanel },
           { id: 'style', label: 'Style', node: stylePanel },
           { id: 'background', label: 'Background', node: <BackgroundPicker backgrounds={backgrounds} value={motion.bg} onPick={(id) => update({ bg: id })} hasDraft={!!draft} /> },
         ]}
@@ -487,7 +537,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       />
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">
-          Drop to add {variant === 'logo' ? 'your logo' : 'a picture'}
+          Drop to add {variant === 'logo' ? 'your logo' : 'pictures'}
         </div>
       )}
       <Toaster theme={theme} />

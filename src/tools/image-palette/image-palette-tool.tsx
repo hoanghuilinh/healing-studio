@@ -5,10 +5,11 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { ShareButton } from '@/components/share-button';
-import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { lightness, rgbToHex } from '@/engine/color';
 import { drawPicture } from '@/lib/draw-picture';
 import { useImageDrop } from '@/lib/drop';
+import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { copyText } from '@/lib/copy';
@@ -135,7 +136,7 @@ export function ImagePaletteTool() {
     try {
       const loaded = await loadImageFile(file);
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
-      toast('Picture added');
+      say('Picture added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
@@ -188,9 +189,7 @@ export function ImagePaletteTool() {
           {chooseButton(false)}
           {picture && <button className={iconBtn} onClick={() => setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return null; })} aria-label={`Remove ${picture.name}`} title="Remove"><Icon name="xmark" /></button>}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {picture ? `${picture.name}, ${picture.width}×${picture.height}.` : 'Showing a sample. Drop a picture anywhere, or paste with Cmd/Ctrl+V.'} It never leaves your device.
-        </p>
+        <AboutFile file={picture} lead="Showing a sample." what="a picture" />
       </div>
       <Group title="Colours"><Chips label="Number of colours" value={set.count} onChange={(count) => update({ count })} options={COUNTS} /></Group>
       <Group title="Look">

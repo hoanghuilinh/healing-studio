@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
 
 const STEPS = [
   'Pick a scene: a phone, two phones, a laptop, a tablet, a poster, business cards or a browser window.',
-  'Add your screenshots or designs: drop them on the page, paste them, or press Add picture. Each device shows the next one.',
+  'Add your screenshots or designs: drop them on the page, paste them, or press Add picture. With a laptop and a phone in the scene, each gets the picture of its own shape.',
   'Turn, tilt and spin the devices in 3D, set the depth and the shadow, and choose the device colour and the gradient behind.',
   'Download PNG, JPG or WebP, copy it, or send it to the showcase video maker.',
 ];

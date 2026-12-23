@@ -12,7 +12,7 @@ export const DEVICE_COLOURS: { id: DeviceColour; label: string; body: string; ed
   { id: 'blush', label: 'Blush', body: '#E9C9C4', edge: '#D4ADA7' },
 ];
 
-/** The shape of each device's screen (width / height) and its whole size around it, in units of screen width. */
+/** The shape of each device's screen (width / height). */
 export const DEVICES: Record<DeviceKind, { label: string; screen: number }> = {
   phone: { label: 'Phone', screen: 9 / 19.5 },
   laptop: { label: 'Laptop', screen: 16 / 10 },
@@ -21,6 +21,20 @@ export const DEVICES: Record<DeviceKind, { label: string; screen: number }> = {
   card: { label: 'Card', screen: 85 / 55 },
   browser: { label: 'Browser', screen: 16 / 10 },
 };
+
+/** A whole device, in units where its screen is 1 wide. */
+export function deviceSize(kind: DeviceKind): [number, number] {
+  const tall = 1 / DEVICES[kind].screen;
+  const sizes: Record<DeviceKind, [number, number]> = {
+    phone: [1.08, tall + 0.08],
+    laptop: [1.36, tall + 0.16],
+    tablet: [1.1, tall + 0.1],
+    poster: [1.16, tall + 0.16],
+    card: [1, tall],
+    browser: [1, tall + 0.06],
+  };
+  return sizes[kind];
+}
 
 export interface Picture { image: CanvasImageSource; width: number; height: number }
 
@@ -61,16 +75,7 @@ function glare(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 export function drawDevice(kind: DeviceKind, colour: DeviceColour, pic: Picture | null, size: number): HTMLCanvasElement {
   const c = DEVICE_COLOURS.find((x) => x.id === colour) ?? DEVICE_COLOURS[0];
   const screen = DEVICES[kind].screen;
-  // Whole device size, in units where the screen is 1 wide.
-  const dims: Record<DeviceKind, [number, number]> = {
-    phone: [1.08, 1 / screen + 0.08],
-    laptop: [1.36, 1 / screen + 0.16],
-    tablet: [1.1, 1 / screen + 0.1],
-    poster: [1.16, 1 / screen + 0.16],
-    card: [1, 1 / screen],
-    browser: [1, 1 / screen + 0.06],
-  };
-  const [uw, uh] = dims[kind];
+  const [uw, uh] = deviceSize(kind);
   const k = size / Math.max(uw, uh);
   const W = Math.round(uw * k), H = Math.round(uh * k);
   const canvas = document.createElement('canvas');

@@ -9,7 +9,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
   - Trái 264px: Style (ô tìm, chip lọc nhóm, lưới ảnh 2 cột theo nhóm).
   - Giữa: dòng tiêu đề (tên bộ màu, kiểu, số màu; Undo, Redo, phím tắt, Save, Share), canvas theo khung đã chọn (16:9, 1:1, 9:16 hoặc Free lấp đầy), thanh dải màu nếu kiểu dùng dải, 1 dòng gợi ý. Thanh điều khiển nổi dưới canvas (nền tối mờ): Play/Pause, tốc độ, khung, toàn màn hình.
   - Phải 320px (Inspector): Colours, Adjust, Effects, luôn hiện.
-- **Studio, dưới 1024px**: canvas dính trên cùng (46svh), dòng tiêu đề nằm dưới canvas. Ngay dưới là 3 tab Style / Colours / Adjust (cũng dính), chỉ hiện một bảng. Thanh hành động dính dưới đáy: Save, Share (nút icon), Export.
+- **Studio, dưới 1024px**: canvas dính trên cùng (46svh), rồi thanh điều khiển của nó (màu theo giao diện, không nằm trên ảnh vì che mất vòng màu phía dưới), rồi dòng tiêu đề. Ngay dưới là 3 tab Style / Colours / Adjust (cũng dính), chỉ hiện một bảng. Thanh hành động dính dưới đáy: Save, Share (nút icon), Export.
 - **Công cụ khác** (`/tools/<tên>`, dùng `ToolHeader` và `ToolLayout` trong `src/components/tool-shell.tsx`): header gồm logo (về `/`; trên điện thoại chỉ còn ô logo), dấu `/`, h1 là tên công cụ, nút sáng tối, rồi hành động của công cụ (nút vàng là hành động chính, ví dụ Download). Bố cục giống Studio: từ 1024px 3 cột (trái 264px, canvas, phải 320px gồm các khối xếp chồng); dưới 1024px canvas dính trên (46svh), mỗi khối một tab, thanh hành động dính đáy. Mỗi khối có h2; nhóm con h3. Dưới công cụ là phần giới thiệu tĩnh (h2 "About...", cách làm, câu hỏi) cho người cuộn xuống và cho Google.
 - **Thanh hành động dưới đáy** (`layout.actions`): tối đa 4 nút trên một hàng, vừa cả màn 320px. Nút có chữ dùng `barWords` (màn hẹp bỏ icon, rất hẹp chỉ còn icon), nút copy dùng `barIcon`, nút chia sẻ là `ShareButton` (tự ẩn trên máy tính), nút chính là `btnPrimary`.
 - **Sáng tối** theo thiết bị cho tới khi người dùng bấm nút đổi.
@@ -47,7 +47,9 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 | Hành động phụ (Save, Share, Saved) | `btn` |
 | Nút chỉ có icon | `iconBtn` + `aria-label` |
 | Lọc nhóm, tab điện thoại | `chip(on)` + `aria-pressed` |
-| Thông báo ngắn | `toast()` của Sonner, luôn nằm trên thanh hành động. Thay đổi dễ bấm nhầm (Shuffle, Tidy, Reset sliders, xoá màu, đổi palette, xoá bản lưu) có nút Undo trong toast |
+| Thông báo ngắn | `toast()` của Sonner, luôn nằm trên thanh hành động, rộng vừa bằng chữ. Chỉ cho việc **không nhìn thấy** trên màn hình (đã lưu, đã copy, bị từ chối) hoặc có nút bấm. Thay đổi dễ bấm nhầm (Shuffle, Tidy, Reset sliders, xoá màu, đổi palette, xoá bản lưu) có nút Undo trong toast |
+| Việc vừa làm đã hiện ngay trước mắt (thêm ảnh, mở font) | `say()` (`src/lib/say.ts`): chỉ đọc cho trình đọc màn hình, không che gì |
+| Dòng dưới nút chọn file | `AboutFile` (`tool-shell.tsx`): tên và cỡ file, lời kéo thả tự ẩn trên màn cảm ứng |
 | Hộp thoại | `Dialog` shadcn (`src/components/ui/dialog.tsx`). Export là hộp thoại 3 tab Image / Video / CSS (`export-dialog.tsx`) |
 | Chọn màu | `ColorPicker` trong Popover, mở từ ô màu ở Inspector hoặc bấm (không kéo) vòng màu trên canvas: vùng bão hoà/độ sáng (phím mũi tên), thanh hue, ô hex, ống hút màu (Chrome, Edge), màu gần đây (`gs-recent-v1`) |
 | Thanh trượt | `Slider` trong `inspector.tsx` (shadcn, có số bên phải, nhấp đúp để về mặc định, Shift + mũi tên bước 10%) |

@@ -57,6 +57,19 @@ function rotation(tilt: number, turn: number, spin: number) {
   return mul(ry, mul(rx, rz));
 }
 
+/** How far the camera is, in px: it follows the size of the device, so a scene looks the same at any size. */
+const distance = (w: number, h: number, depth: number) => Math.max(w, h) * (6 - 4.5 * depth);
+
+/** How far a placed device of a height reaches to the left (below 0) and to the right of its centre, in px. */
+export function reach(at: Omit<Placement, 'cx' | 'cy'>, height: number): [number, number] {
+  const r = rotation(at.tilt, at.turn, at.spin), far = distance(at.width, height, at.depth);
+  const xs = [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].map(([a, b]) => {
+    const x = a * at.width, y = b * height;
+    return (r[0] * x + r[3] * y) * (far / (far - r[2] * x - r[5] * y));
+  });
+  return [Math.min(...xs), Math.max(...xs)];
+}
+
 export class Perspective {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGLRenderingContext;
@@ -120,7 +133,7 @@ export class Perspective {
     gl.uniformMatrix3fv(u('u_rot'), false, rotation(at.tilt, at.turn, at.spin));
     gl.uniform2f(u('u_center'), at.cx, at.cy);
     gl.uniform2f(u('u_out'), this.canvas.width, this.canvas.height);
-    gl.uniform1f(u('u_dist'), Math.max(at.width, h) * (6 - 4.5 * at.depth));
+    gl.uniform1f(u('u_dist'), distance(at.width, h, at.depth));
     // Light from the upper left: a device turned or tilted away gets a little darker.
     gl.uniform1f(u('u_shade'), 1 - 0.18 * Math.max(0, Math.sin((at.turn * Math.PI) / 180)) - 0.1 * Math.max(0, Math.sin((-at.tilt * Math.PI) / 180)));
     gl.enable(gl.BLEND);

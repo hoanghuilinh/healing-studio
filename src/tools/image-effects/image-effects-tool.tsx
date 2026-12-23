@@ -7,11 +7,12 @@ import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { ColourField } from '@/components/tool-controls';
 import { ShareButton } from '@/components/share-button';
-import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { PALETTES } from '@/data/palettes';
 import type { ImageType } from '@/engine/renderer';
 import { useImageDrop } from '@/lib/drop';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
+import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { effectPageBySlug } from '@/data/effect-pages';
@@ -98,7 +99,7 @@ export function ImageEffectsTool() {
     try {
       const loaded = await loadImageFile(file);
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
-      toast('Picture added');
+      say('Picture added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
@@ -252,9 +253,7 @@ export function ImageEffectsTool() {
         {chooseButton(false)}
         {picture && <button className={iconBtn} onClick={() => setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return null; })} aria-label={`Remove ${picture.name}`} title="Remove"><Icon name="xmark" /></button>}
       </div>
-      <p className="text-xs text-muted-foreground">
-        {picture ? `${picture.name}, ${picture.width}×${picture.height}.` : 'Showing a sample. Drop a picture anywhere, or paste with Cmd/Ctrl+V.'} It never leaves your device.
-      </p>
+      <AboutFile file={picture} lead="Showing a sample." what="a picture" />
     </div>
   );
 

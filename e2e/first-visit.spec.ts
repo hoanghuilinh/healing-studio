@@ -110,7 +110,7 @@ test('mockup studio: a phone shows the whole width of a phone screenshot', async
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/mockup');
   await page.locator('input[type=file]').setInputFiles(await banded(page, 390, 844));
-  await expect(page.getByText('1. home screen, 390×844')).toBeVisible();
+  await expect(page.getByText('home screen, 390×844')).toBeVisible();
   const scenes = page.getByRole('complementary', { name: 'Scene' }).getByRole('button');
   for (const scene of [/^Phone$/, /^Phone, tilted/, /^Two phones/]) {
     await scenes.filter({ hasText: scene }).first().click();
