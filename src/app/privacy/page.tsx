@@ -29,14 +29,14 @@ const SECTIONS: { title: string; body: ReactNode[] }[] = [
   {
     title: 'What stays on your device',
     body: [
-      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures and files are never part of it. When you pass a picture or a text on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
+      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures and files are never part of it, and neither is the password of a Wi-Fi you make a QR code for. When you pass a picture or a text on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
       'To remove everything, clear the data of this site in the settings of your browser.',
     ],
   },
   {
     title: 'Links you share',
     body: [
-      'A link to your work carries the settings themselves, and the words you typed, after the # sign. Browsers do not send that part to a server, and it is taken off before a visit is counted. Whoever has the link can open what you made; nobody else can find it. Pictures are never in a link.',
+      'A link to your work carries the settings themselves, and the words you typed, after the # sign. Browsers do not send that part to a server, and it is taken off before a visit is counted. Whoever has the link can open what you made; nobody else can find it. Pictures and Wi-Fi passwords are never in a link.',
     ],
   },
   {
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
             {s.body.map((p, i) => <p key={i} className="mt-3 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">{p}</p>)}
           </section>
         ))}
-        <p className="mt-10 text-sm text-muted-foreground">Last changed on 22 December 2026.</p>
+        <p className="mt-10 text-sm text-muted-foreground">Last changed on 23 December 2026.</p>
       </main>
       <SiteFooter />
       <Facts of={[wayFacts(WAY)]} />

@@ -4,6 +4,28 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Công cụ thứ 25: QR codes** (23/12): `/tools/qr-code`, mã ở `src/tools/qr-code/`. Link, Wi-Fi, danh bạ, email, gọi, nhắn tin, lịch, địa điểm, chữ; 12 kiểu, 12 bộ màu, logo ở giữa; PNG và SVG. Làm vì đây là thứ ai cũng cần, mà các trang có sẵn hay chèn link trung gian rồi khoá mã sau vài tuần, hoặc cho kiểu đẹp mà không nói là máy quét không đọc được.
+- *Bộ mã hoá tự viết* (`encode.ts`): chia chữ, số và chữ hoa sao cho ít bit nhất, nâng mức sửa lỗi khi không tốn thêm ô, và biết ô nào thuộc khối sửa lỗi nào. Nhờ vậy `costOf` tính đúng logo ăn bao nhiêu phần sửa lỗi của khối yếu nhất, và chế độ Auto chọn mức vừa đủ.
+- *Đo khả năng đọc:* vẽ mã, làm giả ảnh chụp (xoay, nghiêng, mờ, nhiễu, sáng lệch), rồi cho sáu bộ đọc mã nguồn mở thử. Phần trăm đọc được với cảnh thường, 72 ảnh mỗi dòng:
+
+| | ZXing | jsQR | ZBar | OpenCV | OpenCV Aruco | WeChat |
+|---|---|---|---|---|---|---|
+| Dấu góc vuông (Classic) | 100 | 100 | 100 | 88 | 79 | 100 |
+| Bo nhẹ (Soft) | 100 | 99 | 99 | 19 | 21 | 100 |
+| Bo nhiều (Liquid) | 100 | 94 | 97 | 0 | 0 | 97 |
+| Chấm nhỏ (Fine dots) | 92 | 79 | 79 | 67 | 54 | 100 |
+| Dấu góc tròn (Rings) | 100 | 93 | 19 | 0 | 0 | 100 |
+| Dấu góc hình lá (Leaf) | 100 | 97 | 47 | 65 | 3 | 100 |
+| Soft, logo rộng 24% | 100 | 94 | 100 | 19 | 14 | 99 |
+| Soft, logo rộng 36% | 100 | 82 | 92 | 6 | 1 | 94 |
+
+  Kết luận đã đưa vào `check.ts`: dấu góc quyết định nhiều nhất, hình của các ô nhỏ thì ít. Độ sáng nền và ô phải cách nhau 0,4 trở lên (0,3 là bắt đầu mất), nền sáng từ 0,6. Sáng trên tối: ba trong sáu bộ không đọc được mã nào. Lề từ 2 ô là đủ, 0 ô trên nền tối thì gần như không ai thấy. Logo che tới nửa phần sửa lỗi thì mất ít, quá 90% thì hỏng. Bo góc bao nhiêu thì hai bộ của OpenCV cũng kém đi, bốn bộ kia không để ý, nên Soft không bị cảnh báo mà bảng Style nói rõ con số. *Máy ảnh của iPhone và Android chưa đo được.*
+- *Chỗ hở:* trình duyệt nào có `BarcodeDetector` (Chrome trên Android, Mac) thì công cụ cho chính bộ quét của máy đọc thử mã vừa vẽ và nói kết quả.
+- *Riêng tư:* mật khẩu Wi-Fi và ảnh logo không vào bản nháp, không vào link chia sẻ; test tìm mật khẩu trong mọi chỗ lưu. Trang `/privacy` có ghi.
+- *File:* PNG luôn có số điểm ảnh nguyên cho mỗi ô nên mép sắc (nút ghi đúng cỡ, ví dụ 999 thay cho 1024), SVG gộp mỗi màu vào một đường, logo SVG vẫn là vector.
+- `src/lib/blend.ts` gom phần trộn màu OKLab trước nằm trong Waves and blobs.
+- Test: `e2e/qr-code.spec.ts` đọc lại bằng `jsqr` cả 40 cỡ, đầy tới chữ cuối, và mọi kiểu, màu, logo ở ba trình duyệt. jsQR nhìn gần chỉ thấy các chấm rời, nên bài test lùi dần ra như người cầm điện thoại.
+
 **Công cụ thứ 24: Waves and blobs** (23/12): `/tools/shape`, mã ở `src/tools/shape/`. Ba việc trong một công cụ, mỗi việc giữ cài đặt riêng: đường chia giữa hai phần của trang (sóng, vòm, đỉnh, chéo, bậc, sơn chảy, giấy rách), nền nhiều lớp, và hình giọt mềm (một màu, gradient, ảnh, viền). Làm vì đây là thứ người làm web hay tìm, mà các trang có sẵn chỉ cho một file SVG: méo trên điện thoại, hở vệt mảnh, muốn đổi màu phải sửa file.
 - *Hình học* tách khỏi giao diện: `path.ts` (đường gồm đoạn thẳng và cong), `wave.ts` (`linesOf`), `blob.ts` (`blobsOf`). Mọi đường, trừ chéo và bậc, kết thúc đúng độ cao lúc bắt đầu, nên hai bản nối nhau trôi được mãi. `code.ts` viết mọi định dạng và khung xem trước vẽ từ cùng những lớp đó (`layers.ts`), nên mã là thứ đang nhìn thấy.
 - *Vệt mảnh ở mép:* khi chiều cao rơi vào giữa một điểm ảnh, mép của mọi lớp cùng nằm trên một hàng và màu của lớp sau lộ ra. Mỗi lớp đi quá mép thêm 6 đơn vị so với lớp sau nó (`MORE`), còn thẻ bọc lấn 1px sang hai bên. Test dò từng hàng điểm ảnh ở cả ba trình duyệt, bỏ `MORE` đi là đỏ.

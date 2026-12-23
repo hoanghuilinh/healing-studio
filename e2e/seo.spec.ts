@@ -58,7 +58,7 @@ test('home page groups: every tool is in one, and a link to a group stays on the
   await page.goto('/#colour');
   await expect(page.getByRole('heading', { level: 2, name: 'Color', exact: true })).toBeInViewport();
   await expect(page).toHaveURL(/\/#colour$/);
-  for (const name of ['Gradients and backgrounds', 'Screenshots and pictures', 'Interface and motion', 'Logo and icons', 'Video']) {
+  for (const name of ['Gradients and backgrounds', 'Screenshots and pictures', 'Interface and motion', 'Logo, icons and QR codes', 'Video']) {
     await expect(page.getByRole('region', { name }).getByRole('listitem').first()).toBeVisible();
   }
   await expect(page.locator('main section[aria-labelledby] li a[href^="/tools/"], main section[aria-labelledby] li a[href="/gradients"]')).toHaveCount(TOOLS.length);

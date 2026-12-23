@@ -28,13 +28,14 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 
 17. **CSS gradient (*):** kéo một chấm trên thanh màu bằng ngón tay: chấm đi theo, trang không cuộn. Chạm vào chấm: bảng màu mở ngay dưới thanh, vẫn thấy gradient. Kéo vòng tròn trên ảnh: hướng đổi theo. Trang `/tools/css-gradient/gradient-text` (*): chạm vòng màu, bảng màu của máy mở ra và chữ đổi theo.
 18. **Waves and blobs (*):** chọn Blob, tab Colors, Photo, thêm một ảnh trong Photos: ảnh nằm trong hình giọt. Tab Adjust, It moves: hình chảy đều, không giật. Đổi sang Section divider, It moves: ba lớp sóng trôi, chỗ nối không thấy vết. Trang `/tools/shape/css-blob` (*): kéo bốn chấm quanh hình bằng ngón tay, hình đổi theo mà trang không cuộn. Trang `/tools/shape/blob-image-mask` (*): Choose your photo, rồi Download the cut-out: ảnh PNG lưu được, quanh hình trong suốt.
+19. **QR codes (*):** mở `/tools/qr-code` trên máy tính, quét màn hình bằng máy ảnh của điện thoại: kiểu Soft, Liquid, Dots, Rings, rồi một mã có logo của bạn; ghi kiểu nào không nhận. Thử cả Wi-Fi (có mật khẩu thật), Contact và Event: máy hỏi vào mạng, lưu người, thêm lịch, chữ có dấu còn đúng.
 
 ## C. Cả trang
 
-19. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
-20. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
-21. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
-22. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
+20. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
+21. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
+22. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
+23. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
 
 ## Kết quả
 

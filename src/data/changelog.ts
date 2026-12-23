@@ -21,6 +21,7 @@ export const LATEST: Release = {
   date: '2026-12-22',
   title: 'At home on every device',
   items: [
+    { tag: 'new', about: 'qr-code', text: 'QR codes: for a link, Wi-Fi, a contact, an event and more, with your logo, in your colors and in twelve looks. It says what would keep a scanner from reading the code, and fixes it with one press. PNG with sharp squares, or SVG for print. Nothing expires, and nobody counts who scans it.' },
     { tag: 'new', about: 'shape', text: 'Waves and blobs: wavy, slanted, torn or dripping edges between the sections of a page, backgrounds of many layers, and soft shapes for a photo. They keep their form on a phone, leave no thin line, and move if you like. Copy HTML, CSS, Tailwind, React or SVG, or save a PNG.' },
     { tag: 'new', about: 'shape', text: 'Eleven pages that each make one shape right there: waves, still and moving, section dividers, layered backgrounds, slanted sections, torn paper, drips, and blobs in color, around your photo, on the move or from one line of CSS. The code on them is tried in every browser.' },
     { tag: 'new', about: 'css-gradient', text: 'CSS gradient: linear, radial and conic gradients for a background, a headline, a border or a photo. Pull the colors on a bar, see whether words read on it, and copy CSS, Tailwind or SVG that looks alike in every browser. Paste a gradient you have, and go on from there.' },

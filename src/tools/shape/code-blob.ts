@@ -1,7 +1,8 @@
 // A blob as an SVG, still or moving, or as a class for an element of any size.
+import { lineAt } from '../../lib/blend';
 import type { Rule } from '../../lib/css-rule';
 import { svgUrl } from '../../lib/svg-url';
-import { SIDE, blobsOf, boxOf, closed, lineAt, stopsOf } from './blob';
+import { SIDE, blobsOf, boxOf, closed, stopsOf } from './blob';
 import { STILL, classOutput, pathTag, round, viewBox, type Format, type Output } from './markup';
 import { short, type Line } from './path';
 import type { BlobLook } from './settings';
