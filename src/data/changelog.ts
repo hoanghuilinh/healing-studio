@@ -1,3 +1,5 @@
+import { VERSION } from './version';
+
 // Newest first. Dates are YYYY-MM-DD: the day of the deploy, which the sitemap gives as the day the pages last changed.
 export interface Change {
   tag: 'new' | 'improved' | 'removed';
@@ -15,10 +17,11 @@ export interface Release {
 
 /** The newest release, by itself: the gradient tool shows it and leaves the rest of the list out of its script. */
 export const LATEST: Release = {
-  version: '3.2',
+  version: VERSION,
   date: '2026-12-22',
   title: 'At home on every device',
   items: [
+    { tag: 'new', about: 'shape', text: 'Waves and blobs: wavy, slanted, torn or dripping edges between the sections of a page, backgrounds of many layers, and soft shapes for a photo. They keep their form on a phone, leave no thin line, and move if you like. Copy HTML, CSS, Tailwind, React or SVG, or save a PNG.' },
     { tag: 'new', about: 'css-gradient', text: 'CSS gradient: linear, radial and conic gradients for a background, a headline, a border or a photo. Pull the colors on a bar, see whether words read on it, and copy CSS, Tailwind or SVG that looks alike in every browser. Paste a gradient you have, and go on from there.' },
     { tag: 'new', about: 'css-gradient', text: 'Eight pages that each make one thing right there: gradient text, borders, buttons and moving gradients, a shade over a photo, Tailwind classes by color name, CSS turned into Tailwind and back, and the steps between two colors.' },
     { tag: 'new', about: 'type-scale', text: 'Type scale: text sizes from one ratio that grow from phone to desktop by themselves. See them on real pages in your own font, and copy CSS, a Tailwind theme, tokens, a guide for your AI assistant or a picture for a document. Or paste the CSS you have, and get it back with every size on one scale.' },

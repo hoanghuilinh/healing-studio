@@ -15,7 +15,7 @@ async function scriptsOf(request: APIRequestContext, path: string, known: Map<st
 
 /** What a tool may add to a page. Those that draw gradients bring what draws them, two others half of the interface tools. */
 const MOST: Partial<Record<(typeof TOOLS)[number]['slug'], number>> = {
-  gradient: 420, 'showcase-video': 285, 'logo-intro': 285, wallpaper: 265, screenshot: 265, mockup: 265, 'app-icon': 265, 'contrast-checker': 225, 'design-kit': 220,
+  gradient: 410, 'showcase-video': 285, 'logo-intro': 285, wallpaper: 265, screenshot: 265, mockup: 265, 'app-icon': 265, 'contrast-checker': 225, 'design-kit': 220,
 };
 
 // One small import once brought all the palettes of the gradient tool into six tools that never use them.

@@ -27,13 +27,14 @@ Mở https://healingstudio.vercel.app trên điện thoại. Mục có dấu (*)
 16. **Sáng và tối cạnh nhau (*):** Frosted glass, vuốt ngang trên khung xem trước. Mẫu tối dừng gọn trong khung; vuốt dọc ở đó thì trang vẫn cuộn.
 
 17. **CSS gradient (*):** kéo một chấm trên thanh màu bằng ngón tay: chấm đi theo, trang không cuộn. Chạm vào chấm: bảng màu mở ngay dưới thanh, vẫn thấy gradient. Kéo vòng tròn trên ảnh: hướng đổi theo. Trang `/tools/css-gradient/gradient-text` (*): chạm vòng màu, bảng màu của máy mở ra và chữ đổi theo.
+18. **Waves and blobs (*):** chọn Blob, tab Colors, Photo, thêm một ảnh trong Photos: ảnh nằm trong hình giọt. Tab Adjust, It moves: hình chảy đều, không giật. Đổi sang Section divider, It moves: ba lớp sóng trôi, chỗ nối không thấy vết.
 
 ## C. Cả trang
 
-18. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
-19. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
-20. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
-21. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
+19. **Sáng tối (*):** máy đang ở chế độ tối thì trang mở ra màu tối, đổi ở máy thì trang đổi theo. Thanh địa chỉ cùng màu với đầu trang.
+20. **Xoay ngang:** ở một công cụ, ảnh và bảng điều khiển nằm cạnh nhau, không nút nào bị che.
+21. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
+22. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
 
 ## Kết quả
 

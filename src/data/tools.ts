@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shape' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -64,6 +64,9 @@ export const TOOLS: ToolCard[] = [
   { slug: 'css-gradient', group: 'gradients', name: 'CSS gradient', href: '/tools/css-gradient', image: '/tools/css-gradient.webp', cta: 'Open CSS gradient',
     find: 'linear radial conic text border overlay scrim background-clip tailwind svg oklch generator',
     text: 'For a background, text, a border or a photo. Smooth blends, words that read, and code for CSS, Tailwind and SVG.' },
+  { slug: 'shape', group: 'gradients', name: 'Waves and blobs', href: '/tools/shape', image: '/tools/shape.webp', cta: 'Open waves and blobs',
+    find: 'svg wave section divider layered hills peaks slant diagonal torn paper drip shape squircle morph background',
+    text: 'Wavy, slanted or torn edges between sections, layered backgrounds, and soft shapes for a photo. HTML, CSS, SVG or PNG.' },
   { slug: 'type-scale', group: 'interface', name: 'Type scale', href: '/tools/type-scale', image: '/tools/type-scale.webp', cta: 'Open the type scale',
     find: 'typography font size fluid clamp px rem heading modular responsive line height tailwind text css audit stylesheet specimen',
     text: 'Text sizes from one ratio that grow with the screen. See them on real pages in your own font. CSS or Tailwind.' },
