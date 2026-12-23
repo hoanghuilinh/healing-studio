@@ -1,10 +1,11 @@
 'use client';
 
 import { Check, Chips } from '@/components/choices';
+import { Output, Row, card, ring } from '@/components/maker';
 import { PAGE, cssOf, imagesOf, utilityOf } from './code';
 import type { Gradient } from './gradient';
 import { WORDS, borderStyle } from './look';
-import { Colours, Looks, Output, Row, card, ring, useMaking } from './maker-parts';
+import { Colours, Looks, useMaking } from './maker-parts';
 import type { Ready } from './ready';
 
 const LINES = [1, 2, 4, 8], CORNERS = [{ id: '0', label: 'Square' }, { id: '8', label: 'Small' }, { id: '16', label: 'Medium' }, { id: '32', label: 'Round' }];

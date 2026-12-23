@@ -26,7 +26,7 @@
 //   public/tools/css-gradient.webp           1600x900 a gradient as a background, in words, as a border and over a photo (`npm run images -- css-gradient`)
 //   public/og/css-gradient-tool.jpg          1200x630 share card for the CSS gradient tool, and one for each of its pages
 //   public/tools/shape.webp                  1600x900 a wave between two sections, layered peaks and a photo in a blob (`npm run images -- shape`)
-//   public/og/shape-tool.jpg                 1200x630 share card for the waves and blobs
+//   public/og/shape-tool.jpg                 1200x630 share card for the waves and blobs, and one for each of its pages
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
@@ -625,6 +625,26 @@ if (!only.length || only.includes('tools') || only.includes('type-scale')) {
   await ctx.close();
 }
 
+/** Share cards for the pages of a tool. Each has pictures of the next ones in its links, which are drawn by their width, so that they can fill a card. */
+async function thumbCards(p, tool) {
+  await p.setViewportSize({ width: 1200, height: 630 });
+  await p.goto(`${BASE}/tools/${tool}`);
+  const slugs = await p.locator(`a[href^="/tools/${tool}/"]`).evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop()));
+  for (const slug of slugs) {
+    if (!(await p.locator(`[data-thumb="${slug}"]`).count())) await p.goto(`${BASE}/tools/${tool}/${slugs.at(slugs.indexOf(slug) - 1)}`);
+    await p.locator(`[data-thumb="${slug}"]`).evaluate((thumb) => {
+      document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
+      const d = document.createElement('div');
+      d.id = 'cover';
+      d.style.cssText = 'position:fixed;inset:0;z-index:99';
+      d.append(thumb.cloneNode(true));
+      document.body.append(d);
+    });
+    await p.waitForTimeout(300); // the photo in some of them
+    await p.screenshot({ path: `public/og/${tool}-${slug}.jpg`, type: 'jpeg', quality: 90 });
+  }
+}
+
 // CSS gradient: one picture for each use, with gradients that the tool starts with.
 if (!only.length || only.includes('tools') || only.includes('css-gradient')) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
@@ -655,22 +675,7 @@ if (!only.length || only.includes('tools') || only.includes('css-gradient')) {
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/css-gradient-tool.jpg', type: 'jpeg', quality: 90 });
 
-  // A page has pictures of the next ones in its links. They are drawn by their width, so they can fill a card.
-  await p.goto(`${BASE}/tools/css-gradient`);
-  const slugs = await p.locator('a[href^="/tools/css-gradient/"]').evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop()));
-  for (const slug of slugs) {
-    if (!(await p.locator(`[data-thumb="${slug}"]`).count())) await p.goto(`${BASE}/tools/css-gradient/${slugs.at(slugs.indexOf(slug) - 1)}`);
-    await p.locator(`[data-thumb="${slug}"]`).evaluate((thumb) => {
-      document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
-      const d = document.createElement('div');
-      d.id = 'cover';
-      d.style.cssText = 'position:fixed;inset:0;z-index:99';
-      d.append(thumb.cloneNode(true));
-      document.body.append(d);
-    });
-    await p.waitForTimeout(300); // the photo under a shade
-    await p.screenshot({ path: `public/og/css-gradient-${slug}.jpg`, type: 'jpeg', quality: 90 });
-  }
+  await thumbCards(p, 'css-gradient');
   await ctx.close();
 }
 
@@ -706,6 +711,7 @@ if (!only.length || only.includes('tools') || only.includes('shape')) {
   }, png), 'base64'));
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/shape-tool.jpg', type: 'jpeg', quality: 90 });
+  await thumbCards(p, 'shape');
   await ctx.close();
 }
 

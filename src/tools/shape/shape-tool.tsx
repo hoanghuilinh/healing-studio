@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
@@ -17,14 +17,19 @@ import { useTheme } from '@/lib/theme';
 import { barIcon, barWords, btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
-import { FORMATS, LABELS, along, canMove, outputOf, usualOf, type Format } from './code';
+import { useLessMotion } from '@/state/less-motion';
+import { BlobShape, blobBox } from './blob-shape';
+import { formatOf, formatsOf, outputOf } from './code';
+import type { Photo } from './drawn';
+import { canMove } from './layers';
+import { LABELS, type Format } from './markup';
+import { along, mixed } from './mix';
 import { BLOBS, COLOURINGS, COLOURS, DEFAULTS, DIVIDERS, DRAFT_KEY, FILLS, HEIGHT, KINDS, LAYERS, LINE, PICTURES, PICTURE_LAYERS, POINTS, SECONDS, SHARE, SIZES, TALL, edgeById, isSettings, sizeOf, type BlobLook, type Divider, type Kind, type Picture, type Settings } from './settings';
-import { BlobShape, DividerThumb, PictureThumb, Stage, blobBox, type Photo } from './stage';
+import { Stage } from './stage';
+import { DividerThumb, PictureThumb } from './thumbs';
 import type { Edge } from './wave';
 
 const SAMPLE: Photo = { url: '/tools/sample-landscape.svg', w: 1600, h: 1000 }, title = 'text-[0.8125rem] font-semibold tracking-[0.02em]';
-const LESS = '(prefers-reduced-motion: reduce)';
-const watchLess = (tell: () => void) => { const m = matchMedia(LESS); m.addEventListener('change', tell); return () => m.removeEventListener('change', tell); };
 const newSeed = () => Math.floor(Math.random() * 1e6);
 
 /** A slider for a number within a range. `per` is what one step of it is. */
@@ -58,7 +63,7 @@ export function ShapeTool() {
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [chosen, setFormat] = useState<Partial<Record<Kind, Format>>>({});
   const [twice, setTwice] = useState(false), [busy, setBusy] = useState(false);
-  const [asked, setAsked] = useState<boolean | null>(null), less = useSyncExternalStore(watchLess, () => matchMedia(LESS).matches, () => false), plays = asked ?? !less;
+  const [asked, setAsked] = useState<boolean | null>(null), less = useLessMotion(), plays = asked ?? !less;
   const [picture, setPicture] = useState<LoadedImage | null>(null), photo = picture ? { url: picture.url, w: picture.width, h: picture.height } : SAMPLE;
   const input = useRef<HTMLInputElement>(null);
 
@@ -67,7 +72,7 @@ export function ShapeTool() {
   /** What a divider and a picture have in common. */
   const bend = (patch: Partial<Edge>) => update(kind === 'picture' ? 'picture' : 'divider', patch);
 
-  const format = chosen[kind] ?? usualOf(set), out = useMemo(() => outputOf(set, format), [set, format]), label = LABELS[format];
+  const format = formatOf(set, chosen[kind]), out = useMemo(() => outputOf(set, format), [set, format]), label = LABELS[format];
   const size = sizeOf(p), times = twice ? 2 : 1;
   const moves = kind === 'divider' ? d.moves && canMove(d) : kind === 'blob' && b.moves;
 
@@ -111,13 +116,13 @@ export function ShapeTool() {
   const has = (now: object, ready: object) => Object.entries(ready).every(([k, v]) => now[k as keyof typeof now] === v);
   const readyAt = kind === 'divider' ? DIVIDERS.findIndex((r) => has(d, r.set)) : kind === 'picture' ? PICTURES.findIndex((r) => has(p, r.set)) : BLOBS.findIndex((r) => has(b, r.set));
   // They follow the colors, not the sliders: those would draw all of them again at every step.
-  const { above, below, clear } = d, colours = p.colours, { fill, colour, second, angle, line } = b;
+  const { above, below, clear, behind } = d, colours = p.colours, { fill, colour, second, angle, line } = b;
   const thumbs = useMemo(() => {
-    if (kind === 'divider') return DIVIDERS.map((r) => ({ ...DEFAULTS.divider, ...r.set, above, below, clear: false }) satisfies Divider).map((x, i) => <DividerThumb key={i} d={x} />);
+    if (kind === 'divider') return DIVIDERS.map((r) => ({ ...DEFAULTS.divider, ...r.set, above, below, behind, clear: false }) satisfies Divider).map((x, i) => <DividerThumb key={i} d={x} />);
     if (kind === 'picture') return PICTURES.map((r) => ({ ...r.set, size: 'screen', colours }) satisfies Picture).map((x, i) => <PictureThumb key={i} p={x} />);
     return BLOBS.map((r) => ({ ...DEFAULTS.blob, ...r.set, fill, colour, second, angle, line: Math.max(line, 24) }) satisfies BlobLook)
       .map((x, i) => <svg key={i} viewBox={blobBox(x)} aria-hidden="true" className="block size-full p-2"><BlobShape b={x} name={`ready-${i}`} /></svg>);
-  }, [kind, above, below, colours, fill, colour, second, angle, line]);
+  }, [kind, above, below, behind, colours, fill, colour, second, angle, line]);
   const readyPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={title}>Shapes</h2>
@@ -178,6 +183,12 @@ export function ShapeTool() {
             <ColourField label="Below" hex={below} onChange={(hex) => update('divider', { below: hex })} disabled={clear && d.hangs} />
           </div>
           <button type="button" className={`${btn} self-start`} onClick={() => update('divider', { above: below, below: above })}>Swap colors</button>
+          {d.layers > 1 && (
+            <>
+              <Check checked={!!behind} onChange={(on) => update('divider', { behind: on ? mixed(d.hangs ? above : below, '#FFFFFF', 0.7) : undefined })} title="Another color behind">For the layer furthest back: the white inside of torn paper, or a line that stands out.</Check>
+              {behind && <ColourField label="Behind" hex={behind} onChange={(hex) => update('divider', { behind: hex })} />}
+            </>
+          )}
           <Check checked={clear} onChange={(on) => update('divider', { clear: on })} title={d.hangs ? 'Nothing below' : 'Nothing above'}>For a photo or a gradient {d.hangs ? 'down' : 'up'} there. The layers behind turn see-through.</Check>
           {clear && choosePhoto}
         </>
@@ -230,7 +241,7 @@ export function ShapeTool() {
   const exportPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={title}>Export</h2>
-      <Chips label="Format" value={format} options={FORMATS[kind].map((id) => ({ id, label: LABELS[id] }))} onChange={(f) => setFormat((all) => ({ ...all, [kind]: f }))} />
+      <Chips label="Format" value={format} options={formatsOf(set).map((id) => ({ id, label: LABELS[id] }))} onChange={(f) => setFormat((all) => ({ ...all, [kind]: f }))} />
       <p className="-mt-1 text-xs text-muted-foreground">{out.note}</p>
       {kind === 'picture' && <Group title="Size"><Chips label="Size" value={p.size} options={SIZES} onChange={(next) => update('picture', { size: next })} /></Group>}
       {kind === 'picture' && format === 'png' && <Group title="Pixels"><Chips label="Pixels" value={twice ? '2' : '1'} options={[1, 2].map((k) => ({ id: String(k), label: `${size.w * k}×${size.h * k}` }))} onChange={(k) => setTwice(k === '2')} /></Group>}

@@ -27,7 +27,7 @@ export interface TemplatePageProps {
   /** The example: a picture, or something of its own in its place. */
   image?: { src: string; width: number; height: number };
   media?: ReactNode;
-  /** The example is a tall one: the words beside it stand at its top. */
+  /** The example is a tall one: the words beside it stand at its top, and stay in view until it ends. */
   tall?: boolean;
   og: string;
   others: { slug: string; title: string; image?: { src: string; width: number; height: number }; media?: ReactNode; /** Fill the frame, for pictures that may be cut. */ cover?: boolean }[];
@@ -48,7 +48,7 @@ export function TemplatePage(p: TemplatePageProps) {
       <main className="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 lg:pt-12">
         <Breadcrumb way={way} />
         <div className={`grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] ${p.tall ? 'lg:items-start' : 'lg:items-center'}`}>
-          <div className={`flex flex-col gap-4 ${p.tall ? 'lg:pt-8' : ''}`}>
+          <div className={`flex flex-col gap-4 ${p.tall ? 'lg:pt-8 lg:[@media(min-height:40rem)]:sticky lg:[@media(min-height:40rem)]:top-0' : ''}`}>
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.title}</h1>
             <p className="text-lg leading-relaxed text-muted-foreground">{p.intro}</p>
             <p className="text-sm text-muted-foreground"><strong className="font-semibold text-foreground">Good for:</strong> {p.uses}</p>

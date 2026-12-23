@@ -1,6 +1,6 @@
 // Parts that the pages with words share: where the page is, sections, tables, questions, and facts for search engines.
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { HOME, type Crumb, type Question } from '@/lib/seo';
 
 const crumb = 'rounded-sm underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
@@ -34,6 +34,48 @@ export const Part = ({ title, note, children }: { title: string; note?: string; 
 export const Code = ({ label, children, className = 'max-h-96' }: { label: string; children: string; className?: string }) => (
   <pre tabIndex={0} role="region" aria-label={label} className={`overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${className}`}>{children}</pre>
 );
+
+/** Something short to copy, such as a class or a value: one press selects all of it. */
+export const V = ({ children }: { children: ReactNode }) => <span className="font-mono text-xs whitespace-nowrap select-all">{children}</span>;
+export const ring = 'shadow-[inset_0_0_0_1px_rgb(127_127_127/0.25)]';
+/** Picture, title, words and code: four rows that cards beside each other share, so that each begins where the other's does. */
+const box = 'row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid gap-y-3 rounded-2xl border border-border bg-card p-3 sm:p-4';
+
+/** One thing that goes wrong: how it looks, how it looks put right, and what to write. Both are drawn by the reader's own browser. `bare`: they fill their frames. */
+export function Case({ title, text, wrong, right, labels = ['Wrong', 'Right'], code, bare }: { title: string; text: string; wrong: ReactNode; right: ReactNode; labels?: [string, string]; code: string; bare?: boolean }) {
+  return (
+    <li className={box}>
+      <div aria-hidden="true" className="grid grid-cols-2 gap-2">
+        {[wrong, right].map((node, i) => (
+          <div key={labels[i]} className="flex min-w-0 flex-col gap-1.5">
+            <div className={`relative overflow-clip rounded-lg bg-white text-[#17141F] ${ring} ${bare ? 'h-36' : 'grid h-28 content-center px-3'}`}>{node}</div>
+            <span className="text-xs text-muted-foreground">{labels[i]}</span>
+          </div>
+        ))}
+      </div>
+      <h3 className="font-semibold tracking-tight">{title}</h3>
+      <p className="text-sm text-muted-foreground">{text}</p>
+      <Code label={`${title}: the code`} className="max-h-80">{code}</Code>
+    </li>
+  );
+}
+/** One way to do something: how it looks, a few words, and what to write. */
+export function Sample({ title, text, code, className = 'h-40 bg-white text-[#17141F]', children }: { title: string; text: string; code: string; className?: string; children: ReactNode }) {
+  return (
+    <li className={box}>
+      <div aria-hidden="true" className={`relative overflow-clip rounded-lg ${ring} ${className}`}>{children}</div>
+      <h3 className="font-semibold tracking-tight">{title}</h3>
+      <p className="text-sm text-muted-foreground">{text}</p>
+      <Code label={`${title}: the code`} className="max-h-80">{code}</Code>
+    </li>
+  );
+}
+export const Cases = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</ul>;
+
+/** A picture for the links between pages, measured by the width of its frame, so that a share card can show it large. */
+export function Frame({ size, className = '', style, children }: { size: number; className?: string; style?: CSSProperties; children: ReactNode }) {
+  return <span className="@container block size-full"><span className={`relative grid size-full place-items-center tracking-tight whitespace-nowrap ${className}`} style={{ ...style, fontSize: `${size}cqw`, lineHeight: 1.15 }}>{children}</span></span>;
+}
 
 /** A table that scrolls by itself where a phone is too narrow for it; its first column stays in view. */
 export function Table({ label, heads, rows }: { label: string; heads: string[]; rows: ReactNode[][] }) {

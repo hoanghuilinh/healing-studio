@@ -23,6 +23,8 @@ export interface Divider extends Edge {
   hangs: boolean;
   above: string;
   below: string;
+  /** The color of the layer furthest behind, in place of one between the two: the white inside of torn paper, or a line of another color. */
+  behind?: string;
   /** What the shape reaches into is left out, for a photo or a gradient to show through. */
   clear: boolean;
   moves: boolean;
@@ -123,7 +125,7 @@ const isEdge = (v: Record<string, unknown>, layers: readonly [number, number]) =
 export function isSettings(v: unknown): v is Settings {
   if (!isObject(v) || !KINDS.some((k) => k.id === v.kind) || !isObject(v.divider) || !isObject(v.picture) || !isObject(v.blob)) return false;
   const { divider: d, picture: p, blob: b } = v;
-  return isEdge(d, LAYERS) && within(d.height, HEIGHT) && [d.hangs, d.clear, d.moves].every(isBool) && isHex(d.above) && isHex(d.below) && within(d.seconds, SECONDS)
+  return isEdge(d, LAYERS) && within(d.height, HEIGHT) && [d.hangs, d.clear, d.moves].every(isBool) && isHex(d.above) && isHex(d.below) && (d.behind === undefined || isHex(d.behind)) && within(d.seconds, SECONDS)
     && isEdge(p, PICTURE_LAYERS) && SIZES.some((s) => s.id === p.size) && Array.isArray(p.colours) && within(p.colours.length, COLOURS) && p.colours.every(isHex) && within(p.share, SHARE) && within(p.tall, TALL) && isBool(p.hangs)
     && whole(b.points, POINTS) && within(b.uneven, UNIT) && whole(b.seed, SEED) && FILLS.some((f) => f.id === b.fill) && isHex(b.colour) && isHex(b.second) && within(b.angle, [0, 360]) && within(b.line, LINE) && isBool(b.moves) && within(b.seconds, SECONDS);
 }

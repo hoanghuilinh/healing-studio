@@ -2,13 +2,14 @@
 
 import { useRef, useState } from 'react';
 import { Chips } from '@/components/choices';
+import { Output, Row, card, ring } from '@/components/maker';
 import { useEarlyText } from '@/lib/fields';
 import { focusRing } from '@/lib/ui';
 import { whyFailed } from '@/lib/not-loaded';
 import { classesOf, cssOf, imageAsWritten, imagesOf, utilityOf } from './code';
 import type { Converted } from './convert-class';
 import { agreed, inOrder } from './gradient';
-import { Output, Row, card, ring, useMaking } from './maker-parts';
+import { useMaking } from './maker-parts';
 
 /** Whether a text is classes, in which case somebody wants CSS. */
 const isClasses = (text: string) => /(?:^|[\s"'`:])-?bg-(?:gradient|linear|radial|conic|\[)|(?:^|[\s"'`])from-/.test(text) || !/gradient\(/i.test(text);
