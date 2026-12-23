@@ -251,7 +251,7 @@ test('qr looks: on a phone the code stays in view while somebody goes through wh
 });
 
 test('qr looks: the numbers in their words are the measured ones, and the check agrees with them', async ({ page }) => {
-  expect(QR_PAGES.slice(8).map((p) => p.slug)).toEqual(['custom-qr-code', 'colored-qr-code', 'transparent-qr-code', 'svg-qr-code']);
+  expect(QR_PAGES.slice(8, 12).map((p) => p.slug)).toEqual(['custom-qr-code', 'colored-qr-code', 'transparent-qr-code', 'svg-qr-code']);
   const words = (slug: string, q: string) => qrPageBySlug(slug)!.faq.find((f) => f.q.startsWith(q))!.a, of = (name: string) => PAIRS.find((p) => p.name === name)!.of;
   expect(Object.keys(LOOK_READ)).toEqual(LOOKS.map((l) => l.name));
   expect(words('custom-qr-code', 'Which look')).toContain(`four scanners read ${LOOK_READ.Classic.bad}, and ${LOOK_READ['Fine dots'].bad} of one in Fine dots`);

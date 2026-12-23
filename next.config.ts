@@ -31,6 +31,10 @@ const nextConfig: NextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ],
+    }, {
+      // The one page that may ask for the camera, once somebody presses its button (src/tools/qr-code/camera.tsx). Later entries win.
+      source: '/tools/qr-code/qr-code-scanner',
+      headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' }],
     }];
   },
   // The first production address keeps working but sends visitors (and search

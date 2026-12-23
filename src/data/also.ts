@@ -117,6 +117,7 @@ const W = {
   qrColored: way('qr-code/colored-qr-code', 'Colored QR code', 'In your colors, with what a scanner sees of them.'),
   qrClear: way('qr-code/transparent-qr-code', 'Transparent QR code', 'Without a background, tried on your own picture first.'),
   qrSvg: way('qr-code/svg-qr-code', 'SVG QR code', 'Sharp at any size, with its width in millimeters.'),
+  qrLasting: way('qr-code/qr-code-no-expiration', 'QR code without expiration', 'Your own address in the squares, and no trial that switches it off.'),
   /* pictures */
   ogImage: way('screenshot/open-graph-image-maker', 'Open Graph image', 'The 1200×630 picture that a shared link shows.'),
   dribbble: way('screenshot/dribbble-shot-mockup', 'Dribbble shot', 'A screenshot in a browser frame on a gradient, at 1600×1200.'),
@@ -194,6 +195,8 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'colored-qr-code': to('scales', 'logoColors', 'contrast'),
     'transparent-qr-code': to('onImage', 'poster', 'duotone'),
     'svg-qr-code': to('svgWave', 'dots', 'businessCard'),
+    'qr-code-no-expiration': to('businessCard', 'poster', 'paper'),
+    'qr-code-scanner': to('imagePalette', 'onImage', 'phone'),
   },
   shimmer: {
     'skeleton-loading': to('ring', 'cardShadow', 'easeOut'),
@@ -330,7 +333,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'confetti-pattern': to('success', 'drip', 'qrEvent'),
     'grain-texture': to('filmGrain', 'studio', 'overlay'),
     'paper-texture': to('tornPaper', 'businessCard', 'qrMenu'),
-    'linen-texture': to('businessCard', 'qrMenu', 'muted'),
+    'linen-texture': to('businessCard', 'qrLasting', 'muted'),
     'speckle-texture': to('filmGrain', 'poster', 'muted'),
   },
   wallpaper: {

@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { QrPageView, qrMetadata } from '@/components/qr-page';
+import { qrMetadata } from '@/components/qr-frame';
+import { makerOf } from '@/components/qr-makers';
+import { QrPageView } from '@/components/qr-page';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
-import { QR_PAGES, qrPageBySlug } from '@/data/qr-pages';
+import { BULK, QR_PAGES, SCANNER, qrPageBySlug } from '@/data/qr-pages';
 
 export function generateStaticParams() {
-  return QR_PAGES.map((p) => ({ slug: p.slug }));
+  // These two have a route of their own, next to this one.
+  return QR_PAGES.filter((p) => p !== SCANNER && p !== BULK).map((p) => ({ slug: p.slug }));
 }
 
 // Every page is prerendered; unknown ones 404 in src/proxy.ts.
@@ -29,5 +32,5 @@ export default async function QrUsePage({ params }: { params: Promise<{ slug: st
 async function Content({ params }: { params: Promise<{ slug: string }> }) {
   const p = qrPageBySlug((await params).slug);
   if (!p) notFound();
-  return <QrPageView page={p} />;
+  return <QrPageView page={p} media={makerOf(p.slug)} />;
 }

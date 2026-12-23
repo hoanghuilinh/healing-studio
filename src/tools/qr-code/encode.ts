@@ -21,20 +21,20 @@ export interface Code {
 }
 
 // For versions 1 to 40: how many codewords for repair a block has, and into how many blocks the words are cut.
-const REPAIR: Record<Level, number[]> = {
+export const REPAIR: Record<Level, number[]> = {
   L: [7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
   M: [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
   Q: [13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
   H: [17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
 };
-const BLOCKS: Record<Level, number[]> = {
+export const BLOCKS: Record<Level, number[]> = {
   L: [1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
   M: [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
   Q: [1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
   H: [1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
 };
 /** The smallest codes keep some of it to notice that a repair went wrong. */
-const KEPT: Record<string, number> = { L1: 3, M1: 2, Q1: 1, H1: 1, L2: 2, L3: 1 };
+export const KEPT: Record<string, number> = { L1: 3, M1: 2, Q1: 1, H1: 1, L2: 2, L3: 1 };
 
 /* ---------- the squares that are the same in every code of a version ---------- */
 
@@ -49,7 +49,7 @@ export function marksOf(version: number): number[] {
   return [6, ...Array.from({ length: many - 1 }, (_, i) => last - (many - 2 - i) * step)];
 }
 
-function frameOf(version: number): Frame {
+export function frameOf(version: number): Frame {
   if (frames[version]) return frames[version];
   const size = version * 4 + 17, squares = new Uint8Array(size * size), end = size - 1;
   const put = (x: number, y: number, dark: boolean) => { if (x >= 0 && y >= 0 && x < size && y < size) squares[y * size + x] = dark ? DARK : LIGHT; };
@@ -131,9 +131,9 @@ function bitsOf(runs: Run[], group: number): number[] {
 
 /* ---------- repair ---------- */
 
-const EXP = new Uint8Array(510), LOG = new Uint8Array(256);
+export const EXP = new Uint8Array(510), LOG = new Uint8Array(256);
 for (let i = 0, x = 1; i < 255; i++, x = (x << 1) ^ (x & 128 ? 0x11d : 0)) { EXP[i] = EXP[i + 255] = x; LOG[x] = i; }
-const times = (a: number, b: number) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+export const times = (a: number, b: number) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
 
 /** The codewords that are added to a block so that others can be lost (Reed and Solomon). */
 function repairOf(data: Uint8Array, many: number): Uint8Array {
@@ -151,7 +151,7 @@ function repairOf(data: Uint8Array, many: number): Uint8Array {
 
 /* ---------- the mask ---------- */
 
-const MASKS: ((x: number, y: number) => boolean)[] = [
+export const MASKS: ((x: number, y: number) => boolean)[] = [
   (x, y) => (x + y) % 2 === 0, (_, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
   (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
   (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,

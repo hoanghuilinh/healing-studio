@@ -10,8 +10,8 @@ export const TITLE_MOST = 60, DESCRIPTION_MOST = 160;
 /** The first that fits, or the last when none does: list them from the fullest to the shortest. */
 export const fitting = (most: number, ...from: string[]) => from.find((t) => t.length <= most) ?? from[from.length - 1];
 
-/** A title without the words that only help a search: "Honeycomb pattern generator" is "Honeycomb pattern". */
-export const shortTitle = (title: string) => title.replace(/( generator| maker| converter| checker| calculator| in CSS|, 50 to 950|: h1 to h6 in px| and Dynamic Type| in px and rem| in sp and rem)$/, '');
+/** A title without the words that only help a search: "Honeycomb pattern generator" is "Honeycomb pattern", "QR code generator with logo" is "QR code with logo". */
+export const shortTitle = (title: string) => title.replace(/ generator(?= with )|( generator| maker| converter| checker| calculator| in CSS|, 50 to 950|: h1 to h6 in px| and Dynamic Type| in px and rem| in sp and rem| for pictures and camera)$/, '');
 
 export interface PageInfo {
   /** From the root: /tools/shadow. */

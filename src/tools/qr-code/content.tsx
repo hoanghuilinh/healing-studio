@@ -1,7 +1,12 @@
 'use client';
 
 // What the code says: the kind, its fields, and what comes of them.
+import { useRef } from 'react';
+import { toast } from 'sonner';
+import { Icon } from '@/components/icon';
 import { Check, Chips, CodeBlock, Group } from '@/components/tool-controls';
+import { IMAGE_ACCEPT } from '@/lib/drop';
+import { whyFailed } from '@/lib/not-loaded';
 import { focusRing } from '@/lib/ui';
 import type { Drawing } from './drawing';
 import { TextField } from './field';
@@ -9,10 +14,22 @@ import type { Settings } from './settings';
 import { FIELDS, KINDS, LOCKS, type Said } from './words';
 
 export function Content({ set, said, drawing, password, onPassword, onSet }: { set: Settings; said: Said; drawing: Drawing | null; password: string; onPassword: (v: string) => void; onSet: (patch: Partial<Settings>) => void }) {
-  const { kind, words } = set, word = (id: string, v: string) => onSet({ words: { ...words, [id]: v } });
+  const { kind, words } = set, word = (id: string, v: string) => onSet({ words: { ...words, [id]: v } }), inputRef = useRef<HTMLInputElement>(null);
+  const read = async (file: File) => {
+    try {
+      const { says, taken, password: passed } = await (await import('./from-picture')).fromPicture(file, words);
+      if (taken) onSet(taken);
+      if (passed !== undefined) onPassword(passed);
+      toast(says);
+    } catch (e) { toast(whyFailed(e, (e as Error).message)); }
+  };
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Content</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Content</h2>
+        <button type="button" title="Choose a picture of a QR code: what is in it comes into these fields" className={`-my-1.5 -mr-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground ${focusRing}`} onClick={() => inputRef.current?.click()}><Icon name="image" size={14} />From another code</button>
+        <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" aria-label="A picture with a QR code" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void read(f); }} />
+      </div>
       <Chips label="Kind of content" value={kind} options={KINDS} onChange={(k) => onSet({ kind: k })} />
       <div key={kind} className="flex flex-col gap-3.5">
         {FIELDS[kind].map((f) => <TextField key={f.id} label={f.label} example={f.example} value={words[f.id] ?? ''} most={f.most} type={f.type} lines={f.type === 'lines'} whole={kind === 'link'} onChange={(v) => word(f.id, v)} />)}
