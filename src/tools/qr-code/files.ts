@@ -3,14 +3,10 @@ import { lineAt } from '@/lib/blend';
 import { drawPicture, newCanvas } from '@/lib/draw-picture';
 import { canvasBlob } from '@/lib/save';
 import type { LoadedImage } from '@/lib/upload';
-import { REACH, inksOf, signInk, type Drawing } from './drawing';
+import { REACH, inksOf, pixelsFor, sideOf, signInk, type Drawing } from './drawing';
 import type { Settings } from './settings';
 import { SIGNS } from './signs';
 import { imageTag, placesOf, plate, short, svgOf, type Own } from './svg';
-
-export const sideOf = (d: Drawing, set: Settings) => d.code.size + set.margin * 2;
-/** Whole pixels for a square: no edge falls between two. */
-export const pixelsFor = (side: number, px: number) => Math.max(1, Math.floor(px / side));
 
 export function drawCode(d: Drawing, set: Settings, per: number, own?: LoadedImage | null): HTMLCanvasElement {
   const { size } = d.code, side = sideOf(d, set), c = newCanvas(side * per, side * per) as HTMLCanvasElement, g = c.getContext('2d');
@@ -45,7 +41,7 @@ export const pngOf = (d: Drawing, set: Settings, px: number, own?: LoadedImage |
 /** The most pixels on a side that a photo in the middle takes along: it is a few centimetres wide on a poster. */
 const LARGEST = 1200;
 /** A picture written into the file: a drawing stays one, so that Illustrator and Figma open it; a photo goes in at the size it needs. */
-async function insideOf(own: LoadedImage): Promise<Own> {
+export async function insideOf(own: LoadedImage): Promise<Own> {
   const ratio = own.width / own.height;
   if (own.svg) {
     const svg = new DOMParser().parseFromString(own.svg, 'image/svg+xml').documentElement;

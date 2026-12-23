@@ -9,10 +9,10 @@ const scanner = () => (asked ??= (async () => {
 })().catch(() => null));
 
 /** Whether it reads the code as a camera sees it: small, turned a little, on something gray. Null when there is none to ask. */
-export async function readBack(draw: () => HTMLCanvasElement): Promise<boolean | null> {
+export async function readBack(draw: () => Promise<HTMLCanvasElement>): Promise<boolean | null> {
   const eye = await scanner();
   if (!eye) return null;
-  const code = draw(), c = document.createElement('canvas'), g = c.getContext('2d');
+  const code = await draw(), c = document.createElement('canvas'), g = c.getContext('2d');
   if (!g) return null;
   c.width = c.height = Math.round(code.width * 1.4);
   g.fillStyle = '#8D8D8D';

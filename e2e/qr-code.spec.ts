@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import jsQR from 'jsqr';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
+import { readFile, readPixels } from './read-qr';
 import { shot } from './shot';
 import { findingsOf, printed } from '../src/tools/qr-code/check';
 import { SAFE, costOf, drawingOf, inSpace, lightness, spaceOf } from '../src/tools/qr-code/drawing';
@@ -16,30 +16,6 @@ import { linkOf, said, type Kind, type Words } from '../src/tools/qr-code/words'
 
 const LINK = 'https://healingstudio.vercel.app';
 const looks = (more: Partial<Settings>): Settings => ({ ...DEFAULTS, ...more });
-/** A square picture at `side` pixels, each the mean of what it covers. */
-function resized(data: Uint8ClampedArray, w: number, side: number): Uint8ClampedArray {
-  const out = new Uint8ClampedArray(side * side * 4).fill(255), k = w / side;
-  // Which rows (and columns) of the picture a new pixel covers, and how much of each.
-  const covers = Array.from({ length: side }, (_, i) => {
-    const from = i * k, to = Math.min(w, from + k), all: [number, number][] = [];
-    for (let p = Math.floor(from); p < to - 1e-9; p++) all.push([p, Math.min(to, p + 1) - Math.max(from, p)]);
-    return all;
-  });
-  for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) for (let c = 0; c < 3; c++) {
-    let sum = 0, all = 0;
-    for (const [py, high] of covers[y]) for (const [px, wide] of covers[x]) { sum += data[(py * w + px) * 4 + c] * high * wide; all += high * wide; }
-    out[(y * side + x) * 4 + c] = sum / all;
-  }
-  return out;
-}
-/** What the reader finds in a square picture. It moves away until it reads, as people do with a phone: close up it sees dots, not squares. */
-function readPixels(data: Uint8ClampedArray, w: number): string | null {
-  for (let side = w; side > 60; side = Math.round(side * 0.93)) {
-    const read = jsQR(side === w ? data : resized(data, w, side), side, side)?.data;
-    if (read) return read;
-  }
-  return null;
-}
 
 /* ---------- squares ---------- */
 
@@ -210,19 +186,6 @@ async function open(page: Page) {
 async function save(page: Page) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
   return { name: file.suggestedFilename(), data: Buffer.concat(await (await file.createReadStream()).toArray()) };
-}
-/** What another program reads in a file, opened by the browser as a picture `px` wide (its own width without it). */
-async function readFile(page: Page, data: Buffer, mime: string, px = 0) {
-  const { w, h, bytes } = await page.evaluate(async ([b64, type, px]) => {
-    const img = new Image(); img.src = `data:${type};base64,${b64}`; await img.decode();
-    const c = document.createElement('canvas'), w = c.width = Number(px) || img.naturalWidth, h = c.height = Number(px) || img.naturalHeight, g = c.getContext('2d')!;
-    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
-    const { data } = g.getImageData(0, 0, w, h);
-    let s = ''; for (let k = 0; k < data.length; k += 0x8000) s += String.fromCharCode(...data.subarray(k, k + 0x8000));
-    return { w: img.naturalWidth, h: img.naturalHeight, bytes: btoa(s) };
-  }, [data.toString('base64'), mime, String(px)] as const);
-  const all = new Uint8ClampedArray(Buffer.from(bytes, 'base64')), side = Math.sqrt(all.length / 4);
-  return { w, h, says: readPixels(all, side) };
 }
 
 test('qr code tool: a link becomes a code, and both files are read back', async ({ page }) => {

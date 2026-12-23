@@ -4,6 +4,14 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Tấm thẻ quanh mã QR** (23/12): mục Card trong QR codes (`/tools/qr-code`). Mã QR hiếm khi đứng một mình: người ta cần nhãn "Scan me", thẻ Wi-Fi đặt bàn, biển, poster, trang chiếu. Bảy cỡ, ba kiểu nền lấy từ chính màu của mã, tiêu đề và một dòng chữ (có sẵn chữ hợp với từng loại mã, gõ đè được, xoá là không có), và một ô để ghi mạng cùng mật khẩu, địa chỉ hay ngày giờ bằng chữ thường.
+- *Một chỗ sắp xếp:* `cardOf` (`card.ts`) đo chữ và trả về vị trí; khung xem trước, SVG, PNG và bản in đều vẽ theo đó. Tiêu đề ưu tiên một dòng, các dòng dài gần bằng nhau, mật khẩu luôn đủ từng ký tự (nhỏ dần hoặc xuống dòng, không bao giờ cắt). Nhiều chữ quá thì chữ nhỏ lại trước, mã vẫn chiếm ít nhất nửa bề ngang.
+- *Chữ luôn đọc được:* nền hoặc chữ được làm đậm vừa đủ 4,5:1 trên cả năm điểm của gradient (`paintOf`).
+- *In:* `sheetOf` (`sheet.ts`) xếp nhiều tấm nhất lên A4 hoặc US Letter, vì ít ai có giấy cỡ A6 hay cỡ nhãn trong máy in: 4 thẻ A6, 20 nhãn, có vạch cắt, chừa mép 4,5 mm cho máy in. Nhãn không bao giờ bị thu nhỏ. Bản in là một SVG tính bằng mm trong `#print`, `@page` đúng cỡ giấy, nên cửa sổ in lưu được PDF vector. Tờ in được gỡ ở lần chạm hay gõ phím kế tiếp: điện thoại chạy tiếp mã trong lúc cửa sổ in còn mở, gỡ ngay thì in ra trang trắng.
+- *PNG* ghi cỡ thật trên giấy (khối `pHYs`, `withSize` trong `src/lib/files.ts`), nên thẻ A6 mở trong Word hay Pages ra đúng 105 × 148 mm.
+- Phần thẻ tải khi bấm vào ô đó, phần viết file tải khi bấm tải xuống: công cụ chỉ nặng thêm 1,6 KB.
+- Test `e2e/qr-card.spec.ts`: mười loại nội dung (tên dài, mật khẩu 63 ký tự, tiếng Việt, Nhật, Ả Rập) trên bảy cỡ, không chữ nào tràn hay đè lên mã; 16 bộ màu trên ba nền; đọc lại mã trên cả bảy cỡ PNG và SVG; số trang và cỡ trang của PDF. Chưa in thử trên máy in thật và chưa thử AirPrint.
+
 **Công cụ thứ 25: QR codes** (23/12): `/tools/qr-code`, mã ở `src/tools/qr-code/`. Link, Wi-Fi, danh bạ, email, gọi, nhắn tin, lịch, địa điểm, chữ; 12 kiểu, 12 bộ màu, logo ở giữa; PNG và SVG. Làm vì đây là thứ ai cũng cần, mà các trang có sẵn hay chèn link trung gian rồi khoá mã sau vài tuần, hoặc cho kiểu đẹp mà không nói là máy quét không đọc được.
 - *Bộ mã hoá tự viết* (`encode.ts`): chia chữ, số và chữ hoa sao cho ít bit nhất, nâng mức sửa lỗi khi không tốn thêm ô, và biết ô nào thuộc khối sửa lỗi nào. Nhờ vậy `costOf` tính đúng logo ăn bao nhiêu phần sửa lỗi của khối yếu nhất, và chế độ Auto chọn mức vừa đủ.
 - *Đo khả năng đọc:* vẽ mã, làm giả ảnh chụp (xoay, nghiêng, mờ, nhiễu, sáng lệch), rồi cho sáu bộ đọc mã nguồn mở thử. Phần trăm đọc được với cảnh thường, 72 ảnh mỗi dòng:
