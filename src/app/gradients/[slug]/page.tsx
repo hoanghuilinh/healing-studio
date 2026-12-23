@@ -27,6 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // Plain links into the Studio: a full load, so it reads ?style= before it starts.
 const studio = (style: string, palette?: string, soften?: number) => `${GRADIENT_TOOL}?style=${style}${palette ? `&palette=${palette}` : ''}${soften ? `&soften=${soften}` : ''}`;
 
+/** Styles that CSS can draw by itself. */
+const PLAIN_CSS = new Set<string>(['linear', 'radial', 'conic']);
+
 // Every slug is prerendered in full by generateStaticParams, so the content is in the
 // first HTML (best for search engines). Only unknown slugs, which 404, would block.
 export const instant = false;
@@ -62,6 +65,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
             <div className="mt-2 flex flex-wrap gap-3">
               <a href={studio(s.id, p.heroPalette)} className={cta}>Open {s.name} in the Studio</a>
             </div>
+            {PLAIN_CSS.has(s.id) && <p className="text-sm text-muted-foreground">Only need the code? <Link href="/tools/css-gradient" prefetch={false} className="rounded-sm text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">CSS gradient</Link> writes it for backgrounds, text, borders and photos.</p>}
           </div>
           <Image
             src={`/gradients/${p.slug}.webp`}

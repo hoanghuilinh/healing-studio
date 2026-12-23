@@ -2,6 +2,7 @@ import { useId, useMemo, useState, type ReactNode } from 'react';
 import { renderThumb, type ImageType } from '@/engine/renderer';
 import { canWebp } from '@/lib/image-formats';
 import type { VideoFormat } from '@/lib/motion/export';
+import { passText } from '@/lib/pass-text';
 import type { Design } from '@/state/design';
 import { useStyleReady } from '@/state/style-ready';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -71,6 +72,8 @@ const FORMATS: { type: ImageFormat; label: string; ext: string }[] = [
   { type: 'image/webp', label: 'WebP', ext: 'webp' },
   { type: 'image/svg+xml', label: 'SVG', ext: 'svg' },
 ];
+
+const CSS_TOOL = '/tools/css-gradient';
 
 export type CodeKind = 'css' | 'html' | 'react' | 'json';
 const CODES: { id: CodeKind; label: string; ext: string; text: string }[] = [
@@ -333,6 +336,8 @@ export function ExportDialog(p: Props) {
                 : 'This style is drawn with WebGL, so the CSS is a close match, not an exact copy. Export an image for the exact look.'}
             </p>
             <pre className={`max-h-64 overflow-auto rounded-xl bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap ${focusRing}`} tabIndex={0} aria-label="CSS code">{p.css.css}</pre>
+            {/* A plain link: the other tool takes the text up as it starts. */}
+            {p.css.exact && <p className="text-sm text-muted-foreground">For text, a border, a photo or Tailwind, <a href={CSS_TOOL} onClick={() => passText(p.css.css)} className={`rounded-sm text-foreground underline underline-offset-2 ${focusRing}`}>open it in CSS gradient</a>.</p>}
             <Actions>
               <button className={btnPrimary} onClick={p.onCopyCss}>
                 <Icon name="copy" /> Copy CSS

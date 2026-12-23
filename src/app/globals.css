@@ -191,8 +191,10 @@
 .ramp-handle {
   position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0;
   border-radius: 50%; border: 3px solid #fff; background: var(--c);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); cursor: ew-resize; touch-action: none; transition: transform 0.12s;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25); cursor: ew-resize; touch-action: none; transition: transform 0.12s;
 }
+/* A finger is wider than it: 30 by 42px answer. No wider, or it would cover a colour beside it. */
+.ramp-handle::after { content: ''; position: absolute; inset: -13px -7px; }
 .ramp-handle:hover, .ramp-handle.is-drag { transform: scale(1.15); }
 .band-handle {
   position: absolute; top: 0; bottom: 0; width: 14px; margin-left: -7px; padding: 0; border: 0; background: transparent;

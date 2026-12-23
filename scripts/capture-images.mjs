@@ -23,6 +23,8 @@
 //   public/og/contrast-checker-tool.jpg      1200x630 share card for the contrast checker, and one for each of its pages
 //   public/tools/type-scale.webp             1600x900 one line of words in five sizes (`npm run images -- type-scale`)
 //   public/og/type-scale-tool.jpg            1200x630 share card for the type scale, and one for each of its pages
+//   public/tools/css-gradient.webp           1600x900 a gradient as a background, in words, as a border and over a photo (`npm run images -- css-gradient`)
+//   public/og/css-gradient-tool.jpg          1200x630 share card for the CSS gradient tool
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
@@ -618,6 +620,38 @@ if (!only.length || only.includes('tools') || only.includes('type-scale')) {
     await cover(`<div style="display:grid;align-content:center;padding:0 7vw"><span style="font-size:19vw;line-height:1.1;font-weight:600;letter-spacing:-0.05em">${said[slug][0]}</span><span style="margin-top:0.5em;font-size:4.8vw;font-weight:500;letter-spacing:-0.01em">${said[slug][1]}</span></div>`);
     await p.screenshot({ path: `public/og/type-scale-${slug}.jpg`, type: 'jpeg', quality: 90 });
   }
+  await ctx.close();
+}
+
+// CSS gradient: one picture for each use, with gradients that the tool starts with.
+if (!only.length || only.includes('tools') || only.includes('css-gradient')) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/tools/css-gradient`);
+  const ready = async (use, ...names) => {
+    await p.getByRole('group', { name: 'Use it for' }).getByRole('button', { name: use }).click();
+    return Promise.all(names.map((name) => p.getByRole('button', { name, exact: true }).locator('span').first().evaluate((s) => s.style.background)));
+  };
+  const [ember, signal, lagoon] = await ready('Background', 'Ember', 'Signal', 'Lagoon'), [grape] = await ready('Overlay', 'Grape');
+  await p.evaluate(({ ember, signal, lagoon, grape }) => {
+    document.querySelectorAll('nextjs-portal').forEach((e) => e.remove());
+    const d = document.createElement('div'), words = 'font-weight:600;letter-spacing:-0.05em;line-height:1.1';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;grid-template:1fr 1fr/1fr 1fr;overflow:hidden;white-space:nowrap;color:#fff';
+    d.innerHTML = `<div style="background:${ember}"></div>
+      <div style="display:grid;place-items:center;background:#fff"><span style="padding:0 0.06em;font-size:15vw;${words};background:${signal};-webkit-background-clip:text;background-clip:text;color:transparent">Glow</span></div>
+      <div style="display:grid;place-items:center;background:#18181B"><span style="padding:1.6vw 4vw;border:0.55vw solid transparent;border-radius:9vw;font-size:4.4vw;${words};background:linear-gradient(#18181B,#18181B) padding-box, ${lagoon} border-box">Sign up</span></div>
+      <div style="position:relative;display:grid;align-content:end;padding:2.4vw 3vw;background:url(/tools/sample-landscape.svg) center/cover"><i style="position:absolute;inset:0;background:${grape.replace(/, *(?:rgb\([^)]*\)|#\w+)$/, '')}"></i><span style="position:relative;font-size:5vw;${words}">Over a photo</span></div>`;
+    document.body.append(d);
+  }, { ember, signal, lagoon, grape });
+  await p.waitForTimeout(500);
+  const png = (await p.screenshot()).toString('base64');
+  await writeFile('public/tools/css-gradient.webp', Buffer.from(await p.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/webp', 0.9).split(',')[1];
+  }, png), 'base64'));
+  await p.setViewportSize({ width: 1200, height: 630 });
+  await p.screenshot({ path: 'public/og/css-gradient-tool.jpg', type: 'jpeg', quality: 90 });
   await ctx.close();
 }
 

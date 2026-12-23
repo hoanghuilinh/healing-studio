@@ -53,9 +53,9 @@ export function CodeBlock({ label, code }: { label: string; code: string }) {
   return <pre tabIndex={0} role="region" aria-label={`${label} code`} className={`max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed ${focusRing}`}>{code}</pre>;
 }
 
-/** Whether text on something reads, by the lowest contrast it can have. */
-export function Reads({ label, ratio, children }: { label: string; ratio: number; children?: ReactNode }) {
-  const ok = ratio >= 4.5;
+/** Whether text on something reads, by the lowest contrast it can have. Large words need 3. */
+export function Reads({ label, ratio, need = 4.5, children }: { label: string; ratio: number; need?: number; children?: ReactNode }) {
+  const ok = ratio >= need;
   return (
     <div className="flex items-start gap-2 text-sm">
       <span className="mt-0.5"><Icon name={ok ? 'check' : 'xmark'} /></span>

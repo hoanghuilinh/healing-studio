@@ -4,6 +4,17 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Công cụ thứ 23: CSS gradient** (23/12): `/tools/css-gradient`, mã ở `src/tools/css-gradient/`. Gradient thẳng, tròn và xoay viết bằng CSS cho bốn việc: nền, chữ, viền, lớp phủ trên ảnh. Làm vì công cụ gradient vẽ bằng WebGL: CSS của nó chỉ đúng cho ba kiểu, và không có chữ, viền hay Tailwind.
+- *Trình duyệt không vẽ giống nhau.* Trộn OKLCH mà một đầu gần xám (trắng, đen, xám): từ trắng sang cam, Chrome đi vòng qua xanh lá. Hai màu cạnh nhau khác cả màu lẫn độ trong: Firefox (155) bỏ OKLab và OKLCH, quay về cách trộn cũ. `agreed` (`gradient.ts`) nhận ra cả hai và khi đó mã viết sẵn từng bước màu. Dòng dự phòng cho trình duyệt cũ cũng là từng bước màu, ít nhất có thể mà lệch không quá 4/255 (`inSteps`). SVG trộn màu trong suốt theo cách khác CSS nên tính riêng (`inSteps(g, 2, true)`), không thì lệch tới 19/255.
+- *Đọc gradient có sẵn* (`read-css.ts`, chỉ tải khi có người dán): CSS mọi đời kể cả `-webkit-`, một màu hai vị trí, điểm giữa; class của Tailwind 3 và 4 kể cả `bg-radial-[at_50%_75%]`. Thứ không giữ được (px, góc tới góc, hơn 8 màu, lặp lại) thì nói ra bằng một câu.
+- *Chữ có đọc được không:* đo ở chỗ khó đọc nhất trên cả gradient. Nút sửa chỉ đổi độ sáng vừa đủ, giữ sắc màu (`fit`; với lớp phủ là `deepen`: đặc hơn trước, tối hơn sau). Chữ trên ảnh tự đứng chỗ lớp phủ đậm nhất (`standing`), tính với tấm ảnh tệ nhất là ảnh trắng.
+- *Mã cho chữ* có phần cho bản in và chế độ tương phản cao: ở đó nền bị bỏ, chữ `color: transparent` sẽ biến mất. *Mã cho viền* là hai nền chồng nhau, hoặc mask khi bên trong trong suốt; `border-image` không bo góc được.
+- *Shuffle* lấy mỗi sắc ở độ sáng mà màn hình hiện nó rực nhất (`STRONGEST` trong `ready.ts`): chọn độ sáng ngẫu nhiên thì cam thành nâu, vàng thành ô liu.
+- *Nối hai chiều với Gradient generator:* Export của công cụ này mở gradient ở bên kia để thành ảnh hoặc video (`pictureLink`, tự thêm màu ở giữa vì bên kia luôn trộn OKLab), còn mục CSS trong Export bên kia mở đúng gradient ở đây (`passText`).
+- Trên điện thoại bảng chọn màu mở dưới thanh màu, không đè lên gradient (`placed` trong `colours.tsx`). Chấm màu ở cả hai công cụ nhận ngón tay trong vùng 30×42px, trước là 22px.
+- Test: `e2e/css-gradient.spec.ts` so điểm ảnh của 52 gradient giữa số công cụ tính, CSS mới, CSS dự phòng, SVG (cả ba trình duyệt) và CSS do chính Tailwind sinh ra.
+- Công cụ gradient đã sát mức 420 KB mã (`e2e/weight.spec.ts`), thêm một dòng là vượt. Phần viết HTML, React, JSON, SVG (`code-export.ts`) giờ chỉ tải khi xuất. Lần tới nên tách hộp Export, Gallery và bảng lệnh.
+
 **Dùng thử cả 22 công cụ như người mới, trên khung điện thoại** (23/12): đi hết mọi tab của từng công cụ, thêm ảnh thật, tải file, rồi sửa chỗ nào vừa bấm xong mà không thấy gì, hoặc thấy sai.
 - *Tab trên điện thoại* mở ra ở giữa bảng (trang giữ nguyên độ cuộn của bảng trước, có khi rơi xuống tận phần Questions). Giờ mỗi tab mở ở đầu, tab đã mở thì về chỗ cũ (`usePanelPlaces` trong `src/state/places.ts`). Studio, Gallery, Palettes cũng vậy, và Back về đúng chỗ trong Gallery (`useViewPlaces`, cần `history.scrollRestoration = 'manual'`). Mỗi màn là một `<main>` có `key` riêng: dùng chung một thẻ thì Safari kéo vị trí của màn trước sang màn sau.
 - *Công cụ gradient:* thanh Play và khổ hình nằm đè lên ảnh, che hai vòng màu phía dưới. Dưới 1024px nó đứng dưới ảnh. Trên máy tính, danh sách kiểu tự cuộn tới kiểu đang chọn (mở từ link thì trước đây không thấy kiểu nào sáng).
@@ -170,6 +181,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #36 (đã deploy 21/12; Lighthouse `/` Perf 90, `/gradients` và `/gradients/aurora-gradient` 100 cả bốn):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 
 ## Lỗi đã gặp và cách làm rút ra
+
+**Trang trên điện thoại cuộn ngang được 4px** (23/12): vùng chạm vô hình (`::after`) của chấm màu cuối thanh thò qua mép phải, làm cả trang rộng ra. Khung vẽ của mọi công cụ dưới 1024px giờ có `overflow-x: clip` (`layout.canvas`), nên không thứ gì đặt sát mép kéo rộng được trang. Đo bằng `document.documentElement.scrollWidth`; không phần tử nào có `right` lớn hơn màn hình thì nghi phần tử giả.
 
 **Ảnh thu nhỏ bị thủng nét trên Firefox** (23/12): `drawImage` trên Firefox chỉ đọc 4 điểm ảnh nguồn cho mỗi điểm vẽ ra và không có `imageSmoothingQuality`; Chrome cũng vậy khi nguồn là một canvas. Logo PNG 2048px xuất icon từ Firefox thì favicon và icon tới 128px vỡ nét, chữ nhỏ trong ảnh chụp màn hình mất nét. Giờ mọi chỗ vẽ ảnh của người dùng đi qua `drawPicture` (`src/lib/draw-picture.ts`): thu còn một nửa nhiều lần (đúng trung bình 2×2 ở mọi trình duyệt), bản thu giữ lại theo ảnh nên kéo thanh trượt không chậm hơn. Ảnh SVG đánh dấu bằng `isDrawing` để trình duyệt vẽ lại ở mọi cỡ; nền đã vẽ xong đánh dấu `isFinished` để giữ được bản thu; canvas còn vẽ tiếp thì thu trên canvas dùng đi dùng lại, không tạo mới mỗi khung hình (iPhone giới hạn bộ nhớ canvas). Test `e2e/small-pictures.spec.ts`: ảnh kẻ sọc 1px phải ra màu xám đều; cách vẽ cũ đỏ cả bốn công cụ trên Firefox.
 

@@ -79,6 +79,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'color-converter', why: 'Move a whole stylesheet to OKLCH, or an OKLCH theme back to HEX, in one paste.' },
       { tool: 'design-kit', why: 'Colours by role, type, shadows and corners as one CSS file, or as a theme for Tailwind, shadcn/ui, Bootstrap, Material UI and others.' },
       { tool: 'gradient', why: 'A background of your own, as CSS, SVG, HTML or a React component.' },
+      { tool: 'css-gradient', why: 'A gradient for a background, a headline, a border or a photo, in code that looks alike in every browser.' },
       { tool: 'shadow', why: 'Five soft, layered shadows in place of one hard box-shadow, for light and dark mode.' },
       { tool: 'easing', why: 'Curves and springs for menus, dialogs and toasts, as CSS, Tailwind or Motion.' },
       { tool: 'glass', why: 'Frosted bars and cards that text can be read on, with a solid colour for browsers without the filter.' },

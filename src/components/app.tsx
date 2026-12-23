@@ -10,7 +10,6 @@ import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, styleById, type StyleId } from '@/data/styles';
 import { toCss } from '@/engine/css';
-import { toHtml, toJson, toReact, toSvg } from '@/engine/code-export';
 import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { drawThumbs } from '@/engine/thumbs';
 import { renderThumb, renderToBlob, videoFormat, type ImageType } from '@/engine/renderer';
@@ -385,6 +384,7 @@ export function App() {
     }
     if (type === 'image/svg+xml') {
       const png = await renderToBlob(design, w, h, at, 'image/png');
+      const { toSvg } = await import('@/engine/code-export');
       return { blob: new Blob([toSvg(await blobToDataUrl(png), w, h, design.paletteName)], { type }), name: `${name}.svg`, kind: 'SVG' };
     }
     const ext = type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png';
@@ -411,6 +411,7 @@ export function App() {
   const exportCode = async (kind: CodeKind, name: string) => {
     setBusy('Rendering…');
     try {
+      const { toHtml, toJson, toReact } = await import('@/engine/code-export');
       const link = `${location.origin}${location.pathname}#d=${encodeShare(design)}`;
       if (kind === 'json') {
         saveBlob(new Blob([toJson(design, design.paletteName, link)], { type: 'application/json' }), `${name}.json`);
