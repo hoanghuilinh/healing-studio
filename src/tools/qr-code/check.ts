@@ -1,7 +1,7 @@
 // What may keep a scanner from reading a code. The limits are measured: six free readers (ZXing, jsQR, ZBar, WeChat's
 // and the two of OpenCV) on thousands of pictures made to look like photos: turned, blurred, noisy, badly lit.
 import { mixed } from '../../lib/blend';
-import { SAFE, inksOf, lightness, type Drawing } from './drawing';
+import { SAFE, inksOf, lightness, sideOf, type Drawing } from './drawing';
 import { SHARE, type Settings } from './settings';
 
 export interface Finding {
@@ -16,8 +16,8 @@ export interface Finding {
 /** How far apart ground and squares have to be, and how light the ground, from 0 to 1. Nothing is lost up to the first number, most of it at the second. */
 const APART = [0.4, 0.26] as const, GROUND = [0.6, 0.45] as const;
 /** The color, only as dark as it has to be (or as light). */
-function until(hex: string, to: '#000000' | '#FFFFFF', enough: (light: number) => boolean): string {
-  for (let t = 0; t < 1; t += 0.02) { const c = mixed(hex, to, t); if (enough(lightness(c))) return c; }
+export function until(hex: string, to: '#000000' | '#FFFFFF', enough: (hex: string) => boolean): string {
+  for (let t = 0; t < 1; t += 0.02) { const c = mixed(hex, to, t); if (enough(c)) return c; }
   return to;
 }
 const worse = (v: number, [some, most]: readonly [number, number]) => (v < most ? 2 : v < some ? 1 : 0);
@@ -32,7 +32,7 @@ export function findingsOf(d: Drawing, set: Settings): Finding[] {
     found.push({ id: 'inverted', grade: 2, says: 'It is light on dark. Half of the scanners we tried only read dark on light.', fix: { label: set.clear ? 'Make it dark' : 'Swap the colors', set: set.clear ? darker(set, 0.3) : { ink: set.ground, second: undefined, marks: undefined, ground: set.ink } } });
   } else {
     const low = worse(ground, GROUND), near = worse(ground - lightest, APART);
-    if (low) found.push({ id: 'ground', grade: low, says: 'The background is dark for a scanner.', fix: { label: 'Lighten it', set: { ground: until(set.ground, '#FFFFFF', (l) => l >= 0.72) } } });
+    if (low) found.push({ id: 'ground', grade: low, says: 'The background is dark for a scanner.', fix: { label: 'Lighten it', set: { ground: until(set.ground, '#FFFFFF', (c) => lightness(c) >= 0.72) } } });
     if (near) found.push({ id: 'colours', grade: near, says: `The ${set.marks && lightness(set.marks) === lightest ? 'corner marks are' : set.second ? 'lighter end of the gradient is' : 'squares are'} too pale for the background.`, fix: { label: 'Darken', set: darker(set, Math.max(0.72, ground) - APART[0] - 0.03) } });
   }
   if (d.space && d.cost > SAFE) {
@@ -46,7 +46,7 @@ export function findingsOf(d: Drawing, set: Settings): Finding[] {
 }
 /** Every color of the squares at most so light. */
 function darker({ ink, second, marks }: Settings, most: number): Partial<Settings> {
-  const dark = (hex: string) => until(hex, '#000000', (l) => l <= most);
+  const dark = (hex: string) => until(hex, '#000000', (c) => lightness(c) <= most);
   return { ink: dark(ink), ...(second && { second: dark(second) }), ...(marks && { marks: dark(marks) }) };
 }
 
@@ -58,3 +58,5 @@ export function printed(d: Drawing, set: Settings, metres: number): number {
   const { size } = d.code, wide = Math.max(2, size * 0.05, (metres * 10 * size) / 25), whole = (wide * (size + set.margin * 2)) / size;
   return whole < 10 ? Math.ceil(whole * 2) / 2 : Math.ceil(whole);
 }
+/** The other way round: how far away it is read, in metres, when it is so many centimetres wide with the room around it. */
+export const readsFrom = (d: Drawing, set: Settings, cm: number) => Math.round((cm / sideOf(d, set)) * 25) / 10;

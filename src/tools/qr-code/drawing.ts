@@ -83,3 +83,7 @@ export function lightness(hex: string): number {
 }
 /** The color of what stands in the middle, by itself or on a plate. */
 export const signInk = (set: Settings) => (set.badge ? (lightness(set.badge) < 0.55 ? '#FFFFFF' : inksOf(set)[0]) : set.marks ?? (set.second ? mixed(set.ink, set.second, 0.5) : set.ink));
+/** How many squares wide it is, with the room around it. */
+export const sideOf = (d: Drawing, { margin }: Settings) => d.code.size + margin * 2;
+/** Whole pixels for a square: no edge falls between two. */
+export const pixelsFor = (side: number, px: number) => Math.max(1, Math.floor(px / side));

@@ -102,6 +102,16 @@ function chunk(type: string, data: Uint8Array) {
   return out;
 }
 
+/** A PNG that says how large it is on paper. Without it a program for print or text takes a guess, often a metre wide. */
+export async function withSize(png: Blob, pixelsPerMm: number): Promise<Blob> {
+  const data = new Uint8Array(await png.arrayBuffer()), size = new Uint8Array(9), v = new DataView(size.buffer), metre = Math.round(pixelsPerMm * 1000);
+  v.setUint32(0, metre);
+  v.setUint32(4, metre);
+  size[8] = 1; // the unit is the metre
+  // Its place is before the pixels: right after the header, which always ends at byte 33.
+  return new Blob([data.subarray(0, 33), chunk('pHYs', size), data.subarray(33)] as BlobPart[], { type: 'image/png' });
+}
+
 /**
  * A PNG with no alpha channel (RGB, 8 bits), which the App Store asks for: a canvas only
  * exports RGBA. Uses the browser's own deflate (CompressionStream).

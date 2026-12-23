@@ -6,7 +6,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 - **Sản phẩm:** 25 công cụ, 34 kiểu gradient, 230 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ QR codes, Waves and blobs và 11 trang của nó, CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ QR codes và tấm thẻ để in, Waves and blobs và 11 trang của nó, CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -21,12 +21,12 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Điện thoại, máy tính bảng, Safari trên iPhone: danh sách 15 phút ở `docs/kiem-tra-dien-thoai.md`.
 - Trình đọc màn hình, giao diện tương phản của Windows, chữ viết từ phải sang trái.
 - Icon trong Xcode và Android Studio, mã SwiftUI của Easing, nghe âm thanh của UI sounds bằng tai.
-- Mã QR: máy ảnh của iPhone và Android (mới đo bằng sáu bộ đọc mã nguồn mở), Wi-Fi, danh bạ và lịch trên máy thật, SVG trong Illustrator.
+- Mã QR: máy ảnh của iPhone và Android (mới đo bằng sáu bộ đọc mã nguồn mở), Wi-Fi, danh bạ và lịch trên máy thật, SVG trong Illustrator; tấm thẻ in ra giấy, in từ iPhone.
 - Đoạn CSS theo Dynamic Type ở trang `/tools/type-scale/ios-font-sizes`: cần một chiếc iPhone đổi cỡ chữ trong Cài đặt.
 
 ## Việc tiếp theo
 
-1. Các trang con của QR codes (Wi-Fi, logo, danh bạ, gradient, SVG, cỡ in, nhiều mã một lúc, kiểu nào dễ quét) và tấm thẻ để in; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+1. Các trang con của QR codes (Wi-Fi, logo, danh bạ, gradient, SVG, cỡ in, nhiều mã một lúc, kiểu nào dễ quét); các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -49,7 +49,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`. Nền của một hình: `useStill` (`src/state/still.ts`), `undefined` là đang vẽ, `null` là không có.
 - Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`; ảnh nhỏ của gradient: `drawPictures` trong `src/engine/thumbs.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
 - Nhiều lớp SVG chồng nhau mà mép cùng nằm trên một hàng: màu lớp sau lộ ra thành vệt mảnh khi hàng đó rơi giữa một điểm ảnh. Lớp trước phải đi quá mép xa hơn lớp sau (`MORE` trong `src/tools/shape/layers.ts`). Nền của phần trang kế tiếp không che được SVG tràn ra từ phần trước.
-- Mã QR: khung xem trước và file cùng đi qua `svgOf` (`src/tools/qr-code/svg.ts`). Ngưỡng cảnh báo trong `check.ts` là số đo, bảng ở nhật ký; muốn đổi thì đo lại, đừng ước chừng. Mật khẩu Wi-Fi ở `useState`, không bao giờ vào `Settings`.
+- Mã QR: khung xem trước và file cùng đi qua `svgOf` (`src/tools/qr-code/svg.ts`). Ngưỡng cảnh báo trong `check.ts` là số đo, bảng ở nhật ký; muốn đổi thì đo lại, đừng ước chừng. Mật khẩu Wi-Fi ở `useState`, không bao giờ vào `Settings`. Tấm thẻ: mọi chỗ vẽ (khung xem trước, SVG, PNG, bản in) theo `cardOf` (`card.ts`), đừng tính vị trí ở nơi khác. In một thứ ra giấy đúng cỡ: mẫu ở `printCards` (`card-files.ts`).
 - `<image>` trong SVG không theo `slice` khi ảnh là SVG (Chrome): tự tính khung (`Cover` trong `src/tools/shape/drawn.tsx`). CSS không dừng được `<animate>`: thêm một bản đứng yên trong file (`blobSvg`).
 - Lưu và chia sẻ file: `src/lib/save.ts` (ảnh qua `canvasBlob`, không gọi `toBlob`: Chromium để nó chờ tới khi trang rảnh, có lúc 6,7 giây), `src/components/share-button.tsx`.
 - `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Trang con cũng có mức riêng (65 KB): mỗi loại hình một file viết mã thì trang chỉ lấy file nó cần (mẫu: `code-*.ts` trong `src/tools/shape/`). Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt).

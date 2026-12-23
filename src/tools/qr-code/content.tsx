@@ -12,7 +12,7 @@ const line = `h-10 w-full min-w-0 rounded-full bg-muted px-4 text-sm placeholder
 /** The keyboard a phone shows, and whether it capitalises. */
 const KEYS: Partial<Record<NonNullable<Field['type']>, 'url' | 'email' | 'tel'>> = { url: 'url', email: 'email', tel: 'tel' };
 
-function TextField({ label, example, value, lines, most = MOST, type, whole, onChange }: { label: string; example: string; value: string; lines?: boolean; most?: number; type?: Field['type']; whole?: boolean; onChange: (v: string) => void }) {
+export function TextField({ label, example, value, lines, most = MOST, type, whole, onChange }: { label: string; example: string; value: string; lines?: boolean; most?: number; type?: Field['type']; whole?: boolean; onChange: (v: string) => void }) {
   const same = { value, maxLength: most, placeholder: example, onChange: (e: { target: { value: string } }) => onChange(e.target.value), ...(whole && selectsAll) }, plain = type && KEYS[type];
   return (
     <label className="flex flex-col gap-1.5 text-[0.8125rem]">

@@ -10,7 +10,7 @@ import { Check, Chips, ColourField, Group, copyText } from '@/components/tool-co
 import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useImageDrop } from '@/lib/drop';
-import { whyFailed } from '@/lib/not-loaded';
+import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { fileSlug, saveBlob } from '@/lib/save';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -19,17 +19,19 @@ import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
 import { findingsOf, printed } from './check';
 import { Content } from './content';
-import { drawingOf } from './drawing';
+import { drawingOf, pixelsFor, sideOf } from './drawing';
 import { LEVELS, type Level } from './encode';
-import { drawCode, pixelsFor, pngOf, sideOf, svgFile } from './files';
 import { readBack } from './read-back';
-import { COLOURINGS, CORNERS, DEFAULTS, DRAFT_KEY, FRAMES, LOOKS, MARGIN, SHARE, SIZE, isSettings, type CornerId, type Settings } from './settings';
+import { CARDS, COLOURINGS, CORNERS, DEFAULTS, DRAFT_KEY, FRAMES, LOOKS, MARGIN, SHARE, SIZE, isSettings, type CornerId, type Settings } from './settings';
 import { SIGNS } from './signs';
 import { imageTag, svgOf } from './svg';
 import { LookThumb, MarkThumb } from './thumbs';
 import { said as saidOf } from './words';
 
-const title = 'text-[0.8125rem] font-semibold tracking-[0.02em]', small = 'text-xs text-muted-foreground';
+/** What writes the files comes with the first one. */
+const files = () => import('./files');
+
+const heading = 'text-[0.8125rem] font-semibold tracking-[0.02em]', small = 'text-xs text-muted-foreground';
 /** What is behind a code without a background: something light, or dark for light squares. */
 const CHECKER = (light: boolean) => `repeating-conic-gradient(rgb(127 127 127 / 0.16) 0 25%, transparent 0 50%) 0 0 / 18px 18px ${light ? '#FFFFFF' : '#262626'}`;
 const note = 'flex items-center gap-3 rounded-xl bg-muted py-2 pr-2 pl-3 text-[0.8125rem] leading-snug';
@@ -67,8 +69,8 @@ export function QrCodeTool() {
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
 
   const said = useMemo(() => saidOf(set, password), [set, password]), ratio = set.sign === 'own' && own ? own.width / own.height : 1;
-  // Without its picture the middle is like the rest: a hole would be there for nothing.
-  const look = useMemo<Settings>(() => (set.sign === 'own' && !own ? { ...set, sign: 'none' } : set), [set, own]), photo = set.sign === 'own' ? own : null;
+  // Without its picture the middle is like the rest: a hole would be there for nothing. On a card the code always stands on a plate.
+  const { card } = set, look = useMemo<Settings>(() => ({ ...set, ...(set.sign === 'own' && !own && { sign: 'none' }), ...(set.card && { clear: false }) }), [set, own]), photo = set.sign === 'own' ? own : null;
   const drawing = useMemo(() => (said.text ? drawingOf(said.text, look, ratio) : null), [said.text, look, ratio]);
   const wrong = drawing ? null : said.text ? 'That is too long for one code. Shorten it, or put it on a page and link to that.' : said.says;
   // Something to look at while there is nothing in it: the same look, too faint to scan.
@@ -76,11 +78,20 @@ export function QrCodeTool() {
   const svg = useMemo(() => svgOf(shown, look, { own: photo ? { ratio, tag: imageTag(photo.url) } : undefined, name: 'page' }), [shown, look, photo, ratio]);
   const found = useMemo(() => (drawing ? findingsOf(drawing, look) : []), [drawing, look]);
 
+  /** What draws a card. It comes with the first one. */
+  const [parts, setParts] = useState<typeof import('./card-parts') | null>(null), [printing, setPrinting] = useState<import('./card-parts').Printing>({}), wants = !!card && !parts;
+  useEffect(() => {
+    if (!wants) return;
+    let live = true;
+    void keepTrying(() => import('./card-parts'), () => live).then((m) => { if (m && live) setParts(m); });
+    return () => { live = false; };
+  }, [wants]);
+
   /** What the scanner of this device makes of it, and of which code that was. */
   const [tried, setTried] = useState<{ svg: string; reads: boolean | null } | null>(null), reads = drawing && tried?.svg === svg ? tried.reads : null;
   useEffect(() => {
     if (!drawing) return;
-    const later = setTimeout(async () => setTried({ svg, reads: await readBack(() => drawCode(drawing, look, 4, photo)).catch(() => null) }), 350);
+    const later = setTimeout(async () => setTried({ svg, reads: await readBack(async () => (await files()).drawCode(drawing, look, 4, photo)).catch(() => null) }), 350);
     return () => clearTimeout(later);
   }, [svg, drawing, look, photo]);
 
@@ -97,10 +108,15 @@ export function QrCodeTool() {
   /* ---------- out ---------- */
 
   const side = sideOf(shown, look), pixels = pixelsFor(side, width) * side, wide = drawing && printed(drawing, look, PLACES.find((p) => p.id === place)!.metres);
-  const file = `${fileSlug(said.says.replace(/^(Opens|Joins the|Saves|Starts an?|Puts|Shows|Calls)\s+/, ''), 'code').slice(0, 48).replace(/-$/, '')}-qr-code.${format}`;
-  const makePng = async () => { if (!drawing) throw new Error(wrong!); return pngOf(drawing, look, width, photo); };
-  const makeSvg = async () => { if (!drawing) throw new Error(wrong!); return svgFile(drawing, look, `QR code. ${said.says}`, photo); };
-  const makeFile = async () => ({ blob: format === 'png' ? await makePng() : new Blob([await makeSvg()], { type: 'image/svg+xml' }), name: file });
+  const file = `${fileSlug(said.says.replace(/^(Opens|Joins the|Saves|Starts an?|Puts|Shows|Calls)\s+| (as a contact|in the calendar|in Google Maps)$/g, ''), 'code').slice(0, 48).replace(/-$/, '')}-qr-${card ? 'card' : 'code'}.${format}`;
+  const title = `QR code. ${said.says}`;
+  const makeBlob = async () => {
+    if (!drawing) throw new Error(wrong!);
+    if (card) return (await import('./card-files')).cardFile({ set: look, card, password, drawing, own: photo, title }, format);
+    const { pngOf, svgFile } = await files();
+    return format === 'png' ? pngOf(drawing, look, width, photo) : new Blob([await svgFile(drawing, look, title, photo)], { type: 'image/svg+xml' });
+  };
+  const makeFile = async () => ({ blob: await makeBlob(), name: file });
   const orSay = <T,>(what: () => T) => (wrong ? void toast(wrong) : what());
   const download = async () => {
     setBusy(true);
@@ -110,7 +126,7 @@ export function QrCodeTool() {
       toast(`Downloaded ${name}`);
     } catch (e) { toast(whyFailed(e, 'The picture could not be made. Try a smaller size.')); } finally { setBusy(false); }
   };
-  const copy = async () => { if (format === 'png') await copyPicture(makePng(), 'Picture copied'); else await copyText(await makeSvg(), 'SVG copied'); };
+  const copy = async () => { if (format === 'png') await copyPicture(makeBlob(), 'Picture copied'); else await copyText(await (await makeBlob()).text(), 'SVG copied'); };
   const shuffle = () => {
     const other = <T,>(list: T[], now: number) => list[(Math.max(0, now) + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length];
     update({ ...other(LOOKS, LOOKS.findIndex((l) => has(set, l.set))).set, ...other(COLOURINGS, COLOURINGS.findIndex((c) => has(set, c.set))).set, marks: undefined, badge: undefined });
@@ -136,7 +152,7 @@ export function QrCodeTool() {
   );
   const stylePanel = (
     <div className="flex flex-col gap-5">
-      <h2 className={title}>Style</h2>
+      <h2 className={heading}>Style</h2>
       <ul aria-label="Looks" className="grid grid-cols-4 gap-2.5 max-[22rem]:grid-cols-3 sm:max-lg:grid-cols-6 side:grid-cols-4">
         {LOOKS.map((l) => <li key={l.name} className="min-w-0"><Ready name={l.name} on={has(set, l.set)} tall onPick={() => update(l.set)}><LookThumb look={l.set} name={`look-${l.set.body}-${l.set.frame}-${l.set.size * 100}`} ink={ink} second={second} ground={ground} /></Ready></li>)}
       </ul>
@@ -150,7 +166,7 @@ export function QrCodeTool() {
 
   const coloursPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className={title}>Colors</h2>
+      <h2 className={heading}>Colors</h2>
       <ul aria-label="Ready colors" className="grid grid-cols-4 gap-2.5 max-[22rem]:grid-cols-3 sm:max-lg:grid-cols-6 side:grid-cols-4">
         {COLOURINGS.map(({ name, set: c }) => (
           <li key={name} className="min-w-0">
@@ -181,7 +197,7 @@ export function QrCodeTool() {
   const { size } = shown.code, odd = (v: number) => Math.round((v * size - 1) / 2) * 2 + 1, sizes = { least: Math.max(5, odd(SHARE[0])), most: Math.min(size - 14, odd(SHARE[1])) }, now = Math.min(sizes.most, Math.max(sizes.least, odd(set.share)));
   const middlePanel = (
     <div className="flex flex-col gap-4">
-      <h2 className={title}>Logo in the middle</h2>
+      <h2 className={heading}>Logo in the middle</h2>
       <div className="flex flex-wrap gap-1" role="group" aria-label="In the middle">
         <button type="button" className={choice(set.sign === 'none', true)} aria-pressed={set.sign === 'none'} onClick={() => update({ sign: 'none' })}>Nothing</button>
         <button type="button" className={choice(set.sign === 'own', true)} aria-pressed={set.sign === 'own'} onClick={() => { if (own) update({ sign: 'own' }); else input.current?.click(); }}><Icon name="image" />Your logo</button>
@@ -204,21 +220,29 @@ export function QrCodeTool() {
     </div>
   );
 
-  const sharp = Math.floor((pixels / 300) * 25.4) / 10;
+  const cardPanel = (
+    <div className="flex flex-col gap-4">
+      <h2 className={heading}>Card</h2>
+      <Check checked={!!card} onChange={(on) => update({ card: on ? { size: 'a6', paint: 'ink', plain: set.kind === 'wifi' } : undefined })} title="Put it on a card">With a few words, to print or to post.</Check>
+      {card && parts && <parts.CardPanel set={look} card={card} password={password} drawing={shown} own={photo} title={title} missing={wrong} printing={printing} onPrinting={setPrinting} onCard={(next) => update({ card: next })} />}
+    </div>
+  );
+
+  const sharp = Math.floor((pixels / 300) * 25.4) / 10, paper = card && CARDS.find((c) => c.id === card.size);
   const exportPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className={title}>Export</h2>
+      <h2 className={heading}>Export</h2>
       <Chips label="Format" value={format} options={[{ id: 'png', label: 'PNG' }, { id: 'svg', label: 'SVG' }]} onChange={setFormat} />
-      {format === 'png' ? (
+      {paper ? <p className={small}>{format === 'png' ? `${paper.px} pixels wide${paper.id === 'slide' ? '' : `, ${Math.round((paper.px / paper.w) * 2.54) * 10} for each inch of paper`}. ` : 'The words stay words: a program without the font Inter shows them in another one. '}The card as you see it, with the code on it.</p> : format === 'png' ? (
         <Group title="Pixels">
           <Chips label="Pixels" value={String(width)} options={WIDTHS.map((w) => ({ id: String(w), label: `${pixelsFor(side, w) * side}` }))} onChange={(w) => setWidth(Number(w))} />
           <p className={small}>Every square is a whole number of pixels, so its edges stay sharp. In print up to {sharp} cm ({(sharp / 2.54).toFixed(1)} in) wide.</p>
         </Group>
       ) : <p className={small}>For print and for the web: sharp at any size, in one path for each color. Opens in Illustrator, Figma, Inkscape and cutting machines.</p>}
-      <Group title="Where people scan it">
+      {!card && <Group title="Where people scan it">
         <Chips label="Where people scan it" value={place} options={PLACES} onChange={setPlace} />
         {wide && <p className={small}>Print it at least <strong className="font-semibold text-foreground">{wide} cm ({(wide / 2.54).toFixed(1)} in)</strong> wide, with the room around it.</p>}
-      </Group>
+      </Group>}
       <p className={small}>QR Code is a registered trademark of DENSO WAVE INCORPORATED in Japan and in other countries.</p>
     </div>
   );
@@ -233,16 +257,16 @@ export function QrCodeTool() {
           <>
             <div className="hidden min-h-0 flex-1 lg:block" />
             <div className="relative grid min-h-0 flex-1 place-items-center [container-type:size] lg:flex-[1000_1_0%] lg:max-h-[30rem]">
-              <div className="relative w-[min(100cqw,100cqh,30rem)] overflow-clip rounded-xl forced-color-adjust-none shadow-[0_0_0_1px_var(--border)]" style={set.clear ? { background: CHECKER(!found.some((f) => f.id === 'inverted')) } : undefined} role="img" aria-label={wrong ? 'No QR code yet' : `QR code. ${said.says}`}>
+              {card && parts ? <parts.CardStage set={look} card={card} password={password} drawing={shown} own={photo} faint={!!wrong} label={wrong ? 'No QR code yet' : `Card with a QR code. ${said.says}`} /> : <div className="relative w-[min(100cqw,100cqh,30rem)] overflow-clip rounded-xl forced-color-adjust-none shadow-[0_0_0_1px_var(--border)]" style={look.clear ? { background: CHECKER(!found.some((f) => f.id === 'inverted')) } : undefined} role="img" aria-label={wrong ? 'No QR code yet' : `QR code. ${said.says}`}>
                 <div className={`[&>svg]:block [&>svg]:w-full ${wrong ? 'opacity-10' : ''}`} dangerouslySetInnerHTML={{ __html: svg }} />
-              </div>
+              </div>}
               {wrong && <p className="absolute max-w-[min(20rem,90%)] rounded-2xl bg-background px-4 py-2.5 text-center text-sm font-medium shadow-lg ring-1 ring-black/10">{wrong}</p>}
             </div>
             <div className="flex flex-none flex-col items-center gap-1.5 text-center text-sm" aria-live="polite">
               {drawing && (
                 <>
                   <p className="max-w-full truncate font-medium">{said.says}</p>
-                  {found.length === 0 && reads !== false ? <p className="flex items-center gap-1.5 text-muted-foreground"><Icon name="check" />Easy to scan{set.clear ? ' on something light' : reads ? ', says the scanner of this device too' : ''}</p> : (
+                  {found.length === 0 && reads !== false ? <p className="flex items-center gap-1.5 text-muted-foreground"><Icon name="check" />Easy to scan{look.clear ? ' on something light' : reads ? ', says the scanner of this device too' : ''}</p> : (
                     <ul className="flex w-full max-w-[30rem] flex-col gap-1.5 text-left max-lg:[&>li:nth-child(n+2)]:hidden">
                       {reads === false && <li className={note}><span className="min-w-0 flex-1"><span className="font-medium">Hard to scan.</span> The scanner of this device did not read it.</span></li>}
                       {found.map((f) => (
@@ -264,6 +288,7 @@ export function QrCodeTool() {
           { id: 'style', label: 'Style', node: stylePanel },
           { id: 'colours', label: 'Colors', node: coloursPanel },
           { id: 'middle', label: 'Logo', node: middlePanel },
+          { id: 'card', label: 'Card', node: cardPanel },
           { id: 'export', label: 'Export', node: exportPanel },
         ]}
         actions={<>{shuffleButton}<div className="flex-1" />{shareButton}{copyButton}{downloadButton}</>}

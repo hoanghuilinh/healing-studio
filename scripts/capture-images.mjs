@@ -27,7 +27,7 @@
 //   public/og/css-gradient-tool.jpg          1200x630 share card for the CSS gradient tool, and one for each of its pages
 //   public/tools/shape.webp                  1600x900 a wave between two sections, layered peaks and a photo in a blob (`npm run images -- shape`)
 //   public/og/shape-tool.jpg                 1200x630 share card for the waves and blobs, and one for each of its pages
-//   public/tools/qr-code.webp                1600x900 five codes in different looks and colors (`npm run images -- qr-code`)
+//   public/tools/qr-code.webp                1600x900 a card with a code, and four codes in different looks and colors (`npm run images -- qr-code`)
 //   public/og/qr-code-tool.jpg               1200x630 share card for the QR codes
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
@@ -723,17 +723,28 @@ if (!only.length || only.includes('tools') || only.includes('qr-code')) {
   const p = await ctx.newPage(), press = (role, part, name) => p.getByRole(role, { name: part, exact: true }).getByRole('button', { name, exact: true }).click();
   await p.goto(`${BASE}/tools/qr-code`);
   const codes = [];
-  for (const [look, colour, sign, behind] of [['Liquid', 'Aurora', 'Heart', '#ECE8FF'], ['Dots', 'Sunset', 'Nothing', '#FFE3CC'], ['Leaf', 'Forest', 'Nothing', '#DDEFD8'], ['Tiles', 'Cobalt', 'Speech bubble', '#DCE6FF'], ['Rows', 'Grape', 'Nothing', '#F6DDF1']]) {
+  const take = async (look, colour, sign, behind) => {
     await press('list', 'Looks', look);
     await press('list', 'Ready colors', colour);
     await press('group', 'In the middle', sign);
-    codes.push({ behind, svg: (await p.getByRole('img', { name: /^QR code/ }).locator('svg').evaluate((e) => e.outerHTML)).replaceAll('page-', `code${codes.length}-`) });
-  }
+    codes.push({ behind, svg: (await p.getByRole('main').getByRole('img', { name: /QR code/ }).locator('svg').evaluate((e) => e.outerHTML)).replaceAll('page-', `code${codes.length}-`) });
+  };
+  // A card first, then codes by themselves.
+  await press('group', 'Kind of content', 'Wi-Fi');
+  await p.getByLabel('Name of the network').fill('Cafe guests');
+  await p.getByLabel('Password', { exact: true }).fill('oat-milk-2027');
+  await p.getByRole('checkbox', { name: 'Put it on a card' }).check();
+  await press('group', 'Colors of the card', 'Gradient');
+  await p.getByRole('main').locator('svg text').first().waitFor();
+  await take('Liquid', 'Aurora', 'Wi-Fi', '#ECE8FF');
+  await p.getByRole('checkbox', { name: 'Put it on a card' }).uncheck();
+  await press('group', 'Kind of content', 'Link');
+  for (const one of [['Dots', 'Sunset', 'Nothing', '#FFE3CC'], ['Leaf', 'Forest', 'Nothing', '#DDEFD8'], ['Tiles', 'Cobalt', 'Speech bubble', '#DCE6FF'], ['Rows', 'Grape', 'Nothing', '#F6DDF1']]) await take(...one);
   await p.evaluate((codes) => {
     document.querySelectorAll('nextjs-portal').forEach((e) => e.remove());
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;grid-template:1fr 1fr / 48fr 26fr 26fr;gap:0.9vw;overflow:hidden;background:#fff';
-    d.innerHTML = codes.map(({ behind, svg }, i) => `<div style="${i ? '' : 'grid-row:1/3;'}display:grid;place-items:center;background:${behind}"><div style="width:${i ? 19 : 34}vw;border-radius:${i ? 1.4 : 2.2}vw;overflow:hidden;box-shadow:0 1.2vw 3vw rgb(20 16 60 / 0.12)">${svg.replace('<svg', '<svg style="display:block;width:100%"')}</div></div>`).join('');
+    d.innerHTML = codes.map(({ behind, svg }, i) => `<div style="${i ? '' : 'grid-row:1/3;'}display:grid;place-items:center;background:${behind}"><div style="width:${i ? 19 : 31.5}vw;border-radius:${i ? 1.4 : 1}vw;overflow:hidden;box-shadow:0 1.2vw 3vw rgb(20 16 60 / ${i ? 0.12 : 0.22})">${svg.replace('<svg', '<svg style="display:block;width:100%"')}</div></div>`).join('');
     document.body.append(d);
   }, codes);
   await p.waitForTimeout(300);
