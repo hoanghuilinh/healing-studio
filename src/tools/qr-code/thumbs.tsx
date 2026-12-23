@@ -13,7 +13,7 @@ const dark = (x: number, y: number) => SAMPLE.dark[y * SAMPLE.size + x] === 1;
 export function LookThumb({ look, name, ink, second, ground }: { look: Shape; name: string } & Paint) {
   const { body, marks }: Pick<Drawing, 'body' | 'marks'> = useMemo(() => shapesOf(SAMPLE.size, dark, look), [look]), inks = inksOf({ ink, second });
   return (
-    <svg viewBox="-1.4 -1.4 14.4 14.4" aria-hidden="true" className="block size-full" style={{ background: ground }} fill={second ? `url(#${name}-ink)` : ink}>
+    <svg viewBox="-1.4 -1.4 14.4 14.4" preserveAspectRatio="xMinYMid" aria-hidden="true" className="block size-full" style={{ background: ground }} fill={second ? `url(#${name}-ink)` : ink}>
       {second && <linearGradient id={`${name}-ink`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="13" y2="13">{inks.map((c, i) => <stop key={i} offset={i / 4} stopColor={c} />)}</linearGradient>}
       <path d={body} />
       <path d={marks} />

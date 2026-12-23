@@ -3,17 +3,14 @@
 // What the makers of the pages under /tools/qr-code share besides src/components/maker.tsx.
 import { createContext, use, useState, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/icon';
-import { Looks, makingOf } from '@/components/maker';
-import { CARD_LOOKS, type CardLook } from '@/data/qr-looks';
+import { makingOf } from '@/components/maker';
 import { whyFailed } from '@/lib/not-loaded';
 import { passText } from '@/lib/pass-text';
 import { saveBlob } from '@/lib/save';
 import { btn } from '@/lib/ui';
 import type { LoadedImage } from '@/lib/upload';
-import { paintOf } from './card-words';
 import { makeFile } from './make-file';
-import { CORNERS, DEFAULTS, type Settings } from './settings';
-import { markPaths } from './shapes';
+import type { Paint, Settings } from './settings';
 import { fileOf, type useCode } from './use-code';
 
 const making = makingOf<Settings>('/tools/qr-code');
@@ -44,28 +41,18 @@ export function ToolLink({ className, children }: { className: string; children:
   return <making.ToolLink className={className} onOpen={(e) => void along(e)}>{children}</making.ToolLink>;
 }
 
-const MARK = markPaths(7, 0, CORNERS.soft.r, CORNERS.soft.r);
 /** The colors of a code, as a stripe on its ground. */
-export const Stripe = ({ ink, second, ground }: Omit<CardLook, 'paint'>) => <span className="flex size-full p-1" style={{ background: ground }}><span className="flex-1 rounded-[4px]" style={{ background: second ? `linear-gradient(in oklab 90deg, ${ink}, ${second})` : ink }} /></span>;
-/** Ready colors, each as a small card. For a code by itself only those that differ without one. */
-export function CardLooks({ now, card, onPick }: { now: CardLook; card: boolean; onPick: (look: CardLook) => void }) {
+export const Stripe = ({ ink, second, ground }: Paint) => <span className="flex size-full p-1" style={{ background: ground }}><span className="flex-1 rounded-[4px]" style={{ background: second ? `linear-gradient(in oklab 90deg, ${ink}, ${second})` : ink }} /></span>;
+/** What happens when somebody scans it, what would keep a scanner from reading it, and the button that puts that right. */
+export function Verdict({ code: { said, wrong, found: [worst] }, beside }: { code: ReturnType<typeof useCode>; beside?: boolean }) {
+  const { update } = useMaking();
   return (
-    <Looks label="Ready colors" looks={card ? CARD_LOOKS : CARD_LOOKS.filter((l) => l.set.paint !== 'paper')} on={(l) => now.ink === l.ink && now.second === l.second && now.ground === l.ground && (!card || now.paint === l.paint)} columns={card ? 'grid-cols-4 min-[30rem]:grid-cols-8' : 'grid-cols-4 min-[30rem]:grid-cols-7'} onPick={onPick}
-      draw={(l) => {
-        if (!card) return <Stripe {...l} />;
-        const { inks } = paintOf({ ...DEFAULTS, ...l }, { size: 'a6', paint: l.paint, plain: false });
-        return <span className="grid size-full grid-rows-[100%] place-items-center" style={{ background: inks.length > 1 ? `linear-gradient(135deg, ${inks.join(', ')})` : inks[0] }}><svg viewBox="-1.5 -1.5 10 10" aria-hidden="true" className="h-[70%] rounded-[3px]" style={{ background: l.ground }} fill={l.ink}><path d={MARK.frame + MARK.middle} /></svg></span>;
-      }}
-    />
-  );
-}
-
-/** What happens when somebody scans it, and what would keep a scanner from reading it. */
-export function Verdict({ code: { said, wrong, found } }: { code: ReturnType<typeof useCode> }) {
-  return (
-    <div role="status" className="flex flex-col gap-0.5 text-center text-xs text-muted-foreground">
-      <p className="text-sm font-medium text-foreground wrap-anywhere">{wrong ?? said.says}</p>
-      {!wrong && (found.length ? <p><strong className="font-semibold text-foreground">{found[0].grade === 2 ? 'Hard to scan.' : 'Some may miss it.'}</strong> {found[0].says}</p> : <p className="flex items-center justify-center gap-1"><Icon name="check" />Easy to scan</p>)}
+    <div className={`flex min-w-0 flex-col gap-2 text-xs text-muted-foreground ${beside ? '@md:items-center @md:text-center @max-md:items-start' : 'items-center text-center'}`}>
+      <div role="status" className="flex flex-col gap-0.5">
+        <p className="text-sm font-medium text-foreground wrap-anywhere">{wrong ?? said.says}</p>
+        {!wrong && (worst ? <p><strong className="font-semibold text-foreground">{worst.grade === 2 ? 'Hard to scan.' : 'Some may miss it.'}</strong> {worst.says}</p> : <p className={`flex items-center gap-1 ${beside ? '@md:justify-center' : 'justify-center'}`}><Icon name="check" />Easy to scan</p>)}
+      </div>
+      {!wrong && worst?.fix && <button type="button" className={`${btn} h-8 px-3 text-xs`} onClick={() => update(worst.fix!.set)}>{worst.fix.label}</button>}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { SAFE, inksOf, lightness, sideOf, type Drawing } from './drawing';
 import { SHARE, type Settings } from './settings';
 
 export interface Finding {
-  id: 'colours' | 'ground' | 'inverted' | 'marks' | 'small' | 'middle' | 'margin' | 'long';
+  id: 'colours' | 'ground' | 'veil' | 'inverted' | 'marks' | 'small' | 'middle' | 'margin' | 'long';
   /** 1: some scanners miss it. 2: most do. */
   grade: 1 | 2;
   says: string;

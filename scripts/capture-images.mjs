@@ -627,13 +627,13 @@ if (!only.length || only.includes('tools') || only.includes('type-scale')) {
   await ctx.close();
 }
 
-/** Share cards for the pages of a tool. Each has pictures of the next ones in its links, which are drawn by their width, so that they can fill a card. */
+/** Share cards for the pages of a tool. Each has pictures of others in its links, mostly of the next ones, which are drawn by their width, so that they can fill a card. */
 async function thumbCards(p, tool) {
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.goto(`${BASE}/tools/${tool}`);
   const slugs = await p.locator(`a[href^="/tools/${tool}/"]`).evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop()));
   for (const slug of slugs) {
-    if (!(await p.locator(`[data-thumb="${slug}"]`).count())) await p.goto(`${BASE}/tools/${tool}/${slugs.at(slugs.indexOf(slug) - 1)}`);
+    for (let back = 1; !(await p.locator(`[data-thumb="${slug}"]`).count()) && back < slugs.length; back++) await p.goto(`${BASE}/tools/${tool}/${slugs.at(slugs.indexOf(slug) - back)}`);
     await p.locator(`[data-thumb="${slug}"]`).evaluate((thumb) => {
       document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
       const d = document.createElement('div');

@@ -43,10 +43,11 @@ export function partOf(d: Drawing, set: Settings, { own, sign, name }: Middle & 
   ].filter(Boolean).join('');
   return { defs, drawn: `<path fill="${fill}" d="${d.body}"/><path fill="${set.marks ?? fill}" d="${d.marks}"/>${middle ?? ''}` };
 }
-export function svgOf(d: Drawing, set: Settings, { own, sign, title, width, name = 'qr' }: Middle & { title?: string; width?: number; name?: string }): string {
+/** `width`: in pixels, or with a unit for paper ("30mm"). Without one it is as large as its place. */
+export function svgOf(d: Drawing, set: Settings, { own, sign, title, width, name = 'qr' }: Middle & { title?: string; width?: number | string; name?: string }): string {
   const side = sideOf(d, set), { defs, drawn } = partOf(d, set, { own, sign, name });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"${width ? ` width="${width}" height="${width}"` : ''}${title ? ' role="img"' : ' aria-hidden="true"'}>${title ? `<title>${escaped(title)}</title>` : ''}${defs && `<defs>${defs}</defs>`}`
-    + `${set.clear ? '' : `<path fill="${set.ground}" d="M0 0h${side}v${side}H0z"/>`}${set.margin ? `<g transform="translate(${set.margin} ${set.margin})">${drawn}</g>` : drawn}</svg>`;
+    + `${set.clear ? '' : `<path fill="${set.ground}"${set.veil ? ` fill-opacity="${set.veil}"` : ''} d="M0 0h${side}v${side}H0z"/>`}${set.margin ? `<g transform="translate(${set.margin} ${set.margin})">${drawn}</g>` : drawn}</svg>`;
 }
 /** A box with its corners, as a path. */
 export const plate = ({ x, y, w, h, r }: Place) => box(x, y, w, h, [r, r, r, r]);

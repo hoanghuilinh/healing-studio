@@ -5,13 +5,12 @@ import { useCallback, useRef, useState } from 'react';
 import { Check } from '@/components/choices';
 import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
-import { Looks, Range, Row, card } from '@/components/maker';
+import { Range, Row, card } from '@/components/maker';
 import { IMAGE_ACCEPT, useImageDrop } from '@/lib/drop';
 import { focusRing } from '@/lib/ui';
 import { SAFE } from './drawing';
-import { TextField } from './field';
-import { Stripe, Take, Verdict, useBeside, useMaking } from './maker-parts';
-import { COLOURINGS } from './looks';
+import { LinkField, Preview, ReadyColours, columns } from './look-parts';
+import { Take, useBeside, useMaking } from './maker-parts';
 import { SHARE } from './settings';
 import { SIGNS, signOf } from './signs';
 import { useCode } from './use-code';
@@ -19,7 +18,7 @@ import { useCode } from './use-code';
 const percent = (v: number) => Math.round(v * 100);
 
 export function LogoMaker() {
-  const { set, update } = useMaking(), { logo, setLogo } = useBeside(), code = useCode(set, '', logo?.image ?? null, signOf(set.sign)), { said, svg, wrong, drawing, look } = code;
+  const { set, update } = useMaking(), { logo, setLogo } = useBeside(), code = useCode(set, '', logo?.image ?? null, signOf(set.sign)), { drawing, look } = code;
   const [failed, setFailed] = useState(''), inputRef = useRef<HTMLInputElement>(null);
   // Only ever shown on this page: read from its own address in the browser.
   const take = useCallback(async (file: File) => {
@@ -34,13 +33,10 @@ export function LogoMaker() {
   const pick = (on: boolean, words = false) => `inline-flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-medium ${words ? 'px-3' : 'w-9'} ${on ? 'bg-foreground text-background' : 'bg-muted hover:bg-accent'} ${focusRing}`;
   return (
     <div className={`@container ${card}`}>
-      <div className="grid grid-cols-1 gap-4 @md:grid-cols-[minmax(0,13fr)_minmax(0,15fr)]">
+      <div className={columns}>
+        <Preview code={code} label={`QR code with ${look.sign === 'own' ? 'your logo' : 'a sign'} in the middle`} />
         <div className="flex min-w-0 flex-col gap-3">
-          <div role="img" aria-label={wrong ? 'No QR code yet' : `QR code with ${look.sign === 'own' ? 'your logo' : 'a sign'} in the middle. ${said.says}`} className={`mx-auto w-full max-w-80 overflow-clip rounded-lg forced-color-adjust-none shadow-[0_0_0_1px_var(--border)] [&>svg]:block [&>svg]:w-full ${wrong ? '[&>svg]:opacity-10' : ''}`} dangerouslySetInnerHTML={{ __html: svg }} />
-          <Verdict code={code} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-3">
-          <TextField label="Link" example="example.com" value={set.words.link ?? ''} most={2000} type="url" whole onChange={(link) => update((now) => ({ words: { ...now.words, link } }))} />
+          <LinkField />
           <Row label="In the middle">
             <div className="flex flex-wrap gap-1" role="group" aria-label="In the middle">
               <button type="button" className={pick(set.sign === 'own', true)} aria-pressed={set.sign === 'own'} onClick={() => { if (logo && set.sign !== 'own') update({ sign: 'own' }); else inputRef.current?.click(); }}><Icon name="image" />{logo && set.sign === 'own' ? 'Another logo' : 'Your logo'}</button>
@@ -54,12 +50,11 @@ export function LogoMaker() {
         </div>
       </div>
       <Check checked={!!set.badge} onChange={(on) => update({ badge: on ? set.marks ?? set.ink : undefined })} title="On a plate">A color of its own behind the logo, for a white one or to make it stand out.</Check>
-      <Looks label="Ready colors" looks={COLOURINGS.map(({ name, set }) => ({ name, set }))} on={(c) => set.ink === c.ink && set.second === c.second && set.ground === c.ground && !set.marks} columns="grid-cols-4 min-[30rem]:grid-cols-6" shape="h-7" onPick={(c) => update({ ...c, marks: undefined })}
-        draw={(c) => <Stripe {...c} />} />
+      <ReadyColours />
       <div className="grid grid-cols-1 gap-2 min-[22rem]:grid-cols-2 @md:grid-cols-3">
-        <Hex label="color of the squares" hex={set.ink} onHex={(ink) => update({ ink })} />
-        <Hex label="background" hex={set.ground} onHex={(ground) => update({ ground })} />
-        {set.badge && <Hex label="color of the plate" hex={set.badge} onHex={(badge) => update({ badge })} />}
+        <Row label={set.second ? 'Squares, where they begin' : 'Squares'}><Hex label="color of the squares" hex={set.ink} onHex={(ink) => update({ ink })} /></Row>
+        <Row label="Background"><Hex label="background" hex={set.ground} onHex={(ground) => update({ ground })} /></Row>
+        {set.badge && <Row label="Plate"><Hex label="color of the plate" hex={set.badge} onHex={(badge) => update({ badge })} /></Row>}
       </div>
       <Take code={code} password="" />
       <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" aria-label="Your logo" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f); }} />

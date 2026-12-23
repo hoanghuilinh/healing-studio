@@ -25,4 +25,8 @@ export const STARTS: Record<string, Settings> = {
   'google-review-qr-code': inLook('Cobalt', { words: { link: 'https://g.page/r/CQ1a2B3c4D5eEAE/review' }, sign: 'star' }, { title: 'How was it?', text: 'Scan the code to write a review on Google.' }),
   'event-qr-code': inLook('Sunset', { ...PLAIN, kind: 'event', words: { title: 'Summer party', from: '2027-06-05T18:00', until: '2027-06-05T23:00', where: '12 Lake Street' }, sign: 'calendar', share: 0.2 }, { plain: true }),
   'bulk-qr-code-generator': inLook('Ink', { words: { link: 'https://example.com/menu?table=1' } }, { size: 'label', title: 'Table 1' }),
+  'custom-qr-code': inLook('Grape', LOOKS.find((l) => l.name === 'Tiles')!.set),
+  'colored-qr-code': inLook('Sunset', PLAIN),
+  'transparent-qr-code': inLook('Ink', { ...PLAIN, clear: true }),
+  'svg-qr-code': inLook('Cobalt', PLAIN),
 };

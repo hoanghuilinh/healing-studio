@@ -1,0 +1,48 @@
+// What scanners made of codes in other looks, in other colors and on other grounds: the numbers on the pages about them.
+// Each code, with three texts, was turned into 144 pictures like photos of it (tilted, turned, blurred, noisy, darker on one
+// side), half of them good ones and half bad ones, and shown to six open-source scanners: ZXing, jsQR, ZBar, WeChat's and
+// the two of OpenCV. The cameras of phones were not among them. (Server and tests only.)
+import type { Settings } from '../tools/qr-code/settings';
+
+/** Of 100 pictures that were read in black on white, how many still were. */
+const of = (got: number, plain: number) => Math.min(100, Math.round((got / plain) * 100));
+
+/** For each look: of 100 good pictures and of 100 bad ones, read by the four scanners that take any corner marks; and of 100 pictures, read by the two of OpenCV. */
+const read = (good: number[], bad: number[]) => {
+  const mean = (list: number[]) => Math.round(list.reduce((a, v) => a + v, 0) / list.length), four = ([zx, js, zbar, , , wechat]: number[]) => [zx, js, zbar, wechat];
+  return { good: mean(four(good)), bad: mean(four(bad)), openCv: mean([good[3], good[4], bad[3], bad[4]]) };
+};
+/** ZXing, jsQR, ZBar, OpenCV, OpenCV's other one, WeChat: in percent. */
+export const LOOK_READ: Record<string, { good: number; bad: number; openCv: number }> = {
+  Classic: read([100, 100, 100, 88, 79, 100], [85, 79, 89, 47, 33, 93]),
+  Soft: read([100, 99, 99, 19, 21, 100], [97, 81, 97, 6, 0, 83]),
+  Liquid: read([100, 94, 97, 0, 0, 97], [85, 81, 46, 0, 0, 78]),
+  Dots: read([100, 79, 97, 3, 0, 100], [92, 54, 50, 0, 0, 97]),
+  'Fine dots': read([92, 79, 79, 67, 54, 100], [57, 38, 33, 25, 19, 89]),
+  Rings: read([100, 93, 19, 0, 0, 100], [78, 61, 13, 0, 0, 89]),
+  Tiles: read([100, 97, 99, 47, 49, 100], [96, 65, 100, 15, 14, 94]),
+  Rows: read([100, 89, 97, 0, 0, 100], [89, 47, 76, 0, 0, 71]),
+  Columns: read([100, 90, 97, 0, 0, 93], [88, 50, 76, 0, 0, 60]),
+  Leaf: read([100, 97, 47, 65, 3, 100], [90, 81, 31, 22, 0, 78]),
+  Diamonds: read([100, 96, 99, 96, 96, 100], [89, 54, 90, 75, 57, 97]),
+  Stars: read([100, 86, 100, 60, 51, 100], [86, 47, 96, 26, 21, 96]),
+};
+
+/** Two colors, and what was read of them. The first is black on white. */
+const pair = (name: string, ink: string, ground: string, got: number) => ({ name, ink, ground, of: of(got, 83.6) });
+export const PAIRS = [
+  pair('Black on yellow', '#17141F', '#FACC15', 79.1), pair('Navy on orange', '#0B1B4D', '#FB923C', 82.6), pair('Blue on white', '#2563EB', '#FFFFFF', 84.2), pair('Green on white', '#16A34A', '#FFFFFF', 84.1),
+  pair('Red on white', '#DC2626', '#FFFFFF', 82.3), pair('Yellow on white', '#FACC15', '#FFFFFF', 58.7), pair('White on black', '#FFFFFF', '#17141F', 47.1), pair('Black on blue', '#17141F', '#2563EB', 28.4),
+  pair('Black on red', '#17141F', '#DC2626', 22.8), pair('Pink on sky blue', '#EC4899', '#38BDF8', 20.2), pair('Red on green', '#DC2626', '#16A34A', 2.3), pair('Violet on teal', '#7C3AED', '#0D9488', 0),
+];
+/** Grays on white, by how far apart the two are, of 100. */
+export const APART = [[90, 83.3], [50, 84.4], [40, 81.9], [35, 80.8], [30, 76.8], [25, 65.2], [20, 54.6], [15, 38.8], [10, 7]].map(([apart, got]) => ({ apart, of: of(got, 83.6) }));
+
+/** On grounds that go on around the code. The first four with nothing behind the squares. */
+export const ON = {
+  kraft: of(80, 81.4), blend: of(77.8, 81.4), dots: of(59.1, 81.4), photo: of(15.5, 81.4), dark: of(40.4, 81.4), lightOnDark: of(43.6, 81.4), lightOnPhoto: of(0, 81.4),
+  veil: of(82.2, 81.4), veilOnPattern: of(61, 81.4), thickOnPattern: of(81.3, 81.4), patternWith40: of(12.1, 81.4),
+  plateWithoutRoom: of(27.3, 81.4), plateWithTwo: of(85.6, 81.4), noRoomOnDark: of(11.2, 81.4), twoOnDark: of(81.4, 81.4),
+};
+
+export type Pair = Pick<Settings, 'ink' | 'ground'>;

@@ -1,6 +1,6 @@
-// The pages under /tools/qr-code/<slug>: one kind of code each, with a small maker on the page. What
-// stands between the maker and the steps is in src/components/qr-page.tsx; the tool does not load
-// these texts.
+// The pages under /tools/qr-code/<slug>: one kind of code or one thing about its look each, with a small
+// maker on the page. What stands between the maker and the steps is in src/components/qr-kinds.tsx and
+// qr-styles.tsx; the tool does not load these texts.
 import type { PageCopy } from './page-copy';
 
 const FREE = { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up. Healing Studio is open source under the MIT license.' };
@@ -174,6 +174,92 @@ export const QR_PAGES: PageCopy[] = [
       { q: 'Can I copy it from Excel or Google Sheets?', a: 'Yes. Select the two columns, copy, and paste them here. If the first row has the names of the columns, it is left out.' },
       { q: 'Can they be something other than links?', a: 'Yes. A line without a link becomes a code with just that text, such as a serial number. For networks, contacts and events use the full tool.' },
       { q: 'Can I count how often each one is scanned?', a: 'Your own website can. Add something to each link that tells them apart, such as ?utm_source=table-7, and look at the visits in your statistics. The codes themselves count nobody.' },
+      FREE,
+    ],
+  },
+  {
+    slug: 'custom-qr-code', name: 'Custom QR code', title: 'Custom QR code generator',
+    description: 'Design your own QR code: twelve looks, dots, round corners and your colors, with how often six scanners read each of them. PNG and SVG, no sign-up. Free.',
+    intro: 'Dots, lines, leaves or plain squares: start with a look and change it until it is yours. We showed all twelve to six scanners, so you know what each one costs.',
+    uses: 'Brands, packaging, event posters, stickers, portfolios.',
+    steps: [
+      'Type the link that the code opens.',
+      'Press one of the twelve looks, or Shuffle until you see one you like.',
+      'Change its corner marks, its roundness and the size of its squares, then its colors.',
+      'Read the line under the code. If something would keep a scanner from it, the button next to it puts that right.',
+      'Download the PNG or the SVG, and scan it with two different phones before you print it.',
+    ],
+    faq: [
+      { q: 'What may I change on a QR code?', a: 'The shape of its squares, their colors, the corner marks, and about a quarter of its width in the middle. What has to stay: dark on light, some room around it, and three corner marks that still are a square in a frame.' },
+      { q: 'Which look is read best?', a: 'Plain squares with square corner marks. Of 100 bad photos of a code in the look Classic, four scanners read 87, and 54 of one in Fine dots. On good photos most looks are read nearly always.' },
+      { q: 'Do dots make a code larger?', a: 'No. How many squares it has depends only on what is in it, and a dot stands for a square. But dots leave less ink, so they fade sooner from far away. Print them a little larger.' },
+      { q: 'Can I put my logo in it?', a: 'Yes, in the full tool, or on the page QR code with logo. It says how much of the repair the logo uses up.' },
+      { q: 'Did you test this with an iPhone?', a: 'No. Our numbers are from six scanners whose code is open, on pictures made to look like photos. The cameras of phones were not among them, so try yours before you print a thousand.' },
+      { q: 'Does the code expire?', a: EXPIRY },
+      FREE,
+    ],
+  },
+  {
+    slug: 'colored-qr-code', name: 'Colored QR code', title: 'Colored QR code generator',
+    description: 'Make a QR code in the colors of your brand or as a gradient, and see what a phone and a red-light scanner see of it. A pale color is fixed in one press. Free.',
+    intro: 'A scanner sees no colors, only light and dark. Choose any two: the small pictures show what is left of them for a phone, and for the scanner at a till.',
+    uses: 'Cards, packaging, posters, stories and slides in brand colors.',
+    steps: [
+      'Type the link that the code opens.',
+      'Press a ready pair, or type the color of your brand in any format.',
+      'Look at the two small pictures. Where the squares melt into the background, they do so for a scanner too.',
+      'If the line under the code says that something is too pale, press the button next to it.',
+      'Download the PNG or the SVG.',
+    ],
+    faq: [
+      { q: 'Which colors work?', a: 'Dark ones on a light ground, whatever color that is. Red, blue, green and violet on white were read about as often as black. What counts is how much lighter the background is than the squares.' },
+      { q: 'Can a QR code be a gradient?', a: 'Yes, as long as its lighter end is dark enough. The line under the code goes by that end, and its button darkens it.' },
+      { q: 'Can the corner marks have a color of their own?', a: 'Yes. They are what a scanner looks for first, so they have to be as dark as the rest.' },
+      { q: 'Can I use yellow?', a: 'As the background, yes: black on yellow was read 95 times where black on white was read 100 times. Yellow squares on white were read 70 times.' },
+      { q: 'What about white squares on a dark color?', a: 'Three of the six scanners we tried read none of those, and you cannot choose the phone of a stranger. Swap the two colors to be safe.' },
+      { q: 'Does the code expire?', a: EXPIRY },
+      FREE,
+    ],
+  },
+  {
+    slug: 'transparent-qr-code', name: 'Transparent QR code', title: 'Transparent QR code generator',
+    description: 'A QR code without a background, as PNG or SVG. Try it on a photo, on brown paper or on your own picture, and see whether scanners still find it. Free.',
+    intro: 'Without its white square a code looks as if it were printed right on your paper or your photo. Whether scanners still find it depends on what is behind, so try that here first.',
+    uses: 'T-shirts, photos, posters, packaging, slides, brown paper.',
+    steps: [
+      'Type the link that the code opens.',
+      'Choose what the code will stand on, or open a picture of yours. It is only for trying: it stays in your browser, and it is not part of the file.',
+      'Choose what is behind the squares: nothing, a white veil that the picture shows through, or plain white.',
+      'Download the PNG for slides, photos and social posts, or the SVG for print.',
+    ],
+    faq: [
+      { q: 'Why does it turn black or white when I send it?', a: 'Because the app made a JPG of it, as many chats do with pictures, and a JPG has no see-through parts. Send it as a file, or take a code with a background.' },
+      { q: 'Can the squares be white on something dark?', a: 'They can, but three of the six scanners we tried read none of those. Dark squares on a veil or on white are read by all of them.' },
+      { q: 'How much room does it need around it?', a: 'Four squares by the standard, and two were enough in our tests. With none at all, on a photo, 34 of 100 pictures were read, and 14 on a dark ground. No words and no edge of a picture should stand in that room.' },
+      { q: 'How do I take the white out of a code that I have?', a: 'Make it again from the same link. The squares may be arranged in another way, but they say the same, and you get sharp edges instead of white fringes.' },
+      { q: 'PNG or SVG?', a: 'PNG for slides, photos and social posts. SVG for print and for programs that draw: it has no pixels and stays sharp at any size.' },
+      { q: 'Is my picture uploaded?', a: 'No. Your own browser opens it and looks at the part behind the code. It is gone when you close the page.' },
+      FREE,
+    ],
+  },
+  {
+    slug: 'svg-qr-code', name: 'SVG QR code', title: 'SVG QR code generator',
+    description: 'A QR code as an SVG: sharp at any size, one shape for each color, with its width in millimeters if you like. Download it, or copy it as HTML or React. Free.',
+    intro: 'An SVG is drawn anew at every size, so one file is right for a sticker and for the side of a van. Type your link: the file below is ready as you type.',
+    uses: 'Print shops, Figma, Illustrator, websites, cutting machines, lasers.',
+    steps: [
+      'Type the link that the code opens.',
+      'Choose a look and colors. However many squares there are, those of one color are one shape.',
+      'Choose the size that is written into the file, for programs and machines that go by it.',
+      'Download the SVG, or copy it and paste it into Figma or into your code.',
+    ],
+    faq: [
+      { q: 'Why an SVG and not a PNG?', a: 'A PNG has a fixed number of pixels, and its edges get soft when it is made larger. An SVG says where the edges are, and each screen and printer draws them as sharp as it can. Take a PNG for what opens no SVG, such as chats and most social networks.' },
+      { q: 'Can I change the colors later?', a: 'Yes, in any program that draws, or in the file itself with a text editor: the colors stand there as hex codes.' },
+      { q: 'My print shop asks for PDF or EPS.', a: 'Open the SVG in Illustrator, Inkscape or Affinity and save it as what they ask for. It stays a drawing, with sharp edges.' },
+      { q: 'Will it have the right size?', a: 'Choose a size in millimeters: it is written into the file, and programs that go by it open it at that size. Some have their own idea of how large a pixel is, so measure once before you print many.' },
+      { q: 'Can I cut or engrave it?', a: 'Yes. The squares are closed shapes that do not overlap, holes included. Turn the background off. For vinyl take a look whose squares touch, such as Classic or Soft: hundreds of single dots are hard to lift off.' },
+      { q: 'Does the code expire?', a: EXPIRY },
       FREE,
     ],
   },
