@@ -49,14 +49,22 @@ export function stepOf(hex: string): Step {
   return STEPS.reduce((best, s) => (Math.abs(Math.log(TARGET[s]) - own) < Math.abs(Math.log(TARGET[best]) - own) ? s : best));
 }
 
+/** The last ones made. Every step is a search, four of the six scales of a palette never change, and a design kit asks for all of them several times over. */
+const made = new Map<string, readonly Shade[]>();
+
 /** Eleven steps of a colour. With `keep`, the colour itself takes the step nearest to it. */
-export function makeScale(hex: string, keep: boolean): Shade[] {
+export function makeScale(hex: string, keep: boolean): readonly Shade[] {
+  const key = `${hex} ${keep}`, known = made.get(key);
+  if (known) return known;
   const [, a, b] = hexToLab(hex);
   const h = Math.atan2(b, a);
   const home = stepOf(hex);
   // A pale or very dark colour says little about how strong the middle should be: do not blow it up too far.
   const peak = Math.hypot(a, b) / Math.max(0.4, CHROMA[home]);
-  return STEPS.map((step): Shade => (keep && step === home ? { step, hex, own: true } : { step, hex: solve(TARGET[step], peak * CHROMA[step], h) }));
+  const shades = STEPS.map((step): Shade => (keep && step === home ? { step, hex, own: true } : { step, hex: solve(TARGET[step], peak * CHROMA[step], h) }));
+  if (made.size === 50) made.clear();
+  made.set(key, shades);
+  return shades;
 }
 
 /** A grey with a hint of the colour's hue. */

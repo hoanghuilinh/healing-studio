@@ -77,7 +77,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'contrast-checker', why: 'See which of your colours may carry text on which, and get the nearest one that passes.' },
       { tool: 'type-scale', why: 'Text sizes that grow from phone to desktop by themselves, as clamp() or a Tailwind theme.' },
       { tool: 'color-converter', why: 'Move a whole stylesheet to OKLCH, or an OKLCH theme back to HEX, in one paste.' },
-      { tool: 'design-kit', why: 'Colours by role, type, shadows, corners and motion in one file, for you and for your coding assistant.' },
+      { tool: 'design-kit', why: 'Colours by role, type, shadows and corners as one CSS file, or as a theme for Tailwind, shadcn/ui, daisyUI or Bootstrap.' },
       { tool: 'gradient', why: 'A background of your own, as CSS, SVG, HTML or a React component.' },
       { tool: 'shadow', why: 'Five soft, layered shadows in place of one hard box-shadow, for light and dark mode.' },
       { tool: 'easing', why: 'Curves and springs for menus, dialogs and toasts, as CSS, Tailwind or Motion.' },

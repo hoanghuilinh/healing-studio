@@ -82,7 +82,7 @@ export function TemplatePage(p: TemplatePageProps) {
 
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">{words.more}</h2>
-          <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <ul className={`mt-5 grid grid-cols-2 gap-4 ${p.others.length === 5 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'}`}>
             {p.others.map((o) => (
               <li key={o.slug}>
                 <Link href={`${p.tool.href}/${o.slug}`} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">

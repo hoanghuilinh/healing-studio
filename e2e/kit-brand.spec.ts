@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { KIT_PAGES } from '../src/data/kit-pages';
 import { contrast } from '../src/engine/color';
 import { paletteOf } from '../src/tools/color-scale/roles';
-import { COLOURS, DEFAULTS, NOTHING, SIZES, STARTS, isKit, kitCode, kitOf, settled } from '../src/tools/design-kit/kit';
+import { kitCode } from '../src/tools/design-kit/files';
+import { COLOURS, DEFAULTS, NOTHING, SIZES, STARTS, isKit, kitOf, settled } from '../src/tools/design-kit/kit';
 import { PRESETS as MOTIONS } from '../src/tools/easing/easing';
 import { PRESETS as SHADOWS } from '../src/tools/shadow/shadow';
 import { axe } from './axe';
@@ -116,6 +117,7 @@ test('design kit pages: the color typed there is in the file, the copy, and the 
   for (const [slug, file, label, typed, hex] of [
     ['shadcn-theme-generator', 'design-kit.shadcn.css', 'shadcn/ui', '#ffc83d', '#FFC83D'], ['tailwind-theme-generator', 'design-kit.tailwind.css', 'Tailwind', 'rgb(30 58 138)', '#1E3A8A'],
     ['css-design-tokens', 'design-kit.css', 'CSS', 'teal-700', '#00786F'], ['design-md-generator', 'DESIGN.md', 'AI guide', '#3B82F6', '#3B82F6'],
+    ['daisyui-theme-generator', 'design-kit.daisyui.css', 'daisyUI', 'hsl(330 81% 40%)', '#B91366'], ['bootstrap-theme-generator', 'design-kit.bootstrap.css', 'Bootstrap', 'gold', '#FFD700'],
   ] as const) {
     await page.goto(`/tools/design-kit/${slug}`);
     const shown = page.getByRole('region', { name: file, exact: true }), look = KIT_PAGES.find((p) => p.slug === slug)!;
@@ -140,6 +142,23 @@ test('design kit pages: the color typed there is in the file, the copy, and the 
     expect(await code(page, label).textContent(), slug).toBe(made);
   }
   expect(errors).toEqual([]);
+});
+
+test('design kit: the sample is there before what writes the files, which is asked for again when it is lost', async ({ page }) => {
+  let asked = 0;
+  await page.route(/\/_next\/static\/.*\.js/, async (r) => {
+    const answer = await r.fetch(), body = await answer.text();
+    // The piece with the files in it. The first time it does not arrive.
+    if (body.includes('Names that do not start with bs') && !asked++) return r.fulfill({ status: 404, body: 'gone' });
+    return r.fulfill({ response: answer, body });
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/design-kit');
+  const all = page.getByRole('banner').getByRole('button', { name: 'Download all' });
+  await expect(page.getByRole('region', { name: 'Sample, light' })).toBeVisible();
+  await expect(all).toBeDisabled();
+  await expect(code(page, 'CSS')).toContainText('--primary: ');
+  await expect(all).toBeEnabled();
 });
 
 test('design kit pages: what is not a color changes nothing, and a lost connection is said', async ({ page }) => {

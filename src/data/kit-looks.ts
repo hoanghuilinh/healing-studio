@@ -23,10 +23,28 @@ export const KIT_LOOKS: Record<string, { format: KitFormat; looks: { label: stri
       look('Ink, square', 'ink', 'crisp', 'quick', 0),
     ],
   },
+  'daisyui-theme-generator': {
+    format: 'daisyui',
+    looks: [
+      look('Orange, round', 'orange', 'soft', 'calm', 18),
+      look('Blue', 'blue', 'soft', 'calm', 10),
+      look('Violet, very round', 'violet', 'airy', 'springy', 24),
+      look('Green, square', 'green', 'crisp', 'quick', 0),
+    ],
+  },
+  'bootstrap-theme-generator': {
+    format: 'bootstrap',
+    looks: [
+      look('Teal', '#0F766E', 'soft', 'calm', 10, { type: 'website' }),
+      look('Violet, round', 'violet', 'airy', 'calm', 18, { type: 'landing' }),
+      look('Yellow with black text', '#FFC83D', 'soft', 'calm', 10, { type: 'app' }),
+      look('Ink, square', 'ink', 'crisp', 'quick', 0, { type: 'article' }),
+    ],
+  },
   'css-design-tokens': {
     format: 'css',
     looks: [
-      look('Green, system dark mode', 'green', 'airy', 'calm', 12, { dark: 'system', type: 'website' }),
+      look('Green, system dark mode', 'green', 'airy', 'calm', 10, { dark: 'system', type: 'website' }),
       look('Orange, round', 'orange', 'soft', 'springy', 20, { dark: 'system', type: 'landing' }),
       look('Blue with glass', 'blue', 'airy', 'calm', 14, { dark: 'system', glass: 'frosted', type: 'app' }),
       look('Ink, small corners', 'ink', 'crisp', 'calm', 4, { dark: 'system', type: 'article' }),
@@ -35,7 +53,7 @@ export const KIT_LOOKS: Record<string, { format: KitFormat; looks: { label: stri
   'design-md-generator': {
     format: 'guide',
     looks: [
-      look('Violet', 'violet', 'soft', 'calm', 12, { type: 'app' }),
+      look('Violet', 'violet', 'soft', 'calm', 10, { type: 'app' }),
       look('Blue with sounds', 'blue', 'soft', 'calm', 10, { sound: 'glass', type: 'website' }),
       look('Orange with glass', 'orange', 'airy', 'springy', 16, { glass: 'frosted', type: 'landing' }),
       look('Ink, square', 'ink', 'crisp', 'quick', 0, { type: 'article' }),

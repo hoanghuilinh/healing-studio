@@ -10,6 +10,7 @@ import { PRESETS as GLASS } from '@/tools/glass/glass';
 import { framesOf } from '@/tools/shimmer/shimmer';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
+import { keepTrying } from '@/lib/not-loaded';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { KIT_LOOKS } from '@/data/kit-looks';
@@ -20,13 +21,12 @@ import { PRESETS as MOTIONS } from '@/tools/easing/easing';
 import { PRESETS as SHADOWS } from '@/tools/shadow/shadow';
 import { onDevice } from '@/tools/type-scale/font-file';
 import { fontOf } from '@/tools/type-scale/settings';
-import { COLOURS, DEFAULTS, DRAFT_KEY, LOADERS, RADIUS_MAX, SIZES, SOUNDS, STARTS, formatsOf, isHex, isKit, kitCode, kitFiles, kitOf, kitVars, loadOwn, settled, type KitFormat, type KitSettings, type Own } from './kit';
+import { COLOURS, DEFAULTS, DRAFT_KEY, LOADERS, RADIUS_MAX, SIZES, SOUNDS, STARTS, formatsOf, isHex, isKit, kitOf, kitVars, loadOwn, settled, type KitFormat, type KitSettings, type Own } from './kit';
 import { buttonNote } from './note';
 import { Sample } from './sample';
 
 /** What may come from another tool. */
 const PARTS = ['colour', 'type', 'shadow', 'motion', 'loader', 'sound', 'glass'] as const satisfies readonly (keyof KitSettings)[];
-const DARK = [{ id: 'system', label: 'System' }, { id: 'class', label: '.dark class' }] as const;
 
 function Part({ title, tool, href, own, children }: { title: string; tool: string; href: string; own: boolean; children: ReactNode }) {
   return (
@@ -69,7 +69,14 @@ export function DesignKitTool() {
 
   const kit = useMemo(() => kitOf(set, own), [set, own]), now = settled(set, own);
   const formats = formatsOf(kit), f = formats.find((x) => x.id === format) ?? formats[0];
-  const code = useMemo(() => kitCode(kit, f.id), [kit, f.id]);
+  const [write, setWrite] = useState<typeof import('./files') | null>(null);
+  useEffect(() => {
+    let here = true;
+    keepTrying(() => import('./files'), () => here).then((files) => { if (here && files) setWrite(files); });
+    return () => { here = false; };
+  }, []);
+  /** Empty for the moment before what writes the files is there. */
+  const code = useMemo(() => write?.kitCode(kit, f.id) ?? '', [write, kit, f.id]);
   /** A font of the person's own that this device does not have. Files opened in Type scale are not kept. */
   const missing = useMemo(() => kit.type && (['text', 'heading'] as const).map((k) => fontOf(kit.type!, k)).find((f) => f.id === 'own' && f.name && !onDevice(f.name))?.name, [kit.type]);
   const light = useMemo(() => kitVars(kit, false), [kit]), dark = useMemo(() => kitVars(kit, true), [kit]);
@@ -78,16 +85,16 @@ export function DesignKitTool() {
   const main = COLOURS.some((c) => c.id === now.colour) ? light['--primary'] : kit.colour.colours[0].hex;
 
   const downloadAll = () => {
-    const enc = new TextEncoder();
-    saveBlob(zip(kitFiles(kit).map(([path, text]) => ({ path, data: enc.encode(text) }))), 'design-kit.zip');
-    toast(`Downloaded the kit: ${kitFiles(kit).length} files`);
+    const enc = new TextEncoder(), files = write!.kitFiles(kit);
+    saveBlob(zip(files.map(([path, text]) => ({ path, data: enc.encode(text) }))), 'design-kit.zip');
+    toast(`Downloaded the kit: ${files.length} files`);
   };
   const copyButton = (
-    <button className={barIcon} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} disabled={!write} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const downloadButton = <button className={btnPrimary} onClick={downloadAll}><Icon name="download" />Download all</button>;
+  const downloadButton = <button className={btnPrimary} disabled={!write} onClick={downloadAll}><Icon name="download" />Download all</button>;
 
   const partsPanel = (
     <div className="flex flex-col gap-6">
@@ -112,13 +119,13 @@ export function DesignKitTool() {
   const exportPanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
-      <Group title="Dark mode"><Chips label="Dark mode" value={set.dark} options={DARK} onChange={(d) => update({ dark: d })} /></Group>
+      <Group title="Dark mode"><Chips label="Dark mode" value={set.dark} options={[{ id: 'system', label: 'System' }, { id: 'class', label: f.dark ?? '.dark class' }]} onChange={(d) => update({ dark: d })} /></Group>
       <Group title="Format">
         <Chips label="Format" value={f.id} options={formats} onChange={setFormat} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
-      <CodeBlock label={f.label} code={code} />
-      <button className={`${btn} self-start`} onClick={() => { downloadText(code, f.file, f.mime); toast(`Downloaded ${f.file}`); }}><Icon name="download" />{f.file}</button>
+      {write ? <CodeBlock label={f.label} code={code} /> : <div className="h-64 rounded-lg bg-muted" />}
+      <button className={`${btn} self-start`} disabled={!write} onClick={() => { downloadText(code, f.file, f.mime); toast(`Downloaded ${f.file}`); }}><Icon name="download" />{f.file}</button>
     </div>
   );
 

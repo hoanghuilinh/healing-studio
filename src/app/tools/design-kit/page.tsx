@@ -20,13 +20,13 @@ const STEPS = [
   'Type your brand colour, or choose a ready-made one. Then choose type, shadows and motion. What you made in Colour scales, Type scale, Shadows or Easing is there as Yours.',
   'Set how round the corners are, and try the sample in light and in dark: open the menu, flip the switch, send the report.',
   'Say how your site turns dark mode on: by the system setting or with a dark class.',
-  'Download all in a ZIP: CSS, a Tailwind 4 theme, a shadcn/ui theme, the loader, sounds if you chose them, and DESIGN.md, the guide for your coding assistant.',
+  'Download all in a ZIP: CSS, a Tailwind 4 theme, themes for shadcn/ui, daisyUI and Bootstrap, the loader, sounds if you chose them, and DESIGN.md, the guide for your coding assistant.',
 ];
 
 const FAQ = [
   { q: 'What is a colour by role?', a: 'A name for the job, such as page, ink, line or primary, in place of a step such as blue-600. Each role knows its colour in light and in dark, so your code names the job once and both modes work.' },
   { q: 'How do I use it with Claude Code or Cursor?', a: 'Put DESIGN.md in your project and mention it in CLAUDE.md or AGENTS.md. It lists every variable, what it is for and the rules, so the assistant uses your kit and does not make up new values.' },
-  { q: 'Does it work with shadcn/ui?', a: 'Yes. Choose shadcn/ui under Export: the file has your colours and corners under the names its components read, for light and dark. Put it in place of :root and .dark in globals.css.' },
+  { q: 'Does it work with shadcn/ui, daisyUI or Bootstrap?', a: 'Yes. Choose yours under Export: the file has your colours and corners under the names its components read, for light and dark. The line under Format says where it goes.' },
   { q: 'Are the buttons exactly my brand colour?', a: 'Yes, when white text reads on it, or when it is so bright that black text does. For the colours between, buttons take a darker shade of it, so that their white text reads. The line under the field says which it is.' },
   { q: 'What is Yours?', a: 'Your last work in Colour scales, Type scale, Shadows, Easing and the others, kept in this browser. It is there once you have made something in that tool. Nothing is sent anywhere.' },
   { q: 'Are my fonts in it?', a: 'Their names are, in --font-text and --font-heading. Load the fonts on your site the way you do now, with next/font or @font-face: the kit holds no font files.' },
