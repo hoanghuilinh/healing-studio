@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (23/12/2026)
 
-- **Sản phẩm:** 23 công cụ, 34 kiểu gradient, 217 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 24 công cụ, 34 kiểu gradient, 218 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Waves and blobs, CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+1. Các trang con của Waves and blobs (sóng, đường chia, giấy rách, giọt, ảnh trong giọt); các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -47,6 +47,8 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Canvas WebGL giữ lâu phải dùng `whenLost` (`src/lib/context-loss.ts`); máy không có WebGL thì hiện `NO_WEBGL`.
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`. Nền của một hình: `useStill` (`src/state/still.ts`), `undefined` là đang vẽ, `null` là không có.
 - Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`; ảnh nhỏ của gradient: `drawPictures` trong `src/engine/thumbs.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
+- Nhiều lớp SVG chồng nhau mà mép cùng nằm trên một hàng: màu lớp sau lộ ra thành vệt mảnh khi hàng đó rơi giữa một điểm ảnh. Lớp trước phải đi quá mép xa hơn lớp sau (`MORE` trong `src/tools/shape/code.ts`). Nền của phần trang kế tiếp không che được SVG tràn ra từ phần trước.
+- `<image>` trong SVG không theo `slice` khi ảnh là SVG (Chrome): tự tính khung (`Cover` trong `src/tools/shape/stage.tsx`). CSS không dừng được `<animate>`: thêm một bản đứng yên trong file (`blobSvg`).
 - Lưu và chia sẻ file: `src/lib/save.ts` (ảnh qua `canvasBlob`, không gọi `toBlob`: Chromium để nó chờ tới khi trang rảnh, có lúc 6,7 giây), `src/components/share-button.tsx`.
 - `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt).
 
@@ -59,7 +61,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Khi deploy
 
-Làm theo mục "Deploy khi Linh yêu cầu" trong `CLAUDE.md`. Trước đó: sửa ngày của bản mới nhất trong `src/data/changelog.ts` thành ngày deploy (sitemap lấy ngày đó). Sau đó, ngoài các bước đã ghi: header `Content-Security-Policy` có trên trang, lượt xem vẫn được đếm trong Web Analytics và không kèm phần sau dấu `#`, `/favicon.ico` và `/apple-touch-icon.png` trả 200; rồi sửa hai dòng "Đang chạy" và "chưa deploy" ở trên, bỏ dấu (*) trong `docs/kiem-tra-dien-thoai.md`.
+Làm theo mục "Deploy khi Linh yêu cầu" trong `CLAUDE.md`. Trước đó: sửa ngày của bản mới nhất trong `src/data/changelog.ts` thành ngày deploy (sitemap lấy ngày đó); bản có số mới thì sửa ở `src/data/version.ts`. Sau đó, ngoài các bước đã ghi: header `Content-Security-Policy` có trên trang, lượt xem vẫn được đếm trong Web Analytics và không kèm phần sau dấu `#`, `/favicon.ico` và `/apple-touch-icon.png` trả 200; rồi sửa hai dòng "Đang chạy" và "chưa deploy" ở trên, bỏ dấu (*) trong `docs/kiem-tra-dien-thoai.md`.
 
 ## Quyết định đã chốt
 

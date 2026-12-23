@@ -9,6 +9,7 @@ import { Brand } from './tool-poster';
 import type { GalleryItem } from '@/data/gallery';
 import { PALETTES, colourName } from '@/data/palettes';
 import { STYLES, styleById, type StyleId } from '@/data/styles';
+import { VERSION } from '@/data/version';
 import { toCss } from '@/engine/css';
 import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { drawThumbs } from '@/engine/thumbs';
@@ -31,12 +32,13 @@ import { btn, btnPrimary, focusRing, iconBtn, layout } from '@/lib/ui';
 import { saveBlob } from '@/lib/save';
 import { shareAction, type Made } from '@/lib/share-files';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverContent } from '@/components/ui/popover';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 import { ColorPicker } from './color-picker';
 import { ExportDialog, sizesFor, type CodeKind, type ExportSize, type ImageJob, type VideoSize } from './export-dialog';
 import { Icon } from './icon';
+import { LazyPopover } from './lazy-popover';
 import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
 import { Stage, type Ratio, type StageHandle } from './stage';
 import { StylePanel } from './style-panel';
@@ -48,7 +50,7 @@ import type { KasaneParams } from '@/engine/pro/kasane';
 import { MELT_PALETTES, type MeltParams } from '@/engine/pro/melt';
 import type { RangParams } from '@/engine/pro/rang';
 import { KASANE_PALETTES, RANG_PALETTES } from '@/engine/pro/sets';
-import { GalleryView, LATEST_VERSION, NewsList, PaletteView, SavedList } from './views';
+import { GalleryView, PaletteView, SavedList } from './views';
 import { CommandPalette, type Command } from './command-palette';
 import { GALLERY } from '@/data/gallery';
 
@@ -103,6 +105,7 @@ const viewFromHash = (): View => {
 // Saved and What's new used to be pages; old links open the drawer or popover instead.
 const openFromHash = (name: 'saved' | 'news') => location.hash === `#${name}`;
 const NEWS_KEY = 'gs-news-seen-v1';
+const news = () => import('./news');
 
 /** Phone layout shows one panel at a time under the canvas; desktop shows all three columns. */
 type Panel = 'style' | 'colours' | 'adjust';
@@ -255,8 +258,8 @@ export function App() {
   }, []);
 
   const markNewsSeen = () => {
-    setNewsSeen(LATEST_VERSION);
-    try { localStorage.setItem(NEWS_KEY, LATEST_VERSION); } catch { /* blocked */ }
+    setNewsSeen(VERSION);
+    try { localStorage.setItem(NEWS_KEY, VERSION); } catch { /* blocked */ }
   };
   // Drop one-off parts of the address once they have been used: ?style= links,
   // #d= share links and the old #saved / #news pages.
@@ -601,26 +604,29 @@ export function App() {
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2.5 max-sm:gap-x-1.5 max-sm:px-3 side:gap-x-2">
         <div className="flex items-center gap-2.5 max-sm:flex-1 max-sm:gap-1.5">
           <Brand as="h1" />
-          <Popover open={newsOpen} onOpenChange={(open) => { setNewsOpen(open); if (open) markNewsSeen(); }}>
-            <PopoverTrigger
-              className={`inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent max-[21.25rem]:hidden side:hidden aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`}
-              aria-label={newsSeen === LATEST_VERSION ? "What's new" : "What's new, unread"}
-            >
-              {newsSeen !== LATEST_VERSION && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />}
-              New
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-[min(92vw,23.75rem)] gap-0 rounded-2xl p-0" aria-label="What's new">
-              <h2 className="border-b border-border px-4 py-3 text-base font-semibold">What&apos;s new</h2>
-              {/* Focusable so keyboard users can scroll the list. */}
-              <div className={`max-h-[min(60svh,31.25rem)] overflow-y-auto p-4 ${focusRing} focus-visible:-outline-offset-2`} tabIndex={0} role="region" aria-label="Release notes">
-                <NewsList />
-              </div>
-              <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-                Something not working, or an idea?{' '}
-                <a className="font-medium text-foreground underline underline-offset-2" href={REPORT_URL} target="_blank" rel="noreferrer">Report an issue</a>
-              </p>
-            </PopoverContent>
-          </Popover>
+          <LazyPopover
+            open={newsOpen} onOpenChange={(open) => { setNewsOpen(open); if (open) markNewsSeen(); }} bring={news}
+            trigger={{
+              className: `inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent max-[21.25rem]:hidden side:hidden aria-expanded:bg-foreground aria-expanded:text-background ${focusRing}`,
+              'aria-label': newsSeen === VERSION ? "What's new" : "What's new, unread",
+              children: <>{newsSeen !== VERSION && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />}New</>,
+            }}
+            align="start" className="w-[min(92vw,23.75rem)] gap-0 rounded-2xl p-0" aria-label="What's new"
+          >
+            {({ NewsList }) => (
+              <>
+                <h2 className="border-b border-border px-4 py-3 text-base font-semibold">What&apos;s new</h2>
+                {/* Focusable so keyboard users can scroll the list. */}
+                <div className={`max-h-[min(60svh,31.25rem)] overflow-y-auto p-4 ${focusRing} focus-visible:-outline-offset-2`} tabIndex={0} role="region" aria-label="Release notes">
+                  <NewsList />
+                </div>
+                <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+                  Something not working, or an idea?{' '}
+                  <a className="font-medium text-foreground underline underline-offset-2" href={REPORT_URL} target="_blank" rel="noreferrer">Report an issue</a>
+                </p>
+              </>
+            )}
+          </LazyPopover>
         </div>
         <nav aria-label="Main" className="flex gap-0.5 rounded-full bg-muted p-[3px] max-lg:order-last max-lg:w-full side:order-none side:w-auto">
           {NAV.map((n) => (

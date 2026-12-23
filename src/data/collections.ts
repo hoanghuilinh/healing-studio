@@ -80,6 +80,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'design-kit', why: 'Colors by role, type, shadows and corners as one CSS file, or as a theme for Tailwind, shadcn/ui, Bootstrap, Material UI and others.' },
       { tool: 'gradient', why: 'A background of your own, as CSS, SVG, HTML or a React component.' },
       { tool: 'css-gradient', why: 'A gradient for a background, a headline, a border or a photo, in code that looks alike in every browser.' },
+      { tool: 'shape', why: 'A wave or a slant between two sections that keeps its shape on a phone, and no thin line under it.' },
       { tool: 'shadow', why: 'Five soft, layered shadows in place of one hard box-shadow, for light and dark mode.' },
       { tool: 'easing', why: 'Curves and springs for menus, dialogs and toasts, as CSS, Tailwind or Motion.' },
       { tool: 'glass', why: 'Frosted bars and cards that text can be read on, with a solid color for browsers without the filter.' },
@@ -108,6 +109,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'showcase-video', why: 'Short videos for posts and stories from your screenshots, with titles and a moving gradient.' },
       { tool: 'gradient', why: 'A gradient for any background, or a short looping video for a story.' },
       { tool: 'wallpaper', why: 'A free wallpaper set to give your followers: phone, tablet and computer in one ZIP.' },
+      { tool: 'shape', why: 'Layered waves, hills or torn paper in your colors, to put a quote or an announcement on.' },
       { tool: 'styles', why: 'Ideas: every gradient style with examples, ready to open and edit.' },
     ],
     faq: [

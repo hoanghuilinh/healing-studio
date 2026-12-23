@@ -1,6 +1,7 @@
 // Patterns and textures that repeat without a seam. Patterns are vectors (one SVG tile);
 // textures are drawn dot by dot on a tile whose noise wraps around at the edges.
 import { hexToRgb } from '@/engine/color';
+import { svgUrl } from '@/lib/svg-url';
 
 export interface PatternSettings {
   id: string;
@@ -138,7 +139,6 @@ export function tileSvg(set: PatternSettings, k = 1): { svg: string; w: number; 
   const back = set.clear ? '' : `<rect width="100%" height="100%" fill="${set.ground}"/>`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${n(t.w)} ${n(t.h)}" preserveAspectRatio="none">${back}${inside}</svg>`, w, h };
 }
-export const svgUrl = (svg: string) => `data:image/svg+xml,${svg.replace(/"/g, "'").replace(/[%#<>]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
 
 /** Smooth noise that repeats every `cells` cells: neighbours are looked up around the edge. */
 function wrapNoise(cellsX: number, cellsY: number, rnd: () => number) {

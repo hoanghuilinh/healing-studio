@@ -25,6 +25,8 @@
 //   public/og/type-scale-tool.jpg            1200x630 share card for the type scale, and one for each of its pages
 //   public/tools/css-gradient.webp           1600x900 a gradient as a background, in words, as a border and over a photo (`npm run images -- css-gradient`)
 //   public/og/css-gradient-tool.jpg          1200x630 share card for the CSS gradient tool, and one for each of its pages
+//   public/tools/shape.webp                  1600x900 a wave between two sections, layered peaks and a photo in a blob (`npm run images -- shape`)
+//   public/og/shape-tool.jpg                 1200x630 share card for the waves and blobs
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
@@ -669,6 +671,41 @@ if (!only.length || only.includes('tools') || only.includes('css-gradient')) {
     await p.waitForTimeout(300); // the photo under a shade
     await p.screenshot({ path: `public/og/css-gradient-${slug}.jpg`, type: 'jpeg', quality: 90 });
   }
+  await ctx.close();
+}
+
+// Waves and blobs: one of each kind, as the SVG that the tool gives.
+if (!only.length || only.includes('tools') || only.includes('shape')) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage(), press = (name, group = 'Make a') => p.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click();
+  await p.goto(`${BASE}/tools/shape`);
+  const svg = async (kind, name, ready) => {
+    await press(kind);
+    await p.getByRole('complementary', { name: 'Shapes' }).getByRole('button', { name, exact: true }).click();
+    if (ready) await press(ready, kind === 'Blob' ? 'Fill' : 'Ready colors');
+    await press('SVG', 'Format');
+    return p.getByRole('region', { name: 'SVG code' }).innerText();
+  };
+  const wave = await svg('Section divider', 'Swell'), peaks = await svg('Background', 'Mountains', 'Sunset'), blob = await svg('Blob', 'Cushion', 'One color'), line = await svg('Blob', 'Cushion', 'Outline');
+  await p.evaluate(({ wave, peaks, blob, line }) => {
+    document.querySelectorAll('nextjs-portal').forEach((e) => e.remove());
+    const d = document.createElement('div'), url = (code) => `url("data:image/svg+xml,${encodeURIComponent(code)}")`, mask = `${url(blob)} center / contain no-repeat`;
+    d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;grid-template:1fr 1fr / 58fr 42fr;gap:0.9vw;overflow:hidden;background:#fff';
+    d.innerHTML = `<div style="grid-row:1/3;display:grid;grid-template-rows:1fr 14vw 0.9fr"><i style="background:#fff"></i><i style="background:${url(wave).replace(/"/g, "'")} center / 100% 100%;margin:-1px 0"></i><i style="background:#3B5BFF"></i></div>
+      <div style="background:${url(peaks).replace(/"/g, "'")} bottom / cover"></div>
+      <div style="position:relative;display:grid;place-items:center;background:#FFF1E6"><i style="grid-area:1/1;width:20.5vw;height:20.5vw;background:url(/tools/sample-landscape.svg) center / cover;-webkit-mask:${mask.replace(/"/g, "'")};mask:${mask.replace(/"/g, "'")}"></i>
+      <i style="grid-area:1/1;width:20.5vw;height:20.5vw;transform:rotate(9deg) scale(1.07);background:${url(line).replace(/"/g, "'")} center / contain no-repeat"></i></div>`;
+    document.body.append(d);
+  }, { wave, peaks, blob, line });
+  await p.waitForTimeout(500);
+  const png = (await p.screenshot()).toString('base64');
+  await writeFile('public/tools/shape.webp', Buffer.from(await p.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/webp', 0.9).split(',')[1];
+  }, png), 'base64'));
+  await p.setViewportSize({ width: 1200, height: 630 });
+  await p.screenshot({ path: 'public/og/shape-tool.jpg', type: 'jpeg', quality: 90 });
   await ctx.close();
 }
 

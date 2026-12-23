@@ -1,6 +1,5 @@
-// Gallery and Palettes pages, the Saved drawer and the What's new list.
+// Gallery and Palettes pages, and the Saved drawer.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { LATEST } from '@/data/changelog';
 import { GALLERY, type GalleryItem } from '@/data/gallery';
 import { PALETTES, type Palette } from '@/data/palettes';
 import { FAMILIES, styleById, type Family } from '@/data/styles';
@@ -8,7 +7,6 @@ import { wantsLightText } from '@/engine/color';
 import { drawPictures, type Pictures } from '@/engine/thumbs';
 import { LivePreview, reducedMotion } from './live-preview';
 import type { Design, SavedItem } from '@/state/design';
-import { Changes } from './changes';
 import { Icon } from './icon';
 import { btn, chip, focusRing, iconBtn } from '@/lib/ui';
 
@@ -211,24 +209,5 @@ export function SavedList({ items, onOpen, onDelete }: { items: SavedItem[]; onO
         </li>
       ))}
     </ul>
-  );
-}
-
-/* ---------- What's new (shown in a popover) ---------- */
-
-export const LATEST_VERSION = LATEST.version;
-
-/** What the newest release added. The page has the rest: what got better, and the releases before. */
-export function NewsList() {
-  return (
-    <article className="flex flex-col gap-2">
-      <header className="flex items-center gap-2 text-xs text-muted-foreground">
-        <span className="rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">{LATEST.version}</span>
-        <time dateTime={LATEST.date}>{new Date(`${LATEST.date}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
-      </header>
-      <h3 className="text-sm font-semibold">{LATEST.title}</h3>
-      <div className="text-[0.8125rem] leading-snug"><Changes items={LATEST.items.filter((i) => i.tag === 'new')} /></div>
-      <a href="/whats-new" target="_blank" className={`mt-1 self-start rounded-sm text-[0.8125rem] font-medium underline underline-offset-2 ${focusRing}`}>Every change, by tool</a>
-    </article>
   );
 }

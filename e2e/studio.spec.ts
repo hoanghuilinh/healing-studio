@@ -159,6 +159,9 @@ test("what's new: the dot goes once read", async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.reload();
   await expect(page.getByRole('button', { name: "What's new", exact: true })).toBeVisible();
+  // It used to be a page: its old address opens the list.
+  await page.goto('/tools/gradient?#news');
+  await expect(page.getByRole('region', { name: 'Release notes' })).toContainText(/New/);
 });
 
 test('Cmd/Ctrl+K finds a style and opens it, on any page', async ({ page }) => {

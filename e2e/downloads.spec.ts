@@ -15,6 +15,7 @@ const TOOLS: { tool: string; group?: string; size?: [number, number]; picture?: 
   { tool: 'shimmer', formats: ['CSS', 'Tailwind', 'AI guide'] },
   { tool: 'glass', formats: ['CSS', 'Tailwind', 'AI guide'] },
   { tool: 'loader', formats: ['SVG', 'HTML', 'React', 'GIF'] },
+  { tool: 'shape', formats: ['HTML', 'CSS', 'Tailwind', 'React', 'SVG', 'PNG', 'AI guide'] },
   { tool: 'pattern', group: 'Download as', formats: ['SVG tile', 'PNG tile', '1920×1080', '3840×2160'] },
 ];
 const PICTURES: Record<string, { mime: string; starts: string }> = {
@@ -72,7 +73,7 @@ for (const { tool, group = 'Format', size, picture, formats } of TOOLS) {
         const root = await page.evaluate((t) => { const d = new DOMParser().parseFromString(t, 'image/svg+xml'); return d.querySelector('parsererror') ? 'broken' : d.documentElement.localName; }, text);
         expect(root, what).toBe('svg');
       }
-      if (ext === 'css') expect(await page.evaluate((t) => { const s = new CSSStyleSheet(); s.replaceSync(t); return s.cssRules.length; }, text.replace(/@theme[^{]*/, ':root ')), what).toBeGreaterThan(0); // @theme is Tailwind's own
+      if (ext === 'css') expect(await page.evaluate((t) => { const s = new CSSStyleSheet(); s.replaceSync(t); return s.cssRules.length; }, text.replace(/@theme[^{]*/, ':root ').replace(/@utility /g, '.')), what).toBeGreaterThan(0); // @theme and @utility are Tailwind's own
     }
     expect(refused).toEqual([]);
   });

@@ -26,6 +26,9 @@ export function LazyPopover<More>({ trigger, open, onOpenChange, bring, children
   const load = useCallback(async () => { const [ui, more] = await Promise.all([popover(), bring?.()]); return { ui, more }; }, [bring]);
   const warm = useCallback(() => { load().catch(() => {}); }, [load]);
   useEffect(() => { const t = setTimeout(warm, 4000); return () => clearTimeout(t); }, [warm]);
+  // An address can open it too, without a press.
+  const early = open && !ready;
+  useEffect(() => { if (early) load().then(setReady, () => {}); }, [early, load]);
   if (!ready) {
     const first = async (e: MouseEvent<HTMLButtonElement>) => {
       const button = latest = e.currentTarget;

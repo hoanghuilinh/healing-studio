@@ -2,7 +2,7 @@
 // keys it had before tools existed (gs-draft-v1, gs-saved-v1...), so nobody loses their work.
 // Data read back always goes through a check, since it may be old, edited or from another version.
 
-export type ToolId = 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase' | 'logo-intro' | 'mockup';
+export type ToolId = 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shape' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase' | 'logo-intro' | 'mockup';
 
 /** The key a tool stores one kind of data under, e.g. toolKey('screenshot', 'draft') is gs-screenshot-draft-v1. */
 export const toolKey = (tool: ToolId, what: string, version = 1) => `gs-${tool}-${what}-v${version}`;
