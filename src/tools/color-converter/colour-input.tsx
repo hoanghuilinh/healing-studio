@@ -69,7 +69,7 @@ export function ColourInput({ label, value, shown = value, start = 'hex', commas
         {/* Two such fields beside each other need the room on a phone, where no browser has this button anyway. */}
         {pick && <span className={swatch ? 'contents max-sm:hidden side:hidden' : 'contents'}><EyeDropperButton onPick={(hex) => { take(hex); onDone?.(readAny(hex)!.colour); }} /></span>}
       </div>
-      {bad && <p id={id} role="alert" className="px-4 text-xs">This is not a colour. Try #3B5BFF, hsl(230 100% 62%), royalblue or blue-600.</p>}
+      {bad && <p id={id} role="alert" className="px-4 text-xs">This is not a color. Try #3B5BFF, hsl(230 100% 62%), royalblue or blue-600.</p>}
       {strong && found && !fits(found.colour, 'p3') && <p role="status" className="px-4 text-xs text-muted-foreground">{strong}</p>}
     </div>
   );

@@ -112,23 +112,23 @@ ${modes(p.roles.map((r) => `${r.id}: ${ref(r.light)}`), p.roles.map((r) => `${r.
 
 export function roleGuide(p: Palette): string {
   const has = (id: string) => p.roles.some((r) => r.id === id);
-  return `Pick a colour by what it does. Use these variables; do not use a step such as \`${p.scales[0].name}-600\` or a hex code directly.
+  return `Pick a color by what it does. Use these variables; do not use a step such as \`${p.scales[0].name}-600\` or a hex code directly.
 
 | Variable | Use it for |
 | --- | --- |
 ${p.roles.map((r) => `| \`var(--${r.id})\` | ${r.use} |`).join('\n')}
 
-- Text on a filled colour is always its \`on-\` partner: \`on-primary\` on \`primary\`, \`on-danger-soft\` on \`danger-soft\`.
+- Text on a filled color is always its \`on-\` partner: \`on-primary\` on \`primary\`, \`on-danger-soft\` on \`danger-soft\`.
 - One \`primary\` button per screen. The others use \`fill\` with \`ink\`.
-${has('accent') ? '- `accent` highlights; it never replaces `primary` on a button that does the main action.\n' : ''}- Status colours say what happened. Do not use them as decoration, and add a word or an icon: colour alone is not enough.
-- Dark mode is already in the variables. Do not write separate dark colours.
+${has('accent') ? '- `accent` highlights; it never replaces `primary` on a button that does the main action.\n' : ''}- Status colors say what happened. Do not use them as decoration, and add a word or an icon: color alone is not enough.
+- Dark mode is already in the variables. Do not write separate dark colors.
 `;
 }
 
 export function colourCode(set: Settings, format: ScaleFormat): string {
   if (format === 'guide') {
     const p = paletteOf(set);
-    return `# Colours\n\n${roleGuide(p)}\n## CSS\n\n\`\`\`css\n${roleCss(p, set.notation).trimEnd()}\n\`\`\`\n`;
+    return `# Colors\n\n${roleGuide(p)}\n## CSS\n\n\`\`\`css\n${roleCss(p, set.notation).trimEnd()}\n\`\`\`\n`;
   }
   if (set.roles && format !== 'svg') {
     const p = paletteOf(set);

@@ -96,4 +96,4 @@ export function coloursIn(source: string): { hex: string; name?: string }[] {
 }
 
 /** What to call a file that was pasted. */
-export const fileName = (text: string) => `colours.${/^\s*[{[]/.test(text) ? 'json' : /^\s*(<\?xml[^>]*>\s*)?<svg/i.test(text) ? 'svg' : /^\s*</.test(text) ? 'html' : 'css'}`;
+export const fileName = (text: string) => `colors.${/^\s*[{[]/.test(text) ? 'json' : /^\s*(<\?xml[^>]*>\s*)?<svg/i.test(text) ? 'svg' : /^\s*</.test(text) ? 'html' : 'css'}`;

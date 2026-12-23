@@ -46,8 +46,8 @@ async function PatternContent({ params }: { params: Promise<{ slug: string }> })
   // Textures are drawn dot by dot in the browser: there is no code to show for them.
   const tile = p.texture ? null : tileUrl({ id: p.id, ink, ground, clear: false, size: def.size, weight: def.weight, seed: 1 });
   const steps = [
-    `Open the ${name.toLowerCase()} in the tool, or start from one of the colours above.`,
-    `Choose the ${p.texture ? 'texture' : 'pattern'} colour and the background, or leave the background out to lay it over something else.`,
+    `Open the ${name.toLowerCase()} in the tool, or start from one of the colors above.`,
+    `Choose the ${p.texture ? 'texture' : 'pattern'} color and the background, or leave the background out to lay it over something else.`,
     `Set the size of the repeat and ${p.texture ? 'how strong it is' : 'how heavy the shapes are'}.`,
     p.texture ? 'Download the PNG tile, or a whole picture up to 3840×2160.' : 'Download the tile as SVG or PNG, a whole picture up to 3840×2160, or copy the CSS.',
   ];
@@ -64,7 +64,7 @@ async function PatternContent({ params }: { params: Promise<{ slug: string }> })
       others={othersOf(p.slug).map((o) => ({ cover: true, slug: o.slug, title: shortTitle(o.title), image: patternImage(o.slug) }))}
     >
       <section className="mt-14">
-        <h2 className="text-2xl font-semibold tracking-tight">In other colours</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">In other colors</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">
           {p.looks.slice(1).map(([a, b], i) => (
             <li key={a + b}>

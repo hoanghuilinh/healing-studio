@@ -88,11 +88,11 @@ test('contrast on a picture: the best place has air around it, the weakest layer
 /* ---------- the tool ---------- */
 
 const leave = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-const field = (page: Page, name: string) => page.getByRole('textbox', { name: `${name} colour, in any format` });
+const field = (page: Page, name: string) => page.getByRole('textbox', { name: `${name} color, in any format` });
 const score = (page: Page) => page.getByRole('main').getByRole('status').first();
 const kept = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 
-test('two colours: type, paste, swap, take a change that passes, copy the result', async ({ page, browserName }) => {
+test('two colors: type, paste, swap, take a change that passes, copy the result', async ({ page, browserName }) => {
   const errors = pageErrors(page);
   if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 1280, height: 860 });
@@ -103,7 +103,7 @@ test('two colours: type, paste, swap, take a change that passes, copy the result
   await expect(score(page)).toContainText(wcag('navy', '#FFC83D'));
   await expect(score(page)).toContainText('Good for any text');
   await page.waitForTimeout(450); // changes closer together than that are one step
-  await page.getByRole('button', { name: 'Swap the two colours' }).click();
+  await page.getByRole('button', { name: 'Swap the two colors' }).click();
   await expect(field(page, 'Background')).toHaveValue('rgb(0 0 128)'); // each field keeps its notation
   await page.getByRole('button', { name: /^Undo/ }).click();
   await expect(field(page, 'Background')).toHaveValue('rgb(255 200 61)');
@@ -114,7 +114,7 @@ test('two colours: type, paste, swap, take a change that passes, copy the result
   await expect(fix).toContainText('4.5');
   await fix.click();
   await expect(score(page)).toContainText('Good for text');
-  await expect(page.getByText('It passes. How far each colour can go')).toBeVisible();
+  await expect(page.getByText('It passes. How far each color can go')).toBeVisible();
   await page.getByRole('button', { name: 'Strictest 7:1' }).click();
   await expect(page.getByText('Smallest change first')).toBeVisible();
   await page.getByRole('button', { name: 'APCA', exact: true }).click();
@@ -163,7 +163,7 @@ test('a palette: paste it, open a pair, put it back changed, copy the table; the
   const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'CSV' }).click()]);
   expect((await readFile(await csv.path(), 'utf8')).split('\n')).toHaveLength(7);
 
-  const add = page.getByRole('textbox', { name: 'Add a colour, or paste many' });
+  const add = page.getByRole('textbox', { name: 'Add a color, or paste many' });
   await add.fill('tomato');
   await add.press('Enter');
   await expect(score(page)).toContainText('of 12');
@@ -221,7 +221,7 @@ test('on a picture: the weakest layer that is enough, in the CSS and in the file
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('white');
 });
 
-test('other tools open their colours in it', async ({ page }) => {
+test('other tools open their colors in it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/tools/color-scale');
   await page.getByRole('link', { name: 'Check every pair' }).click();
@@ -231,7 +231,7 @@ test('other tools open their colours in it', async ({ page }) => {
   await page.getByRole('link', { name: 'Check the contrast' }).click();
   await expect(score(page)).toContainText('pairs reach');
   await page.goto('/tools/color-converter#c=C2185B');
-  await page.getByRole('link', { name: 'Check it with other colours' }).click();
+  await page.getByRole('link', { name: 'Check it with other colors' }).click();
   await expect(field(page, 'Background')).toHaveValue('#C2185B');
   await expect(field(page, 'Text')).toHaveValue('#FFFFFF');
 });

@@ -153,7 +153,7 @@ export function CssGradientTool() {
   const flat: Gradient = { ...g, shape: 'linear', angle: 90 };
   const coloursPanel = (
     <div className="flex flex-col gap-5">
-      <h2 className={title}>Colours</h2>
+      <h2 className={title}>Colors</h2>
       <ColourList g={g} onStops={onStops} onEdit={edit} />
       <Group title="Between them">
         <div className="flex flex-col gap-2" role="group" aria-label="Between them">
@@ -167,14 +167,14 @@ export function CssGradientTool() {
           ))}
         </div>
       </Group>
-      <Check checked={g.soft} onChange={(soft) => change({ soft })} title="Soft ends">Colours come and go slowly, so that no edge shows where a blend begins.</Check>
+      <Check checked={g.soft} onChange={(soft) => change({ soft })} title="Soft ends">Colors come and go slowly, so that no edge shows where a blend begins.</Check>
     </div>
   );
 
   const centre = (
     <>
-      <Slider label="Centre, across" value={g.x / 100} defaultValue={0.5} onChange={(v) => change({ x: Math.round(v * 100) })} />
-      <Slider label="Centre, down" value={g.y / 100} defaultValue={0.5} onChange={(v) => change({ y: Math.round(v * 100) })} />
+      <Slider label="Center, across" value={g.x / 100} defaultValue={0.5} onChange={(v) => change({ x: Math.round(v * 100) })} />
+      <Slider label="Center, down" value={g.y / 100} defaultValue={0.5} onChange={(v) => change({ y: Math.round(v * 100) })} />
     </>
   );
   const shapePanel = (
@@ -198,7 +198,7 @@ export function CssGradientTool() {
       {g.shape === 'radial' && <Check checked={g.circle} onChange={(circle) => change({ circle })} title="A true circle">Otherwise it takes the shape of its box: wide in a wide one.</Check>}
       {g.shape === 'conic' && !isClosed(g) && (
         <div className="flex flex-col items-start gap-2">
-          <p className="text-xs text-muted-foreground">It ends in another colour than it starts with, so a hard line runs from the centre to the edge.</p>
+          <p className="text-xs text-muted-foreground">It ends in another color than it starts with, so a hard line runs from the center to the edge.</p>
           <button type="button" className={btn} onClick={() => onStops(closed(g))}>Close the circle</button>
         </div>
       )}
@@ -253,7 +253,7 @@ export function CssGradientTool() {
       <h2 className={title}>Border</h2>
       {range('Width', 'line', LINE)}
       {range('Corners', 'radius', RADIUS)}
-      <Check checked={set.hollow} onChange={(hollow) => update({ hollow })} title="See-through inside">What is behind shows through. Otherwise the inside has a colour of its own.</Check>
+      <Check checked={set.hollow} onChange={(hollow) => update({ hollow })} title="See-through inside">What is behind shows through. Otherwise the inside has a color of its own.</Check>
     </div>
   );
 
@@ -284,7 +284,7 @@ export function CssGradientTool() {
         }
         left={{ id: 'ready', label: 'Gradients', node: readyPanel }}
         right={[
-          { id: 'colours', label: 'Colours', node: coloursPanel },
+          { id: 'colours', label: 'Colors', node: coloursPanel },
           { id: 'shape', label: 'Shape', node: shapePanel },
           use === 'border' ? { id: 'words', label: 'Border', node: borderPanel } : { id: 'words', label: 'Words', node: wordsPanel },
           { id: 'export', label: 'Export', node: exportPanel },

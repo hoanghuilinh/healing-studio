@@ -45,7 +45,7 @@ export function kitCode(kit: Kit, format: KitFormat): string {
   if (format === 'sounds') return kit.sound ? soundCode(kit.sound, 'script') : '';
   const p = paletteOf(kit.colour), { notation } = kit.colour;
   if (format === 'css') {
-    return `/* Colours */
+    return `/* Colors */
 ${roleCss(p, notation, kit.dark)}
 ${kit.type ? `/* Type: ${storyOf(kit.type)} */
 ${typeCss(kit.type)}
@@ -61,7 +61,7 @@ ${classes(kit, asClass)}`;
   if (format === 'tailwind') {
     return `@import "tailwindcss";
 ${kit.dark === 'class' ? '@custom-variant dark (&:where(.dark, .dark *));\n' : ''}
-/* Colours */
+/* Colors */
 ${roleTailwind(p, notation, kit.dark)}
 ${kit.type ? `/* Type: ${storyOf(kit.type)} */
 ${typeTheme(kit.type)}
@@ -78,18 +78,18 @@ ${classes(kit, asUtility)}`;
   }
   return `# Design kit
 
-The look of this project: colours,${kit.type ? ' type,' : ''} shadows, corners and motion. The values live in \`design-kit.css\` (or \`design-kit.tailwind.css\` for Tailwind 4). Use the variables and do not add new values.
+The look of this project: colors,${kit.type ? ' type,' : ''} shadows, corners and motion. The values live in \`design-kit.css\` (or \`design-kit.tailwind.css\` for Tailwind 4). Use the variables and do not add new values.
 
 With Tailwind, drop \`var(--…)\` and use the class: \`bg-primary text-on-primary\`, \`text-ink-quiet\`, \`border-line\`,${kit.type ? ' \`text-xl\`,' : ''} \`shadow-lg\`, \`rounded-md\`, \`ease-enter duration-enter\`.
-With shadcn/ui, \`design-kit.shadcn.css\` has the same colours under its names: \`page\` is \`background\`, \`surface\` is \`card\`, \`ink\` is \`foreground\`, \`fill\` is \`muted\` and \`accent\`, \`line\` is \`border\`, \`danger\` is \`destructive\`.
+With shadcn/ui, \`design-kit.shadcn.css\` has the same colors under its names: \`page\` is \`background\`, \`surface\` is \`card\`, \`ink\` is \`foreground\`, \`fill\` is \`muted\` and \`accent\`, \`line\` is \`border\`, \`danger\` is \`destructive\`.
 With daisyUI 5, \`design-kit.daisyui.css\` is the theme: \`page\` is \`base-200\`, \`surface\` is \`base-100\`, \`line\` is \`base-300\`, \`ink\` is \`base-content\`, \`danger\` is \`error\`.
-With Bootstrap 5.3, \`design-kit.bootstrap.css\` goes after its own file: use its classes and \`--bs-\` variables. For text on a filled colour take \`text-bg-primary\`, not \`bg-primary text-white\`.
+With Bootstrap 5.3, \`design-kit.bootstrap.css\` goes after its own file: use its classes and \`--bs-\` variables. For text on a filled color take \`text-bg-primary\`, not \`bg-primary text-white\`.
 With Material UI, \`design-kit.mui.ts\` is the theme: \`page\` is \`background.default\`, \`surface\` is \`background.paper\`, \`line\` is \`divider\`, \`ink\` is \`text.primary\`, \`danger\` is \`error\`. In \`sx\`, write these names, not hex codes.
-With Mantine, \`design-kit.mantine.ts\` is the theme: the main colour is \`brand\`, \`danger\` is \`red\`, \`success\` is \`green\`, \`warning\` is \`yellow\`, \`info\` is \`blue\`, and quiet text is \`dimmed\`.
+With Mantine, \`design-kit.mantine.ts\` is the theme: the main color is \`brand\`, \`danger\` is \`red\`, \`success\` is \`green\`, \`warning\` is \`yellow\`, \`info\` is \`blue\`, and quiet text is \`dimmed\`.
 
 Dark mode ${kit.dark === 'class' ? 'is on when the `dark` class is on the `html` element.' : 'follows the system.'}
 
-## Colours
+## Colors
 
 ${roleGuide(p)}
 ${kit.type ? `## Type
@@ -114,14 +114,14 @@ ${shadowGuide(kit.shadow)}
 ${easingGuide(kit.motion)}
 ## Waiting
 
-- Show the loader from \`loader.html\` (or \`loader.tsx\` in React) when a wait is likely to pass half a second. It takes the text colour around it.
+- Show the loader from \`loader.html\` (or \`loader.tsx\` in React) when a wait is likely to pass half a second. It takes the text color around it.
 - In a button, make it 18px beside the label, keep the width of the button, and say what is happening: “Saving”.
 - When you know how far along it is, show a progress bar instead. When you know the shape of what is coming, show a skeleton: the class \`skeleton\` on empty shapes the size of what will take their place, inside an area with \`aria-busy="true"\`.
 ${kit.glass ? `
 ## Glass
 
 - The class \`glass\` is for bars, menus and players that float over pictures. Never on cards in a list, and never glass on glass.
-- Text on it takes \`var(--glass-text)\`: at this fill (${kit.glass.fill}%) it reads over any picture. No quieter colour does.
+- Text on it takes \`var(--glass-text)\`: at this fill (${kit.glass.fill}%) it reads over any picture. No quieter color does.
 - Keep the \`@supports\` and \`prefers-reduced-transparency\` parts, and do not animate the blur.
 ` : ''}${kit.sound ? `
 ## Sounds

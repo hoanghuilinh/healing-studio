@@ -22,10 +22,10 @@ export function ColourField({ label, hex, onChange, disabled }: { label: string;
   return (
     <LazyPopover
       bring={picker} open={open} onOpenChange={(o) => { setOpen(o); setRecent(o ? loadRecent() : addRecent(loadRecent(), hex)); }}
-      side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour"
+      side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit color"
       trigger={{ disabled, className: `flex h-11 items-center gap-2.5 rounded-full bg-muted pr-4 pl-1.5 text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-40 ${focusRing}`, children: <>
         <span className="size-8 rounded-full shadow-[inset_0_0_0_1px_rgb(127_127_127/0.4)]" style={{ background: hex }} />
-        <span>{label}<span className="sr-only"> colour</span></span>
+        <span>{label}<span className="sr-only"> color</span></span>
         <span className="ml-auto font-mono text-xs text-muted-foreground">{hex}</span>
       </> }}
     >
@@ -45,7 +45,7 @@ export function ToKit({ query, children }: { query?: string; children: ReactNode
 }
 
 /** Under Export, in the tools whose work the design kit takes. */
-export function InKit({ part, what, rest = 'colours, type, shadows and motion' }: { part?: string; what: string; rest?: string }) {
+export function InKit({ part, what, rest = 'colors, type, shadows and motion' }: { part?: string; what: string; rest?: string }) {
   return <ToKit query={part && `yours=${part}`}>puts {what} in one file with your {rest}.</ToKit>;
 }
 

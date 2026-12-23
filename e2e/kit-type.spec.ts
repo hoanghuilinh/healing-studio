@@ -36,7 +36,7 @@ test('design kit: the same rules for text as in the files of Type scale', () => 
   expect(kitCode(kit({}), 'tailwind').match(/@import "tailwindcss"/g)).toHaveLength(1);
   const guide = kitCode(kit({}), 'guide');
   expect(guide).toContain('| `--text-6xl` |'.replace('6xl', nameOf(own.up)));
-  expect(guide.indexOf('## Colours')).toBeLessThan(guide.indexOf('## Type'));
+  expect(guide.indexOf('## Colors')).toBeLessThan(guide.indexOf('## Type'));
   expect(guide.indexOf('## Type')).toBeLessThan(guide.indexOf('## Shadows'));
 });
 
@@ -55,7 +55,7 @@ test('design kit: comes from Type scale by its link, shows in the sample, and go
   await page.getByRole('main').getByRole('link', { name: 'Design kit', exact: true }).first().click();
   await expect(page).toHaveURL(/\/tools\/design-kit$/);
   await expect(chip(page, 'Type', 'Yours')).toHaveAttribute('aria-pressed', 'true');
-  await expect(chip(page, 'Colours', 'Green')).toHaveAttribute('aria-pressed', 'true'); // the rest of the kit is as it was
+  await expect(chip(page, 'Colors', 'Green')).toHaveAttribute('aria-pressed', 'true'); // the rest of the kit is as it was
   await expect(code).toContainText('--font-heading: ui-serif');
 
   // The sample is a small screen: each size is what a page as wide would show.
@@ -94,7 +94,7 @@ test('design kit: a font that is not on this device is said, and every tool lead
   await chip(page, 'Type', 'Article').click();
   await expect(page.getByText('is not on this device')).toHaveCount(0);
 
-  for (const [tool, part, group] of [['color-scale', 'colour', 'Colours'], ['shadow', 'shadow', 'Shadows'], ['easing', 'motion', 'Motion'], ['loader', 'loader', 'Loader'], ['ui-sounds', 'sound', 'Sounds'], ['glass', 'glass', 'Glass'], ['type-scale', 'type', 'Type']] as const) {
+  for (const [tool, part, group] of [['color-scale', 'colour', 'Colors'], ['shadow', 'shadow', 'Shadows'], ['easing', 'motion', 'Motion'], ['loader', 'loader', 'Loader'], ['ui-sounds', 'sound', 'Sounds'], ['glass', 'glass', 'Glass'], ['type-scale', 'type', 'Type']] as const) {
     await page.goto(`/tools/${tool}`);
     const link = page.getByRole('main').getByRole('link', { name: 'Design kit', exact: true }).first();
     await expect(link, tool).toHaveAttribute('href', `/tools/design-kit?yours=${part}`);

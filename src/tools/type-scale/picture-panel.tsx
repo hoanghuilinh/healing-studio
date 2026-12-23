@@ -58,7 +58,7 @@ export function PicturePanel({ set, families: { text, heading }, tone, onTone }:
   };
   return (
     <>
-      <Chips label="Colours of the picture" value={tone} options={TONES} onChange={onTone} />
+      <Chips label="Colors of the picture" value={tone} options={TONES} onChange={onTone} />
       {failed ? <p role="alert" className="text-xs">{failed}</p>
         /* A picture, not a canvas: it can be saved by holding it, and it is smooth at this size. */
         : <img src={shown?.url} width={shown?.w ?? 1600} height={shown?.h ?? 1200} alt={shown ? 'The scale as a picture: every size with its name and your words' : ''} className="h-auto w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />}

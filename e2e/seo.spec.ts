@@ -41,7 +41,7 @@ test('How to make it: four steps true to each style, and every example picture e
       // No gaps left by an empty list (the old "Fine-tune  and grain").
       expect(step, slug).not.toMatch(/ {2}|Fine-tune (and|on)\b| and [a-z]+ and /);
     }
-    expect(steps[1], slug).toContain(`up to ${words[maxColours({ style: s.id })]} colours`);
+    expect(steps[1], slug).toContain(`up to ${words[maxColours({ style: s.id })]} colors`);
     if (pro.includes(s.id)) {
       expect(steps[2], slug).toContain('Finish: Soften');
       expect(steps[3], slug).toContain('16-bit');
@@ -56,7 +56,7 @@ test('How to make it: four steps true to each style, and every example picture e
 
 test('home page groups: every tool is in one, and a link to a group stays on the page', async ({ page }) => {
   await page.goto('/#colour');
-  await expect(page.getByRole('heading', { level: 2, name: 'Colour', exact: true })).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 2, name: 'Color', exact: true })).toBeInViewport();
   await expect(page).toHaveURL(/\/#colour$/);
   for (const name of ['Gradients and backgrounds', 'Screenshots and pictures', 'Interface and motion', 'Logo and icons', 'Video']) {
     await expect(page.getByRole('region', { name }).getByRole('listitem').first()).toBeVisible();
@@ -130,7 +130,7 @@ test('home page lists the tools and is in the sitemap', async ({ page, request }
   await expect(page.getByRole('link', { name: /Image effects/ })).toHaveAttribute('href', '/tools/image-effects');
   await expect(page.getByRole('link', { name: /Image palette/ })).toHaveAttribute('href', '/tools/image-palette');
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/image-palette<\/loc>/);
-  await expect(page.getByRole('link', { name: /Colour scales/ })).toHaveAttribute('href', '/tools/color-scale');
+  await expect(page.getByRole('link', { name: /Color scales/ })).toHaveAttribute('href', '/tools/color-scale');
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/color-scale<\/loc>/);
   await expect(page.getByRole('link', { name: /Wallpapers/ })).toHaveAttribute('href', '/tools/wallpaper');
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/wallpaper<\/loc>/);

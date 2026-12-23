@@ -207,8 +207,8 @@ if (!only.length || only.includes('tools')) {
   await shot.goto(`${BASE}/tools/logo-grid`);
   await shot.locator('input[type=file]').setInputFiles({ name: 'healing-studio.svg', mimeType: 'image/svg+xml', buffer: logo });
   await shot.getByRole('checkbox', { name: /^Golden spiral/ }).check();
-  await shot.getByRole('group', { name: 'PNG size' }).getByRole('button', { name: '1024px' }).click();
   await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'PNG' }).click();
+  await shot.getByRole('group', { name: 'PNG size' }).getByRole('button', { name: '1024px' }).click();
   const gridPng = 'public/tools/.grid.png';
   const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
   await dl.saveAs(gridPng);
@@ -366,7 +366,7 @@ if (!only.length || only.includes('tools') || only.includes('image-effects')) {
   await shot.getByRole('button', { name: 'Night and pink' }).click();
   // Duotone and a light colour split only: grain and halftone dots do not compress (over 500 kB),
   // and this picture is shown on the home page and as the tool's poster.
-  await shot.getByRole('slider', { name: 'Colour split' }).focus();
+  await shot.getByRole('slider', { name: 'Color split' }).focus();
   await shot.keyboard.press('Shift+ArrowRight');
   await shot.getByRole('slider', { name: 'Grain' }).focus();
   await shot.keyboard.press('Home');
@@ -482,8 +482,8 @@ if (!only.length || only.includes('tools') || only.includes('color-converter')) 
   }, colour);
 
   await p.goto(`${BASE}/tools/color-converter`);
-  await p.getByRole('list', { name: 'This colour in every format' }).waitFor();
-  const formats = await p.getByRole('list', { name: 'This colour in every format' }).getByRole('button').evaluateAll((all) => all.map((b) => [...b.children].slice(0, 2).map((s) => s.textContent.replace(/^Copy /, ''))));
+  await p.getByRole('list', { name: 'This color in every format' }).waitFor();
+  const formats = await p.getByRole('list', { name: 'This color in every format' }).getByRole('button').evaluateAll((all) => all.map((b) => [...b.children].slice(0, 2).map((s) => s.textContent.replace(/^Copy /, ''))));
   const rows = ['HEX', 'RGB', 'HSL', 'OKLCH'].map((word) => formats.find(([name]) => name === word));
   await lay({ colour: rows[0][1], ink: await inkOn(rows[0][1]), rows });
   await p.screenshot({ path: 'public/og/color-converter-tool.jpg', type: 'jpeg', quality: 90 });
@@ -832,7 +832,7 @@ if (!only.length || only.includes('tools') || only.includes('palette-pages')) {
   const { palettes } = await p.evaluate(() => window.captureIcons);
   for (const slug of palettes) for (let at = 0; at < 4; at++) {
     await p.goto(`${BASE}/tools/image-palette?template=${slug}&look=${at}`);
-    await p.getByRole('list', { name: 'Colours' }).getByRole('button').first().waitFor();
+    await p.getByRole('list', { name: 'Colors' }).getByRole('button').first().waitFor();
     // The page's own code lists these: copy them there when they change.
     if (!at) console.log(slug, (await p.locator('.stage-ring-label em').allTextContents()).map((h) => `'${h}'`).join(', '));
     await p.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'PNG' }).click();

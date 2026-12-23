@@ -115,7 +115,7 @@ export function PatternTool() {
         <ColourField label="Background" hex={set.ground} onChange={(ground) => update({ ground })} disabled={set.clear} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button className={btn} onClick={() => update({ ink: set.ground, ground: set.ink })} disabled={set.clear}>Swap colours</button>
+        <button className={btn} onClick={() => update({ ink: set.ground, ground: set.ink })} disabled={set.clear}>Swap colors</button>
         {def.random && <button className={btn} onClick={() => update({ seed: (set.seed * 7 + 13) % 1_000_000 })}><Icon name="shuffle" />New arrangement</button>}
       </div>
       <label className="flex items-center gap-2.5 text-[0.8125rem]">

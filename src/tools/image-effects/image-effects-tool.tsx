@@ -170,11 +170,11 @@ export function ImageEffectsTool() {
 
   const colourPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Colour</h2>
-      <Chips label="Colour effect" value={fx.colour} onChange={(colour) => update({ colour })}
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Color</h2>
+      <Chips label="Color effect" value={fx.colour} onChange={(colour) => update({ colour })}
         options={[{ id: 'none', label: 'None' }, { id: 'duotone', label: 'Duotone' }, { id: 'map', label: 'Gradient map' }]} />
       {fx.colour === 'duotone' && (
-        <ul className="grid grid-cols-2 gap-2.5" aria-label="Duotone colours">
+        <ul className="grid grid-cols-2 gap-2.5" aria-label="Duotone colors">
           {DUOTONES.map((d) => (
             <li key={d.id}>
               <button className={tile(fx.duo === d.id)}
@@ -229,20 +229,20 @@ export function ImageEffectsTool() {
         <div className="flex flex-col gap-2">
           {fx.ownMap.map((h, i, all) => (
             <div key={i} className="flex items-center gap-1 [&>button:first-child]:flex-1">
-              <ColourField label={`Colour ${i + 1}`} hex={h} onChange={(v) => update({ ownMap: all.map((x, k) => (k === i ? v : x)) })} />
+              <ColourField label={`Color ${i + 1}`} hex={h} onChange={(v) => update({ ownMap: all.map((x, k) => (k === i ? v : x)) })} />
               <button className={iconBtn} disabled={all.length <= 2} onClick={(e) => {
                 // The button goes with its colour: the focus moves on to the one that adds a colour.
                 const add = e.currentTarget.parentElement?.parentElement?.querySelector<HTMLElement>('[data-add]');
                 update({ ownMap: all.filter((_, k) => k !== i) });
                 setTimeout(() => add?.focus());
-              }} aria-label={`Remove colour ${i + 1}`} title="Remove"><Icon name="xmark" /></button>
+              }} aria-label={`Remove color ${i + 1}`} title="Remove"><Icon name="xmark" /></button>
             </div>
           ))}
-          <button data-add className={`${btn} self-start`} disabled={fx.ownMap.length >= MAX_MAP} onClick={() => update({ ownMap: [...fx.ownMap!, '#FFFFFF'] })}><Icon name="plus" />Add a colour</button>
-          <p className="text-xs text-muted-foreground">Darker colours go to the shadows, lighter ones to the highlights, in any order you add them.</p>
+          <button data-add className={`${btn} self-start`} disabled={fx.ownMap.length >= MAX_MAP} onClick={() => update({ ownMap: [...fx.ownMap!, '#FFFFFF'] })}><Icon name="plus" />Add a color</button>
+          <p className="text-xs text-muted-foreground">Darker colors go to the shadows, lighter ones to the highlights, in any order you add them.</p>
         </div>
       )}
-      {fx.colour === 'none' && <p className="text-xs text-muted-foreground">The picture keeps its own colours.</p>}
+      {fx.colour === 'none' && <p className="text-xs text-muted-foreground">The picture keeps its own colors.</p>}
     </div>
   );
 
@@ -261,7 +261,7 @@ export function ImageEffectsTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Texture</h2>
       <Slider label="Blur" value={fx.blur / 100} defaultValue={0} onChange={(v) => update({ blur: Math.round(v * 100) })} />
-      <Slider label="Colour split" value={fx.chroma / 100} defaultValue={0} onChange={(v) => update({ chroma: Math.round(v * 100) })} />
+      <Slider label="Color split" value={fx.chroma / 100} defaultValue={0} onChange={(v) => update({ chroma: Math.round(v * 100) })} />
       <Slider label="Halftone" value={fx.halftone / 100} defaultValue={0} onChange={(v) => update({ halftone: Math.round(v * 100) })} />
       <Slider label="Grain" value={fx.grain / 100} defaultValue={0.25} onChange={(v) => update({ grain: Math.round(v * 100) })} />
     </div>
@@ -301,7 +301,7 @@ export function ImageEffectsTool() {
             </div>
           </>
         }
-        left={{ id: 'colour', label: 'Colour', node: colourPanel }}
+        left={{ id: 'colour', label: 'Color', node: colourPanel }}
         right={[
           { id: 'picture', label: 'Picture', node: picturePanel },
           { id: 'texture', label: 'Texture', node: texturePanel },

@@ -20,16 +20,16 @@ export const metadata = pageMetadata({
 const STEPS = [
   'Drop your logo on the page, paste it with Cmd/Ctrl+V, or press Choose logo. SVG works best.',
   'Tick the guides you want: golden circles, the golden spiral, a square grid, diagonals, icon keylines or thirds.',
-  'Set the line colour, weight and opacity, and the size of your logo on the grid.',
+  'Set the line color, weight and opacity, and the size of your logo on the grid.',
   'Download an SVG with every guide as a vector, or a PNG up to 4096 pixels.',
 ];
 
 const FAQ = [
   { q: 'What is a logo grid?', a: 'A set of construction lines, often circles sized by the golden ratio, that shows how a logo is built. Designers use it to refine a mark and to present it in a case study.' },
-  { q: 'Can I edit the grid in Figma or Illustrator?', a: 'Yes. The SVG keeps every circle and line as a vector, with your logo placed inside, so you can move, recolour or delete parts.' },
+  { q: 'Can I edit the grid in Figma or Illustrator?', a: 'Yes. The SVG keeps every circle and line as a vector, with your logo placed inside, so you can move, recolor or delete parts.' },
   { q: 'Is my logo uploaded?', a: 'No. It is read and drawn in your browser and never leaves your device. SVG files are cleaned of scripts and outside links first.' },
   { q: 'What are icon keylines?', a: 'Shapes that keep app icons balanced: a circle, a square and portrait and landscape rectangles inside a padded square. Fit your icon\u2019s main form to one of them.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
+  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function LogoGridPage() {

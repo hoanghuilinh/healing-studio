@@ -4,10 +4,10 @@ import { TOOLS } from '../src/data/tools';
 
 const PATHS = TOOLS.map((t) => t.href).filter((h) => h.startsWith('/tools/'));
 
-test.describe('Windows contrast themes (forced colours)', () => {
+test.describe('Windows contrast themes (forced colors)', () => {
   test.use({ contextOptions: { forcedColors: 'active', reducedMotion: 'reduce' } });
 
-  test('every tool shows what is chosen, where a slider stands and the colours people work with', async ({ page }) => {
+  test('every tool shows what is chosen, where a slider stands and the colors people work with', async ({ page }) => {
     test.slow();
     for (const path of PATHS) {
       await page.goto(path);
@@ -21,14 +21,14 @@ test.describe('Windows contrast themes (forced colours)', () => {
           if (off.some((o) => back(o) === back(on))) out.push(`chosen looks like the rest: ${name(on)}`);
         }
         for (const t of document.querySelectorAll('[data-slot="slider-track"]')) if (getComputedStyle(t).outlineStyle !== 'solid') out.push('a slider without a track');
-        for (const el of document.querySelectorAll<HTMLElement>('[style*="background"]')) if (getComputedStyle(el).forcedColorAdjust !== 'none') out.push(`a colour painted over: ${name(el)}`);
+        for (const el of document.querySelectorAll<HTMLElement>('[style*="background"]')) if (getComputedStyle(el).forcedColorAdjust !== 'none') out.push(`a color painted over: ${name(el)}`);
         return out;
       });
       expect(faults, path).toEqual([]);
     }
   });
 
-  test('gradient: menus have an edge, the hue slider its colours, and a chosen size stands out', async ({ page }) => {
+  test('gradient: menus have an edge, the hue slider its colors, and a chosen size stands out', async ({ page }) => {
     await page.goto('/tools/gradient');
     const ring = page.getByRole('button', { name: /^Moon white/ }).first();
     await expect(ring).toHaveCSS('background-color', 'rgb(234, 244, 252)');
@@ -47,7 +47,7 @@ test.describe('Windows contrast themes (forced colours)', () => {
     expect(chosen).toBe(true);
   });
 
-  test('words on a picture keep their colour, and the name of the page is no chosen button', async ({ page }) => {
+  test('words on a picture keep their color, and the name of the page is no chosen button', async ({ page }) => {
     await page.goto('/tools/contrast-checker#picture');
     const words = page.getByRole('button', { name: /Drag or use the arrow keys/ });
     await expect(words).toHaveCSS('color', 'rgb(255, 255, 255)');

@@ -25,7 +25,7 @@ export function PaletteCanvas({ tones, rows, goal, onOpen }: PaletteProps) {
   const pairs = rows.flat().filter((c) => c), good = pairs.filter((c) => c!.ok).length;
   if (tones.length < 2) return (
     <div className="grid min-h-0 flex-1 place-content-center gap-1 rounded-xl border border-dashed border-border p-6 text-center">
-      <p className="text-sm font-medium">{tones.length ? 'One colour more, and there is a pair to check.' : 'Paste your colours here.'}</p>
+      <p className="text-sm font-medium">{tones.length ? 'One color more, and there is a pair to check.' : 'Paste your colors here.'}</p>
       <p className="text-xs text-muted-foreground">A list, CSS variables, a Tailwind theme or design tokens.</p>
     </div>
   );
@@ -37,7 +37,7 @@ export function PaletteCanvas({ tones, rows, goal, onOpen }: PaletteProps) {
       </p>
       <div tabIndex={0} role="region" aria-label="Every pair" className={`min-h-0 flex-1 overflow-auto rounded-xl border border-[rgb(127_127_127/0.35)] ${focusRing}`}>
         <table className="h-full w-full table-fixed border-separate border-spacing-1 text-xs" style={{ minWidth: `${6 + tones.length * 4.25}rem` }}>
-          <caption className="sr-only">The contrast of every pair of colours: a row for each text, a column for each background</caption>
+          <caption className="sr-only">The contrast of every pair of colors: a row for each text, a column for each background</caption>
           <thead>
             <tr className="h-8">
               <th scope="col" className="sticky top-0 left-0 z-20 w-24 bg-background px-2 text-left font-normal text-muted-foreground">Text, on:</th>
@@ -64,7 +64,7 @@ export function PaletteCanvas({ tones, rows, goal, onOpen }: PaletteProps) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground max-lg:hidden">The filled ones pass, in the colours of the pair. Press one to see it large, or to change it until it does.</p>
+      <p className="text-xs text-muted-foreground max-lg:hidden">The filled ones pass, in the colors of the pair. Press one to see it large, or to change it until it does.</p>
     </>
   );
 }
@@ -80,13 +80,13 @@ export function PalettePanel({ palette, tones, onPalette, onText }: { palette: N
       <div className="flex flex-col gap-2">
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim() && onText(text, false)) setText(''); }}>
           <label className="flex h-11 min-w-0 flex-1 items-center rounded-full bg-muted px-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
-            <span className="sr-only">Add a colour, or paste many</span>
+            <span className="sr-only">Add a color, or paste many</span>
             <input className="w-full min-w-0 bg-transparent font-mono text-sm outline-none" value={text} placeholder="#3B5BFF, navy" spellCheck={false} autoCapitalize="none" autoCorrect="off" autoComplete="off" onChange={(e) => setText(e.target.value)}
               onPaste={(e) => { if (!text && onText(e.clipboardData.getData('text'), true)) e.preventDefault(); }} />
           </label>
           <button className={`${iconBtn} border border-border`} aria-label="Add" title="Add" disabled={!text.trim() || palette.length >= MAX_COLOURS}><Icon name="plus" /></button>
         </form>
-        <p className="text-xs text-muted-foreground">Or paste a list, CSS variables, a Tailwind theme or design tokens: the first {MAX_COLOURS} colours are read out of it.</p>
+        <p className="text-xs text-muted-foreground">Or paste a list, CSS variables, a Tailwind theme or design tokens: the first {MAX_COLOURS} colors are read out of it.</p>
       </div>
       <ul className="flex flex-col gap-1.5">
         {tones.map((t, i) => (

@@ -110,7 +110,7 @@ ${glassCode(s, 'css')}\`\`\`
 ## Where it belongs
 
 - On things that float over content: a navigation bar, a menu, a player, a panel over a picture.
-- Not on cards in a plain list. With nothing behind it, glass is only a grey box that costs more to draw.
+- Not on cards in a plain list. With nothing behind it, glass is only a gray box that costs more to draw.
 - Never glass on glass. A button on a glass panel gets a plain fill.
 - Keep it to a few surfaces at a time, and do not animate the blur: both slow down phones.
 
@@ -119,7 +119,7 @@ ${glassCode(s, 'css')}\`\`\`
 - Text takes \`var(--glass-text)\`. ${safe
     ? `Its contrast is at least ${ratioText(Math.min(l.ratio, d.ratio))} whatever is behind, so any picture is fine.`
     : `At this fill (${s.fill}%) its contrast can fall to ${ratioText(Math.min(l.ratio, d.ratio))} on some pictures. Use it for icons and large shapes, or raise the fill to ${Math.max(l.need, d.need)}% before you put small text on it.`}
-- No grey text on glass: there is no room left in the contrast.
+- No gray text on glass: there is no room left in the contrast.
 
 ## Do not remove
 

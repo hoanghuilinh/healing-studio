@@ -27,7 +27,7 @@ const FAQ = [
   { q: 'Which formats can I export?', a: 'MP4 (H.264 where your browser has it) and WebM at 30 fps, drawn frame by frame so no frame is ever dropped, or a looping GIF at 15 fps for README files, docs and email.' },
   { q: 'How long does exporting take?', a: 'Usually less than the length of the video. Browsers without WebCodecs record in real time instead, which takes as long as the video.' },
   { q: 'Are my pictures uploaded?', a: 'No. Everything is drawn in your browser and your pictures never leave your device. Only the scene settings are kept, on this device.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
+  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ShowcaseVideoPage() {

@@ -216,7 +216,7 @@ ${marks(bright ? '' : '[data-bs-theme=dark] ', '#000000')}.accordion { --bs-acco
 .form-range:focus::-webkit-slider-thumb { box-shadow: var(--ring); }
 .form-range:focus::-moz-range-thumb { box-shadow: var(--ring); }
 
-/* Colours on text, and tables. */
+/* Colors on text, and tables. */
 .blockquote-footer { color: var(--bs-secondary-color); }
 .text-primary { color: rgba(var(--bs-link-color-rgb), var(--bs-text-opacity)) !important; }
 ${each((c) => `.link-${c}, .link-${c}:hover, .link-${c}:focus { --as-link: var(--bs-${c === 'primary' ? 'link-color' : c}-rgb); }`)}

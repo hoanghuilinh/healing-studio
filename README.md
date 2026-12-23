@@ -1,6 +1,6 @@
 # Healing Studio
 
-Free, open-source design tools that run in your browser. Make gradients, patterns and wallpapers, frame screenshots and mockups, build icons, colour and type scales and the small parts of an interface, and turn designs and logos into short videos. No sign-up, no paywall, and your files never leave your device.
+Free, open-source design tools that run in your browser. Make gradients, patterns and wallpapers, frame screenshots and mockups, build icons, color and type scales and the small parts of an interface, and turn designs and logos into short videos. No sign-up, no paywall, and your files never leave your device.
 
 **Live:** https://healingstudio.vercel.app
 
@@ -13,26 +13,26 @@ Free, open-source design tools that run in your browser. Make gradients, pattern
 | [Mockup studio](https://healingstudio.vercel.app/tools/mockup) | Your designs on a phone, laptop, tablet, poster, business card or browser window, tilted in real 3D perspective on a gradient. Ten ready scenes. PNG, JPG or WebP. |
 | [Logo grid](https://healingstudio.vercel.app/tools/logo-grid) | Golden circles, a golden spiral, square grids, diagonals, icon keylines and thirds over your logo. Export a vector SVG or a PNG. |
 | [Favicon and app icon](https://healingstudio.vercel.app/tools/app-icon) | A logo or letters on a gradient, as favicon.ico and every web, iOS, Android and macOS size, with a web manifest, in one ZIP. |
-| [Image effects](https://healingstudio.vercel.app/tools/image-effects) | Duotone, gradient map, halftone, grain, colour split and blur on your own pictures. |
-| [Image palette](https://healingstudio.vercel.app/tools/image-palette) | The colours of any picture as CSS, a Tailwind theme, design tokens, SVG or PNG, or opened as a gradient. |
-| [Colour scales](https://healingstudio.vercel.app/tools/color-scale) | A colour in eleven steps, 50 to 950, each made to meet a contrast ratio. CSS, Tailwind theme, design tokens or SVG. |
-| [Colour converter](https://healingstudio.vercel.app/tools/color-converter) | HEX, RGB, HSL, OKLCH, Lab, Display P3, SwiftUI, Compose: paste one, copy any other. Or a whole stylesheet at once, comments and all. |
-| [Contrast checker](https://healingstudio.vercel.app/tools/contrast-checker) | Two colours, a whole palette or text on a photo, by WCAG 2.2 and APCA, with the nearest colour that passes. CSS, a table for your documentation, CSV, or the photo with the layer that helps. |
+| [Image effects](https://healingstudio.vercel.app/tools/image-effects) | Duotone, gradient map, halftone, grain, color split and blur on your own pictures. |
+| [Image palette](https://healingstudio.vercel.app/tools/image-palette) | The colors of any picture as CSS, a Tailwind theme, design tokens, SVG or PNG, or opened as a gradient. |
+| [Color scales](https://healingstudio.vercel.app/tools/color-scale) | A color in eleven steps, 50 to 950, each made to meet a contrast ratio. CSS, Tailwind theme, design tokens or SVG. |
+| [Color converter](https://healingstudio.vercel.app/tools/color-converter) | HEX, RGB, HSL, OKLCH, Lab, Display P3, SwiftUI, Compose: paste one, copy any other. Or a whole stylesheet at once, comments and all. |
+| [Contrast checker](https://healingstudio.vercel.app/tools/contrast-checker) | Two colors, a whole palette or text on a photo, by WCAG 2.2 and APCA, with the nearest color that passes. CSS, a table for your documentation, CSV, or the photo with the layer that helps. |
 | [Wallpapers](https://healingstudio.vercel.app/tools/wallpaper) | One gradient as a wallpaper for phone, tablet and computer, each drawn at its exact size. JPG or PNG, in one ZIP. |
-| [Patterns](https://healingstudio.vercel.app/tools/pattern) | 14 patterns and 4 textures in your colours that repeat without a seam. SVG or PNG tile, CSS, or a 4K picture. |
+| [Patterns](https://healingstudio.vercel.app/tools/pattern) | 14 patterns and 4 textures in your colors that repeat without a seam. SVG or PNG tile, CSS, or a 4K picture. |
 | [CSS gradient](https://healingstudio.vercel.app/tools/css-gradient) | Linear, radial and conic gradients for a background, text, a border or a photo, blended in OKLab or OKLCH, with a check that words read on them. CSS that older browsers understand too, Tailwind classes, SVG or an AI guide. Reads the CSS or Tailwind classes you have. |
 | [Type scale](https://healingstudio.vercel.app/tools/type-scale) | Text sizes from one ratio that grow from phone to desktop with `clamp()`, shown on real pages in your own font, with a check for zooming, small text and long words. CSS, Tailwind theme, design tokens, an AI guide, or a picture (PNG, SVG). Reads the sizes of the CSS you have, finds the nearest scale and gives the file back on it. |
 | [Shadows](https://healingstudio.vercel.app/tools/shadow) | Five smooth, layered shadows from one light, for light and dark mode. CSS, Tailwind theme, design tokens or an AI guide. |
 | [Easing](https://healingstudio.vercel.app/tools/easing) | Curves and springs for things that enter, leave and move, played on real interface parts. CSS, Tailwind, Motion, SwiftUI or an AI guide. |
-| [Design kit](https://healingstudio.vercel.app/tools/design-kit) | Every colour of an interface from your brand colour, with type, shadows, corners and motion: a CSS file, a Tailwind theme, or a theme for shadcn/ui, daisyUI, Bootstrap, Material UI or Mantine, tried on a working interface, with a guide for AI coding assistants. |
-| [Loaders](https://healingstudio.vercel.app/tools/loader) | Twelve loading animations in your colour, size and speed. Animated SVG, HTML and CSS, a React component or a looping GIF, with no script or library. |
+| [Design kit](https://healingstudio.vercel.app/tools/design-kit) | Every color of an interface from your brand color, with type, shadows, corners and motion: a CSS file, a Tailwind theme, or a theme for shadcn/ui, daisyUI, Bootstrap, Material UI or Mantine, tried on a working interface, with a guide for AI coding assistants. |
+| [Loaders](https://healingstudio.vercel.app/tools/loader) | Twelve loading animations in your color, size and speed. Animated SVG, HTML and CSS, a React component or a looping GIF, with no script or library. |
 | [UI sounds](https://healingstudio.vercel.app/tools/ui-sounds) | Eleven matching interface sounds in five characters. WAV files, or a small script that makes them in the browser, with a guide for AI coding assistants. |
 | [Frosted glass](https://healingstudio.vercel.app/tools/glass) | Glass surfaces for light and dark mode, with a check that text reads on any picture behind them. CSS, Tailwind or an AI guide. |
 | [Shimmer](https://healingstudio.vercel.app/tools/shimmer) | A light that passes over skeleton screens, a line of text or a button, for light and dark mode. CSS, Tailwind or an AI guide. |
 | [Showcase video](https://healingstudio.vercel.app/tools/showcase-video) | Screenshots and designs into a short video: scenes that rise, zoom, scroll or tilt in, titles, transitions and a moving gradient. MP4, WebM or GIF, with three ready templates. |
 | [Logo intro](https://healingstudio.vercel.app/tools/logo-intro) | An SVG logo drawn line by line, or popping, wiping, shining or spinning in with its name. MP4, WebM or GIF. |
 
-The tools work together. A gradient you made is a background in the screenshot and mockup studios, app icons, wallpapers and videos, and so is a pattern, in all of these but videos. The design kit takes your colour scales, shadows and easing. The logo grid and image effects send their picture straight to the screenshot studio, and the mockup studio to a video.
+The tools work together. A gradient you made is a background in the screenshot and mockup studios, app icons, wallpapers and videos, and so is a pattern, in all of these but videos. The design kit takes your color scales, shadows and easing. The logo grid and image effects send their picture straight to the screenshot studio, and the mockup studio to a video.
 
 ## Run it locally
 
@@ -82,7 +82,7 @@ src/
 ### Adding a gradient style
 
 1. Add an id to `StyleId` and an entry to `STYLES` in `src/data/styles.ts`.
-2. Add a GLSL body with the same id to `BODIES` in `src/engine/shader.ts`. It sets the OKLab colour `c`; sliders arrive as `u_p.x` to `u_p.w` (0 to 1).
+2. Add a GLSL body with the same id to `BODIES` in `src/engine/shader.ts`. It sets the OKLab color `c`; sliders arrive as `u_p.x` to `u_p.w` (0 to 1).
 3. Add a short introduction to `COPY` in `src/data/style-pages.ts`, then run `npm run images`.
 
 TypeScript reports anything missing.
@@ -111,6 +111,6 @@ Issues and pull requests are welcome. Please run `npm run check` and `npm run te
 - Libraries loaded when you export: [mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0) to write MP4 and WebM files, [gifenc](https://github.com/mattdesl/gifenc) (MIT) for GIFs, and [fix-webm-duration](https://github.com/yusitnikov/fix-webm-duration) (MIT) for recorded WebM files.
 - Icons: [HL] Icons by Linh Hoang. Typeface: [Inter](https://rsms.me/inter/) and Instrument Serif (SIL Open Font License).
 
-## Licence
+## License
 
-MIT. See [LICENSE](LICENSE). The libraries above keep their own licences.
+MIT. See [LICENSE](LICENSE). The libraries above keep their own licenses.

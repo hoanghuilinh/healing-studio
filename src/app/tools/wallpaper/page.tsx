@@ -28,8 +28,8 @@ const FAQ = [
   { q: 'Which sizes are included?', a: 'iPhone, Android phones in Full HD+ and Quad HD+, iPad 11 and 13 inch, Android tablets, MacBook Pro 14 inch, Full HD, Quad HD, 4K and 3440×1440 ultrawide, plus the screen you are on.' },
   { q: 'JPG or PNG?', a: 'JPG looks the same on a screen and is much smaller. Choose PNG to edit the picture further.' },
   { q: 'How do I get it into Photos on my iPhone?', a: 'Open this page on the iPhone, press the share button beside Download and choose Save Image. A download goes to the Files app.' },
-  { q: 'Can I use my own colours?', a: 'Yes. Make the gradient in the gradient tool, then open this page: it is first in the list as Your gradient.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
+  { q: 'Can I use my own colors?', a: 'Yes. Make the gradient in the gradient tool, then open this page: it is first in the list as Your gradient.' },
+  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function WallpaperPage() {

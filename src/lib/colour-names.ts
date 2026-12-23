@@ -16,7 +16,7 @@ const labOf = (hex: string) => {
 /** The colour's family in one word: "blue", "brown", "grey". */
 export function hueWord(hex: string): string {
   const { l, c, h } = labOf(hex);
-  if (c < 0.018 || l < 0.18) return 'grey';
+  if (c < 0.018 || l < 0.18) return 'gray';
   if (h > 25 && h <= 105 && l < 0.62 && c < 0.14) return 'brown';
   const hue = HUES.find(([to]) => h <= to)![1];
   return hue === 'red' && l > 0.72 ? 'pink' : hue;
@@ -26,7 +26,7 @@ export function hueWord(hex: string): string {
 export function describe(hex: string): string {
   const { l, c } = labOf(hex);
   if (l < 0.18) return 'Black';
-  if (c < 0.018) return l > 0.96 ? 'White' : l > 0.82 ? 'Light grey' : l > 0.5 ? 'Grey' : 'Dark grey';
+  if (c < 0.018) return l > 0.96 ? 'White' : l > 0.82 ? 'Light gray' : l > 0.5 ? 'Gray' : 'Dark gray';
   const hue = hueWord(hex);
   const tone = l > 0.88 ? 'Pale' : l < 0.36 ? 'Deep' : l < 0.5 ? 'Dark' : c < 0.06 ? 'Soft' : l > 0.76 ? 'Light' : '';
   return tone ? `${tone} ${hue}` : hue[0].toUpperCase() + hue.slice(1);

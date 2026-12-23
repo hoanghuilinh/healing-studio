@@ -19,7 +19,7 @@ import { DRAFT_KEY, GLASS_FORMATS, PRESETS, RANGES, filterOf, glassCode, isGlass
 const DIALS: { id: Dial; label: string; text: (v: number) => string }[] = [
   { id: 'fill', label: 'Fill', text: (v) => `${v}%` },
   { id: 'blur', label: 'Blur', text: (v) => `${v} px` },
-  { id: 'colour', label: 'Colour behind', text: (v) => `${v}%` },
+  { id: 'colour', label: 'Color behind', text: (v) => `${v}%` },
   { id: 'edge', label: 'Edge', text: (v) => `${v}%` },
   { id: 'radius', label: 'Corners', text: (v) => `${v} px` },
 ];

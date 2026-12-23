@@ -83,7 +83,7 @@ export const CONVERTER_PAGES: ConverterPage[] = [
     faq: [
       { q: 'Is anything lost?', a: 'No. We tried all 16,777,216 hex codes: turned into OKLCH and back, every one is the same hex code again.' },
       { q: 'Which browsers know oklch()?', a: 'Every current one: Safari since 15.4, Chrome and Edge since 111, Firefox since 113. For older ones, write the hex code on the line before it.' },
-      { q: 'What do the three numbers mean?', a: 'Lightness from 0% (black) to 100% (white), chroma from 0 (grey) to about 0.37 (the strongest a screen shows), and the hue in degrees: 29 is red, 142 green, 264 blue.' },
+      { q: 'What do the three numbers mean?', a: 'Lightness from 0% (black) to 100% (white), chroma from 0 (gray) to about 0.37 (the strongest a screen shows), and the hue in degrees: 29 is red, 142 green, 264 blue.' },
     ],
     code: { label: 'hexToOklch', note: same('It takes six digits.'), text: `function hexToOklch(hex) {\n  const [r, g, b] = hex.match(/[0-9a-f]{2}/gi).map((v) => {\n${TO_LINEAR}\n  });\n${TO_OKLCH}\n}` },
   },
@@ -109,7 +109,7 @@ export const CONVERTER_PAGES: ConverterPage[] = [
     faq: [
       { q: 'Does it keep the opacity?', a: 'Yes. rgba(59, 91, 255, 0.4) becomes an oklch() color with / 40% at the end.' },
       { q: 'Why not stay with RGB?', a: 'You can. But no one can tell from three amounts of light how bright a color looks. In OKLCH two colors with the same first number look equally light, which makes scales and dark modes far easier.' },
-      { q: 'Do blends change too?', a: 'Only if you ask for it. A gradient or color-mix() uses OKLCH when you write "in oklch". It keeps the middle of a blend from turning grey.' },
+      { q: 'Do blends change too?', a: 'Only if you ask for it. A gradient or color-mix() uses OKLCH when you write "in oklch". It keeps the middle of a blend from turning gray.' },
     ],
     code: { label: 'rgbToOklch', note: same('Each number is from 0 to 255.'), text: `function rgbToOklch(...rgb) {\n  const [r, g, b] = rgb.map((v) => {\n    const c = v / 255;\n    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;\n  });\n${TO_OKLCH}\n}` },
   },
@@ -196,7 +196,7 @@ export const CONVERTER_PAGES: ConverterPage[] = [
     description: 'Convert HEX to Display P3: copy color(display-p3 ...) for CSS or SwiftUI, then make it stronger than HEX can go, on screens that show it.',
     intro: 'Display P3 is what iPhones, Macs and most newer phones show: about a quarter more colors than HEX can say. Paste a hex code to get the same color there, then turn the chroma up.',
     uses: 'Apple apps, brand colors that should glow, photo sites.',
-    steps: [paste('a hex code'), 'Copy the color(display-p3 ...) value: the same color, said in the wider space.', 'To go beyond HEX, open it in the tool, choose Wide colour screens and move Chroma to the right.', 'Keep the hex code on the line before it, for browsers and screens that need it.'],
+    steps: [paste('a hex code'), 'Copy the color(display-p3 ...) value: the same color, said in the wider space.', 'To go beyond HEX, open it in the tool, choose Wide color screens and move Chroma to the right.', 'Keep the hex code on the line before it, for browsers and screens that need it.'],
     faq: [
       { q: 'Will the color look stronger?', a: 'Not by converting alone: the same color in P3 looks the same. Only after you raise the chroma does it go beyond what HEX can show.' },
       { q: 'What do people with an ordinary screen see?', a: 'The nearest their screen has. Nothing breaks. In CSS you can also ask with @media (color-gamut: p3).' },
@@ -209,11 +209,11 @@ export const CONVERTER_PAGES: ConverterPage[] = [
     description: 'Convert a hex code to a SwiftUI Color: copy Color(red:green:blue:) with the right numbers, or an extension that takes the hex code itself.',
     intro: 'SwiftUI has no way to take a hex code. Paste one and copy the Color with its three numbers, or add the short extension below and write Color(hex: 0x3B5BFF) yourself.',
     uses: 'iPhone, iPad, Mac and Apple Watch apps.',
-    steps: [paste('a hex code from the design'), 'Copy the Color(red:green:blue:) line into your code.', 'For stronger colors, open it in the tool and choose Wide colour screens: the line then says .displayP3.', 'For a color that differs in dark mode, put both into the asset catalog of your project.'],
+    steps: [paste('a hex code from the design'), 'Copy the Color(red:green:blue:) line into your code.', 'For stronger colors, open it in the tool and choose Wide color screens: the line then says .displayP3.', 'For a color that differs in dark mode, put both into the asset catalog of your project.'],
     faq: [
       { q: 'Why are the numbers below 1?', a: 'SwiftUI counts each channel from 0 to 1 and HEX from 0 to 255. 0x5B is 91, and 91 / 255 is 0.357.' },
       { q: 'Does it read SwiftUI code too?', a: 'Yes. Paste Color(red: 0.23, green: 0.36, blue: 1) or a UIColor with numbers and get the hex code back.' },
-      { q: 'Are three decimals enough?', a: 'Yes. Two neighbouring hex values are 0.004 apart, so three decimals always find the right one.' },
+      { q: 'Are three decimals enough?', a: 'Yes. Two neighboring hex values are 0.004 apart, so three decimals always find the right one.' },
     ],
     code: { label: 'Color+Hex.swift', note: 'An extension for your project. Then write Color(hex: 0x3B5BFF).', text: `import SwiftUI\n\nextension Color {\n    init(hex: UInt32, opacity: Double = 1) {\n        self.init(\n            .sRGB,\n            red: Double((hex >> 16) & 0xFF) / 255,\n            green: Double((hex >> 8) & 0xFF) / 255,\n            blue: Double(hex & 0xFF) / 255,\n            opacity: opacity\n        )\n    }\n}` },
   },
@@ -266,7 +266,7 @@ export const CONVERTER_PAGES: ConverterPage[] = [
     faq: [
       { q: 'Are these the colors of Tailwind 3?', a: 'No, version 4 has slightly stronger ones. Blue 500 was #3B82F6 and is now oklch(62.3% 0.214 259.815), which an ordinary screen shows as #2B7FFF.' },
       { q: 'Why does another list differ by a digit?', a: 'Some of these colors are stronger than HEX can say, and tools bring them back in different ways. These codes are what a browser puts on an ordinary screen.' },
-      { q: 'Is this page from the makers of Tailwind?', a: 'No. Tailwind CSS is open source under the MIT licence, and the values are read from its package. This page is made by Healing Studio.' },
+      { q: 'Is this page from the makers of Tailwind?', a: 'No. Tailwind CSS is open source under the MIT license, and the values are read from its package. This page is made by Healing Studio.' },
     ],
   },
 ];

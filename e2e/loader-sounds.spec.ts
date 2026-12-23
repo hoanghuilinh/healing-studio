@@ -34,7 +34,7 @@ test('loaders: all twelve export an SVG that moves and a component without lefto
   await expect(page.getByRole('region', { name: 'HTML code' })).toContainText('role="status" aria-label="Loading"');
 });
 
-test('loaders: the GIF has every frame, loops, keeps the exact colour; the draft comes back', async ({ page }) => {
+test('loaders: the GIF has every frame, loops, keeps the exact color; the draft comes back', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/tools/loader');
   await page.getByRole('button', { name: 'Hop' }).click();

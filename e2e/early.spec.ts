@@ -19,7 +19,7 @@ test('what is typed before the script of the page is there counts', async ({ pag
   await expect(search).toHaveValue('favicon');
 });
 
-test('a colour typed into a conversion page before its script is there is converted', async ({ page }) => {
+test('a color typed into a conversion page before its script is there is converted', async ({ page }) => {
   const go = await holdScripts(page);
   await page.goto('/tools/color-converter/hex-to-rgb', { waitUntil: 'commit' });
   const main = page.getByRole('main'), field = main.getByRole('textbox');
@@ -30,7 +30,7 @@ test('a colour typed into a conversion page before its script is there is conver
   await expect(field).toHaveValue('#C2185B');
 });
 
-test('words and a colour typed into a gradient page before its script is there are in the gradient', async ({ page }) => {
+test('words and a color typed into a gradient page before its script is there are in the gradient', async ({ page }) => {
   const go = await holdScripts(page);
   await page.goto('/tools/css-gradient/gradient-text', { waitUntil: 'commit' });
   const main = page.getByRole('main'), words = main.getByRole('textbox', { name: 'Your words' }), code = main.getByRole('region', { name: 'CSS code' });

@@ -111,7 +111,7 @@ test('type picture: it follows the scale, the words and the font, and is saved a
   for (const x of stepsOf(DEFAULTS)) expect(drawn).toContain(`>${x.name}</text>`);
   expect(drawn).toContain('font-family="Inter, system-ui, sans-serif"');
 
-  await main.getByRole('group', { name: 'Colours of the picture' }).getByRole('button', { name: 'Dark' }).click();
+  await main.getByRole('group', { name: 'Colors of the picture' }).getByRole('button', { name: 'Dark' }).click();
   await expect.poll(async () => (await look(page)).corner).toBe(10);
   await main.getByRole('textbox', { name: 'Words in the list' }).fill('i');
   await expect.poll(async () => (await look(page)).ink).toBeLessThan(first.ink / 3);
@@ -162,7 +162,7 @@ test('type picture: what draws it did not arrive: that is said, and it works onc
   await page.getByRole('banner').getByRole('button', { name: 'Download' }).click();
   await expect(page.locator('[data-sonner-toast]')).toContainText('A part of this tool did not load');
   away = false;
-  await page.getByRole('group', { name: 'Colours of the picture' }).getByRole('button', { name: 'Dark' }).click();
+  await page.getByRole('group', { name: 'Colors of the picture' }).getByRole('button', { name: 'Dark' }).click();
   await expect(picture(page)).toBeVisible();
   expect((await save(page, 'Download', page.getByRole('banner'))).name).toBe('type-scale.png');
 });

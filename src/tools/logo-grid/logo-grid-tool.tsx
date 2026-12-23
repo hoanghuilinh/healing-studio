@@ -214,8 +214,8 @@ export function LogoGridTool() {
   const linesPanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Lines</h2>
-      <Group title="Colour">
-        <Chips label="Line colour" value={grid.colour} onChange={(c) => update({ colour: c })} options={LINE_COLOURS.map((c) => ({ id: c.id, label: c.label }))} />
+      <Group title="Color">
+        <Chips label="Line color" value={grid.colour} onChange={(c) => update({ colour: c })} options={LINE_COLOURS.map((c) => ({ id: c.id, label: c.label }))} />
       </Group>
       <Slider label="Weight" value={grid.weight / 100} defaultValue={0.3} format={() => `${strokeOf(grid).toFixed(1)} px`} onChange={(v) => update({ weight: Math.round(v * 100) })} />
       <Slider label="Opacity" value={grid.opacity / 100} defaultValue={0.7} onChange={(v) => update({ opacity: Math.round(v * 100) })} />

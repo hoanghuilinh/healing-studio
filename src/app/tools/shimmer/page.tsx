@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
 
 const STEPS = [
   'Choose what shimmers: a skeleton, a line of text or a button.',
-  'Pick its colour in light and in dark mode, then how bright, how wide and how slanted the light is.',
+  'Pick its color in light and in dark mode, then how bright, how wide and how slanted the light is.',
   'Set how long one pass takes and how long it waits. Pause it at any time to look closely.',
   'Copy the CSS, a Tailwind 4 utility, or a guide for your coding assistant.',
 ];
@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'Does it respect reduced motion?', a: 'Yes. For people who asked their device for less motion the light does not move, and the shapes, text and button stay visible.' },
   { q: 'Does it need JavaScript?', a: 'No. It is one background and one animation in CSS, with no extra elements in your page.' },
   { q: 'Is it heavy?', a: 'The browser repaints the element while the light moves. That is fine for a screen of skeletons that is soon gone. Take the class off when loading is done.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
+  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ShimmerPage() {
@@ -39,7 +39,7 @@ export default function ShimmerPage() {
         title: 'About shimmer',
         text: <>
           A light that passes over something says: wait, this is alive. On a skeleton it should be faint, on a line of text
-          clear, and on a button rare. Each starts from colours and a pace that fit it.
+          clear, and on a button rare. Each starts from colors and a pace that fit it.
         </>,
       }}
     >

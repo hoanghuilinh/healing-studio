@@ -24,14 +24,14 @@ export function RolesView({ palette }: { palette: Palette }) {
   const groups = [...new Set(palette.roles.map((r) => r.group))];
   const low = palette.roles.flatMap((r) => (['light', 'dark'] as const).filter((m) => r.min !== undefined && r[m].ratio! < r.min).map((m) => `${r.id}, ${m} (${ratioText(r[m].ratio!)})`));
   return (
-    <div tabIndex={0} role="region" aria-label="Colours by role" className={`min-h-0 flex-1 overflow-auto rounded-xl border border-border bg-card px-4 ${focusRing} focus-visible:-outline-offset-2`}>
+    <div tabIndex={0} role="region" aria-label="Colors by role" className={`min-h-0 flex-1 overflow-auto rounded-xl border border-border bg-card px-4 ${focusRing} focus-visible:-outline-offset-2`}>
       <p className="py-3 text-sm" role="status">
         {low.length
-          ? <><strong className="font-semibold">Hard to read:</strong> {low.join('; ')}. Turn off Keep my colour to fix it.</>
+          ? <><strong className="font-semibold">Hard to read:</strong> {low.join('; ')}. Turn off Keep my color to fix it.</>
           : <><strong className="font-semibold">Every role can be read.</strong> The number is the lowest contrast with what the role sits on.</>}
       </p>
       <table className="w-full text-sm">
-        <caption className="sr-only">Colours by role, light and dark</caption>
+        <caption className="sr-only">Colors by role, light and dark</caption>
         <thead><tr className="text-left text-xs text-muted-foreground"><th scope="col" className="pb-1 font-normal">Role</th><th scope="col" className="pb-1 font-normal">Light</th><th scope="col" className="pb-1 font-normal">Dark</th></tr></thead>
         {groups.map((g) => (
           <tbody key={g} className="border-t border-border">

@@ -116,7 +116,7 @@ export function EasingTool() {
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       <CodeBlock label={f.label} code={code} />
-      <InKit part="motion" what="this motion" rest="colours, type and shadows" />
+      <InKit part="motion" what="this motion" rest="colors, type and shadows" />
     </div>
   );
 

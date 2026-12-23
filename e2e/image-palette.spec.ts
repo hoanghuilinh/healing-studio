@@ -1,7 +1,7 @@
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 
-const colours = (page: Page) => page.getByRole('list', { name: 'Colours' }).getByRole('listitem');
+const colours = (page: Page) => page.getByRole('list', { name: 'Colors' }).getByRole('listitem');
 const hexes = async (page: Page) => (await colours(page).allTextContents()).map((t) => t.match(/#[0-9A-F]{6}/)![0]);
 
 /** Three upright bands: red over half the picture, green over 3 tenths, blue over 2. */
@@ -21,7 +21,7 @@ async function save(page: Page) {
   return { name: file.suggestedFilename(), data: Buffer.concat(await (await file.createReadStream()).toArray()) };
 }
 
-test('image palette: the true colours of a picture, by how much they cover; every export', async ({ page }) => {
+test('image palette: the true colors of a picture, by how much they cover; every export', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/image-palette');
   await expect(page.getByRole('heading', { level: 1, name: 'Image palette' })).toBeVisible();
@@ -33,7 +33,7 @@ test('image palette: the true colours of a picture, by how much they cover; ever
   await expect(colours(page)).toHaveCount(3);
   expect(await hexes(page)).toEqual(['#D02020', '#20A040', '#2040C0']);
   await expect(colours(page).nth(0)).toContainText('50%');
-  await expect(page.getByText('This picture has 3 clearly different colours.')).toBeVisible();
+  await expect(page.getByText('This picture has 3 clearly different colors.')).toBeVisible();
   await page.getByRole('button', { name: 'Light to dark' }).click();
   expect(await hexes(page)).toEqual(['#20A040', '#D02020', '#2040C0']);
   await page.getByRole('button', { name: 'Most used' }).click();
@@ -63,7 +63,7 @@ test('image palette: the true colours of a picture, by how much they cover; ever
   await expect(page.getByText('Showing a sample.')).toBeVisible();
 });
 
-test('image palette: moving a ring takes another colour, and the palette opens as a gradient', async ({ page }) => {
+test('image palette: moving a ring takes another color, and the palette opens as a gradient', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/image-palette');
   await page.locator('input[type=file]').setInputFiles(await bands(page));
@@ -78,14 +78,14 @@ test('image palette: moving a ring takes another colour, and the palette opens a
   await page.mouse.up();
   expect(await hexes(page)).toEqual(['#20A040', '#20A040', '#2040C0']);
   await expect(colours(page).nth(0)).toContainText('Moved');
-  await page.getByRole('button', { name: 'Reset moved colours' }).click();
+  await page.getByRole('button', { name: 'Reset moved colors' }).click();
   expect(await hexes(page)).toEqual(['#D02020', '#20A040', '#2040C0']);
 
   // Big steps right by keyboard: from the middle of the green band into the blue one.
   await page.getByRole('button', { name: /^Green: drag/ }).focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+ArrowRight');
   expect(await hexes(page)).toEqual(['#D02020', '#2040C0', '#2040C0']);
-  await page.getByRole('button', { name: 'Reset moved colours' }).click();
+  await page.getByRole('button', { name: 'Reset moved colors' }).click();
 
   await page.getByRole('link', { name: 'Open as a gradient' }).click();
   await expect(page).toHaveURL(/\/tools\/gradient$/);

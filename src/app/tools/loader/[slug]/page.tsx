@@ -62,8 +62,8 @@ async function LoaderContent({ params }: { params: Promise<{ slug: string }> }) 
         ]}
         steps={[
           `Open the ${small} in the tool, or start from one of the looks above.`,
-          'Choose its colour, size, weight and speed. See it on white, on black, in a button and in a card.',
-          'Copy the HTML and CSS, or the React component. Both take the text colour around them.',
+          'Choose its color, size, weight and speed. See it on white, on black, in a button and in a card.',
+          'Copy the HTML and CSS, or the React component. Both take the text color around them.',
           'Or download an animated SVG for an img tag, or a GIF for slides and email.',
         ]}
         media={
@@ -94,7 +94,7 @@ async function LoaderContent({ params }: { params: Promise<{ slug: string }> }) 
         </section>
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">HTML and CSS for this {small}</h2>
-          <p className="mt-2 text-[0.9375rem] text-muted-foreground">Paste it where the loader should be. Change the colour and the two sizes to suit your page.</p>
+          <p className="mt-2 text-[0.9375rem] text-muted-foreground">Paste it where the loader should be. Change the color and the two sizes to suit your page.</p>
           <pre tabIndex={0} role="region" aria-label="HTML code" className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {loaderCode(p.looks[0].look, 'html')}
           </pre>

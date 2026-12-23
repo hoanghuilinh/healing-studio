@@ -24,7 +24,7 @@ const chooser = (page: Page) => page.waitForEvent('filechooser', { timeout: 15_0
 
 test('on a phone, a tab opens at the start of its panel, and one opened before where it was left', async ({ page }) => {
   await page.setViewportSize(PHONE);
-  for (const [tool, long, other] of [['gradient', 'Style', 'Colours'], ['app-icon', 'Background', 'Export']]) {
+  for (const [tool, long, other] of [['gradient', 'Style', 'Colors'], ['app-icon', 'Background', 'Export']]) {
     await page.goto(`/tools/${tool}`);
     const tabs = page.getByRole('group', { name: 'Panels' }), title = page.getByRole('main').getByRole('heading', { name: other, exact: true });
     await expect(panel(page, long)).toBeVisible();
@@ -164,7 +164,7 @@ test('mockup studio: no device runs out of a square or a tall picture', async ({
   };
   const before = await sides();
   // Another colour and other screens: where nothing changes, there is no device.
-  await page.getByRole('group', { name: 'Device colour' }).getByRole('button').nth(1).click();
+  await page.getByRole('group', { name: 'Device color' }).getByRole('button').nth(1).click();
   await page.locator('input[type=file]').setInputFiles(await pictures(page, [['app.png', 800, 800, '#E01010']]));
   await expect(page.getByText('app, 800×800')).toBeVisible();
   expect(await sides()).toEqual(before);

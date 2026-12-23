@@ -74,7 +74,7 @@ export function ColorScaleTool() {
   const code = useMemo(() => colourCode(set, set.format), [set]);
 
   const download = () => {
-    downloadText(code, `colour-scales.${format.file}`, format.mime);
+    downloadText(code, `color-scales.${format.file}`, format.mime);
     toast(`Downloaded ${set.roles && set.format !== 'svg' ? 'scales and roles' : `${scales.length} ${scales.length === 1 ? 'scale' : 'scales'}`} as ${format.label}`);
   };
 
@@ -83,7 +83,7 @@ export function ColorScaleTool() {
     update({ colours: [...set.colours, { hex: randomHex() }] });
   };
   const addButton = (short: boolean) => (
-    <button className={short ? barWords : `${btn} self-start`} onClick={addColour} disabled={set.colours.length >= MAX_SCALES}><Icon name="plus" /><span>{short ? 'Add' : 'Add colour'}</span></button>
+    <button className={short ? barWords : `${btn} self-start`} onClick={addColour} disabled={set.colours.length >= MAX_SCALES}><Icon name="plus" /><span>{short ? 'Add' : 'Add color'}</span></button>
   );
   const copyButton = (
     <button className={barIcon} onClick={() => copyText(code, `${format.label} copied`)} aria-label={`Copy ${format.label}`} title={`Copy ${format.label}`}>
@@ -94,21 +94,21 @@ export function ColorScaleTool() {
 
   const coloursPanel = (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Colours</h2>
-      <ul className="flex flex-col gap-4" aria-label="Your colours">
+      <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Colors</h2>
+      <ul className="flex flex-col gap-4" aria-label="Your colors">
         {set.colours.map((c, i) => (
           <li key={i} className="flex items-start gap-2">
             <LazyPopover
               bring={picker} open={editing === i} onOpenChange={(o) => { setEditing(o ? i : null); if (!o) setRecent((r) => addRecent(r, c.hex)); }}
-              trigger={{ className: `size-11 flex-none rounded-xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)] ${focusRing}`, style: { background: c.hex }, 'aria-label': `Change ${scales[i].name}, ${c.hex}`, title: 'Change colour' }}
-              side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit colour"
+              trigger={{ className: `size-11 flex-none rounded-xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)] ${focusRing}`, style: { background: c.hex }, 'aria-label': `Change ${scales[i].name}, ${c.hex}`, title: 'Change color' }}
+              side="bottom" align="start" className="w-auto rounded-2xl p-3.5" aria-label="Edit color"
             >
               {({ ColorPicker }) => <ColorPicker name={scales[i].name} hex={c.hex} recent={recent} onChange={(hex) => { setPicked(i); setColour(i, { hex }); }} />}
             </LazyPopover>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <CodeField label={`Code of colour ${i + 1}, in any format`} hex={c.hex} onHex={(hex) => { setPicked(i); setColour(i, { hex }); }} onDone={(hex) => setRecent((r) => addRecent(r, hex))} />
+              <CodeField label={`Code of color ${i + 1}, in any format`} hex={c.hex} onHex={(hex) => { setPicked(i); setColour(i, { hex }); }} onDone={(hex) => setRecent((r) => addRecent(r, hex))} />
               <label className="flex h-9 items-center gap-3 rounded-full bg-muted px-4 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
-                <span className="flex-none text-xs text-muted-foreground">Name<span className="sr-only"> of colour {i + 1}</span></span>
+                <span className="flex-none text-xs text-muted-foreground">Name<span className="sr-only"> of color {i + 1}</span></span>
                 <input className="w-full min-w-0 bg-transparent outline-none placeholder:text-foreground" value={c.name ?? ''} placeholder={scales[i].name} maxLength={24} spellCheck={false}
                   onChange={(e) => { const code = codeIn(e.target.value); setColour(i, code ? { hex: solid(code), name: undefined } : { name: e.target.value || undefined }); }} />
               </label>
@@ -118,16 +118,16 @@ export function ColorScaleTool() {
                 const before = set.colours;
                 setPicked(0);
                 update({ colours: before.filter((_, j) => j !== i) });
-                toast('Colour removed', { action: { label: 'Undo', onClick: () => update({ colours: before }) } });
+                toast('Color removed', { action: { label: 'Undo', onClick: () => update({ colours: before }) } });
               }}><Icon name="xmark" /></button>
             )}
           </li>
         ))}
       </ul>
       {addButton(false)}
-      <Check checked={set.keep} onChange={(keep) => update({ keep })} title="Keep my colour">Your exact colour takes the step nearest to it. Off: every step meets its ratio.</Check>
-      <Check checked={set.grey} onChange={(grey) => update({ grey })} title="Matching grey">A neutral scale with a hint of the first colour.</Check>
-      <Check checked={!!set.roles} onChange={(roles) => update({ roles })} title="Export roles">Adds names such as page, ink and primary, for light and dark, and four status colours.</Check>
+      <Check checked={set.keep} onChange={(keep) => update({ keep })} title="Keep my color">Your exact color takes the step nearest to it. Off: every step meets its ratio.</Check>
+      <Check checked={set.grey} onChange={(grey) => update({ grey })} title="Matching gray">A neutral scale with a hint of the first color.</Check>
+      <Check checked={!!set.roles} onChange={(roles) => update({ roles })} title="Export roles">Adds names such as page, ink and primary, for light and dark, and four status colors.</Check>
     </div>
   );
 
@@ -169,18 +169,18 @@ export function ColorScaleTool() {
         <p className="text-xs text-muted-foreground">{format.note}</p>
       </Group>
       {(set.format === 'css' || set.format === 'tailwind' || set.format === 'guide') && (
-        <Group title="Colour values">
-          <Chips label="Colour values" value={set.notation} onChange={(notation) => update({ notation })} options={[{ id: 'hex', label: 'Hex' }, { id: 'oklch', label: 'OKLCH' }]} />
+        <Group title="Color values">
+          <Chips label="Color values" value={set.notation} onChange={(notation) => update({ notation })} options={[{ id: 'hex', label: 'Hex' }, { id: 'oklch', label: 'OKLCH' }]} />
         </Group>
       )}
       <CodeBlock label={format.label} code={code} />
-      <InKit part="colour" what="these colours" rest="type, shadows and motion" />
+      <InKit part="colour" what="these colors" rest="type, shadows and motion" />
     </div>
   );
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-      <ToolHeader name="Colour scales" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
+      <ToolHeader name="Color scales" history={hist} theme={<ThemeButton theme={theme} onTheme={setTheme} />}>
         <div className="flex gap-2 max-lg:hidden">{copyButton}{downloadButton}</div>
       </ToolHeader>
       <ToolLayout
@@ -188,14 +188,14 @@ export function ColorScaleTool() {
           <>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Chips label="View" value={view} onChange={setView} options={[{ id: 'scales', label: 'Scales' }, { id: 'roles', label: 'Roles' }, { id: 'ui', label: 'In an interface' }]} />
-              {view === 'ui' && scales.length > 1 && <Chips label="Main colour" value={current.name} options={scales.map((s) => ({ id: s.name, label: s.name }))} onChange={(n) => setPicked(scales.findIndex((s) => s.name === n))} />}
+              {view === 'ui' && scales.length > 1 && <Chips label="Main color" value={current.name} options={scales.map((s) => ({ id: s.name, label: s.name }))} onChange={(n) => setPicked(scales.findIndex((s) => s.name === n))} />}
             </div>
             {view === 'roles' ? <RolesView palette={palette} /> : view === 'ui' ? <UiPreview scales={scales} current={current} hasGrey={set.grey} /> : <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto lg:gap-4">
               {scales.map((s, i) => (
                 <div key={s.name} role="group" aria-label={`${s.name} scale`} className="flex min-h-14 max-h-32 flex-1 flex-col gap-1.5">
                   <p className="flex items-baseline gap-2 text-sm">
                     <strong className="font-semibold">{s.name}</strong>
-                    {s.shades.some((x) => x.own) && <span className="text-xs text-muted-foreground">your colour is {s.shades.find((x) => x.own)!.step}</span>}
+                    {s.shades.some((x) => x.own) && <span className="text-xs text-muted-foreground">your color is {s.shades.find((x) => x.own)!.step}</span>}
                   </p>
                   <div className="grid min-h-0 flex-1 grid-cols-11 overflow-hidden rounded-lg">
                     {s.shades.map((x) => (
@@ -213,7 +213,7 @@ export function ColorScaleTool() {
             </div>}
           </>
         }
-        left={{ id: 'colours', label: 'Colours', node: coloursPanel }}
+        left={{ id: 'colours', label: 'Colors', node: coloursPanel }}
         right={[
           { id: 'contrast', label: 'Contrast', node: contrastPanel },
           { id: 'export', label: 'Export', node: exportPanel },

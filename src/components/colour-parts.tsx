@@ -13,8 +13,8 @@ export function EyeDropperButton({ onPick }: { onPick: (hex: string) => void }) 
     <button
       type="button"
       className={`${iconBtn} border border-border`}
-      aria-label="Pick a colour from the screen"
-      title="Pick a colour from the screen"
+      aria-label="Pick a color from the screen"
+      title="Pick a color from the screen"
       onClick={async () => {
         try {
           const { sRGBHex } = await new EyeDropperCtor().open();

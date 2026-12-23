@@ -49,7 +49,7 @@ test('shadows: light from the side, no edge, tint and layers; the draft comes ba
   await page.getByRole('button', { name: 'Side light' }).click();
   await page.getByRole('checkbox', { name: /Hairline edge/ }).uncheck();
   await page.getByRole('group', { name: 'Layers' }).getByRole('button', { name: '1' }).click();
-  await page.getByRole('button', { name: /^Shadow colour/ }).click();
+  await page.getByRole('button', { name: /^Shadow color/ }).click();
   await page.getByRole('textbox', { name: 'Hex code of Shadow' }).fill('#C0392B');
   await page.keyboard.press('Escape');
   const tile = page.getByRole('button', { name: 'Copy the light shadow xl' });
@@ -142,7 +142,7 @@ test('design kit: takes your work from the other tools, and the sample works', a
   await page.goto('/tools/easing');
   await page.getByRole('button', { name: 'Quick' }).click();
   await page.goto('/tools/color-scale#c=C2185B');
-  await expect(page.getByRole('list', { name: 'Your colours' }).getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('list', { name: 'Your colors' }).getByRole('listitem')).toHaveCount(1);
   await page.goto('/tools/design-kit');
   const code = page.getByRole('region', { name: 'CSS code' });
   await expect(code).toContainText('#C2185B');
@@ -162,7 +162,7 @@ test('design kit: takes your work from the other tools, and the sample works', a
   await expect(sample.getByRole('status')).toHaveText('Report sent');
 });
 
-test('design kit: glass and skeleton in the colours of the kit, also after Tailwind', async ({ page }) => {
+test('design kit: glass and skeleton in the colors of the kit, also after Tailwind', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/tools/design-kit');
   const css = async (name: string) => (await page.getByRole('region', { name: `${name} code` }).textContent())!;

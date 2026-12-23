@@ -42,7 +42,7 @@ async function TemplateContent({ params }: { params: Promise<{ slug: string }> }
   const steps = [
     'Open the scene. It shows sample screenshots until you add yours.',
     'Add your screenshots or designs: drop them on the page, paste them, or press Add picture.',
-    'Turn, tilt and spin the device, set the depth, the shadow, the device colour and the gradient behind.',
+    'Turn, tilt and spin the device, set the depth, the shadow, the device color and the gradient behind.',
     'Download PNG, JPG or WebP, or copy it straight into a post.',
   ];
   return (

@@ -81,11 +81,11 @@ test('light and dark samples: swiped on a phone with the edge of the next in vie
   }
 });
 
-test('colour scales: a colour goes in as a code in any notation, and as one typed where the name is', async ({ page }) => {
+test('color scales: a color goes in as a code in any notation, and as one typed where the name is', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/color-scale#c=3A5BFF');
-  const list = page.getByRole('list', { name: 'Your colours' });
-  const code = list.getByRole('textbox', { name: 'Code of colour 1, in any format' }), name = list.getByRole('textbox', { name: 'Name of colour 1' });
+  const list = page.getByRole('list', { name: 'Your colors' });
+  const code = list.getByRole('textbox', { name: 'Code of color 1, in any format' }), name = list.getByRole('textbox', { name: 'Name of color 1' });
   await expect(code).toHaveValue('#3A5BFF');
   await code.fill('hsl(20 100% 50%)');
   await expect(list.getByRole('button', { name: 'Change orange, #FF5500' })).toBeVisible();

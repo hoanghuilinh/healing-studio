@@ -22,7 +22,7 @@ export interface OnPicture {
 
 /** What is being checked. Kept with the rest, so that a shared link opens on what was shared. */
 export type View = 'pair' | 'palette' | 'picture';
-export const VIEWS: { id: View; label: string }[] = [{ id: 'pair', label: 'Two colours' }, { id: 'palette', label: 'A palette' }, { id: 'picture', label: 'On a picture' }];
+export const VIEWS: { id: View; label: string }[] = [{ id: 'pair', label: 'Two colors' }, { id: 'palette', label: 'A palette' }, { id: 'picture', label: 'On a picture' }];
 
 export interface Settings {
   view: View;

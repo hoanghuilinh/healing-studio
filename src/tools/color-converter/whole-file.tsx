@@ -56,14 +56,14 @@ export function WritePanel({ to, onTo }: { to: FileNotation; onTo: (to: FileNota
   return (
     <div className="flex flex-col gap-5">
       <h2 className={HEADING}>Write as</h2>
-      <Group title="Every colour in"><Chips label="Every colour in" value={to} options={FILE_NOTATIONS.map((id) => ({ id, label: labelOf(id) }))} onChange={onTo} /></Group>
+      <Group title="Every color in"><Chips label="Every color in" value={to} options={FILE_NOTATIONS.map((id) => ({ id, label: labelOf(id) }))} onChange={onTo} /></Group>
       <p className="text-xs text-muted-foreground"><span className="pointer-coarse:hidden">Paste your file, open it, or drop it anywhere on the page. </span>CSS, a Tailwind or shadcn/ui theme, design tokens, a script or an SVG will do. It stays on your device and is not kept.</p>
       <p className="text-xs text-muted-foreground">Comments, links and names such as white stay as they are.</p>
     </div>
   );
 }
 
-const many = (n: number) => `${n} ${n === 1 ? 'colour' : 'colours'}`;
+const many = (n: number) => `${n} ${n === 1 ? 'color' : 'colors'}`;
 
 export function ChangesPanel({ empty, to, result: { changed, left, cut, whole } }: { empty: boolean; to: FileNotation; result: Converted }) {
   const NOTE = 'text-xs text-muted-foreground';
@@ -71,13 +71,13 @@ export function ChangesPanel({ empty, to, result: { changed, left, cut, whole } 
     <div className="flex flex-col gap-4">
       <h2 className={HEADING}>Changes</h2>
       <p className="text-sm" role="status">
-        {empty ? 'Nothing yet. Paste a stylesheet or open one.' : changed.length ? `${many(changed.length)} changed.` : `Nothing to change. Every colour it finds is in ${labelOf(to)} already.`}
+        {empty ? 'Nothing yet. Paste a stylesheet or open one.' : changed.length ? `${many(changed.length)} changed.` : `Nothing to change. Every color it finds is in ${labelOf(to)} already.`}
       </p>
       {left > 0 && <p className={NOTE}>{many(left)} {left === 1 ? 'is' : 'are'} worked out from variables, and {left === 1 ? 'stays' : 'stay'} as before.</p>}
-      {cut > 0 && <p className={NOTE}>{many(cut)} {cut === 1 ? 'is' : 'are'} stronger than {labelOf(to)} can say, and became what {to === 'p3' ? 'a wide colour' : 'an ordinary'} screen makes of {cut === 1 ? 'it' : 'them'}.</p>}
-      {whole && <p className={NOTE}><code className="font-mono">{whole}</code> held bare values and is a whole colour now. In your other files, write <code className="font-mono">var({whole})</code> without a function around it.</p>}
+      {cut > 0 && <p className={NOTE}>{many(cut)} {cut === 1 ? 'is' : 'are'} stronger than {labelOf(to)} can say, and became what {to === 'p3' ? 'a wide color' : 'an ordinary'} screen makes of {cut === 1 ? 'it' : 'them'}.</p>}
+      {whole && <p className={NOTE}><code className="font-mono">{whole}</code> held bare values and is a whole color now. In your other files, write <code className="font-mono">var({whole})</code> without a function around it.</p>}
       {changed.length > 0 && (
-        <ul className="flex flex-col gap-2.5" aria-label="Changed colours">
+        <ul className="flex flex-col gap-2.5" aria-label="Changed colors">
           {changed.slice(0, ROWS).map((c) => (
             <li key={c.from} className="flex items-center gap-3 font-mono text-xs">
               <span aria-hidden="true" className="size-7 flex-none rounded-md shadow-[inset_0_0_0_1px_rgb(127_127_127/0.35)]" style={{ background: c.to }} />

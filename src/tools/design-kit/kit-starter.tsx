@@ -96,7 +96,7 @@ export function KitPreview() {
           <span className="flex min-h-11 items-center"><Chips label="Corners" value={`${radius}`} options={CORNERS} onChange={(id) => change({ radius: Number(id) })} /></span>
         </div>
       </div>
-      <p role="status" className="text-xs text-muted-foreground">{failed || buttonNote(main, light, dark, 'color')}</p>
+      <p role="status" className="text-xs text-muted-foreground">{failed || buttonNote(main, light, dark)}</p>
       <div role="img" aria-label="A small interface in this color, in light and in dark" className="overflow-clip rounded-xl border border-border">
         <div aria-hidden="true" className="grid grid-cols-2"><Small vars={light} title="Light" /><Small vars={dark} title="Dark" /></div>
       </div>

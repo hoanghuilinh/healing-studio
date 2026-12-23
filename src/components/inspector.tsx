@@ -41,11 +41,11 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
   const { colours } = design;
   return (
     <Section
-      title="Colours"
+      title="Colors"
       className={className}
       actions={
         <>
-          <button className={iconBtn} onClick={onShuffle} aria-label="Shuffle" title="Shuffle: new ring positions and colour order">
+          <button className={iconBtn} onClick={onShuffle} aria-label="Shuffle" title="Shuffle: new ring positions and color order">
             <Icon name="shuffle" />
           </button>
           <button className={iconBtn} onClick={onTidy} aria-label="Tidy layout" title="Tidy layout: rings, stops and sliders back to default">
@@ -56,7 +56,7 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
     >
       <ul className="flex flex-col gap-0.5">
         {colours.map((c, i) => {
-          const name = colourName(c.hex) ?? `Colour ${i + 1}`;
+          const name = colourName(c.hex) ?? `Color ${i + 1}`;
           return (
             <li key={i} className="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-muted">
               <button
@@ -88,7 +88,7 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
           onClick={onAdd}
           disabled={colours.length >= maxColours(design)}
         >
-          <Icon name="plus" size={14} /> Add colour
+          <Icon name="plus" size={14} /> Add color
         </button>
         <button
           className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-muted text-[0.8125rem] font-medium hover:bg-accent ${focusRing}`}
@@ -100,7 +100,7 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
         </button>
       </div>
       {presetsOpen && (
-        <div id="colour-presets" className="grid grid-cols-2 gap-2" role="group" aria-label="Colour presets">
+        <div id="colour-presets" className="grid grid-cols-2 gap-2" role="group" aria-label="Color presets">
           {/* Rang shows the original Rang colour sets (8 to 10 colours); the other styles the 12 palettes. */}
           {(design.style === 'rang'
             ? RANG_PALETTES.map((p) => ({ id: p.id, name: p.name, hexes: p.stops }))

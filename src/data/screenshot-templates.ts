@@ -73,7 +73,7 @@ export const SCREENSHOT_TEMPLATES: ScreenshotTemplate[] = [
     shot: { mode: 'social', size: 'x-header', align: 'center', ink: 'light', bg: 'flow-gradient', title: 'Designing calm interfaces', subtitle: 'Product designer, writing about craft' },
     sample: 'logo',
     faq: [
-      { q: 'What size is an X header?', a: '1500×500 pixels (3:1). Your profile picture covers part of the lower left, so centred text is safest.' },
+      { q: 'What size is an X header?', a: '1500×500 pixels (3:1). Your profile picture covers part of the lower left, so centered text is safest.' },
       { q: 'Do I need a logo?', a: 'No. The logo is optional; a title and a line on a gradient work well on their own.' },
       { q: 'Can I add a small credit?', a: 'Only if you want: "Made with Healing Studio" is off unless you tick it.' },
     ],

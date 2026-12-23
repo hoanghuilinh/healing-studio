@@ -13,7 +13,7 @@ import { pageErrors } from './errors';
 
 const chip = (page: Page, group: string, name: string) => page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true });
 const code = (page: Page, name = 'CSS') => page.getByRole('region', { name: `${name} code` });
-const main = (page: Page) => page.getByRole('button', { name: /^Main colour/ });
+const main = (page: Page) => page.getByRole('button', { name: /^Main color/ });
 const rolesFor = (hex: string) => { const { roles } = paletteOf(kitOf({ ...DEFAULTS, colour: hex }, NOTHING).colour); return (id: string) => roles.find((r) => r.id === id)!; };
 /** Types a colour into the picker of the tool. */
 async function brand(page: Page, hex: string) {
@@ -22,7 +22,7 @@ async function brand(page: Page, hex: string) {
   await page.keyboard.press('Escape');
 }
 
-test('design kit: a typed colour is kept as #RRGGBB, and parts nobody has made are the first ready-made ones', () => {
+test('design kit: a typed color is kept as #RRGGBB, and parts nobody has made are the first ready-made ones', () => {
   expect(isKit({ ...DEFAULTS, colour: '#FFC83D' })).toBe(true);
   for (const colour of ['#ffc83d', '#FFF', '#FFC83D80', 'FFC83D', 'red', '#FFC83D;}', null, 3]) expect(isKit({ ...DEFAULTS, colour }), `${colour}`).toBe(false);
   const first = { colour: COLOURS[0].id, type: SIZES[0].id, shadow: SHADOWS[0].id, motion: MOTIONS[0].id };
@@ -34,7 +34,7 @@ test('design kit: a typed colour is kept as #RRGGBB, and parts nobody has made a
   expect(kitCode(kitOf(blue, NOTHING), 'css')).toBe(kitCode(kitOf(blue, STARTS), 'css'));
 });
 
-test('design kit: with any brand colour, text reads on everything it is written on', () => {
+test('design kit: with any brand color, text reads on everything it is written on', () => {
   const wrong: string[] = [], levels = [0, 23, 46, 70, 93, 116, 139, 162, 185, 209, 232, 255];
   let exact = 0, all = 0;
   for (const r of levels) for (const g of levels) for (const b of levels) {
@@ -56,7 +56,7 @@ test('design kit: with any brand colour, text reads on everything it is written 
 test('design kit: nobody has a Yours before they have made something, and it is there right after', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/tools/design-kit');
-  await expect(chip(page, 'Colours', 'Blue')).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip(page, 'Colors', 'Blue')).toHaveAttribute('aria-pressed', 'true');
   await expect(chip(page, 'Shadows', SHADOWS[0].label)).toHaveAttribute('aria-pressed', 'true');
   await expect(chip(page, 'Type', SIZES[0].label)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Yours' })).toHaveCount(0);
@@ -71,7 +71,7 @@ test('design kit: nobody has a Yours before they have made something, and it is 
   await expect(page.getByText('Yours comes from Shadows')).toBeVisible();
 });
 
-test('design kit: a typed colour is the buttons, says what became of it, and goes with Undo', async ({ page }) => {
+test('design kit: a typed color is the buttons, says what became of it, and goes with Undo', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/tools/design-kit');
   const send = page.getByRole('region', { name: 'Sample, light' }).getByRole('button', { name: 'Send', exact: true });
@@ -79,17 +79,17 @@ test('design kit: a typed colour is the buttons, says what became of it, and goe
   await expect(main(page)).toContainText(/#[0-9A-F]{6}/);
 
   await brand(page, '#FFC83D');
-  await expect(page.getByText('Main buttons are exactly this colour, with black text, in light and in dark.')).toBeVisible();
+  await expect(page.getByText('Main buttons are exactly this color, with black text, in light and in dark.')).toBeVisible();
   await expect.poll(looks).toEqual(['rgb(255, 200, 61)', 'rgb(0, 0, 0)']);
   await expect(main(page)).toContainText('#FFC83D');
-  for (const c of COLOURS) await expect(chip(page, 'Colours', c.label)).toHaveAttribute('aria-pressed', 'false');
+  for (const c of COLOURS) await expect(chip(page, 'Colors', c.label)).toHaveAttribute('aria-pressed', 'false');
   // Too bright to be seen as thin lines on white: the loader takes the shade of links.
   await chip(page, 'Format', 'Loader').click();
   await expect(code(page, 'Loader')).toContainText('color: var(--link)');
 
   await page.waitForTimeout(450);
   await brand(page, '#1E3A8A');
-  await expect(page.getByText('Main buttons are exactly this colour, with white text. In dark mode they take a lighter shade of it.')).toBeVisible();
+  await expect(page.getByText('Main buttons are exactly this color, with white text. In dark mode they take a lighter shade of it.')).toBeVisible();
   await expect.poll(looks).toEqual(['rgb(30, 58, 138)', 'rgb(255, 255, 255)']);
 
   await page.waitForTimeout(450);
@@ -105,8 +105,8 @@ test('design kit: a typed colour is the buttons, says what became of it, and goe
   await expect(main(page)).toContainText('#1E3A8A');
   await page.reload();
   await expect(main(page)).toContainText('#1E3A8A');
-  await chip(page, 'Colours', 'Green').click();
-  await expect(chip(page, 'Colours', 'Green')).toHaveAttribute('aria-pressed', 'true');
+  await chip(page, 'Colors', 'Green').click();
+  await expect(chip(page, 'Colors', 'Green')).toHaveAttribute('aria-pressed', 'true');
   await expect(main(page)).toContainText(rolesFor('green')('primary').light.hex);
 });
 
@@ -185,13 +185,13 @@ test('design kit pages: what is not a color changes nothing, and a lost connecti
   await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeEnabled();
 });
 
-test('design kit: takes the colour of the colour converter, and keeps the rest of the kit', async ({ page }) => {
+test('design kit: takes the color of the color converter, and keeps the rest of the kit', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/tools/design-kit');
   await chip(page, 'Shadows', SHADOWS[1].label).click();
   await page.waitForTimeout(450);
   await page.goto('/tools/color-converter#c=C2410C');
-  await page.getByText('makes the buttons, greys and dark mode of an interface from this colour').getByRole('link', { name: 'Design kit' }).click();
+  await page.getByText('makes the buttons, grays and dark mode of an interface from this color').getByRole('link', { name: 'Design kit' }).click();
   await expect(page).toHaveURL(/\/tools\/design-kit$/);
   await expect(main(page)).toContainText('#C2410C');
   await expect(chip(page, 'Shadows', SHADOWS[1].label)).toHaveAttribute('aria-pressed', 'true');
@@ -204,7 +204,7 @@ test('design kit: takes the colour of the colour converter, and keeps the rest o
 });
 
 for (const theme of ['light', 'dark']) {
-  test(`design kit and its pages with a brand colour: no axe violations, ${theme}`, async ({ page, browserName }) => {
+  test(`design kit and its pages with a brand color: no axe violations, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'accessibility runs once, in Chromium');
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     for (const width of [320, 1280]) {

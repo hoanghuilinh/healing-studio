@@ -20,7 +20,7 @@ export const GLASS_PAGES: GlassPage[] = [
     ],
     steps: ['Open the card in the tool, or start from one of the looks above.', 'Put a picture of your own behind it, the busiest one you have.', 'Check Text on it. If it may not read, one press sets the fill it needs.', 'Copy the CSS and put the class glass on your card, with its own padding.'],
     faq: [
-      { q: 'Why does my glass card look grey?', a: 'There is nothing behind it. Glass takes all its colour from what it covers, so on a plain page use an ordinary card with a shadow.' },
+      { q: 'Why does my glass card look gray?', a: 'There is nothing behind it. Glass takes all its color from what it covers, so on a plain page use an ordinary card with a shadow.' },
       { q: 'How do I keep the text readable?', a: 'Raise the fill, not the blur. Blur softens detail but a bright photo stays bright. White glass with dark text needs a little over half to read on anything.' },
     ],
   },
@@ -50,8 +50,8 @@ export const GLASS_PAGES: GlassPage[] = [
     ],
     steps: ['Open the panel in the tool and choose what is behind it.', 'Give the glass enough fill: labels and error messages are small text.', 'Copy the CSS and put the class glass on the form.', 'Give the fields a solid background and a border with a contrast of 3:1 or more.'],
     faq: [
-      { q: 'Should the input fields be glass too?', a: 'No. Glass on glass turns muddy, and a field without a clear edge is easy to miss. Use a solid colour inside the panel.' },
-      { q: 'What about error messages?', a: 'Red on glass changes with the picture. Put the message in the normal text colour, with an icon, and keep red for the border of the field.' },
+      { q: 'Should the input fields be glass too?', a: 'No. Glass on glass turns muddy, and a field without a clear edge is easy to miss. Use a solid color inside the panel.' },
+      { q: 'What about error messages?', a: 'Red on glass changes with the picture. Put the message in the normal text color, with an icon, and keep red for the border of the field.' },
     ],
   },
   {
@@ -63,9 +63,9 @@ export const GLASS_PAGES: GlassPage[] = [
       { set: glass('smoked'), dark: true, behind: 'mesh-gradient-sunset' }, { set: glass('smoked', { blur: 32, fill: 74 }), dark: true, behind: 'mesh-gradient-lagoon' },
       { set: glass('smoked', { dark: '#1B1033', edge: 40 }), dark: true, behind: 'aurora-gradient-orchid' }, { set: glass('smoked', { radius: 8, edge: 8 }), dark: true, behind: 'flow-gradient-sunset' },
     ],
-    steps: ['Open the panel in the tool. It starts from Smoked.', 'Give the glass a hint of your own colour: a very dark blue or violet still reads.', 'Check both modes under Text on it.', 'Copy the CSS. The class is the same in light and in dark mode.'],
+    steps: ['Open the panel in the tool. It starts from Smoked.', 'Give the glass a hint of your own color: a very dark blue or violet still reads.', 'Check both modes under Text on it.', 'Copy the CSS. The class is the same in light and in dark mode.'],
     faq: [
-      { q: 'How much fill does dark glass need?', a: 'With white text, a little more than white glass with dark text: about 55 to 60% for black. The tool works it out for your colour.' },
+      { q: 'How much fill does dark glass need?', a: 'With white text, a little more than white glass with dark text: about 55 to 60% for black. The tool works it out for your color.' },
       { q: 'Why does the edge look so faint?', a: 'On purpose. A bright line around dark glass reads as a border drawn on top, so the export uses half the strength there.' },
     ],
   },

@@ -7,7 +7,7 @@ import { MAX_SCALES, greyFor, makeScale, type Shade } from './scale';
 export type ScaleFormat = Exclude<Format, 'png'> | 'guide';
 export const FORMATS: { id: ScaleFormat; label: string; file: string; mime: string; note: string }[] = [
   ...ALL_FORMATS.flatMap((f) => (f.id === 'png' ? [] : [{ ...f, id: f.id }])),
-  { id: 'guide', label: 'AI guide', file: 'md', mime: 'text/markdown', note: 'The colours by role and when to use each, for Claude, Cursor or any coding assistant.' },
+  { id: 'guide', label: 'AI guide', file: 'md', mime: 'text/markdown', note: 'The colors by role and when to use each, for Claude, Cursor or any coding assistant.' },
 ];
 
 export interface Scale { name: string; shades: readonly Shade[] }

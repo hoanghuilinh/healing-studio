@@ -1,7 +1,7 @@
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 
-test('colour picker edits a colour, and undo brings it back', async ({ page }) => {
+test('color picker edits a color, and undo brings it back', async ({ page }) => {
   await page.goto('/tools/gradient');
   const swatch = page.getByRole('button', { name: /^Edit Lapis/ });
   await swatch.click();
@@ -10,7 +10,7 @@ test('colour picker edits a colour, and undo brings it back', async ({ page }) =
   await expect(hex).toHaveValue('#1E50A2');
   await hex.fill('#FF0055');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Edit Colour 2, #FF0055' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit Color 2, #FF0055' })).toBeVisible();
   // Shortcuts are ignored while focus is still inside the closing popover.
   await expect(page.locator('[data-slot=popover-content]')).toHaveCount(0);
   await page.waitForTimeout(500);
@@ -18,7 +18,7 @@ test('colour picker edits a colour, and undo brings it back', async ({ page }) =
   await expect(page.getByRole('button', { name: /^Edit Lapis/ })).toBeVisible();
 });
 
-test('clicking a ring on the canvas opens the picker for that colour, and so does Enter after a drag', async ({ page }) => {
+test('clicking a ring on the canvas opens the picker for that color, and so does Enter after a drag', async ({ page }) => {
   await page.goto('/tools/gradient');
   const ring = page.getByRole('button', { name: /^Lapis: drag to move/ }), hex = page.getByRole('textbox', { name: 'Hex code of Lapis' });
   await ring.click();
@@ -61,7 +61,7 @@ test('canvas bar: shape, play and speed', async ({ page }) => {
 });
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`colour picker and Export dialog: no axe violations, ${theme}`, async ({ page }) => {
+  test(`color picker and Export dialog: no axe violations, ${theme}`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
     await page.goto('/tools/gradient');
     await page.getByRole('button', { name: /^Edit Lapis/ }).click();
@@ -262,7 +262,7 @@ test('people can report an issue from the app and the style pages', async ({ pag
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Report an issue' })).toHaveAttribute('href', url);
 });
 
-test('Rang: the original forms, presets and colour sets', async ({ page, context, browserName }) => {
+test('Rang: the original forms, presets and color sets', async ({ page, context, browserName }) => {
   await page.goto('/tools/gradient?style=rang');
   await expect(page.locator('.bar-title')).toContainText('Ocaso');
   const form = page.getByRole('group', { name: 'Form' });
@@ -277,8 +277,8 @@ test('Rang: the original forms, presets and colour sets', async ({ page, context
 
   // Rang colour sets carry up to 10 colours.
   await page.getByRole('complementary', { name: 'Inspector' }).getByRole('button', { name: 'Palettes' }).click();
-  await page.getByRole('group', { name: 'Colour presets' }).getByRole('button', { name: 'Kai' }).click();
-  await expect(page.locator('.bar-title')).toContainText('9 colours');
+  await page.getByRole('group', { name: 'Color presets' }).getByRole('button', { name: 'Kai' }).click();
+  await expect(page.locator('.bar-title')).toContainText('9 colors');
   await expect(page.locator('.band-handle')).toHaveCount(8);
 
   const { violations } = await axe(page);
@@ -295,7 +295,7 @@ test('Rang: the original forms, presets and colour sets', async ({ page, context
   }
 });
 
-test('Melt: the original dials, direction and colour sets', async ({ page }) => {
+test('Melt: the original dials, direction and color sets', async ({ page }) => {
   await page.goto('/tools/gradient?style=melt');
   await expect(page.locator('.bar-title')).toContainText('Molten');
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
@@ -308,15 +308,15 @@ test('Melt: the original dials, direction and colour sets', async ({ page }) => 
 
   // Melt colour sets carry up to 8 colours.
   await inspector.getByRole('button', { name: 'Palettes' }).click();
-  await page.getByRole('group', { name: 'Colour presets' }).getByRole('button', { name: 'Prism' }).click();
-  await expect(page.locator('.bar-title')).toContainText('8 colours');
-  await expect(inspector.getByRole('button', { name: 'Add colour' })).toBeDisabled();
+  await page.getByRole('group', { name: 'Color presets' }).getByRole('button', { name: 'Prism' }).click();
+  await expect(page.locator('.bar-title')).toContainText('8 colors');
+  await expect(inspector.getByRole('button', { name: 'Add color' })).toBeDisabled();
 
   const { violations } = await axe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
 });
 
-test('Kasane: the original Pro dials and colour sets', async ({ page }) => {
+test('Kasane: the original Pro dials and color sets', async ({ page }) => {
   await page.goto('/tools/gradient?style=kasane');
   await expect(page.locator('.bar-title')).toContainText('January sunrise');
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
@@ -325,11 +325,11 @@ test('Kasane: the original Pro dials and colour sets', async ({ page }) => {
 
   // A Kasane colour set brings its band ends and its dials.
   await inspector.getByRole('button', { name: 'Palettes' }).click();
-  await page.getByRole('group', { name: 'Colour presets' }).getByRole('button', { name: 'Cobalt bloom' }).click();
-  await expect(page.locator('.bar-title')).toContainText('8 colours');
+  await page.getByRole('group', { name: 'Color presets' }).getByRole('button', { name: 'Cobalt bloom' }).click();
+  await expect(page.locator('.bar-title')).toContainText('8 colors');
   await expect(inspector.getByRole('slider', { name: /^Brush,/ })).toHaveAttribute('aria-valuetext', '6%');
   await expect(page.locator('.band-handle')).toHaveCount(7);
-  await expect(inspector.getByRole('button', { name: 'Add colour' })).toBeDisabled();
+  await expect(inspector.getByRole('button', { name: 'Add color' })).toBeDisabled();
 
   const { violations } = await axe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);

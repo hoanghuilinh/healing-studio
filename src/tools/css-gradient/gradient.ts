@@ -26,8 +26,8 @@ export const MIN_STOPS = 2, MAX_STOPS = 8;
 export const SHAPES: { id: Shape; label: string }[] = [{ id: 'linear', label: 'Linear' }, { id: 'radial', label: 'Radial' }, { id: 'conic', label: 'Conic' }];
 export const BLENDS: { id: Blend; label: string; space: string; note: string }[] = [
   { id: 'oklab', label: 'Even', space: 'OKLab', note: 'Every step looks as big as the next, and nothing goes dark halfway.' },
-  { id: 'oklch', label: 'Vivid', space: 'OKLCH', note: 'Goes round the colour wheel, so the colours between are as strong as the ends.' },
-  { id: 'srgb', label: 'Classic', space: 'sRGB', note: 'How browsers have always done it. Opposite colours turn grey halfway.' },
+  { id: 'oklch', label: 'Vivid', space: 'OKLCH', note: 'Goes round the color wheel, so the colors between are as strong as the ends.' },
+  { id: 'srgb', label: 'Classic', space: 'sRGB', note: 'How browsers have always done it. Opposite colors turn gray halfway.' },
 ];
 
 export const isGradient = (v: unknown): v is Gradient => {

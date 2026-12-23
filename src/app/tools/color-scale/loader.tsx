@@ -9,5 +9,5 @@ const noop = () => () => {};
 
 export function ColorScaleLoader() {
   const inBrowser = useSyncExternalStore(noop, () => true, () => false);
-  return inBrowser ? <ColorScaleTool /> : <ToolPoster name="Colour scales" image="/tools/color-scale.webp" />;
+  return inBrowser ? <ColorScaleTool /> : <ToolPoster name="Color scales" image="/tools/color-scale.webp" />;
 }

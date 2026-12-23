@@ -9,5 +9,5 @@ const noop = () => () => {};
 
 export function ColorConverterLoader() {
   const inBrowser = useSyncExternalStore(noop, () => true, () => false);
-  return inBrowser ? <ColorConverterTool /> : <ToolPoster name="Colour converter" image="/tools/color-converter.webp" />;
+  return inBrowser ? <ColorConverterTool /> : <ToolPoster name="Color converter" image="/tools/color-converter.webp" />;
 }

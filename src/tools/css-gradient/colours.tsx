@@ -42,7 +42,7 @@ export function ColourBar({ g, onStops, onEdit }: Props) {
 
   return (
     <div
-      ref={barRef} data-bar role="group" aria-label="Colours along the gradient" className={`ramp touch-none ${full ? '' : 'cursor-copy'}`}
+      ref={barRef} data-bar role="group" aria-label="Colors along the gradient" className={`ramp touch-none ${full ? '' : 'cursor-copy'}`}
       style={{ background: `${imagesOf({ ...g, shape: 'linear', angle: 90 }).now}, ${CHECKER}` }}
       onPointerDown={(e) => {
         if (e.target !== e.currentTarget || full || e.button) return;
@@ -98,7 +98,7 @@ export function ColourList({ g, onStops, onEdit }: Props) {
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} disabled={g.stops.length >= MAX_STOPS} onClick={() => onStops(withStop(g, widestGap(g)))}><Icon name="plus" />Add a colour</button>
+        <button type="button" className={btn} disabled={g.stops.length >= MAX_STOPS} onClick={() => onStops(withStop(g, widestGap(g)))}><Icon name="plus" />Add a color</button>
         <button type="button" className={btn} onClick={() => onStops(turned(g))}><Icon name="swap" />Reverse</button>
       </div>
     </div>
@@ -127,13 +127,13 @@ export function EditColour({ editing, g, onStops, onEdit }: Props & { editing: E
   const close = () => { if (stop) setRecent((r) => addRecent(r, stop.hex)); onEdit(null); };
   return (
     <Popover open={!!stop} onOpenChange={(open) => { if (!open) close(); }}>
-      <PopoverContent anchor={editing?.anchor} side={editing?.side} align={editing?.side === 'left' ? 'start' : 'center'} sideOffset={12} collisionAvoidance={editing?.side === 'bottom' ? { side: 'none' } : undefined} className="max-h-(--available-height) w-auto overflow-y-auto rounded-2xl p-3.5" aria-label="Edit colour">
+      <PopoverContent anchor={editing?.anchor} side={editing?.side} align={editing?.side === 'left' ? 'start' : 'center'} sideOffset={12} collisionAvoidance={editing?.side === 'bottom' ? { side: 'none' } : undefined} className="max-h-(--available-height) w-auto overflow-y-auto rounded-2xl p-3.5" aria-label="Edit color">
         {stop && (
           <>
-            <ColorPicker key={i} name={`the colour at ${stop.at}%`} hex={stop.hex} recent={recent} onChange={(hex) => change({ hex })}>
+            <ColorPicker key={i} name={`the color at ${stop.at}%`} hex={stop.hex} recent={recent} onChange={(hex) => change({ hex })}>
               <Slider label="Opacity" value={stop.alpha / 100} defaultValue={1} onChange={(v) => change({ alpha: Math.round(v * 100) })} />
             </ColorPicker>
-            <button type="button" className={`${btn} self-start`} disabled={g.stops.length <= MIN_STOPS} onClick={() => { onEdit(null); onStops(g.stops.filter((_, k) => k !== i)); }}><Icon name="trash" />Remove this colour</button>
+            <button type="button" className={`${btn} self-start`} disabled={g.stops.length <= MIN_STOPS} onClick={() => { onEdit(null); onStops(g.stops.filter((_, k) => k !== i)); }}><Icon name="trash" />Remove this color</button>
           </>
         )}
       </PopoverContent>

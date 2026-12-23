@@ -31,3 +31,6 @@ export function useEarlyText(fieldRef: RefObject<Field | null>, take: (text: str
   const handOver = useEffectEvent(() => { const field = fieldRef.current; if (field && field.value !== field.defaultValue) take(field.value); });
   useEffect(() => { handOver(); }, []);
 }
+
+/** What somebody types to search, in small letters and in one spelling: "Grey colour" finds "gray color". */
+export const plain = (s: string) => s.toLowerCase().replace(/colour/g, 'color').replace(/grey/g, 'gray').replace(/centre/g, 'center');

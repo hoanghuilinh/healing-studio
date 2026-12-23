@@ -20,7 +20,7 @@ export const metadata = pageMetadata({
 
 const STEPS = [
   'Drop your logo on the page, paste it, or press Choose logo. No logo yet? Type one to three letters.',
-  'Pick a gradient or a pattern as the background, then the size and colour of your logo.',
+  'Pick a gradient or a pattern as the background, then the size and color of your logo.',
   'Choose the shape for favicons and web icons: squircle, rounded, circle or square. Add a glass sheen if you like.',
   'Press Download all for one ZIP with favicon.ico, web, iOS, Android and macOS icons, plus the HTML to paste in your page.',
 ];
@@ -30,7 +30,7 @@ const FAQ = [
   { q: 'Why is the iOS icon square?', a: 'iOS and the Play Store cut the rounded shape themselves. A square, edge to edge icon is what they ask for; the preview shows the shape people will see.' },
   { q: 'Can I use the gradient I made?', a: `Yes. The gradient you last made in the gradient generator (${GRADIENT_TOOL}) is first in the list of backgrounds.` },
   { q: 'Is my logo uploaded?', a: 'No. Everything is drawn in your browser and your logo never leaves your device.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT licence.' },
+  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function AppIconPage() {
