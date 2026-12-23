@@ -53,6 +53,8 @@ export interface Settings extends Words, Shape, Paint {
   marks?: string;
   /** Nothing behind it, for something that is light already. */
   clear: boolean;
+  /** How much of what is behind it the ground covers, for a code on a photo. Without one, all of it. */
+  veil?: number;
   /** Around it, in squares. */
   margin: number;
   /** How much of it may be lost. Without one, as much as what is in the middle asks for. */
@@ -69,7 +71,7 @@ export interface Settings extends Words, Shape, Paint {
 }
 
 /** How round, how large and how far: the least and the most. */
-export const SIZE = [0.6, 1.2] as const, MARGIN = [0, 8] as const, SHARE = [0.12, 0.36] as const;
+export const SIZE = [0.6, 1.2] as const, MARGIN = [0, 8] as const, SHARE = [0.12, 0.36] as const, VEIL = [0.3, 0.9] as const;
 
 /** What a new one looks like. */
 export const SOFT: Shape = { body: 'joined', round: 1, size: 1, frame: 'soft', middle: 'soft' }, INK: Paint = { ink: '#17141F', ground: '#FFFFFF' };

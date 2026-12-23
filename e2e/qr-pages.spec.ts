@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
 import { holdScripts } from './hold';
+import { goOn, maker, open, press, save, stage, type } from './qr-maker';
 import { readFile } from './read-qr';
 import { settled } from './settled';
 import { unzip } from './unzip';
@@ -20,20 +21,6 @@ import { said } from '../src/tools/qr-code/words';
 // the tool goes on from it, and the numbers in their words are so.
 
 const at = (slug: string) => `/tools/qr-code/${slug}`;
-const maker = (page: Page) => page.locator('main .bg-card').first();
-const stage = (page: Page) => maker(page).getByRole('img').first();
-/** Opens a page and waits until its maker listens: that part comes in a file of its own. */
-async function open(page: Page, slug: string) {
-  await settled(page);
-  await page.goto(at(slug));
-  await page.waitForFunction(() => Object.keys(document.querySelector('main .bg-card :is(input, textarea)') ?? {}).some((k) => k.startsWith('__react')));
-}
-const press = (page: Page, name: string | RegExp) => maker(page).getByRole('button', { name, exact: true }).click();
-const type = (page: Page, label: string, text: string) => maker(page).locator('input, textarea').and(page.getByLabel(label, { exact: true })).fill(text);
-async function save(page: Page, name: string | RegExp) {
-  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), press(page, name)]);
-  return { name: file.suggestedFilename(), data: Buffer.concat(await (await file.createReadStream()).toArray()) };
-}
 const kept = (page: Page) => page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, document.cookie]));
 
 test('qr pages: another program reads what each of them makes, and the tool goes on from it', async ({ page }) => {
@@ -71,7 +58,8 @@ test('qr pages: another program reads what each of them makes, and the tool goes
       make: async () => { await type(page, 'What', 'Quiet night'); await type(page, 'Starts', '2027-08-14T20:00'); await type(page, 'Ends', '2027-08-14T22:30'); await type(page, 'Where', 'Old mill, back door'); },
     },
   ];
-  expect(steps.map((s) => s.slug).concat('bulk-qr-code-generator')).toEqual(QR_PAGES.map((p) => p.slug));
+  // Those about the look of a code are in qr-looks.spec.ts.
+  expect(steps.map((s) => s.slug).concat('bulk-qr-code-generator')).toEqual(QR_PAGES.slice(0, 8).map((p) => p.slug));
   for (const { slug, make, text, says, file } of steps) {
     await open(page, slug);
     await make();
@@ -85,13 +73,7 @@ test('qr pages: another program reads what each of them makes, and the tool goes
       if (format === 'SVG') expect(data.toString()).toContain(`<title>QR code. ${says}</title>`);
     }
     // The same in the tool: the code with its words, colors and card.
-    const drawn = () => stage(page).evaluate((el) => el.querySelector('svg')!.outerHTML);
-    const mine = await drawn();
-    await settled(page);
-    await page.getByRole('link', { name: 'Go on in the full tool' }).click();
-    const theirs = page.getByRole('main').getByRole('img', { name: `${file.endsWith('card') ? 'Card with a QR code' : 'QR code'}. ${says}` });
-    await expect(theirs, slug).toBeVisible();
-    await expect.poll(() => theirs.evaluate((el) => el.querySelector('svg')!.outerHTML), { message: slug }).toBe(mine);
+    await goOn(page, `${file.endsWith('card') ? 'Card with a QR code' : 'QR code'}. ${says}`, slug);
   }
   expect(errors).toEqual([]);
   expect(refused).toEqual([]);

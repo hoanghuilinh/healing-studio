@@ -27,10 +27,11 @@ import { LEVELS, type Level } from './encode';
 import { COLOURINGS, LOOKS } from './looks';
 import { makeFile as fileFrom } from './make-file';
 import { readBack } from './read-back';
-import { CARDS, CORNERS, DEFAULTS, FRAMES, MARGIN, SHARE, SIZE, firstCard, type CornerId, type Settings } from './settings';
+import { CARDS, CORNERS, DEFAULTS, FRAMES, MARGIN, SHARE, SIZE, VEIL, firstCard, type CornerId, type Settings } from './settings';
 import { SIGNS, signOf } from './signs';
 import { LookThumb, MarkThumb } from './thumbs';
 import { fileOf, useCode } from './use-code';
+import { CALM, thinVeil } from './veil';
 
 /** What writes the files comes with the first one, and so does what reads a picture. */
 const files = () => import('./files'), pictures = () => import('@/lib/upload');
@@ -67,12 +68,12 @@ export function QrCodeTool() {
   /** Never kept, and never in a link. */
   const [password, setPassword] = useState('');
   const [own, setOwn] = useState<LoadedImage | null>(null);
-  const [format, setFormat] = useState<'png' | 'svg'>('png'), [width, setWidth] = useState(1024), [busy, setBusy] = useState(false);
+  const [format, setFormat] = useState<'png' | 'svg'>('png'), [width, setWidth] = useState(1024), [real, setReal] = useState(false), [busy, setBusy] = useState(false);
   const [place, setPlace] = useState<(typeof PLACES)[number]['id']>('counter');
   const input = useRef<HTMLInputElement>(null);
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
 
-  const { card } = set, sign = signOf(set.sign), { said, look, photo, drawing, wrong, shown, svg, found } = useCode(set, password, own, sign);
+  const { card } = set, sign = signOf(set.sign), { said, look, photo, drawing, wrong, shown, svg, found: seen } = useCode(set, password, own, sign), found = drawing ? [...seen, ...thinVeil(look)] : seen;
 
   /** What draws a card. It comes with the first one. */
   const [parts, setParts] = useState<typeof import('./card-parts') | null>(null), [printing, setPrinting] = useState<import('./card-parts').Printing>({}), wants = !!card && !parts;
@@ -115,7 +116,7 @@ export function QrCodeTool() {
   const title = `QR code. ${said.says}`;
   const makeBlob = async () => {
     if (!drawing) throw new Error(wrong!);
-    return fileFrom({ set: look, password, drawing, own: photo, title }, format, width);
+    return fileFrom({ set: look, password, drawing, own: photo, title }, format, width, real ? `${wide}cm` : undefined);
   };
   const makeFile = async () => ({ blob: await makeBlob(), name: file });
   const orSay = <T,>(what: () => T) => (wrong ? void toast(wrong) : what());
@@ -189,7 +190,13 @@ export function QrCodeTool() {
         </>
       )}
       <Check checked={!!set.marks} onChange={(on) => update({ marks: on ? second ?? ink : undefined })} title="Another color for the corner marks">For one bright brand color among dark squares.</Check>
-      <Check checked={set.clear} onChange={(clear) => update({ clear })} title="No background">For a card, a box or a photo that is light where the code goes.</Check>
+      {!card && (
+        <Group title="Behind the squares">
+          <Chips label="Behind the squares" value={set.clear ? 'none' : set.veil ? 'veil' : 'all'} options={[{ id: 'all', label: 'Background' }, { id: 'veil', label: 'See-through' }, { id: 'none', label: 'Nothing' }]} onChange={(id) => update({ clear: id === 'none', veil: id === 'veil' ? CALM : undefined })} />
+          {set.veil && !set.clear && <Range label="How much it covers" value={set.veil} within={VEIL} per={0.05} say={percent} onChange={(veil) => update({ veil })} />}
+          {(set.clear || set.veil) && <p className={small}>{set.clear ? 'For a card, a box or a photo that is light where the code goes.' : 'For a photo or a pattern: it still shows, and the squares stand out from it.'}</p>}
+        </Group>
+      )}
       <Range label="Room around it" value={set.margin} within={MARGIN} say={(v) => (v === 1 ? '1 square' : `${v} squares`)} onChange={(margin) => update({ margin })} />
     </div>
   );
@@ -239,7 +246,12 @@ export function QrCodeTool() {
           <Chips label="Pixels" value={String(width)} options={WIDTHS.map((w) => ({ id: String(w), label: `${pixelsFor(side, w) * side}` }))} onChange={(w) => setWidth(Number(w))} />
           <p className={small}>Every square is a whole number of pixels, so its edges stay sharp. In print up to {sharp} cm ({(sharp / 2.54).toFixed(1)} in) wide.</p>
         </Group>
-      ) : <p className={small}>For print and for the web: sharp at any size, in one path for each color. Opens in Illustrator, Figma, Inkscape and cutting machines.</p>}
+      ) : (
+        <Group title="Width in the file">
+          <Chips label="Width in the file" value={real ? 'cm' : 'px'} options={[{ id: 'px', label: '1024 px' }, { id: 'cm', label: wide ? `${wide} cm, to print` : 'To print' }]} onChange={(id) => setReal(id === 'cm')} />
+          <p className={small}>Sharp at any size, in one path for each color. Opens in Illustrator, Figma, Inkscape and cutting machines.</p>
+        </Group>
+      )}
       {!card && <Group title="Where people scan it">
         <Chips label="Where people scan it" value={place} options={PLACES} onChange={setPlace} />
         {wide && <p className={small}>Print it at least <strong className="font-semibold text-foreground">{wide} cm ({(wide / 2.54).toFixed(1)} in)</strong> wide, with the room around it.</p>}
@@ -258,7 +270,7 @@ export function QrCodeTool() {
           <>
             <div className="hidden min-h-0 flex-1 lg:block" />
             <div className="relative grid min-h-0 flex-1 place-items-center [container-type:size] lg:flex-[1000_1_0%] lg:max-h-[30rem]">
-              {card && parts ? <parts.CardStage set={look} card={card} password={password} drawing={shown} own={photo} sign={sign} faint={!!wrong} label={wrong ? 'No QR code yet' : `Card with a QR code. ${said.says}`} /> : <div className="relative w-[min(100cqw,100cqh,30rem)] overflow-clip rounded-xl forced-color-adjust-none shadow-[0_0_0_1px_var(--border)]" style={look.clear ? { background: CHECKER(!found.some((f) => f.id === 'inverted')) } : undefined} role="img" aria-label={wrong ? 'No QR code yet' : `QR code. ${said.says}`}>
+              {card && parts ? <parts.CardStage set={look} card={card} password={password} drawing={shown} own={photo} sign={sign} faint={!!wrong} label={wrong ? 'No QR code yet' : `Card with a QR code. ${said.says}`} /> : <div className="relative w-[min(100cqw,100cqh,30rem)] overflow-clip rounded-xl forced-color-adjust-none shadow-[0_0_0_1px_var(--border)]" style={look.clear || look.veil ? { background: CHECKER(!found.some((f) => f.id === 'inverted')) } : undefined} role="img" aria-label={wrong ? 'No QR code yet' : `QR code. ${said.says}`}>
                 <div className={`[&>svg]:block [&>svg]:w-full ${wrong ? 'opacity-10' : ''}`} dangerouslySetInnerHTML={{ __html: svg }} />
               </div>}
               {wrong && <p className="absolute max-w-[min(20rem,90%)] rounded-2xl bg-background px-4 py-2.5 text-center text-sm font-medium shadow-lg ring-1 ring-black/10">{wrong}</p>}
@@ -267,7 +279,7 @@ export function QrCodeTool() {
               {drawing && (
                 <>
                   <p className="max-w-full truncate font-medium">{said.says}</p>
-                  {found.length === 0 && reads !== false ? <p className="flex items-center gap-1.5 text-muted-foreground"><Icon name="check" />Easy to scan{look.clear ? ' on something light' : reads ? ', says the scanner of this device too' : ''}</p> : (
+                  {found.length === 0 && reads !== false ? <p className="flex items-center gap-1.5 text-muted-foreground"><Icon name="check" />Easy to scan{look.clear ? ' on something light' : look.veil ? ' on a photo or a color' : reads ? ', says the scanner of this device too' : ''}</p> : (
                     <ul className="flex w-full max-w-[30rem] flex-col gap-1.5 text-left max-lg:[&>li:nth-child(n+2)]:hidden">
                       {reads === false && <li className={note}><span className="min-w-0 flex-1"><span className="font-medium">Hard to scan.</span> The scanner of this device did not read it.</span></li>}
                       {found.map((f) => (

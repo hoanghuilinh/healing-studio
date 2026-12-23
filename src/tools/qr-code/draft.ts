@@ -1,7 +1,7 @@
 // Settings as they are kept and shared, and a look at those that come from there.
 import { toolKey } from '../../lib/storage';
 import { LEVELS } from './encode';
-import { CARDS, FRAMES, MARGIN, SHARE, SIZE, type Card, type Settings } from './settings';
+import { CARDS, FRAMES, MARGIN, SHARE, SIZE, VEIL, type Card, type Settings } from './settings';
 import { SIGNS } from './signs';
 import { FIELDS, KINDS, LOCKS } from './words';
 
@@ -21,6 +21,6 @@ export function isSettings(v: unknown): v is Settings {
     && typeof s.words === 'object' && s.words !== null && Object.entries(s.words).every(([k, t]) => FIELD_IDS.includes(k) && typeof t === 'string' && t.length <= 4000)
     && ['joined', 'liquid', 'single', 'rows', 'columns', 'diamond', 'star'].includes(s.body) && within(s.round, [0, 1]) && within(s.size, SIZE) && FRAMES.includes(s.frame) && FRAMES.includes(s.middle)
     && typeof s.ink === 'string' && HEX.test(s.ink) && typeof s.ground === 'string' && HEX.test(s.ground) && hexOrNone(s.second) && hexOrNone(s.marks) && hexOrNone(s.badge)
-    && (s.blend === 'linear' || s.blend === 'radial') && within(s.angle, [0, 360]) && typeof s.clear === 'boolean' && within(s.margin, MARGIN) && (s.repair === undefined || LEVELS.includes(s.repair))
+    && (s.blend === 'linear' || s.blend === 'radial') && within(s.angle, [0, 360]) && typeof s.clear === 'boolean' && (s.veil === undefined || within(s.veil, VEIL)) && within(s.margin, MARGIN) && (s.repair === undefined || LEVELS.includes(s.repair))
     && (s.sign === 'none' || s.sign === 'own' || oneOf(SIGNS, s.sign)) && within(s.share, SHARE) && within(s.corners, [0, 1]) && (s.card === undefined || isCard(s.card));
 }

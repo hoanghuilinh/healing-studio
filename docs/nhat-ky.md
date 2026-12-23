@@ -4,6 +4,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**QR codes: nền trắng trong mờ, SVG ghi cỡ in** (23/12), làm cùng bốn trang về kiểu dáng của mã.
+- *Behind the squares* có ba lựa chọn: Background, See-through (một lớp trắng nhìn xuyên được, `Settings.veil` 30% đến 90%), Nothing. Người ta muốn đặt mã lên ảnh mà không che ảnh bằng một ô trắng, còn bỏ hẳn nền thì gần như không máy nào đọc.
+- *Đo trên 47 loại nền,* cùng cách với lần đo các kiểu: trên ảnh phong cảnh, không nền còn 19 trên 100, lớp trắng 60% đọc như trên giấy; hoạ tiết rối dưới 40% còn 15, dưới 80% đọc như trên giấy. Từ đó ra luật: lớp trắng phải làm cho chỗ tối nhất sáng ít nhất 0,6 (`veil.ts`), mặc định 70%.
+- *Lời cảnh báo có nút sửa ngay* ở mọi trang con, không chỉ trong công cụ.
+- *SVG:* Export, Width in the file chọn được cỡ in thật tính bằng cm, bằng đúng cỡ nhỏ nhất cho nơi người ta quét. Vài chương trình và máy cắt mở file theo cỡ ghi trong đó.
+
 **QR codes: WhatsApp, sự kiện cho nhiều múi giờ, danh sách mã** (23/12), làm cùng tám trang con của nó.
 - *WhatsApp* (loại `chat`, link `wa.me`): số phải là mã nước rồi tới số, không số 0 đứng đầu. `chatNumber` (`words.ts`) nhận cách người ta viết trên giấy: `+44 (0)7700...`, `0044...`, link có sẵn, link mời vào nhóm. Bẫy là số 0: bỏ nó ở Anh, Việt Nam, Đức, nhưng ở Ý, Bờ Biển Ngà, Benin, Congo nó thuộc về số; Hungary gọi trong nước bằng 06; Argentina có 15 trong nước và 9 từ nước ngoài. Đã so 1.625 cách viết số di động mẫu của mọi nước trong libphonenumber (chỉ dùng để kiểm tra, không vào dự án): sai 0.
 - *Sự kiện:* mặc định giờ không kèm múi giờ (9 giờ là 9 giờ trong mọi lịch, đúng cho người tới tận nơi). Bật "People scan it in other time zones" (`Words.moment`) thì ghi giờ UTC, lịch của ai cũng hiện đúng thời điểm đó.
@@ -175,6 +181,14 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Công cụ gradient cũng cất bản nháp** (22/12): mở link chia sẻ hoặc một kiểu từ `/gradients` đè lên việc đã làm thì bản cũ vào Saved với tên "Before · <kiểu>", và Undo dùng được. Saved đọc lại bộ nhớ trước khi ghi (nhiều tab), và báo khi bộ nhớ đầy.
 
 ## Trang cho người tìm trên Google
+
+**Bốn trang về kiểu dáng của mã QR** (23/12): `custom-qr-code`, `colored-qr-code`, `transparent-qr-code`, `svg-qr-code`. Các trang khác chỉ cho chọn kiểu; ở đây mỗi kiểu, mỗi cặp màu, mỗi loại nền có ghi đo được bao nhiêu trên 100. Phần giữa trang ở `src/components/qr-styles.tsx` (tám trang trước nay ở `qr-kinds.tsx`), con số ở `src/data/qr-measured.ts` kèm cách đo; test so từng con số trong câu chữ với file đó.
+- *Màu:* hai ảnh nhỏ cho thấy điện thoại và máy quét ánh sáng đỏ ở quầy thấy gì. Chênh lệch sáng từ 35 trên 100 trở lên thì không mất gì; đỏ trên lục chênh gần 0 nên chỉ 3 trên 100 đọc được. Vàng làm nền thì 95, vàng làm ô thì 70.
+- *Nền trong:* thử ngay trên nền có sẵn hoặc ảnh của mình (không gửi đi). `behind.ts` xem phần ảnh nằm dưới mã sáng tối ra sao rồi nói khó quét hay không; luật khớp với cả 47 nền đã đo. Ảnh của mình và mẫu có sẵn đi qua cùng một phép tính.
+- *SVG:* mỗi màu một hình, nên không có vạch mảnh giữa các ô; chép được dưới dạng SVG, HTML, React hoặc data URL (test biên dịch đoạn React rồi vẽ lại). Bảng "Where it opens" có link tới trang trợ giúp của từng chương trình.
+- *Trên điện thoại* mã ở lại trên cùng màn hình khi đi qua các kiểu và màu (`stays` trong `look-parts.tsx`), vì trước đó chọn kiểu mà không thấy mã. Xoay ngang thì không, vì không đủ chỗ.
+- Máy ảnh của iPhone và Android chưa đo; các trang nói rõ điều đó và khuyên quét thử bằng hai máy.
+- Test: `e2e/qr-looks.spec.ts`, phần dùng chung ở `e2e/qr-maker.ts`.
 
 **Tám trang mã QR** (23/12): `wifi-qr-code`, `qr-code-with-logo`, `vcard-qr-code`, `whatsapp-qr-code`, `menu-qr-code`, `google-review-qr-code`, `event-qr-code`, `bulk-qr-code-generator`. Trang nào cũng làm được mã ngay tại đó (kèm tấm thẻ và nút in), rồi mở tiếp trong công cụ với đúng những gì vừa làm. Chữ ở `src/data/qr-pages.ts`, mẫu mở đầu ở `src/data/qr-starts.ts`, các phần riêng ở `src/components/qr-page.tsx`.
 - *Logo che bao nhiêu thì vừa:* đo lại bằng 30 mã, 96 ảnh mỗi mã, sáu bộ đọc. So với mã không logo (100): logo rộng 16% còn 99, 24% còn 94, 28% còn 88, 36% còn 79; dán logo lên một mã có sẵn (mức M) thì 81; che một dấu góc thì 0. Các con số trên trang lấy từ đây.
@@ -348,6 +362,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 ## Tốc độ
 
 **Trang chữ nhẹ đi 14 KB** (23/12): `TemplatePage` nhập `next/image`, nên trang không có ảnh nào cũng tải mã của nó. Nay phần ảnh ở `src/components/picture-page.tsx` (`PicturePage`), chỉ mười loại trang có ảnh dùng. Trang CSS gradient từ 49 còn 34 KB, Waves and blobs từ 59 còn 43 KB, trang chỉ có chữ thì không thêm gì.
+- Bốn trang mã QR sau đó (51 đến 58 KB) lại đẩy các trang cũ lên 65,3 KB: các trang dưới một route `[slug]` dùng chung danh sách máy tính nhỏ, và hàm kiểm tra dùng chung phình thêm. Đưa thứ chỉ một trang cần (câu chào WhatsApp, luật về link Google) về cho trang đó gửi xuống dưới dạng prop, và luật về nền trong mờ thành file riêng của công cụ (`veil.ts`): còn 64,4 đến 64,9 KB.
 - Tám trang mã QR lúc đầu nặng 93 KB, mức cho phép là 65. Không nâng mức mà tách: ký hiệu ở giữa mã đi theo trang (mỗi trang chỉ cần một trong mười hai), các kiểu có sẵn (`looks.ts`), hàm kiểm tra dữ liệu ngoài (`draft.ts`), ô màu (`hex-field.tsx`), khối mã (`code-output.tsx`) và class bố cục của công cụ (`src/lib/ui-tool.ts`) thành file riêng. Còn 61 đến 64 KB. Công cụ QR từ 193 còn 187 KB: phần đọc ảnh chỉ tới khi có người chọn ảnh.
 - Cách tìm: xem module nào nằm trong script của trang mà trang không gọi tới. Một file dùng chung thì mọi trang tải cả file, kể cả phần chỉ công cụ khác cần.
 

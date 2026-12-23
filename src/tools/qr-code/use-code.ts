@@ -14,7 +14,7 @@ import { said as saidOf, type Said } from './words';
 export function useCode(set: Settings, password: string, own: LoadedImage | null, sign: string[] | undefined) {
   const said = useMemo(() => saidOf(set, password), [set, password]), ratio = set.sign === 'own' && own ? own.width / own.height : 1;
   // Without its picture the middle is like the rest: a hole would be there for nothing. On a card the code always stands on a plate.
-  const look = useMemo<Settings>(() => ({ ...set, ...(set.sign === 'own' && !own && { sign: 'none' }), ...(set.card && { clear: false }) }), [set, own]), photo = set.sign === 'own' ? own : null;
+  const look = useMemo<Settings>(() => ({ ...set, ...(set.sign === 'own' && !own && { sign: 'none' }), ...(set.card && { clear: false, veil: undefined }) }), [set, own]), photo = set.sign === 'own' ? own : null;
   const drawing = useMemo(() => (said.text ? drawingOf(said.text, look, ratio) : null), [said.text, look, ratio]);
   const wrong = drawing ? null : said.text ? 'That is too long for one code. Shorten it, or put it on a page and link to that.' : said.says;
   // Something to look at while there is nothing in it: the same look, too faint to scan.

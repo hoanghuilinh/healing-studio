@@ -9,9 +9,10 @@ import { SAFE, costOf, drawingOf, inSpace, lightness, spaceOf } from '../src/too
 import { LEVELS, encode, type Code } from '../src/tools/qr-code/encode';
 import { MOST_CODES, filesOf, listOf, tableOf } from '../src/tools/qr-code/list';
 import { COLOURINGS, LOOKS } from '../src/tools/qr-code/looks';
-import { DEFAULTS, FRAMES, type Settings } from '../src/tools/qr-code/settings';
+import { DEFAULTS, FRAMES, VEIL, type Settings } from '../src/tools/qr-code/settings';
 import { SIGNS, signOf } from '../src/tools/qr-code/signs';
 import { svgOf } from '../src/tools/qr-code/svg';
+import { thinVeil } from '../src/tools/qr-code/veil';
 import { chatNumber, linkOf, said, type Kind, type Words } from '../src/tools/qr-code/words';
 
 // QR codes: what is in them, whether another program reads them however they are drawn, what is said about them,
@@ -68,6 +69,7 @@ test('qr codes: every look, color and logo is read back as each browser draws it
     ...FRAMES.map((id) => ({ what: `marks: ${id}`, set: looks({ frame: id, middle: id, marks: '#9D174D' }) })),
     { what: 'round gradient', set: looks({ ...COLOURINGS[7].set, blend: 'radial', corners: 1, sign: 'heart' }) },
     { what: 'nothing behind', set: looks({ clear: true, margin: 2 }) },
+    { what: 'a ground that can be seen through', set: looks({ ...COLOURINGS[7].set, veil: 0.3, ground: '#FDE68A', margin: 2 }) },
   ], off: string[] = [];
   await page.setViewportSize({ width: 420, height: 420 });
   for (const { what, set } of all) {
@@ -192,14 +194,15 @@ test('qr codes: a list is read as people write it and as spreadsheets give it', 
 test('qr codes: settings from outside are looked at', () => {
   for (const l of LOOKS) for (const c of COLOURINGS) expect(isSettings(JSON.parse(JSON.stringify(looks({ ...l.set, ...c.set })))), `${l.name}, ${c.name}`).toBe(true);
   for (const moment of [true, false, undefined]) expect(isSettings(looks({ kind: 'event', moment }))).toBe(true);
+  for (const veil of [...VEIL, 0.6, undefined]) expect(isSettings(looks({ veil }))).toBe(true);
   for (const broken of [null, {}, { ...DEFAULTS, kind: 'other' }, { ...DEFAULTS, words: { link: 5 } }, { ...DEFAULTS, words: { password: 'x' } }, { ...DEFAULTS, body: 'wild' }, { ...DEFAULTS, margin: 900 }, { ...DEFAULTS, share: 1 }, { ...DEFAULTS, repair: 'X' }, { ...DEFAULTS, sign: 'skull' },
-    { ...DEFAULTS, ink: 'red"/><script>' }, { ...DEFAULTS, badge: 'url(x)' }, { ...DEFAULTS, size: 'large' }, { ...DEFAULTS, moment: 'yes' }]) expect(isSettings(broken), JSON.stringify(broken)).toBe(false);
+    { ...DEFAULTS, ink: 'red"/><script>' }, { ...DEFAULTS, badge: 'url(x)' }, { ...DEFAULTS, size: 'large' }, { ...DEFAULTS, moment: 'yes' }, { ...DEFAULTS, veil: 0 }, { ...DEFAULTS, veil: 1 }, { ...DEFAULTS, veil: '0.6"/>' }]) expect(isSettings(broken), JSON.stringify(broken)).toBe(false);
 });
 
 /* ---------- what is said about them ---------- */
 
 test('qr codes: what keeps a scanner from reading it is said, and its button puts it right', () => {
-  const found = (more: Partial<Settings>, text = LINK) => { const set = looks(more); return { set, list: findingsOf(drawingOf(text, set)!, set) }; };
+  const all = (set: Settings, text = LINK) => [...findingsOf(drawingOf(text, set)!, set), ...thinVeil(set)], found = (more: Partial<Settings>, text = LINK) => { const set = looks(more); return { set, list: all(set, text) }; };
   // Nothing about any color that is offered, nor about most of the looks.
   for (const c of COLOURINGS) expect(found(c.set).list, c.name).toEqual([]);
   expect(LOOKS.filter((l) => found(l.set).list.length).map((l) => l.name)).toEqual(['Rings', 'Leaf']);
@@ -207,15 +210,16 @@ test('qr codes: what keeps a scanner from reading it is said, and its button put
     ['pale squares', { ink: '#F2B8C6' }, 'colours', 2], ['a little pale', { ink: '#A3A3A3' }, 'colours', 1], ['a pale end', { ink: '#17141F', second: '#FFD166' }, 'colours', 2], ['pale marks', { marks: '#FFD166' }, 'colours', 2],
     ['light on dark', { ink: '#FFFFFF', ground: '#14532D' }, 'inverted', 2], ['light, nothing behind', { ink: '#FFFFFF', clear: true }, 'inverted', 2], ['on red', { ink: '#000000', ground: '#D01E1E' }, 'ground', 2],
     ['round marks', { frame: 'circle' }, 'marks', 1], ['no margin', { margin: 0 }, 'margin', 1], ['small squares', { body: 'single', size: 0.6 }, 'small', 1], ['a large logo', { sign: 'heart', share: 0.36, repair: 'L' }, 'middle', 2],
+    ['a thin veil', { veil: 0.4 }, 'veil', 1], ['a veil of a darker color', { veil: 0.6, ground: '#FDE68A' }, 'veil', 1],
   ];
   for (const [what, more, id, grade] of cases) {
     const { set, list } = found(more), f = list.find((x) => x.id === id);
     expect(f?.grade, `${what}: ${JSON.stringify(list)}`).toBe(grade);
     let now = set;
     // A logo may take a few presses: smaller each time.
-    for (let i = 0; i < 6; i++) { const next = findingsOf(drawingOf(LINK, now)!, now).find((x) => x.id === id); if (!next) break; now = { ...now, ...next.fix!.set }; }
+    for (let i = 0; i < 6; i++) { const next = all(now).find((x) => x.id === id); if (!next) break; now = { ...now, ...next.fix!.set }; }
     expect(isSettings(JSON.parse(JSON.stringify(now))), what).toBe(true);
-    expect(findingsOf(drawingOf(LINK, now)!, now).map((x) => x.id), `${what}, put right`).toEqual([]);
+    expect(all(now).map((x) => x.id), `${what}, put right`).toEqual([]);
   }
   expect(found({}, 'word '.repeat(150)).list.map((f) => f.id)).toEqual(['long']);
   expect(lightness('#FFFFFF')).toBeCloseTo(1);
@@ -263,6 +267,13 @@ test('qr code tool: a link becomes a code, and both files are read back', async 
   expect(svg.name).toBe('example-com-menu-qr-code.svg');
   expect(svg.data.toString()).toContain('<title>QR code. Opens example.com/menu</title>');
   expect((await readFile(page, svg.data, 'image/svg+xml', 600)).says).toBe('https://example.com/menu');
+  // As wide as it has to be where people scan it, for programs that go by the size in the file.
+  const toPrint = page.getByRole('group', { name: 'Width in the file' }).getByRole('button', { name: /cm, to print$/ }), near = await toPrint.innerText();
+  await toPrint.click();
+  await page.getByRole('group', { name: 'Where people scan it' }).getByRole('button').last().click();
+  const wide = parseFloat(await toPrint.innerText());
+  expect(wide).toBeGreaterThan(parseFloat(near));
+  expect((await save(page)).data.toString()).toContain(`width="${wide}cm" height="${wide}cm"`);
   // Nothing in it: it says so instead of making a file.
   await field(page, 'Link').fill('');
   await expect(card(page)).toHaveAccessibleName('No QR code yet');
@@ -322,14 +333,27 @@ test('qr code tool: looks and colors, what they do to a scanner, and the button 
   await expect(looksList.getByRole('button', { name: 'Rings' })).toHaveAttribute('aria-pressed', 'true');
   await looksList.getByRole('button', { name: 'Classic' }).click();
   await expect(page.getByRole('list', { name: 'Ready colors' }).getByRole('button', { name: 'Ocean' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('main').getByRole('checkbox', { name: 'No background' }).check();
-  await expect(main.getByText('Easy to scan on something light')).toBeVisible();
-  const { data } = await save(page), corner = await page.evaluate(async (b64) => {
+  // Nothing behind the squares, or something that lets a photo through.
+  const behind = page.getByRole('group', { name: 'Behind the squares' }), covered = async () => (await page.evaluate(async (b64) => {
     const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
     const c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = c.height = 1; g.drawImage(img, 0, 0);
-    return [...g.getImageData(0, 0, 1, 1).data];
-  }, data.toString('base64'));
-  expect(corner[3]).toBe(0);
+    return g.getImageData(0, 0, 1, 1).data[3];
+  }, (await save(page)).data.toString('base64'))) / 255;
+  await behind.getByRole('button', { name: 'Nothing' }).click();
+  await expect(main.getByText('Easy to scan on something light')).toBeVisible();
+  expect(await covered()).toBe(0);
+  await behind.getByRole('button', { name: 'See-through' }).click();
+  await expect(main.getByText('Easy to scan on a photo or a color')).toBeVisible();
+  expect(await covered()).toBeCloseTo(0.7, 2);
+  await page.getByRole('slider', { name: 'How much it covers' }).press('Home');
+  await expect(main.getByText(/A busy pattern shows through too much/)).toBeVisible();
+  await main.getByRole('button', { name: 'Cover more' }).click();
+  await expect(main.getByText('Easy to scan on a photo or a color')).toBeVisible();
+  // On a card there is a ground of its own.
+  await page.getByRole('main').getByRole('checkbox', { name: 'Put it on a card' }).check();
+  await expect(behind).toHaveCount(0);
+  await expect(card(page)).toHaveAccessibleName(/^Card with a QR code/);
+  await expect(card(page).locator('[fill-opacity]')).toHaveCount(0);
 });
 
 test('qr code tool: a logo of your own is in both files, and is not kept', async ({ page }) => {

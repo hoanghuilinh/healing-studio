@@ -6,31 +6,22 @@ import { Check, Chips } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { Row, card as box } from '@/components/maker';
 import { btn } from '@/lib/ui';
+import { CardLooks } from './card-looks';
 import { CardStage, usePaper, useCard, type Printing } from './card-stage';
 import { withWord, wordsOf } from './card-words';
 import { printed } from './check';
 import { TextField } from './field';
-import { CardLooks, Take, Verdict, useBeside, useMaking } from './maker-parts';
+import { Take, Verdict, useBeside, useMaking } from './maker-parts';
 import { CARDS, firstCard, type Card, type Settings } from './settings';
 import { useCode } from './use-code';
 import { FIELDS, LOCKS } from './words';
 
-/** Messages to begin with. The first is the one on the page. */
-const HELLOS = [
-  { id: 'Hello, I would like to book a table for ', label: 'Book a table' }, { id: 'Hello, I would like to order ', label: 'Order' }, { id: 'Hello, is this still available?', label: 'Still available?' }, { id: 'Hello, I have a question about ', label: 'Ask something' },
-];
 const PAIRS = 'grid grid-cols-1 gap-3 @md:grid-cols-2';
 /** What the box says that puts it in letters on the card. */
 const LETTERS: Partial<Record<Settings['kind'], string>> = { wifi: 'The network and the password in letters too', chat: 'The number in letters too', contact: 'Phone, email and website in letters too', event: 'The day, the time and the place in letters too' };
-/** Which link of Google it is, as far as it can be told: only one kind opens the review itself. */
-function reviewHint(link: string): string | null {
-  if (/g\.page\/r\/[\w-]+\/review|local\/writereview\?/.test(link)) return null;
-  if (/maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.google|g\.page|share\.google/.test(link)) return 'This link opens your place, and people have to look for the button there. The one from Ask for reviews in your Business Profile opens the review itself.';
-  return link.trim() ? 'This does not look like the review link of a Business Profile. The code opens it all the same.' : null;
-}
 
-/** `lead`: the sizes that suit it best come first. `sign`: the shapes of the one in its middle. `review`: the link is one for reviews on Google. */
-export function CodeMaker({ lead = [], sign, review }: { lead?: (Card['size'] | 'none')[]; sign?: string[]; review?: boolean }) {
+/** What only one page has comes from there. `lead`: the sizes that suit it best come first. `sign`: the shapes of the one in its middle. `hellos`: messages to begin with. `hints`: what a link looks like, and what to say of the first that fits. */
+export function CodeMaker({ lead = [], sign, hellos, hints }: { lead?: (Card['size'] | 'none')[]; sign?: string[]; hellos?: { id: string; label: string }[]; hints?: [string, string][] }) {
   const { set, update } = useMaking(), { password, setPassword } = useBeside(), code = useCode(set, password, null, sign), { said, look, shown, svg, wrong, drawing } = code, { kind, words, card } = set;
   const [last, setLast] = useState<Card>(card ?? firstCard(kind)), [printing, setPrinting] = useState<Printing>({});
   const word = (id: string, v: string) => update((now) => ({ words: { ...now.words, [id]: v } }));
@@ -41,7 +32,7 @@ export function CodeMaker({ lead = [], sign, review }: { lead?: (Card['size'] | 
     if (card) setLast(card);
     update({ card: undefined });
   };
-  const hint = review ? reviewHint(words.link ?? '') : null, fields = FIELDS[kind].filter((f) => f.id !== 'address').map((f) => <TextField key={f.id} label={f.label} example={f.example} value={words[f.id] ?? ''} most={f.most} type={f.type} lines={f.type === 'lines'} whole={kind === 'link'} onChange={(v) => word(f.id, v)} />);
+  const hint = hints?.find(([like]) => new RegExp(like).test((words.link ?? '').trim()))?.[1], fields = FIELDS[kind].filter((f) => f.id !== 'address').map((f) => <TextField key={f.id} label={f.label} example={f.example} value={words[f.id] ?? ''} most={f.most} type={f.type} lines={f.type === 'lines'} whole={kind === 'link'} onChange={(v) => word(f.id, v)} />);
   // Next to the picture is room for about four things: what is in the code, and after that what the card is like.
   const beside = kind === 'link' || kind === 'wifi', choice = <Row label="Size"><Chips label="Size" value={card?.size ?? 'none'} options={order} onChange={size} /></Row>;
   const lines = card && (
@@ -69,7 +60,7 @@ export function CodeMaker({ lead = [], sign, review }: { lead?: (Card['size'] | 
               <Chips label="Security" value={set.lock} options={LOCKS} onChange={(lock) => update({ lock })} />
             </>
           )}
-          {kind === 'chat' && <Chips label="Ready messages" value={words.chat ?? ''} options={HELLOS} onChange={(v) => word('chat', v)} />}
+          {hellos && <Chips label="Ready messages" value={words.chat ?? ''} options={hellos} onChange={(v) => word('chat', v)} />}
           {kind === 'event' && <Check checked={!!set.moment} onChange={(moment) => update({ moment })} title="People scan it in other time zones">Their calendars then show the hour that it is there at that moment.</Check>}
           {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
           {beside && choice}

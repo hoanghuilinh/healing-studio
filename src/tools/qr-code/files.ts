@@ -12,7 +12,7 @@ export function drawCode(d: Drawing, set: Settings, per: number, own?: LoadedIma
   const { size } = d.code, side = sideOf(d, set), c = newCanvas(side * per, side * per) as HTMLCanvasElement, g = c.getContext('2d');
   if (!g) throw new Error('This picture is too large for your browser.');
   g.scale(per, per);
-  if (!set.clear) { g.fillStyle = set.ground; g.fillRect(0, 0, side, side); }
+  if (!set.clear) { g.globalAlpha = set.veil ?? 1; g.fillStyle = set.ground; g.fillRect(0, 0, side, side); g.globalAlpha = 1; }
   g.translate(set.margin, set.margin);
   const inks = inksOf(set), mid = size / 2, blend = set.blend === 'linear' ? g.createLinearGradient(...lineAt(set.angle, size)) : g.createRadialGradient(mid, mid, 0, mid, mid, size * REACH);
   if (inks.length > 1) inks.forEach((ink, i) => blend.addColorStop(i / 4, ink));
@@ -58,4 +58,4 @@ export async function insideOf(own: LoadedImage): Promise<Own> {
   });
 }
 /** 1024 wide wherever it is opened without a size of its own. */
-export const svgFile = async (d: Drawing, set: Settings, title: string, own?: LoadedImage | null) => svgOf(d, set, { own: own ? await insideOf(own) : undefined, sign: signOf(set.sign), title, width: 1024 });
+export const svgFile = async (d: Drawing, set: Settings, title: string, own?: LoadedImage | null, width: number | string = 1024) => svgOf(d, set, { own: own ? await insideOf(own) : undefined, sign: signOf(set.sign), title, width });
