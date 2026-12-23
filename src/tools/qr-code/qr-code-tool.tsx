@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
@@ -9,27 +9,31 @@ import { Slider } from '@/components/slider-row';
 import { Check, Chips, ColourField, Group, copyText } from '@/components/tool-controls';
 import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
-import { useImageDrop } from '@/lib/drop';
+import { IMAGE_ACCEPT, useImageDrop } from '@/lib/drop';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
-import { fileSlug, saveBlob } from '@/lib/save';
+import { dropPassedText, passedText } from '@/lib/pass-text';
+import { saveBlob } from '@/lib/save';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
-import { barIcon, barWords, btn, btnPrimary, focusRing } from '@/lib/ui';
-import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
+import { btn, btnPrimary, focusRing } from '@/lib/ui';
+import { barIcon, barWords } from '@/lib/ui-tool';
+import type { LoadedImage } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
-import { findingsOf, printed } from './check';
+import { printed } from './check';
 import { Content } from './content';
-import { drawingOf, pixelsFor, sideOf } from './drawing';
+import { DRAFT_KEY, isSettings } from './draft';
+import { pixelsFor, sideOf } from './drawing';
 import { LEVELS, type Level } from './encode';
+import { COLOURINGS, LOOKS } from './looks';
+import { makeFile as fileFrom } from './make-file';
 import { readBack } from './read-back';
-import { CARDS, COLOURINGS, CORNERS, DEFAULTS, DRAFT_KEY, FRAMES, LOOKS, MARGIN, SHARE, SIZE, isSettings, type CornerId, type Settings } from './settings';
-import { SIGNS } from './signs';
-import { imageTag, svgOf } from './svg';
+import { CARDS, CORNERS, DEFAULTS, FRAMES, MARGIN, SHARE, SIZE, firstCard, type CornerId, type Settings } from './settings';
+import { SIGNS, signOf } from './signs';
 import { LookThumb, MarkThumb } from './thumbs';
-import { said as saidOf } from './words';
+import { fileOf, useCode } from './use-code';
 
-/** What writes the files comes with the first one. */
-const files = () => import('./files');
+/** What writes the files comes with the first one, and so does what reads a picture. */
+const files = () => import('./files'), pictures = () => import('@/lib/upload');
 
 const heading = 'text-[0.8125rem] font-semibold tracking-[0.02em]', small = 'text-xs text-muted-foreground';
 /** What is behind a code without a background: something light, or dark for light squares. */
@@ -68,15 +72,7 @@ export function QrCodeTool() {
   const input = useRef<HTMLInputElement>(null);
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
 
-  const said = useMemo(() => saidOf(set, password), [set, password]), ratio = set.sign === 'own' && own ? own.width / own.height : 1;
-  // Without its picture the middle is like the rest: a hole would be there for nothing. On a card the code always stands on a plate.
-  const { card } = set, look = useMemo<Settings>(() => ({ ...set, ...(set.sign === 'own' && !own && { sign: 'none' }), ...(set.card && { clear: false }) }), [set, own]), photo = set.sign === 'own' ? own : null;
-  const drawing = useMemo(() => (said.text ? drawingOf(said.text, look, ratio) : null), [said.text, look, ratio]);
-  const wrong = drawing ? null : said.text ? 'That is too long for one code. Shorten it, or put it on a page and link to that.' : said.says;
-  // Something to look at while there is nothing in it: the same look, too faint to scan.
-  const shown = useMemo(() => drawing ?? drawingOf('HEALING STUDIO', look, ratio)!, [drawing, look, ratio]);
-  const svg = useMemo(() => svgOf(shown, look, { own: photo ? { ratio, tag: imageTag(photo.url) } : undefined, name: 'page' }), [shown, look, photo, ratio]);
-  const found = useMemo(() => (drawing ? findingsOf(drawing, look) : []), [drawing, look]);
+  const { card } = set, sign = signOf(set.sign), { said, look, photo, drawing, wrong, shown, svg, found } = useCode(set, password, own, sign);
 
   /** What draws a card. It comes with the first one. */
   const [parts, setParts] = useState<typeof import('./card-parts') | null>(null), [printing, setPrinting] = useState<import('./card-parts').Printing>({}), wants = !!card && !parts;
@@ -98,23 +94,28 @@ export function QrCodeTool() {
   // Only ever shown on this page: read from its own address in the browser.
   const take = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await (await pictures()).loadImageFile(file);
       setOwn((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       setSet((s) => ({ ...s, sign: 'own' }));
-    } catch (e) { toast((e as Error).message); }
+    } catch (e) { toast(whyFailed(e, (e as Error).message)); }
   }, [setSet]);
   useImageDrop(take);
+  // What came along from a page under this tool, besides the settings in its link.
+  const [logoComes] = useState(set.sign === 'own');
+  useEffect(() => {
+    const passed = passedText();
+    if (passed?.startsWith('wifi:')) { dropPassedText(); queueMicrotask(() => setPassword(passed.slice(5))); }
+    if (logoComes) void pictures().then((m) => m.takeHandOff()).then((file) => file && take(file), () => undefined);
+  }, [logoComes, take]);
 
   /* ---------- out ---------- */
 
   const side = sideOf(shown, look), pixels = pixelsFor(side, width) * side, wide = drawing && printed(drawing, look, PLACES.find((p) => p.id === place)!.metres);
-  const file = `${fileSlug(said.says.replace(/^(Opens|Joins the|Saves|Starts an?|Puts|Shows|Calls)\s+| (as a contact|in the calendar|in Google Maps)$/g, ''), 'code').slice(0, 48).replace(/-$/, '')}-qr-${card ? 'card' : 'code'}.${format}`;
+  const file = `${fileOf(said, !!card)}.${format}`;
   const title = `QR code. ${said.says}`;
   const makeBlob = async () => {
     if (!drawing) throw new Error(wrong!);
-    if (card) return (await import('./card-files')).cardFile({ set: look, card, password, drawing, own: photo, title }, format);
-    const { pngOf, svgFile } = await files();
-    return format === 'png' ? pngOf(drawing, look, width, photo) : new Blob([await svgFile(drawing, look, title, photo)], { type: 'image/svg+xml' });
+    return fileFrom({ set: look, password, drawing, own: photo, title }, format, width);
   };
   const makeFile = async () => ({ blob: await makeBlob(), name: file });
   const orSay = <T,>(what: () => T) => (wrong ? void toast(wrong) : what());
@@ -223,8 +224,8 @@ export function QrCodeTool() {
   const cardPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={heading}>Card</h2>
-      <Check checked={!!card} onChange={(on) => update({ card: on ? { size: 'a6', paint: 'ink', plain: set.kind === 'wifi' } : undefined })} title="Put it on a card">With a few words, to print or to post.</Check>
-      {card && parts && <parts.CardPanel set={look} card={card} password={password} drawing={shown} own={photo} title={title} missing={wrong} printing={printing} onPrinting={setPrinting} onCard={(next) => update({ card: next })} />}
+      <Check checked={!!card} onChange={(on) => update({ card: on ? firstCard(set.kind) : undefined })} title="Put it on a card">With a few words, to print or to post.</Check>
+      {card && parts && <parts.CardPanel set={look} card={card} password={password} drawing={shown} own={photo} sign={sign} title={title} missing={wrong} printing={printing} onPrinting={setPrinting} onCard={(next) => update({ card: next })} />}
     </div>
   );
 
@@ -257,7 +258,7 @@ export function QrCodeTool() {
           <>
             <div className="hidden min-h-0 flex-1 lg:block" />
             <div className="relative grid min-h-0 flex-1 place-items-center [container-type:size] lg:flex-[1000_1_0%] lg:max-h-[30rem]">
-              {card && parts ? <parts.CardStage set={look} card={card} password={password} drawing={shown} own={photo} faint={!!wrong} label={wrong ? 'No QR code yet' : `Card with a QR code. ${said.says}`} /> : <div className="relative w-[min(100cqw,100cqh,30rem)] overflow-clip rounded-xl forced-color-adjust-none shadow-[0_0_0_1px_var(--border)]" style={look.clear ? { background: CHECKER(!found.some((f) => f.id === 'inverted')) } : undefined} role="img" aria-label={wrong ? 'No QR code yet' : `QR code. ${said.says}`}>
+              {card && parts ? <parts.CardStage set={look} card={card} password={password} drawing={shown} own={photo} sign={sign} faint={!!wrong} label={wrong ? 'No QR code yet' : `Card with a QR code. ${said.says}`} /> : <div className="relative w-[min(100cqw,100cqh,30rem)] overflow-clip rounded-xl forced-color-adjust-none shadow-[0_0_0_1px_var(--border)]" style={look.clear ? { background: CHECKER(!found.some((f) => f.id === 'inverted')) } : undefined} role="img" aria-label={wrong ? 'No QR code yet' : `QR code. ${said.says}`}>
                 <div className={`[&>svg]:block [&>svg]:w-full ${wrong ? 'opacity-10' : ''}`} dangerouslySetInnerHTML={{ __html: svg }} />
               </div>}
               {wrong && <p className="absolute max-w-[min(20rem,90%)] rounded-2xl bg-background px-4 py-2.5 text-center text-sm font-medium shadow-lg ring-1 ring-black/10">{wrong}</p>}

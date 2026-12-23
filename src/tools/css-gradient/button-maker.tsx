@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Chips } from '@/components/choices';
-import { Output, Row, card, ring } from '@/components/maker';
+import { Output } from '@/components/code-output';
+import { Row, card, ring } from '@/components/maker';
 import { ratioText } from '@/engine/color';
 import { btn } from '@/lib/ui';
 import { BUTTON, HOVERS, buttonCss, buttonTailwind, type Hover } from './button';
@@ -27,7 +28,7 @@ export function ButtonMaker({ looks }: { looks: Ready[] }) {
         <span className="flex min-w-0 flex-col items-center gap-3"><span aria-hidden="true" className={`${BUTTON} is-over`}>Get started</span><span className="text-xs">Under the pointer</span></span>
       </div>
       <Looks looks={looks} on={g} draw={(x) => ({ background: imagesOf(x).now })} onPick={pick} />
-      <Colours g={g} onChange={pick} />
+      <Colours />
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <span role="status" className="flex-1 basis-48">{words.colour === WORDS.white ? 'White' : 'Dark'} words on it: {ratioText(reads)} at worst.{reads < 4.5 && ' A label needs 4.5:1.'}</span>
         {reads < 4.5 && <button type="button" className={btn} onClick={() => pick(fit(g, words.colour, 4.5))}>{words.colour === WORDS.white ? 'Darken it enough' : 'Lighten it enough'}</button>}

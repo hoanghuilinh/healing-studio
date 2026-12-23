@@ -1,7 +1,9 @@
 // Files dropped or pasted anywhere on a tool. Apart from upload.ts, which reads pictures: not every tool takes those.
 import { useEffect, useRef } from 'react';
 
-export const SVG_TYPE = 'image/svg+xml';
+export const SVG_TYPE = 'image/svg+xml', IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', SVG_TYPE];
+/** What the file button asks for. Without HEIC, so that an iPhone hands its photos over as JPG. */
+export const IMAGE_ACCEPT = IMAGE_TYPES.join(',');
 
 /** The type of a file, from its name when the system does not know it (HEIC on Windows). */
 export const typeOf = (file: File) => {

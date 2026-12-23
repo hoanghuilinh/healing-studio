@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check, Chips } from '@/components/choices';
-import { Hex, Output, Range, Row, card } from '@/components/maker';
+import { Output } from '@/components/code-output';
+import { Hex } from '@/components/hex-field';
+import { Range, Row, card } from '@/components/maker';
 import { wantsLightText } from '@/engine/color';
 import { asClass, asUtility } from '@/lib/css-rule';
 import { useMaking } from './maker-parts';
@@ -30,7 +32,8 @@ function Page({ s, w, h }: { s: Slant; w: number; h: number }) {
 /** A section between two others, on a computer and on a phone: the angle is the same on both. */
 export function SlantMaker({ start }: { start: Slant }) {
   const { update } = useMaking(), [s, setS] = useState(start), k = 0.72, x = DESK.w + 40 - HAND.w * k, y = DESK.h + 40 - HAND.h * k;
-  const set = useMaking().set.divider, change = (patch: Partial<Slant>) => { const next = { ...s, ...patch }; setS(next); update({ divider: { ...set, ...asDivider(next) } }); };
+  // Two fields may speak up at once: each goes on from what the other left.
+  const latestRef = useRef(start), change = (patch: Partial<Slant>) => { const next = latestRef.current = { ...latestRef.current, ...patch }; setS(next); update((now) => ({ divider: { ...now.divider, ...asDivider(next) } })); };
   const rule = slantRule(s), room = `Give the section ${s.edges === 'both' ? 'before it that much more room at its end, and the one after it at its start' : s.edges === 'top' ? 'before it that much more room at its end' : 'after it that much more room at its start'}: calc(4rem + ${rule.set[0].match(/[\d.]+vw/)![0]}).`;
   return (
     <div className={card}>

@@ -5,7 +5,7 @@ import { canvasBlob } from '@/lib/save';
 import type { LoadedImage } from '@/lib/upload';
 import { REACH, inksOf, pixelsFor, sideOf, signInk, type Drawing } from './drawing';
 import type { Settings } from './settings';
-import { SIGNS } from './signs';
+import { signOf } from './signs';
 import { imageTag, placesOf, plate, short, svgOf, type Own } from './svg';
 
 export function drawCode(d: Drawing, set: Settings, per: number, own?: LoadedImage | null): HTMLCanvasElement {
@@ -21,7 +21,7 @@ export function drawCode(d: Drawing, set: Settings, per: number, own?: LoadedIma
   g.fill(new Path2D(d.body));
   g.fillStyle = set.marks ?? fill;
   g.fill(new Path2D(d.marks));
-  const places = placesOf(d, set, own ? own.width / own.height : 1), sign = SIGNS.find((s) => s.id === set.sign);
+  const places = placesOf(d, set, own ? own.width / own.height : 1), sign = signOf(set.sign);
   if (!places) return c;
   const { thing } = places;
   if (places.plate && set.badge) { g.fillStyle = set.badge; g.fill(new Path2D(plate(places.plate))); }
@@ -32,7 +32,7 @@ export function drawCode(d: Drawing, set: Settings, per: number, own?: LoadedIma
     g.translate(thing.x, thing.y);
     g.scale(thing.w / 18, thing.h / 18);
     g.fillStyle = signInk(set);
-    sign.d.forEach((p) => g.fill(new Path2D(p), 'evenodd'));
+    sign.forEach((p) => g.fill(new Path2D(p), 'evenodd'));
   }
   return c;
 }
@@ -58,4 +58,4 @@ export async function insideOf(own: LoadedImage): Promise<Own> {
   });
 }
 /** 1024 wide wherever it is opened without a size of its own. */
-export const svgFile = async (d: Drawing, set: Settings, title: string, own?: LoadedImage | null) => svgOf(d, set, { own: own ? await insideOf(own) : undefined, title, width: 1024 });
+export const svgFile = async (d: Drawing, set: Settings, title: string, own?: LoadedImage | null) => svgOf(d, set, { own: own ? await insideOf(own) : undefined, sign: signOf(set.sign), title, width: 1024 });

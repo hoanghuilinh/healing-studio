@@ -1,12 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-
-/** Keeps the scripts of a page back, as a slow connection does, until the function it returns is called. */
-async function holdScripts(page: Page): Promise<() => void> {
-  let go = () => {};
-  const gate = new Promise<void>((resolve) => { go = resolve; });
-  await page.route(/\/_next\/static\/.*\.js/, async (route) => { await gate; await route.continue(); });
-  return () => go();
-}
+import { expect, test } from '@playwright/test';
+import { holdScripts } from './hold';
+import { PAGES } from '../src/data/examples';
 
 test('what is typed before the script of the page is there counts', async ({ page }) => {
   const go = await holdScripts(page);
@@ -41,4 +35,48 @@ test('words and a color typed into a gradient page before its script is there ar
   await expect(main.getByText('Nine lives', { exact: true })).toHaveCount(2); // on a light page and on a dark one
   await expect(code).toContainText('#008080');
   await expect(words).toHaveValue('Nine lives');
+});
+
+/** What somebody might type into a field, by what it is for: another value than the one in it, and none twice. */
+const typed = (el: HTMLInputElement, i: number): string => {
+  const label = el.getAttribute('aria-label') ?? el.labels?.[0]?.textContent ?? '';
+  if (el.tagName === 'TEXTAREA') return /CSS|file/.test(label) ? `a { color: #12345${i}; font-size: 2${i}px }` : `Hello, table ${i}`;
+  if (el.type === 'datetime-local') return `2027-06-0${i + 1}T19:30`;
+  if (el.type === 'range') return String(Number(el.value) + Number(el.step) <= Number(el.max) ? Number(el.value) + Number(el.step) : Number(el.value) - Number(el.step));
+  if (el.getAttribute('role') === 'spinbutton') { const now = Number(el.value); return String(now + 1 <= Number(el.getAttribute('aria-valuemax')) ? now + 1 : now - 1); }
+  if (/color|format/i.test(label)) return `#A1B2C${i}`;
+  return /^(Link|Website)$/.test(label) ? `example.com/${i}` : /number/i.test(label) ? '+44 7700 900124' : `Try ${i}`;
+};
+/** Two fields for one thing, where the last one counts: on these pages the second is left alone. */
+const TWICE = /\/type-scale\/(px-to-rem|rem-to-px|px-to-em|pt-to-px|letter-spacing-calculator|line-height-calculator)$/;
+
+test('whatever is typed into the fields of a page before its script is there counts, all of it', async ({ page, request, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Nothing in it depends on the browser.');
+  test.setTimeout(240_000);
+  const off: string[] = [];
+  let pages = 0;
+  for (const [tool, list] of Object.entries(PAGES)) for (const { slug } of list) {
+    const path = `/tools/${tool}/${slug}`, html = await (await request.get(path)).text();
+    if (!/<main[\s\S]*(<textarea|<input (?![^>]*type="(checkbox|file|color|radio)"))[\s\S]*<\/main>/.test(html)) continue;
+    pages++;
+    const go = await holdScripts(page);
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.getByRole('contentinfo')).toBeAttached();
+    const fields = page.getByRole('main').locator('textarea, input:not([type=checkbox], [type=file], [type=color], [type=radio])'), said: string[] = [];
+    for (let i = 0; i < await fields.count(); i++) {
+      const field = fields.nth(i);
+      said.push(i === 1 && TWICE.test(path) ? '' : await field.evaluate(typed, i));
+      if (said[i]) await field.fill(said[i]);
+    }
+    go();
+    // What the field shows and what the page knows of it are two things: React has the second.
+    const known = () => fields.evaluateAll((list) => list.map((el) => { const key = Object.keys(el).find((k) => k.startsWith('__reactProps')); return key ? String((el as unknown as Record<string, { value: unknown }>)[key].value) : 'asleep'; }));
+    await expect.poll(async () => (await known()).includes('asleep')).toBe(false);
+    await page.waitForTimeout(100);
+    const now = await known();
+    said.forEach((text, i) => { if (text && now[i] !== text) off.push(`${path}, field ${i + 1}: ${now[i]}, not ${text}`); });
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
+  expect(off).toEqual([]);
+  expect(pages).toBeGreaterThan(50);
 });

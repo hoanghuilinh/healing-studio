@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { PATTERN_PAGES, patternImage, patternPageBySlug } from '@/data/pattern-pages';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { patternById, tileUrl } from '@/tools/pattern/pattern';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
@@ -57,7 +57,7 @@ async function PatternContent({ params }: { params: Promise<{ slug: string }> })
     { q: 'Can I use it in commercial work?', a: 'Yes. What you make is yours, with no watermark and no credit to give.' },
   ];
   return (
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Patterns', href: TOOL }} words={{ use: `Edit this ${p.texture ? 'texture' : 'pattern'}`, more: 'More patterns and textures' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={steps}
       image={patternImage(p.slug)} og={`/og/pattern-${p.slug}.jpg`}
@@ -86,7 +86,7 @@ async function PatternContent({ params }: { params: Promise<{ slug: string }> })
           </pre>
         </section>
       )}
-    </TemplatePage>
+    </PicturePage>
   );
 }
 

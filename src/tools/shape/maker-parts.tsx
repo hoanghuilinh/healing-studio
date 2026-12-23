@@ -2,8 +2,9 @@
 
 // What the makers of the pages under /tools/shape share besides src/components/maker.tsx.
 import { useState } from 'react';
+import type { Piece } from '@/components/code-output';
 import { Icon } from '@/components/icon';
-import { makingOf, type Piece } from '@/components/maker';
+import { makingOf } from '@/components/maker';
 import { saveBlob } from '@/lib/save';
 import { btn } from '@/lib/ui';
 import { LABELS, type Format, type Output } from './markup';

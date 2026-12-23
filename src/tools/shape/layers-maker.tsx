@@ -1,8 +1,10 @@
 'use client';
 
 import { Chips } from '@/components/choices';
+import { Output } from '@/components/code-output';
+import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
-import { Hex, Looks, Output, Range, Row, card } from '@/components/maker';
+import { Looks, Range, Row, card } from '@/components/maker';
 import { along } from '@/lib/blend';
 import { btn } from '@/lib/ui';
 import { pictureOutput } from './code-picture';
@@ -15,7 +17,7 @@ const percent = ([a, b]: readonly [number, number]) => [Math.round(a * 100), Mat
 
 /** A picture of many layers, at the size it is for. */
 export function LayersMaker() {
-  const { set, update } = useMaking(), p = set.picture, { w, h } = sizeOf(p), change = (patch: Partial<Picture>) => update({ picture: { ...p, ...patch } });
+  const { set, update } = useMaking(), p = set.picture, { w, h } = sizeOf(p), change = (patch: Partial<Picture>) => update((now) => ({ picture: { ...now.picture, ...patch } }));
   const on = (s: Partial<Picture>) => Object.entries(s).every(([k, v]) => p[k as keyof Picture] === v);
   return (
     <div className={card}>
@@ -24,7 +26,7 @@ export function LayersMaker() {
       <Looks label="Ready colors" looks={COLOURINGS.map((c) => ({ name: c.name, set: c.colours }))} on={(c) => String(c) === String(p.colours)} columns="grid-cols-3 min-[22rem]:grid-cols-4 min-[28rem]:grid-cols-5" shape="h-7"
         draw={(c) => <span className="flex size-full">{[0, 0.25, 0.5, 0.75, 1].map((t) => <span key={t} className="flex-1" style={{ background: along(c, t) }} />)}</span>} onPick={(colours) => change({ colours })} />
       <div className="grid grid-cols-1 gap-2 min-[22rem]:grid-cols-2 sm:grid-cols-3">
-        {p.colours.map((c, i) => <Hex key={i} label={i === 0 ? 'color behind' : i === p.colours.length - 1 ? 'front color' : p.colours.length === 3 ? 'middle color' : `middle color ${i}`} hex={c} onHex={(hex) => change({ colours: p.colours.map((x, k) => (k === i ? hex : x)) })} />)}
+        {p.colours.map((c, i) => <Hex key={i} label={i === 0 ? 'color behind' : i === p.colours.length - 1 ? 'front color' : p.colours.length === 3 ? 'middle color' : `middle color ${i}`} hex={c} onHex={(hex) => update(({ picture }) => ({ picture: { ...picture, colours: picture.colours.map((x, k) => (k === i ? hex : x)) } }))} />)}
       </div>
       <div className="grid grid-cols-1 gap-x-5 gap-y-2 min-[22rem]:grid-cols-2">
         <Range label="Layers" value={p.layers} within={PICTURE_LAYERS} onChange={(layers) => change({ layers })} />

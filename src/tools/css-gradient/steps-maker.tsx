@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Chips } from '@/components/choices';
-import { Output, Range, Row, card } from '@/components/maker';
+import { Output } from '@/components/code-output';
+import { Range, Row, card } from '@/components/maker';
 import { contrast } from '@/engine/color';
 import { BLENDS, colourAt, toldBlend, type Blend, type Gradient } from './gradient';
 import { WORDS } from './look';
@@ -33,7 +34,7 @@ export function StepsMaker() {
           </li>
         ))}
       </ul>
-      <Colours g={g} onChange={pick} />
+      <Colours />
       <Range label="Steps, with both ends" value={n} within={[3, 21]} onChange={setN} />
       <Row label="Blend"><Chips label="Blend" value={g.blend} options={BLENDS.map((x) => ({ id: x.id, label: `${x.label}, ${x.space}` }))} onChange={(id: Blend) => pick({ ...g, blend: id })} /></Row>
       <p role="status" className="-mt-2 text-xs text-muted-foreground">{said.of === of ? said.text : NOTES[g.blend]}</p>

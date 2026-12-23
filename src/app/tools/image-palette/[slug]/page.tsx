@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { PALETTE_PAGES, paletteImage, palettePageBySlug } from '@/data/palette-pages';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { nameAll } from '@/lib/colour-names';
 import { FORMATS, colourText, toCode } from '@/lib/tokens';
 import { pageMetadata } from '@/lib/seo';
@@ -46,7 +46,7 @@ async function PaletteContent({ params }: { params: Promise<{ slug: string }> })
   const code = format === 'png' ? null : toCode(swatches, format, notation);
   const faq = [...p.faq, { q: 'Is my picture uploaded?', a: 'No. The colors are read in your browser, and the picture never leaves your device.' }];
   return (
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Image palette', href: TOOL }} words={{ use: 'Use your own picture', more: 'More palettes' }}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} faq={faq} steps={p.steps}
       image={paletteImage(p.slug)} og={`/og/palette-${p.slug}.jpg`}
@@ -79,6 +79,6 @@ async function PaletteContent({ params }: { params: Promise<{ slug: string }> })
           ))}
         </ul>
       </section>
-    </TemplatePage>
+    </PicturePage>
   );
 }

@@ -27,7 +27,8 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { useStill } from '@/state/still';
-import { barIcon, barWords, btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
+import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { canvasBlob, saveBlob } from '@/lib/save';
 

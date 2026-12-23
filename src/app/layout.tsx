@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { VisitCount } from '@/components/visit-count';
 import { SPRITE } from '@/sprite';
+import { EARLY_SCRIPT } from '@/lib/early-script';
 import { cn } from '@/lib/utils';
 import { siteUrl } from '@/lib/site';
 import { THEME_SCRIPT } from '@/lib/theme-script';
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={cn('antialiased font-sans', inter.variable)} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${EARLY_SCRIPT}` }} />
       </head>
       <body>
         {/* [HL] Icons sprite, referenced with <use href="#i-name"> */}

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SHOWCASE_TEMPLATES, showcaseTemplateBySlug, type ShowcaseTemplate } from '@/data/showcase-templates';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { VIDEO_SIZES } from '@/lib/motion/model';
 import { pageMetadata } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
@@ -53,7 +53,7 @@ async function TemplateContent({ params }: { params: Promise<{ slug: string }> }
     'Press Export video for MP4, WebM or a looping GIF.',
   ];
   return (
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Showcase video', href: TOOL }}
       slug={t.slug} title={t.title} description={t.description} intro={t.intro} uses={t.uses} faq={t.faq} steps={steps}
       image={imageOf(t)} og={`/og/showcase-${t.slug}.jpg`}

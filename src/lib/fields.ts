@@ -25,10 +25,11 @@ export const wholeInView = (e: FocusEvent) => { if (e.target.matches('.tool-pane
 
 /**
  * What was typed into a field of a finished page before its script arrived: the page shows it and
- * knows nothing of it. Hands it over once, when the field comes to life.
+ * knows nothing of it. Hands it over once, when the field comes to life. By then a <textarea> has
+ * lost it again: src/lib/early-script.ts, which is in every page, wrote it down.
  */
 export function useEarlyText(fieldRef: RefObject<Field | null>, take: (text: string) => void) {
-  const handOver = useEffectEvent(() => { const field = fieldRef.current; if (field && field.value !== field.defaultValue) take(field.value); });
+  const handOver = useEffectEvent(() => { const field: (Field & { early?: string }) | null = fieldRef.current, text = field && (field.early ?? field.value); if (field && text !== null && text !== field.defaultValue) take(text); });
   useEffect(() => { handOver(); }, []);
 }
 

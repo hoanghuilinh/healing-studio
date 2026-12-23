@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { Output, card, ring } from '@/components/maker';
+import { Output } from '@/components/code-output';
+import { card, ring } from '@/components/maker';
 import { ratioText } from '@/engine/color';
 import { useEarlyText } from '@/lib/fields';
 import { btn, focusRing } from '@/lib/ui';
@@ -30,7 +31,7 @@ export function TextMaker({ looks }: { looks: Ready[] }) {
       </div>
       <input ref={fieldRef} type="text" aria-label="Your words" className={`h-11 w-full rounded-full bg-muted px-4 text-sm ${focusRing}`} placeholder="Your words" value={set.words} maxLength={60} autoComplete="off" onChange={(e) => update({ words: e.target.value })} />
       <Looks looks={looks} on={g} draw={(x) => ({ background: imagesOf(x).now })} onPick={pick} />
-      <Colours g={g} onChange={pick} />
+      <Colours />
       {Math.min(on.light, on.dark) < 3 && (
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <span className="flex-1 basis-48">Large text needs 3:1 at its palest color.</span>

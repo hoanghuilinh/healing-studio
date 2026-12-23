@@ -1,10 +1,10 @@
 // What a code says: the fields for each kind, and the text that phones understand as a link, a network, a person...
 // Nothing of it is ever sent anywhere, and nothing is added to it.
 
-export type Kind = 'link' | 'wifi' | 'contact' | 'text' | 'email' | 'phone' | 'sms' | 'event' | 'place';
+export type Kind = 'link' | 'wifi' | 'contact' | 'text' | 'email' | 'phone' | 'sms' | 'chat' | 'event' | 'place';
 export const KINDS: { id: Kind; label: string }[] = [
   { id: 'link', label: 'Link' }, { id: 'wifi', label: 'Wi-Fi' }, { id: 'contact', label: 'Contact' }, { id: 'text', label: 'Text' }, { id: 'email', label: 'Email' },
-  { id: 'phone', label: 'Phone' }, { id: 'sms', label: 'SMS' }, { id: 'event', label: 'Event' }, { id: 'place', label: 'Place' },
+  { id: 'phone', label: 'Phone' }, { id: 'sms', label: 'SMS' }, { id: 'chat', label: 'WhatsApp' }, { id: 'event', label: 'Event' }, { id: 'place', label: 'Place' },
 ];
 
 export type Lock = 'WPA' | 'WEP' | 'nopass';
@@ -23,6 +23,7 @@ export const FIELDS: Record<Kind, Field[]> = {
   email: [{ id: 'to', label: 'To', example: 'hello@example.com', type: 'email' }, { id: 'subject', label: 'Subject', example: 'About your workshop' }, { id: 'body', label: 'Message', example: 'Already written when it opens', type: 'lines', most: 1000 }],
   phone: [{ id: 'number', label: 'Number', example: '+84 90 123 45 67', type: 'tel' }],
   sms: [{ id: 'smsto', label: 'Number', example: '+84 90 123 45 67', type: 'tel' }, { id: 'sms', label: 'Message', example: 'A table for two tonight', type: 'lines', most: 600 }],
+  chat: [{ id: 'chatwith', label: 'Number with + and country code, or the link of a group', example: '+84 90 123 45 67', type: 'tel', most: 120 }, { id: 'chat', label: 'First message', example: 'Hello, is there a table for two tonight?', type: 'lines', most: 600 }],
   event: [
     { id: 'title', label: 'What', example: 'Opening night' }, { id: 'from', label: 'Starts', example: '', type: 'datetime-local' }, { id: 'until', label: 'Ends', example: '', type: 'datetime-local' },
     { id: 'where', label: 'Where', example: '12 Lake Street, Hanoi' },
@@ -57,13 +58,26 @@ const guarded = (s: string, signs: RegExp) => s.trim().replace(signs, '\\$&').re
 const card = (s: string) => guarded(s, /[\\;,]/g);
 const lines = (rows: (string | undefined)[]) => rows.filter(Boolean).join('\r\n');
 const dialled = (s: string) => s.replace(/[^\d+*#,]/g, '');
-/** A time as a calendar file has it. Without a zone: nine o'clock is nine o'clock there. */
-const stamp = (s: string) => s.replace(/[-:]/g, '').slice(0, 13).padEnd(15, '0');
+/** A time as a calendar file has it. Without a zone nine o'clock is nine o'clock wherever it is read; as a moment each calendar turns it into its own time. */
+const stamp = (s: string, moment?: boolean) => (moment && !Number.isNaN(+new Date(s)) ? new Date(s).toISOString().replace(/[-:]|\.\d+/g, '') : s.replace(/[-:]/g, '').slice(0, 13).padEnd(15, '0'));
 
-export interface Words { kind: Kind; words: Partial<Record<string, string>>; lock: Lock; hidden: boolean }
+/** Where the code of a country ends: one digit, two, or else three. */
+const COUNTRY = /^(1|7|2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58]|\d{3})(\d+)$/;
+/** Their numbers may begin with a 0 that is a part of them: Italy, Ivory Coast, Burkina Faso, Benin, Gabon, Congo, San Marino, Tajikistan. */
+const WITH_ZERO = ['39', '225', '226', '229', '241', '242', '378', '992'];
+/** The number of a chat, as wa.me wants it: digits only, country code first. Null for one that would reach nobody, or somebody else. */
+export function chatNumber(typed: string): string | null {
+  const text = typed.trim().replace(/^(https?:\/\/)?(wa\.me|api\.whatsapp\.com\/send\/?\?phone=)\/?(?=\d)/i, '+').replace(/^00/, '+'), [, country, own] = COUNTRY.exec(text.replace(/\D/g, '')) ?? [];
+  if (!country || !text.startsWith('+')) return null;
+  // Everywhere else a 0 in front is for calls within the country, in Hungary 06. In Argentina a mobile number is called with a 15 in its middle there, and with a 9 in front from abroad.
+  const bare = WITH_ZERO.includes(country) ? own : own.replace(country === '36' ? /^06(?=\d{8,9}$)|^0+/ : /^0+/, ''), digits = country + (country === '54' && bare.length === 12 ? bare.replace(/^(\d{2,4}?)15(\d+)$/, '9$1$2') : bare);
+  return digits.length > 6 && digits.length < 16 ? digits : null;
+}
+
+export interface Words { kind: Kind; words: Partial<Record<string, string>>; lock: Lock; hidden: boolean; /** The times of an event are moments: see `stamp`. */ moment?: boolean }
 
 /** The text for a code. The password comes by itself, as it is never kept with the rest. */
-export function said({ kind, words, lock, hidden }: Words, password: string): Said {
+export function said({ kind, words, lock, hidden, moment }: Words, password: string): Said {
   const w = (id: string) => (words[id] ?? '').trim();
   switch (kind) {
     case 'link': {
@@ -96,12 +110,18 @@ export function said({ kind, words, lock, hidden }: Words, password: string): Sa
     }
     case 'phone': return dialled(w('number')).length > 2 ? { text: `tel:${dialled(w('number'))}`, says: `Calls ${w('number')}` } : missing('Type the number that people call.');
     case 'sms': return dialled(w('smsto')).length > 2 ? { text: `SMSTO:${dialled(w('smsto'))}:${w('sms')}`, says: `Starts a message to ${w('smsto')}` } : missing('Type the number that people write to.');
+    case 'chat': {
+      const text = w('chat') && `?text=${encodeURIComponent(w('chat').replace(/\r?\n/g, '\n'))}`, group = /(?:^|\/\/)(chat\.whatsapp\.com\/\w+)/i.exec(w('chatwith'))?.[1], number = chatNumber(w('chatwith'));
+      if (group) return { text: `https://${group}`, says: 'Opens the invitation to your WhatsApp group' };
+      if (number) return { text: `https://wa.me/${number}${text}`, says: `Opens a WhatsApp chat with +${number}` };
+      return missing(!w('chatwith') ? 'Type the number that people write to.' : w('chatwith').startsWith('+') ? 'This is not a whole number yet.' : 'Start with + and your country code, such as +1 or +84. A 0 after it is left out.');
+    }
     case 'event': {
       if (!w('title')) return missing('Type what it is called.');
       if (!w('from')) return missing('Say when it starts.');
       if (w('until') && w('until') < w('from')) return missing('It ends before it starts.');
       return {
-        text: lines(['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', `SUMMARY:${card(w('title'))}`, `DTSTART:${stamp(w('from'))}`, w('until') && `DTEND:${stamp(w('until'))}`, w('where') && `LOCATION:${card(w('where'))}`, 'END:VEVENT', 'END:VCALENDAR']),
+        text: lines(['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', `SUMMARY:${card(w('title'))}`, `DTSTART:${stamp(w('from'), moment)}`, w('until') && `DTEND:${stamp(w('until'), moment)}`, w('where') && `LOCATION:${card(w('where'))}`, 'END:VEVENT', 'END:VCALENDAR']),
         says: `Puts ${w('title')} in the calendar`,
       };
     }

@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ALSO } from '@/data/also';
@@ -24,13 +23,12 @@ export interface TemplatePageProps {
   uses: string;
   steps: string[];
   faq: Question[];
-  /** The example: a picture, or something of its own in its place. */
-  image?: { src: string; width: number; height: number };
-  media?: ReactNode;
+  /** The example. */
+  media: ReactNode;
   /** The example is a tall one: the words beside it stand at its top, and stay in view until it ends. */
   tall?: boolean;
   og: string;
-  others: { slug: string; title: string; image?: { src: string; width: number; height: number }; media?: ReactNode; /** Fill the frame, for pictures that may be cut. */ cover?: boolean }[];
+  others: { slug: string; title: string; media: ReactNode }[];
 }
 
 const cta = `inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95 ${focusRing}`;
@@ -56,16 +54,7 @@ export function TemplatePage(p: TemplatePageProps) {
               {p.open?.(cta, words.use) ?? <a href={`${p.tool.href}${p.start ?? `?template=${p.slug}`}`} className={cta}>{words.use}</a>}
             </div>
           </div>
-          {p.media ?? (p.image && <Image
-            src={p.image.src}
-            alt={`${shortTitle(p.title)}: an example made with Healing Studio`}
-            width={p.image.width}
-            height={p.image.height}
-            priority
-            sizes="(min-width: 1024px) 560px, 100vw"
-            style={{ maxWidth: `calc(70svh * ${p.image.width / p.image.height})` }}
-            className="mx-auto h-auto w-full rounded-2xl shadow-[0_0_0_1px_var(--border)]"
-          />)}
+          {p.media}
         </div>
 
         {p.children}
@@ -106,7 +95,7 @@ export function TemplatePage(p: TemplatePageProps) {
               <li key={o.slug}>
                 <Link href={`${p.tool.href}/${o.slug}`} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
                   <span className="grid aspect-video grid-rows-[100%] place-items-center overflow-hidden rounded-xl bg-muted shadow-[0_0_0_1px_var(--border)]">
-                    {o.media ?? (o.image && <Image src={o.image.src} alt="" width={o.image.width} height={o.image.height} sizes="(min-width: 640px) 240px, 50vw" className={o.cover ? 'h-full w-full object-cover' : 'h-full w-auto max-w-full object-contain'} />)}
+                    {o.media}
                   </span>
                   <span className="text-sm font-medium">{o.title}</span>
                 </Link>

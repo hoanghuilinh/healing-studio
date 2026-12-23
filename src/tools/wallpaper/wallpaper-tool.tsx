@@ -18,7 +18,8 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useCanvasFont } from '@/lib/text';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
-import { barWords, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
+import { btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
+import { barWords } from '@/lib/ui-tool';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { SCENE, SCREENS, SIZES, STILL, defaultWall, drawScene, firstSizes, drawWallpaper, isWall, thisDevice, type Kind, type Pictures, type Size, type WallSettings } from './wallpaper';
 

@@ -2,8 +2,10 @@
 
 import { useRef, useState, type PointerEvent } from 'react';
 import { Chips } from '@/components/choices';
+import { Output } from '@/components/code-output';
+import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
-import { Hex, Looks, Output, Range, Row, card } from '@/components/maker';
+import { Looks, Range, Row, card } from '@/components/maker';
 import { btn } from '@/lib/ui';
 import { useLessMotion } from '@/state/less-motion';
 import { useMaking } from './maker-parts';
@@ -48,8 +50,8 @@ export function RadiusMaker({ looks }: { looks: { name: string; set: Touch }[] }
       {way !== 'still' && <Range label="One round" value={seconds} within={SECONDS} unit=" s" onChange={setSeconds} />}
       <div className="flex flex-wrap items-center gap-2"><button type="button" className={btn} onClick={() => setAt(anyTouch(Math.random))}><Icon name="shuffle" />New shape</button></div>
       <div className="grid grid-cols-1 gap-2 min-[22rem]:grid-cols-2">
-        <Hex label="first color" hex={colour} onHex={(hex) => update({ blob: { ...set.blob, colour: hex } })} />
-        <Hex label="second color" hex={second} onHex={(hex) => update({ blob: { ...set.blob, second: hex } })} />
+        <Hex label="first color" hex={colour} onHex={(hex) => update((now) => ({ blob: { ...now.blob, colour: hex } }))} />
+        <Hex label="second color" hex={second} onHex={(hex) => update((now) => ({ blob: { ...now.blob, second: hex } }))} />
       </div>
       <Output pieces={[
         { id: 'css', label: 'CSS', code: radiusCss(b), note: 'It takes the width it is given, and is as high as it is wide.' },

@@ -4,6 +4,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**QR codes: WhatsApp, sự kiện cho nhiều múi giờ, danh sách mã** (23/12), làm cùng tám trang con của nó.
+- *WhatsApp* (loại `chat`, link `wa.me`): số phải là mã nước rồi tới số, không số 0 đứng đầu. `chatNumber` (`words.ts`) nhận cách người ta viết trên giấy: `+44 (0)7700...`, `0044...`, link có sẵn, link mời vào nhóm. Bẫy là số 0: bỏ nó ở Anh, Việt Nam, Đức, nhưng ở Ý, Bờ Biển Ngà, Benin, Congo nó thuộc về số; Hungary gọi trong nước bằng 06; Argentina có 15 trong nước và 9 từ nước ngoài. Đã so 1.625 cách viết số di động mẫu của mọi nước trong libphonenumber (chỉ dùng để kiểm tra, không vào dự án): sai 0.
+- *Sự kiện:* mặc định giờ không kèm múi giờ (9 giờ là 9 giờ trong mọi lịch, đúng cho người tới tận nơi). Bật "People scan it in other time zones" (`Words.moment`) thì ghi giờ UTC, lịch của ai cũng hiện đúng thời điểm đó.
+- *Danh sách* (`list.ts`, trang `/tools/qr-code/bulk-qr-code-generator`): mỗi dòng một mã, hoặc tên và link (dấu phẩy, chấm phẩy hoặc tab, cột nào trước cũng được, đọc được CSV của Excel), `{1-12}` tự đếm. Tối đa 1.000 mã, ra ZIP (kèm `list.csv` cho InDesign Data Merge) hoặc các trang nhãn để in. Tên file không bao giờ trùng, kể cả trên máy không phân biệt hoa thường.
+- Mật khẩu và logo đi từ trang con sang công cụ bằng sessionStorage của tab, lấy ra là xoá; `/privacy` có nói.
+
 **Tấm thẻ quanh mã QR** (23/12): mục Card trong QR codes (`/tools/qr-code`). Mã QR hiếm khi đứng một mình: người ta cần nhãn "Scan me", thẻ Wi-Fi đặt bàn, biển, poster, trang chiếu. Bảy cỡ, ba kiểu nền lấy từ chính màu của mã, tiêu đề và một dòng chữ (có sẵn chữ hợp với từng loại mã, gõ đè được, xoá là không có), và một ô để ghi mạng cùng mật khẩu, địa chỉ hay ngày giờ bằng chữ thường.
 - *Một chỗ sắp xếp:* `cardOf` (`card.ts`) đo chữ và trả về vị trí; khung xem trước, SVG, PNG và bản in đều vẽ theo đó. Tiêu đề ưu tiên một dòng, các dòng dài gần bằng nhau, mật khẩu luôn đủ từng ký tự (nhỏ dần hoặc xuống dòng, không bao giờ cắt). Nhiều chữ quá thì chữ nhỏ lại trước, mã vẫn chiếm ít nhất nửa bề ngang.
 - *Chữ luôn đọc được:* nền hoặc chữ được làm đậm vừa đủ 4,5:1 trên cả năm điểm của gradient (`paintOf`).
@@ -170,6 +176,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Trang cho người tìm trên Google
 
+**Tám trang mã QR** (23/12): `wifi-qr-code`, `qr-code-with-logo`, `vcard-qr-code`, `whatsapp-qr-code`, `menu-qr-code`, `google-review-qr-code`, `event-qr-code`, `bulk-qr-code-generator`. Trang nào cũng làm được mã ngay tại đó (kèm tấm thẻ và nút in), rồi mở tiếp trong công cụ với đúng những gì vừa làm. Chữ ở `src/data/qr-pages.ts`, mẫu mở đầu ở `src/data/qr-starts.ts`, các phần riêng ở `src/components/qr-page.tsx`.
+- *Logo che bao nhiêu thì vừa:* đo lại bằng 30 mã, 96 ảnh mỗi mã, sáu bộ đọc. So với mã không logo (100): logo rộng 16% còn 99, 24% còn 94, 28% còn 88, 36% còn 79; dán logo lên một mã có sẵn (mức M) thì 81; che một dấu góc thì 0. Các con số trên trang lấy từ đây.
+- *Thẻ có sẵn trong HTML:* máy chủ không đo được chữ, nên `letters.ts` có bảng bề rộng của Inter (hai chữ số mỗi ký tự). Trang mở ra với tấm thẻ gần như thật, trình duyệt đo lại thì không gì nhảy; test so hai lần và đo lại cả bảng.
+- *Mọi con số trong bài* (cỡ in, số ô, khoảng cách) đều do mã tính lúc dựng trang hoặc có test tính lại. Điều nói về WhatsApp, Google, Wi-Fi có link tới trang của chính họ.
+- Test `e2e/qr-pages.spec.ts` (jsQR đọc cái mỗi trang làm ra, ZIP, PDF nhãn, mật khẩu không ở lại đâu). Chưa quét thử bằng máy ảnh của iPhone và Android.
+
 **11 trang của Waves and blobs** (23/12): `/tools/shape/<tên>`, chữ ở `src/data/shape-pages.ts`, phần giữa trang ở `src/components/shape-page.tsx`, hình mẫu ở `src/data/shape-looks.ts`. Trang nào cũng làm được hình ngay tại chỗ rồi mở tiếp trong công cụ với đúng cài đặt đó: `svg-wave-generator`, `section-divider`, `layered-waves`, `wave-animation`, `slanted-section`, `torn-paper-edge`, `drip-effect`, `blob-generator`, `blob-image-mask`, `animated-blob`, `css-blob`.
 - *Hai trang có máy riêng*, vì công cụ không làm việc đó: `slanted-section` cắt cả một phần của trang bằng `clip-path` với góc giữ nguyên trên mọi màn hình (chiều cao vết cắt tính theo `vw`, `slant.ts`), `css-blob` làm hình giọt chỉ bằng `border-radius` tám số, kéo bốn chấm (`radius.ts`).
 - *Đo thật, không chép lại lời người khác:* bảng "What each way costs" đo trên Chrome trong hai giây. Trôi một dải bằng `transform` không vẽ lại lần nào (dưới 1 ms); đổi `background-position` hay `mask-position` vẽ lại 120 lần, 800 đến 850 ms; `clip-path: shape()` khoảng 500 ms; `border-radius` không đều đem xoay thì không tốn gì.
@@ -240,6 +252,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #36 (đã deploy 21/12; Lighthouse `/` Perf 90, `/gradients` và `/gradients/aurora-gradient` 100 cả bốn):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 
 ## Lỗi đã gặp và cách làm rút ra
+
+**Gõ vào trang chưa tải xong thì mất chữ** (23/12): trên mạng chậm, trang hiện ra trước mã của nó, và người ta gõ ngay. Hai lỗi, ở mọi trang có ô nhập:
+- *Ô nhiều dòng mất sạch:* khi React nhận lại trang (hydration), nó ghi chữ gốc của trang đè lên mọi `<textarea>`, trước khi effect nào chạy. `useEarlyText` không thấy gì để giữ. Nay một dòng script trong `<head>` (`src/lib/early-script.ts`) ghi lại chữ vừa gõ vào `el.early`, và `useEarlyText` đọc từ đó.
+- *Nhiều ô thì chỉ ô cuối được tính:* các ô nói lên cùng một lượt vẽ, mỗi ô ghép phần của mình vào bản cài đặt cũ, nên ô sau xoá ô trước. Sửa một phần của một phần thì `update` phải nhận hàm: `update((now) => ({ words: { ...now.words, [id]: v } }))`.
+- Test `e2e/early.spec.ts` giữ script lại, gõ vào mọi ô của mọi trang, thả script ra, rồi xem từng ô còn đúng không. Lần chạy đầu tìm ra 14 chỗ.
 
 **Hai kiểu chính tả trên cùng một trang** (23/12): tiêu đề và mô tả viết "color, gray" (chữ người ta tìm trên Google), còn giao diện viết "colour, grey", nên tên công cụ là Colour scales mà tiêu đề trang là Color scale generator. Giờ mọi chữ người ta đọc theo một kiểu của CSS, Tailwind và Figma: color, gray, center, license; cả trong file tải về và tên file. Tên trong mã (`colours`, `ColourInput`), khoá lưu trữ, tham số `?colour=` và `/#colour` giữ nguyên, vì đổi là mất bản nháp và link cũ. ESLint chặn kiểu kia trong mọi chuỗi và chữ JSX của `src` (`no-restricted-syntax`); ba file được miễn: tên màu của CSS có cả `gray` lẫn `grey`, MUI bắt buộc khoá `grey`, và mã GLSL. Ô tìm kiếm dùng `plain()` (`src/lib/fields.ts`) nên gõ kiểu nào cũng ra. Đổi bằng script đọc cây cú pháp của TypeScript chứ không bằng `sed`: chữ trong chuỗi mới đổi, tên biến thì không; phần còn lại rà tay (188 file). Ảnh mẫu chụp giao diện của mình (`sample-desktop`, `sample-phone`) và mọi ảnh ghép từ chúng đã chụp lại.
 
@@ -329,6 +346,10 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #40 (đã deploy 21/12; trên bản thật giả lập iPhone và Pixel đã hết 2 lỗi; Lighthouse `/` Perf 95, `/gradients` 100, `/gradients/aurora-gradient` 99, các mục khác 100):** thử giả lập iPhone 13 và Pixel 7 thì thấy 2 lỗi có từ trước: (1) thanh trượt ở tab Adjust trên điện thoại mất nút kéo ở mọi kiểu, vì Base UI đo nút kéo lúc tạo, mà tab đang ẩn (`display: none`) nên đo ra 0 và không đo lại; sửa bằng `key` cho Inspector theo tab, để thanh trượt tạo lại khi tab hiện. (2) Hộp Export cao hơn màn hình điện thoại, không cuộn tới nút Download; mọi Dialog giờ có `max-h` và cuộn được. Có test e2e ở 375px.
 
 ## Tốc độ
+
+**Trang chữ nhẹ đi 14 KB** (23/12): `TemplatePage` nhập `next/image`, nên trang không có ảnh nào cũng tải mã của nó. Nay phần ảnh ở `src/components/picture-page.tsx` (`PicturePage`), chỉ mười loại trang có ảnh dùng. Trang CSS gradient từ 49 còn 34 KB, Waves and blobs từ 59 còn 43 KB, trang chỉ có chữ thì không thêm gì.
+- Tám trang mã QR lúc đầu nặng 93 KB, mức cho phép là 65. Không nâng mức mà tách: ký hiệu ở giữa mã đi theo trang (mỗi trang chỉ cần một trong mười hai), các kiểu có sẵn (`looks.ts`), hàm kiểm tra dữ liệu ngoài (`draft.ts`), ô màu (`hex-field.tsx`), khối mã (`code-output.tsx`) và class bố cục của công cụ (`src/lib/ui-tool.ts`) thành file riêng. Còn 61 đến 64 KB. Công cụ QR từ 193 còn 187 KB: phần đọc ảnh chỉ tới khi có người chọn ảnh.
+- Cách tìm: xem module nào nằm trong script của trang mà trang không gọi tới. Một file dùng chung thì mọi trang tải cả file, kể cả phần chỉ công cụ khác cần.
 
 **Công cụ gradient tải sẵn cả danh sách What's new** (23/12): thêm một dòng vào `changelog.ts` là công cụ đó nặng thêm, tới đợt này thì vượt mức 420 KB và `e2e/weight.spec.ts` đỏ. Giờ danh sách nằm ở `src/components/news.tsx`, tải khi bấm New (`LazyPopover`); công cụ chỉ biết số của bản mới nhất (`src/data/version.ts`, `changelog.ts` đọc cùng số đó). 420 còn 408 KB, mức trong test hạ xuống 410.
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MOCKUP_TEMPLATES, mockupTemplateBySlug } from '@/data/mockup-templates';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { pageMetadata } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
@@ -46,7 +46,7 @@ async function TemplateContent({ params }: { params: Promise<{ slug: string }> }
     'Download PNG, JPG or WebP, or copy it straight into a post.',
   ];
   return (
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Mockup studio', href: TOOL }}
       slug={t.slug} title={t.title} description={t.description} intro={t.intro} uses={t.uses} faq={t.faq} steps={steps}
       image={image(t.slug)} og={`/og/mockup-${t.slug}.jpg`}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Breadcrumb, Facts } from '@/components/page-parts';
+import { Breadcrumb, Facts, Out } from '@/components/page-parts';
 import { pageMetadata, wayFacts } from '@/lib/seo';
 import { REPORT_URL } from '@/lib/site';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
@@ -14,10 +14,6 @@ export const metadata = pageMetadata({
   alt: 'Healing Studio over a gradient',
 });
 
-const Out = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} className="rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{children}</a>
-);
-
 const SECTIONS: { title: string; body: ReactNode[] }[] = [
   {
     title: 'Your files',
@@ -29,7 +25,7 @@ const SECTIONS: { title: string; body: ReactNode[] }[] = [
   {
     title: 'What stays on your device',
     body: [
-      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures and files are never part of it, and neither is the password of a Wi-Fi you make a QR code for. When you pass a picture or a text on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
+      'Your settings, the words you type, the versions you save, and your choice of light or dark are kept in the storage of your browser, so your work is there when you come back. Your pictures and files are never part of it, and neither is the password of a Wi-Fi you make a QR code for. When you pass a picture, a text or such a password on to another tool, it waits in the storage of that tab and is deleted as soon as it arrives.',
       'To remove everything, clear the data of this site in the settings of your browser.',
     ],
   },

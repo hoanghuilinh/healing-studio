@@ -4,12 +4,15 @@ import { pageErrors, refusals } from './errors';
 import { readFile, readPixels } from './read-qr';
 import { shot } from './shot';
 import { findingsOf, printed } from '../src/tools/qr-code/check';
+import { DRAFT_KEY, isSettings } from '../src/tools/qr-code/draft';
 import { SAFE, costOf, drawingOf, inSpace, lightness, spaceOf } from '../src/tools/qr-code/drawing';
 import { LEVELS, encode, type Code } from '../src/tools/qr-code/encode';
-import { COLOURINGS, DEFAULTS, DRAFT_KEY, FRAMES, LOOKS, isSettings, type Settings } from '../src/tools/qr-code/settings';
-import { SIGNS } from '../src/tools/qr-code/signs';
+import { MOST_CODES, filesOf, listOf, tableOf } from '../src/tools/qr-code/list';
+import { COLOURINGS, LOOKS } from '../src/tools/qr-code/looks';
+import { DEFAULTS, FRAMES, type Settings } from '../src/tools/qr-code/settings';
+import { SIGNS, signOf } from '../src/tools/qr-code/signs';
 import { svgOf } from '../src/tools/qr-code/svg';
-import { linkOf, said, type Kind, type Words } from '../src/tools/qr-code/words';
+import { chatNumber, linkOf, said, type Kind, type Words } from '../src/tools/qr-code/words';
 
 // QR codes: what is in them, whether another program reads them however they are drawn, what is said about them,
 // and the tool itself. The reader is jsQR, which shares nothing with the code under test.
@@ -69,7 +72,7 @@ test('qr codes: every look, color and logo is read back as each browser draws it
   await page.setViewportSize({ width: 420, height: 420 });
   for (const { what, set } of all) {
     expect(isSettings(set), what).toBe(true);
-    const text = `${LINK}/${what.replace(/\W+/g, '-')}`, svg = svgOf(drawingOf(text, set)!, set, { title: 'A <code> & "more"', width: 420 });
+    const text = `${LINK}/${what.replace(/\W+/g, '-')}`, svg = svgOf(drawingOf(text, set)!, set, { sign: signOf(set.sign), title: 'A <code> & "more"', width: 420 });
     await page.setContent(`<body style="margin:0;background:#fff">${svg}`);
     const { w, h, at } = await shot(page), data = new Uint8ClampedArray(w * h * 4).fill(255);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(at(x, y), (y * w + x) * 4);
@@ -137,10 +140,60 @@ test('qr codes: each kind says what phones expect, and what happens', () => {
   expect(of(words('text', { text: ' Hello\nthere ' })).text).toBe(' Hello\nthere ');
 });
 
+test('qr codes: a number for a chat is written as the link wants it, whatever the country', () => {
+  const off: string[] = [];
+  // As people type it, and as wa.me needs it: digits only, country code first, no zero that is only for calls at home.
+  for (const [typed, digits] of [
+    ['+44 7700 900123', '447700900123'], ['+44 (0)7700 900123', '447700900123'], ['0044 7700 900123', '447700900123'], ['+4407700900123', '447700900123'], ['+1 (202) 555-0123', '12025550123'], ['+84 0901 234 567', '84901234567'], ['+49 0171 1234567', '491711234567'],
+    ['https://wa.me/447700900123', '447700900123'], ['wa.me/447700900123?text=hi', '447700900123'], ['https://api.whatsapp.com/send?phone=447700900123', '447700900123'],
+    // In these a zero in front is a part of the number.
+    ['+39 06 1234 5678', '390612345678'], ['+225 07 12 34 56 78', '2250712345678'], ['+229 01 95 12 34 56', '2290195123456'], ['+242 06 612 3456', '242066123456'],
+    // Hungary writes 06 for calls at home. Argentina has a 15 there, and a 9 from abroad.
+    ['+36 06 20 123 4567', '36201234567'], ['+36 20 123 4567', '36201234567'], ['+54 11 15 2345 6789', '5491123456789'], ['+54 9 11 2345 6789', '5491123456789'],
+    ['07700 900123', null], ['5551234567', null], ['+', null], ['', null], ['+44', null], ['+1234567890123456', null], ['hello', null],
+  ] as const) if (chatNumber(typed) !== digits) off.push(`${typed}: ${chatNumber(typed)}, not ${digits}`);
+  expect(off).toEqual([]);
+  const chat = (chatwith: string, text = '') => said(words('chat', { chatwith, chat: text }), '');
+  expect(chat('+44 7700 900123', 'Hello, a table\nfor two & more?')).toEqual({ text: 'https://wa.me/447700900123?text=Hello%2C%20a%20table%0Afor%20two%20%26%20more%3F', says: 'Opens a WhatsApp chat with +447700900123' });
+  expect(chat('+44 7700 900123').text).toBe('https://wa.me/447700900123');
+  // An invitation has no first message.
+  expect(chat('https://chat.whatsapp.com/AbC123xyz?mode=x', 'Hi')).toEqual({ text: 'https://chat.whatsapp.com/AbC123xyz', says: 'Opens the invitation to your WhatsApp group' });
+  expect([chat('').says, chat('+44').says, chat('07700 900123').says]).toEqual(['Type the number that people write to.', 'This is not a whole number yet.', 'Start with + and your country code, such as +1 or +84. A 0 after it is left out.']);
+});
+
+test('qr codes: a list is read as people write it and as spreadsheets give it', () => {
+  const of = (text: string) => { const { entries, notes } = listOf(text); return { rows: entries.map((e) => `${e.name} > ${e.text}`), notes }; };
+  expect(of('https://example.com/a\nexample.com/b\r\n\n  https://example.com/c?x=1,2 ')).toEqual({ rows: ['example.com/a > https://example.com/a', 'example.com/b > https://example.com/b', 'example.com/c?x=1,2 > https://example.com/c?x=1,2'], notes: [] });
+  // Two columns, with a comma, a semicolon or a tab between them, either way round.
+  expect(of('Table 1, https://example.com/?t=1,a\nTable 2; https://example.com/?t=2\nhttps://example.com/?t=3, Table 3\nTable 4\texample.com/4').rows).toEqual(['Table 1 > https://example.com/?t=1,a', 'Table 2 > https://example.com/?t=2', 'Table 3 > https://example.com/?t=3', 'Table 4 > https://example.com/4']);
+  const heads = 'The first line names the columns, so it is left out.';
+  expect(of('\ufeffname,url\r\n"Tran, Mai","https://example.com/?a=1,2"\r\n"He said ""hi""",https://example.com/b')).toEqual({ rows: ['Tran, Mai > https://example.com/?a=1,2', 'He said "hi" > https://example.com/b'], notes: [heads] });
+  // Words are words: a comma in them parts no columns, and a first line without a column is one of them.
+  expect(of('Hello, world\nHow are you?')).toEqual({ rows: ['Hello, world > Hello, world', 'How are you? > How are you?'], notes: [] });
+  expect(of('Welcome\nexample.com/a')).toEqual({ rows: ['Welcome > Welcome', 'example.com/a > https://example.com/a'], notes: [] });
+  // Numbers that count by themselves.
+  expect(of('Table {9-11}, example.com/{009-011}').rows).toEqual(['Table 9 > https://example.com/009', 'Table 10 > https://example.com/010', 'Table 11 > https://example.com/011']);
+  expect(of('INV-{0098..0101}').rows).toEqual(['INV-0098 > INV-0098', 'INV-0099 > INV-0099', 'INV-0100 > INV-0100', 'INV-0101 > INV-0101']);
+  expect(of('{5-1}')).toEqual({ rows: [], notes: ['The numbers in {5-1} go down. Write the smaller one first.'] });
+  expect(of('Row {1-3} seat {1-4}')).toEqual({ rows: ['Row 1 seat 1 > Row 1 seat 1', 'Row 2 seat 2 > Row 2 seat 2', 'Row 3 seat 3 > Row 3 seat 3'], notes: ['Two groups of numbers on one line have different lengths. The shorter one decides.'] });
+  expect(of('')).toEqual({ rows: [], notes: [] });
+  // No more than a browser can carry, also when somebody asks for a billion.
+  const many = listOf('N{1-999999999}');
+  expect([many.entries.length, many.notes]).toEqual([MOST_CODES, ['Only the first 1,000 are made. Do the rest in a second list.']]);
+  // No two files alike, on systems that take A for a too, and none takes the name of another.
+  const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), files = (...names: string[]) => filesOf(names.map((name) => ({ name, text: '', link: false })), slug);
+  expect(files('A', 'a', 'a 2', 'a')).toEqual(['a', 'a-2', 'a-2-2', 'a-3']);
+  expect(files('a-2', 'a', 'a', 'a')).toEqual(['a-2', 'a', 'a-3', 'a-4']);
+  expect(files('', '!!!')).toEqual(['code', 'code-2']);
+  expect(new Set(files(...Array.from({ length: 1000 }, (_, i) => ['x', 'X', 'x 2'][i % 3]))).size).toBe(1000);
+  expect(tableOf([{ name: 'Say "hi", all', text: 'https://example.com/a', link: true }], ['say-hi-all'], 'svg')).toBe('\ufeffName,Content,File\r\n"Say ""hi"", all",https://example.com/a,say-hi-all.svg\r\n');
+});
+
 test('qr codes: settings from outside are looked at', () => {
   for (const l of LOOKS) for (const c of COLOURINGS) expect(isSettings(JSON.parse(JSON.stringify(looks({ ...l.set, ...c.set })))), `${l.name}, ${c.name}`).toBe(true);
+  for (const moment of [true, false, undefined]) expect(isSettings(looks({ kind: 'event', moment }))).toBe(true);
   for (const broken of [null, {}, { ...DEFAULTS, kind: 'other' }, { ...DEFAULTS, words: { link: 5 } }, { ...DEFAULTS, words: { password: 'x' } }, { ...DEFAULTS, body: 'wild' }, { ...DEFAULTS, margin: 900 }, { ...DEFAULTS, share: 1 }, { ...DEFAULTS, repair: 'X' }, { ...DEFAULTS, sign: 'skull' },
-    { ...DEFAULTS, ink: 'red"/><script>' }, { ...DEFAULTS, badge: 'url(x)' }, { ...DEFAULTS, size: 'large' }]) expect(isSettings(broken), JSON.stringify(broken)).toBe(false);
+    { ...DEFAULTS, ink: 'red"/><script>' }, { ...DEFAULTS, badge: 'url(x)' }, { ...DEFAULTS, size: 'large' }, { ...DEFAULTS, moment: 'yes' }]) expect(isSettings(broken), JSON.stringify(broken)).toBe(false);
 });
 
 /* ---------- what is said about them ---------- */

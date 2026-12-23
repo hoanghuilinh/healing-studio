@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { Check } from '@/components/choices';
+import { Output } from '@/components/code-output';
+import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
-import { Hex, Looks, Output, Range, card, ring } from '@/components/maker';
+import { Looks, Range, card, ring } from '@/components/maker';
 import { wantsLightText } from '@/engine/color';
 import { btn } from '@/lib/ui';
 import { useLessMotion } from '@/state/less-motion';
@@ -38,7 +40,7 @@ function Alone({ d, label }: { d: Divider; label: string }) {
 
 /** An edge between two sections: on a page and a phone, or by itself. `ink` and `ground` are what its two colors are called. */
 export function DividerMaker({ looks, formats, alone, png, ink, ground, name }: { looks: Look<Divider>[]; formats: Format[]; alone?: boolean; png?: boolean; ink: string; ground: string; name: string }) {
-  const { set, update } = useMaking(), d = set.divider, info = edgeById(d.edge), change = (patch: Partial<Divider>) => update({ divider: { ...d, ...patch } });
+  const { set, update } = useMaking(), d = set.divider, info = edgeById(d.edge), change = (patch: Partial<Divider>) => update((now) => ({ divider: { ...now.divider, ...patch } }));
   const [asked, setAsked] = useState<boolean | null>(null), less = useLessMotion(), plays = asked ?? !less, moves = d.moves && canMove(d);
   const [inkKey, groundKey] = d.hangs ? ['above', 'below'] as const : ['below', 'above'] as const, on = (s: Partial<Divider>) => Object.entries(s).every(([k, v]) => d[k as keyof Divider] === v);
   const shown = looks.find((l) => on(l.set))?.name ?? 'Your shape';

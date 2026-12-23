@@ -1,5 +1,6 @@
 // A picture of the scale, for a document or a post: every size with its name and its words, as PNG or SVG.
-import { loadCanvasFont, pieces, split } from '@/lib/text';
+import { pieces, split } from '@/lib/lines';
+import { loadCanvasFont } from '@/lib/text';
 import { pxText, ratioName, stepsOf, type Scale, type Screen } from './scale';
 import type { Kind } from './settings';
 

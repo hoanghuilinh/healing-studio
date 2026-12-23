@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SCREENSHOT_TEMPLATES, templateBySlug, type ScreenshotTemplate } from '@/data/screenshot-templates';
-import { TemplatePage } from '@/components/template-page';
+import { PicturePage } from '@/components/picture-page';
 import { sizeOf, defaultShot } from '@/tools/screenshot/compose';
 import { pageMetadata } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
@@ -48,7 +48,7 @@ async function TemplateContent({ params }: { params: Promise<{ slug: string }> }
     'Press Download for PNG, JPG or WebP, or Copy to paste it straight into a post.',
   ];
   return (
-    <TemplatePage
+    <PicturePage
       tool={{ name: 'Screenshot studio', href: '/tools/screenshot' }}
       slug={t.slug} title={t.title} description={t.description} intro={t.intro} uses={t.uses} faq={t.faq} steps={steps}
       image={imageOf(t)} og={`/og/screenshot-${t.slug}.jpg`}

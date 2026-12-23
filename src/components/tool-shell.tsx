@@ -2,7 +2,8 @@
 
 import { useRef, useState, type ReactNode, type Ref } from 'react';
 import { wholeInView } from '@/lib/fields';
-import { focusRing, iconBtn, layout } from '@/lib/ui';
+import { focusRing, iconBtn } from '@/lib/ui';
+import { layout } from '@/lib/ui-tool';
 import type { Theme } from '@/lib/theme';
 import { REDO_KEYS, UNDO_KEYS, type Draft } from '@/state/draft';
 import { usePanelPlaces } from '@/state/places';

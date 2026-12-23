@@ -1,7 +1,7 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
-import { selectsAll } from '@/lib/fields';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import { selectsAll, useEarlyText } from '@/lib/fields';
 import { passText } from '@/lib/pass-text';
 import { btnPrimary, focusRing } from '@/lib/ui';
 import { pxText, ratioName, rem } from './scale';
@@ -12,14 +12,15 @@ const APART = 1.09;
 
 /** Every size of text in what is pasted, how often it is used, and which ones could go. `tool`: where the file is put on a scale. */
 export function SizeFinder({ tool }: { tool: string }) {
-  const [text, setText] = useState(EXAMPLE), [said, setSaid] = useState('');
+  const [text, setText] = useState(EXAMPLE), [said, setSaid] = useState(''), fieldRef = useRef<HTMLTextAreaElement>(null);
+  useEarlyText(fieldRef, setText);
   const late = useDeferredValue(text), { sizes, left, fit } = useMemo(() => { const found = readSizes(late); return { ...found, fit: nearestScale(found) }; }, [late]);
   const close = sizes.map((s, i) => (i && sizes[i - 1].px / s.px < APART ? sizes[i - 1].px : null)), few = close.filter(Boolean).length;
   return (
     <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-3 sm:p-4">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="css-to-check" className="text-sm font-medium">Your CSS</label>
-        <textarea id="css-to-check" className={`h-40 resize-y overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre ${focusRing}`} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off"
+        <textarea ref={fieldRef} id="css-to-check" className={`h-40 resize-y overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre ${focusRing}`} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" wrap="off"
           placeholder="Paste a stylesheet, a component or design tokens" {...(text === EXAMPLE && selectsAll)} onChange={(e) => { setText(e.target.value); setSaid(''); }} />
       </div>
       <div role="status" className="text-sm">

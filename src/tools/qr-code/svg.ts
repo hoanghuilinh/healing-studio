@@ -3,7 +3,6 @@ import { lineAt } from '../../lib/blend';
 import { REACH, inksOf, sideOf, signInk, type Drawing } from './drawing';
 import type { Settings } from './settings';
 import { box } from './shapes';
-import { SIGNS } from './signs';
 
 export interface Place { x: number; y: number; w: number; h: number; r: number }
 /** How much of a plate what is on it fills: a square fits in a round one. */
@@ -25,9 +24,12 @@ export const short = (v: number) => String(Math.round(v * 1000) / 1000);
 export interface Own { ratio: number; tag: (at: Place) => string }
 export const imageTag = (href: string) => ({ x, y, w, h }: Place) => `<image href="${escaped(href)}" x="${short(x)}" y="${short(y)}" width="${short(w)}" height="${short(h)}"/>`;
 
+/** What stands in the middle: a picture, or a sign as its shapes (`signOf` in signs.ts). A page brings along the one sign it needs, so the others are not part of this file. */
+export interface Middle { own?: Own; sign: string[] | undefined }
+
 /** What a code is drawn with, its first square at 0: the parts others point to, and what is seen. `name` keeps two codes on one page apart. */
-export function partOf(d: Drawing, set: Settings, { own, name }: { own?: Own; name: string }): { defs: string; drawn: string } {
-  const { size } = d.code, inks = inksOf(set), places = placesOf(d, set, own?.ratio ?? 1), sign = SIGNS.find((s) => s.id === set.sign);
+export function partOf(d: Drawing, set: Settings, { own, sign, name }: Middle & { name: string }): { defs: string; drawn: string } {
+  const { size } = d.code, inks = inksOf(set), places = placesOf(d, set, own?.ratio ?? 1);
   const fill = inks.length > 1 ? `url(#${name}-ink)` : inks[0], stops = inks.map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join('');
   const [x1, y1, x2, y2] = lineAt(set.angle, size).map(short), units = `id="${name}-ink" gradientUnits="userSpaceOnUse"`;
   const defs = [
@@ -37,12 +39,12 @@ export function partOf(d: Drawing, set: Settings, { own, name }: { own?: Own; na
   const middle = places && [
     places.plate && `<path fill="${set.badge}" d="${plate(places.plate)}"/>`,
     own ? (places.thing.r > 0 ? `<g clip-path="url(#${name}-cut)">${own.tag(places.thing)}</g>` : own.tag(places.thing))
-      : sign && `<g fill="${signInk(set)}" fill-rule="evenodd" transform="translate(${short(places.thing.x)} ${short(places.thing.y)}) scale(${short(places.thing.w / 18)})">${sign.d.map((p) => `<path d="${p}"/>`).join('')}</g>`,
+      : sign && `<g fill="${signInk(set)}" fill-rule="evenodd" transform="translate(${short(places.thing.x)} ${short(places.thing.y)}) scale(${short(places.thing.w / 18)})">${sign.map((p) => `<path d="${p}"/>`).join('')}</g>`,
   ].filter(Boolean).join('');
   return { defs, drawn: `<path fill="${fill}" d="${d.body}"/><path fill="${set.marks ?? fill}" d="${d.marks}"/>${middle ?? ''}` };
 }
-export function svgOf(d: Drawing, set: Settings, { own, title, width, name = 'qr' }: { own?: Own; title?: string; width?: number; name?: string }): string {
-  const side = sideOf(d, set), { defs, drawn } = partOf(d, set, { own, name });
+export function svgOf(d: Drawing, set: Settings, { own, sign, title, width, name = 'qr' }: Middle & { title?: string; width?: number; name?: string }): string {
+  const side = sideOf(d, set), { defs, drawn } = partOf(d, set, { own, sign, name });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"${width ? ` width="${width}" height="${width}"` : ''}${title ? ' role="img"' : ' aria-hidden="true"'}>${title ? `<title>${escaped(title)}</title>` : ''}${defs && `<defs>${defs}</defs>`}`
     + `${set.clear ? '' : `<path fill="${set.ground}" d="M0 0h${side}v${side}H0z"/>`}${set.margin ? `<g transform="translate(${set.margin} ${set.margin})">${drawn}</g>` : drawn}</svg>`;
 }

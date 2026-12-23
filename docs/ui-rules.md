@@ -20,7 +20,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 - **Chữ mẫu cố ý khó đọc** (cho thấy một cặp màu chưa đạt) vẽ bằng `Drawn` (`src/tools/contrast-checker/parts.tsx`), kèm con số viết bằng chữ thường bên cạnh. Chữ nằm trên ảnh của người dùng: khung ảnh có `forced-color-adjust-none`, không thì Windows lót nền đen dưới chữ.
 - **Bảng trên trang tĩnh** dùng `Table` (`src/components/page-parts.tsx`): vừa màn 320px khi có thể; bảng nhiều số thì cuộn ngang trong khung của nó và cột đầu đứng yên. Trang không bao giờ cuộn ngang.
 - **Khung xem trước còn chờ ảnh** của người dùng là một nút mở hộp chọn file: `ChoosePicture` (`tool-shell.tsx`), lời ngắn, trên màn hình cảm ứng không nhắc kéo thả. Nút cần ảnh mà chưa có (Download, Copy, Share) thì hiện thông báo kèm nút Choose.
-- **Mẫu sáng và mẫu tối** trong khung xem trước: `samplePair` (`ui.ts`). Điện thoại vuốt ngang, mẫu kia ló ra ở mép; từ 768px thấy cả hai. Hàng nút trên khung xem trước chỉ một dòng ở 360 đến 390px: mỗi dòng lấy 40px của khung.
+- **Mẫu sáng và mẫu tối** trong khung xem trước: `samplePair` (`ui-tool.ts`). Điện thoại vuốt ngang, mẫu kia ló ra ở mép; từ 768px thấy cả hai. Hàng nút trên khung xem trước chỉ một dòng ở 360 đến 390px: mỗi dòng lấy 40px của khung.
 - **Bảng chọn màu mở từ khung xem trước:** trên điện thoại mở dưới khung, không đè lên thứ người ta đang chỉnh màu (`placed` trong `src/tools/css-gradient/colours.tsx`).
 - **Kéo thả và dán:** công cụ nhận file thả vào bất cứ đâu trên trang (hiện lớp "Drop to add..." khi đang kéo) và dán bằng Cmd/Ctrl+V ngoài ô chữ, qua `useImageDrop`.
 - Trang khác (Gallery, Palettes): tiêu đề h2 + một dòng mô tả, nội dung dạng lưới thẻ. Rộng tối đa 1360px. Saved là ngăn kéo (Sheet). What's new là popover, chỉ hiện phần mới của bản mới nhất; đủ mọi bản ở trang `/whats-new`, xếp theo công cụ.
@@ -40,7 +40,7 @@ Sửa file này trước, rồi mới code. Áp dụng cho v2 (Next.js, Tailwind
 
 ## Thành phần
 
-Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/` (Dialog, Popover, Tabs, Slider, Sonner); thêm bằng `npx shadcn@latest add`, rồi thay icon Lucide bằng `<Icon>` và đổi chỗ dùng vàng (`bg-primary`) sang `foreground` nếu không phải nút chính.
+Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục, hàng nút dưới đáy) ở `src/lib/ui-tool.ts`. Component shadcn ở `src/components/ui/` (Dialog, Popover, Tabs, Slider, Sonner); thêm bằng `npx shadcn@latest add`, rồi thay icon Lucide bằng `<Icon>` và đổi chỗ dùng vàng (`bg-primary`) sang `foreground` nếu không phải nút chính.
 
 | Việc | Dùng |
 |---|---|
@@ -74,5 +74,5 @@ Class dùng chung ở `src/lib/ui.ts`. Component shadcn ở `src/components/ui/`
 ## Kiểm tra mỗi lần đổi giao diện
 
 - Chụp 375px và 1280px, sáng và tối, cả 3 trang, ngăn kéo Saved và popover What's new; ở 375px xem cả 3 tab của Studio.
-- Điện thoại xoay ngang (740x360, variant `side` trong `globals.css`): ảnh bên trái, tab và bảng bên phải. Bố cục dùng chung ở `layout` trong `src/lib/ui.ts`. `e2e/phone.spec.ts` mở từng tab của mọi công cụ ở 375px và kiểm tra núm thanh trượt.
+- Điện thoại xoay ngang (740x360, variant `side` trong `globals.css`): ảnh bên trái, tab và bảng bên phải. Bố cục dùng chung ở `layout` trong `src/lib/ui-tool.ts`. `e2e/phone.spec.ts` mở từng tab của mọi công cụ ở 375px và kiểm tra núm thanh trượt.
 - axe-core trên 3 trang, ngăn kéo Saved và popover What's new ở 4 tổ hợp trên, từng tab Studio ở 375px, bảng chọn màu và 3 tab Export: 0 lỗi. Đã tự động trong `e2e/a11y.spec.ts`, chạy ở CI (job `e2e`).

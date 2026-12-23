@@ -2,7 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { Chips } from '@/components/choices';
-import { Output, Row, card, ring } from '@/components/maker';
+import { Output } from '@/components/code-output';
+import { Row, card, ring } from '@/components/maker';
 import { useEarlyText } from '@/lib/fields';
 import { focusRing } from '@/lib/ui';
 import { whyFailed } from '@/lib/not-loaded';
