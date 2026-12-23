@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { compile } from 'tailwindcss';
-import { DEFAULTS, isKit, kitCode, kitFiles, kitOf, type KitSettings } from '../src/tools/design-kit/kit';
+import { kitCode, kitFiles } from '../src/tools/design-kit/files';
+import { DEFAULTS, isKit, kitOf, type KitSettings } from '../src/tools/design-kit/kit';
 import { typeCode } from '../src/tools/type-scale/export';
 import { nameOf, rolesOf, sizeAt, stepsOf } from '../src/tools/type-scale/scale';
 import { DEFAULTS as TYPE, PRESETS } from '../src/tools/type-scale/settings';

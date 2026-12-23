@@ -3,8 +3,9 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { KIT_PAGES, kitImage, kitPageBySlug } from '@/data/kit-pages';
 import { TemplatePage } from '@/components/template-page';
-import { KIT_FORMATS, NOTHING, kitCode, kitOf, kitVars } from '@/tools/design-kit/kit';
-import { KitFile, KitLink, KitPreview, KitProvider } from '@/tools/design-kit/kit-starter';
+import { NOTHING, kitCode, kitOf, kitVars } from '@/tools/design-kit/files';
+import { KIT_FORMATS } from '@/tools/design-kit/kit';
+import { KitFile, KitLink, KitNames, KitPreview, KitProvider } from '@/tools/design-kit/kit-starter';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { Part } from '@/components/page-parts';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
@@ -57,6 +58,7 @@ async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
       others={KIT_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), image: kitImage(o.slug) }))}
     >
       <Part title="The file you get" note="In the color and with the corners you chose above. It is made in your browser and sent nowhere."><KitFile /></Part>
+      {p.names && <Part title="Its colors by name" note="Light on the left, dark on the right, with the text color that goes on each."><KitNames names={p.names} /></Part>}
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">Start from another one</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">

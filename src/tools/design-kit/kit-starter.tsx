@@ -22,7 +22,7 @@ interface State extends Start, Chosen { made: Made & { of: Chosen }; failed: str
 const Kit = createContext<State | null>(null);
 const useKit = () => use(Kit)!;
 /** What makes a kit is some of every interface tool: it comes with the first change, or a little before it. */
-const maker = () => import('./kit');
+const maker = () => import('./files');
 
 /** `first`: the kit of the page, written when the site was built. */
 export function KitProvider({ first, children, ...start }: Start & { first: Made; children: ReactNode }) {
@@ -109,6 +109,31 @@ export function KitLink({ className, children }: { className: string; children: 
   const { slug, look, colour, radius } = useKit();
   // A plain link: the tool starts in the browser and reads the address then.
   return <a className={className} href={`/tools/design-kit?template=${slug}${colour ? `&colour=${colour.slice(1)}` : ''}${radius === look.radius ? '' : `&corners=${radius}`}`}>{children}</a>;
+}
+
+/** The colors of the file by their names there, light beside dark, each under the text that goes on it. */
+export function KitNames({ names }: { names: [name: string, text: string][] }) {
+  const { code } = useKit().made;
+  /** In light and in dark. What is the same in both is in the file once, and a role may stand for the step of a scale. */
+  const both = (name: string): string[] => {
+    const all = [...code.matchAll(new RegExp(`--${name}: ([^;]+);`, 'g'))].map((m) => { const step = /^var\(--([\w-]+)\)$/.exec(m[1]); return step ? both(step[1])[0] : m[1]; });
+    return [all[0], all[1] ?? all[0]];
+  };
+  return (
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-4 min-[22rem]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6">
+      {names.map(([name, text]) => {
+        const back = both(name), on = text && both(text);
+        return (
+          <li key={name} className="flex min-w-0 flex-col gap-1.5">
+            <span aria-hidden="true" className="grid h-14 grid-cols-2 overflow-clip rounded-xl border border-border text-sm font-medium">
+              {[0, 1].map((i) => <span key={i} className="grid place-items-center" style={{ background: back[i], color: on ? on[i] : undefined }}>{on && 'Aa'}</span>)}
+            </span>
+            <span className="truncate font-mono text-xs">{name.replace(/^(bs|color)-/, '')}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 export function KitFile() {

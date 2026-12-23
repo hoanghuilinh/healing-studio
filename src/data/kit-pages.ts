@@ -14,10 +14,15 @@ export interface KitPage {
   looks: { label: string; set: KitSettings }[];
   steps: string[];
   faq: { q: string; a: string }[];
+  /** The main colors of the file by their names there, each with the one for text on it, if there is one. Without the first dashes. */
+  names?: [name: string, text: string][];
 }
 
 const type = 'Type your brand color above, as a hex code, rgb(), oklch() or a name such as blue-600, and choose the corners.';
 const more = 'Copy the file, or open the design kit to choose type, shadows and motion too.';
+/** daisyUI calls the text on a color <name>-content, shadcn/ui <name>-foreground, and the Bootstrap file on-<name>. */
+const paired = (names: string[], text: (name: string) => string) => names.map((n): [string, string] => [n, text(n)]);
+const roles: [string, string][] = [...paired(['page', 'surface', 'fill'], () => 'ink'), ['line', ''], ['line-strong', ''], ...paired(['primary', 'primary-soft', 'success', 'success-soft', 'warning', 'danger', 'info'], (n) => `on-${n}`)];
 const exact = { q: 'Are the buttons exactly my color?', a: 'Yes, when white text reads on it, or when it is so bright that black text does. For the colors between, buttons take a darker shade of it, so that their white text reads. The line under the field says which it is.' };
 
 export const KIT_PAGES: KitPage[] = [
@@ -26,6 +31,7 @@ export const KIT_PAGES: KitPage[] = [
     description: 'Free Tailwind 4 theme generator: colors by role, type, shadows, corners and motion as one @theme file for light and dark mode, tried out on a sample.',
     intro: 'One file for Tailwind 4 with colors named by their job, text sizes that grow with the screen, shadows, corners and easing. You write bg-primary and text-xl, and dark mode follows by itself.',
     uses: 'New Next.js, Vite and Astro projects.',
+    names: roles,
     steps: [type, `${more} There you also try a sample: open the menu, flip the switch, send the report.`, 'Dark mode follows a dark class on the html element. The design kit has the same file for the system setting.', 'Use the file in place of your main CSS file, or paste it into it without its first line if you already import Tailwind.'],
     faq: [
       exact,
@@ -40,6 +46,7 @@ export const KIT_PAGES: KitPage[] = [
     description: 'Free shadcn/ui theme generator: a full set of colors for light and dark mode from one brand color, with text that reads, ready to paste into globals.css.',
     intro: 'One brand color in, every shadcn/ui variable out: background, card, primary, muted, border, sidebar and charts, for light and dark. Paste it into globals.css.',
     uses: 'Next.js and Vite projects with shadcn/ui.',
+    names: [['background', 'foreground'], ...paired(['card', 'muted', 'accent', 'primary'], (n) => `${n}-foreground`), ['destructive', 'background'], ['border', ''], ...paired(['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'], () => '')],
     steps: [type, 'Look at it in light and in dark, and press Copy.', 'In globals.css, paste it in place of the :root and .dark blocks. Keep the @theme inline block and the rest.'],
     faq: [
       exact,
@@ -49,10 +56,41 @@ export const KIT_PAGES: KitPage[] = [
     ],
   },
   {
+    slug: 'daisyui-theme-generator', title: 'daisyUI theme generator', ...KIT_LOOKS['daisyui-theme-generator'],
+    description: 'Free daisyUI 5 theme generator: a light and a dark theme from one brand color, with text that reads on every button, ready to paste into your CSS.',
+    intro: 'Your brand color in, two daisyUI themes out, one light and one dark: base, primary, secondary, accent, neutral and the status colors, each with the text color that reads on it.',
+    uses: 'SvelteKit, Nuxt, Astro and Next.js projects with daisyUI 5.',
+    names: [...paired(['100', '200', '300'].map((n) => `color-base-${n}`), () => 'color-base-content'), ...paired(['primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error'].map((n) => `color-${n}`), (n) => `${n}-content`)],
+    steps: [type, 'Look at it in light and in dark, and press Copy.', 'In your main CSS file, paste it in place of the lines that load Tailwind and daisyUI.', 'Dark mode is on with data-theme="dark" on the html element. The design kit has the same file for the system setting.'],
+    faq: [
+      exact,
+      { q: 'What are secondary and accent when I have one brand color?', a: 'Secondary is a grey that goes with your color, and accent is a deeper shade of it. If you have more colors, make a scale of each in Colour scales: the design kit then takes the second and the third for them.' },
+      { q: 'What about a bright color, such as yellow?', a: 'It works as a fill, with black text on it: btn-primary, badge-primary, bg-primary. As text it is too pale on white, and daisyUI has one name for both, so leave out link-primary and btn-outline.' },
+      { q: 'Can I keep other daisyUI themes too?', a: 'Yes. Write their names in place of false, such as themes: nord, dim. Your light and dark stay as they are.' },
+      { q: 'Does it work with daisyUI 4?', a: 'No. Version 4 keeps its themes in tailwind.config.js. This file is for version 5, which goes with Tailwind 4.' },
+    ],
+  },
+  {
+    slug: 'bootstrap-theme-generator', title: 'Bootstrap theme generator', ...KIT_LOOKS['bootstrap-theme-generator'],
+    description: 'Free Bootstrap 5.3 theme generator: your brand color, type, corners and shadows in one CSS file for light and dark mode, with no Sass and nothing to build.',
+    intro: 'Bootstrap in your own colors, with nothing to build. One CSS file goes after the one from Bootstrap, and its buttons, forms, menus and tables follow, in light and in dark.',
+    uses: 'Sites that load Bootstrap 5.3 from a CDN, admin pages, Laravel, Django and Rails projects.',
+    names: [...paired(['bs-body-bg', 'bs-tertiary-bg', 'bs-secondary-bg'], () => 'bs-body-color'), ...paired(['primary', 'secondary', 'success', 'info', 'warning', 'danger'].map((n) => `bs-${n}`), (n) => n.replace('bs-', 'on-')), ['bs-light', 'bs-dark'], ['bs-dark', 'bs-light']],
+    steps: [type, 'Download the file, or open the design kit to choose type and shadows too.', 'Link it after bootstrap.min.css.', 'Dark mode is on with data-bs-theme="dark" on the html element. For the system setting, the design kit has the same file with a small script.'],
+    faq: [
+      exact,
+      { q: 'Do I need Sass?', a: 'No. Bootstrap 5.3 reads CSS variables, and this file sets them. Where Bootstrap has a color written into its rules, as in buttons, it has those rules too. If you build Bootstrap yourself, load this file after yours.' },
+      { q: 'Why is the secondary button so quiet?', a: 'So that the main one stands out. The solid grey of Bootstrap looks as important as the button beside it. If you want a solid one, take btn-dark.' },
+      { q: 'White text does not read on my color. What do I do?', a: 'Write text-bg-primary in place of bg-primary text-white. It brings the text color that reads on yours, black on a yellow and white on a navy.' },
+      { q: 'Does it work with Bootstrap 4, or 5.2?', a: 'No. Dark mode and many of the variables came with 5.3.' },
+    ],
+  },
+  {
     slug: 'css-design-tokens', title: 'CSS design tokens generator', ...KIT_LOOKS['css-design-tokens'],
     description: 'Free CSS design tokens generator: colors by role, type, shadows, corners and motion as custom properties for light and dark mode. One file, no build step.',
     intro: 'Every choice behind an interface as CSS custom properties: colors by role, type, shadows, corners and motion. One file, no build step, for light and dark.',
     uses: 'Plain HTML and CSS, WordPress themes, web components.',
+    names: roles,
     steps: [type, more, 'Dark mode follows the system setting. The design kit has the same file for a class you set.', 'Link the file in your page and use var(--primary) and the others.'],
     faq: [
       { q: 'What is a design token?', a: 'A design choice with a name. Your code says --primary or --shadow-lg, and the value lives in one place, so a change there reaches every page.' },

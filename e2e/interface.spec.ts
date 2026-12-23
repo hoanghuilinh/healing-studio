@@ -194,7 +194,7 @@ test('design kit: every file in a ZIP, the browser and Tailwind read them', asyn
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download all' }).click()]);
   expect(file.suggestedFilename()).toBe('design-kit.zip');
   const zip = Buffer.concat(await (await file.createReadStream()).toArray()).toString('latin1');
-  for (const name of ['design-kit.css', 'design-kit.tailwind.css', 'design-kit.shadcn.css', 'DESIGN.md', 'loader.html', 'loader.tsx']) expect(zip).toContain(name);
+  for (const name of ['design-kit.css', 'design-kit.tailwind.css', 'design-kit.shadcn.css', 'design-kit.daisyui.css', 'design-kit.bootstrap.css', 'DESIGN.md', 'loader.html', 'loader.tsx']) expect(zip).toContain(name);
   // Sounds only when asked for: a file and a chapter in the guide.
   expect(zip).not.toContain('ui-sounds.js');
   await page.getByRole('group', { name: 'Sounds' }).getByRole('button', { name: 'Wood' }).click();

@@ -10,7 +10,7 @@ export const FORMATS: { id: ScaleFormat; label: string; file: string; mime: stri
   { id: 'guide', label: 'AI guide', file: 'md', mime: 'text/markdown', note: 'The colours by role and when to use each, for Claude, Cursor or any coding assistant.' },
 ];
 
-export interface Scale { name: string; shades: Shade[] }
+export interface Scale { name: string; shades: readonly Shade[] }
 
 export interface Settings {
   /** Each colour, with the person's own name for it if they gave one. */

@@ -2,11 +2,11 @@
 
 Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao nằm ở `docs/nhat-ky.md`: tìm theo tên công cụ khi sắp sửa công cụ đó, không cần đọc hết. Xong một việc thì ghi một đoạn vào nhật ký; ở đây chỉ sửa tình trạng, để file này luôn đọc hết trong một phút.
 
-## Tình trạng (22/12/2026)
+## Tình trạng (23/12/2026)
 
-- **Sản phẩm:** 22 công cụ, 34 kiểu gradient, 204 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 22 công cụ, 34 kiểu gradient, 206 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Colour converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ Colour converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI và Bootstrap, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Design kit xuất thêm theme cho daisyUI 5 và Bootstrap 5.3, mỗi loại một trang con: hai thư viện nhiều người dùng mà bộ kit chưa nói được tiếng của chúng.
+1. Đo thời gian phản hồi khi kéo thanh trượt và đổi màu ở từng công cụ, trên CPU chậm gấp 6 (cỡ điện thoại tầm trung). Design kit vừa lộ ra 22 ms chỉ để tính màu mỗi lần đổi; các công cụ khác chưa đo.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
