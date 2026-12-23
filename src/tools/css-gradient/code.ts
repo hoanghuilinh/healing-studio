@@ -1,7 +1,7 @@
 // What a gradient is used for, and how CSS, Tailwind and SVG write it.
 import { modes, type DarkBy } from '../../lib/dark-mode';
 import { hexToRgb } from '../../engine/color';
-import { BLENDS, agreed, inOrder, inSteps, reachOf, type Blend, type Gradient, type Stop } from './gradient';
+import { BLENDS, agreed, inOrder, inSteps, reachOf, toldBlend, type Blend, type Gradient, type Stop } from './gradient';
 
 export type Use = 'background' | 'text' | 'border' | 'overlay';
 export const USES: { id: Use; label: string }[] = [{ id: 'background', label: 'Background' }, { id: 'text', label: 'Text' }, { id: 'border', label: 'Border' }, { id: 'overlay', label: 'Overlay' }];
@@ -32,13 +32,17 @@ function way(g: Gradient, blend: Blend): string {
 }
 const call = (g: Gradient, stops: Stop[], blend: Blend) => `${g.shape}-gradient(${[way(g, blend), list(stops)].filter(Boolean).join(', ')})`;
 
+const told = (g: Gradient): Gradient => ({ ...g, blend: toldBlend(g) });
 /** Whether CSS has words for it that every browser of today takes the same way. For soft ends it has none. */
 const plain = (g: Gradient) => !g.soft && agreed(g);
 /** For browsers of today, and the same one in words that older ones know too. Both are one where the newer words would not do. */
-export function imagesOf(g: Gradient): { now: string; any: string } {
+export function imagesOf(of: Gradient): { now: string; any: string } {
+  const g = told(of);
   const any = call(g, inSteps(g, plain(g) ? 4 : 2), 'srgb');
   return { any, now: g.blend === 'srgb' || !plain(g) ? any : call(g, inOrder(g.stops), g.blend) };
 }
+/** Just as somebody wrote it, also where browsers do not blend it alike. */
+export const imageAsWritten = (g: Gradient) => call(g, inOrder(g.stops), g.blend);
 
 /* ---------- CSS ---------- */
 
@@ -79,8 +83,15 @@ export interface Whole extends Frame { use: Use; darkBy: DarkBy }
 /** The two colours inside a border that is not see-through. */
 const vars = (s: Whole) => (s.use === 'border' && !s.hollow ? `${modes(...([PAGE.light, PAGE.dark].map((c) => [`${CLASS[s.use]}-inside: ${c.toLowerCase()}`]) as [string[], string[]]), s.darkBy)}\n` : '');
 
+/** The same everywhere, as a shade may be: that is a colour and no gradient. */
+const flat = (g: Gradient, use: Use) => (use === 'overlay' && g.stops.every((s) => colourCss(s) === colourCss(g.stops[0])) ? g.stops[0] : null);
+/** A line with var() in it is only looked into when it is too late to fall back on the one before it: there, one line has to do for every browser. */
+function linesOf(g: Gradient, { use, hollow }: Whole): string[] {
+  const one = flat(g, use), { now, any } = imagesOf(g);
+  return one ? [colourCss(one)] : (use === 'border' && !hollow) || now === any ? [any] : [any, now];
+}
 export function cssOf(g: Gradient, s: Whole): string {
-  const { now, any } = imagesOf(g), name = CLASS[s.use], b = blockOf(g, s.use, s, now === any ? [now] : [any, now]);
+  const name = CLASS[s.use], b = blockOf(g, s.use, s, linesOf(g, s));
   return `${vars(s)}.${name} {\n${lines(b.set, '  ')}}\n`
     + (b.before ? `\n.${name}::before {\n${lines(b.before, '  ')}}\n` : '')
     + (b.plain ? `\n${b.note ? `/* ${b.note} */\n` : ''}${PLAIN} {\n  .${name} {\n${lines(b.plain, '    ')}  }\n}\n` : '');
@@ -91,23 +102,26 @@ export function cssOf(g: Gradient, s: Whole): string {
 /** A clear one written with /0 loses its colour, and round the colour wheel its hue counts: there it stays whole. */
 const arbitrary = (s: Stop, blend: Blend) => (!s.alpha && blend === 'oklch' ? `[${colourCss(s).replaceAll(' / ', '/').replaceAll(' ', '_')}]`
   : `[${s.hex.toLowerCase()}]${s.alpha >= 100 ? '' : `/${num(s.alpha).includes('.') ? `[${num(s.alpha)}%]` : num(s.alpha)}`}`);
-/** Its own classes: they know three colours and no soft ends. Null where that is not enough. */
-export function classesOf(g: Gradient, use: Use): string | null {
+const SIDE: Record<number, string> = { 0: 't', 90: 'r', 180: 'b', 270: 'l' };
+/** Its own classes: they know three colours and no soft ends. Null where that is not enough. `asWritten`: also where browsers do not blend it alike. */
+export function classesOf(of: Gradient, use: Use, asWritten = false): string | null {
+  const g = asWritten ? of : told(of);
   const all = inOrder(g.stops), names = ['from', 'via', 'to'].filter((_, i) => all.length > 2 || i !== 1);
-  if (use === 'border' || !plain(g) || all.length > 3) return null;
+  if (use === 'border' || g.soft || !(asWritten || agreed(g)) || all.length > 3) return null;
   const mode = g.blend === 'oklab' ? '' : `/${g.blend}`, where = at(g).replaceAll(' ', '_');
-  const image = g.shape === 'linear' ? `bg-linear-${num(g.angle)}${mode}`
+  const one = flat(g, use), side = SIDE[g.angle];
+  const image = one ? '' : g.shape === 'linear' ? `bg-linear-${side ? `to-${side}` : num(g.angle)}${mode}`
     : g.shape === 'radial' ? (g.circle || where ? `bg-radial-[${[g.circle ? 'circle' : '', where].filter(Boolean).join('_')}_in_${g.blend}]` : `bg-radial${mode}`)
       : where ? `bg-conic-[from_${num(g.angle)}deg_${where}_in_${g.blend}]` : g.angle ? `bg-conic-${num(g.angle)}${mode}` : `bg-conic${mode}`;
   const even = all.every((s, i) => Math.abs(s.at - (i * 100) / (all.length - 1)) < 0.05);
-  const stops = all.flatMap((s, i) => [`${names[i]}-${arbitrary(s, g.blend)}`, ...(even ? [] : [`${names[i]}-${Number.isInteger(s.at) ? `${s.at}%` : `[${num(s.at)}%]`}`])]);
+  const stops = one ? [`bg-${arbitrary(one, g.blend)}`] : all.flatMap((s, i) => [`${names[i]}-${arbitrary(s, g.blend)}`, ...(even ? [] : [`${names[i]}-${Number.isInteger(s.at) ? `${s.at}%` : `[${num(s.at)}%]`}`])]);
   const rest = { background: [], text: ['bg-clip-text', 'text-transparent', 'print:text-black', 'forced-colors:text-[CanvasText]'], overlay: ['pointer-events-none', 'absolute', 'inset-0'] }[use];
-  return [...rest.slice(0, use === 'overlay' ? 3 : 0), image, ...stops, ...(use === 'text' ? rest : [])].join(' ');
+  return [...rest.slice(0, use === 'overlay' ? 3 : 0), image, ...stops, ...(use === 'text' ? rest : [])].filter(Boolean).join(' ');
 }
 
 /** A class of one's own for what they cannot do. Browsers that Tailwind 4 runs in know the newer blends. */
 export function utilityOf(g: Gradient, s: Whole): string {
-  const name = CLASS[s.use], b = blockOf(g, s.use, s, [imagesOf(g).now]);
+  const name = CLASS[s.use], one = flat(g, s.use), b = blockOf(g, s.use, s, [one ? colourCss(one) : imagesOf(g).now]);
   return `@import "tailwindcss";\n\n${vars(s)}@utility ${name} {\n${lines(b.set, '  ')}`
     + (b.before ? `\n  &::before {\n${lines(b.before, '    ')}  }\n` : '')
     + (b.plain ? `\n  ${PLAIN} {\n${lines(b.plain, '    ')}  }\n` : '') + '}\n';

@@ -24,7 +24,7 @@
 //   public/tools/type-scale.webp             1600x900 one line of words in five sizes (`npm run images -- type-scale`)
 //   public/og/type-scale-tool.jpg            1200x630 share card for the type scale, and one for each of its pages
 //   public/tools/css-gradient.webp           1600x900 a gradient as a background, in words, as a border and over a photo (`npm run images -- css-gradient`)
-//   public/og/css-gradient-tool.jpg          1200x630 share card for the CSS gradient tool
+//   public/og/css-gradient-tool.jpg          1200x630 share card for the CSS gradient tool, and one for each of its pages
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
 //   public/tools/wallpaper.webp              1600x900 the wallpapers on three devices (`npm run images -- wallpaper`)
@@ -652,6 +652,23 @@ if (!only.length || only.includes('tools') || only.includes('css-gradient')) {
   }, png), 'base64'));
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.screenshot({ path: 'public/og/css-gradient-tool.jpg', type: 'jpeg', quality: 90 });
+
+  // A page has pictures of the next ones in its links. They are drawn by their width, so they can fill a card.
+  await p.goto(`${BASE}/tools/css-gradient`);
+  const slugs = await p.locator('a[href^="/tools/css-gradient/"]').evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop()));
+  for (const slug of slugs) {
+    if (!(await p.locator(`[data-thumb="${slug}"]`).count())) await p.goto(`${BASE}/tools/css-gradient/${slugs.at(slugs.indexOf(slug) - 1)}`);
+    await p.locator(`[data-thumb="${slug}"]`).evaluate((thumb) => {
+      document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
+      const d = document.createElement('div');
+      d.id = 'cover';
+      d.style.cssText = 'position:fixed;inset:0;z-index:99';
+      d.append(thumb.cloneNode(true));
+      document.body.append(d);
+    });
+    await p.waitForTimeout(300); // the photo under a shade
+    await p.screenshot({ path: `public/og/css-gradient-${slug}.jpg`, type: 'jpeg', quality: 90 });
+  }
   await ctx.close();
 }
 

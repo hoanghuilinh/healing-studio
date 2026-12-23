@@ -18,8 +18,8 @@ const wrong = (page: Page) => page.evaluate(() => {
   const actions = [...document.querySelectorAll('main > div')].find((e) => getComputedStyle(e).position === 'fixed');
   if (actions && actions.scrollWidth > actions.clientWidth) out.push(`the actions are ${actions.scrollWidth - actions.clientWidth}px too wide`);
   for (const e of document.querySelectorAll('body *')) {
-    // Step numbers on a colour scale: eleven side by side, they keep to their colour.
-    if (!e.getClientRects().length || e.closest('.sr-only, svg, [aria-label$=" scale"]') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
+    // Step numbers on a colour scale: eleven side by side, they keep to their colour. Pictures in links are as wide as their frame, words and all.
+    if (!e.getClientRects().length || e.closest('.sr-only, svg, [data-thumb], [aria-label$=" scale"]') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
     if (parseFloat(getComputedStyle(e).fontSize) < 0.6 * rem) out.push(`small text: ${e.textContent!.trim().slice(0, 30)}`);
   }
   return out;

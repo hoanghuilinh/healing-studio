@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ALSO } from '@/data/also';
 import { appFacts, faqFacts, shortTitle, wayFacts, type Question } from '@/lib/seo';
 import { focusRing } from '@/lib/ui';
 import { Breadcrumb, Facts, Questions } from './page-parts';
@@ -26,6 +27,8 @@ export interface TemplatePageProps {
   /** The example: a picture, or something of its own in its place. */
   image?: { src: string; width: number; height: number };
   media?: ReactNode;
+  /** The example is a tall one: the words beside it stand at its top. */
+  tall?: boolean;
   og: string;
   others: { slug: string; title: string; image?: { src: string; width: number; height: number }; media?: ReactNode; /** Fill the frame, for pictures that may be cut. */ cover?: boolean }[];
 }
@@ -39,13 +42,13 @@ const cta = `inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 te
  */
 export function TemplatePage(p: TemplatePageProps) {
   const words: NonNullable<TemplatePageProps['words']> = p.words ?? { use: 'Use this template', more: 'More templates' };
-  const path = `${p.tool.href}/${p.slug}`, way = [{ name: p.tool.name, path: p.tool.href }, { name: shortTitle(p.title), path }];
+  const path = `${p.tool.href}/${p.slug}`, way = [{ name: p.tool.name, path: p.tool.href }, { name: shortTitle(p.title), path }], also = ALSO[path];
   return (
     <>
       <main className="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 lg:pt-12">
         <Breadcrumb way={way} />
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
-          <div className="flex flex-col gap-4">
+        <div className={`grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] ${p.tall ? 'lg:items-start' : 'lg:items-center'}`}>
+          <div className={`flex flex-col gap-4 ${p.tall ? 'lg:pt-8' : ''}`}>
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.title}</h1>
             <p className="text-lg leading-relaxed text-muted-foreground">{p.intro}</p>
             <p className="text-sm text-muted-foreground"><strong className="font-semibold text-foreground">Good for:</strong> {p.uses}</p>
@@ -79,6 +82,22 @@ export function TemplatePage(p: TemplatePageProps) {
             <Questions faq={p.faq} />
           </div>
         </section>
+
+        {also && (
+          <section className="mt-14">
+            <h2 className="text-2xl font-semibold tracking-tight">Goes well with</h2>
+            <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {also.map((a) => (
+                <li key={a.href}>
+                  <Link href={a.href} className={`flex h-full flex-col gap-1 rounded-2xl border border-border p-4 hover:bg-muted ${focusRing}`}>
+                    <span className="font-semibold tracking-tight">{a.title}</span>
+                    <span className="text-sm leading-relaxed text-muted-foreground">{a.note}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">{words.more}</h2>

@@ -25,7 +25,7 @@ export interface Gradient {
 export const MIN_STOPS = 2, MAX_STOPS = 8;
 export const SHAPES: { id: Shape; label: string }[] = [{ id: 'linear', label: 'Linear' }, { id: 'radial', label: 'Radial' }, { id: 'conic', label: 'Conic' }];
 export const BLENDS: { id: Blend; label: string; space: string; note: string }[] = [
-  { id: 'oklab', label: 'Even', space: 'OKLab', note: 'Every step looks as big as the next, with no dark or grey patch halfway.' },
+  { id: 'oklab', label: 'Even', space: 'OKLab', note: 'Every step looks as big as the next, and nothing goes dark halfway.' },
   { id: 'oklch', label: 'Vivid', space: 'OKLCH', note: 'Goes round the colour wheel, so the colours between are as strong as the ends.' },
   { id: 'srgb', label: 'Classic', space: 'sRGB', note: 'How browsers have always done it. Opposite colours turn grey halfway.' },
 ];
@@ -50,16 +50,19 @@ const chroma = ([, a, b]: Three) => Math.hypot(a, b);
 const labOf = (hex: string) => linearToLab(hexToRgb(hex).map(toLinear) as Three);
 /**
  * Colours as faint as this pass for grey. Nobody sees their hue, but it would send the blend round the
- * wheel its own way: the one of the other end counts instead.
+ * wheel its own way: from a grey it goes straight on instead, as the even blend does.
  */
-const GREY = 0.02;
+const GREY = 0.025;
+const isGrey = ({ hex }: Pick<Stop, 'hex'>) => chroma(labOf(hex)) <= GREY;
+const pairs = (g: Mix) => inOrder(g.stops).map((s, i, all) => [all[i - 1], s] as const).slice(1);
+/** The blend as CSS should be told: where every colour stands beside a grey, the vivid one is the even one. */
+export const toldBlend = (g: Mix): Blend => (g.blend === 'oklch' && pairs(g).every(([a, b]) => isGrey(a) || isGrey(b)) ? 'oklab' : g.blend);
 /**
  * Whether browsers show the newer blends as they are meant. Two of them part from the rest: Chrome leaves
  * a grey round the colour wheel in a direction of its own, white to orange by way of green; Firefox goes
  * back to the classic blend from one colour to another that lets more or less through.
  */
-export const agreed = (g: Mix) => g.blend === 'srgb' || ((g.blend === 'oklab' || g.stops.every((s) => chroma(labOf(s.hex)) > GREY * 1.25))
-  && inOrder(g.stops).every((s, i, all) => !i || s.hex === all[i - 1].hex || s.alpha === all[i - 1].alpha));
+export const agreed = (g: Mix) => g.blend === 'srgb' || ((g.blend === 'oklab' || !g.stops.some(isGrey)) && pairs(g).every(([a, b]) => a.hex === b.hex || a.alpha === b.alpha));
 
 /**
  * Between two colours, as CSS does it: each counts by how solid it is, or a clear end would leave a
@@ -74,9 +77,10 @@ function between(a: Stop, b: Stop, t: number, blend: Blend): Rgba {
   let lab: Three = [part(m[0], n[0]), part(m[1], n[1]), part(m[2], n[2])];
   if (blend === 'oklch') {
     const [c, d] = [m, n].map(chroma), [h, k] = [m, n].map(([, x, y]) => Math.atan2(y, x) / RAD);
-    const from = c < GREY ? k : h, to = d < GREY ? h : k;
-    const hue = (from + ((((to - from) % 360) + 540) % 360 - 180) * t) * RAD, strong = part(c, d);
-    lab = [lab[0], strong * Math.cos(hue), strong * Math.sin(hue)];
+    if (c > GREY && d > GREY) {
+      const hue = (h + ((((k - h) % 360) + 540) % 360 - 180) * t) * RAD, strong = part(c, d);
+      lab = [lab[0], strong * Math.cos(hue), strong * Math.sin(hue)];
+    }
   }
   return [...(labToLinear(lab).map((x) => clamp(fromLinear(x))) as Three), alpha];
 }
@@ -202,6 +206,19 @@ export function standing(g: Gradient, need = 4.5): { x: number; y: number; ratio
   let reads = 0;
   for (let y = 0; y < 16; y++) for (let x = 0; x < 24; x++) if (of(((x + 0.5) / 24) * 100, ((y + 0.5) / 16) * 100) >= need) reads++;
   return { ...best, share: Math.round((reads / 384) * 100) };
+}
+
+/** How solid a layer of this colour has to be for white words to reach `need` on a white photo, in percent; null where not even all of it will do. */
+export function solidFor(hex: string, need: number): number | null {
+  for (let alpha = 1; alpha <= 100; alpha++) if (onWhite({ hex, alpha, at: 0 }) >= need) return alpha;
+  return null;
+}
+/** The shade just as solid as it takes for white words to reach `need` where they stand; the most there is where that is too little. */
+export function enough(g: Gradient, need: number): Gradient {
+  const most = Math.max(...g.stops.map((s) => s.alpha)), at = (solid: number) => ({ ...g, stops: g.stops.map((s) => ({ ...s, alpha: Math.round((s.alpha / most) * solid) })) });
+  let no = 0, yes = 100;
+  while (yes - no > 1) { const mid = (yes + no) >> 1; if (standing(at(mid)).ratio >= need) yes = mid; else no = mid; }
+  return at(yes);
 }
 
 /** A shade whose strongest colour is as solid, and then as dark, as it takes for white words to read there. */

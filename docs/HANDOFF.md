@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (23/12/2026)
 
-- **Sản phẩm:** 23 công cụ, 34 kiểu gradient, 209 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 23 công cụ, 34 kiểu gradient, 217 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ CSS gradient, Colour converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ CSS gradient và 8 trang của nó, Colour converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Các trang của công cụ CSS gradient (chữ, viền, lớp phủ, Tailwind, OKLCH, conic...); Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+1. Mục "Goes well with" cho mọi trang con (`src/data/also.ts`, giờ có 20 trang); một cách viết tiếng Anh trên trang con (tiêu đề "color", thân bài còn chỗ "colour"); các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -38,7 +38,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.
 - Đọc và viết màu (hex, OKLCH, P3, SwiftUI...): `read` và `write` trong `src/tools/color-converter/convert.ts`, đã so với trình duyệt; đừng viết thêm một bản nữa. Tương phản: `src/tools/contrast-checker/contrast.ts`. Mọi màu trong một đoạn chữ: `coloursIn` (`stylesheet.ts`). Cỡ chữ co giãn: `clampOf` (`src/tools/type-scale/scale.ts`). Mọi cỡ chữ trong một file: `readSizes` (`type-scale/stylesheet.ts`); px sang rem cho cả file: `convertUnits` (`type-scale/css-units.ts`).
 - Gradient trong CSS: đọc bằng `readGradient`, viết bằng `imagesOf` (`src/tools/css-gradient/`). Ba trình duyệt không trộn màu giống nhau khi có màu xám (OKLCH) hoặc màu trong suốt; hai hàm này đã lo.
-- Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó).
+- Trang con của công cụ: ghi vào `PAGES` trong `src/data/examples.ts` là có sitemap, link và 404 cho tên lạ (`src/proxy.ts` đọc từ đó). Lối đi sang trang của công cụ khác: `ALSO` trong `src/data/also.ts`. Nhiều máy tính nhỏ dưới một route `[slug]` thì mỗi cái một `dynamic()` trong file `'use client'` (mẫu: `src/tools/css-gradient/makers.tsx`), không thì trang nào cũng tải cả loạt.
 
 **Vẽ và xuất file**
 - Safari: không có `ctx.filter` (làm mờ bằng `drawBlurred`, `src/lib/blur.ts`), không tạo được WebP (`src/lib/image-formats.ts`).
@@ -52,6 +52,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 **CI và máy cloud**
 - Đừng đổi tên job `e2e`: ruleset `main` bắt buộc đúng tên đó. File test tên `a11y*` chỉ chạy Chromium, còn lại chạy cả ba trình duyệt. Firefox của Playwright không giả làm điện thoại (`isMobile`) và không cho quyền clipboard: test cần hai thứ đó thì chỉ chạy Chromium, bỏ qua ngay ở `describe`. Dán chữ trong test: `e2e/paste.ts`. Phiên cloud lấy đúng Firefox và WebKit của CI bằng `node scripts/ci-browsers.mjs`, rồi `PLAYWRIGHT_BROWSERS_PATH=node_modules/.cache/ci-browsers xvfb-run -a npm run test:e2e -- --project=webkit --project=firefox` (thiếu `xvfb-run -a` thì Firefox không có WebGL và hơn chục test đỏ).
+- Test đi qua nhiều trang: `settled(page)` (`e2e/settled.ts`) trước khi rời trang, không thì WebKit trên Linux thỉnh thoảng sập ("internal error", hoặc bấm link mà đứng yên).
 - Hàng nút xếp vừa khít thì chừa ít nhất 8px: máy khác vẽ chữ rộng hơn vài điểm ảnh.
 - WebKit lỗi trên CI mà không rõ vì sao: cài WebKitGTK trên máy cloud để thử (cách làm trong nhật ký).
 - Vercel Hobby: 100 lần deploy mỗi ngày cho **cả tài khoản**, kể cả dự án khác. Hobby chỉ nhận commit do Linh làm tác giả (email noreply). Web Analytics gói này chỉ đếm lượt xem trang.

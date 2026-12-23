@@ -20,6 +20,7 @@ export const LATEST: Release = {
   title: 'At home on every device',
   items: [
     { tag: 'new', about: 'css-gradient', text: 'CSS gradient: linear, radial and conic gradients for a background, a headline, a border or a photo. Pull the colours on a bar, see whether words read on it, and copy CSS, Tailwind or SVG that looks alike in every browser. Paste a gradient you have, and go on from there.' },
+    { tag: 'new', about: 'css-gradient', text: 'Eight pages that each make one thing right there: gradient text, borders, buttons and moving gradients, a shade over a photo, Tailwind classes by colour name, CSS turned into Tailwind and back, and the steps between two colours.' },
     { tag: 'new', about: 'type-scale', text: 'Type scale: text sizes from one ratio that grow from phone to desktop by themselves. See them on real pages in your own font, and copy CSS, a Tailwind theme, tokens, a guide for your AI assistant or a picture for a document. Or paste the CSS you have, and get it back with every size on one scale.' },
     { tag: 'new', about: 'contrast-checker', text: 'Contrast checker: two colours, a whole palette or text on a photo, by WCAG 2.2 and APCA. When a pair fails, it finds the nearest colour that passes. Colour scales and Image palette open their colours in it.' },
     { tag: 'new', about: 'color-converter', text: 'Colour converter: paste a colour in any format and copy it as HEX, RGB, HSL, OKLCH, Display P3, SwiftUI or Compose. Or paste a whole stylesheet and get every colour back in OKLCH.' },
@@ -39,6 +40,7 @@ export const LATEST: Release = {
     { tag: 'new', about: 'design-kit', text: 'Pages for each file of the design kit: Tailwind theme, CSS design tokens and DESIGN.md for coding assistants.' },
     { tag: 'new', about: 'app-icon', text: 'A page for each kind of icon: favicon, iOS, Android and macOS.' },
     { tag: 'new', about: 'logo-grid', text: 'A page for each of four logo guides: golden ratio, golden spiral, app icon and square grid.' },
+    { tag: 'new', about: 'site', text: 'Pages lead on to what goes well with them: from gradient text to a text shimmer, from a shade over a photo to the check of the words on it.' },
     { tag: 'new', about: 'site', text: 'A page for web developers: the tools that give you CSS, Tailwind and React, in the order of a project.' },
     { tag: 'improved', about: 'mockup', text: 'Mockup studio shows a phone screenshot from edge to edge. Its phones used to cut a little off both sides.' },
     { tag: 'improved', about: 'mockup', text: 'In a scene with two devices, a tall picture goes to the phone and a wide one to the laptop, and a press swaps them. Laptops are whole in square and 4:5 pictures.' },

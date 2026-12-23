@@ -337,6 +337,7 @@ export function ExportDialog(p: Props) {
             </p>
             <pre className={`max-h-64 overflow-auto rounded-xl bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap ${focusRing}`} tabIndex={0} aria-label="CSS code">{p.css.css}</pre>
             {/* A plain link: the other tool takes the text up as it starts. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             {p.css.exact && <p className="text-sm text-muted-foreground">For text, a border, a photo or Tailwind, <a href={CSS_TOOL} onClick={() => passText(p.css.css)} className={`rounded-sm text-foreground underline underline-offset-2 ${focusRing}`}>open it in CSS gradient</a>.</p>}
             <Actions>
               <button className={btnPrimary} onClick={p.onCopyCss}>

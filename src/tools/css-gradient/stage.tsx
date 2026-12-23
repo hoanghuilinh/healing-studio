@@ -1,20 +1,13 @@
 'use client';
 
 // The gradient where it is used: a banner, words, a card, a photo with words on it.
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { samplePair } from '@/lib/ui';
-import { PAGE, imagesOf, type Frame } from './code';
+import { PAGE, imagesOf } from './code';
 import { CHECKER } from './colours';
-import { standing, worst, type Gradient } from './gradient';
+import { standing, type Gradient } from './gradient';
+import { WORDS, bestWords, borderStyle, textStyle } from './look';
 import type { Settings } from './settings';
-
-/** White and near-black, for words. */
-export const WORDS = { white: '#FFFFFF', dark: '#17141F' };
-/** The one that reads better on it, with its lowest contrast. */
-export function bestWords(g: Gradient): { white: number; dark: number; colour: string } {
-  const [white, dark] = [worst(g, WORDS.white), worst(g, WORDS.dark)];
-  return { white, dark, colour: white >= dark ? WORDS.white : WORDS.dark };
-}
 
 const RAD = Math.PI / 180;
 /** Where a pull sets the direction: straight ways are easy to hit. */
@@ -88,13 +81,6 @@ function Picture({ set, g, photo, onChange }: { set: Settings; g: Gradient; phot
   );
 }
 
-function borderStyle(image: string, frame: Frame, inside: string): { box: CSSProperties; ring?: CSSProperties } {
-  const round = { borderRadius: frame.radius };
-  if (!frame.hollow) return { box: { ...round, border: `${frame.line}px solid transparent`, background: `linear-gradient(${inside}, ${inside}) padding-box, ${image} border-box` } };
-  const all = 'linear-gradient(#000 0 0)';
-  return { box: round, ring: { padding: frame.line, backgroundImage: image, WebkitMask: `${all} content-box, ${all}`, WebkitMaskComposite: 'xor', mask: `${all} content-box exclude, ${all}` } };
-}
-
 /** On a light page and on a dark one: colours that shine on one may be lost on the other. */
 function Pages({ children }: { children: (page: { title: string; page: string; words: string; dark: boolean }) => ReactNode }) {
   return (
@@ -117,7 +103,7 @@ export function Stage({ set, g, photo, onChange }: { set: Settings; g: Gradient;
       <Pages>
         {() => (
           <p className="max-w-full text-center text-4xl leading-tight font-bold tracking-tight wrap-anywhere sm:text-5xl lg:text-6xl">
-            <span data-gradient style={{ backgroundImage: image, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{words}</span>
+            <span data-gradient style={textStyle(image)}>{words}</span>
           </p>
         )}
       </Pages>
@@ -145,6 +131,3 @@ export function Stage({ set, g, photo, onChange }: { set: Settings; g: Gradient;
   }
   return <Picture set={set} g={g} photo={photo} onChange={onChange} />;
 }
-
-/** Contrast with the page that words of this gradient stand on. */
-export const onPages = (g: Gradient) => ({ light: worst(g, PAGE.light, PAGE.light), dark: worst(g, PAGE.dark, PAGE.dark) });
