@@ -25,7 +25,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Gallery của công cụ gradient vẽ ảnh trong worker như danh sách kiểu (đang vẽ trên trang, 4 ảnh mỗi khung hình); Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+1. Công cụ mới CSS gradient (linear, radial, conic viết thẳng bằng CSS, Tailwind, SVG, SwiftUI) và các trang của nó; Design kit thêm theme cho Ant Design và Chakra UI; Colour scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 3. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
@@ -45,7 +45,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Chữ trên canvas: `src/lib/text.ts` (`useCanvasFont`, `loadCanvasFont`, `fitText`, `fillLine`, cắt chữ bằng `pieces` và `split`), không thì tiếng Việt lẫn font.
 - Canvas WebGL giữ lâu phải dùng `whenLost` (`src/lib/context-loss.ts`); máy không có WebGL thì hiện `NO_WEBGL`.
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`. Nền của một hình: `useStill` (`src/state/still.ts`), `undefined` là đang vẽ, `null` là không có.
-- Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
+- Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`; ảnh nhỏ của gradient: `drawPictures` trong `src/engine/thumbs.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
 - Lưu và chia sẻ file: `src/lib/save.ts` (ảnh qua `canvasBlob`, không gọi `toBlob`: Chromium để nó chờ tới khi trang rảnh, có lúc 6,7 giây), `src/components/share-button.tsx`.
 - `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt).
 

@@ -43,7 +43,7 @@ export const LATEST: Release = {
     { tag: 'improved', about: 'mockup', text: 'In a scene with two devices, a tall picture goes to the phone and a wide one to the laptop, and a press swaps them. Laptops are whole in square and 4:5 pictures.' },
     { tag: 'improved', about: 'showcase-video', text: 'Showcase video shows a picture the moment you add it, in a frame that fits it, and gives each picture a scene of its own.' },
     { tag: 'improved', about: 'gradient', text: 'On a phone, the play button and the shapes stand under the gradient, no longer over its lower rings. On a computer, the list of styles opens at the one you have.' },
-    { tag: 'improved', text: 'On a phone, a tab opens at the start of its controls, or where you left them, and Back takes you to the same place in the Gallery.' },
+    { tag: 'improved', text: 'On a phone, a tab opens at the start of its controls, or where you left them, and Back takes you to the same place in the Gallery. The Gallery itself opens without holding up the page.' },
     { tag: 'improved', about: 'color-scale', text: 'Colour scales shows the code of every colour and takes it in any format, as every colour picker does now.' },
     { tag: 'improved', about: 'image-effects', text: 'Image effects follows your finger as you drag, on a slow phone too, and the page no longer stands still while a large picture is made.' },
     { tag: 'improved', text: 'Press the empty picture in Screenshot studio or Logo grid to choose your file. On a phone, Frosted glass, Shimmer and Design kit show light and dark next to each other: swipe between them.' },
