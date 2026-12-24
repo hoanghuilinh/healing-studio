@@ -34,7 +34,7 @@ const DRAFT_KEY = toolKey('image-compressor', 'draft');
 const AT_ONCE = 200, MAX_BYTES = 100e6;
 const TITLE = 'text-[0.8125rem] font-semibold tracking-[0.02em]', NOTE = 'text-xs leading-relaxed text-muted-foreground';
 const KINDS: { id: Settings['as']; label: string; note: string }[] = [
-  { id: 'same', label: 'Same', note: 'A JPG stays a JPG, and a PNG a PNG.' },
+  { id: 'same', label: 'Same', note: 'A JPG stays a JPG, and a PNG a PNG. HEIC photos become JPG.' },
   { id: 'best', label: 'Best', note: 'Tries them all for each picture and takes the smallest. Takes longer.' },
   { id: 'jpg', label: 'JPG', note: 'For photos. What was see-through gets a background.' },
   { id: 'png', label: 'PNG', note: 'For screenshots, logos and drawings. Photos become large.' },
@@ -57,9 +57,12 @@ async function openHere(file: File): Promise<ImageBitmap | string> {
 
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** The picture itself, small. Only those in sight are opened. */
-const Thumb = ({ p }: { p: Shown }) => p.why && !p.last
-  ? <span className="grid size-10 flex-none place-items-center rounded-md bg-muted text-muted-foreground"><Icon name="triangle-warning" /></span>
-  : <img src={p.last?.files[0].url ?? p.url} alt="" loading="lazy" decoding="async" className="size-10 flex-none rounded-md bg-muted object-cover shadow-[0_0_0_1px_var(--border)]" />;
+function Thumb({ p, onOdd }: { p: Shown; onOdd: () => void }) {
+  const url = p.last?.files[0].url ?? (p.why ? undefined : p.url);
+  return url
+    ? <img src={url} alt="" loading="lazy" decoding="async" onError={onOdd} className="size-10 flex-none rounded-md bg-muted object-cover shadow-[0_0_0_1px_var(--border)]" />
+    : <span className="grid size-10 flex-none place-items-center rounded-md bg-muted text-muted-foreground"><Icon name={p.why ? 'triangle-warning' : 'image'} /></span>;
+}
 
 export function ImageCompressorTool() {
   const [theme, setTheme] = useTheme();
@@ -87,7 +90,7 @@ export function ImageCompressorTool() {
       say(good.length > 1 ? `${good.length} pictures added` : 'Picture added');
     }
     if (good.length > room) toast(`There is room for ${AT_ONCE} pictures at a time. The rest was left out.`);
-    else if (out) toast(files.some((f) => f.size > MAX_BYTES) ? `Left out: ${out === 1 ? 'a file' : `${out} files`} over 100 MB or of another kind.` : files.length === 1 ? 'Use a PNG, JPG, WebP, AVIF, GIF or SVG file' : `${out} of ${files.length} files are no pictures and were left out.`);
+    else if (out) toast(files.some((f) => f.size > MAX_BYTES) ? `Left out: ${out === 1 ? 'a file' : `${out} files`} over 100 MB or of another kind.` : files.length === 1 ? 'Use a PNG, JPG, HEIC, WebP, AVIF, GIF or SVG file' : `${out} of ${files.length} files are no pictures and were left out.`);
   };
   useImageDrop((_, files) => take(files), setDragging);
   /** Pictures from a page. The tool may still be there from the visit before: then it begins anew, as this page asks. */
@@ -131,7 +134,7 @@ export function ImageCompressorTool() {
           {all.map((p) => (
             <li key={p.id} className="flex items-center gap-1">
               <button className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left ${p === now ? 'bg-muted outline-2 outline-foreground' : 'hover:bg-muted'} ${focusRing}`} aria-pressed={p === now} onClick={() => setChosen(p.id)}>
-                <Thumb p={p} />
+                <Thumb p={p} onOdd={() => bench.odd(p.id)} />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-[0.8125rem]">{p.file.name}</span>
                   <span className="text-xs text-muted-foreground tabular-nums">{p.done ? `${p.done.files.length > 1 ? `${p.done.files.length} files, ` : ''}${sizeText(bytesOf(p.done))}${p.done.files.length > 1 ? '' : `, ${changeText(p.file.size, bytesOf(p.done))}`}` : p.why ? (p.failed?.lost ? `${sizeText(p.file.size)}, waiting…` : 'Could not be done') : `${sizeText(p.file.size)}, working…`}</span>
@@ -204,6 +207,8 @@ export function ImageCompressorTool() {
 
   /** Of several widths, the one that was looked at before, or the widest. */
   const seen = now?.last?.files.find((f) => f.width === wide) ?? now?.last?.files.at(-1), result = now?.done && seen, why = now?.why && `${now.why}.`.replace(/\.\.$/, '.');
+  /** While a photo of an iPhone is being opened, the result is on both sides. */
+  const before = now?.url ?? seen?.url;
   const canvas = now ? (
     <>
       <div className="flex min-w-0 items-center gap-2">
@@ -218,11 +223,11 @@ export function ImageCompressorTool() {
           {now.last.files.map((f) => <button key={f.width} className={`${chip(f === seen)} tabular-nums`} aria-pressed={f === seen} onClick={() => setWide(f.width)}>{f.width} px<span className="font-normal opacity-75 max-sm:sr-only">, {sizeText(f.blob.size)}</span></button>)}
         </div>
       )}
-      {why && !seen ? (
+      {!before || (why && !seen) ? (
         <div className="grid min-h-0 flex-1 place-items-center rounded-2xl bg-muted p-4 text-center">
-          <p role="status" className="flex max-w-prose flex-col items-center gap-3 text-sm text-balance"><Icon name="triangle-warning" />{why}</p>
+          <p role="status" className="flex max-w-prose flex-col items-center gap-3 text-sm text-balance">{why ? <><Icon name="triangle-warning" />{why}</> : 'Opening the photo…'}</p>
         </div>
-      ) : <Compare key={now.id} before={now.url} after={seen?.url} size={seen} bytes={[sizeText(now.file.size), result ? sizeText(result.blob.size) : '…']}>
+      ) : <Compare key={now.id} before={before} after={seen?.url} size={seen} bytes={[sizeText(now.file.size), result ? sizeText(result.blob.size) : '…']} onOdd={() => bench.odd(now.id)}>
         <p role="status">{result ? <><strong className="font-medium text-foreground">{capital(changeText(now.file.size, result.blob.size))}.</strong> {resultText(result, set.how, now.file)}</> : why ?? 'Trying how small it can be…'}</p>
         {result?.photo && !now.as && <button className={btn} onClick={() => bench.as(now.id, 'jpg')}><Icon name="magic-wand" /><span>{result.shrunk ? 'Make it a JPG' : `As a JPG: ${sizeText(result.photo)}`}</span></button>}
         {now.as && <button className={btn} onClick={() => bench.as(now.id, undefined)}><Icon name="undo" />Back to PNG</button>}
@@ -233,7 +238,7 @@ export function ImageCompressorTool() {
       <button className={`absolute inset-0 rounded-2xl hover:bg-muted/50 ${focusRing}`} onClick={choose} tabIndex={-1} aria-hidden="true" />
       <div className="pointer-events-none relative flex flex-col items-center gap-3 *:pointer-events-auto">
         <button className={btnPrimary} onClick={choose}><Icon name="image" />Choose pictures</button>
-        <p className="max-w-prose text-sm text-balance text-muted-foreground"><span className="pointer-coarse:hidden">Or drop them anywhere, or paste with Cmd/Ctrl+V. </span>JPG, PNG, WebP, AVIF, GIF and SVG. They never leave your device.</p>
+        <p className="max-w-prose text-sm text-balance text-muted-foreground"><span className="pointer-coarse:hidden">Or drop them anywhere, or paste with Cmd/Ctrl+V. </span>JPG, PNG, HEIC, WebP, AVIF, GIF and SVG. They never leave your device.</p>
         <button className={btn} onClick={trySample} disabled={saving.busy}>{saving.busy ? 'One moment…' : 'Try it with a sample'}</button>
       </div>
     </div>

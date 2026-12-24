@@ -6,7 +6,7 @@ import { Chips } from '@/components/choices';
 import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
 import { Range, Row, card } from '@/components/maker';
-import { IMAGE_ACCEPT, useImageDrop } from '@/lib/drop';
+import { useImageAccept, useImageDrop } from '@/lib/drop';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { btn } from '@/lib/ui';
 import { PART, READY, STAGE, evenly, hardOn, veiled, type Behind } from './behind';
@@ -95,7 +95,7 @@ export function ClearMaker() {
         </div>
       </div>
       <Take code={code} password="" />
-      <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" aria-label="A picture to try it on" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f); }} />
+      <input ref={inputRef} type="file" accept={useImageAccept()} className="hidden" aria-label="A picture to try it on" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f); }} />
     </div>
   );
 }

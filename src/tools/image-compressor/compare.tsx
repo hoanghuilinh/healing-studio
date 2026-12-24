@@ -22,8 +22,8 @@ function useReady(url?: string) {
   return url && ready;
 }
 
-/** `size`: of the picture as it is now, in pixels. `bytes`: how large each of the two files is, in words. `children`: what there is to say about it, under it. */
-export function Compare({ before, after, size, bytes, children }: { before: string; after?: string; size?: { width: number; height: number }; bytes: [string, string]; children: ReactNode }) {
+/** `size`: of the picture as it is now, in pixels. `bytes`: how large each of the two files is, in words. `onOdd`: the browser cannot show it as it came. `children`: what there is to say about it, under it. */
+export function Compare({ before, after, size, bytes, onOdd, children }: { before: string; after?: string; size?: { width: number; height: number }; bytes: [string, string]; onOdd: () => void; children: ReactNode }) {
   const [at, setAt] = useState(50);
   const [zoom, setZoom] = useState(0);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -78,7 +78,7 @@ export function Compare({ before, after, size, bytes, children }: { before: stri
           {...(zoom ? { tabIndex: 0, role: 'region', 'aria-label': 'The picture, larger. Scroll to see the rest of it' } : {})}
           className={`absolute inset-0 rounded-lg select-none ${zoom ? 'cursor-grab overflow-auto overscroll-contain active:cursor-grabbing' : 'cursor-zoom-in overflow-hidden'} ${focusRing} focus-visible:-outline-offset-2`}>
           <div className={`relative ${k > 1 ? '[image-rendering:pixelated]' : ''}`} style={{ width: pw, height: ph }}>
-            <img src={before} alt="As it came" draggable={false} className="absolute inset-0 size-full max-w-none" onLoad={({ currentTarget: i }) => setOwn({ of: before, width: i.naturalWidth || 512, height: i.naturalHeight || 512 })} />
+            <img src={before} alt="As it came" draggable={false} className="absolute inset-0 size-full max-w-none" onError={onOdd} onLoad={({ currentTarget: i }) => setOwn({ of: before, width: i.naturalWidth || 512, height: i.naturalHeight || 512 })} />
             {now && (
               // Its own ground, or what was see-through would show the other one.
               <div className="absolute inset-0" style={{ clipPath: 'inset(0 0 0 var(--cut))', background: NOTHING }}><img src={now} alt="As it is now" draggable={false} className="size-full max-w-none" /></div>

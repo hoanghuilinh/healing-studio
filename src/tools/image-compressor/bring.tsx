@@ -4,7 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
 import { Icon } from '@/components/icon';
-import { IMAGE_ACCEPT, useImageDrop } from '@/lib/drop';
+import { ANY_IMAGE, useImageAccept, useImageDrop } from '@/lib/drop';
 import { passFiles } from '@/lib/pass-files';
 
 const TOOL = '/tools/image-compressor';
@@ -24,9 +24,9 @@ function useBring(query: string) {
   };
 }
 
-/** The button alone. `className`: its look. */
-export function Choose({ query, className, words = 'Choose pictures' }: { query: string; className: string; words?: string }) {
-  const { going, bring, soon } = useBring(query), inputRef = useRef<HTMLInputElement>(null);
+/** The button alone. `className`: its look. `heic`: it asks an iPhone for its photos as they are, and not as JPG. */
+export function Choose({ query, className, heic, words = 'Choose pictures' }: { query: string; className: string; heic?: boolean; words?: string }) {
+  const { going, bring, soon } = useBring(query), inputRef = useRef<HTMLInputElement>(null), accept = useImageAccept();
   /** The file input works before the script of the page is there: whoever was that quick has chosen already. */
   const early = useEffectEvent(() => { const input = inputRef.current!, files = [...input.files ?? []]; input.value = ''; bring(files); });
   useEffect(() => { queueMicrotask(early); }, []);
@@ -34,7 +34,7 @@ export function Choose({ query, className, words = 'Choose pictures' }: { query:
     <label className={`${className} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring`} onPointerEnter={soon}>
       <Icon name="image" />{going ? 'One moment…' : words}
       <input
-        ref={inputRef} type="file" multiple accept={IMAGE_ACCEPT} className="sr-only" onFocus={soon}
+        ref={inputRef} type="file" multiple accept={heic ? ANY_IMAGE : accept} className="sr-only" onFocus={soon}
         onChange={(e) => { const files = [...e.target.files ?? []]; e.target.value = ''; bring(files); }}
       />
     </label>
@@ -42,12 +42,12 @@ export function Choose({ query, className, words = 'Choose pictures' }: { query:
 }
 
 /** The button, and the whole page as a place to drop pictures on. `drop`: what is said while files are held over it. */
-export function Bring({ query, drop, className }: { query: string; drop: string; className: string }) {
+export function Bring({ query, drop, className, heic, words }: { query: string; drop: string; className: string; heic?: boolean; words?: string }) {
   const { bring } = useBring(query), [over, setOver] = useState(false);
   useImageDrop((_, files) => bring(files), setOver);
   return (
     <>
-      <Choose query={query} className={className} />
+      <Choose query={query} className={className} heic={heic} words={words} />
       <p className="w-full text-sm text-muted-foreground"><span className="pointer-coarse:hidden">Or drop them anywhere on this page, or paste one with Cmd/Ctrl+V. </span>They never leave your device.</p>
       {over && <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">{drop}</div>}
     </>

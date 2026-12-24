@@ -80,7 +80,11 @@ export function aboutOf(b: Uint8Array): About {
     let at = 13 + (b[10] & 128 ? 3 << ((b[10] & 7) + 1) : 0), many = 0;
     while (at < b.length && many < 2) { const is = b[at]; if (is === 0x2c) { many++; at += 10 + (b[at + 9] & 128 ? 3 << ((b[at + 9] & 7) + 1) : 0) + 1; } else if (is === 0x21) at += 2; else break; while (b[at]) at += b[at] + 1; at++; }
     moves = many > 1;
-  } else if (ascii(b.subarray(4, 12)).startsWith('ftypavis')) moves = true;
+  } else if (ascii(b.subarray(4, 8)) === 'ftyp') {
+    moves = ascii(b.subarray(8, 12)) === 'avis';
+    // The name of the second picture is in the list at the front.
+    if (text(b.subarray(0, 65536)).includes('hdrgainmap')) facts.push({ kind: 'light', text: '' });
+  }
   // Two places can say the same, and some say nothing ("--", "17.4.1").
   const told = facts.filter(({ kind, text }) => !text || (kind !== 'camera' && kind !== 'program') || /\p{L}/u.test(text));
   return { facts: told.filter((f, i) => told.findIndex((g) => g.kind === f.kind) === i), moves, turn };

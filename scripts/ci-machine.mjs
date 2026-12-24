@@ -27,5 +27,5 @@ if (!existsSync(ROOT)) {
 }
 
 // The folders are only shared as long as the command runs, and only with it.
-const run = 'mount -t proc proc "$0/proc" && mount --bind /dev "$0/dev" && mkdir -p "$0$1" && mount --bind "$1" "$0$1" && exec chroot "$0" /usr/bin/env -i HOME=/root LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin PLAYWRIGHT_BROWSERS_PATH=/ms-playwright BASE_URL="${BASE_URL:-http://localhost:4173}" bash -c \'cd "$0" && exec npx playwright test --trace off "$@"\' "$@"';
+const run = 'mount -t proc proc "$0/proc" && mount --bind /dev "$0/dev" && mkdir -p "$0$1" && mount --bind "$1" "$0$1" && exec chroot "$0" /usr/bin/env -i HOME=/root LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin PLAYWRIGHT_BROWSERS_PATH=/ms-playwright BASE_URL="${BASE_URL:-http://localhost:4173}" bash -c \'cd "$0" && exec xvfb-run -a npx playwright test --trace off "$@"\' "$@"';
 process.exit(spawnSync('unshare', ['--mount', 'bash', '-c', run, ROOT, process.cwd(), ...process.argv.slice(2)], { stdio: 'inherit' }).status ?? 1);

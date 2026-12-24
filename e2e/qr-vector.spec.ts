@@ -176,5 +176,5 @@ test('qr vector: dropped and pasted, two in one picture, none, and a file that i
   await expect(status(page)).toHaveText('No QR code found in this picture');
   await expect(scanner(page).getByText('At least two of its three corner squares have to be in the picture, whole.')).toBeVisible();
   await choose(page, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('no picture') });
-  await expect(status(page)).toHaveText('Use a PNG, JPG, WebP, AVIF, GIF or SVG file');
+  await expect(status(page)).toHaveText('Use a PNG, JPG, HEIC, WebP, AVIF, GIF or SVG file');
 });

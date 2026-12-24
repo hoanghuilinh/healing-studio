@@ -117,11 +117,13 @@ test('a picture does not wait for the page to be idle, and comes as well when it
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
     return readFileSync(await file.path());
   };
-  await page.route(/\/worker\//, (r) => r.abort());
+  let lost = 0;
+  await page.route(/worker/, (r) => { lost++; return r.abort(); });
   const png = await save();
   expect([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(['PNG', 1600, 1200]);
   if (browserName !== 'chromium') return;
-  await page.unroute(/\/worker\//);
+  expect(lost).toBeGreaterThan(0);
+  await page.unrouteAll();
   await page.addInitScript(() => { HTMLCanvasElement.prototype.toBlob = () => undefined; }); // a page that is never idle
   expect((await save()).equals(png)).toBe(true);
 });

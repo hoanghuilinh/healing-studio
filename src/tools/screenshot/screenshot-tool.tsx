@@ -220,7 +220,7 @@ export function ScreenshotTool() {
           {chooseButton(false)}
           {image && <button className={iconBtn} onClick={removeImage} aria-label={`Remove ${image.name}`} title="Remove"><Icon name="xmark" /></button>}
         </div>
-        <AboutFile file={image} kinds="PNG, JPG, WebP, GIF or SVG." />
+        <AboutFile file={image} kinds="PNG, JPG, HEIC, WebP, GIF or SVG." />
       </Group>
       {shot.mode === 'screenshot' && (
         <label className="flex items-center gap-2.5 text-[0.8125rem]">

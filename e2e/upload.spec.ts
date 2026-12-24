@@ -42,7 +42,7 @@ test('adding pictures: SVG icons open large, also without a namespace or a size'
 test('adding pictures: a file that cannot be used says why', async ({ page }) => {
   for (const [name, type, message] of [
     ['notes.pdf', 'application/pdf', /Use a PNG, JPG/],
-    ['IMG_0001.HEIC', '', /Only Safari opens HEIC/],
+    ['IMG_0001.HEIC', '', /could not be opened/], // by its name alone
     ['broken.png', 'image/png', /could not be opened/],
   ] as const) {
     await page.goto('/tools/screenshot');

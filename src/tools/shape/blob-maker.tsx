@@ -6,7 +6,7 @@ import { Output } from '@/components/code-output';
 import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
 import { Looks, Range, card } from '@/components/maker';
-import { useImageDrop } from '@/lib/drop';
+import { useImageAccept, useImageDrop } from '@/lib/drop';
 import { btn } from '@/lib/ui';
 import { useLessMotion } from '@/state/less-motion';
 import { BlobShape, blobBox } from './blob-shape';
@@ -18,8 +18,6 @@ import { BLOBS, FILLS, POINTS, SECONDS, type BlobLook } from './settings';
 import { BlobStage } from './stage-blob';
 
 const SAMPLE: Photo = { url: '/tools/sample-landscape.svg', w: 1600, h: 1000 };
-/** What a file picker offers. Files are read by src/lib/upload.ts, which comes with the first one. */
-const ACCEPT = 'image/*,.heic';
 
 /** Somebody's own photo. It is only ever shown on this page, from its own address in the browser. */
 function usePhoto() {
@@ -38,7 +36,7 @@ function usePhoto() {
 export function BlobMaker({ mode, formats }: { mode: 'colour' | 'photo' | 'moving'; formats: Format[] }) {
   const { set, update } = useMaking(), b = set.blob, change = (patch: Partial<BlobLook>) => update((now) => ({ blob: { ...now.blob, ...patch } }));
   const [asked, setAsked] = useState<boolean | null>(null), less = useLessMotion(), plays = asked ?? !less;
-  const { own, failed, take } = usePhoto(), inputRef = useRef<HTMLInputElement>(null), photo = own ?? SAMPLE;
+  const { own, failed, take } = usePhoto(), inputRef = useRef<HTMLInputElement>(null), accept = useImageAccept(), photo = own ?? SAMPLE;
   useImageDrop((file) => { if (mode === 'photo') void take(file); });
   const on = (s: Partial<BlobLook>) => Object.entries(s).every(([k, v]) => b[k as keyof BlobLook] === v), shown = BLOBS.find((l) => on(l.set))?.name ?? 'Your shape';
   return (
@@ -52,7 +50,7 @@ export function BlobMaker({ mode, formats }: { mode: 'colour' | 'photo' | 'movin
           <button type="button" className={btn} onClick={() => inputRef.current?.click()}><Icon name="image" />{own ? 'Another photo' : 'Choose your photo'}</button>
           <SavePng set={set} name="blob" photo={photo.url} words="Download the cut-out" />
           <p className="w-full text-xs text-muted-foreground" role={failed ? 'alert' : undefined}>{failed || (own ? `${own.name}, ${own.w}×${own.h}. It never leaves your device.` : <><span className="pointer-coarse:hidden">Or drop it anywhere, or paste it. </span>It never leaves your device.</>)}</p>
-          <input ref={inputRef} type="file" accept={ACCEPT} className="hidden" aria-label="Your photo" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void take(file); }} />
+          <input ref={inputRef} type="file" accept={accept} className="hidden" aria-label="Your photo" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void take(file); }} />
         </div>
       )}
       <Looks label="Ready shapes" looks={BLOBS} on={on} columns="grid-cols-4 min-[28rem]:grid-cols-6" shape="aspect-square" onPick={change}

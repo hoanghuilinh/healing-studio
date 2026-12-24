@@ -50,7 +50,7 @@ test('qr scanner: takes a picture that is chosen, dropped or pasted, and says wh
   await expect(codes(page)).toHaveCount(0);
   await expect(scanner(page).getByText('At least two of its three corner squares have to be in the picture, whole.')).toBeVisible();
   await choose(page, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('no picture') });
-  await expect(status(page)).toHaveText('Use a PNG, JPG, WebP, AVIF, GIF or SVG file');
+  await expect(status(page)).toHaveText('Use a PNG, JPG, HEIC, WebP, AVIF, GIF or SVG file');
   // The last one counts, whichever is read first.
   await Promise.all([choose(page, picture(LINK, { px: 14, blur: 0.4, noise: 14 })), choose(page, picture('The second one'))]);
   await reads(page, 'Shows a text');

@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { isIos } from './device';
 
 /** A file made by a tool, before it goes anywhere. */
 export interface Made { blob: Blob; name: string }
@@ -14,8 +15,8 @@ export const canShareFiles = () => {
   try { return navigator.canShare({ files: [new File(['.'], 'a.png', { type: 'image/png' })] }); } catch { return false; }
 };
 
-/** An iPhone or iPad, where a download is not in Photos. An iPad says it is a Mac, one with a touch screen. */
-export const downloadsToFiles = () => canShareFiles() && (/iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+/** An iPhone or iPad, where a download is not in Photos. */
+export const downloadsToFiles = () => canShareFiles() && isIos();
 
 /** The share sheet for a tap just made. Closing it is not a failure; `late` hears that the tap was too long ago. */
 async function open(files: File[], late?: () => void) {
