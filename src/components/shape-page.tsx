@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from '@/components/icon';
-import { Case, Cases, Code, Part, Sample, Table, V, ring } from '@/components/page-parts';
+import { Case, Cases, Code, Sample } from '@/components/page-code';
+import { Part, Table, V, ring } from '@/components/page-parts';
 import { PlaySample } from '@/components/play-sample';
 import { TemplatePage } from '@/components/template-page';
 import type { PageCopy } from '@/data/page-copy';
@@ -357,7 +358,7 @@ const TornParts = () => (
     <Part title="What makes it look like paper">
       <Cases>
         <Case
-          bare title="The white inside" text="Paper is printed on one side and white in the middle. Where it tears, a strip of that shows, now wide and now narrow. Without it the edge is only a rough line."
+          bare plain title="The white inside" text="Paper is printed on one side and white in the middle. Where it tears, a strip of that shows, now wide and now narrow. Without it the edge is only a rough line."
           wrong={<Narrow d={{ ...RIP, layers: 1 }} high={56} />} right={<Narrow d={RIP} high={56} />} labels={['One line', 'Two lines']}
           code={`<div class="torn-divider" aria-hidden="true">
   <svg viewBox="0 0 1440 80" preserveAspectRatio="none">

@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icon';
-import { Case, Cases, link, Out, Part, Sample, Table, ring } from '@/components/page-parts';
+import { Case, Cases, Sample } from '@/components/page-code';
+import { link, Out, Part, Table, ring } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { kbAt, KB_BY_WIDTH, WIDTH_BY_KB } from '@/data/compressor-measured';
 import { COMPRESSOR_PAGES } from '@/data/compressor-pages';
@@ -269,7 +270,7 @@ function Web() {
             text="Without a width and a height the browser does not know how much room to keep, and pushes the words down when the picture arrives. With both numbers it keeps the right room from the start, at any size."
           />
           <Case
-            bare title="Pictures nobody has scrolled to" labels={['All at once', 'As they come near']} code={'<!-- at the top of the page -->\n<img src="first.webp"\n  fetchpriority="high" …>\n\n<!-- all others -->\n<img src="photo.webp"\n  loading="lazy" …>'}
+            bare title="Pictures nobody has scrolled to" labels={['All at once', 'As they come near']} code={'<!-- at the top of the page -->\n<img src="first.webp" alt="…"\n  width="1400" height="933"\n  fetchpriority="high">\n\n<!-- all others -->\n<img src="photo.webp" alt="…"\n  width="1400" height="933"\n  loading="lazy">'}
             wrong={<Rows lit={9} />} right={<Rows lit={3} />}
             text="Lazy pictures are loaded when somebody comes near them. Only the ones at the top must not be lazy: they are what one waits for, so they go first."
           />
@@ -341,12 +342,12 @@ function Several() {
       <Part title="What goes wrong">
         <Cases>
           <Case
-            bare title="A small picture that loads a large file" labels={['Without sizes', 'With sizes']} code={'<img\n  srcset="photo-830.webp 830w,\n    …\n    photo-2560.webp 2560w"\n  sizes="(min-width: 400px) 400px,\n    100vw" …\n>'}
+            bare title="A small picture that loads a large file" labels={['Without sizes', 'With sizes']} code={'<img\n  srcset="photo-830.webp 830w,\n    photo-1180.webp 1180w,\n    photo-1370.webp 1370w,\n    photo-1920.webp 1920w,\n    photo-2560.webp 2560w"\n  sizes="(min-width: 400px) 400px,\n    100vw"\n  src="photo-2560.webp" alt="…"\n>'}
             wrong={<Small takes="2,560 px, 593 KB" />} right={<Small takes="830 px, 92 KB" />}
             text="A browser picks the file before it reads your CSS. When nothing says how wide the picture gets, it takes it to be as wide as the window, and a small picture on a sharp laptop loads the largest file."
           />
           <Case
-            bare title="A wide picture on a narrow screen" labels={['The same for all', 'A cut of its own']} code={'<picture>\n  <source media="(max-width: 600px)"\n    srcset="tall-830.webp 830w,\n      tall-1180.webp 1180w"\n    sizes="100vw"\n    width="830" height="1245">\n  <img src="wide-2560.webp" alt="…" …>\n</picture>'}
+            bare title="A wide picture on a narrow screen" labels={['The same for all', 'A cut of its own']} code={'<picture>\n  <source media="(max-width: 600px)"\n    srcset="tall-830.webp 830w,\n      tall-1180.webp 1180w"\n    sizes="100vw"\n    width="830" height="1245">\n  <img src="wide-2560.webp" alt="…"\n    width="2560" height="1707">\n</picture>'}
             wrong={<Handset><span className="relative block aspect-[3/2] w-full flex-none"><Photo of="photo-ladder" /></span><span className="px-1.5"><Lines many={4} /></span></Handset>}
             right={<Handset><span className="relative block aspect-[2/3] w-full flex-none"><Photo of="photo-ladder" className="object-[72%_50%]" /></span><span className="px-1.5"><Lines many={1} /></span></Handset>}
             text="On a phone a wide picture is a thin strip, and what it is about gets tiny. Cut an upright one for phones, and hand it over with &lt;picture&gt;. Here you choose, and the browser follows."
@@ -355,10 +356,10 @@ function Several() {
       </Part>
       <Part title="For columns, logos and backgrounds">
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Sample title="Pictures in columns" text="Say how wide one of them gets in each layout, the widest window first: the first line that is true counts. A few pixels for the gaps do not matter." code={'<img\n  sizes="(min-width: 1200px) 380px,\n    (min-width: 700px) 50vw,\n    100vw" …\n>'} />
+          <Sample title="Pictures in columns" text="Say how wide one of them gets in each layout, the widest window first: the first line that is true counts. A few pixels for the gaps do not matter." code={'<img\n  srcset="card-400.webp 400w,\n    card-830.webp 830w,\n    card-1180.webp 1180w"\n  sizes="(min-width: 1200px) 380px,\n    (min-width: 700px) 50vw,\n    100vw"\n  src="card-1180.webp" alt="…"\n  width="1180" height="787"\n>'} />
           <Sample title="A logo or an icon" text="It is as wide on every screen, so only the pixels for each CSS pixel count. An SVG does not even need that." code={'<img\n  src="logo.png"\n  srcset="logo.png 1x, logo-2x.png 2x"\n  width="120" height="48" alt="…"\n>'} />
           <Sample title="A background in CSS" text="CSS has no srcset with widths. Name the small file first, and larger ones for wider windows. Only the one that counts is loaded." code={'.top {\n  background: url(wide-1180.webp)\n    center / cover;\n}\n@media (min-width: 700px) {\n  .top { background-image:\n    url(wide-1920.webp); }\n}\n@media (min-width: 1400px) {\n  .top { background-image:\n    url(wide-2560.webp); }\n}'} />
-          <Sample title="Let the browser measure" text="For lazy pictures, auto takes the width from your CSS. Chrome, Edge and Firefox do that, and the rest of the line is for those that do not. Leave it out where your CSS says width: auto, or the picture comes out far too large." code={'<img\n  loading="lazy"\n  sizes="auto,\n    (min-width: 800px) 800px,\n    100vw" …\n>'} />
+          <Sample title="Let the browser measure" text="For lazy pictures, auto takes the width from your CSS. Chrome, Edge and Firefox do that, and the rest of the line is for those that do not. Leave it out where your CSS says width: auto, or the picture comes out far too large." code={'<img\n  loading="lazy"\n  srcset="photo-830.webp 830w,\n    photo-1090.webp 1090w,\n    photo-1290.webp 1290w,\n    photo-1600.webp 1600w"\n  sizes="auto,\n    (min-width: 800px) 800px,\n    100vw"\n  src="photo-1600.webp" alt="…"\n  width="1600" height="1067"\n>'} />
         </ul>
       </Part>
     </>

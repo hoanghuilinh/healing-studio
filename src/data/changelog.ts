@@ -25,6 +25,7 @@ export const LATEST: Release = {
     { tag: 'new', about: 'image-compressor', text: 'Several widths of a picture at once, for a website: a phone loads a small file and a large screen a large one. The widths are picked for the screens people have, and the HTML with srcset and sizes is written for you.' },
     { tag: 'improved', about: 'image-compressor', text: 'Compress a picture twice, and the second time nothing more is lost: the tool sees that it is as small as it gets, and hands the same file back.' },
     { tag: 'improved', about: 'image-compressor', text: 'Red and blue words stay sharp in a JPG. Where nobody would see it, the colors take less room than before. PNG files are up to 3% smaller, with the same pixels.' },
+    { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },
   ],
 };
 

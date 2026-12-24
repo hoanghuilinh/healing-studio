@@ -1,6 +1,7 @@
 // The pages under /tools/qr-code about one kind of code each: what they say besides their words (src/data/qr-pages.ts).
 import type { ReactNode } from 'react';
-import { Case, Cases, Code, Out, Part, Sample, Table, V } from '@/components/page-parts';
+import { Case, Cases, Code, Sample } from '@/components/page-code';
+import { Out, Part, Table, V } from '@/components/page-parts';
 import { INK, PINK, Print, Qr, Sizes, Square, Tips, flat, page, plain } from '@/components/qr-parts';
 import { SAMPLE_PASSWORD, STARTS } from '@/data/qr-starts';
 import { fileSlug } from '@/lib/save';
@@ -316,8 +317,8 @@ const BulkParts = () => {
       </Part>
       <Part title="What is in the ZIP" note="A file for each code, named after its line, and a table that says which is which.">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Code label="The files in the ZIP" className="">{['qr-codes.zip', ...files.slice(0, 3).map((f) => `  ${f}.png`), '  …', `  ${files[files.length - 1]}.png`, '  list.csv'].join('\n')}</Code>
-          <Code label="The table in the ZIP" className="">{`${tableOf(zipped.slice(0, 3), files, 'png').replace(/^\ufeff/, '').replace(/\r/g, '')}…`}</Code>
+          <Code label="The files in the ZIP" className="" plain>{['qr-codes.zip', ...files.slice(0, 3).map((f) => `  ${f}.png`), '  …', `  ${files[files.length - 1]}.png`, '  list.csv'].join('\n')}</Code>
+          <Code label="The table in the ZIP" className="" plain>{`${tableOf(zipped.slice(0, 3), files, 'png').replace(/^\ufeff/, '').replace(/\r/g, '')}…`}</Code>
         </div>
         <p className="mt-3 max-w-3xl text-sm text-muted-foreground">Programs that fill a layout from a table can take it from there. For Data Merge in InDesign change the name of the last column to @File, which tells it that these are pictures.</p>
       </Part>

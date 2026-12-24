@@ -10,6 +10,7 @@ import { coloursIn } from '../src/tools/color-converter/stylesheet';
 import { changesFor, lcOf, passes, ratioOf, roomFor, scoreText, seen, type Goal, type Pair } from '../src/tools/contrast-checker/contrast';
 import { paletteLink, readPalette } from '../src/tools/contrast-checker/link';
 import { bestPlace, isEnough, judge, justEnough, type Pixels } from '../src/tools/contrast-checker/picture';
+import { settled } from './settled';
 
 const rgb = (hex: string) => seen(readColour(hex)!);
 const wcag = (text: string, on: string) => scoreText(ratioOf(rgb(text), rgb(on)), 'wcag');
@@ -273,6 +274,7 @@ test('contrast pages: in the sitemap, each with its own title, card and question
 test('contrast pages: the checker on the page works, and goes on in the tool', async ({ page }) => {
   for (const p of CONTRAST_PAGES) {
     if (!p.check) continue;
+    await settled(page);
     await page.goto(`/tools/contrast-checker/${p.slug}`);
     const main = page.getByRole('main'), fields = main.getByRole('textbox'), says = main.getByRole('status').first();
     if (p.check.shows === 'ink') {
@@ -323,6 +325,7 @@ test('contrast pages: phone width, and no axe violations in both themes', async 
   for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 760 });
     for (const url of URLS) {
+      await settled(page);
       await page.goto(url);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(width);
     }

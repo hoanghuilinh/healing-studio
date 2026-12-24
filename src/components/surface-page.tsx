@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import { preload } from 'react-dom';
+import { Code } from '@/components/page-code';
 import { TemplatePage } from '@/components/template-page';
 import { EASING_PAGES, type EasingPage } from '@/data/easing-pages';
 import { GLASS_PAGES, type GlassPage } from '@/data/glass-pages';
@@ -254,7 +255,7 @@ export function SurfacePage({ tool, page: p }: { tool: Kind; page: Page }) {
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">{code} for this {p.name}</h2>
           <p className="mt-2 text-[0.9375rem] text-muted-foreground">{note}</p>
-          <pre tabIndex={0} role="region" aria-label={`${code} code`} className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{pageCode(p)}</pre>
+          <Code label={`${code} code`} of={`${code} for this ${p.name}`} className="mt-4 max-h-72">{pageCode(p)}</Code>
         </section>
       </TemplatePage>
     </div>

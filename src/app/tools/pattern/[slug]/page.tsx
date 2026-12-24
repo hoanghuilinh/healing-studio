@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { PATTERN_PAGES, patternImage, patternPageBySlug } from '@/data/pattern-pages';
+import { Code } from '@/components/page-code';
 import { PicturePage } from '@/components/picture-page';
 import { patternById, tileUrl } from '@/tools/pattern/pattern';
 import { pageMetadata, shortTitle } from '@/lib/seo';
@@ -81,9 +82,7 @@ async function PatternContent({ params }: { params: Promise<{ slug: string }> })
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">CSS for this {name.toLowerCase()}</h2>
           <p className="mt-2 text-[0.9375rem] text-muted-foreground">Paste it into your stylesheet. The picture is inside the code, so there is no file to host.</p>
-          <pre tabIndex={0} role="region" aria-label="CSS code" className="mt-4 max-h-64 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-            {`background: url("${tile.url}") 0 0 / ${tile.w}px ${tile.h}px;`}
-          </pre>
+          <Code label="CSS code" of={`CSS for this ${name.toLowerCase()}`} className="mt-4 max-h-64" wrap>{`background: url("${tile.url}") 0 0 / ${tile.w}px ${tile.h}px;`}</Code>
         </section>
       )}
     </PicturePage>

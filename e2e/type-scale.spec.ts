@@ -10,6 +10,7 @@ import { fontName, isVariable } from '../src/tools/type-scale/font-file';
 import { LONG_WORD, adviceOf, clampOf, pxText, rolesOf, sizeAt, sizeCss, stepsOf, type Scale } from '../src/tools/type-scale/scale';
 import { DEFAULTS, PRESETS, askedFor, cleanName, familyOf, isSettings, linkFor } from '../src/tools/type-scale/settings';
 import { convert, onGrid, say } from '../src/tools/type-scale/units';
+import { settled } from './settled';
 
 // The type scale: sizes that hold from phone to large screen, shown at the size they are, in the
 // person's own font. Then the pages with small calculators and tables of sizes.
@@ -399,6 +400,7 @@ test('type pages: phone width, and no axe violations in both themes', async ({ p
   for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 760 });
     for (const url of URLS) {
+      await settled(page);
       await page.goto(url);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(width);
     }

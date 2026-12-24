@@ -1,4 +1,5 @@
-import { Code, Part } from '@/components/page-parts';
+import { Code } from '@/components/page-code';
+import { Part } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { CONVERTER_PAGES, type ConverterPage, type FilePage, type ListPage, type PairPage } from '@/data/converter-pages';
 import { contrast } from '@/engine/color';

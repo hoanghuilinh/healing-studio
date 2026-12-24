@@ -2,7 +2,8 @@
 // The numbers are measured: see src/data/qr-measured.ts.
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
-import { Case, Cases, Out, Part, Sample, Table, link } from '@/components/page-parts';
+import { Case, Cases, Sample } from '@/components/page-code';
+import { Out, Part, Table, link } from '@/components/page-parts';
 import { INK, Qr, Square, page, plain } from '@/components/qr-parts';
 import { APART, LOOK_READ, ON, PAIRS } from '@/data/qr-measured';
 import { drawingOf, lightness, sideOf } from '@/tools/qr-code/drawing';

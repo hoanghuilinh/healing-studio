@@ -15,6 +15,7 @@ import { isSounds } from '../src/tools/ui-sounds/sounds';
 import { isShadow } from '../src/tools/shadow/shadow';
 import { isGlass, readingOf } from '../src/tools/glass/glass';
 import { isShimmer, readingOf as wordsOf } from '../src/tools/shimmer/shimmer';
+import { settled } from './settled';
 
 const URLS = [...GLASS_PAGES.map((p) => `/tools/glass/${p.slug}`), ...SHIMMER_PAGES.map((p) => `/tools/shimmer/${p.slug}`),
   ...SHADOW_PAGES.map((p) => `/tools/shadow/${p.slug}`), ...EASING_PAGES.map((p) => `/tools/easing/${p.slug}`),
@@ -61,12 +62,14 @@ test('example pages: phone width, axe in both themes, the box stops the light', 
   // The narrowest screen first (WCAG reflow), then a phone.
   await page.setViewportSize({ width: 320, height: 700 });
   for (const url of URLS) {
+    await settled(page);
     await page.goto(url);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(320);
   }
   await page.setViewportSize({ width: 375, height: 812 });
   for (const theme of ['light', 'dark']) for (const url of URLS) {
     await page.addInitScript((t) => localStorage.setItem('gs-theme', t), theme);
+    await settled(page);
     await page.goto(url);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(375);
     if (/shimmer|easing/.test(url)) {

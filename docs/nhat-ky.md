@@ -300,6 +300,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Trang cho người tìm trên Google
 
+**Nút Copy ở mọi khối mã trên các trang con** (24/12): 167 khối trên 115 trang trước đó phải bôi đen bằng tay.
+- `Code`, `Case`, `Sample`, `Cases` chuyển sang `src/components/page-code.tsx`, nút ở `copy-code.tsx`. Tách khỏi `page-parts.tsx` vì nút kéo theo script, còn phần lớn trang không có mã.
+- Nút nằm trên mã, ở góc phải: dòng dài mờ dần dưới nó, `pre` chừa thêm chỗ bên phải để cuộn tới cuối dòng. Trên Windows thanh cuộn chiếm chỗ, nên nút đo bề rộng của nó (`ResizeObserver`) rồi đứng cạnh, không đứng lên trên.
+- Trình duyệt không cho chép thì mã được bôi đen sẵn, chỉ còn bấm Cmd/Ctrl+C.
+- Mã trước đây viết tắt bằng "…" giờ viết đủ, vì chép ra phải chạy. Test `e2e/page-code.spec.ts` đi qua mọi trang: khối nào không có nút, hoặc còn "…" giữa mã, thì đỏ.
+
 **Trang `responsive-images` của Image compressor** (24/12): năm file của một ảnh và màn hình nào lấy file nào; máy viết mã (`SrcSet` trong `img-tag.tsx`) theo bề rộng trên trang, hình dáng, có ở đầu trang không; bao nhiêu file thì đáng; bảng bề rộng cho từng chỗ; năm trường hợp khác (cột, logo, nền CSS, ảnh cắt riêng cho điện thoại, `sizes="auto"`).
 - *Số đo:* ảnh cái thang (Brodie Vissers, CC0, 3840 × 2560, 2,0 MB) do chính công cụ làm ở "Looks the same": 92, 192, 233, 423, 593 KB. Bảng và máy viết mã lấy `kbAt` (nội suy giữa các bề rộng đã đo trong `compressor-measured.ts`).
 - *Trang tự làm điều nó nói:* ảnh ở đầu trang có hai file, bấm sang màn hình lớn thì trình duyệt mới tải file lớn.
