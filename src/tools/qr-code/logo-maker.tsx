@@ -6,7 +6,7 @@ import { Check } from '@/components/choices';
 import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
 import { Range, Row, card } from '@/components/maker';
-import { IMAGE_ACCEPT, useImageDrop } from '@/lib/drop';
+import { useImageAccept, useImageDrop } from '@/lib/drop';
 import { focusRing } from '@/lib/ui';
 import { SAFE } from './drawing';
 import { LinkField, Preview, ReadyColours, columns } from './look-parts';
@@ -57,7 +57,7 @@ export function LogoMaker() {
         {set.badge && <Row label="Plate"><Hex label="color of the plate" hex={set.badge} onHex={(badge) => update({ badge })} /></Row>}
       </div>
       <Take code={code} password="" />
-      <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" aria-label="Your logo" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f); }} />
+      <input ref={inputRef} type="file" accept={useImageAccept()} className="hidden" aria-label="Your logo" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f); }} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 // The pictures somebody brought, and what became of each. Several are worked on at once, all of it on the device of the person.
 import { pause, whyFailed } from '@/lib/not-loaded';
+import { fromHeic } from '@/lib/upload';
 import type { Fact } from './about';
 import type { Pressed, Wish } from './press';
 import type { PressReply, PressRequest } from './press.worker';
@@ -10,8 +11,10 @@ export interface Made { wish: string; files: Result[]; facts: Fact[] }
 export interface Picture {
   id: string;
   file: File;
-  /** The address of the picture as it came. */
-  url: string;
+  /** The address of the picture as it came, if the page can show it. */
+  url?: string;
+  /** It has to be opened for that: the browser does not know its kind. */
+  odd?: true;
   /** What was made of it, the newest last: whoever goes back and forth between two ways does not wait again. */
   made: Made[];
   failed?: { wish: string; why: string; /** The code of the workers did not come: it is asked for again. */ lost?: true };
@@ -23,12 +26,14 @@ export interface Shown extends Picture { done?: Made; why?: string; /** The same
 
 interface Hand { worker: Worker; spoke: boolean; job?: { id: number; of: string; wish: string } }
 const KEPT = 4;
+/** So many photos of an iPhone are held open, for browsers that do not show them: each takes some 40 MB. */
+const OPEN = 2;
 const forget = ({ files }: Made) => { for (const { url } of files) URL.revokeObjectURL(url); };
 /** As many at once as there is room for: a phone has little memory. */
 const most = () => Math.max(1, Math.min(matchMedia('(pointer: coarse)').matches ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1));
 
 export function makeBench(open: (file: File) => Promise<ImageBitmap | string>) {
-  let list: Picture[] = [], shown: Shown[] = [], wishOf: ((p: Picture) => Wish) | null = null, first = '', timer = 0, count = 0, wait = 1000, waiting = false, resting = false;
+  let list: Picture[] = [], shown: Shown[] = [], wishOf: ((p: Picture) => Wish) | null = null, first = '', timer = 0, count = 0, wait = 1000, waiting = false, resting = false, opening = false, held: string[] = [];
   const hands: Hand[] = [], heard = new Set<() => void>();
   const wished = (p: Picture) => (wishOf ? JSON.stringify(wishOf(p)) : '');
   const show = () => {
@@ -91,6 +96,20 @@ export function makeBench(open: (file: File) => Promise<ImageBitmap | string>) {
     show();
   }
 
+  /** Opens the one that is looked at, and then the one that is looked at by then. */
+  async function unfold() {
+    const p = list.find((x) => x.id === first);
+    if (opening || !p?.odd || p.url) return;
+    opening = true;
+    const png = await fromHeic(p.file, true).catch(() => null);
+    opening = false;
+    if (list.some((x) => x.id === p.id)) change(p.id, png ? { url: URL.createObjectURL(png) } : { odd: undefined });
+    held = [p.id, ...held.filter((id) => id !== p.id)];
+    for (const id of held.splice(OPEN)) { const url = list.find((x) => x.id === id)?.url; if (url) { URL.revokeObjectURL(url); change(id, { url: undefined }); } }
+    show();
+    void unfold();
+  }
+
   return {
     subscribe: (h: () => void) => { heard.add(h); return () => { heard.delete(h); }; },
     pictures: () => shown,
@@ -103,12 +122,14 @@ export function makeBench(open: (file: File) => Promise<ImageBitmap | string>) {
     },
     remove(id: string) {
       const p = list.find((x) => x.id === id);
-      if (p) { URL.revokeObjectURL(p.url); p.made.forEach(forget); }
+      if (p) { if (p.url) URL.revokeObjectURL(p.url); p.made.forEach(forget); }
       list = list.filter((x) => x !== p);
       go();
     },
     /** This one is looked at. */
-    look(id: string) { first = id; },
+    look(id: string) { first = id; void unfold(); },
+    /** The browser does not show this one. */
+    odd(id: string) { const url = list.find((x) => x.id === id && !x.odd)?.url; if (!url) return; URL.revokeObjectURL(url); change(id, { url: undefined, odd: true }); show(); void unfold(); },
     as(id: string, as: Picture['as']) { change(id, { as }); go(); },
     /** Nobody is there: what is on its way is stopped, until the next wish. */
     rest() { resting = true; clearTimeout(timer); for (const h of [...hands]) dismiss(h); },

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { createContext, use, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { Icon } from '@/components/icon';
 import { card } from '@/components/maker';
-import { IMAGE_ACCEPT, useImageDrop } from '@/lib/drop';
+import { useImageAccept, useImageDrop } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';
 import { dropPassedText, passText, passedText } from '@/lib/pass-text';
 import { btn } from '@/lib/ui';
@@ -89,7 +89,7 @@ export function ScanPage({ sample, children, ...job }: Job & { sample: Shown; ch
   return (
     <Scan value={{ ...job, shown, camera, failed, choose: () => inputRef.current?.click(), openCamera, closeCamera: (why = '') => { setCamera(false); setFailed(why); }, show, stageRef }}>
       {children}
-      <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" aria-label="A picture with a QR code" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f); }} />
+      <input ref={inputRef} type="file" accept={useImageAccept()} className="hidden" aria-label="A picture with a QR code" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void take(f); }} />
     </Scan>
   );
 }

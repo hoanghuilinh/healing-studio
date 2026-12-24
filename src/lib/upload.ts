@@ -1,6 +1,7 @@
 // Pictures people bring into a tool: read and drawn in the browser, never sent anywhere.
 import { isDrawing } from './draw-picture';
 import { IMAGE_TYPES, SVG_TYPE, typeOf } from './drop';
+import { whyFailed } from './not-loaded';
 
 export { IMAGE_ACCEPT } from './drop';
 const MAX_BYTES = 40 * 1024 * 1024;
@@ -81,10 +82,26 @@ export function sanitizeSvg(text: string): string | null {
   return new XMLSerializer().serializeToString(doc);
 }
 
+/** An element with the picture in it, and the address behind it. Nothing when the browser does not know its kind, or it is damaged. */
+async function shown(blob: Blob) {
+  const url = URL.createObjectURL(blob), image = new Image();
+  image.decoding = 'async';
+  image.src = url;
+  try { await image.decode(); } catch { URL.revokeObjectURL(url); return null; }
+  return { image, url };
+}
+const NOT_OPENED = 'That image could not be opened';
+/** Photos of an iPhone (HEIC) as a PNG: only Safari shows them by itself. Their first bytes tell, as they are often called .jpg. */
+export async function fromHeic(file: Blob, quiet?: boolean): Promise<Blob> {
+  if (!/^ftyp(he[iv][cxms]|mif1|msf1)/.test(await file.slice(4, 12).text())) throw new Error(NOT_OPENED);
+  const { openHeic } = await import('./heic').catch((e) => { throw new Error(whyFailed(e, NOT_OPENED)); });
+  return openHeic(file, quiet);
+}
+
 /** Reads an image file the person picked, dropped or pasted. Throws a message fit to show them. */
 export async function loadImageFile(file: File): Promise<LoadedImage> {
   const type = typeOf(file);
-  if (!IMAGE_TYPES.includes(type) && !isHeic(type)) throw new Error('Use a PNG, JPG, WebP, AVIF, GIF or SVG file');
+  if (!IMAGE_TYPES.includes(type) && !isHeic(type)) throw new Error('Use a PNG, JPG, HEIC, WebP, AVIF, GIF or SVG file');
   if (file.size > MAX_BYTES) throw new Error('That file is over 40 MB');
   let blob: Blob = file;
   let svg: string | undefined;
@@ -94,16 +111,9 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
     svg = clean;
     blob = new Blob([clean], { type: SVG_TYPE });
   }
-  const url = URL.createObjectURL(blob);
-  const image = new Image();
-  image.decoding = 'async';
-  image.src = url;
-  try {
-    await image.decode();
-  } catch {
-    URL.revokeObjectURL(url);
-    throw new Error(isHeic(type) ? 'Only Safari opens HEIC photos. Save it as JPG first' : 'That image could not be opened');
-  }
+  const opened = await shown(blob) ?? await shown(await fromHeic(file));
+  if (!opened) throw new Error(NOT_OPENED);
+  const { image, url } = opened;
   if (svg) isDrawing(image);
   return { image, width: image.naturalWidth, height: image.naturalHeight, name: file.name.replace(/\.[^.]+$/, '') || 'image', url, svg };
 }

@@ -1,15 +1,21 @@
 // Files dropped or pasted anywhere on a tool. Apart from upload.ts, which reads pictures: not every tool takes those.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { isIos } from './device';
 
 export const SVG_TYPE = 'image/svg+xml', IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', SVG_TYPE];
-/** What the file button asks for. Without HEIC, so that an iPhone hands its photos over as JPG. */
-export const IMAGE_ACCEPT = IMAGE_TYPES.join(',');
+/** What a file button asks for, with the photos of an iPhone (HEIC) under all their names. */
+export const ANY_IMAGE = `${IMAGE_TYPES.join(',')},image/heic,image/heif,.heic,.heif,.hif`;
+/** An iPhone itself hands its photos over as JPG when HEIC is not asked for, and those open everywhere. */
+export const IMAGE_ACCEPT = isIos() ? IMAGE_TYPES.join(',') : ANY_IMAGE;
+const never = () => () => {};
+/** The same for a button that is in the page before its script knows the device. */
+export const useImageAccept = () => useSyncExternalStore(never, () => IMAGE_ACCEPT, () => ANY_IMAGE);
 
 /** The type of a file, from its name when the system does not know it (HEIC on Windows). */
 export const typeOf = (file: File) => {
   if (file.type) return file.type;
   const ext = file.name.split('.').pop()!.toLowerCase();
-  return ({ jpg: 'image/jpeg', svg: SVG_TYPE, heif: 'image/heic' } as Record<string, string>)[ext] ?? (/^(png|jpeg|webp|avif|gif|heic)$/.test(ext) ? `image/${ext}` : '');
+  return ({ jpg: 'image/jpeg', svg: SVG_TYPE, heif: 'image/heic', hif: 'image/heic' } as Record<string, string>)[ext] ?? (/^(png|jpeg|webp|avif|gif|heic)$/.test(ext) ? `image/${ext}` : '');
 };
 
 /**
@@ -36,7 +42,7 @@ export function useImageDrop(onFile: (file: File, all: File[]) => void, onDraggi
     };
     const paste = (e: ClipboardEvent) => {
       if ((e.target as HTMLElement | null)?.closest('input, textarea, [contenteditable]')) return;
-      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
+      const file = Array.from(e.clipboardData?.files ?? []).find((f) => typeOf(f).startsWith('image/'));
       if (file) { e.preventDefault(); handlers.current.onFile(file, [file]); }
     };
     window.addEventListener('dragenter', enter);

@@ -70,7 +70,7 @@ export const between = (page: Page, a: Buffer, b: Buffer) => page.evaluate(async
 }, [a, b].map((f) => [MIME[starts(f)], f.toString('base64')]));
 
 /** Notes of a camera, as a phone writes them: how the picture has to be turned, its name, the day and the place. */
-function camera(turn: number): Buffer {
+export function camera(turn: number): Buffer {
   const text = (s: string) => Buffer.from(`${s}\0`, 'latin1'), parts = (...n: number[]) => Buffer.concat(n.map((v) => { const b = Buffer.alloc(8); b.writeUInt32BE(v); b.writeUInt32BE(1, 4); return b; }));
   const short = (n: number) => { const b = Buffer.alloc(4); b.writeUInt16BE(n); return b; }, long = (n: number) => { const b = Buffer.alloc(4); b.writeUInt32BE(n); return b; };
   let out = Buffer.from('MM\0*\0\0\0\x08', 'latin1');

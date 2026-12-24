@@ -63,7 +63,7 @@ export function kindOf(b: Uint8Array): string {
   if (s.startsWith('RIFF') && s.slice(8, 12) === 'WEBP') return 'webp';
   if (s.startsWith('GIF8')) return 'gif';
   if (/^ftyp(avif|avis)/.test(s.slice(4))) return 'avif';
-  if (/^ftyp(heic|heix|hevc|heim|heis|mif1|msf1)/.test(s.slice(4))) return 'heic';
+  if (/^ftyp(he[iv][cxms]|mif1|msf1)/.test(s.slice(4))) return 'heic';
   return s.startsWith('BM') ? 'bmp' : '';
 }
 

@@ -6,7 +6,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 - **Sản phẩm:** 26 công cụ, 34 kiểu gradient, 256 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `7654a8f` (tới PR #145), deploy 24/12: bản 3.3 trong What's new.
-- **Trên `main`, chưa deploy:** sáu trang của Image compressor, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`, nút Copy ở mọi khối mã trên các trang con: bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
+- **Trên `main`, chưa deploy:** sáu trang của Image compressor, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`, nút Copy ở mọi khối mã trên các trang con, ảnh HEIC của iPhone mở được ở mọi công cụ (Chrome, Edge, không chỉ Safari): bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -21,7 +21,8 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Trình đọc màn hình, giao diện tương phản của Windows, chữ viết từ phải sang trái.
 - Icon trong Xcode và Android Studio, mã SwiftUI của Easing, nghe âm thanh của UI sounds bằng tai.
 - Mã QR: máy ảnh của iPhone và Android (mới đo bằng sáu bộ đọc mã nguồn mở), Wi-Fi, danh bạ và lịch trên máy thật, SVG trong Illustrator; tấm thẻ in ra giấy, in từ iPhone; trang quét mã bằng máy ảnh thật (mới thử bằng máy ảnh giả của Chromium và đoạn phim vẽ trên canvas); bề rộng của trang cỡ in từ khoảng cách thật, trang kiểm tra mã với mã tự in; PDF và EPS trong Illustrator, InDesign và ở nhà in; mã rách, bẩn thật chụp bằng điện thoại.
-- Image compressor: ảnh HEIC và ảnh 48 MP trên iPhone (Safari trên Linux không mở HEIC), bộ nhớ của điện thoại khi nén nhiều ảnh lớn một lúc.
+- Ảnh HEIC trong Chrome và Edge thật (Windows, Mac, Android) và trên iPhone: ở đây mới thử bằng WebKit và bằng khung hình giả lập trong Chromium.
+- Image compressor: ảnh 48 MP, bộ nhớ của điện thoại khi nén nhiều ảnh lớn một lúc.
 - Đoạn CSS theo Dynamic Type ở trang `/tools/type-scale/ios-font-sizes`: cần một chiếc iPhone đổi cỡ chữ trong Cài đặt.
 
 ## Việc tiếp theo
@@ -47,6 +48,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Vẽ ảnh của người dùng: `drawPicture` (`src/lib/draw-picture.ts`), không `drawImage`. Firefox chỉ đọc 4 điểm ảnh cho mỗi điểm vẽ ra, nên ảnh thu nhỏ hơn một nửa thì thủng nét; Chrome cũng vậy khi nguồn là canvas.
 - Chữ trên canvas: `src/lib/text.ts` (`useCanvasFont`, `loadCanvasFont`, `fitText`, `fillLine`, cắt chữ bằng `pieces` và `split`), không thì tiếng Việt lẫn font.
 - Canvas WebGL giữ lâu phải dùng `whenLost` (`src/lib/context-loss.ts`); máy không có WebGL thì hiện `NO_WEBGL`.
+- Ảnh HEIC: `src/lib/heic/` mở bằng bộ giải mã phim của máy, luôn trong worker. Chỉ gọi `loadImageFile` (trên trang) hoặc `heicToPng` (trong worker). Nút chọn ảnh: `accept={IMAGE_ACCEPT}` trong công cụ, `useImageAccept()` trên trang tĩnh; đừng gõ tay danh sách loại file.
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`. Nền của một hình: `useStill` (`src/state/still.ts`), `undefined` là đang vẽ, `null` là không có.
 - Canvas mà ảnh của nó đi sang worker (`createImageBitmap`) phải xin context với `willReadFrequently: true`, không thì WebKit trên Linux sập (`e2e/downloads.spec.ts` canh).
 - Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`; ảnh nhỏ của gradient: `drawPictures` trong `src/engine/thumbs.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.

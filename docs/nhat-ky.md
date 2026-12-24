@@ -4,6 +4,19 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Ảnh HEIC của iPhone mở được ở mọi công cụ** (24/12). Mã ở `src/lib/heic/`, gọi từ `loadImageFile` (`src/lib/upload.ts`) và từ worker của Image compressor.
+- *Vì sao:* iPhone chụp HEIC, và ảnh gửi sang máy tính vẫn là HEIC. Trước đó chỉ Safari mở được, Chrome thì công cụ nào cũng báo lỗi. Các trang đổi HEIC trên mạng hoặc gửi ảnh lên máy chủ, hoặc tải một thư viện WebAssembly hơn 1 MB (CSP ở đây không cho). Tự viết bộ giải mã HEVC thì vừa nặng vừa vướng bằng sáng chế.
+- *Cách làm:* file HEIC là một cái hộp đựng nhiều ô HEVC, ảnh iPhone 12 MP là 48 ô 512 × 512. `read.ts` đọc hộp; bộ giải mã phim có sẵn của máy (WebCodecs, `VideoDecoder`) mở từng ô như một khung phim; `png.ts` ghép lại, xoay, lật, cắt, đổi ra màu và viết một file PNG kèm bộ màu của ảnh (Display P3). Tất cả trong worker, mã khoảng 10 KB và chỉ tải khi gặp ảnh HEIC mà trình duyệt không tự mở được. Ảnh 12 MP mất khoảng nửa giây.
+- *Ai mở được* (webcodecsfundamentals.org, 7,65 triệu phiên thật): Chrome 84% máy Windows, 97% Mac, gần hết Android; Edge 98% Mac nhưng 57% Windows (cần HEVC Video Extensions của Microsoft Store); Safari tự mở; Firefox không có. Không mở được thì công cụ nói rõ vì sao và nên làm gì.
+- *iPhone báo ảnh là "Main Still Picture"* (profile 3), có máy chỉ nhận phim (profile 1). Hai loại giống hệt nhau về cách giải mã, nên khi máy từ chối thì `asFilm` đổi con số đó rồi thử lại: ra đúng từng điểm ảnh như cũ.
+- *Khung hình mỗi máy đưa ra một kiểu:* ba mặt phẳng, hai mặt phẳng (NV12), 10 bit, 4:2:2, 4:4:4, hoặc không cho chép mà chỉ cho vẽ. Test dựng lại từng kiểu bằng một `VideoDecoder` giả đặt trước mã của worker.
+- *Đo:* so với libheif, ảnh iPhone, Vision Pro và Xiaomi lệch 0,02 đến 0,11 trên thang 255. Khoảng 63.000 file hỏng (cắt cụt, đổi byte): lần nào cũng báo lỗi, không treo, lâu nhất 6 ms.
+- *Image compressor:* ảnh HEIC thành JPG khi chọn "Same"; ba ảnh thật xong trong 4 giây, nhỏ hơn 38 đến 60%. Mục Hidden đọc được nơi chụp, ngày, máy, và báo ảnh thứ hai cho màn hình HDR. Danh sách nhiều ảnh thì chỉ ảnh đang xem giữ bản đã mở trong bộ nhớ.
+- *Trên iPhone* nút chọn ảnh không nhắc tới HEIC (`IMAGE_ACCEPT`, `useImageAccept` trong `src/lib/drop.ts`): khi đó iPhone tự đưa ra JPG, và JPG thì mở ở đâu cũng được.
+- *Chưa làm:* ảnh ghép chồng (`iovl`), ảnh có lớp trong suốt mà máy không mở được lớp đó; khi ấy báo lỗi chứ không đưa ra ảnh sai.
+- *Chưa thử:* Chrome và Edge thật với card đồ hoạ thật. Ở đây mới thử bằng WebKit (HEVC) và bằng Chromium với cùng loại hộp chứa ô AV1.
+- Test: `e2e/heif.spec.ts`. File HEIC trong test do `e2e/heif-file.ts` tự ghép từ các ô màu trơn, không có ảnh của ai trong repo.
+
 **Image compressor: một ảnh ra nhiều bề rộng, kèm mã HTML** (24/12). Ô "Several widths, for a website" trong bảng File; mã ở `widths.ts`, `several.tsx`, `page-file.ts`.
 - *Vì sao:* một file cho mọi người thì điện thoại tải số điểm ảnh của màn hình lớn. Trình duyệt tự chọn được, nhưng phải có vài file và viết đúng `srcset`, `sizes`: chỗ này ít người làm, vì phiền.
 - *Bề rộng nào* (`widthsFor`): không lấy số tròn. Lấy 34 màn hình (cỡ hay gặp nhất theo StatCounter tháng 8/2026, thêm điện thoại và laptop đang bán), tính mỗi màn hình cần bao nhiêu điểm ảnh, rồi chọn bộ bề rộng làm mọi người tải ít byte nhất (byte theo bề rộng mũ 1,55, từ số đo trên 137 ảnh). Thêm một file thì phải bớt được ít nhất 3%. Ảnh rộng hết cửa sổ: 830, 1180, 1370, 1920, 2560. So với file vừa khít từng màn hình, người ta tải thừa: một file 119%, hai 37%, ba 15%, năm 5%; năm số tròn hay dùng (640, 960, 1280, 1920, 2560) 14%.
@@ -427,6 +440,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #36 (đã deploy 21/12; Lighthouse `/` Perf 90, `/gradients` và `/gradients/aurora-gradient` 100 cả bốn):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 
 ## Lỗi đã gặp và cách làm rút ra
+
+**Đọc khung hình của bộ giải mã phim** (24/12), khi làm phần HEIC:
+- WebKit trên Linux chép sai hàng (`VideoFrame.copyTo`) với những bề rộng như 64, 1026, 1200: có hàng toàn số 0 xen giữa. Bề rộng 128 và 512 thì đúng, nên ô mẫu trong test rộng 128. Ảnh thật của điện thoại là ô 512.
+- `Buffer.slice` của Node là một cửa sổ nhìn vào cùng vùng nhớ, còn `Uint8Array.slice` là bản sao. Hàm nào chạy cả trong test (Node, nhận `Buffer`) thì chép bằng `Uint8Array.from`, không thì nó sửa luôn dữ liệu vào.
+- Ghi đè vài byte cuối của một ô HEVC thì bộ giải mã của WebKit vẫn đưa ra khung hình, không báo gì. Muốn thử file hỏng thì cắt cụt ô đó.
+- `page.route` chặn được mã của worker, nhưng Turbopack để nó ở `turbopack-worker-….js` trong `static/chunks`, không ở thư mục `worker`. Test cũ chặn `/worker/` nên từ lâu không chặn gì; giờ nó đếm số lần chặn.
 
 **Image effects làm sập trang trên WebKit của Linux** (24/12): test tải file của công cụ này đỏ trên CI rồi chạy lại thì đạt, 8 trong 60 lần gần nhất, tới khi có hai lần đỏ cả hai lượt (PR #147, #148). Trước đó 460 lần thử ở phiên cloud không lần nào gặp, vì phiên cloud là Ubuntu 24.04 còn CI là 26.04, và Playwright có một bản WebKit riêng cho mỗi bản Ubuntu.
 - *Dựng lại:* lấy cả máy 26.04 từ image Docker của Playwright (`scripts/ci-machine.mjs`) thì gặp ngay ở vòng thứ ba. Xuất chín file liên tiếp: sập 27 trong 30 vòng. Bộ nhớ lúc sập (core dump, đọc bằng gdb) cho thấy luồng worker đang trả lại một ảnh của card đồ hoạ.
