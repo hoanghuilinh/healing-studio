@@ -428,6 +428,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**Image effects làm sập trang trên WebKit của Linux** (24/12): test tải file của công cụ này đỏ trên CI rồi chạy lại thì đạt, 8 trong 60 lần gần nhất, tới khi có hai lần đỏ cả hai lượt (PR #147, #148). Trước đó 460 lần thử ở phiên cloud không lần nào gặp, vì phiên cloud là Ubuntu 24.04 còn CI là 26.04, và Playwright có một bản WebKit riêng cho mỗi bản Ubuntu.
+- *Dựng lại:* lấy cả máy 26.04 từ image Docker của Playwright (`scripts/ci-machine.mjs`) thì gặp ngay ở vòng thứ ba. Xuất chín file liên tiếp: sập 27 trong 30 vòng. Bộ nhớ lúc sập (core dump, đọc bằng gdb) cho thấy luồng worker đang trả lại một ảnh của card đồ hoạ.
+- *Nguyên nhân:* ảnh nguồn được vẽ lên canvas thường (nằm ở card đồ hoạ), rồi `createImageBitmap` chuyển sang worker. Worker đóng ảnh cũ khi có ảnh mới, và WebKit trên Linux trả nó về card từ sai luồng. Safari thật không đi đường này, nhưng ai dùng trình duyệt WebKitGTK thì mất trang.
+- *Sửa:* xin context với `willReadFrequently: true`, để ảnh nằm trong bộ nhớ thường. Worker đằng nào cũng đọc từng điểm ảnh, nên không mất gì. Sau đó 0 trong 40 vòng sập. Image compressor cũng sửa cùng chỗ (ảnh SVG).
+- *Rút ra:* test đỏ rồi tự đạt khi chạy lại vẫn là lỗi. Đọc log của 60 lần CI (mỗi job giữ log 90 ngày) cho thấy ngay bài nào hay đỏ; cùng đợt sửa thêm ba bài đọc trạng thái quá sớm (hai bài của trang blob, một bài của trang theme shadcn).
+
 **Test dán ảnh thỉnh thoảng đỏ khi máy bận** (24/12): `live` (`e2e/live.ts`) chỉ biết React đã nhận một phần tử, còn chỗ nghe "paste" và "drop" gắn vào `window` sau đó một chút (`useEffect`). Giờ `give` (`e2e/paste.ts`, dùng chung cho máy quét mã và trình nén ảnh) gửi lại cho tới khi trang nhận: trang nhận thì gọi `preventDefault`, nên không cần chờ theo giây. Chạy 36 lần cùng lúc với 6 worker: không lần nào đỏ.
 
 **Ảnh qua trình duyệt không nguyên vẹn như tưởng** (24/12), gặp khi làm Image compressor:

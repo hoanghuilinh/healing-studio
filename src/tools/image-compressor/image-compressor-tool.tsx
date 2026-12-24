@@ -46,7 +46,8 @@ const SIDES = [0, 2560, 1920, 1280, 1080], SIZES = [50, 100, 200, 500, 1000];
 async function openHere(file: File): Promise<ImageBitmap | string> {
   try {
     const { image, width, height, url } = await loadImageFile(file), c = newCanvas(width, height);
-    drawPicture(c.getContext('2d') as CanvasRenderingContext2D, image, 0, 0, width, height);
+    // In ordinary memory, as in src/tools/image-effects/draw.ts.
+    drawPicture(c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D, image, 0, 0, width, height);
     URL.revokeObjectURL(url);
     return await createImageBitmap(c);
   } catch (e) {

@@ -299,16 +299,16 @@ test('shape pages: the four points of a blob can be pulled, by hand and by key',
   await page.mouse.move(box.x + box.width / 2, y);
   await page.mouse.down();
   await page.mouse.move(blob.x + blob.width * 0.7, y + 30, { steps: 5 });
-  expect(await now()).toBe(radiusOf({ ...RADIUS_LOOKS[0].set, top: 70 }));
+  await expect.poll(now).toBe(radiusOf({ ...RADIUS_LOOKS[0].set, top: 70 }));
   await page.mouse.move(blob.x + blob.width * 1.4, y, { steps: 3 }); // past the corner it stays in the corner
   await page.mouse.up();
-  expect(await now()).toBe(radiusOf({ ...RADIUS_LOOKS[0].set, top: 100 }));
+  await expect.poll(now).toBe(radiusOf({ ...RADIUS_LOOKS[0].set, top: 100 }));
   await page.mouse.move(blob.x, y); // let go
   expect(await now()).toBe(radiusOf({ ...RADIUS_LOOKS[0].set, top: 100 }));
   await expect(maker(page).getByRole('slider', { name: 'Top', exact: true })).toHaveValue('100');
   await maker(page).getByRole('slider', { name: 'Left', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
-  expect(await now()).toBe(radiusOf({ ...RADIUS_LOOKS[0].set, top: 100, left: 31 }));
+  await expect.poll(now).toBe(radiusOf({ ...RADIUS_LOOKS[0].set, top: 100, left: 31 }));
   expect((await drawn()).replace(/\s/g, '')).toBe((await now()).replace(/\s/g, ''));
   await press(page, 'Leaf');
   await expect(maker(page).getByRole('button', { name: 'Leaf', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -328,7 +328,7 @@ test('shape pages: they move, stop when asked, and stand still for those who wan
   await open(page, 'animated-blob');
   expect(await flows()).toBe(true);
   await press(page, 'Pause');
-  expect(await flows()).toBe(false);
+  await expect.poll(flows).toBe(false);
   await open(page, 'css-blob');
   await press(page, 'Turns');
   await expect.poll(() => moving(page.locator('[data-blob]'))).toBe(1);
@@ -342,7 +342,7 @@ test('shape pages: they move, stop when asked, and stand still for those who wan
   expect(await flows()).toBe(false);
   // Somebody who presses Play wants to see it. The samples further down have a button each.
   await press(page, 'Play');
-  expect(await flows()).toBe(true);
+  await expect.poll(flows).toBe(true);
   await page.locator('div').filter({ has: page.locator('.turning-blob') }).filter({ has: page.getByRole('button', { name: 'Play' }) }).last().getByRole('button', { name: 'Play' }).click();
   await expect.poll(() => moving(page.locator('.turning-blob'))).toBeGreaterThan(0);
   await open(page, 'drip-effect');

@@ -8,6 +8,7 @@ import { PRESETS as MOTIONS } from '../src/tools/easing/easing';
 import { PRESETS as SHADOWS } from '../src/tools/shadow/shadow';
 import { axe } from './axe';
 import { pageErrors } from './errors';
+import { live } from './live';
 
 // A brand colour typed into the design kit, in the tool and on its pages, and "Yours" only for what somebody has made.
 
@@ -165,6 +166,7 @@ test('design kit: the sample is there before what writes the files, which is ask
 test('design kit pages: what is not a color changes nothing, and a lost connection is said', async ({ page }) => {
   await page.goto('/tools/design-kit/shadcn-theme-generator');
   const field = page.getByRole('textbox', { name: 'Your brand color, in any format' }), shown = page.getByRole('region', { name: 'design-kit.shadcn.css' }), before = await shown.textContent();
+  await live(page, 'main input');
   // What makes a kit comes only when it is needed. Here it does not come.
   let away = true;
   await page.route(/\/_next\/static\/.*\.js/, (r) => (away ? r.fulfill({ status: 404, body: 'gone' }) : r.continue()));
