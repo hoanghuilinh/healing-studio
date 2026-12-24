@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import { Icon } from '@/components/icon';
 import { NumberField } from '@/components/number-field';
@@ -13,6 +13,7 @@ import { newCanvas, drawPicture } from '@/lib/draw-picture';
 import { IMAGE_ACCEPT, IMAGE_TYPES, typeOf, useImageDrop } from '@/lib/drop';
 import { canWebp } from '@/lib/image-formats';
 import { saveBlob } from '@/lib/save';
+import { passedFiles, takePassedFiles } from '@/lib/pass-files';
 import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -24,6 +25,7 @@ import { useRun } from '@/state/run';
 import { makeBench, type Shown } from './bench';
 import { Compare } from './compare';
 import { changeText, DEFAULTS, HOWS, isSettings, LOOK, MOST, SIDE, sizeText, wishOf, type Settings } from './settings';
+import { startOf } from './starts';
 import { FACTS, GOES, nameOf, namesOf, resultText, sumOf } from './words';
 
 const DRAFT_KEY = toolKey('image-compressor', 'draft');
@@ -58,7 +60,9 @@ const Thumb = ({ p }: { p: Shown }) => p.why && !p.last
 
 export function ImageCompressorTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSettings) ?? DEFAULTS, isSettings, true);
+  // A page about one use of the tool says how it is to begin. With pictures on their way, the address is not there yet.
+  const [asked, setAsked] = useState(() => startOf(passedFiles()?.query ?? location.search));
+  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => asked?.set ?? readStored(DRAFT_KEY, isSettings) ?? DEFAULTS, isSettings, true);
   const [bench] = useState(() => makeBench(openHere));
   const all = useSyncExternalStore(bench.subscribe, bench.pictures);
   const [chosen, setChosen] = useState('');
@@ -82,6 +86,9 @@ export function ImageCompressorTool() {
     else if (out) toast(files.some((f) => f.size > MAX_BYTES) ? `Left out: ${out === 1 ? 'a file' : `${out} files`} over 100 MB or of another kind.` : files.length === 1 ? 'Use a PNG, JPG, WebP, AVIF, GIF or SVG file' : `${out} of ${files.length} files are no pictures and were left out.`);
   };
   useImageDrop((_, files) => take(files), setDragging);
+  /** Pictures from a page. The tool may still be there from the visit before: then it begins anew, as this page asks. */
+  const arrive = useEffectEvent(() => { const passed = takePassedFiles(); if (!passed) return; const start = startOf(passed.query); if (start) { setAsked(start); setSet(start.set); } take(passed.files); });
+  useEffect(() => { queueMicrotask(arrive); }, []);
   const choose = () => fileRef.current?.click();
   const trySample = () => saving.run(async () => { const { sampleFile } = await import('./sample'); take([await sampleFile()]); }, 'The sample could not be made. Try a picture of your own.');
 
@@ -224,6 +231,7 @@ export function ImageCompressorTool() {
       <input ref={fileRef} type="file" multiple accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
         onChange={(e) => { const f = Array.from(e.target.files ?? []); if (f.length) take(f); e.target.value = ''; }} />
       <ToolLayout
+        key={asked?.panel}
         canvas={canvas}
         left={{ id: 'pictures', label: 'Pictures', node: listPanel }}
         right={[
@@ -231,7 +239,7 @@ export function ImageCompressorTool() {
           { id: 'file', label: 'File', node: filePanel },
           { id: 'about', label: 'Hidden', node: aboutPanel },
         ]}
-        start="quality"
+        start={asked?.panel ?? 'quality'}
         actions={<><button className={barWords} onClick={choose} aria-label={all.length ? 'Add pictures' : undefined}><Icon name="image" /><span>{all.length ? 'Add' : 'Choose pictures'}</span></button><div className="flex-1" />{shareButton}{downloadButton}</>}
       />
       {dragging && (

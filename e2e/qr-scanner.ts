@@ -6,7 +6,6 @@ import { photo, type Shot } from './photo';
 
 // The two pages under /tools/qr-code that read codes: how a test gives one a picture, and what it says about it.
 
-export const live = (page: Page, selector: string) => page.waitForFunction((s) => Object.keys(document.querySelector(s) ?? {}).some((k) => k.startsWith('__react')), selector);
 export const scanner = (page: Page) => page.getByRole('region', { name: 'Scanner' });
 export const status = (page: Page) => scanner(page).getByRole('status').first();
 export const codes = (page: Page) => page.getByRole('list', { name: 'Codes in the picture' }).locator('> li');

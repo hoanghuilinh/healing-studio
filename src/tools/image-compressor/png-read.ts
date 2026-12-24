@@ -2,7 +2,7 @@
 // how they are meant.
 
 /** Red, green, blue and how much of it is there, a byte each. */
-export interface Pixels { width: number; height: number; data: Uint8Array | Uint8ClampedArray }
+export interface Pixels { width: number; height: number; data: Uint8Array | Uint8ClampedArray; /** Its file had a list of colors: at most 256. */ listed?: boolean }
 export interface Chunk { type: string; data: Uint8Array }
 export interface Png extends Pixels {
   /** Sixteen bits for each color, and the lower eight say something. They are lost here. */
@@ -74,5 +74,5 @@ export async function readPng(b: Uint8Array): Promise<Png | null> {
       }
     }
   }
-  return { width, height, data, deep, chunks: all.filter((c) => !['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND'].includes(c.type)) };
+  return { width, height, data, listed: kind === 3, deep, chunks: all.filter((c) => !['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND'].includes(c.type)) };
 }

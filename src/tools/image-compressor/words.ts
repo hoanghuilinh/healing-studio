@@ -24,7 +24,7 @@ export function resultText({ left, look, mime, photo, shrunk, but, width, height
   if (left === 'moves') return 'It moves, so its pictures stay as they are.';
   if (left === 'kind') return mime === 'image/webp' ? 'Safari cannot write WebP. Save it as JPG or PNG to make it smaller.' : 'Browsers cannot write this kind of file. Save it as WebP, JPG or PNG to make it smaller.';
   if (left === 'deep') return 'It has 16 bits for each color, and lossless keeps them. Pick “Looks the same” to make it smaller.';
-  if (left) return 'It is as small as it gets this way.';
+  if (left) return photo ? 'As a JPG it would be far smaller.' : 'It is as small as it gets this way.';
   const made = shrunk ? `Made ${width}×${height} to fit. ` : but === 'sized' ? `Made ${width}×${height}. ` : typeOf(file) === SVG_TYPE ? `Drawn at ${width}×${height}. ` : '';
   if (photo) return `${made}${shrunk ? 'A JPG keeps more of it.' : 'As a JPG it would be far smaller.'}`;
   if (look >= 100) return but === 'round' ? `${made}Nothing is lost, but browsers round the colors of what is half see-through.` : made ? `${made}Nothing else is lost.` : 'Not one pixel has changed.';

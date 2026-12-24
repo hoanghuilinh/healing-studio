@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'tailwindcss';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
+import { live } from './live';
 import { settled } from './settled';
 import { contrast, hexToRgb, rgbToHex } from '../src/engine/color';
 import { gradientPageBySlug, GRADIENT_PAGES } from '../src/data/css-gradient-pages';
@@ -32,7 +33,7 @@ async function goOn(page: Page) {
   await settled(page);
   await page.getByRole('link', { name: 'Go on in the full tool' }).click();
 }
-const listens = (page: Page) => page.waitForFunction(() => Object.keys(document.querySelector('[data-code]') ?? {}).some((k) => k.startsWith('__react')));
+const listens = (page: Page) => live(page, '[data-code]');
 const press = (page: Page, name: string) => maker(page).getByRole('button', { name, exact: true }).click();
 const code = (page: Page) => maker(page).locator('[data-code]').innerText();
 /** The code in the tool itself. */

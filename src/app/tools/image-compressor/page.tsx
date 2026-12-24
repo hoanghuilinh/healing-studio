@@ -35,7 +35,7 @@ const FAQ = [
 export default function ImageCompressorPage() {
   return (
     <ToolPage
-      slug="image-compressor" name="image compressor" description={description} steps={STEPS} faq={FAQ}
+      slug="image-compressor" name="image compressor" description={description} steps={STEPS} faq={FAQ} examples="What people use it for"
       about={{
         title: 'About the image compressor',
         text: <>

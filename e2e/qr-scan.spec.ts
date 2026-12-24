@@ -4,7 +4,8 @@ import { encode } from '../src/tools/qr-code/encode';
 import { pageErrors, refusals } from './errors';
 import { photo } from './photo';
 import { open as openPage } from './qr-maker';
-import { choose, codes, frames, give, live, outside as sent, picture, png, reads, scanner, status } from './qr-scanner';
+import { live } from './live';
+import { choose, codes, frames, give, outside as sent, picture, png, reads, scanner, status } from './qr-scanner';
 import { readPixels } from './read-qr';
 
 // The page that reads codes, and the button in the tool that does. The reader by itself: qr-read.spec.ts; what is said about a code: qr-meaning.spec.ts.

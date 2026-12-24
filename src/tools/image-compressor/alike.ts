@@ -1,4 +1,4 @@
-import type { Waves } from './jpeg-write';
+import { ORDER, type Waves } from './jpeg-write';
 
 // How alike two pictures look, from 100 (the same) down. It is worked out on waves, block by block: an error counts less where there is a
 // lot to see. The weights were found by comparing with SSIMULACRA 2 on 49 pictures, each packed by five encoders at six strengths: it is
@@ -31,9 +31,22 @@ function apart(a: Seen, b: Seen, half: boolean): { two: number; four: number; pe
   return { two: two / many, four: four / many, peak: (peak / many) ** 0.25 };
 }
 
-/** From waves of the same picture, packed in two ways. */
-export function alike(a: Seen[], b: Seen[]): number {
+/** How it looks when so much is lost, and how much is lost when it looks like this. What is lost at one time and at another adds up. */
+export const lookAt = (loss: number) => 96 - 0.5385 * loss ** 0.5767, lossAt = (look: number) => (Math.max(0, 96 - look) / 0.5385) ** (1 / 0.5767);
+/** From waves of the same picture, packed in two ways. `lost`: what is gone besides (`lostOf`). */
+export function alike(a: Seen[], b: Seen[], lost = 0): number {
   const [light, ...colors] = a.map((x, i) => apart(x, b[i], i > 0 && x.fine)), off = 14.246 * light.four + 72.41 * light.two + 30.17 * light.peak + (colors.length ? 10.09 * colors[0].peak + 18.49 * colors[1].peak : 0);
-  return 96 - 0.5385 * off ** 0.5767;
+  return lookAt(Math.cbrt(off ** 3 + lost ** 3));
+}
+/**
+ * What is lost when colors that are as sharp as light are halved, across (`x`) or down (`y`): all that is finer. The weights come from 327 pictures, by
+ * SSIMULACRA 2. In most photos it is next to nothing; red words on white get a seam that anybody sees.
+ */
+export function lostOf(colors: Waves[], x = true, y = true): number {
+  return colors.reduce((sum, { raw, worth }, i) => {
+    let all = 0;
+    for (let at = 0; at < raw.length; at += 64) { let e = 0; for (let k = 0; k < 64; k++) if ((x && (ORDER[k] & 7) > 3) || (y && ORDER[k] > 31)) { const w = raw[at + k] * worth[k]; e += w * w; } all += (e / 64) ** 2; }
+    return sum + [0.8, 13.2][i] * Math.sqrt((all * 64) / raw.length);
+  }, 0);
 }
 export const seenOf = (all: Waves[]): Seen[] => all.map(({ raw, worth, h }, i) => ({ q: raw, worth, fine: i > 0 && h === all[0].h }));

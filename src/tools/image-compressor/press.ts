@@ -1,13 +1,15 @@
 import { drawPicture, newCanvas } from '@/lib/draw-picture';
 import { aboutOf, type About } from './about';
-import { alike, seenOf } from './alike';
+import { alike, lookAt, lossAt, seenOf } from './alike';
 import { besidePng, breaksOff, cleanPng, cleanSegments, cleanWebp } from './clean';
 import { readJpeg } from './jpeg-read';
 import { wavesOf, writeJpeg, type Waves } from './jpeg-write';
 import { notesIn, withNotes } from './notes';
 import { readPng, type Pixels } from './png-read';
 import { bestOf, tight, writePng } from './png-write';
-import { fewColors, jpegAt, jpegWithin, qualityFor, sharp, sizeAt, wavesIn } from './quality';
+import { fewColors, jpegAt, jpegWithin, lostIn, qualityFor, SEEN, sizeAt, wavesIn, wholeOf, type Strip, type Whole } from './quality';
+import { qualityLeft, softer } from './soft';
+import { stepsOf } from './webp-read';
 
 // Makes one picture as small as was asked for. JPG and PNG are read and written here, the same in every browser; WebP is written by the browser,
 // and what other kinds hold is what the browser says they hold.
@@ -91,15 +93,16 @@ function half({ width, height }: Canvas, g: Ctx): boolean {
   return false;
 }
 /** What can be seen through is looked at on gray. */
-const wavesAt = (g: Ctx, width: number, height: number, fine = false): Waves[] => wavesOf(width, height, fine, (y, rows) => { const { data } = g.getImageData(0, y, width, rows); for (let i = 0; i < data.length; i += 4) if (data[i + 3] < 255) for (let c = 0; c < 3; c++) data[i + c] = 128 + ((data[i + c] - 128) * data[i + 3]) / 255; return data; });
+const onGray = (g: Ctx, width: number): Strip => (y, rows) => { const { data } = g.getImageData(0, y, width, rows); for (let i = 0; i < data.length; i += 4) if (data[i + 3] < 255) for (let c = 0; c < 3; c++) data[i + c] = 128 + ((data[i + c] - 128) * data[i + 3]) / 255; return data; };
+const wavesAt = (g: Ctx, width: number, height: number): Waves[] => wavesOf(width, height, false, onGray(g, width));
 
 /** Pieces of a large picture side by side, 7 by 7: what is true for them is true for the whole. */
 const TILE = 128, ACROSS = 7;
-function pieces(c: Canvas): Canvas | null {
-  const w = Math.floor(c.width / TILE), h = Math.floor(c.height / TILE), all = ACROSS * ACROSS;
+function pieces(c: Canvas, off: number): Canvas | null {
+  const w = Math.floor((c.width - off) / TILE), h = Math.floor((c.height - off) / TILE), all = ACROSS * ACROSS;
   if (w * h < all * 2) return null;
   const out = newCanvas(TILE * ACROSS, TILE * ACROSS), g = inkOf(out)!;
-  for (let i = 0; i < all; i++) { const at = Math.floor((i * w * h) / all); g.drawImage(c, (at % w) * TILE, Math.floor(at / w) * TILE, TILE, TILE, (i % ACROSS) * TILE, Math.floor(i / ACROSS) * TILE, TILE, TILE); }
+  for (let i = 0; i < all; i++) { const at = Math.floor((i * w * h) / all); g.drawImage(c, (at % w) * TILE + off, Math.floor(at / w) * TILE + off, TILE, TILE, (i % ACROSS) * TILE, Math.floor(i / ACROSS) * TILE, TILE, TILE); }
   return out;
 }
 /** The middle of each piece. Where two of them meet is an edge that the picture does not have, and it looks bad for no reason. */
@@ -108,16 +111,45 @@ function middles(c: Canvas | ImageBitmap) {
   for (let i = 0; i < ACROSS * ACROSS; i++) { const x = i % ACROSS, y = Math.floor(i / ACROSS); g.drawImage(c, x * TILE + 16, y * TILE + 16, inner, inner, x * inner, y * inner, inner, inner); }
   return seenOf(wavesAt(g, side, side));
 }
-/** What a WebP of each quality comes to, tried on pieces of the picture: how much alike it looks, and about how many bytes the whole has. */
-function webpTries(all: { c: Canvas; g: Ctx }) {
-  const some = pieces(all.c), c = some ?? all.c, { width, height } = c, before = some ? middles(some) : seenOf(wavesAt(all.g, width, height)), files = new Map<number, Promise<Uint8Array | null>>();
+/** All of a picture but its first few rows and columns. */
+function moved(c: Canvas, off: number): { c: Canvas; g: Ctx } {
+  const out = newCanvas(c.width - off, c.height - off), g = inkOf(out)!;
+  g.drawImage(c, -off, -off);
+  return { c: out, g };
+}
+/** A picture written as a WebP of each quality, or pieces of it if it is large: the files, how much alike they look, and about how many bytes the whole comes to. `off`: from which row and column on. */
+function tried(all: { c: Canvas; g: Ctx }, off = 0) {
+  const some = pieces(all.c, off), one = off && !some ? moved(all.c, off) : all, c = some ?? one.c, { width, height } = c;
+  const before = some ? middles(some) : seenOf(wavesAt(one.g, width, height)), files = new Map<number, Promise<Uint8Array | null>>();
   const file = (q: number) => { let f = files.get(q); if (!f) { f = webp(c, q / 100); files.set(q, f); } return f; };
   return {
-    look: async (q: number) => {
+    file,
+    look: async (q: number, lost = 0) => {
       const back = await createImageBitmap(new Blob([(await file(q)) as Uint8Array<ArrayBuffer>], { type: MIME.webp }));
-      try { return alike(before, some ? middles(back) : seenOf(wavesAt(drawn(back, width, height).g, width, height))); } finally { back.close(); }
+      try { return alike(before, some ? middles(back) : seenOf(wavesAt(drawn(back, width, height).g, width, height)), lost); } finally { back.close(); }
     },
     size: async (q: number) => ((await file(q))!.length * all.c.width * all.c.height) / (width * height),
+  };
+}
+/**
+ * What a WebP of each quality comes to. `steps` are those of a picture that is a WebP already (webp-read.ts): it has lost something, and would lose more each
+ * time it comes here. How much that was shows when it is written in the same steps once more, from its third row and column on: nothing falls into the blocks it
+ * has. What it loses now is added to that.
+ */
+async function webpTries(all: { c: Canvas; g: Ctx }, steps: number | null) {
+  // The colors of a WebP are always half as sharp as light: of one that was a WebP nothing more is lost by that.
+  const now = tried(all), lost = lostIn(all.c.width, all.c.height, onGray(all.g, all.c.width), !!steps);
+  let had = 0;
+  if (steps && Math.min(all.c.width, all.c.height) > 32) {
+    const again = tried(all, 2);
+    let low = 1, high = 98;
+    while (low < high) { const q = (low + high) >> 1; if ((stepsOf((await again.file(q))!) ?? 0) > steps) low = q + 1; else high = q; }
+    had = lossAt(await again.look(low, lost));
+  }
+  return {
+    /** Without `whole`, not more of what its colors lose is counted than a better quality can make up for. */
+    look: async (q: number, whole = true) => lookAt(had + lossAt(await now.look(q, steps ? 0 : whole ? lost : Math.min(lost, SEEN)))),
+    size: now.size,
   };
 }
 
@@ -151,8 +183,8 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
     // Its numbers are written anew, without ever becoming pixels: nothing is lost but what is left out.
     const j = readJpeg(file);
     if (j && small(j)) {
-      const segments = wish.keep ? j.segments : cleanSegments(j.segments, about.turn), size = about.turn > 4 ? { width: j.height, height: j.width } : j, all = { width: j.width, height: j.height, waves: wavesIn(j.parts), segments };
-      const lossy = exact || wish.most ? null : as(jpegAt(all, qualityFor(all.waves, wish.look)), size, wish.look);
+      const segments = wish.keep ? j.segments : cleanSegments(j.segments, about.turn), size = about.turn > 4 ? { width: j.height, height: j.width } : j, all: Whole = { width: j.width, height: j.height, segments, ...(exact ? { waves: [], lost: 0 } : softer(j.width, j.height, wavesIn(j.parts))) };
+      const quality = exact || wish.most ? null : qualityLeft(j.parts, all, wish.look), lossy = quality && as(jpegAt(all, quality), size, wish.look);
       if (lossy && lossy.data.length < file.length * 0.8) return lossy;
       // Nothing is ever written in half as many bytes without losing any of it.
       if (!wish.most || wish.most > file.length / 2) {
@@ -162,7 +194,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
       }
       const fits = jpegWithin(all, wish.most, WORST);
       if (fits) return as(fits.data, size, fits.look);
-      k = Math.sqrt(wish.most / sizeAt(all.waves, qualityFor(all.waves, WELL)));
+      k = Math.sqrt(wish.most / sizeAt(all.waves, qualityFor(all, WELL)));
     }
   }
   if (from === 'png' && to === 'png') {
@@ -181,12 +213,13 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
   k = Math.min(k, wished);
   /** The most pixels that fit, and the fewest that do not. */
   let fits: Pressed | null = null, over = Infinity;
+  const steps = to === 'webp' && from === 'webp' ? stepsOf(file) : null;
   for (let turn = 0; turn < 8; turn++) {
     const size = { width: Math.max(1, Math.round(p.width * k)), height: Math.max(1, Math.round(p.height * k)) }, shrunk = k < wished, on = drawn(p, size.width, size.height, to === 'jpg' ? wish.ground : undefined);
-    let made = await pixelsAs(to, on, wish, shrunk ? WELL : WORST);
+    let made = await pixelsAs(to, on, wish, shrunk ? WELL : WORST, k === 1 ? steps : null);
     if (made && 'data' in made) made.data = withNotes(made.data, notes);
     if (!made) { if (from === 'webp' && k === 1 && !wish.most) return leave('kind', whole); throw new Refused('This browser cannot write WebP. Pick JPG or PNG instead.'); }
-    if (!wish.most && (from === to || (from === 'gif' && !wish.as)) && 'data' in made && made.data.length >= tidy().length) {
+    if (!wish.most && (from === to || (from === 'gif' && !wish.as)) && 'data' in made && made.data.length >= tidy().length * (steps ? WORTH : 1)) {
       // No smaller than it was: then rather the file itself, or, with fewer pixels, one that is pressed further.
       if (k === 1) return leave('small', whole);
       const less = await pixelsAs(to, on, { ...wish, most: tidy().length * 0.95 }, WORST);
@@ -222,7 +255,9 @@ async function bestOfAll(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () 
       // How much of the picture there is: beyond a point nobody sees more, and there the smaller file is worth more.
       const shows = (p: Pressed) => (wish.most ? p.width * p.height * (Math.min(p.look, ENOUGH - 5) - 30) : 1);
       const more = best ? shows(made) / shows(best) : Infinity;
-      if (!best || more > 1.05 || (more > 0.95 && made.data.length < best.data.length)) best = { ...made, photo: undefined };
+      // Colors in fine lines are more than some kinds can keep.
+      const bad = (p: Pressed) => !wish.most && p.look < wish.look - 3;
+      if (!best || (bad(best) === bad(made) ? more > 1.05 || (more > 0.95 && made.data.length < best.data.length) : bad(best))) best = { ...made, photo: undefined };
     } catch (e) { if (!(e instanceof Refused)) throw e; why ??= e; }
   }
   if (!best) throw why;
@@ -239,22 +274,22 @@ function seeThrough(p: ImageBitmap): boolean {
 
 interface Made { data: Uint8Array; look: number; photo?: number }
 /** Pixels as a file of a kind, or how large it would be when it does not fit without looking worse than `worst`. Null when the browser cannot write it. */
-async function pixelsAs(to: Format, { c, g }: { c: Canvas; g: Ctx }, wish: Wish, worst: number): Promise<Made | { size: number } | null> {
+async function pixelsAs(to: Format, { c, g }: { c: Canvas; g: Ctx }, wish: Wish, worst: number, steps: number | null = null): Promise<Made | { size: number } | null> {
   const { width, height } = c;
   if (to === 'png') return pngOf({ width, height, data: g.getImageData(0, 0, width, height).data }, [], wish, worst);
   if (to === 'jpg') {
-    const strip = (y: number, rows: number) => g.getImageData(0, y, width, rows).data, all = { width, height, segments: [], waves: wavesOf(width, height, wish.look >= 100 && !wish.most || sharp(width, height, strip), strip) };
-    if (!wish.most) return { data: jpegAt(all, wish.look >= 100 ? TOP : qualityFor(all.waves, wish.look)), look: Math.min(wish.look, TOP) };
-    const best = qualityFor(all.waves, ENOUGH), enough = sizeAt(all.waves, best) < wish.most && jpegAt(all, best);
-    return enough && enough.length <= wish.most ? { data: enough, look: ENOUGH } : jpegWithin(all, wish.most, worst) ?? { size: sizeAt(all.waves, qualityFor(all.waves, worst)) };
+    const all = wholeOf(width, height, (y, rows) => g.getImageData(0, y, width, rows).data, wish.look >= 100 && !wish.most);
+    if (!wish.most) return { data: jpegAt(all, wish.look >= 100 ? TOP : qualityFor(all, wish.look)), look: Math.min(wish.look, TOP) };
+    const best = qualityFor(all, ENOUGH), enough = sizeAt(all.waves, best) < wish.most && jpegAt(all, best);
+    return enough && enough.length <= wish.most ? { data: enough, look: ENOUGH } : jpegWithin(all, wish.most, worst) ?? { size: sizeAt(all.waves, qualityFor(all, worst)) };
   }
   const whole = async (): Promise<Made | null> => { const data = await webp(c, 1); return data && { data, look: nothingLost(data) ? 100 : 97 }; };
   if (!wish.most && wish.look >= 100) return whole();
   const dot = newCanvas(1, 1);
   if (!inkOf(dot) || !(await webp(dot, 0.5))) return null;
-  const { look, size } = webpTries({ c, g }), at = async (q: number) => (await webp(c, q / 100))!, { most } = wish;
+  const { look, size } = await webpTries({ c, g }, steps), at = async (q: number) => (await webp(c, q / 100))!, { most } = wish;
   let low = 30, high = 98;
-  while (low < high) { const q = (low + high) >> 1; if ((await look(q)) < (most ? ENOUGH : wish.look)) low = q + 1; else high = q; }
+  while (low < high) { const q = (low + high) >> 1; if ((await look(q, false)) < (most ? ENOUGH : wish.look)) low = q + 1; else high = q; }
   if (!most) {
     // Drawings are often as small with nothing lost. And fine lines in strong colors cannot be kept in any other way.
     const like = await look(low);
@@ -265,7 +300,7 @@ async function pixelsAs(to: Format, { c, g }: { c: Canvas; g: Ctx }, wish: Wish,
   for (let turn = 0; turn < 4 && top >= 30; turn++) {
     low = 29; high = top;
     while (low < high) { const q = (low + high + 1) >> 1; if ((await size(q)) * rate <= most) low = q; else high = q - 1; }
-    if (low < 30 || (await look(low)) < worst) break;
+    if (low < 30 || (await look(low, false)) < worst) break;
     const data = await at(low);
     rate = (data.length / (await size(low))) * 1.002;
     if (data.length <= most) { best = { data, look: await look(low) }; break; }
@@ -273,7 +308,7 @@ async function pixelsAs(to: Format, { c, g }: { c: Canvas; g: Ctx }, wish: Wish,
   }
   if (best) { const all = (await size(100)) <= best.data.length * 1.2 && (await whole()); return all && all.data.length <= Math.min(best.data.length * 1.1, most) ? all : best; }
   low = 30; high = 98;
-  while (low < high) { const q = (low + high) >> 1; if ((await look(q)) < worst) low = q + 1; else high = q; }
+  while (low < high) { const q = (low + high) >> 1; if ((await look(q, false)) < worst) low = q + 1; else high = q; }
   return { size: Math.max((await size(low)) * rate, most * 1.05) };
 }
 
@@ -300,6 +335,6 @@ async function pngOf(p: Pixels, keep: Parameters<typeof writePng>[1], { look, mo
 /** How large a photo would be as a JPG. Nothing for pictures that can be seen through. */
 function photoSize({ width, height, data }: Pixels, look: number): number | undefined {
   for (let i = 3; i < data.length; i += 4) if (data[i] < 255) return undefined;
-  const waves = wavesOf(width, height, false, (y, rows) => data.subarray(y * width * 4, (y + rows) * width * 4));
-  return sizeAt(waves, qualityFor(waves, look));
+  const all = wholeOf(width, height, (y, rows) => data.subarray(y * width * 4, (y + rows) * width * 4));
+  return sizeAt(all.waves, qualityFor(all, look));
 }

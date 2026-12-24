@@ -1,4 +1,4 @@
-import { alike, seenOf, type Seen } from './alike';
+import { alike, lostOf, seenOf, type Seen } from './alike';
 import { bitsOf, numbersOf, stepsAt, wavesOf, writeJpeg, type Waves } from './jpeg-write';
 import { countOf, fewer } from './colors';
 import type { Part, Segment } from './jpeg-read';
@@ -18,11 +18,13 @@ export const someOf = (all: Waves[], most = 4000): Waves[] => all.map((w) => {
 export const wavesIn = (parts: Part[]): Waves[] => parts.map(({ q, steps, ...rest }) => ({ ...rest, raw: q, worth: Float32Array.from(steps) }));
 
 export const LEAST = 15, MOST = 97;
+/** A picture that becomes a JPG. `lost`: what is gone of its colors, besides what the quality takes. */
+export interface Whole { width: number; height: number; waves: Waves[]; lost: number; segments: Segment[] }
 /** The lowest quality at which a picture still looks this much alike. */
-export function qualityFor(all: Waves[], look: number): number {
-  const few = someOf(all), before = seenOf(few);
+export function qualityFor({ waves, lost }: Pick<Whole, 'waves' | 'lost'>, look: number): number {
+  const few = someOf(waves), before = seenOf(few);
   let low = LEAST, high = MOST;
-  while (low < high) { const q = (low + high) >> 1; if (alike(before, seenOf(wavesIn(numbersOf(few, stepsAt(q))))) < look) low = q + 1; else high = q; }
+  while (low < high) { const q = (low + high) >> 1; if (alike(before, seenOf(wavesIn(numbersOf(few, stepsAt(q)))), lost) < look) low = q + 1; else high = q; }
   return low;
 }
 
@@ -31,32 +33,30 @@ export function sizeAt(all: Waves[], quality: number): number {
   const few = someOf(all);
   return Math.round((bitsOf(numbersOf(few, stepsAt(quality))) * all[0].raw.length) / few[0].raw.length / 8);
 }
+
+/** Some rows of a picture. They come in strips, so that a large photo is never there twice. */
+export type Strip = (y: number, rows: number) => Uint8Array | Uint8ClampedArray;
 /**
- * Whether the colors have to be as sharp as light. In a photo nobody sees that they are not, and it costs a tenth to a third more. But text and
- * lines in a color of their own on a plain ground get a colored seam.
+ * What a picture would lose if its colors were half as sharp as light, by strips of it spread evenly. `before`: they are already, and this is about what they
+ * lost by it. Halving them once more would take this much again and a third: that is so in 332 pictures, give or take a third.
  */
-export function sharp(width: number, height: number, strip: (y: number, rows: number) => Uint8Array | Uint8ClampedArray): boolean {
-  let edges = 0, color = 0, light = 0, many = 0;
-  for (let y = 0; y + 2 <= height; y += 2 * Math.max(1, Math.floor(height / 400))) {
-    const p = strip(y, 2), row = width * 4;
-    for (let x = 0; x + 8 <= row; x += 8) {
-      // Four pixels that will share one color: how far they are from it.
-      let r = 0, g = 0, b = 0, rr = 0, gg = 0, bb = 0;
-      for (const at of [x, x + 4, x + row, x + row + 4]) { const l = 0.299 * p[at] + 0.587 * p[at + 1] + 0.114 * p[at + 2], u = 0.564 * (p[at + 2] - l), v = 0.713 * (p[at] - l); r += l; g += u; b += v; rr += l * l; gg += u * u; bb += v * v; }
-      const off = (gg + bb) / 4 - (g * g + b * b) / 16;
-      if (off > 400) edges++;
-      color += off; light += rr / 4 - (r * r) / 16; many++;
-    }
-  }
-  return edges > many * 0.001 && color < light * 0.06;
+export function lostIn(width: number, height: number, strip: Strip, before = false): number {
+  const tall = before ? 16 : 8, all = Math.floor(height / tall), n = Math.ceil(5000 / Math.ceil(width / tall)), some = n < all;
+  return lostOf(wavesOf(width, some ? n * tall : height, !before, (y, rows) => strip(some ? Math.floor((y / tall / n) * all) * tall : y, rows)).slice(1)) * (before ? 0.75 : 1);
+}
+/** From here on the colors stay as sharp as light. That takes a tenth to a third more in a photo, but where so much would be lost it is still less than what else it takes to look as good. */
+export const SEEN = 270;
+/** Pixels as waves, to become a JPG. With `fine` nothing at all may be lost. */
+export function wholeOf(width: number, height: number, strip: Strip, fine = false): Whole {
+  const lost = fine ? 0 : lostIn(width, height, strip), sharp = fine || lost > SEEN;
+  return { width, height, segments: [], waves: wavesOf(width, height, sharp, strip), lost: sharp ? 0 : lost };
 }
 
-interface Whole { width: number; height: number; waves: Waves[]; segments: Segment[] }
-export const jpegAt = ({ width, height, waves, segments }: Whole, quality: number) => writeJpeg({ width, height, segments, parts: numbersOf(waves, stepsAt(quality)) });
+export const jpegAt = ({ width, height, waves, segments }: Omit<Whole, 'lost'>, quality: number) => writeJpeg({ width, height, segments, parts: numbersOf(waves, stepsAt(quality)) });
 
 /** The best JPG of at most `most` bytes, or null when it would look worse than `look`. */
 export function jpegWithin(all: Whole, most: number, look: number): { data: Uint8Array; look: number } | null {
-  const few = someOf(all.waves), floor = qualityFor(all.waves, look), known = new Map<number, number>();
+  const few = someOf(all.waves), floor = qualityFor(all, look), known = new Map<number, number>();
   const guess = (q: number) => { let s = known.get(q); if (s === undefined) { s = bitsOf(numbersOf(few, stepsAt(q))); known.set(q, s); } return s; };
   // How much larger the whole is than a few blocks: a first guess, and then what it turned out to be.
   let rate = all.waves[0].raw.length / few[0].raw.length / 8, best: { data: Uint8Array; quality: number } | null = null, top = MOST;
@@ -70,7 +70,7 @@ export function jpegWithin(all: Whole, most: number, look: number): { data: Uint
     rate = (data.length / guess(q)) * 1.002;
     if (data.length <= most) { best = { data, quality: q }; if (q === top) break; } else { top = q - 1; if (top < floor) break; }
   }
-  return best && { data: best.data, look: alike(seenOf(few), seenOf(wavesIn(numbersOf(few, stepsAt(best.quality))))) };
+  return best && { data: best.data, look: alike(seenOf(few), seenOf(wavesIn(numbersOf(few, stepsAt(best.quality)))), all.lost) };
 }
 
 /* ---------- pictures with few colors ---------- */
@@ -95,15 +95,19 @@ const painted = ({ width, height }: Pixels, index: Uint8Array, colors: Uint8Arra
 
 /** With few colors a picture looks better than the measure says, by about so much. */
 const KINDER = 5;
+/** What is lost from its original, for each point that is lost now, when a picture has been brought down to few colors before: on 28 pictures 1.1 to 1.7. */
+const BEFORE = 1.35;
 /**
  * At most 256 colors, or as few as make the smallest file while it still looks this much alike. Null when even 256 are not enough.
  * With `most` bytes to keep to, as many as fit.
  */
 export async function fewColors(pixels: Pixels, look: number, most = 0): Promise<{ rows: Rows[]; colors: number; look: number; size: number } | null> {
-  const count = countOf(pixels), part = bandsOf(pixels), before = onGray(part);
+  const count = countOf(pixels), part = bandsOf(pixels), before = onGray(part), had = count.color.length;
+  // Exactly 256, 128, 64 colors in a list: nobody draws that. It was made here, or in a program like this one.
+  const again = pixels.listed && had >= 8 && had <= 256 && !(had & (had - 1)) ? BEFORE : 1;
   let best: { made: ReturnType<typeof fewer>; look: number; size: number } | null = null;
   for (let many = 256; many >= 8; many /= 2) {
-    const made = fewer(pixels, count, many), index = made.drawn(part), now = count.color.length <= many ? 100 : alike(before, onGray(painted(part, index, made.colors))) + KINDER;
+    const made = fewer(pixels, count, many), index = made.drawn(part), now = had <= many ? 100 : 96 - (96 - alike(before, onGray(painted(part, index, made.colors)))) * again + KINDER;
     if (now < look) break;
     const size = ((await bestOf(rowsOf(part, index, made.colors))).size * pixels.height) / part.height;
     if (!best || size < best.size * 0.97) best = { made, look: now, size };
