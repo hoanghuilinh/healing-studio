@@ -13,6 +13,8 @@
 //   public/og/app-icon-tool.jpg              1200x630 share card for the app icon maker
 //   public/tools/image-effects.webp          1600x900 picture of image effects (`npm run images -- image-effects`)
 //   public/og/image-effects-tool.jpg         1200x630 share card for image effects
+//   public/tools/image-compressor.webp       1600x900 its sample before and after (`npm run images -- image-compressor`)
+//   public/og/image-compressor-tool.jpg      1200x630 share card for the image compressor
 //   public/tools/image-palette.webp          1600x900 sample picture and its palette (`npm run images -- image-palette`)
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
@@ -394,6 +396,39 @@ if (!only.length || only.includes('tools') || only.includes('image-effects')) {
   const b64 = await made();
   await cut(b64, 1600, 900, 'image/webp', 'public/tools/image-effects.webp');
   await cut(b64, 1200, 630, 'image/jpeg', 'public/og/image-effects-tool.jpg');
+  await ctx.close();
+}
+
+// Image compressor: its sample as it came and as it is now, the edge between them, and how large each of them is.
+if (!only.length || only.includes('tools') || only.includes('image-compressor')) {
+  const { ctx, shot } = await toolPage();
+  await shot.goto(`${BASE}/tools/image-compressor`);
+  await shot.getByRole('button', { name: 'Try it with a sample' }).click();
+  await shot.getByRole('status').filter({ hasText: 'smaller' }).waitFor();
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/image-compressor.webp'], [1200, 630, 'image/jpeg', 'public/og/image-compressor-tool.jpg']]) {
+    const out = await shot.evaluate(async ([ww, hh, tt]) => {
+      const pictures = await Promise.all(['As it came', 'As it is now'].map(async (alt) => { const i = new Image(); i.src = document.querySelector(`img[alt="${alt}"]`).src; await i.decode(); return i; }));
+      const sizes = [...document.querySelectorAll('[aria-label=Canvas] span[aria-hidden]')].map((s) => /[\d.]+ [KM]B/.exec(s.textContent)?.[0]).filter(Boolean).slice(0, 2);
+      const c = document.createElement('canvas'); c.width = ww; c.height = hh;
+      const g = c.getContext('2d'), k = Math.max(ww / pictures[0].width, hh / pictures[0].height), one = ww / 1600;
+      await document.fonts.ready;
+      pictures.forEach((p, i) => { g.save(); g.beginPath(); g.rect(i ? ww / 2 : 0, 0, ww / 2, hh); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(p, (ww - p.width * k) / 2, (hh - p.height * k) / 2, p.width * k, p.height * k); g.restore(); });
+      g.fillStyle = '#2F5BFF'; g.fillRect(ww / 2 - 4 * one, 0, 8 * one, hh);
+      g.beginPath(); g.arc(ww / 2, hh / 2, 62 * one, 0, 7); g.fill();
+      const swap = new Image(), symbol = document.getElementById('i-swap');
+      swap.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="180" height="180" color="#fff">${symbol.innerHTML}</svg>`)}`;
+      await swap.decode();
+      g.drawImage(swap, ww / 2 - 34 * one, hh / 2 - 34 * one, 68 * one, 68 * one);
+      g.font = `600 ${76 * one}px ${getComputedStyle(document.body).fontFamily}`; g.textBaseline = 'middle';
+      sizes.forEach((words, i) => {
+        const wide = g.measureText(words).width + 84 * one, high = 132 * one, x = i ? ww - wide - 56 * one : 56 * one, y = hh - high - 56 * one;
+        g.fillStyle = '#17141F'; g.beginPath(); g.roundRect(x, y, wide, high, high / 2); g.fill();
+        g.fillStyle = '#fff'; g.fillText(words, x + 42 * one, y + high / 2 + 4 * one);
+      });
+      return c.toDataURL(tt, 0.86).split(',')[1];
+    }, [w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
+  }
   await ctx.close();
 }
 

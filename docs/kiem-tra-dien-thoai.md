@@ -38,6 +38,10 @@ Mở https://healingstudio.vercel.app trên điện thoại. Bản deploy 24/12 
 23. **Chữ lớn:** đặt cỡ chữ của trình duyệt lớn hơn (iPhone: nút AA trên thanh địa chỉ). Không chữ nào bị cắt, hàng nút dưới đáy còn đủ.
 24. **Link:** ở Shadows, bấm hình dấu trang, Copy link, dán vào Ghi chú rồi mở: ra đúng cài đặt.
 
+## D. Nén ảnh: `/tools/image-compressor` (*)
+
+25. (*) **Image compressor:** bấm Choose pictures, chọn năm ảnh trong Photos. Mỗi ảnh hiện cỡ trước và sau; kéo vạch xanh giữa ảnh bằng ngón tay, bấm vào ảnh để xem ở 100%. Tab Hidden nói nơi và ngày chụp. Bấm nút chia sẻ, Save Image: năm ảnh vào Photos, không bị xoay. Thử thêm một ảnh thật lớn (48 MP nếu máy có).
+
 ## Kết quả
 
 | Ngày | Máy | Trình duyệt | Lỗi (số mục) | Ghi chú |

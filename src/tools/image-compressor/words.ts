@@ -1,0 +1,54 @@
+import { SVG_TYPE, typeOf } from '@/lib/drop';
+import type { Fact, Kind } from './about';
+import type { Result, Shown } from './bench';
+import type { How } from './settings';
+
+/** What a file says beside its picture, in the words of the person it belongs to. */
+export const FACTS: Record<Kind, string> = {
+  place: 'Where it was taken',
+  date: 'When',
+  camera: 'Camera',
+  person: 'By',
+  program: 'Made with',
+  origin: 'A note on where it comes from',
+  edits: 'A list of what was changed',
+  small: 'A small copy, which can show what was cut off since',
+  film: 'A short film behind the picture',
+  light: 'A second picture, for bright HDR screens',
+};
+/** These two go in any case: they are no part of the picture, and take more room than it. */
+export const GOES = (f: Fact) => f.kind === 'film' || f.kind === 'light';
+
+/** How a picture turned out, in one line. */
+export function resultText({ left, look, mime, photo, shrunk, but, width, height }: Result, how: How, file: File): string {
+  if (left === 'moves') return 'It moves, so its pictures stay as they are.';
+  if (left === 'kind') return mime === 'image/webp' ? 'Safari cannot write WebP. Save it as JPG or PNG to make it smaller.' : 'Browsers cannot write this kind of file. Save it as WebP, JPG or PNG to make it smaller.';
+  if (left === 'deep') return 'It has 16 bits for each color, and lossless keeps them. Pick “Looks the same” to make it smaller.';
+  if (left) return 'It is as small as it gets this way.';
+  const made = shrunk ? `Made ${width}×${height} to fit. ` : but === 'sized' ? `Made ${width}×${height}. ` : typeOf(file) === SVG_TYPE ? `Drawn at ${width}×${height}. ` : '';
+  if (photo) return `${made}${shrunk ? 'A JPG keeps more of it.' : 'As a JPG it would be far smaller.'}`;
+  if (look >= 100) return but === 'round' ? `${made}Nothing is lost, but browsers round the colors of what is half see-through.` : made ? `${made}Nothing else is lost.` : 'Not one pixel has changed.';
+  if (how === 'exact') return 'A JPG always loses a little. PNG and WebP can keep every pixel.';
+  return made + (look >= 77 ? 'Side by side at 100%, you cannot tell them apart.' : look >= 67 ? 'Hard to notice without the original beside it.' : look >= 55 ? 'Up close, it shows.' : 'It shows.');
+}
+
+const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'image/heic': 'heic' };
+/** The name a picture is saved under: its own, as it goes where the old one was. */
+export function nameOf(file: File, mime: string): string {
+  const [, base, ext = ''] = /^(.*?)(?:\.([^.]*))?$/.exec(file.name)!, is = EXT[mime] ?? 'png', same = ext.toLowerCase().replace(/^(jpeg|jfif|jpe)$/, 'jpg') === is;
+  return `${base || 'picture'}.${same ? ext : is}`;
+}
+/** Pictures from two folders can have one name. */
+export function namesOf(all: { file: File; mime: string }[]): string[] {
+  const used = new Set<string>();
+  return all.map(({ file, mime }) => {
+    const name = nameOf(file, mime), dot = name.lastIndexOf('.');
+    let now = name;
+    for (let n = 2; used.has(now.toLowerCase()); n++) now = `${name.slice(0, dot)} ${n}${name.slice(dot)}`;
+    used.add(now.toLowerCase());
+    return now;
+  });
+}
+
+/** What all of them came to. */
+export const sumOf = (all: Shown[]) => all.reduce((s, p) => ({ before: s.before + p.file.size, after: s.after + (p.done?.blob.size ?? p.file.size) }), { before: 0, after: 0 });

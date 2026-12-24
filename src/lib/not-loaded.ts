@@ -12,7 +12,7 @@ export function whyFailed(e: unknown, otherwise: string, offline = 'You are offl
 }
 
 /** Waits this long, or until the network is back. */
-const pause = (ms: number) => new Promise<void>((done) => {
+export const pause = (ms: number) => new Promise<void>((done) => {
   const go = () => { clearTimeout(timer); removeEventListener('online', go); done(); };
   const timer = setTimeout(go, ms);
   addEventListener('online', go);

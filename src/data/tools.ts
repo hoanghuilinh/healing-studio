@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shape' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'qr-code' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-compressor' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shape' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'qr-code' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -46,6 +46,9 @@ export const TOOLS: ToolCard[] = [
   { slug: 'image-effects', group: 'pictures', name: 'Image effects', href: '/tools/image-effects', image: '/tools/image-effects.webp', cta: 'Open image effects',
     find: 'filter photo duotone halftone noise dither',
     text: 'Duotone, gradient map, halftone, grain and color split on your own pictures. Export PNG, JPG or WebP.' },
+  { slug: 'image-compressor', group: 'pictures', name: 'Image compressor', href: '/tools/image-compressor', image: '/tools/image-compressor.webp', cta: 'Open the image compressor',
+    find: 'compress reduce size smaller shrink optimize kb mb jpg jpeg png webp avif heic svg convert converter resize exif metadata gps remove bulk photo lossless',
+    text: 'Each picture as small as it gets before you would see it. JPG, PNG and WebP, many at once, down to a file size if you need one.' },
   { slug: 'image-palette', group: 'colour', name: 'Image palette', href: '/tools/image-palette', image: '/tools/image-palette.webp', cta: 'Open the image palette',
     find: 'extract photo picker swatches tailwind theme',
     text: 'The colors of any picture as CSS, a Tailwind theme, design tokens or a gradient. Drag a ring to take another color.' },

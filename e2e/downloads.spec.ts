@@ -3,9 +3,10 @@ import { expect, test } from '@playwright/test';
 import { refusals } from './errors';
 
 // Every format of every tool that saves one file: it opens, and it is what its name says.
-// (ZIPs are opened in the tests of App icon, Wallpapers and Design kit; videos and GIFs in Showcase video.)
+// (ZIPs are opened in the tests of App icon, Image compressor, Wallpapers and Design kit; videos and GIFs in Showcase video.)
 const TOOLS: { tool: string; group?: string; size?: [number, number]; picture?: boolean; formats: string[] }[] = [
   { tool: 'image-effects', size: [1600, 1000], formats: ['PNG', 'JPG', 'WebP'] },
+  { tool: 'image-compressor', group: 'Save as', picture: true, formats: ['JPG', 'PNG', 'WebP'] },
   { tool: 'mockup', size: [2000, 1500], formats: ['PNG', 'JPG', 'WebP'] },
   { tool: 'screenshot', size: [1600, 1200], picture: true, formats: ['PNG', 'JPG', 'WebP'] },
   { tool: 'logo-grid', formats: ['SVG', 'PNG'] },
@@ -33,6 +34,8 @@ test('downloads: WebP is not offered where the browser cannot make it', async ({
     await page.goto(`/tools/${tool}`);
     await expect(page.getByRole('group', { name: 'Format', exact: true }).getByRole('button'), tool).toHaveText(['PNG', 'JPG']);
   }
+  await page.goto('/tools/image-compressor');
+  await expect(page.getByRole('group', { name: 'Save as', exact: true }).getByRole('button')).toHaveText(['Same', 'Best', 'JPG', 'PNG']);
 });
 
 for (const { tool, group = 'Format', size, picture, formats } of TOOLS) {

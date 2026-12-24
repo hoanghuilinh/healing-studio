@@ -8,7 +8,7 @@ function control(page: Page, tool: string) {
     const box = main.getByRole('checkbox', { name: 'Keep my color' });
     return { read: async () => String(await box.isChecked()), change: () => box.click() };
   }
-  if (tool === 'image-palette') {
+  if (tool === 'image-palette' || tool === 'image-compressor') {
     const chips = main.locator('button[aria-pressed]');
     // evaluateAll does not wait for the tool to be there, the way a click does.
     return { read: async () => { await chips.first().waitFor({ state: 'attached' }); return (await chips.evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed')))).join(); }, change: () => main.locator('button[aria-pressed=false]:visible').first().click() };
@@ -18,7 +18,7 @@ function control(page: Page, tool: string) {
   return { read: () => slider.inputValue(), change: async () => { await slider.focus(); await page.keyboard.press(Number(await slider.inputValue()) > 0.5 ? 'Home' : 'End'); } };
 }
 
-const TOOLS = ['app-icon', 'color-converter', 'color-scale', 'contrast-checker', 'css-gradient', 'design-kit', 'easing', 'glass', 'image-effects', 'image-palette', 'loader', 'logo-grid', 'logo-intro', 'mockup', 'pattern', 'qr-code', 'screenshot', 'shadow', 'shape', 'shimmer', 'showcase-video', 'type-scale', 'ui-sounds', 'wallpaper'];
+const TOOLS = ['app-icon', 'color-converter', 'color-scale', 'contrast-checker', 'css-gradient', 'design-kit', 'easing', 'glass', 'image-compressor', 'image-effects', 'image-palette', 'loader', 'logo-grid', 'logo-intro', 'mockup', 'pattern', 'qr-code', 'screenshot', 'shadow', 'shape', 'shimmer', 'showcase-video', 'type-scale', 'ui-sounds', 'wallpaper'];
 
 for (const tool of TOOLS) {
   test(`undo and redo: ${tool}, with the buttons and the keys`, async ({ page }) => {
@@ -41,7 +41,7 @@ for (const tool of TOOLS) {
   });
 }
 
-for (const tool of ['color-converter', 'color-scale', 'contrast-checker', 'css-gradient', 'easing', 'glass', 'loader', 'pattern', 'qr-code', 'shadow', 'shape', 'shimmer', 'type-scale', 'ui-sounds']) {
+for (const tool of ['color-converter', 'color-scale', 'contrast-checker', 'css-gradient', 'easing', 'glass', 'image-compressor', 'loader', 'pattern', 'qr-code', 'shadow', 'shape', 'shimmer', 'type-scale', 'ui-sounds']) {
   test(`share link: ${tool} opens as it was sent; a broken link does no harm`, async ({ page, browser, browserName }) => {
     test.skip(browserName !== 'chromium', 'Reading the clipboard is for Chromium only');
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
