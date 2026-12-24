@@ -1,5 +1,6 @@
-// HEIC files made here, box by box, as a phone makes them: squares of a picture that were each coded like a frame of a film, put together, turned, mirrored and cut
+// HEIC and AVIF files made here, box by box, as a phone makes them: squares of a picture that were each coded like a frame of a film, put together, turned, mirrored and cut
 // as a test asks for it.
+import type { Page } from '@playwright/test';
 
 export interface Square { kind: 'hvc1' | 'av01'; setup: Uint8Array; data: Uint8Array; width: number; height: number }
 export interface Wanted {
@@ -10,6 +11,10 @@ export interface Wanted {
   /** What the colors are, by their numbers. */
   nclx?: [primaries: number, transfer: number, matrix: number, full: boolean];
   exif?: Uint8Array;
+  /** What programs wrote about it. */
+  xmp?: string;
+  /** What stands first in the file. A phone writes its notes there, before the picture. */
+  brand?: 'heic' | 'avif';
   /** How much there is to see of each pixel, and whether the colors are held times that. */
   alpha?: Square[]; times?: boolean;
   /** A second picture, as an iPhone adds it for bright screens. */
@@ -54,15 +59,20 @@ const n2 = (n: number) => [(n >> 8) & 255, n & 255], n4 = (n: number) => [(n >>>
 const box = (type: string, ...parts: (Uint8Array | number[])[]) => { const inside = joined(parts); return joined([n4(inside.length + 8), letters(type), inside]); };
 const full = (type: string, version: number, flags: number, ...parts: (Uint8Array | number[])[]) => box(type, [version, flags >> 16, (flags >> 8) & 255, flags & 255], ...parts);
 
-export function heifFile({ width, height, columns, tiles, steps = [], icc, nclx, exif, alpha, times, light, idat = true }: Wanted): Buffer {
+export function heifFile({ width, height, columns, tiles, steps = [], icc, nclx, exif, alpha, times, light, xmp, brand = 'heic', idat = true }: Wanted): Buffer {
   const props: Uint8Array[] = [], kept = new Map<string, number>();
   const prop = (b: Uint8Array) => { const key = String.fromCharCode(...b); let at = kept.get(key); if (!at) { props.push(b); at = props.length; kept.set(key, at); } return at; };
-  const setup = (t: Square) => prop(box(t.kind === 'av01' ? 'av1C' : 'hvcC', t.setup)), size = (w: number, h: number) => prop(full('ispe', 0, 0, n4(w), n4(h)));
-  const items: { id: number; kind: string; data: Uint8Array; props: number[]; inside?: boolean }[] = [], ways: [string, number, number[]][] = [];
+  const setup = (t: Square) => prop(box(t.kind === 'av01' ? 'av1C' : 'hvcC', t.setup)), size = (w: number, h: number) => [prop(full('ispe', 0, 0, n4(w), n4(h))), prop(full('pixi', 0, 0, [3, 8, 8, 8]))];
+  const items: { id: number; kind: string; is?: string; data: Uint8Array; props: number[]; inside?: boolean }[] = [], ways: [string, number, number[]][] = [];
+  // As on an iPhone: the notes come before the picture, and those of the second picture before those of the photo itself.
+  const written = (id: number, text: string, of: number) => { items.push({ id, kind: 'mime', is: 'application/rdf+xml', data: new TextEncoder().encode(text), props: [] }); ways.push(['cdsc', id, [of]]); };
+  if (exif) { items.push({ id: 300, kind: 'Exif', data: joined([n4(6), letters('Exif\0\0'), exif]), props: [] }); ways.push(['cdsc', 300, [100]]); }
+  if (light) written(302, '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:Description HDRGainMapVersion="131072" xmp:CreatorTool="The second picture"/></x:xmpmeta>', 400);
+  if (xmp) written(301, xmp, 100);
   const put = (all: Square[], first: number, more: number[]) => {
-    const own = all.map((t, i) => ({ id: first + 1 + i, kind: t.kind, data: t.data, props: [setup(t), size(t.width, t.height)] }));
-    if (all.length === 1 && columns === 1) { items.push({ ...own[0], id: first, props: [setup(all[0]), size(width, height), ...more] }); return; }
-    items.push(...own, { id: first, kind: 'grid', data: joined([[0, 0, all.length / columns - 1, columns - 1], n2(width), n2(height)]), props: [size(width, height), ...more], inside: idat });
+    const own = all.map((t, i) => ({ id: first + 1 + i, kind: t.kind, data: t.data, props: [setup(t), ...size(t.width, t.height)] }));
+    if (all.length === 1 && columns === 1) { items.push({ ...own[0], id: first, props: [setup(all[0]), ...size(width, height), ...more] }); return; }
+    items.push(...own, { id: first, kind: 'grid', data: joined([[0, 0, all.length / columns - 1, columns - 1], n2(width), n2(height)]), props: [...size(width, height), ...more], inside: idat });
     ways.push(['dimg', first, own.map((o) => o.id)]);
   };
   const more = [
@@ -76,23 +86,31 @@ export function heifFile({ width, height, columns, tiles, steps = [], icc, nclx,
   put(tiles, 100, more);
   if (alpha) { put(alpha, 200, [prop(full('auxC', 0, 0, letters('urn:mpeg:mpegB:cicp:systems:auxiliary:alpha\0')))]); ways.push(['auxl', 200, [100]]); if (times) ways.push(['prem', 100, [200]]); }
   if (light) { put(light, 400, [prop(full('auxC', 0, 0, letters('urn:com:apple:photo:2020:aux:hdrgainmap\0')))]); ways.push(['auxl', 400, [100]]); }
-  if (exif) { items.push({ id: 300, kind: 'Exif', data: joined([[0, 0, 0, 0], exif]), props: [] }); ways.push(['cdsc', 300, [100]]); }
 
-  const inside = joined(items.filter((i) => i.inside).map((i) => i.data));
+  const inside = joined(items.filter((i) => i.inside).map((i) => i.data)), told = items.filter((i) => i.props.length).sort((a, b) => a.id - b.id);
   const build = (start: number) => {
     let near = 0, far = start;
     const places = items.map((i) => { const at = i.inside ? near : far; if (i.inside) near += i.data.length; else far += i.data.length; return joined([n2(i.id), n2(i.inside ? 1 : 0), n2(0), n2(1), n4(at), n4(i.data.length)]); });
     return joined([
-      box('ftyp', letters('heic'), n4(0), letters('mif1heic')),
+      box('ftyp', letters(brand), n4(0), letters(`mif1${brand}`)),
       full('meta', 0, 0,
         full('hdlr', 0, 0, n4(0), letters('pict'), n4(0), n4(0), n4(0), [0]), full('pitm', 0, 0, n2(100)),
         full('iloc', 1, 0, [0x44, 0], n2(items.length), ...places),
-        full('iinf', 0, 0, n2(items.length), ...items.map((i) => full('infe', 2, 0, n2(i.id), n2(0), letters(i.kind), [0]))),
+        full('iinf', 0, 0, n2(items.length), ...items.map((i) => full('infe', 2, 0, n2(i.id), n2(0), letters(i.kind), [0], letters(i.is ? `${i.is}\0` : '')))),
         full('iref', 0, 0, ...ways.map(([type, from, to]) => box(type, n2(from), n2(to.length), ...to.map(n2)))),
-        box('iprp', box('ipco', ...props), full('ipma', 0, 0, n4(items.filter((i) => i.props.length).length), ...items.filter((i) => i.props.length).map((i) => joined([n2(i.id), [i.props.length], i.props.map((p) => p | 128)])))),
+        box('iprp', box('ipco', ...props), full('ipma', 0, 0, n4(told.length), ...told.map((i) => joined([n2(i.id), [i.props.length], i.props.map((p) => p | 128)])))),
         ...(inside.length ? [box('idat', inside)] : [])),
     ]);
   };
   const head = build(0).length + 8;
   return Buffer.from(joined([build(head), box('mdat', ...items.filter((i) => !i.inside).map((i) => i.data))]));
 }
+
+/** Six squares as one photo: a bit is cut off at the right and at the bottom, as with most photos. */
+export const photo = (kind: Square['kind'], more: Partial<Wanted> = {}) => heifFile({ width: 360, height: 240, columns: 3, tiles: squares(kind), nclx: [1, 13, 6, true], ...more });
+export const heic = (kind: Square['kind'], name = 'IMG_0001.HEIC', more?: Partial<Wanted>) => ({ name, mimeType: '', buffer: photo(kind, more) });
+/** Which of the two this browser opens, and which it does not. Ours for tests have no HEVC in Chrome, as some computers. */
+export const opens = (page: Page) => page.evaluate(async (codecs) => {
+  const can = await Promise.all(codecs.map(async (codec) => !!(await VideoDecoder.isConfigSupported({ codec }).catch(() => null))?.supported));
+  return { yes: can[0] ? 'hvc1' as const : can[1] ? 'av01' as const : null, no: can[0] ? null : 'hvc1' as const };
+}, ['hvc1.3.E.L30', 'av01.0.00M.08']);

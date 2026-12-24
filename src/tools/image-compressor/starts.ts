@@ -10,6 +10,8 @@ const start = (set: Partial<Settings> = {}, panel: Panel = 'quality'): Start => 
 export const STARTS: Record<string, Start> = {
   'compress-jpeg': start(),
   'compress-png': start(),
+  // The day stays, so that photos of a trip stay in order.
+  'heic-to-jpg': start({ as: 'jpg', keep: 'date' }),
   'compress-image-to-100kb': start({ how: 'size', most: 100 }),
   'remove-exif-data': start({ how: 'exact' }, 'about'),
   'optimize-images-for-web': start({ as: 'best', side: 1920 }, 'file'),

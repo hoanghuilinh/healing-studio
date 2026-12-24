@@ -6,8 +6,9 @@ import { isSettings } from '../src/tools/image-compressor/settings';
 import { startOf, STARTS } from '../src/tools/image-compressor/starts';
 import { htmlOf, widthsFor } from '../src/tools/image-compressor/widths';
 import { axe } from './axe';
-import { canvas, chips, give, hidden, list, pictures, ready, save, says, starts, TOLD, told } from './compressor';
+import { camera, canvas, chips, give, hidden, list, pictures, ready, save, says, starts, TOLD, told } from './compressor';
 import { pageErrors } from './errors';
+import { heic, opens } from './heif-file';
 import { holdScripts } from './hold';
 import { live } from './live';
 import { unzip } from './unzip';
@@ -83,6 +84,37 @@ test('a photo pasted on the page tells what it says, and says none of it any mor
   const { data } = await save(page);
   expect(starts(data)).toBe('jpg');
   expect(aboutOf(data)).toEqual({ facts: [], moves: false, turn: 6 });
+});
+
+test('photos of an iPhone: the page has tried whether this browser opens them, and they come out as JPG with their day and without their place', async ({ page, browserName }) => {
+  const errors = pageErrors(page), says = page.getByRole('main').getByRole('status');
+  await page.goto(`${TOOL}/heic-to-jpg`);
+  const { yes, no } = await opens(page), phone = says.getByRole('link', { name: 'let your phone hand out JPG' });
+  await expect(says).toHaveText(yes === 'hvc1' ? 'Tried just now: this browser opens HEIC photos.' : browserName === 'firefox' ? /^Firefox cannot open HEIC photos yet\. Use Chrome or Safari, or let your phone/ : /^This browser found nothing on this device to open HEIC photos with\. Try another one, or let your phone/);
+  if (no) { await phone.click(); await expect(page.getByRole('heading', { name: 'JPG straight from the phone' })).toBeInViewport(); }
+  test.skip(!yes, 'This browser has no decoder for either');
+  await choose(page).setInputFiles([heic(yes!, 'IMG_2041.HEIC', { exif: camera(6, { all: true }) }), heic(yes!, 'IMG_2042.HEIC')]);
+  await arrived(page, 'heic-to-jpg', 2);
+  await expect(pressed(page, 'Save as')).toHaveText('JPG');
+  await expect(pressed(page, 'What stays in the file')).toHaveText('Date and camera');
+  const made = await save(page, 'Download IMG_2041.HEIC');
+  expect([made.name, starts(made.data)]).toEqual(['IMG_2041.jpg', 'jpg']);
+  expect(aboutOf(made.data).facts.map((f) => f.kind)).toEqual(['date', 'camera']);
+  expect(errors).toEqual([]);
+});
+
+test('photos of an iPhone in Safari, which opens them by itself, and without a connection, when nothing can be tried', async ({ page }) => {
+  const says = page.getByRole('main').getByRole('status');
+  await page.route(/turbopack-worker/, (r) => r.abort());
+  await page.goto(`${TOOL}/heic-to-jpg`);
+  const asked = page.waitForRequest(/turbopack-worker/);
+  await page.reload();
+  await asked;
+  await expect(says).toHaveText('HEIC photos open here in Safari, and in Chrome on most devices.');
+  // Now a picture of this kind can simply be shown.
+  await page.addInitScript(() => { HTMLImageElement.prototype.decode = async () => {}; });
+  await page.reload();
+  await expect(says).toHaveText('Tried just now: this browser opens HEIC photos.');
 });
 
 test('pictures for a website: the pixels for their place, the HTML for it, and the tool set to them', async ({ page }) => {

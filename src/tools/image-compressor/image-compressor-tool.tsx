@@ -11,6 +11,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { Toaster } from '@/components/ui/sonner';
 import { newCanvas, drawPicture } from '@/lib/draw-picture';
 import { IMAGE_ACCEPT, IMAGE_TYPES, typeOf, useImageDrop } from '@/lib/drop';
+import type { ZipEntry } from '@/lib/files';
 import { canWebp } from '@/lib/image-formats';
 import { saveBlob } from '@/lib/save';
 import { passedFiles, takePassedFiles } from '@/lib/pass-files';
@@ -24,11 +25,12 @@ import { useDraft } from '@/state/draft';
 import { useRun } from '@/state/run';
 import { makeBench, type Shown } from './bench';
 import { Compare } from './compare';
+import { Hidden } from './hidden';
 import { changeText, DEFAULTS, HOWS, isSettings, LOOK, MOST, SIDE, sizeText, wishOf, type Settings } from './settings';
 import { Several } from './several';
 import { startOf } from './starts';
 import { htmlOf, widthsFor } from './widths';
-import { bytesOf, FACTS, GOES, namesByWidth, namesOf, resultText, sumOf } from './words';
+import { bytesOf, dayOf, namesByWidth, namesOf, resultText, sumOf } from './words';
 
 const DRAFT_KEY = toolKey('image-compressor', 'draft');
 const AT_ONCE = 200, MAX_BYTES = 100e6;
@@ -104,12 +106,12 @@ export function ImageCompressorTool() {
   const done = all.filter((p) => p.done), working = all.filter((p) => !p.done && !p.why), sum = sumOf(done);
   /** Files of several widths are named with those in mind that are still being made: the HTML of one can be on a page already. */
   const byWidth = set.widths && namesByWidth(all.map(({ file, last }) => ({ file, files: last?.files ?? [] }))), namesFor = (p: Shown) => (byWidth || [])[all.indexOf(p)];
-  const filesFor = (some: Shown[]) => { const names = byWidth ? some.map(namesFor) : namesOf(some.map((p) => ({ file: p.file, mime: p.done!.files[0].mime }))).map((n) => [n]); return some.flatMap((p, k) => p.done!.files.map((f, i) => ({ blob: f.blob, name: names[k][i] }))); };
+  const filesFor = (some: Shown[]) => { const names = byWidth ? some.map(namesFor) : namesOf(some.map((p) => ({ file: p.file, mime: p.done!.files[0].mime }))).map((n) => [n]); return some.flatMap((p, k) => p.done!.files.map((f, i) => ({ blob: f.blob, name: names[k][i], date: dayOf(p.file, p.done!.facts) }))); };
   const htmlFor = (p: Shown) => htmlOf(p.last!.files.map((f, i) => ({ name: namesFor(p)[i], width: f.width, height: f.height })), set.shown ?? 0);
   const save = (some: Shown[], failed = 0) => saving.run(async () => {
     const made = filesFor(some);
     if (made.length === 1) { saveBlob(made[0].blob, made[0].name); toast(`Downloaded ${made[0].name}, ${sizeText(made[0].blob.size)}`); return; }
-    const [{ zip }, parts] = await Promise.all([import('@/lib/files'), Promise.all(made.map(async (m) => ({ path: m.name, data: new Uint8Array(await m.blob.arrayBuffer()) })))]);
+    const [{ zip }, parts] = await Promise.all([import('@/lib/files'), Promise.all(made.map(async (m): Promise<ZipEntry> => ({ path: m.name, data: new Uint8Array(await m.blob.arrayBuffer()), date: set.keep ? m.date : undefined })))]);
     if (set.widths) { const { pageFile } = await import('./page-file'); parts.push({ path: 'pictures.html', data: new TextEncoder().encode(pageFile(some.map((p) => ({ name: p.file.name, code: htmlFor(p) })))) }); }
     saveBlob(zip(parts), some.length === 1 ? `${namesFor(some[0])[0].replace(/-\d+\.\w+$/, '')}.zip` : 'pictures.zip');
     toast(`Downloaded ${set.widths ? `${made.length} files and their HTML` : `${made.length} pictures`}${failed ? `. ${failed} could not be made smaller and ${failed === 1 ? 'is' : 'are'} not in it` : ''}`);
@@ -185,21 +187,10 @@ export function ImageCompressorTool() {
     </div>
   );
 
-  const facts = now?.last?.facts ?? [], says = now?.last?.files.some((f) => f.says);
   const aboutPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={TITLE}>Hidden in the file</h2>
-      {!now ? <p className={NOTE}>Photos carry more than their picture: often the place, the day and the phone they were taken with. Here you see what is in yours, and it is taken out.</p>
-        : !now.last ? <p className={NOTE}>{now.why ? 'This file could not be read.' : 'Reading the file…'}</p>
-          : !facts.length ? <p className={NOTE}>{now.file.name} says nothing about where, when or with what it was made.</p> : (
-            <>
-              <dl className="flex flex-col gap-2 text-sm">
-                {facts.map((f) => <div key={f.kind} className="flex flex-col"><dt className={f.text ? 'text-xs text-muted-foreground' : ''}>{FACTS[f.kind]}</dt>{f.text && <dd className="wrap-anywhere">{f.text}</dd>}</div>)}
-              </dl>
-              <p className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2 text-[0.8125rem] leading-relaxed"><span className="mt-0.5"><Icon name={says ? 'circle-info' : 'check'} /></span>{!says ? 'Taken out: the smaller file says none of this.' : set.keep ? `Still in the smaller file, for everybody to read.${facts.some(GOES) ? ' All but the film and the second picture.' : ''}` : 'Still in it: this kind of file stays as it is. Save it as another kind, and it is gone.'}</p>
-            </>
-          )}
-      <Check checked={set.keep} onChange={(keep) => update({ keep })} title="Keep it in the file">For your archive, or to keep your name in it.</Check>
+      <Hidden picture={now} keep={set.keep} onKeep={(keep) => update({ keep })} />
     </div>
   );
 
