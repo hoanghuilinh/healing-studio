@@ -67,7 +67,7 @@ export function Case({ title, text, wrong, right, labels = ['Wrong', 'Right'], c
   );
 }
 /** One way to do something: how it looks, where there is something to see, a few words, and what to write. */
-export function Sample({ title, text, code, className = 'h-40 bg-white text-[#17141F]', children }: { title: string; text: string; code: string; className?: string; children?: ReactNode }) {
+export function Sample({ title, text, code, className = 'h-40 bg-white text-[#17141F]', children }: { title: string; text: ReactNode; code: string; className?: string; children?: ReactNode }) {
   return (
     <li className={`${box} ${children ? 'row-span-4' : 'row-span-3'}`}>
       {children && <div aria-hidden="true" className={`relative overflow-clip rounded-lg ${edge} ${className}`}>{children}</div>}

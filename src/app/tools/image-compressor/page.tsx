@@ -19,7 +19,7 @@ const STEPS = [
   'Drop pictures on the page, paste one with Cmd/Ctrl+V, or press Choose pictures. Up to 200 at a time.',
   'Pull the edge to compare each one with what it was, and press the picture to see it at 100%.',
   'Say how small they are to be: lossless, looks the same, smaller, or at most so many kilobytes.',
-  'If you like, save them as another kind of file, or make them smaller in pixels too.',
+  'If you like, save them as another kind of file, make them smaller in pixels too, or take several widths of each for a website.',
   'Download them under the names they had. Several come as one ZIP.',
 ];
 
@@ -29,6 +29,7 @@ const FAQ = [
   { q: 'Are my pictures uploaded?', a: 'No. Everything is worked out in your browser, and your pictures never leave your device. It also works on a slow connection, as nothing has to be sent.' },
   { q: 'What is hidden in a photo?', a: 'Often the place it was taken at, to a few meters, with the day, the phone and sometimes its serial number. The tool shows what is in yours and takes it out, unless you want to keep it.' },
   { q: 'Which kind of file is the smallest?', a: 'WebP, in most cases. Without that: JPG for photos, and PNG for screenshots, logos and drawings. A photo saved as a PNG is often ten times as large as it has to be, and the tool tells you.' },
+  { q: 'Can it make several sizes for a website?', a: 'Yes. Tick “Several widths, for a website” and say how wide the picture gets on your page. You get a file for each kind of screen, and the HTML with srcset and sizes that lets the browser take the right one.' },
   { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 

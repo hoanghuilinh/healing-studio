@@ -1,4 +1,5 @@
 import type { Format, Wish } from './press';
+import { MANY } from './widths';
 
 // How the pictures are to become smaller, as it is kept on the device and put into a link.
 
@@ -12,12 +13,16 @@ export interface Settings {
   as: 'same' | 'best' | Format;
   /** The longest side at most, in pixels. 0 leaves it as it is. */
   side: number;
+  /** Instead of that, several widths at once, for a website that lets the browser choose. */
+  widths?: number[];
+  /** For those: how wide the picture gets on the page, in CSS pixels. 0 is as wide as the window. */
+  shown?: number;
   /** What stands behind see-through parts in a JPG. */
   ground: string;
   /** What a file says beside its picture stays in it. */
   keep: boolean;
 }
-export const LOOK = { min: 40, max: 95 }, MOST = { min: 5, max: 20000 }, SIDE = { min: 16, max: 16000 };
+export const LOOK = { min: 40, max: 95 }, MOST = { min: 5, max: 20000 }, SIDE = { min: 16, max: 16000 }, SHOWN = { min: 16, max: 8000 };
 export const DEFAULTS: Settings = { how: 'same', look: 75, most: 200, as: 'same', side: 0, ground: '#FFFFFF', keep: false };
 
 /** Each with how much alike the picture then looks, on the scale of SSIMULACRA2: from 80 on nobody tells two pictures side by side apart, at 70 it is hard without the other one. See alike.ts. */
@@ -34,7 +39,8 @@ const within = (v: unknown, { min, max }: { min: number; max: number }) => typeo
 export function isSettings(v: unknown): v is Settings {
   const s = v as Settings | null;
   return typeof s === 'object' && !!s && HOWS.some((h) => h.id === s.how) && within(s.look, LOOK) && within(s.most, MOST) && ['same', 'best', 'jpg', 'png', 'webp'].includes(s.as)
-    && (s.side === 0 || within(s.side, SIDE)) && typeof s.ground === 'string' && /^#[0-9A-F]{6}$/i.test(s.ground) && typeof s.keep === 'boolean';
+    && (s.side === 0 || within(s.side, SIDE)) && (s.widths === undefined || (Array.isArray(s.widths) && s.widths.length > 0 && s.widths.length <= MANY && s.widths.every((w) => within(w, SIDE))))
+    && (s.shown === undefined || s.shown === 0 || within(s.shown, SHOWN)) && typeof s.ground === 'string' && /^#[0-9A-F]{6}$/i.test(s.ground) && typeof s.keep === 'boolean';
 }
 
 /** What is asked for one picture. `as`: when this one is to become something else than the others. */
@@ -43,7 +49,7 @@ export const wishOf = (s: Settings, as: Settings['as'] = s.as): Wish => ({
   look: s.how === 'own' ? s.look : HOWS.find((h) => h.id === s.how)!.look ?? 100,
   // A thousand bytes each: what fits then also fits where they count 1,024.
   most: s.how === 'size' ? s.most * 1000 : undefined,
-  side: s.side || undefined,
+  ...(s.widths ? { widths: s.widths } : { side: s.side || undefined }),
   ground: s.ground,
   keep: s.keep,
 });

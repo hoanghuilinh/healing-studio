@@ -11,6 +11,11 @@ export const KB_BY_WIDTH: { width: number; simple: number; half: number; busy: n
   { width: 1920, simple: 83, half: 229, busy: 546 },
   { width: 2560, simple: 129, half: 335, busy: 957 },
 ];
+/** About how many KB a photo of 3 to 2 takes at any width: of ten, five take less. Between two that were measured, and beyond them, along the line through both. */
+export function kbAt(width: number): number {
+  const i = Math.max(1, KB_BY_WIDTH.findIndex((r) => r.width >= width)), b = KB_BY_WIDTH[width > KB_BY_WIDTH[KB_BY_WIDTH.length - 1].width ? KB_BY_WIDTH.length - 1 : i], a = KB_BY_WIDTH[KB_BY_WIDTH.indexOf(b) - 1];
+  return a.half * (width / a.width) ** (Math.log(b.half / a.half) / Math.log(b.width / a.width));
+}
 
 /** How wide a photo of 3 to 2 can be and still fit: `busy` for nine of ten photos, `half` for five. `same`: at "Looks the same"; `less`: at "Smaller". */
 export const WIDTH_BY_KB: { kb: number; same: { busy: number; half: number }; less: { busy: number; half: number } }[] = [

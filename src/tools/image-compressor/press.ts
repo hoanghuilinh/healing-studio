@@ -25,6 +25,8 @@ export interface Wish {
   most?: number;
   /** The longest side is at most so many pixels. */
   side?: number;
+  /** Instead of that, a file for each of these widths that the picture has the pixels for. */
+  widths?: number[];
   /** What stands behind a picture that can be seen through, in a file that has no room for that. */
   ground: string;
   /** What the file says beside the picture stays in it. */
@@ -240,6 +242,21 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
   }
   if (!fits) throw new Refused('This picture does not fit in so few bytes.');
   return fits;
+}
+
+/** The file that was asked for, or one for each width, from the narrowest on. */
+export async function pressAll(file: Uint8Array<ArrayBuffer>, { widths, ...wish }: Wish, picture: () => Promise<ImageBitmap>, about: About = aboutOf(file)): Promise<Pressed[]> {
+  if (!widths?.length || about.moves) return [await press(file, wish, picture, about)];
+  const { width, height } = await picture(), all: Pressed[] = [];
+  let { as } = wish;
+  // The widest comes first, and says what kind of file they all are. A picture with too few pixels is not blown up.
+  for (const w of [...new Set(widths.map((v) => Math.min(v, width)))].sort((a, b) => b - a)) {
+    const made = await press(file, { ...wish, as, side: w < width ? w * Math.max(1, height / width) : undefined }, picture, about);
+    as = (Object.keys(MIME) as Format[]).find((f) => MIME[f] === made.mime) ?? as;
+    // To fit in few bytes, two of them can come out alike.
+    if (!all.length || made.width < all[0].width) all.unshift(made);
+  }
+  return all;
 }
 
 /** Each kind of file is tried. The smallest wins; of those that are to fit in so many bytes, the one that shows the most. */

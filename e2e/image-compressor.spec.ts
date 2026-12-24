@@ -3,7 +3,8 @@ import { deflateSync, inflateSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 import { deflate } from '../src/lib/deflate';
 import { aboutOf } from '../src/tools/image-compressor/about';
-import { changeText, isSettings, sizeText } from '../src/tools/image-compressor/settings';
+import { changeText, isSettings, SIDE, sizeText } from '../src/tools/image-compressor/settings';
+import { htmlOf, loadsOf, needOf, pickOf, readWidths, waysFor, widthsFor } from '../src/tools/image-compressor/widths';
 import { axe } from './axe';
 import { between, bring, canvas, chips, type Given, give, hidden, list, MIME, open, pictures, ready, save, says, starts, TOLD, told } from './compressor';
 import { pageErrors } from './errors';
@@ -15,8 +16,37 @@ test('words: sizes and changes as people say them, and settings from outside are
   expect([0, 999, 1000, 9949, 9950, 84_400, 999_499, 999_500, 1_240_000, 9_949_999, 12_600_000].map(sizeText)).toEqual(['0 B', '999 B', '1.0 KB', '9.9 KB', '10 KB', '84 KB', '999 KB', '1.0 MB', '1.2 MB', '9.9 MB', '13 MB']);
   expect([[1000, 130], [1000, 1], [1000, 1000], [1000, 1004], [1000, 1400], [1000, 12_000]].map(([a, b]) => changeText(a, b))).toEqual(['87% smaller', '99% smaller', 'same size', 'same size', '40% larger', '12 times as large']);
   const good = { how: 'same', look: 75, most: 200, as: 'same', side: 0, ground: '#FFFFFF', keep: false };
-  expect(isSettings(good)).toBe(true);
-  for (const bad of [null, [], { ...good, how: 'toString' }, { ...good, look: 200 }, { ...good, look: '75' }, { ...good, most: 0 }, { ...good, as: 'exe' }, { ...good, side: 3 }, { ...good, ground: ['#FFFFFF'] }, { ...good, ground: 'url(x)' }, { ...good, keep: 1 }]) expect(isSettings(bad), JSON.stringify(bad)).toBe(false);
+  for (const more of [{}, { widths: [640, 1280], shown: 0 }, { shown: 700 }]) expect(isSettings({ ...good, ...more })).toBe(true);
+  for (const bad of [null, [], { ...good, how: 'toString' }, { ...good, look: 200 }, { ...good, look: '75' }, { ...good, most: 0 }, { ...good, as: 'exe' }, { ...good, side: 3 }, { ...good, ground: ['#FFFFFF'] }, { ...good, ground: 'url(x)' }, { ...good, keep: 1 }, { ...good, widths: [] }, { ...good, widths: '640' }, { ...good, widths: [640, 3] }, { ...good, widths: Array(9).fill(640) }, { ...good, shown: 3 }]) expect(isSettings(bad), JSON.stringify(bad)).toBe(false);
+});
+
+test('several widths: picked for the screens people have, typed ones looked at, and the HTML that goes with them', () => {
+  expect([0, 1200, 800, 400, 200].map(widthsFor)).toEqual([[830, 1180, 1370, 1920, 2560], [830, 1200, 1320, 1800, 2400], [830, 1090, 1290, 1600], [400, 600, 800], [200, 300, 400]]);
+  for (const shown of [0, 16, 100, 333, 700, 1000, 1600, 8000]) {
+    const ways = waysFor(shown), widths = widthsFor(shown);
+    ways.forEach((w, i) => { expect(w).toEqual([...new Set(w)].sort((a, b) => a - b)); expect(w).toHaveLength(i + 1); if (i) expect(loadsOf(w, shown)).toBeLessThan(loadsOf(ways[i - 1], shown)); });
+    expect(widths.at(-1), `${shown}`).toBe(shown ? Math.min(2560, Math.ceil(shown / 5) * 10) : 2560);
+    // In tens, the steps are too far apart for a picture the size of an icon.
+    if (shown !== 16) expect(loadsOf(widths, shown), `${shown}`).toBeLessThan(1.12);
+  }
+  // No other three do better: all of them are tried, in tens.
+  let least = Infinity;
+  for (let a = 100; a < 800; a += 10) for (let b = a + 10; b < 800; b += 10) least = Math.min(least, loadsOf([a, b, 800], 400));
+  expect(loadsOf(waysFor(400)[2], 400)).toBeCloseTo(least, 9);
+  expect([1, 829, 830, 831, 9000].map((need) => pickOf([830, 1180], need))).toEqual([830, 830, 830, 1180, 1180]);
+  expect([needOf(0, 390, 3), needOf(800, 390, 3), needOf(200, 390, 3), needOf(800, 1536, 1.25)]).toEqual([1170, 1170, 600, 1000]);
+
+  expect(readWidths('640, 1280 and 1920px', SIDE)).toEqual([640, 1280, 1920]);
+  expect(readWidths('900;300 300\n3', SIDE)).toEqual([300, 900]);
+  expect(readWidths('100 200 300 400 500 600 700 800 900 1000', SIDE)).toHaveLength(8);
+  for (const none of ['', 'wide', '3', '99999', '-']) expect(readWidths(none, SIDE), none).toBeNull();
+
+  const file = (width: number) => ({ name: `a-${width}.webp`, width, height: width * 0.75 });
+  expect(htmlOf([file(400), file(800)], 400)).toBe('<img\n  srcset="\n    a-400.webp 400w,\n    a-800.webp 800w\n  "\n  sizes="(min-width: 400px) 400px, 100vw"\n  src="a-800.webp"\n  width="400" height="300"\n  alt="What there is to see"\n  loading="lazy"\n>');
+  expect(htmlOf([file(400), file(800)], 0, true)).toMatch(/sizes="100vw"\n {2}src="a-800\.webp"\n {2}width="800" height="600"[^]*fetchpriority="high"\n>$/);
+  // A picture that is narrower than its place, and one that has a single file.
+  expect(htmlOf([file(300), file(400)], 800)).toContain('sizes="(min-width: 400px) 400px, 100vw"');
+  expect(htmlOf([file(400)], 800)).not.toMatch(/srcset|sizes/);
 });
 
 test('packing: whatever goes in comes out again, and smaller than from zlib', () => {
@@ -150,6 +180,52 @@ test('the longest side: smaller pictures stay as they are', async ({ page }) => 
   await page.keyboard.press('Enter');
   await ready(page);
   await expect(canvas(page)).toContainText('400×300');
+});
+
+test('several widths at once: each file as wide as it says, one kind for all of a picture, and the HTML in the tool and in the ZIP', async ({ page }) => {
+  const errors = pageErrors(page);
+  await open(page, { as: 'best' });
+  const large = await pictures(page, 1200, 900), small = await pictures(page), panel = page.getByRole('region', { name: 'File', exact: true });
+  await bring(page, [large('photo.jpg', 'Living Room.jpg'), small('screen.png', 'small.png')]);
+  await panel.getByRole('checkbox', { name: /^Several widths, for a website/ }).check();
+  await expect(chips(page, 'Longest side')).toHaveCount(0);
+  await expect(chips(page, 'How wide it gets on your page').getByRole('button', { pressed: true })).toHaveText('Full width');
+  await chips(page, 'How wide it gets on your page').getByRole('button', { name: '400 px' }).click();
+  const widths = panel.getByRole('textbox', { name: 'Widths of the files in pixels' }), of = chips(page, 'Width of the file');
+  await expect(widths).toHaveValue('400, 600, 800');
+  await ready(page);
+  await expect(of.getByRole('button')).toHaveText([/^400 px, /, /^600 px, /, /^800 px, /]);
+  // Each can be looked at by itself. The widest comes first.
+  await expect(of.getByRole('button', { pressed: true })).toHaveText(/^800 px/);
+  await expect(canvas(page)).toContainText('800×600');
+  await of.getByRole('button', { name: /^400 px/ }).click();
+  await expect(canvas(page)).toContainText('400×300');
+  // Other widths are typed, and what is no width is left out.
+  await widths.fill('500 px, 300, 2');
+  await widths.press('Enter');
+  await expect(widths).toHaveValue('300, 500');
+  await ready(page);
+  await expect(list(page).first()).toContainText(/2 files, \d+ KB/);
+  const code = panel.getByRole('region', { name: 'HTML' }), html = (await code.textContent())!;
+  expect(html).toMatch(/srcset="\s+living-room-300\.(jpg|webp) 300w,\s+living-room-500\.\1 500w\s+"\s+sizes="\(min-width: 400px\) 400px, 100vw"\s+src="living-room-500\.\1"\s+width="400" height="300"/);
+
+  const { name, data } = await save(page, 'Download all'), files = unzip(data);
+  expect(name).toBe('pictures.zip');
+  // The small picture has 400 pixels, and is not blown up.
+  const parts = [...files.keys()].map((n) => /^(.+)-(\d+)\.(jpg|png|webp)$/.exec(n)!).filter(Boolean);
+  expect(parts.map((p) => `${p[1]} ${p[2]}`)).toEqual(['living-room 300', 'living-room 500', 'small 300', 'small 400']);
+  expect(new Set(parts.map((p) => `${p[1]} ${p[3]}`)).size).toBe(2);
+  for (const [n, , w, ext] of parts) { const f = files.get(n)!; expect(starts(f), n).toBe(ext); expect((await between(page, f, f)).size, n).toEqual([Number(w), Number(w) * 0.75]); }
+  expect(files.get('pictures.html')!.toString()).toContain(html);
+  expect(errors).toEqual([]);
+
+  // The page in the ZIP, in this browser: it takes the file that was said, and names it.
+  await page.route('http://files.test/**', (r) => { const n = r.request().url().split('/').pop()!, f = files.get(n); return f ? r.fulfill({ contentType: n.endsWith('html') ? 'text/html' : MIME[n.split('.').pop()!], body: f }) : r.fulfill({ status: 404 }); });
+  await page.setViewportSize({ width: 250, height: 700 });
+  await page.goto('http://files.test/pictures.html');
+  const sharp = await page.evaluate(() => devicePixelRatio), took = pickOf([300, 500], needOf(400, 250, sharp));
+  await expect(page.locator('section').first().locator('b')).toHaveText(new RegExp(`^living-room-${took}\\.`));
+  await expect(page.locator('section').first().locator('pre')).toHaveText(html);
 });
 
 test('what a photo says about itself: shown, taken out, or kept; and it stays upright', async ({ page }) => {
@@ -310,6 +386,11 @@ test.describe('on a phone', () => {
       }
       await chips(page, 'Zoom').getByRole('button', { name: '200%' }).click();
       await look('closer');
+      if (width < 1024) await panels.getByRole('button', { name: 'File' }).click();
+      await page.getByRole('checkbox', { name: /^Several widths/ }).check();
+      await chips(page, 'How wide it gets on your page').getByRole('button', { name: '400 px' }).click();
+      await ready(page);
+      await look('several widths');
       if (width < 1024) await panels.getByRole('button', { name: 'Pictures' }).click();
       await list(page).getByRole('button', { name: /^cut\.png/ }).click();
       await look('damaged');

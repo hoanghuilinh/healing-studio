@@ -47,7 +47,7 @@ export const TOOLS: ToolCard[] = [
     find: 'filter photo duotone halftone noise dither',
     text: 'Duotone, gradient map, halftone, grain and color split on your own pictures. Export PNG, JPG or WebP.' },
   { slug: 'image-compressor', group: 'pictures', name: 'Image compressor', href: '/tools/image-compressor', image: '/tools/image-compressor.webp', cta: 'Open the image compressor',
-    find: 'compress reduce size smaller shrink optimize kb mb jpg jpeg png webp avif heic svg convert converter resize exif metadata gps remove bulk photo lossless',
+    find: 'compress reduce size smaller shrink optimize kb mb jpg jpeg png webp avif heic svg convert converter resize srcset responsive exif metadata gps remove bulk photo lossless',
     text: 'Each picture as small as it gets before you would see it. JPG, PNG and WebP, many at once, down to a file size if you need one.' },
   { slug: 'image-palette', group: 'colour', name: 'Image palette', href: '/tools/image-palette', image: '/tools/image-palette.webp', cta: 'Open the image palette',
     find: 'extract photo picker swatches tailwind theme',

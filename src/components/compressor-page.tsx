@@ -1,17 +1,20 @@
 // The pages under /tools/image-compressor/<slug>. The pictures in public/compress were made by the tool itself, and by the programs that
 // it is compared with; the numbers were measured (docs/nhat-ky.md says how).
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icon';
-import { Case, Cases, Out, Part, Sample, Table, ring } from '@/components/page-parts';
+import { Case, Cases, link, Out, Part, Sample, Table, ring } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
-import { KB_BY_WIDTH, WIDTH_BY_KB } from '@/data/compressor-measured';
+import { kbAt, KB_BY_WIDTH, WIDTH_BY_KB } from '@/data/compressor-measured';
 import { COMPRESSOR_PAGES } from '@/data/compressor-pages';
 import type { PageCopy } from '@/data/page-copy';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { Bring } from '@/tools/image-compressor/bring';
 import { Fit, FitBring, Fitting } from '@/tools/image-compressor/fit';
-import { ImgTag } from '@/tools/image-compressor/img-tag';
+import { ImgTag, SrcSet } from '@/tools/image-compressor/img-tag';
+import { Screens } from '@/tools/image-compressor/screens';
 import { Sides } from '@/tools/image-compressor/sides';
+import { loadsOf, needOf, pickOf, waysFor, widthsFor } from '@/tools/image-compressor/widths';
 
 const TOOL = '/tools/image-compressor';
 const ogOf = (p: PageCopy) => `/og/image-compressor-${p.slug}.jpg`;
@@ -272,7 +275,7 @@ function Web() {
           />
         </Cases>
         <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Sample title="A picture across the whole page" text="A phone does not need the file for a large screen. Make two, and let the browser choose: 100vw says that the picture is as wide as the window." code={'<img\n  srcset="wide-1000.webp 1000w,\n    wide-2000.webp 2000w"\n  sizes="100vw"\n  src="wide-2000.webp" alt="…"\n  width="2000" height="1125"\n  fetchpriority="high"\n>'} />
+          <Sample title="A picture across the whole page" text={<>A phone does not need the file for a large screen. Make two or more, and let the browser choose: <Link href={`${TOOL}/responsive-images`} className={link}>here you get them</Link> with all the HTML.</>} code={'<img\n  srcset="wide-1370.webp 1370w,\n    wide-2560.webp 2560w"\n  sizes="100vw"\n  src="wide-2560.webp" alt="…"\n  width="2560" height="1440"\n  fetchpriority="high"\n>'} />
           <Sample title="A picture behind words" text="A background cannot be lazy, and the browser finds it late. Tell it early if it is at the top of the page." code={'<link\n  rel="preload" as="image"\n  href="wide-2000.webp"\n  fetchpriority="high"\n>'} />
         </ul>
       </Part>
@@ -281,6 +284,86 @@ function Web() {
 }
 /** Nine pictures of a page, three of them on the screen. */
 const Rows = ({ lit }: { lit: number }) => <span className="absolute inset-0 grid grid-cols-3 gap-1.5 p-3">{Array.from({ length: 9 }, (_, i) => <i key={i} className={`rounded ${i < lit ? 'bg-[#3B5BFF]' : 'border border-dashed border-[#17141F]/30'}`} />)}</span>;
+
+/* ---------- several widths, for each screen its own ---------- */
+
+/** How many files, and what people load beyond the pixels that their screens can show. */
+const COUNTS = waysFor(0).slice(0, 5).map((widths, i) => ({ name: i ? `${i + 1} files` : 'One file for all', widths }));
+const ROUND = { name: 'Five round ones', widths: [640, 960, 1280, 1920, 2560] };
+const over = (widths: number[], shown = 0) => Math.round((loadsOf(widths, shown) - 1) * 100);
+const PLACES = [0, 1200, 800, 600, 400, 200], OVER_MOST = over(COUNTS[0].widths);
+/** The same photo in a small phone. */
+const Handset = ({ children }: { children: ReactNode }) => <span className="absolute inset-0 grid place-items-center bg-[#FFE3D1]"><span className="flex h-32 w-17 flex-col gap-2 overflow-clip rounded-lg border-3 border-[#17141F] bg-white">{children}</span></span>;
+const Small = ({ takes }: { takes: string }) => (
+  <span className="absolute inset-0 flex flex-col gap-2.5 p-3">
+    <span className="flex gap-2.5"><span className="relative block aspect-[3/2] w-1/2 flex-none overflow-clip rounded"><Photo of="photo-ladder" /></span><span className="min-w-0 flex-1"><Lines many={4} /></span></span>
+    <Lines many={2} />
+    <span className="mt-auto self-start rounded-full bg-[#17141F] px-2.5 py-1 text-[0.6875rem] leading-tight font-medium text-white tabular-nums">{takes}</span>
+  </span>
+);
+
+function Several() {
+  return (
+    <>
+      <Part title="The HTML for your picture" note="Say how wide the picture gets on your page. You get the widths of the files, and what to write.">
+        <SrcSet />
+      </Part>
+      <Part title="How many files are worth it">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-10">
+          <div className="flex flex-col gap-3 text-[0.9375rem] leading-relaxed">
+            <p>With one file for all, people load more than twice what their screens can show. The second file takes most of that away, and the third most of the rest.</p>
+            <p>It also matters which widths. The tool looks at 34 screens that people have, at how many pixels each of them needs, and finds the widths that leave the least over. Five round ones do no better than the best three.</p>
+            <p>They are the screens that <Out href="https://gs.statcounter.com/screen-resolution-stats">StatCounter</Out> counted most often in August 2026, and the current phones and laptops. Your visitors may have others: in nine of ten other mixes, one file cost 70 to 190% too much, three 7 to 26%, and five 2 to 9%.</p>
+          </div>
+          <figure className="min-w-0 rounded-2xl border border-border bg-card p-4">
+            <ol className="flex flex-col gap-3">
+              {[...COUNTS, ROUND].map(({ name, widths }) => (
+                <li key={name} className={`text-sm ${name === ROUND.name ? 'border-t border-border pt-3' : ''}`}>
+                  <p className="flex justify-between gap-x-3"><span><strong className="font-semibold">{name}</strong> <span className="text-muted-foreground tabular-nums">{widths.map(n).join(', ')}</span></span><span className="font-semibold tabular-nums">+{over(widths)}%</span></p>
+                  <span aria-hidden="true" className="mt-1.5 block h-3 rounded-r-sm bg-foreground/70" style={{ width: `${(over(widths) / OVER_MOST) * 100}%` }} />
+                </li>
+              ))}
+            </ol>
+            <figcaption className="mt-4 text-xs text-muted-foreground">What people load beyond the pixels that their screens can show, for a picture as wide as the window</figcaption>
+          </figure>
+        </div>
+      </Part>
+      <Part title="Which widths to take" note="Each picture gets a certain width on your page, and these files go with it. The last two columns say how much of a photo two screens load then. With one file for all, both would load what the MacBook does.">
+        <Table
+          label="Widths of the files by how wide a picture gets" heads={['How wide it gets', 'Widths of the files', 'iPhone 14', 'MacBook Air']}
+          rows={PLACES.map((shown) => {
+            const widths = widthsFor(shown), kb = (wide: number, sharp: number) => size(Math.round(kbAt(pickOf(widths, needOf(shown, wide, sharp)))));
+            return [shown ? `${n(shown)}\u00a0px` : 'As the window', widths.map(n).join(', '), kb(390, 3), kb(1470, 2)];
+          })}
+        />
+        <Note>For photos of 3 to 2 at “Looks the same”. Half of 137 photos took less.</Note>
+      </Part>
+      <Part title="What goes wrong">
+        <Cases>
+          <Case
+            bare title="A small picture that loads a large file" labels={['Without sizes', 'With sizes']} code={'<img\n  srcset="photo-830.webp 830w,\n    …\n    photo-2560.webp 2560w"\n  sizes="(min-width: 400px) 400px,\n    100vw" …\n>'}
+            wrong={<Small takes="2,560 px, 593 KB" />} right={<Small takes="830 px, 92 KB" />}
+            text="A browser picks the file before it reads your CSS. When nothing says how wide the picture gets, it takes it to be as wide as the window, and a small picture on a sharp laptop loads the largest file."
+          />
+          <Case
+            bare title="A wide picture on a narrow screen" labels={['The same for all', 'A cut of its own']} code={'<picture>\n  <source media="(max-width: 600px)"\n    srcset="tall-830.webp 830w,\n      tall-1180.webp 1180w"\n    sizes="100vw"\n    width="830" height="1245">\n  <img src="wide-2560.webp" alt="…" …>\n</picture>'}
+            wrong={<Handset><span className="relative block aspect-[3/2] w-full flex-none"><Photo of="photo-ladder" /></span><span className="px-1.5"><Lines many={4} /></span></Handset>}
+            right={<Handset><span className="relative block aspect-[2/3] w-full flex-none"><Photo of="photo-ladder" className="object-[72%_50%]" /></span><span className="px-1.5"><Lines many={1} /></span></Handset>}
+            text="On a phone a wide picture is a thin strip, and what it is about gets tiny. Cut an upright one for phones, and hand it over with &lt;picture&gt;. Here you choose, and the browser follows."
+          />
+        </Cases>
+      </Part>
+      <Part title="For columns, logos and backgrounds">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Sample title="Pictures in columns" text="Say how wide one of them gets in each layout, the widest window first: the first line that is true counts. A few pixels for the gaps do not matter." code={'<img\n  sizes="(min-width: 1200px) 380px,\n    (min-width: 700px) 50vw,\n    100vw" …\n>'} />
+          <Sample title="A logo or an icon" text="It is as wide on every screen, so only the pixels for each CSS pixel count. An SVG does not even need that." code={'<img\n  src="logo.png"\n  srcset="logo.png 1x, logo-2x.png 2x"\n  width="120" height="48" alt="…"\n>'} />
+          <Sample title="A background in CSS" text="CSS has no srcset with widths. Name the small file first, and larger ones for wider windows. Only the one that counts is loaded." code={'.top {\n  background: url(wide-1180.webp)\n    center / cover;\n}\n@media (min-width: 700px) {\n  .top { background-image:\n    url(wide-1920.webp); }\n}\n@media (min-width: 1400px) {\n  .top { background-image:\n    url(wide-2560.webp); }\n}'} />
+          <Sample title="Let the browser measure" text="For lazy pictures, auto takes the width from your CSS. Chrome, Edge and Firefox do that, and the rest of the line is for those that do not. Leave it out where your CSS says width: auto, or the picture comes out far too large." code={'<img\n  loading="lazy"\n  sizes="auto,\n    (min-width: 800px) 800px,\n    100vw" …\n>'} />
+        </ul>
+      </Part>
+    </>
+  );
+}
 
 /* ---------- each page ---------- */
 
@@ -343,6 +426,15 @@ const PAGES: Record<string, Own> = {
     thumb: (
       <Thumb className="flex flex-col justify-center gap-[3.5cqw] bg-[#DCE6FF] px-[7cqw] text-[#17141F]">
         {WAY.map((w, i) => <span key={w.what} className="flex items-center gap-[3cqw] text-[7cqw] leading-none font-semibold tracking-tight whitespace-nowrap"><span className={`h-[9cqw] rounded-r-[1.4cqw] ${i === 2 ? 'bg-[#2F5BFF]' : 'bg-[#17141F]'}`} style={{ width: `${(w.kb / WAY[0].kb) * 56}cqw` }} />{size(w.kb)}</span>)}
+      </Thumb>
+    ),
+  },
+  'responsive-images': {
+    drop: 'Drop them to get them in several widths', parts: <Several />, media: <Media><Screens /></Media>,
+    thumb: (
+      <Thumb className="bg-[#FFE3D1]">
+        <span className="absolute top-[8cqw] left-[7cqw] h-[37cqw] w-[64cqw] overflow-clip rounded-[2cqw] border-[1.2cqw] border-[#17141F] bg-white"><Photo of="photo-ladder" large="ladder.jpg" /><Tag className="bottom-[3cqw] left-[3cqw]">593 KB</Tag></span>
+        <span className="absolute right-[7cqw] bottom-[5cqw] h-[43cqw] w-[24cqw] overflow-clip rounded-[2.6cqw] border-[1.2cqw] border-[#17141F] bg-white"><span className="relative block aspect-[3/2] w-full"><Photo of="photo-ladder" /></span><Tag className="bottom-[3cqw] left-1/2 -translate-x-1/2 text-[4.6cqw]!">92 KB</Tag></span>
       </Thumb>
     ),
   },

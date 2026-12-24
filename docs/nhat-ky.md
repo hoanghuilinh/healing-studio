@@ -4,6 +4,16 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Image compressor: một ảnh ra nhiều bề rộng, kèm mã HTML** (24/12). Ô "Several widths, for a website" trong bảng File; mã ở `widths.ts`, `several.tsx`, `page-file.ts`.
+- *Vì sao:* một file cho mọi người thì điện thoại tải số điểm ảnh của màn hình lớn. Trình duyệt tự chọn được, nhưng phải có vài file và viết đúng `srcset`, `sizes`: chỗ này ít người làm, vì phiền.
+- *Bề rộng nào* (`widthsFor`): không lấy số tròn. Lấy 34 màn hình (cỡ hay gặp nhất theo StatCounter tháng 8/2026, thêm điện thoại và laptop đang bán), tính mỗi màn hình cần bao nhiêu điểm ảnh, rồi chọn bộ bề rộng làm mọi người tải ít byte nhất (byte theo bề rộng mũ 1,55, từ số đo trên 137 ảnh). Thêm một file thì phải bớt được ít nhất 3%. Ảnh rộng hết cửa sổ: 830, 1180, 1370, 1920, 2560. So với file vừa khít từng màn hình, người ta tải thừa: một file 119%, hai 37%, ba 15%, năm 5%; năm số tròn hay dùng (640, 960, 1280, 1920, 2560) 14%.
+- *Tỉ lệ màn hình là ước lượng,* nên đã thử 5.000 tỉ lệ khác (nhân mỗi màn hình với một số ngẫu nhiên, độ lệch 0,7 theo log): trong 90% số đó một file thừa 68 đến 191%, ba file 7 đến 26%, năm file 2 đến 9%.
+- *Trình duyệt có chọn đúng thế không:* cả ba, ở cả 34 màn hình, lấy file hẹp nhất đủ điểm ảnh. Kéo cửa sổ hẹp lại thì Chrome và Safari giữ file đã tải, Firefox đổi; phải tải lại trang mới thấy.
+- *`sizes="auto"`* (trình duyệt tự đo) chưa đưa vào mã mặc định: Safari 27 mới có một phần, và trang nào có CSS `width: auto` thì ảnh phình to vì trình duyệt coi ảnh là 3000 × 1500.
+- *Một loại file cho cả bộ:* bề rộng lớn nhất làm trước và quyết định JPG hay WebP. Ảnh ít điểm hơn thì không phóng to. Ảnh động giữ nguyên một file.
+- *ZIP* có thêm `pictures.html`: từng ảnh, mã của nó, và tên file mà trình duyệt đang dùng đã chọn.
+- Test: `several widths…` trong `e2e/image-compressor.spec.ts` (thử hết mọi bộ ba để chắc không bộ nào hơn; mở trang trong ZIP ở cả ba trình duyệt).
+
 **Image compressor: nén lần thứ hai không mất thêm gì, và màu của JPG** (24/12).
 - *Nén hai lần:* trước đó mỗi lần nén lại một file do chính công cụ làm ra thì mất thêm 13 đến 16% (JPG), có ảnh WebP mất tới 71% và 5 đến 10 điểm chất lượng. Lý do: công cụ so ảnh với file vừa đưa vào, mà file đó đã mất một phần rồi.
 - *JPG:* các bước làm tròn nằm sẵn trong file, nên biết file từng được nén ở mức nào (`stepsOf`, `qualityLeft` trong `soft.ts`). Mức cần thiết không thấp hơn mức cũ rõ rệt thì trả lại đúng file cũ. Đo trên 332 ảnh: làm ở "Looks the same" thì trả lại 332, ở mức thấp hơn 327 và 328. Ảnh từ máy ảnh (mức cao) không bị giữ lại nhầm: 5 trong 332.
@@ -290,6 +300,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Trang cho người tìm trên Google
 
+**Trang `responsive-images` của Image compressor** (24/12): năm file của một ảnh và màn hình nào lấy file nào; máy viết mã (`SrcSet` trong `img-tag.tsx`) theo bề rộng trên trang, hình dáng, có ở đầu trang không; bao nhiêu file thì đáng; bảng bề rộng cho từng chỗ; năm trường hợp khác (cột, logo, nền CSS, ảnh cắt riêng cho điện thoại, `sizes="auto"`).
+- *Số đo:* ảnh cái thang (Brodie Vissers, CC0, 3840 × 2560, 2,0 MB) do chính công cụ làm ở "Looks the same": 92, 192, 233, 423, 593 KB. Bảng và máy viết mã lấy `kbAt` (nội suy giữa các bề rộng đã đo trong `compressor-measured.ts`).
+- *Trang tự làm điều nó nói:* ảnh ở đầu trang có hai file, bấm sang màn hình lớn thì trình duyệt mới tải file lớn.
+- Tham số `&shown=` đi từ trang sang công cụ (`startOf` trong `starts.ts`), qua cùng hàm kiểm tra như `&most=` và `&side=`.
+
 **Năm trang của Image compressor** (24/12): `compress-jpeg`, `compress-png`, `compress-image-to-100kb`, `remove-exif-data`, `optimize-images-for-web`. Lời ở `src/data/compressor-pages.ts`, phần giữa trang ở `src/components/compressor-page.tsx`.
 - *Chọn ảnh ngay trên trang* (nút vàng, thả vào bất cứ đâu, dán): ảnh đi thẳng sang công cụ, công cụ mở ra đã đặt sẵn cho việc của trang đó (`starts.ts`, `?template=<trang>`, thêm `&most=` hoặc `&side=` khi người ta chọn trên trang). File nằm trong bộ nhớ của tab, không lưu vào đâu (`src/lib/pass-files.ts`). Ô chọn file là của HTML, nên chọn trước khi script tải xong cũng không mất. Công cụ còn mở từ trước thì đổi cài đặt theo trang và giữ các ảnh cũ. Khi mới chuyển trang, địa chỉ trên thanh chưa đổi: cài đặt lấy từ `passedFiles()`, không từ `location`.
 - *Số trên trang là số đo* bằng đúng mã đang chạy, trên 137 ảnh nền của Linux Budgie thu về 1.200 px, điểm "trông như cũ" là SSIMULACRA2 từ 80:
@@ -406,6 +421,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #36 (đã deploy 21/12; Lighthouse `/` Perf 90, `/gradients` và `/gradients/aurora-gradient` 100 cả bốn):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 
 ## Lỗi đã gặp và cách làm rút ra
+
+**Test dán ảnh thỉnh thoảng đỏ khi máy bận** (24/12): `live` (`e2e/live.ts`) chỉ biết React đã nhận một phần tử, còn chỗ nghe "paste" và "drop" gắn vào `window` sau đó một chút (`useEffect`). Giờ `give` (`e2e/paste.ts`, dùng chung cho máy quét mã và trình nén ảnh) gửi lại cho tới khi trang nhận: trang nhận thì gọi `preventDefault`, nên không cần chờ theo giây. Chạy 36 lần cùng lúc với 6 worker: không lần nào đỏ.
 
 **Ảnh qua trình duyệt không nguyên vẹn như tưởng** (24/12), gặp khi làm Image compressor:
 - *Canvas nhân màu với độ trong:* điểm ảnh nửa trong mờ đọc ra lệch 1 đến 2 trên 255. Canvas WebGL với `premultipliedAlpha: false` chỉ đúng ở Firefox (Chromium lệch tới 124), nên bỏ. PNG vì vậy được đọc bằng `readPng`, không qua canvas.

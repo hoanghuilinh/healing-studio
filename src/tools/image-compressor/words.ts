@@ -1,6 +1,7 @@
 import { SVG_TYPE, typeOf } from '@/lib/drop';
+import { fileSlug } from '@/lib/save';
 import type { Fact, Kind } from './about';
-import type { Result, Shown } from './bench';
+import type { Made, Result, Shown } from './bench';
 import type { How } from './settings';
 
 /** What a file says beside its picture, in the words of the person it belongs to. */
@@ -50,5 +51,18 @@ export function namesOf(all: { file: File; mime: string }[]): string[] {
   });
 }
 
+/** The names of files of several widths: easy to use in an address, with their width at the end. No two are alike. */
+export function namesByWidth(all: { file: File; files: { mime: string; width: number }[] }[]): string[][] {
+  const used = new Set<string>();
+  return all.map(({ file, files }) => {
+    const slug = fileSlug(file.name.replace(/\.[^.]*$/, ''), 'picture');
+    let now = slug;
+    for (let n = 2; used.has(now); n++) now = `${slug}-${n}`;
+    used.add(now);
+    return files.map((f) => `${now}-${f.width}.${EXT[f.mime] ?? 'png'}`);
+  });
+}
+
+export const bytesOf = ({ files }: Made) => files.reduce((n, f) => n + f.blob.size, 0);
 /** What all of them came to. */
-export const sumOf = (all: Shown[]) => all.reduce((s, p) => ({ before: s.before + p.file.size, after: s.after + (p.done?.blob.size ?? p.file.size) }), { before: 0, after: 0 });
+export const sumOf = (all: Shown[]) => all.reduce((s, p) => ({ before: s.before + p.file.size, after: s.after + (p.done ? bytesOf(p.done) : p.file.size) }), { before: 0, after: 0 });
