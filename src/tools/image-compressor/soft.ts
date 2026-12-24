@@ -23,9 +23,9 @@ function open({ raw, worth }: Waves, block: number, d: Float32Array) {
 
 /* ---------- one that has been here before ---------- */
 
-/** The quality it was written with, if that was here, or in another program with the same table. */
+/** The quality it was written with, if that was here, or in another program with the same table. The first step may be a smaller one, for the sake of a background. */
 function writtenAt(parts: Part[]): number {
-  for (let q = 100; q > 0; q--) { const steps = stepsAt(q); if (parts.every((p) => p.steps.every((s, k) => s === steps[k]))) return q; }
+  for (let q = 100; q > 0; q--) { const steps = stepsAt(q); if (parts.every((p) => p.steps.every((s, k) => !k || s === steps[k]))) return q; }
   return 0;
 }
 /** Blocks that lie across the corners of four, spread evenly. They fall on none of the steps of the file, as the picture did before it was written. */

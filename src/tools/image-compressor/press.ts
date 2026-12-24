@@ -49,8 +49,12 @@ export interface Pressed {
   shrunk?: true;
   /** For one that nothing is lost of, all but this: it has fewer pixels, as was asked for; or the browser has rounded the colors of what is half see-through. */
   but?: 'sized' | 'round';
+  /** The first picture of one that moves: a file of the kind that was asked for holds only one. */
+  first?: true;
   /** As a JPG it would be about this large: said when that is far less. */
   photo?: number;
+  /** A JPG of a drawing or a screenshot: as a PNG it may well be smaller. */
+  drawn?: true;
 }
 /** With what the new file still says beside its picture. */
 export interface Told extends Pressed { still: Fact[] }
@@ -177,6 +181,9 @@ function tidied(file: Uint8Array<ArrayBuffer>, keep: Keep, turn: number): Uint8A
   return (from === 'png' ? cleanPng(file, turn, notes.exif) : from === 'webp' ? withNotes(cleanWebp(file), notes) : from === 'avif' ? cleanAvif(file, turn, notes.exif) : file) as Uint8Array<ArrayBuffer>;
 }
 
+/** What moves goes on moving, unless somebody asks for a kind of file that cannot. */
+const stands = (from: string, as: Wish['as']) => as === 'jpg' || (as === 'png' && from !== 'png');
+
 /** `picture` is asked for only when the file cannot be worked on as it is. It is the same one each time, and closed by whoever hands it out. */
 export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () => Promise<Opened>, about: About = aboutOf(file)): Promise<Pressed> {
   if (wish.as === 'best') return bestOfAll(file, wish, picture, about);
@@ -190,7 +197,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
   const small = (size: Size) => !wish.side || Math.max(size.width, size.height) <= wish.side;
 
   if (breaksOff(file)) throw new Refused('This file is damaged: its end is missing.');
-  if (about.moves) return leave('moves', (await picture()).bitmap);
+  if (about.moves && !stands(from, wish.as)) return leave('moves', (await picture()).bitmap);
   let k = 1;
   if (from === 'jpg' && to === 'jpg') {
     // Its numbers are written anew, without ever becoming pixels: nothing is lost but what is left out.
@@ -243,7 +250,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
     }
     if ('data' in made) {
       const room = asked.most ? asked.most / long : 1, next = Math.min(k * Math.sqrt(room * 0.95), over * 0.97, wished);
-      fits = { ...as(made.data, size, made.look), photo: made.photo, ...(shrunk && { shrunk }), ...(made.look >= 100 && (k < 1 ? { but: 'sized' } : half(on.c, on.g) && { but: 'round' })) };
+      fits = { ...as(made.data, size, made.look), photo: made.photo, ...(about.moves && { first: true }), ...(shrunk && { shrunk }), ...(to === 'jpg' && from !== 'jpg' && from !== 'heic' && !wish.most && isDrawn(on.c, on.g) && { drawn: true }), ...(made.look >= 100 && (k < 1 ? { but: 'sized' } : half(on.c, on.g) && { but: 'round' })) };
       if (!shrunk || next < k * 1.06 || turn > 5) break;
       k = next;
     } else {
@@ -262,7 +269,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
 export async function pressAll(file: Uint8Array<ArrayBuffer>, { widths, ...wish }: Wish, picture: () => Promise<Opened>, about: About = aboutOf(file)): Promise<Told[]> {
   /** Looked up in the new file itself: what is said about it is what others will read. */
   const told = (made: Pressed): Told => ({ ...made, still: aboutOf(made.data).facts });
-  if (!widths?.length || about.moves) return [told(await press(file, wish, picture, about))];
+  if (!widths?.length || (about.moves && !stands(kindOf(file), wish.as))) return [told(await press(file, wish, picture, about))];
   const { width, height } = (await picture()).bitmap, all: Pressed[] = [];
   let { as } = wish;
   // The widest comes first, and says what kind of file they all are. A picture with too few pixels is not blown up.
@@ -290,7 +297,7 @@ async function bestOfAll(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () 
       const more = best ? shows(made) / shows(best) : Infinity;
       // Colors in fine lines are more than some kinds can keep.
       const bad = (p: Pressed) => !wish.most && p.look < wish.look - 3;
-      if (!best || (bad(best) === bad(made) ? more > 1.05 || (more > 0.95 && made.data.length < best.data.length) : bad(best))) best = { ...made, photo: undefined };
+      if (!best || (bad(best) === bad(made) ? more > 1.05 || (more > 0.95 && made.data.length < best.data.length) : bad(best))) best = { ...made, photo: undefined, drawn: undefined };
     } catch (e) { if (!(e instanceof Refused)) throw e; why ??= e; }
   }
   if (!best) throw why;
@@ -365,6 +372,12 @@ async function pngOf(p: Pixels, keep: Parameters<typeof writePng>[1], { look, mo
   // A photo as a PNG is large with nothing lost, and to fit in few bytes it becomes tiny.
   if (made.look === 100 ? made.data.length > 1e5 : worst === WELL) { const photo = photoSize(p, 80); if (photo && photo < made.data.length * (made.look === 100 ? 0.5 : 0.8)) made.photo = photo; }
   return made;
+}
+/** Whether this is a drawing or a screenshot: most of its pixels are like the one beside them. In a photo hardly any is. */
+function isDrawn({ width, height }: Canvas, g: Ctx): boolean {
+  let like = 0, all = 0;
+  for (let y = 0; y < height; y += 5) { const { data } = g.getImageData(0, y, width, 1); for (let i = 4; i < data.length; i += 4) { all++; if (data[i] === data[i - 4] && data[i + 1] === data[i - 3] && data[i + 2] === data[i - 2]) like++; } }
+  return like > all / 2;
 }
 /** How large a photo would be as a JPG. Nothing for pictures that can be seen through. */
 function photoSize({ width, height, data }: Pixels, look: number): number | undefined {

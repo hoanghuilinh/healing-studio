@@ -12,16 +12,19 @@ export const STARTS: Record<string, Start> = {
   'compress-png': start(),
   // The day stays, so that photos of a trip stay in order.
   'heic-to-jpg': start({ as: 'jpg', keep: 'date' }),
+  'png-to-jpg': start({ as: 'jpg' }, 'file'),
+  'webp-to-jpg': start({ as: 'jpg' }, 'file'),
+  'webp-to-png': start({ as: 'png' }, 'file'),
   'compress-image-to-100kb': start({ how: 'size', most: 100 }),
   'remove-exif-data': start({ how: 'exact' }, 'about'),
   'optimize-images-for-web': start({ as: 'best', side: 1920 }, 'file'),
   'responsive-images': start({ as: 'best', widths: widthsFor(0), shown: 0 }, 'file'),
 };
 
-/** From the end of an address: ?template=<slug>, and what somebody has picked on the page: &most=<KB>, &side=<px>, or &shown=<CSS px> for several widths. */
+/** From the end of an address: ?template=<slug>, and what somebody has picked on the page: &most=<KB>, &side=<px>, &shown=<CSS px> for several widths, or &ground=<hex>, the color behind a JPG. */
 export function startOf(query: string): Start | null {
-  const q = new URLSearchParams(query), slug = q.get('template') ?? '', [most, side, shown] = ['most', 'side', 'shown'].map((k) => Number(q.get(k))), within = (v: number, { min, max }: { min: number; max: number }) => v >= min && v <= max;
+  const q = new URLSearchParams(query), ground = /^[\da-f]{6}$/i.exec(q.get('ground') ?? '')?.[0], slug = q.get('template') ?? '', [most, side, shown] = ['most', 'side', 'shown'].map((k) => Number(q.get(k))), within = (v: number, { min, max }: { min: number; max: number }) => v >= min && v <= max;
   if (!Object.hasOwn(STARTS, slug)) return null;
   const { set, panel } = STARTS[slug];
-  return { panel, set: { ...set, ...(within(most, MOST) && { most }), ...(within(side, SIDE) && { side }), ...(set.widths && within(shown, SHOWN) && { shown, widths: widthsFor(shown) }) } };
+  return { panel, set: { ...set, ...(within(most, MOST) && { most }), ...(within(side, SIDE) && { side }), ...(ground && { ground: `#${ground.toUpperCase()}` }), ...(set.widths && within(shown, SHOWN) && { shown, widths: widthsFor(shown) }) } };
 }

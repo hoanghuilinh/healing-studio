@@ -31,7 +31,7 @@ export function qualityFor({ waves, lost }: Pick<Whole, 'waves' | 'lost'>, look:
 /** About how many bytes a JPG of this quality has. */
 export function sizeAt(all: Waves[], quality: number): number {
   const few = someOf(all);
-  return Math.round((bitsOf(numbersOf(few, stepsAt(quality))) * all[0].raw.length) / few[0].raw.length / 8);
+  return Math.round((bitsOf(numbersOf(few, stepsAt(quality), true)) * all[0].raw.length) / few[0].raw.length / 8);
 }
 
 /** Some rows of a picture. They come in strips, so that a large photo is never there twice. */
@@ -52,12 +52,12 @@ export function wholeOf(width: number, height: number, strip: Strip, fine = fals
   return { width, height, segments: [], waves: wavesOf(width, height, sharp, strip), lost: sharp ? 0 : lost };
 }
 
-export const jpegAt = ({ width, height, waves, segments }: Omit<Whole, 'lost'>, quality: number) => writeJpeg({ width, height, segments, parts: numbersOf(waves, stepsAt(quality)) });
+export const jpegAt = ({ width, height, waves, segments }: Omit<Whole, 'lost'>, quality: number) => writeJpeg({ width, height, segments, parts: numbersOf(waves, stepsAt(quality), true) });
 
 /** The best JPG of at most `most` bytes, or null when it would look worse than `look`. */
 export function jpegWithin(all: Whole, most: number, look: number): { data: Uint8Array; look: number } | null {
   const few = someOf(all.waves), floor = qualityFor(all, look), known = new Map<number, number>();
-  const guess = (q: number) => { let s = known.get(q); if (s === undefined) { s = bitsOf(numbersOf(few, stepsAt(q))); known.set(q, s); } return s; };
+  const guess = (q: number) => { let s = known.get(q); if (s === undefined) { s = bitsOf(numbersOf(few, stepsAt(q), true)); known.set(q, s); } return s; };
   // How much larger the whole is than a few blocks: a first guess, and then what it turned out to be.
   let rate = all.waves[0].raw.length / few[0].raw.length / 8, best: { data: Uint8Array; quality: number } | null = null, top = MOST;
   if (guess(floor) * rate > most * 1.2) return null;

@@ -6,7 +6,7 @@ import { isSettings } from '../src/tools/image-compressor/settings';
 import { startOf, STARTS } from '../src/tools/image-compressor/starts';
 import { htmlOf, widthsFor } from '../src/tools/image-compressor/widths';
 import { axe } from './axe';
-import { camera, canvas, chips, give, hidden, list, pictures, ready, save, says, starts, TOLD, told } from './compressor';
+import { between, camera, canvas, chips, give, hidden, list, pictures, ready, save, says, starts, TOLD, told } from './compressor';
 import { pageErrors } from './errors';
 import { heic, opens } from './heif-file';
 import { holdScripts } from './hold';
@@ -33,6 +33,8 @@ test('what the pages open the tool with is something it accepts, and numbers in 
   for (const shown of [0, 800]) expect(startOf(`?template=responsive-images&shown=${shown}`)?.set).toMatchObject({ as: 'best', shown, widths: widthsFor(shown) });
   for (const bad of ['', '&shown=3', '&shown=1e9', '&shown=x', '&shown=-800']) expect(startOf(`?template=responsive-images${bad}`), bad).toEqual(STARTS['responsive-images']);
   expect(startOf('?template=compress-jpeg&shown=800')).toEqual(STARTS['compress-jpeg']);
+  expect(startOf('?template=png-to-jpg&ground=ffc83c')?.set).toMatchObject({ as: 'jpg', ground: '#FFC83C' });
+  for (const bad of ['', 'fff', 'gggggg', 'FFC83C0', '%23FFC83C', 'red']) expect(startOf(`?template=png-to-jpg&ground=${bad}`), bad).toEqual(STARTS['png-to-jpg']);
   for (const none of ['', '?template=', '?template=toString', '?template=__proto__', '?most=50']) expect(startOf(none), none).toBeNull();
   // The tables: more pixels take more bytes, a busy photo more than a calm one.
   KB_BY_WIDTH.forEach((r, i) => { expect(r.simple < r.half && r.half < r.busy).toBe(true); if (i) expect(r.half).toBeGreaterThan(KB_BY_WIDTH[i - 1].half); expect(kbAt(r.width)).toBeCloseTo(r.half, 6); });
@@ -84,6 +86,55 @@ test('a photo pasted on the page tells what it says, and says none of it any mor
   const { data } = await save(page);
   expect(starts(data)).toBe('jpg');
   expect(aboutOf(data)).toEqual({ facts: [], moves: false, turn: 6 });
+});
+
+test('a color picked on the page is behind the cup, and then behind the picture that somebody brings', async ({ page }) => {
+  const errors = pageErrors(page);
+  await page.goto(`${TOOL}/png-to-jpg`);
+  const made = await pictures(page), main = page.getByRole('main'), colors = main.getByRole('group', { name: 'What goes behind it' }), field = colors.getByRole('textbox', { name: 'Color behind it, in any format' });
+  const ground = () => main.getByRole('slider', { name: /^The edge between the PNG/ }).locator('..').locator('img').first().locator('..').evaluate((e) => getComputedStyle(e).backgroundColor);
+  await expect(colors.getByRole('button', { pressed: true })).toHaveText('White');
+  await colors.getByRole('button', { name: 'Black' }).click();
+  await expect(field).toHaveValue('#000000');
+  await expect(main.getByText('JPG, 53 KB')).toBeVisible();
+  await expect.poll(ground).toBe('rgb(0, 0, 0)');
+  await field.fill('rgb(30 90 72)');
+  await expect(colors.getByRole('button', { pressed: true })).toHaveCount(0);
+  await expect.poll(ground).toBe('rgb(30, 90, 72)');
+  await expect(main.getByText('JPG, about 55 KB')).toBeVisible();
+  await choose(page).setInputFiles([made('logo.png')]);
+  await arrived(page, 'png-to-jpg', 1, '&ground=1E5A48');
+  await expect(pressed(page, 'Save as')).toHaveText('JPG');
+  const { name, data } = await save(page);
+  expect([name, starts(data)]).toEqual(['logo.jpg', 'jpg']);
+  // Within one step of the color, so that nobody sees a box on a page that has the same.
+  const corner = await page.evaluate(async (b64) => { const i = new Image(); i.src = `data:image/jpeg;base64,${b64}`; await i.decode(); const g = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!; g.drawImage(i, 0, 0); return [...g.getImageData(0, 0, 1, 1).data]; }, data.toString('base64'));
+  [30, 90, 72, 255].forEach((v, i) => expect(Math.abs(corner[i] - v), `${corner}`).toBeLessThanOrEqual(1));
+  expect(errors).toEqual([]);
+});
+
+test('a WebP becomes a JPG or a PNG, also one that only has the name of a JPG, and a link sets the size that a chat asks for', async ({ page }) => {
+  const errors = pageErrors(page);
+  await page.goto(`${TOOL}/webp-to-jpg`);
+  const made = await pictures(page), photo = made('photo.webp');
+  expect(starts(photo.buffer)).toBe('webp');
+  await choose(page).setInputFiles([photo, { ...made('photo.webp', 'renamed.jpg'), mimeType: 'image/jpeg' }]);
+  await arrived(page, 'webp-to-jpg', 2);
+  await expect(pressed(page, 'Save as')).toHaveText('JPG');
+  const files = unzip((await save(page, 'Download all')).data);
+  expect([...files].map(([name, data]) => [name, starts(data)])).toEqual([['photo.jpg', 'jpg'], ['renamed.jpg', 'jpg']]);
+  expect((await between(page, photo.buffer, files.get('photo.jpg')!)).mean).toBeLessThan(5);
+
+  await page.goto(`${TOOL}/webp-to-png`);
+  await page.getByRole('main').getByRole('row', { name: /^Telegram, sticker/ }).getByRole('link', { name: 'PNG, 512 px' }).click();
+  await expect(page).toHaveURL(/\?template=webp-to-png&side=512$/);
+  await expect(page.getByRole('spinbutton', { name: 'At most' })).toHaveValue('512');
+  await expect(pressed(page, 'Save as')).toHaveText('PNG');
+  await page.locator('input[type=file]').setInputFiles([photo]);
+  await ready(page);
+  const { name, data } = await save(page);
+  expect([name, starts(data)]).toEqual(['photo.png', 'png']);
+  expect(errors).toEqual([]);
 });
 
 test('photos of an iPhone: the page has tried whether this browser opens them, and they come out as JPG with their day and without their place', async ({ page, browserName }) => {

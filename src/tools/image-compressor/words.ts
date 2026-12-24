@@ -20,13 +20,15 @@ export const FACTS: Record<Kind, string> = {
 };
 
 /** How a picture turned out, in one line. */
-export function resultText({ left, look, mime, photo, shrunk, but, width, height }: Result, how: How, file: File): string {
+export function resultText({ left, look, mime, photo, first, shrunk, but, width, height }: Result, how: How, file: File, /** As a PNG it is smaller. */ png?: boolean): string {
   if (left === 'moves') return 'It moves, so its pictures stay as they are.';
   if (left === 'kind') return mime === 'image/webp' ? 'Safari cannot write WebP. Save it as JPG or PNG to make it smaller.' : 'Browsers cannot write this kind of file. Save it as WebP, JPG or PNG to make it smaller.';
   if (left === 'deep') return 'It has 16 bits for each color, and lossless keeps them. Pick “Looks the same” to make it smaller.';
   if (left) return photo ? 'As a JPG it would be far smaller.' : 'It is as small as it gets this way.';
   const made = shrunk ? `Made ${width}×${height} to fit. ` : but === 'sized' ? `Made ${width}×${height}. ` : typeOf(file) === SVG_TYPE ? `Drawn at ${width}×${height}. ` : '';
   if (photo) return `${made}${shrunk ? 'A JPG keeps more of it.' : 'As a JPG it would be far smaller.'}`;
+  if (first) return `${made}This is the first of its pictures: a ${mime === 'image/jpeg' ? 'JPG' : 'PNG'} does not move.`;
+  if (png) return `${made}As a PNG it would be smaller still.`;
   if (look >= 100) return but === 'round' ? `${made}Nothing is lost, but browsers round the colors of what is half see-through.` : made ? `${made}Nothing else is lost.` : 'Not one pixel has changed.';
   if (how === 'exact') return 'A JPG always loses a little. PNG and WebP can keep every pixel.';
   return made + (look >= 77 ? 'Side by side at 100%, you cannot tell them apart.' : look >= 67 ? 'Hard to notice without the original beside it.' : look >= 55 ? 'Up close, it shows.' : 'It shows.');

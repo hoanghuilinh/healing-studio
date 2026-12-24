@@ -3,6 +3,7 @@ import { deflateSync, inflateSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 import { deflate } from '../src/lib/deflate';
 import { aboutOf } from '../src/tools/image-compressor/about';
+import { jpegAt, wholeOf } from '../src/tools/image-compressor/quality';
 import { changeText, isSettings, SIDE, sizeText } from '../src/tools/image-compressor/settings';
 import { htmlOf, loadsOf, needOf, pickOf, readWidths, waysFor, widthsFor } from '../src/tools/image-compressor/widths';
 import { axe } from './axe';
@@ -148,6 +149,22 @@ test('colors: half as sharp as the light where nobody sees it, and sharp where i
   expect(['offer.jpg', 'offer.png']).toContain((await saveOf(page, 'offer.png')).name);
 });
 
+test('a plain part of a JPG keeps its color, however small the file: on a page of that color no box shows around the picture', async ({ page }) => {
+  let seed = 3;
+  const next = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) >> 16) & 255, all = 16, tile = 32, wide = all * tile, colors = Array.from({ length: all * all }, () => [next(), next(), next()]);
+  const strip = (y: number, rows: number) => { const d = new Uint8Array(wide * rows * 4).fill(255); for (let j = 0, at = 0; j < rows; j++) for (let x = 0; x < wide; x++, at += 4) d.set(colors[Math.floor((y + j) / tile) * all + Math.floor(x / tile)], at); return d; };
+  for (const quality of [20, 45, 60, 75, 80, 90, 95]) {
+    const file = Buffer.from(jpegAt(wholeOf(wide, wide, strip), quality));
+    const seen = await page.evaluate(async ({ b64, all, tile, wide }) => {
+      const i = new Image(), g = Object.assign(document.createElement('canvas'), { width: wide, height: wide }).getContext('2d', { willReadFrequently: true })!;
+      i.src = `data:image/jpeg;base64,${b64}`; await i.decode(); g.drawImage(i, 0, 0);
+      const { data } = g.getImageData(0, 0, wide, wide);
+      return Array.from({ length: all * all }, (_, n) => { const at = ((Math.floor(n / all) + 0.5) * tile * wide + ((n % all) + 0.5) * tile) * 4; return [...data.slice(at, at + 3)]; });
+    }, { b64: file.toString('base64'), all, tile, wide });
+    expect(Math.max(...seen.map((c, n) => Math.max(...c.map((v, k) => Math.abs(v - colors[n][k]))))), `at ${quality}`).toBeLessThanOrEqual(1);
+  }
+});
+
 test('up to a file size: no picture is larger, and it is as good as it gets', async ({ page }) => {
   await open(page, { how: 'size', most: 20, as: 'jpg' });
   const made = await pictures(page);
@@ -277,6 +294,56 @@ test('what cannot be made smaller says why, and does not keep the others from it
   await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Downloaded 2 pictures. 3 could not be made smaller and are not in it' })).toBeVisible();
   for (const name of ['cut.png', 'cut.webp', 'words.png', 'moves.gif', 'screen.png']) await page.getByRole('button', { name: `Remove ${name}` }).click();
   await expect(page.getByRole('button', { name: 'Try it with a sample' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('what moves goes on moving, unless a kind of file is asked for that cannot: that gets its first picture', async ({ page }) => {
+  const errors = pageErrors(page);
+  await open(page);
+  const made = await pictures(page), photo = made('photo.webp'), n = (size: number, v: number) => { const b = Buffer.alloc(size); b.writeUIntLE(v, 0, size); return b; };
+  const other = Buffer.from(await page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 400, height: 300 }), g = c.getContext('2d')!; g.fillStyle = '#2255cc'; g.fillRect(0, 0, 400, 300); return c.toDataURL('image/webp', 0.8).split(',')[1]; }), 'base64');
+  // Two files put into one that shows them in turn.
+  const box = (name: string, ...parts: Buffer[]) => { const data = Buffer.concat(parts); return Buffer.concat([Buffer.from(name, 'latin1'), n(4, data.length), data, Buffer.alloc(data.length % 2)]); };
+  const picture = (file: Buffer) => { for (let at = 12; at < file.length;) { const size = file.readUInt32LE(at + 4), next = at + 8 + size + (size % 2); if (/^VP8[ L]$/.test(file.toString('latin1', at, at + 4))) return file.subarray(at, next); at = next; } throw new Error('no picture'); };
+  const size = Buffer.concat([n(3, 399), n(3, 299)]), body = Buffer.concat([Buffer.from('WEBP'), box('VP8X', n(4, 2), size), box('ANIM', n(4, 0), n(2, 0)), ...[photo.buffer, other].map((f) => box('ANMF', n(6, 0), size, n(3, 100), n(1, 0), picture(f)))]);
+  const moves: Given = { name: 'moves.webp', mimeType: 'image/webp', buffer: Buffer.concat([Buffer.from('RIFF'), n(4, body.length), body]) }, kind = chips(page, 'Save as');
+  await bring(page, [moves]);
+  for (const as of ['Same', 'Best', 'WebP']) {
+    await kind.getByRole('button', { name: as, exact: true }).click();
+    await ready(page);
+    await expect(says(page), as).toHaveText('Same size. It moves, so its pictures stay as they are.');
+  }
+  for (const as of ['JPG', 'PNG']) {
+    await kind.getByRole('button', { name: as, exact: true }).click();
+    await ready(page);
+    await expect(says(page), as).toContainText(`This is the first of its pictures: a ${as} does not move.`);
+    const { name, data } = await save(page);
+    expect([name, starts(data)]).toEqual([`moves.${as.toLowerCase()}`, as.toLowerCase()]);
+    expect((await between(page, photo.buffer, data)).mean, as).toBeLessThan(5);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('a screenshot that is to be a JPG: how small it would be as a PNG, and one press to have that', async ({ page }) => {
+  const errors = pageErrors(page);
+  await open(page, { as: 'jpg' });
+  const made = await pictures(page), look = (name: string) => list(page).getByRole('button', { name: new RegExp(`^${name}`) }).click(), better = canvas(page).getByRole('button', { name: /^As a PNG: / });
+  await bring(page, [made('photo.png'), made('screen.png')]);
+  await look('screen.png');
+  await expect(says(page)).toContainText('As a PNG it would be smaller still.');
+  const size = (await better.textContent())!.replace('As a PNG: ', ''), jpg = (await save(page, 'Download screen.png')).data;
+  await better.click();
+  await expect(says(page)).not.toContainText('smaller still');
+  await expect(list(page).filter({ hasText: 'screen.png' })).toContainText(size);
+  const png = await save(page, 'Download screen.png');
+  expect([png.name, starts(png.data), starts(jpg)]).toEqual(['screen.png', 'png', 'jpg']);
+  expect(png.data.length).toBeLessThan(jpg.length * 0.8);
+  await canvas(page).getByRole('button', { name: 'Back to JPG' }).click();
+  await expect(better).toBeVisible();
+  // A photo is right as a JPG.
+  await look('photo.png');
+  await expect(says(page)).toContainText('you cannot tell them apart');
+  await expect(better).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

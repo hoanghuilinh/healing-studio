@@ -219,9 +219,10 @@ export function ImageCompressorTool() {
           <p role="status" className="flex max-w-prose flex-col items-center gap-3 text-sm text-balance">{why ? <><Icon name="triangle-warning" />{why}</> : 'Opening the photo…'}</p>
         </div>
       ) : <Compare key={now.id} before={before} after={seen?.url} size={seen} bytes={[sizeText(now.file.size), result ? sizeText(result.blob.size) : '…']} onOdd={() => bench.odd(now.id)}>
-        <p role="status">{result ? <><strong className="font-medium text-foreground">{capital(changeText(now.file.size, result.blob.size))}.</strong> {resultText(result, set.how, now.file)}</> : why ?? 'Trying how small it can be…'}</p>
+        <p role="status">{result ? <><strong className="font-medium text-foreground">{capital(changeText(now.file.size, result.blob.size))}.</strong> {resultText(result, set.how, now.file, !!now.png)}</> : why ?? 'Trying how small it can be…'}</p>
         {result?.photo && !now.as && <button className={btn} onClick={() => bench.as(now.id, 'jpg')}><Icon name="magic-wand" /><span>{result.shrunk ? 'Make it a JPG' : `As a JPG: ${sizeText(result.photo)}`}</span></button>}
-        {now.as && <button className={btn} onClick={() => bench.as(now.id, undefined)}><Icon name="undo" />Back to PNG</button>}
+        {result && now.png && <button className={btn} onClick={() => bench.as(now.id, 'png')}><Icon name="magic-wand" /><span>As a PNG: {sizeText(now.png.blob.size)}</span></button>}
+        {now.as && <button className={btn} onClick={() => bench.as(now.id, undefined)}><Icon name="undo" />Back to {now.as === 'jpg' ? 'PNG' : 'JPG'}</button>}
       </Compare>}
     </>
   ) : (
