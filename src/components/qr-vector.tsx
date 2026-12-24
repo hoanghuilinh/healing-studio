@@ -1,13 +1,13 @@
 // The page under /tools/qr-code that turns a picture of a code into a drawing: the picture it begins with, and what it says besides its words (src/data/qr-pages.ts).
 import type { ReactNode } from 'react';
 import { Out, Part, Table, ring } from '@/components/page-parts';
-import { Tips, page } from '@/components/qr-parts';
+import { Anew, Halves, Tips, page } from '@/components/qr-parts';
 import { REDRAWN } from '@/data/qr-measured';
 import { MAIL, MAIL_CODE, MAIL_TRACED } from '@/data/qr-sample';
 import { encode } from '@/tools/qr-code/encode';
 import { meaningOf } from '@/tools/qr-code/meaning';
 import type { Shown } from '@/tools/qr-code/scanner';
-import { ROOM, drawnAnew } from '@/tools/qr-code/traced';
+import { drawnAnew } from '@/tools/qr-code/traced';
 
 /* ---------- the picture that it begins with ---------- */
 
@@ -15,24 +15,17 @@ const CODE = encode(MAIL_CODE.text, 'M')!, { size } = CODE, shapes = drawnAnew(C
 /** What the page begins with, as if somebody had chosen it: small and saved twice, as pictures come by mail. */
 export const MAIL_SHOWN: Shown = { ...MAIL, sample: true, found: [{ ...MAIL_CODE, size, meaning: meaningOf(MAIL_CODE.text), traced: { ...shapes, mended: 0, mirrored: false, flat: MAIL.src } }] };
 
-const Sharp = ({ className }: { className: string }) => <svg viewBox={`${-ROOM} ${-ROOM} ${size + ROOM * 2} ${size + ROOM * 2}`} aria-hidden="true" className={className}><path d={`M${-ROOM} ${-ROOM}h${size + ROOM * 2}v${size + ROOM * 2}h${-size - ROOM * 2}z`} fill="#FFFFFF" /><path d={shapes.body + shapes.marks} fill="#000000" /></svg>;
+const Sharp = () => <Anew size={size} shapes={shapes} className="size-full" />;
 /** For the links between the pages and for sharing: on the left as it came, on the right as it leaves. */
-export const Redrawn = () => (
-  <span className="relative block aspect-square h-[88%] overflow-clip rounded-[2%] bg-white shadow-lg" data-code="mail">
-    <img src={MAIL.src} alt="" className="absolute inset-0 size-full" />
-    <Sharp className="absolute inset-0 size-full [clip-path:inset(0_0_0_50%)]" />
-    <span className="absolute inset-y-0 left-1/2 w-[0.8%] -translate-x-1/2 bg-[#2F5BFF]" />
-  </span>
-);
+export const Redrawn = () => <Halves src={MAIL.src} size={size} shapes={shapes} name="mail" />;
 
 /* ---------- what it says besides its words ---------- */
-
 
 /** The same corner of the code, five times as large as all of it would be. */
 const WAYS: { title: string; text: ReactNode; picture: ReactNode }[] = [
   { title: 'Made larger', text: <><strong className="font-semibold text-foreground">{REDRAWN.enlarged} of 100</strong> pictures read. The blur grows with it.</>, picture: <img src={MAIL.src} alt="" width={MAIL.width} height={MAIL.height} loading="lazy" className="size-full" /> },
   { title: 'Traced', text: <><strong className="font-semibold text-foreground">{REDRAWN.traced} of 100</strong>. Sharp edges, in the wrong places.</>, picture: <img src={MAIL_TRACED} alt="" width={800} height={800} loading="lazy" className="size-full" /> },
-  { title: 'Read and drawn anew', text: <><strong className="font-semibold text-foreground">All of them</strong>, and every square is a square.</>, picture: <Sharp className="size-full" /> },
+  { title: 'Read and drawn anew', text: <><strong className="font-semibold text-foreground">All of them</strong>, and every square is a square.</>, picture: <Sharp /> },
 ];
 
 export const VectorParts = () => (

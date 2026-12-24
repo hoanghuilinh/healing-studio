@@ -32,6 +32,8 @@
 //   public/tools/sample-codes.webp           1200x800 two codes on a wall, what the page that reads codes begins with (`npm run images -- qr-code`)
 //   public/tools/sample-flyer.webp           1200x800 a flyer with a code that is hard to scan, what the page that checks codes begins with
 //   public/tools/sample-shots.webp           1280x640 a code in eight bad pictures, taken by e2e/photo.ts
+//   public/tools/sample-damage.webp          1280x640 a code that eight things have happened to, from the same camera
+//   public/tools/sample-worn-label.webp      900x900 a torn and stained label, what the page about damaged codes begins with
 //   public/tools/sample-mail-code.jpg        100x100 a code as it comes by mail: small, and saved twice as a JPG
 //   public/tools/{shadow,easing,design-kit,loader,ui-sounds,glass,shimmer}.webp     1600x900 shadows and curves (`npm run images -- interface`), share cards in public/og
 //   public/og/for-<page>.jpg                 1200x630 share card for each page that gathers tools (`npm run images -- for`)
@@ -759,14 +761,25 @@ if (!only.length || only.includes('tools') || only.includes('qr-code')) {
   await thumb(p, 'qr-code', await slugsOf(p, 'qr-code'), 'qr-code-checker', '[data-frames]');
   await webp(p, 'public/tools/sample-flyer.webp');
   // And how bad a picture may be: one of each kind, taken by the camera of the tests. These two are TypeScript, which Node reads from 22.18 on.
-  const { SHOTS, chance, photo } = await import('../e2e/photo.ts'), { encode } = await import('../src/tools/qr-code/encode.ts');
-  const code = encode('https://example.com/menu', 'M'), side = 320, around = 0.15, seeds = [66, 40, 27, 53, 66, 27, 40, 14];
-  const shots = SHOTS.map(({ shot }, i) => photo(code, { ...shot(chance(seeds[i])), px: side / ((code.size + 8) * (1 + around * 2)), around }, i + 1));
-  await writeFile('public/tools/sample-shots.webp', Buffer.from(await p.evaluate(({ shots, side }) => {
-    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = side * 4; c.height = side * 2;
-    shots.forEach((b64, i) => g.putImageData(new ImageData(Uint8ClampedArray.from(atob(b64), (x) => x.charCodeAt(0)), side, side), (i % 4) * side, Math.floor(i / 4) * side));
-    return c.toDataURL('image/webp', 0.75).split(',')[1];
-  }, { shots: shots.map((t) => Buffer.from(t.data).toString('base64')), side }), 'base64'));
+  const { DAMAGE, SHOTS, chance, photo } = await import('../e2e/photo.ts'), { encode } = await import('../src/tools/qr-code/encode.ts');
+  const code = encode('https://example.com/menu', 'M'), side = 320, around = 0.15;
+  const eight = async (file, kinds, seeds) => {
+    const shots = kinds.map(({ shot }, i) => photo(code, { ...shot(chance(seeds[i]), code.size), px: side / ((code.size + 8) * (1 + around * 2)), around }, i + 1));
+    await writeFile(file, Buffer.from(await p.evaluate(({ shots, side }) => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = side * 4; c.height = side * 2;
+      shots.forEach((b64, i) => g.putImageData(new ImageData(Uint8ClampedArray.from(atob(b64), (x) => x.charCodeAt(0)), side, side), (i % 4) * side, Math.floor(i / 4) * side));
+      return c.toDataURL('image/webp', 0.75).split(',')[1];
+    }, { shots: shots.map((t) => Buffer.from(t.data).toString('base64')), side }), 'base64'));
+  };
+  await eight('public/tools/sample-shots.webp', SHOTS, [66, 40, 27, 53, 66, 27, 40, 14]);
+  await eight('public/tools/sample-damage.webp', DAMAGE, [1, 2, 3, 4, 5, 6, 7, 9]);
+  // The label that the page about damaged codes begins with. With it change WORN_CODE in src/data/qr-sample.ts.
+  const { wornLabel } = await import('./worn-label.mjs');
+  await writeFile('public/tools/sample-worn-label.webp', Buffer.from(await p.evaluate(async ({ svg, side }) => {
+    const c = document.createElement('canvas'), picture = new Image(); c.width = c.height = side; picture.src = `data:image/svg+xml,${encodeURIComponent(svg)}`; await picture.decode();
+    c.getContext('2d').drawImage(picture, 0, 0, side, side);
+    return c.toDataURL('image/webp', 0.8).split(',')[1];
+  }, { svg: wornLabel(encode('https://parts.example/0412-B', 'Q'), 900), side: 900 }), 'base64'));
   // What the page that draws codes anew begins with: a code made as small as mail programs make it, and saved twice. With it change MAIL_CODE, and sample-mail-traced.svg (mkbitmap, then Potrace).
   const mail = encode('https://example.com/spring-fair', 'M');
   await writeFile('public/tools/sample-mail-code.jpg', Buffer.from(await p.evaluate(async ({ size, dark }) => {

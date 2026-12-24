@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { EXP, LEVELS, encode, times, type Code } from '../src/tools/qr-code/encode';
 import { mend, readCodes, type Pixels, type Read } from '../src/tools/qr-code/read';
-import { SHOTS, chance, photo } from './photo';
+import { DAMAGE, SHOTS, chance, photo } from './photo';
 
 // The reader of QR codes by itself: codes drawn square by square, taken by a camera made of arithmetic (photo.ts), and damaged by hand.
 
@@ -87,6 +87,68 @@ test('qr reader: photos out of focus, moved, from the side, round a bottle, in t
   expect(off).toEqual([]);
 });
 
+test('qr reader: a code full of text is read before the time is up, out of focus too', () => {
+  test.slow();
+  // 109 squares across: here every step counts most. A phone needs three or four times as long as this machine.
+  const text = Array.from({ length: 24 }, (_, i) => `Line ${i + 1} of the notes that came with the box.`).join('\n'), code = encode(text, 'L')!, late: string[] = [];
+  expect(code.version).toBe(23);
+  for (const seed of [1, 3, 4, 6]) {
+    const picture = photo(code, SHOTS[0].shot(chance(seed)), seed), start = performance.now(), found = readCodes(picture, 60000), took = performance.now() - start;
+    expect(texts(found)).toEqual([text]);
+    if (took > 5000) late.push(`picture ${seed}: ${Math.round(took)} ms`);
+  }
+  expect(late).toEqual([]);
+});
+
+test('qr reader: goes on when one of the three corner squares is gone, and says which', () => {
+  test.slow();
+  const off: string[] = [], inverse = ({ data, width, height }: Pixels): Pixels => ({ data: data.map((v, i) => (i % 4 === 3 ? v : 255 - v)), width, height });
+  const ways: [string, (p: Pixels) => Pixels][] = [['as it is', (p) => p], ['in a mirror', mirrored], ['light on dark', inverse]], covers: [string, number[]][] = [['paper', [255, 255, 255]], ['ink', [0, 0, 0]], ['tape', [190, 70, 60]]];
+  for (const mark of [0, 1, 2]) for (const [k, level] of (['L', 'Q'] as const).entries()) {
+    const code = encode(LINK, level)!, end = code.size - 7, [left, top] = [[0, 0], [end, 0], [0, end]][mark], next = chance(mark * 7 + k + 3);
+    for (const [cover, color] of covers) for (const [way, seen] of ways) {
+      const shot = { px: 5, turned: [next() * 40 - 20, next() * 40 - 20, next() * 360] as [number, number, number] }, [one, ...more] = readCodes(seen(photo(code, { ...shot, over: (u, v) => (u > left - 1 && v > top - 1 && u < left + 8 && v < top + 8 ? color : null) }))), [whole] = readCodes(seen(photo(code, shot)));
+      const what = `mark ${mark}, ${level}, ${cover}, ${way}`;
+      if (more.length || one?.text !== LINK || one.gone !== mark || one.mirrored !== (way === 'in a mirror') || one.inverted !== (way === 'light on dark')) { off.push(`${what}: ${JSON.stringify([one, ...more].map((f) => [f?.text, f?.gone, f?.mirrored, f?.inverted]))}`); continue; }
+      // It knows where the hidden corner is, to a square.
+      const far = Math.max(...one.corners.map(([x, y], i) => Math.hypot(x - whole.corners[i][0], y - whole.corners[i][1]) / 5));
+      if (whole.gone !== undefined || far > 1) off.push(`${what}: ${far.toFixed(2)} squares away`);
+    }
+  }
+  expect(off).toEqual([]);
+});
+
+test('qr reader: codes that are torn, stained, scribbled over, faded or scratched', () => {
+  test.slow();
+  const off: string[] = [], said = [LINK, 'WIFI:T:WPA;S:Garden Cafe;P:lemon-tree-4410;;', 'Quán mở cửa từ 7 giờ sáng đến 10 giờ tối, thứ Hai nghỉ'];
+  for (const { name, shot } of DAMAGE) for (let i = 0; i < 6; i++) {
+    const text = said[i % said.length], code = encode(text, 'M')!, found = readCodes(photo(code, shot(chance(i * 31 + 11), code.size), i + 1));
+    if (found.length !== 1 || found[0].text !== text) off.push(`${name}, ${i}: ${JSON.stringify(texts(found))}`);
+  }
+  expect(off).toEqual([]);
+});
+
+test('qr reader: a hurt one beside others, and one that the picture cuts off', () => {
+  test.slow();
+  // Two in a row, and a corner of the first or the second is covered: neither borrows a mark from its neighbor.
+  const first = encode(LINK, 'M')!, second = encode('https://garden-cafe.example/tea', 'M')!, px = 5, off: string[] = [], both = [LINK, 'https://garden-cafe.example/tea'].sort();
+  for (const gap of [2, 4]) for (const which of [0, 1]) for (const mark of [0, 1, 2]) {
+    const p = draw([first, second], px, gap, { cols: 2 }), size = [first, second][which].size, each = (first.size + gap * 2) * px, left = which * each + (gap + (mark === 1 ? size - 7 : 0)) * px, top = (gap + (mark === 2 ? size - 7 : 0)) * px;
+    for (let y = top; y < top + 7 * px; y++) for (let x = left; x < left + 7 * px; x++) p.data.set(WHITE, (y * p.width + x) * 4);
+    const found = readCodes(p), hurt = found.find((f) => f.text === [LINK, 'https://garden-cafe.example/tea'][which]);
+    if (JSON.stringify(texts(found)) !== JSON.stringify(both) || hurt!.gone !== mark) off.push(`${gap} apart, mark ${mark} of ${which}: ${JSON.stringify(found.map((f) => [f.text, f.gone]))}`);
+  }
+  // The edge of the picture goes through the one mark on that side.
+  for (const [side, turn] of [[1, 0], [2, 0], [0, 180], [3, 180]] as const) for (const lost of [2, 4, 6]) {
+    const code = encode(LINK, 'Q')!, p = photo(code, { px, turned: [4, -6, turn + 3] }), cut = Math.round((p.width - code.size * px) / 2) + lost * px, [w, h] = side % 2 ? [p.width - cut, p.height] : [p.width, p.height - cut], [dx, dy] = [side === 3 ? cut : 0, side === 0 ? cut : 0];
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) data.set(p.data.subarray(((y + dy) * p.width + dx) * 4, ((y + dy) * p.width + dx + w) * 4), y * w * 4);
+    const found = readCodes({ data, width: w, height: h });
+    if (found.length !== 1 || found[0].text !== LINK) off.push(`turned by ${turn}, side ${side} cut off by ${lost}: ${JSON.stringify(found.map((f) => [f.text, f.gone]))}`);
+  }
+  expect(off).toEqual([]);
+});
+
 test('qr reader: puts right what is damaged, as far as that goes, and never says anything wrong', () => {
   const next = chance(140), some = (n: number) => Math.floor(next() * n), off: string[] = [];
   // Blocks: any multiple of the polynomial with the roots 1, 2, 4, 8… is one.
@@ -105,7 +167,7 @@ test('qr reader: puts right what is damaged, as far as that goes, and never says
   // Squares turned over at random: what is read is right, or nothing is.
   let read = 0;
   for (let turn = 0; turn < 60; turn++) {
-    const code = encode(`${LINK}&turn=${turn}`, LEVELS[turn % 4])!, dark = code.dark.map((d) => (next() < (turn % 10) * 0.005 ? 1 - d : d)), found = readCodes(draw([{ size: code.size, dark }], 4), 1500);
+    const code = encode(`${LINK}&turn=${turn}`, LEVELS[turn % 4])!, dark = code.dark.map((d) => (next() < (turn % 10) * 0.005 ? 1 - d : d)), found = readCodes(draw([{ size: code.size, dark }], 4), 500);
     if (found.length) { read++; if (found.length > 1 || found[0].text !== `${LINK}&turn=${turn}`) off.push(`turn ${turn}: ${JSON.stringify(texts(found))}`); }
   }
   expect(off).toEqual([]);

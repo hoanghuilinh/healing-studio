@@ -9,6 +9,7 @@ import { LOOKS } from '@/tools/qr-code/looks';
 import { CARDS, DEFAULTS, paperOf, type Card, type Settings } from '@/tools/qr-code/settings';
 import { signOf } from '@/tools/qr-code/signs';
 import { svgOf, type Own } from '@/tools/qr-code/svg';
+import { ROOM, type Traced } from '@/tools/qr-code/traced';
 import { said } from '@/tools/qr-code/words';
 
 export const INK = '#17141F', PINK = '#D6246C';
@@ -30,6 +31,17 @@ export function Print({ set, password = '', name, className = '', height }: { se
     <span className={`block flex-none overflow-clip [&>svg]:block [&>svg]:size-full ${card.size === 'label' ? 'rounded-[9.6%/7.68%]' : 'rounded-[1%]'} ${className}`} style={{ aspectRatio: `${w} / ${h}`, height }} dangerouslySetInnerHTML={{ __html: pageCard(set, card, password, drawingOf(said(set, password).text, set)!, signOf(set.sign), name) }} />
   );
 }
+type Shapes = Pick<Traced, 'body' | 'marks'>;
+/** A code that was read in a picture and drawn anew, with the room around it. */
+export const Anew = ({ size, shapes: { body, marks }, className }: { size: number; shapes: Shapes; className: string }) => <svg viewBox={`${-ROOM} ${-ROOM} ${size + ROOM * 2} ${size + ROOM * 2}`} aria-hidden="true" className={className}><path d={`M${-ROOM} ${-ROOM}h${size + ROOM * 2}v${size + ROOM * 2}h${-size - ROOM * 2}z`} fill="#FFFFFF" /><path d={body + marks} fill="#000000" /></svg>;
+/** On the left as it was in its picture, on the right anew. */
+export const Halves = ({ src, name, ...anew }: { src: string; size: number; shapes: Shapes; name: string }) => (
+  <span className="relative block aspect-square h-[88%] overflow-clip rounded-[2%] bg-white shadow-lg" data-code={name}>
+    <img src={src} alt="" className="absolute inset-0 size-full" />
+    <Anew {...anew} className="absolute inset-0 size-full [clip-path:inset(0_0_0_50%)]" />
+    <span className="absolute inset-y-0 left-1/2 w-[0.8%] -translate-x-1/2 bg-[#2F5BFF]" />
+  </span>
+);
 /** Things to know, each in a few words. */
 export const Tips = ({ tips }: { tips: { title: string; text: ReactNode }[] }) => (
   <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">

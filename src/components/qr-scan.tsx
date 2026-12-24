@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Out, Part, Table, V, link, ring } from '@/components/page-parts';
-import { Print, Tips, flat } from '@/components/qr-parts';
+import { Print, Tips, flat, page as to } from '@/components/qr-parts';
 import { SCAN_READ } from '@/data/qr-measured';
 import { SAMPLE, SAMPLE_CODES } from '@/data/qr-sample';
 import { SAMPLE_PASSWORD, STARTS } from '@/data/qr-starts';
@@ -78,6 +78,7 @@ export const ScanParts = () => (
           </li>
         ))}
       </ul>
+      <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">Torn, stained or scribbled over? {to('damaged-qr-code', 'What still can be read then')}, and how to get the whole code back.</p>
     </Part>
     <Part title="What can be in a code" note="A code is a text, and nothing else. How it begins tells a phone what to do with it.">
       <Table label="Kinds of codes" heads={['Kind', 'It begins with', 'What your phone does with it']} rows={HELD.map(({ kind, page, begins, does }) => [page ? <Link key={kind} href={`/tools/qr-code/${page}`} className={link}>{kind}</Link> : kind, <span key={kind} className="flex flex-wrap gap-x-3">{begins.map((b) => (b.includes(' ') ? b : <V key={b}>{b}</V>))}</span>, does])} />

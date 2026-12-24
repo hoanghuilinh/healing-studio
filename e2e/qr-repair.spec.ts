@@ -44,7 +44,8 @@ test('qr repair: what is said about a covered code is what readers make of it', 
     // As many wrong words as the reader has to put right.
     if (read && Math.abs(read.wrong - h.lost) > 2) other.counted.push(`${what} The reader finds ${read.wrong} wrong words, not ${h.lost}.`);
     if (!h.grade && !(read && theirs)) other.fine.push(`${what} Not read by ${read ? 'jsQR' : 'ours'}.`);
-    if (share > 1.5 && (read || theirs)) other.lost.push(`${what} Read all the same.`);
+    // What is plainly gone costs ours half as much, so it goes on for twice as long.
+    if ((share > 1.5 && theirs) || (share > 2 && read)) other.lost.push(`${what} Read all the same.`);
   }
   // Some of each kind, or this shows little. Where the edge of a blot runs through many squares a reader may see a few of them otherwise.
   expect(Math.min(seen[0], seen[1], seen[3]), seen.join(' ')).toBeGreaterThan(8);

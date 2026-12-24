@@ -49,7 +49,8 @@ export function Camera({ onFound, onEnd }: { onFound: (next: Shown) => void; onE
           if (!live) return;
           if (codes.length) {
             stop();
-            found({ src: URL.createObjectURL(await canvasBlob(canvas, 'image/jpeg')), width: canvas.width, height: canvas.height, found: codes });
+            const file = await canvasBlob(canvas, 'image/jpeg');
+            found({ file, src: URL.createObjectURL(file), width: canvas.width, height: canvas.height, found: codes });
             return;
           }
         }

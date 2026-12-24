@@ -105,7 +105,7 @@ export const RepairParts = () => (
           </li>
         ))}
       </ul>
-      <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">The same six scanners, with 144 pictures of each. 100 stands for as many as they read of the whole code. The scanners in phones were not among them.</p>
+      <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">The same six scanners, with 144 pictures of each. 100 stands for as many as they read of the whole code. The scanners in phones were not among them. If it has happened to yours: {page('damaged-qr-code', 'our reader for damaged codes')} goes on when one of the three marks is gone.</p>
     </Part>
     <Part title="See the level of any code" note={<>Below the corner mark at the top left is a light row. The row under that begins with two squares that tell the level, in every code there is. Or {page('qr-code-scanner', 'choose a picture of it')}, and our scanner says it.</>}>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-4">

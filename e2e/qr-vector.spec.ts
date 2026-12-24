@@ -39,8 +39,8 @@ test('qr vector: the same squares, whatever the picture is like', () => {
     const { code, traced: t } = traced(pixels);
     expect([code.level, code.mask, code.size], what).toEqual(['L', 5, ODD.size]);
     expect([t.body, t.marks, t.mirrored], what).toEqual([same.body, same.marks, mirrored]);
-    // Along the edge of a shadow a square may look like something else.
-    if (what !== 'in a shadow') expect(t.mended > 0, `${what}: ${t.mended} put right`).toBe(hidden);
+    // Along the edge of a shadow, and in a blur, a square may look like something else.
+    if (!/shadow|blurred/.test(what)) expect(t.mended > 0, `${what}: ${t.mended} put right`).toBe(hidden);
   }
   // The picture beside it is laid flat: every square of the code stands where it stands in the drawing.
   for (const [what, pixels] of cases.filter(([w]) => !/blurred|light|something|shadow/.test(w))) {
@@ -174,7 +174,7 @@ test('qr vector: dropped and pasted, two in one picture, none, and a file that i
   expect(name).toBe('example-com-qr-code.svg');
   await choose(page, { name: 'wall.png', mimeType: 'image/png', buffer: png(photo({ size: 21, dark: new Uint8Array(441) })) });
   await expect(status(page)).toHaveText('No QR code found in this picture');
-  await expect(scanner(page).getByText('All three corner squares have to be in the picture, whole.')).toBeVisible();
+  await expect(scanner(page).getByText('At least two of its three corner squares have to be in the picture, whole.')).toBeVisible();
   await choose(page, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('no picture') });
   await expect(status(page)).toHaveText('Use a PNG, JPG, WebP, AVIF, GIF or SVG file');
 });

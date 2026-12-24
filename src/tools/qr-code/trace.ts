@@ -19,4 +19,4 @@ function flatOf({ data, width, height }: Pixels, corners: Facts['corners'], size
   }
   return { side, data: out };
 }
-export const tracedOf = (pixels: Pixels, code: Pick<Code, 'size' | 'dark'>, { corners, each, off, mirrored }: Facts): Traced => ({ ...drawnAnew(code), mended: off.length, mirrored, flat: flatOf(pixels, corners, code.size, each) });
+export const tracedOf = (pixels: Pixels, code: Pick<Code, 'size' | 'dark'>, { corners, each, off, marks, mirrored }: Facts): Traced => ({ ...drawnAnew(code), mended: marks.hidden.reduce((sum, m) => sum + m.off.length, off.length), mirrored, flat: flatOf(pixels, corners, code.size, each) });

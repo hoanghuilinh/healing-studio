@@ -2,6 +2,7 @@
 // each route, so that a page loads no maker but its own.
 import type { ReactNode } from 'react';
 import { Flyer } from '@/components/qr-check';
+import { Rescued } from '@/components/qr-damaged';
 import { CONTACT, KINDS, labelOf } from '@/components/qr-kinds';
 import { Lasting } from '@/components/qr-lasting';
 import { Print, Qr, flat, plain } from '@/components/qr-parts';
@@ -12,7 +13,7 @@ import { Drawn, STYLE_PARTS } from '@/components/qr-styles';
 import { Redrawn } from '@/components/qr-vector';
 import { TemplatePage } from '@/components/template-page';
 import type { PageCopy } from '@/data/page-copy';
-import { CHECKER, QR_PAGES, REPAIR, SCANNER, SIZE, VECTOR, qrPageBySlug } from '@/data/qr-pages';
+import { CHECKER, DAMAGED, QR_PAGES, REPAIR, SCANNER, SIZE, VECTOR, qrPageBySlug } from '@/data/qr-pages';
 import { SAMPLE_PASSWORD, STARTS } from '@/data/qr-starts';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { listOf } from '@/tools/qr-code/list';
@@ -63,12 +64,13 @@ const THUMBS: Record<string, () => ReactNode> = {
   'qr-code-size': () => <On ground="#FFF0C2"><Measured className="h-[88%]" /></On>,
   'qr-code-checker': () => <Flyer />,
   'qr-code-to-vector': () => <On ground="#DCE3FF"><Redrawn /></On>,
+  'damaged-qr-code': () => <On ground="#E5D9C8"><Rescued /></On>,
   'qr-code-error-correction': () => <On ground="#FFE0CC"><Spoiled className="h-[84%]" /></On>,
   'svg-qr-code': () => <On ground="linear-gradient(#C9D8F2 1px, transparent 0) 0 0 / 100% 8%, linear-gradient(90deg, #C9D8F2 1px, transparent 0) 0 0 / 4.5% 100% #EEF3FC"><Drawn className="h-[84%]" /></On>,
 };
 
 /** One row of them: those about the look of a code, those about what a finished code has to stand, and those for what is in it. Each leads to the next ones of its own row, and to one of the others. */
-const LOOK = QR_PAGES.filter((p) => p.slug in STYLE_PARTS || p.slug === 'qr-code-with-logo'), DONE = [qrPageBySlug('qr-code-no-expiration')!, SCANNER, SIZE, CHECKER, VECTOR, REPAIR], KIND = QR_PAGES.filter((p) => !LOOK.includes(p) && !DONE.includes(p));
+const LOOK = QR_PAGES.filter((p) => p.slug in STYLE_PARTS || p.slug === 'qr-code-with-logo'), DONE = [qrPageBySlug('qr-code-no-expiration')!, SCANNER, DAMAGED, SIZE, CHECKER, VECTOR, REPAIR], KIND = QR_PAGES.filter((p) => !LOOK.includes(p) && !DONE.includes(p));
 const after = (list: PageCopy[], p: PageCopy, many: number) => Array.from({ length: many }, (_, i) => list[(list.indexOf(p) + 1 + i) % list.length]);
 function others(p: PageCopy) {
   const own = [LOOK, DONE, KIND].find((list) => list.includes(p))!, at = own.indexOf(p), look = LOOK[at % LOOK.length], done = DONE[DONE.length - 1 - (at % DONE.length)];

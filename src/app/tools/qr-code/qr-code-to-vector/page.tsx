@@ -11,7 +11,7 @@ export default function QrVectorPage() {
   return (
     <>
       <SiteHeader cta={false} />
-      <ScanPage sample={MAIL_SHOWN} says="A sample, as small as pictures come by mail. Choose a picture to draw yours." code={TracedCode} want="traced" itself>
+      <ScanPage sample={MAIL_SHOWN} says="A sample, as small as pictures come by mail. Choose a picture to draw yours." code={TracedCode} want="traced" itself ways={[{ slug: 'qr-code-checker', words: 'Will others read it?' }]}>
         <QrFrame page={VECTOR} how="How to get the file" open={(className) => <ScanButtons className={className} />} media={<Scanner />}><VectorParts /></QrFrame>
       </ScanPage>
       <SiteFooter />

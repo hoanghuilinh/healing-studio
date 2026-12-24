@@ -299,7 +299,7 @@ export const QR_PAGES: PageCopy[] = [
       { q: 'How do I scan a code that is on the screen of my own phone?', a: 'Take a screenshot and choose it here. The code does not have to be cut out, and there may be several in one picture.' },
       { q: 'Is my picture uploaded?', a: 'No. Your browser reads it in this page, and there is no server here that would take it. The same goes for the camera: its pictures are looked at and thrown away, and nothing is recorded.' },
       { q: 'Can a QR code be dangerous?', a: 'A code is only a text, and reading it does nothing. What it leads to can be a trap: a page that looks like your bank, or one that wants the number of your card. So nothing is opened here by itself, and you see the whole address first.' },
-      { q: 'Why is my code not found?', a: 'Most often a corner is cut off, or the code is tiny in a large photo. All three corner squares have to be in the picture, whole. Cut the picture to the code and try again.' },
+      { q: 'Why is my code not found?', a: 'Most often the code is tiny in a large photo, or too much of it is cut off. Two of its three corner squares have to be in the picture, whole. Cut the picture to the code and try again. For codes that are torn or stained there is a page of its own.' },
       { q: 'How do I get the password out of a Wi-Fi code?', a: 'Read the code here and press the button beside the password. It stands in the code in plain letters, so a laptop without a camera gets online too, from a photo of the card.' },
       { q: 'What does Make it again do?', a: 'It puts what was read into our QR code maker, as a fresh code with sharp edges, for print or a slide. Good when all you have is a blurred photo. Codes that are keys, such as those for sign-in apps, are left out: they should not be lying around twice.' },
       { q: 'Does it read barcodes too?', a: 'No, only QR codes. The bars on goods, Data Matrix, Aztec and the small Micro QR codes are other kinds.' },
@@ -343,7 +343,7 @@ export const QR_PAGES: PageCopy[] = [
       { q: 'Does Easy to scan mean that every phone reads it?', a: 'It means that nothing we look for is in the way. The limits come from six open-source scanners; those of phones were not among them. What no picture shows is your paper, your light and how far away people stand. So print one and try it with two phones.' },
       { q: 'My phone reads it. Why does it say that some may miss it?', a: 'Because you hold a good phone, and you know where to point it. The limits are where weaker scanners begin to fail: with an old phone, in a dark bar, from a bad angle. Some of your guests have all three.' },
       { q: 'Can I check a code that is already printed?', a: 'Yes, with a photo. Take it straight from the front, in even light, and so near that the code fills about half of the picture. Shade and shine in the photo count as if they were printed, so take a second one if the answer surprises you.' },
-      { q: 'Why is my code not found here?', a: 'Most often a corner is cut off, or the code is tiny in a large picture. If it is whole, sharp and large and still not found, others will hardly read it either: too much of it is hidden, or its colors are too much alike.' },
+      { q: 'Why is my code not found here?', a: 'Most often too much of it is cut off, or it is tiny in a large picture. If it is whole, sharp and large and still not found, others will hardly read it either: too much of it is hidden, or its colors are too much alike.' },
       { q: 'Does it check where the link leads?', a: 'It says whose address it is, and warns of short links and of services in between that can end. It does not open the page, as nothing on this site connects to others. Open it yourself once, on your phone.' },
       { q: 'Is my picture uploaded?', a: 'No. Your browser looks at it in this page, and there is no server here that would take it.' },
       FREE,
@@ -365,7 +365,7 @@ export const QR_PAGES: PageCopy[] = [
       { q: 'How is that different from Image Trace?', a: 'Tracing follows the edges in the pixels, blur and all: corners get round, and squares that lie close grow together. Here the code is read first, as a scanner would, and then drawn from what it says.' },
       { q: 'Which file do I send to the print shop?', a: 'The PDF, unless they ask for another one. Black in it is black ink alone, which stays sharp, and it says how wide the code is. The EPS says the same to older programs. An SVG knows no inks, so its black may be mixed of four on the way.' },
       { q: 'What if there is a logo in it?', a: 'The squares under it come back, and the logo stays behind. Put it on top again in your layout, no larger than it was, or make a new code with a logo in the full tool.' },
-      { q: 'How bad may the picture be?', a: 'Two pixels for each square are enough, so 60 to 80 pixels for a short link. It may be tilted, a little blurred or in the shade. All three corner squares have to be in it.' },
+      { q: 'How bad may the picture be?', a: 'Two pixels for each square are enough, so 60 to 80 pixels for a short link. It may be tilted, a little blurred or in the shade, and one of its three corner squares may be missing.' },
       { q: 'Can I change where it leads?', a: 'No, the address is in the squares. For another one make a new code. If yours goes through a service that sends people on, you can change the target there, and the squares stay the same.' },
       { q: 'Is my picture uploaded?', a: 'No. Your own browser reads it and draws the files. Nothing goes to us, and nothing is kept.' },
       FREE,
@@ -392,9 +392,31 @@ export const QR_PAGES: PageCopy[] = [
       FREE,
     ],
   },
+  {
+    slug: 'damaged-qr-code', name: 'Damaged QR code reader', title: 'Damaged QR code reader: torn or stained',
+    description: 'Read a QR code that is torn, stained, scratched or faded, even with a corner square gone, and get it back whole. Read in your browser, not uploaded. Free.',
+    intro: 'A corner is torn off, a cup stood on it, the ink has faded. Choose a photo of it: a code is often still read here when other scanners give up, and you get it back whole, ready to print again.',
+    uses: 'Worn labels on machines, torn tickets, wet parcels, stickers on bikes, signs in the sun, a code with a thumb on it.',
+    steps: [
+      'Lay it flat and put torn pieces together. Take the photo from straight above, in even light.',
+      'Choose the photo, drop it on the page or paste it. On a phone you can take it right then.',
+      'Pull the edge across the code: on the left is what is left of it, on the right the whole one.',
+      'Open the link or copy the text. Take the whole code as a file to put it in the place of the old one.',
+    ],
+    faq: [
+      { q: 'How much of a QR code may be missing?', a: 'It depends on the repair level it was made with. In one piece, and with all three corner squares there, 20 of 100 squares may be gone at level M, 27.5 at level Q and 37.5 at level H. Then nine of ten pictures are still read here; other scanners take half to two thirds of that. A code of level L stands only 7.5.' },
+      { q: 'Which parts have to be there?', a: 'Two of its three corner squares. They say where the code lies and how large its squares are. When only one of them is left, no code is found here either.' },
+      { q: 'Why do other scanners not read it?', a: 'They look for the three large squares in the corners first, and when one is gone there is no code for them. And what is hidden counts twice for them, as they have to find out by themselves which pieces are wrong. Here the page goes on with two corner squares, and sees in the picture which pieces are gone.' },
+      { q: 'Can it read something wrong?', a: 'It would rather say that it found nothing: whatever is put right has to fit all that is left of the code. In 3,840 pictures of damaged codes it read nothing wrong. Look at the address all the same before you open it, as with every code.' },
+      { q: 'Half of it is gone. What now?', a: 'Then nobody can bring it back: what the squares no longer say is not in the picture. Look for the address in print beside the code, for the same label on another piece, or ask whoever sent you the ticket to send it again.' },
+      { q: 'Is the whole code the same as the old one?', a: 'Yes, square for square, and it opens what the old one opened. Whether a ticket is taken from another piece of paper is up to the people at the door. It counts only once, however often it is printed.' },
+      { q: 'Is my picture uploaded?', a: 'No. Your own browser reads it in this page. Nothing goes to us, and nothing is kept.' },
+      FREE,
+    ],
+  },
 ];
 
 export const qrPageBySlug = (slug: string) => QR_PAGES.find((p) => p.slug === slug);
 /** These have a route of their own, so that no other page loads what they need. */
-export const SCANNER = qrPageBySlug('qr-code-scanner')!, BULK = qrPageBySlug('bulk-qr-code-generator')!, SIZE = qrPageBySlug('qr-code-size')!, CHECKER = qrPageBySlug('qr-code-checker')!, VECTOR = qrPageBySlug('qr-code-to-vector')!, REPAIR = qrPageBySlug('qr-code-error-correction')!;
-export const OWN_ROUTE = [SCANNER, BULK, SIZE, CHECKER, VECTOR, REPAIR];
+export const SCANNER = qrPageBySlug('qr-code-scanner')!, BULK = qrPageBySlug('bulk-qr-code-generator')!, SIZE = qrPageBySlug('qr-code-size')!, CHECKER = qrPageBySlug('qr-code-checker')!, VECTOR = qrPageBySlug('qr-code-to-vector')!, REPAIR = qrPageBySlug('qr-code-error-correction')!, DAMAGED = qrPageBySlug('damaged-qr-code')!;
+export const OWN_ROUTE = [SCANNER, BULK, SIZE, CHECKER, VECTOR, REPAIR, DAMAGED];

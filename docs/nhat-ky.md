@@ -4,6 +4,32 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**QR codes: đọc mã bị rách, bẩn, mất một ô góc** (24/12), làm cùng trang `damaged-qr-code`.
+- *Vì sao:* bộ đọc nào cũng tìm ba ô góc trước, nên mã mất một ô là coi như không có mã. Trên 300 ảnh mới bị che một ô góc, bản cũ của mình đọc 0, sáu bộ đọc khác cộng lại được 1. Giờ đọc đủ 300.
+- *Hai ô góc* (`twos`, `mapsOfTwo` trong `read.ts`): khi không còn bộ ba nào, đo hình dáng của từng ô góc (bốn cạnh nằm thế nào, hoặc hình bầu dục nếu là vòng tròn), từ đó biết hai ô đứng cạnh nhau hay chéo nhau, mã rộng bao nhiêu ô, và đặt lưới từ tám góc của chúng. Hàng chấm cạnh ô góc phải khớp thì mới đọc tiếp, nên ảnh không có mã gần như không chậm đi (giới hạn 0,7 giây của máy ảnh: trung bình 118 lên 131 ms). Ô nào mất thì `Read.gone` nói.
+- *Chỗ mất hẳn* (`hiddenOf`): 4 × 4 ô cùng một tông thì hầu như không có trong một mã, vậy ở đó là giấy, mực hoặc mặt bàn. Từ mã nằm trong đó được báo trước là mất, mỗi từ chỉ tốn một từ dự phòng thay vì hai (`mend` nhận danh sách này). Mất một mảng liền mà còn đủ ba ô góc, để vẫn đọc được 90 trên 100 ảnh, thì mức L chịu được 7,5 trên 100 ô, M 20, Q 27,5, H 37,5; bộ đọc tốt nhất trong sáu bộ kia: 5, 10, 17,5 và 20 (`GONE`).
+- *Đo trên ảnh mới, hạt giống chưa dùng để chỉnh* (mười mã mức M, 300 ảnh mỗi loại, `DAMAGE` trong `e2e/photo.ts`, phần trăm đọc được):
+
+  | Chuyện đã xảy ra | Của mình | ZXing | jsQR | ZBar | OpenCV | Aruco | WeChat |
+  |---|---|---|---|---|---|---|---|
+  | Rách góc | 100 | 0 | 1,3 | 1,7 | 0 | 0 | 0,3 |
+  | Ngón tay che góc | 100 | 0 | 0,7 | 0 | 0 | 0 | 1,3 |
+  | Bị vẽ nguệch ngoạc | 100 | 0 | 1,3 | 50,7 | 0,7 | 0 | 77,0 |
+  | Dán nhãn lên | 85,7 | 17,0 | 15,3 | 14,3 | 4,0 | 2,3 | 24,7 |
+  | Vết mực | 89,7 | 20,7 | 20,7 | 20,7 | 6,0 | 6,3 | 33,0 |
+  | Rách đôi, ghép lại | 100 | 70,3 | 56,0 | 51,0 | 15,3 | 14,0 | 69,3 |
+  | Bạc màu | 100 | 99,7 | 0,7 | 96,7 | 79,3 | 66,7 | 91,3 |
+  | Trầy xước | 96,3 | 44,3 | 42,0 | 40,7 | 16,3 | 13,3 | 76,7 |
+
+  Không đọc sai chữ nào trong 3.840 ảnh hỏng. Tính trên giấy thì một ảnh hỏng quá nặng ở mức L có khoảng 1 trên 1.000 cơ hội cho ra chữ sai do may rủi (mức M trở lên: 1 trên 10.000). Đã thử siết thêm một từ dự phòng: mã rách nhiều đọc kém đi 3 tới 9 điểm, nên thôi.
+- *Các loại ảnh đo lần trước* (3.600 tấm): đèn chói 91,0 lên 97,3, bị che 96,0 lên 98,3, bóng gắt 99,3 lên 100, chụp tối 99,7 lên 100, giấy nhăn 27,7 lên 32,3; các loại khác bằng hoặc hơn, nhiều nhất 0,7. 85 ảnh thật: vẫn 81.
+- *Đã thử mà không giúp gì,* nên không khuyên trên trang: phủ thêm giấy trắng lên chỗ hỏng (55 còn 41 trên 100), xoá nét mảnh trước khi đọc.
+- *Trang kiểm tra* giờ nói ô góc nào bị che, ở phía nào, và tô đỏ các ô của nó; mất một góc nhỏ của ô thì nói riêng (khoảng nửa số bộ đọc không còn thấy mã). Mép của một cái bóng không bị coi là vật che: một ô chỉ bị tính khi nó không còn sáng hoặc tối hơn các ô quanh nó.
+- *Một ảnh đi theo người dùng:* từ trang quét, trang kiểm tra, trang vector và trang mã hỏng, bấm sang trang kia thì ảnh vừa đọc đi cùng (biến `passed` trong `scanner.tsx`, chỉ ở bộ nhớ của tab, tải lại trang là hết).
+- *Chậm đi mà test không thấy:* đo lại ảnh cũ thì số đọc được vẫn đủ, nhưng mã đầy chữ (109 ô mỗi cạnh) chụp ngoài nét mất 2 tới 16 giây, trước đó 0,6. Hai chỗ: một hàm xoay cả bảng ô nằm trong vòng lặp qua từng ô; và sau mỗi cách nhìn bộ đọc lại thử từng cặp ô góc của một mã còn đủ ba ô. Giờ cặp nào có ô thứ ba thì để dành tới khi mọi cách nhìn đều hỏng (`Rest`), còn 0,7 giây. Sửa bộ đọc thì so cả cột "lâu nhất" với bản cũ, không chỉ so phần trăm.
+- *Giới hạn thời gian* của bộ đọc trước chỉ hỏi giữa hai lần thử; ảnh vải hay hạt có thể mất 3,3 giây dù giới hạn 0,7. Giờ hỏi cả bên trong (`late`), lâu nhất 1,3 giây.
+- Test: `e2e/qr-read.spec.ts` (từng ô góc bị che bằng giấy, mực, băng dính; soi gương; sáng trên nền tối; hai mã cạnh nhau; ảnh cắt mất góc), `e2e/qr-damaged.spec.ts`. Chưa thử với mã rách thật chụp bằng điện thoại.
+
 **QR codes: file cho nhà in, vẽ lại một mã, mức sửa lỗi** (23/12), làm cùng trang `qr-code-to-vector` và `qr-code-error-correction`.
 - *PDF và EPS* do `src/lib/print-files.ts` viết, không thêm thư viện: một file nói bằng mười mấy chữ của PostScript, EPS mở đầu bằng cách giải nghĩa các chữ của PDF. Đường viền đi qua `stepsOf` (`src/lib/path-steps.ts`): mọi lệnh của SVG, kể cả cung tròn, thành bốn thứ máy in biết. Đen, trắng và xám chỉ dùng mực đen (nhà in nào cũng dặn vậy với mã: bốn mực chồng lên nhau lệch một chút là mép nhoè); mực mặc định `#17141F` thì vẫn lấy cả bốn mực, nên chỗ tải file có nhắc chọn #000000. Không làm PDF cho tấm thẻ: tấm thẻ có chữ và đã in được từ cửa sổ in.
 - *Đã so* với hình Chromium vẽ từ SVG cho 21 kiểu, đọc PDF bằng poppler, mupdf, pdfium và Ghostscript: lệch trung bình 0,2 đến 1,6 trên 255. Trong repo thì test tự đọc file bằng một trình đọc nhỏ (`e2e/print-file.ts`) rồi vẽ lại và so. Chưa mở bằng Illustrator, InDesign hay ở nhà in.
@@ -32,7 +58,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 - *Bóng đổ không phải lỗi của mã.* Bản đầu coi bóng râm là "không có chỗ trống" và "ô góc bị che". Giờ mỗi chỗ so với nền gần nó, và một ô chỉ bị coi là sai khi bộ đọc cũng nhìn sai ô đó. Ảnh mờ, nhỏ, cong hay nửa tối thì có thêm một câu nói rằng mã thật có thể tốt hơn trong ảnh.
 - *Bốn góc của mã* tính lại theo mép các ô, lệch không quá một phần năm ô (`closer` trong `facts.ts`). Với mẫu chấm nhỏ thì phải biết ô bắt đầu lùi vào bao nhiêu (`inset`), không thì lưới lệch và "Fine dots" lúc bị báo lúc không.
 - *Fine dots* trong công cụ giờ cũng báo "Some may miss it": bảng đo của trang custom vẫn nói 88 trên 100, chỉ công cụ là chưa. Ngưỡng `FULL` 0,44 là phần diện tích mực trong mỗi ô.
-- *Mã gương:* sáu bộ đọc đọc ảnh lật ngang gần như bình thường, nên không coi là lỗi. *Một ô góc bị che một chút* thì cả sáu bộ đọc và bộ đọc của mình đều không tìm ra mã; trang nói vậy khi không thấy mã nào.
+- *Mã gương:* sáu bộ đọc đọc ảnh lật ngang gần như bình thường, nên không coi là lỗi. *Một ô góc bị che một chút* thì cả sáu bộ đọc và bộ đọc của mình lúc đó đều không tìm ra mã (từ 24/12 bộ đọc của mình đọc được, xem đoạn trên).
 - *Cỡ in* (`sizes.ts`): quy tắc "một phần mười khoảng cách" đến từ máy ảnh. Điện thoại cầm dọc thấy một dải rộng bằng khoảng cách, đưa cho bộ đọc chừng 1.080 điểm ảnh, nên mã 25 ô rộng bằng một phần mười có 4,3 điểm ảnh mỗi ô. Đo 300 ảnh cho mỗi mức: 4 điểm ảnh mỗi ô thì sáu bộ đọc đọc 87 đến 100 trên 100, 3 thì 67 đến 100, 2,5 thì 22 đến 96, 2 thì 0 đến 55 (của mình: 100 từ 2 trở lên). Bề rộng làm tròn lên và đếm cả viền trắng.
 - *Link có đuôi thống kê* (`utm_...`, `fbclid`...) làm mã nhiều ô hơn: trang chỉ ra bản không đuôi nhỏ hơn bao nhiêu và có nút bỏ đi. PNG và SVG đều ghi bề rộng thật trong file.
 - Đã thử với chín ảnh thật từ bộ test của các dự án khác; chưa thử với mã tự in và điện thoại thật.
@@ -241,6 +267,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Công cụ gradient cũng cất bản nháp** (22/12): mở link chia sẻ hoặc một kiểu từ `/gradients` đè lên việc đã làm thì bản cũ vào Saved với tên "Before · <kiểu>", và Undo dùng được. Saved đọc lại bộ nhớ trước khi ghi (nhiều tab), và báo khi bộ nhớ đầy.
 
 ## Trang cho người tìm trên Google
+
+**Trang đọc mã QR hỏng** (24/12): `damaged-qr-code`, route riêng (47 KB).
+- Mở ra với một nhãn rách góc, dính vòng cà phê, có nét bút và vết xước (`scripts/worn-label.mjs` vẽ, `npm run images -- qr-code` chụp lại): không bộ đọc nào trong sáu bộ kia đọc được. Kéo mép qua lại để so cái còn lại với mã lành, rồi tải SVG, PDF, EPS, PNG. Kết quả có sẵn trong HTML (`WORN_CODE` trong `src/data/qr-sample.ts`), test đọc lại ảnh và so. Đổi nhãn thì lấy số mới từ test.
+- Tám kiểu hỏng kèm số đọc được của mình và của sáu bộ kia (`DAMAGE_READ`), bảng mức nào mất được bao nhiêu ô (`GONE`), cách chụp cho dễ đọc. Trang này không xin máy ảnh, theo lời hứa ở `/privacy`.
+- Phần so hai nửa (`both.tsx`) và hàng nút tải bốn loại file (`drawn-files.tsx`) giờ dùng chung với trang vector.
 
 **Trang chuyển mã thành vector và trang mức sửa lỗi** (23/12): `qr-code-to-vector`, `qr-code-error-correction`, mỗi trang một route riêng (50 và 51 KB).
 - *Trang vector* mở ra với một ảnh mã nhỏ như trong email (100 × 100, `public/tools/sample-mail-code.jpg`, `npm run images -- qr-code` vẽ), kéo một mép qua lại để so ảnh với bản vẽ mới. Test đọc lại ảnh mẫu rồi so với `MAIL_CODE`; lần đầu chạy nó bắt được một góc ghi sai. Bản dò nét để so (`sample-mail-traced.svg`) làm tay bằng Potrace.

@@ -39,11 +39,11 @@ self.onmessage = ({ data: { id, data, width, height, most, quick, want } }: Mess
     post({
       id,
       found: inOrder(readCodes(pixels, most, quick)).map((read) => {
-        const { text, version, level, mask, corners, wrong, repairs, inverted, part } = read, size = version * 4 + 17, own = encode(text, 'M')?.size ?? size, least = own < size ? own : undefined, meaning = meaningOf(text);
+        const { text, version, level, mask, corners, wrong, repairs, inverted, gone, part } = read, size = version * 4 + 17, own = encode(text, 'M')?.size ?? size, least = own < size ? own : undefined, meaning = meaningOf(text);
         const code = want && codeOf(read.data, version, level, mask), facts = code && factsOf(pixels, read, code);
         // Where it is, as a part of the picture.
         const at = (facts ? facts.corners : corners).map(([x, y]) => [x / width, y / height]) as Read['corners'];
-        return { text, version, level, mask, corners: at, wrong, repairs, inverted, part, size, meaning, least, ...(code && facts && (want === 'check' ? { check: checkOf(facts, code, read, meaning, least) } : { traced: tracedOf(pixels, code, facts) })) };
+        return { text, version, level, mask, corners: at, wrong, repairs, inverted, gone, part, size, meaning, least, ...(code && facts && (want === 'check' ? { check: checkOf(facts, code, read, meaning, least) } : { traced: tracedOf(pixels, code, facts) })) };
       }),
     });
   } catch {

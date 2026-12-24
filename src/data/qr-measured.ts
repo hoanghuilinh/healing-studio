@@ -54,11 +54,27 @@ export const SCAN_READ: { name: string; of: number; here: number; others: number
   { name: 'Moved', of: 300, here: 100, others: [97, 71, 82, 56, 65, 93] },
   { name: 'From the side', of: 300, here: 99, others: [73, 41, 53, 40, 39, 57] },
   { name: 'Round a bottle', of: 300, here: 88, others: [69, 38, 29, 8, 2, 38] },
-  { name: 'Half in the shade', of: 300, here: 99, others: [50, 46, 65, 3, 23, 89] },
-  { name: 'In the dark', of: 300, here: 99, others: [100, 86, 86, 76, 69, 97] },
-  { name: 'A lamp shines in it', of: 300, here: 91, others: [84, 66, 75, 34, 37, 90] },
-  { name: 'Something lies on it', of: 300, here: 96, others: [85, 71, 74, 47, 55, 91] },
+  { name: 'Half in the shade', of: 300, here: 100, others: [50, 46, 65, 3, 23, 89] },
+  { name: 'In the dark', of: 300, here: 100, others: [100, 86, 86, 76, 69, 97] },
+  { name: 'A lamp shines in it', of: 300, here: 97, others: [84, 66, 75, 34, 37, 90] },
+  { name: 'Something lies on it', of: 300, here: 98, others: [85, 71, 74, 47, 55, 91] },
 ];
+
+/** The page about damaged codes: the same for codes that something has happened to (DAMAGE in e2e/photo.ts). Ten texts at level M, each in 30 pictures of a kind that the reader was not tuned on. */
+export const DAMAGE_READ: { name: string; of: number; here: number; others: number[] }[] = [
+  { name: 'A corner torn off', of: 300, here: 100, others: [0, 1, 2, 0, 0, 0] },
+  { name: 'A thumb on a corner', of: 300, here: 100, others: [0, 1, 0, 0, 0, 1] },
+  { name: 'Scribbled over', of: 300, here: 100, others: [0, 1, 51, 1, 0, 77] },
+  { name: 'A sticker on it', of: 300, here: 86, others: [17, 15, 14, 4, 2, 25] },
+  { name: 'A blot of ink', of: 300, here: 90, others: [21, 21, 21, 6, 6, 33] },
+  { name: 'Torn in two', of: 300, here: 100, others: [70, 56, 51, 15, 14, 69] },
+  { name: 'Faded', of: 300, here: 100, others: [99, 1, 97, 79, 67, 91] },
+  { name: 'Scratched', of: 300, here: 96, others: [44, 42, 41, 16, 13, 77] },
+];
+/** And how much of one may be gone in one piece, at the corner without a mark, for at least 90 of 100 pictures to be read: here, and by the one of the six that takes most. Of 48 pictures for each step of 2.5 of 100 squares. */
+export const GONE = [{ level: 'L', repairs: 7, here: 7.5, others: 5 }, { level: 'M', repairs: 15, here: 20, others: 10 }, { level: 'Q', repairs: 25, here: 27.5, others: 17.5 }, { level: 'H', repairs: 30, here: 37.5, others: 20 }];
+/** Pictures of damaged codes in both measurements. Not one of them was read as something else. */
+export const DAMAGED_OF = 3840;
 
 const left = (got: number) => of(got, 78.4);
 /** The page about repair: of 100 pictures that are read when the code is whole, how many are left when something white lies on a part of it. The outer 3 by 3 and 4 by 4 squares of the mark at the top left, a line one square high through its middle, the small mark near the fourth corner, two rows on the dotted line, and 5 by 5 squares in the middle. Three codes at level Q, 24 pictures of each in two kinds, and the six from above. */

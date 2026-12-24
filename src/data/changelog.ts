@@ -18,7 +18,7 @@ export interface Release {
 /** The newest release, by itself: the gradient tool shows it and leaves the rest of the list out of its script. */
 export const LATEST: Release = {
   version: VERSION,
-  date: '2026-12-22',
+  date: '2026-12-24',
   title: 'At home on every device',
   items: [
     { tag: 'new', about: 'qr-code', text: 'QR codes: for a link, Wi-Fi, a contact, an event and more, with your logo, in your colors and in twelve looks. It says what would keep a scanner from reading the code, and fixes it with one press. PNG with sharp squares, or SVG for print. Nothing expires, and nobody counts who scans it.' },
@@ -31,6 +31,7 @@ export const LATEST: Release = {
     { tag: 'new', about: 'qr-code', text: 'QR code checker: choose the file you want to print, or a photo of a print, and see what gets in the way of a scanner: colors, room, a logo, damage, size. Each point says how far off the code is and how much is enough, and one press makes a clean one.' },
     { tag: 'new', about: 'qr-code', text: 'How large does a QR code have to be? Say where people scan it, and get the width for your own link in centimeters, inches and pixels, with a view of what a phone sees from there. The files say how wide they are.' },
     { tag: 'new', about: 'qr-code', text: 'QR code to vector: a small or blurred picture of a code becomes the very same code with sharp edges, as SVG, PDF, EPS or PNG. Pull the edge between the two to compare them. Your picture stays on your device.' },
+    { tag: 'new', about: 'qr-code', text: 'Damaged QR code reader: a code that is torn, stained, scribbled over or faded is often still read, even without one of its corner squares, and you get it back whole. The checker says which corner square is covered, and one picture goes from page to page with you.' },
     { tag: 'new', about: 'qr-code', text: 'How much can a QR code lose? Spill ink on one, scratch it, fold it or paint over it, and see at once which of its four levels of repair are still read. With what six scanners made of all of that.' },
     { tag: 'new', about: 'qr-code', text: 'A PDF for print shops, as wide as the code has to be where people scan it. Squares in black take black ink alone, so their edges stay sharp. The page about SVG has an EPS too.' },
     { tag: 'improved', about: 'qr-code', text: 'An SVG can carry its width on paper, in centimeters: as wide as the code has to be where people scan it.' },
