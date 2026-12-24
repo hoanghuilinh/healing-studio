@@ -13,16 +13,16 @@ export async function dyedOf(file: Uint8Array): Promise<Dyed | null> {
 
 /** So wide is the copy of a picture that is looked at for its colors. */
 const SMALL = 256;
-async function small(of: Blob): Promise<Uint8ClampedArray> {
+export async function small(of: Blob): Promise<Uint8ClampedArray> {
   const p = await createImageBitmap(of, { resizeWidth: SMALL }), { width, height } = p, g = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })!;
   g.drawImage(p, 0, 0);
   p.close();
   return g.getImageData(0, 0, width, height).data;
 }
-/** A PNG of our own, without its profile: that is the first thing behind its size. */
+/** A PNG of our own, without what its colors are: a profile, or numbers for it. That is the first thing behind its size. */
 async function bareOf(png: Blob): Promise<Blob> {
   const head = new DataView(await png.slice(33, 41).arrayBuffer());
-  return head.getUint32(4) === 0x69434350 ? new Blob([png.slice(0, 33), png.slice(45 + head.getUint32(0))]) : png;
+  return [0x69434350, 0x63494350].includes(head.getUint32(4)) ? new Blob([png.slice(0, 33), png.slice(45 + head.getUint32(0))]) : png;
 }
 
 /**

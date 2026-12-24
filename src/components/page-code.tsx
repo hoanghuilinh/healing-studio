@@ -6,11 +6,11 @@ import { CopyCode } from './copy-code';
 
 /**
  * `label`: what it is, for those who do not see the words around it. `className`: the room around it, and how high it gets before it scrolls. `plain`: nothing
- * to copy, such as a list of files. `wrap`: one long line that is no code to read.
+ * to copy, such as a list of files. `wrap`: one long line that is no code to read, or one that goes on below at a space (`words`), as a command does.
  */
-export const Code = ({ label, of = label, children, className = 'max-h-96', plain, wrap }: { label: string; of?: string; children: string; className?: string; plain?: boolean; wrap?: boolean }) => (
+export const Code = ({ label, of = label, children, className = 'max-h-96', plain, wrap }: { label: string; of?: string; children: string; className?: string; plain?: boolean; wrap?: boolean | 'words' }) => (
   <div className={`relative flex min-w-0 flex-col ${className}`}>
-    <pre tabIndex={0} role="region" aria-label={label} className={`min-h-0 flex-1 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed ${plain ? '' : 'pr-14'} ${wrap ? 'break-all whitespace-pre-wrap' : ''} ${focusRing}`}>{children}</pre>
+    <pre tabIndex={0} role="region" aria-label={label} className={`min-h-0 flex-1 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed ${plain ? '' : wrap === 'words' ? 'pr-19' : 'pr-14'} ${wrap ? `whitespace-pre-wrap ${wrap === 'words' ? 'wrap-break-word' : 'break-all'}` : ''} ${focusRing}`}>{children}</pre>
     {!plain && <CopyCode of={of} />}
   </div>
 );

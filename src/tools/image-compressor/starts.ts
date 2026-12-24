@@ -14,6 +14,9 @@ export const STARTS: Record<string, Start> = {
   'heic-to-jpg': start({ as: 'jpg', keep: 'date' }),
   'png-to-jpg': start({ as: 'jpg' }, 'file'),
   'webp-to-jpg': start({ as: 'jpg' }, 'file'),
+  'avif-to-jpg': start({ as: 'jpg' }, 'file'),
+  // It is one already: only its name is another, and not one pixel has to change.
+  'jfif-to-jpg': start({ as: 'jpg', how: 'exact', keep: 'date' }),
   'webp-to-png': start({ as: 'png' }, 'file'),
   'compress-image-to-100kb': start({ how: 'size', most: 100 }),
   'remove-exif-data': start({ how: 'exact' }, 'about'),

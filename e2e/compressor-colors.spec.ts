@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { readHeif } from '../src/lib/heic/read';
+import { toned } from '../src/tools/image-compressor/bright';
 import { cleanWebp } from '../src/tools/image-compressor/clean';
 import { joined, withNotes } from '../src/tools/image-compressor/notes';
+import { p3 } from '../src/tools/image-compressor/p3';
 import { chunk } from '../src/tools/image-compressor/png-write';
 import { apart, meansOf, ordinary, profileIn, reaches, strongIn } from '../src/tools/image-compressor/profile';
-import { between, bring, camera, type Given, list, MIME, open, pictures, save, starts, told } from './compressor';
+import { between, bring, camera, colorsAt, type Given, list, MIME, open, pictures, save, says, starts, told } from './compressor';
 import { pageErrors } from './errors';
-import { heifFile, squares } from './heif-file';
+import { BRIGHT, heifFile, squares } from './heif-file';
 import { P3, profile, SRGB } from './icc';
 
 const icc = profile(), file = (path: string) => new Uint8Array(readFileSync(path)), same = (a: Uint8Array | undefined, b: Uint8Array) => !!a && Buffer.compare(a, b) === 0;
@@ -34,32 +36,52 @@ test('a color profile: found in every kind of file, and the file without it', as
   expect(await profileIn(photo('hvc1'))).toEqual({ icc });
   const avif = photo('av01', 'avif'), { bare } = (await profileIn(avif))!;
   expect([bare!.length, same(readHeif(avif).icc, icc), readHeif(bare!).icc]).toEqual([avif.length, true, undefined]);
+  // Beside the profile stand numbers that say the same. A browser would go by those then, and turn the colors a second time.
+  expect(readHeif(bare!)).toMatchObject({ primaries: 1, transfer: 13, matrix: 6, full: true });
+  // Where there are only the numbers for the colors of a phone, a profile says the same in every kind of file. Those for HDR screens are light and no colors.
+  const byNumbers = (kind: 'hvc1' | 'av01', nclx: [number, number, number, boolean]) => profileIn(new Uint8Array(heifFile({ width: 128, height: 128, columns: 1, tiles: [squares(kind)[0]], nclx, brand: kind === 'av01' ? 'avif' : 'heic' })));
+  const said = await byNumbers('av01', [12, 13, 6, true]);
+  expect([same(said!.icc, p3()), readHeif(said!.bare!)]).toEqual([true, expect.objectContaining({ primaries: 1, transfer: 13, matrix: 6 })]);
+  expect(await byNumbers('hvc1', [12, 13, 6, true])).toEqual({ icc: p3() });
+  for (const [primaries, transfer] of [[1, 13], [2, 2], [12, 16], [9, 16], [9, 18]]) expect(await byNumbers('av01', [primaries, transfer, 6, true]), `${primaries} ${transfer}`).toBeNull();
   expect(readHeif(bare!).tiles.map((t) => t.data.length)).toEqual(readHeif(avif).tiles.map((t) => t.data.length));
   for (const none of ['', 'GIF89a', '<svg xmlns="http://www.w3.org/2000/svg"/>']) expect(await profileIn(Buffer.from(none))).toBeNull();
 });
 
 test('what the numbers of a profile come to on an ordinary screen, and the other way around', () => {
-  const p3 = meansOf(icc)!, close = (is: number[], by: number[], far: number, what = '') => is.forEach((n, i) => expect(Math.abs(n - by[i]), `${what} ${is} for ${by}`).toBeLessThan(far));
+  const p3Of = meansOf(icc)!, close = (is: number[], by: number[], far: number, what = '') => is.forEach((n, i) => expect(Math.abs(n - by[i]), `${what} ${is} for ${by}`).toBeLessThan(far));
   // As CSS has it: color(display-p3 1 0 0) is rgb(109.3% -22.7% -15%).
-  close(p3(255, 0, 0), [278.7, -57.8, -38.3], 0.3);
-  close(p3(200, 100, 50), [214.9, 92.6, 30.9], 0.3);
-  for (const v of [0, 1, 9, 80, 200, 255]) close(p3(v, v, v), [v, v, v], 0.2);
+  close(p3Of(255, 0, 0), [278.7, -57.8, -38.3], 0.3);
+  close(p3Of(200, 100, 50), [214.9, 92.6, 30.9], 0.3);
+  for (const v of [0, 1, 9, 80, 200, 255]) close(p3Of(v, v, v), [v, v, v], 0.2);
   for (const c of [[255, 0, 0], [12, 200, 90], [77, 1, 255]] as [number, number, number][]) close(meansOf(profile(SRGB))!(...c), [...c], 0.6);
   // How bright: as a power, and as a list.
   const list = (n: number, power: number) => Array.from({ length: n }, (_, i) => Math.round(65535 * (i / (n - 1)) ** power));
   close(meansOf(profile(P3, list(1024, 1.8)))!(120, 60, 200), meansOf(profile(P3, 1.8))!(120, 60, 200), 0.6);
   close(meansOf(profile(P3, [0, 65535]))!(188, 188, 188), [222.9, 222.9, 222.9], 0.1);
 
-  for (const means of [p3, meansOf(profile(P3, 1.8))!]) for (const hex of ['#ff8800', '#00ff00', '#3366cc', '#ffffff', '#000000', '#7f7f7f', '#ff0000'])
+  for (const means of [p3Of, meansOf(profile(P3, 1.8))!]) for (const hex of ['#ff8800', '#00ff00', '#3366cc', '#ffffff', '#000000', '#7f7f7f', '#ff0000'])
     close(means(...[1, 3, 5].map((at) => parseInt(means.numbers(hex).slice(at, at + 2), 16)) as [number, number, number]), [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)), 6.6, hex);
-  expect(p3.numbers('#ffffff')).toBe('#ffffff');
+  expect(p3Of.numbers('#ffffff')).toBe('#ffffff');
 
   expect([profile(), profile(P3, 1.8), profile(SRGB)].map((p) => reaches(meansOf(p)!))).toEqual([true, true, false]);
+  // The one that is made for files without any.
+  for (const c of [[255, 0, 0], [0, 255, 0], [0, 0, 255], [200, 100, 50], [9, 9, 9], [255, 255, 255]] as [number, number, number][]) close(meansOf(p3())!(...c), p3Of(...c), 0.1);
   const dots = (many: number, color: number[]) => Uint8ClampedArray.from({ length: 16_000 }, (_, i) => [...(i >> 2 < many ? color : [90, 120, 60]), 255][i & 3]);
-  expect([[0, [255, 0, 0]], [2, [255, 0, 0]], [3, [255, 0, 0]], [3900, [200, 100, 50]]].map(([many, color]) => strongIn(p3, dots(many as number, color as number[])))).toEqual([false, false, true, false]);
-  expect(apart(p3, dots(0, []), Uint8ClampedArray.from(dots(0, []), (_, i) => [...p3(90, 120, 60), 255][i & 3]))).toBeLessThan(0.5);
-  expect(apart(p3, dots(4000, [255, 0, 0]), dots(4000, [255, 0, 0]))).toBeLessThan(0.1);
-  expect(apart(p3, dots(4000, [200, 100, 50]), dots(4000, [200, 100, 50]))).toBeGreaterThan(10);
+  expect([[0, [255, 0, 0]], [2, [255, 0, 0]], [3, [255, 0, 0]], [3900, [200, 100, 50]]].map(([many, color]) => strongIn(p3Of, dots(many as number, color as number[])))).toEqual([false, false, true, false]);
+  expect(apart(p3Of, dots(0, []), Uint8ClampedArray.from(dots(0, []), (_, i) => [...p3Of(90, 120, 60), 255][i & 3]))).toBeLessThan(0.5);
+  expect(apart(p3Of, dots(4000, [255, 0, 0]), dots(4000, [255, 0, 0]))).toBeLessThan(0.1);
+  expect(apart(p3Of, dots(4000, [200, 100, 50]), dots(4000, [200, 100, 50]))).toBeGreaterThan(10);
+});
+
+test('the light of a picture for HDR screens, brought down to what every screen can show', () => {
+  const one = (...c: number[]) => [...toned(Uint8ClampedArray.of(...c, 77), 9)];
+  BRIGHT.numbers.forEach((c, i) => { const made = one(...c); expect(made[3]).toBe(77); made.slice(0, 3).forEach((v, k) => expect(Math.abs(v - BRIGHT.colors[i][k]), `${made} for ${BRIGHT.colors[i]}`).toBeLessThanOrEqual(3)); });
+  // From black to white without a step back, and from 1,000 nits on it is white. What is gray stays gray, whichever lights the numbers are for.
+  const grays = Array.from({ length: 256 }, (_, v) => one(v, v, v));
+  grays.forEach(([r, g, b], v) => { expect(Math.max(r, g, b) - Math.min(r, g, b), `${v}`).toBeLessThanOrEqual(1); if (v) expect(g, `${v}`).toBeGreaterThanOrEqual(grays[v - 1][1]); });
+  expect([grays[0][1], grays[192][1], grays[255][1]]).toEqual([0, 255, 255]);
+  for (const primaries of [1, 2, 9, 12]) expect([...toned(Uint8ClampedArray.of(148, 148, 148, 255), primaries)].map((v) => Math.abs(v - 188) < 3), `${primaries}`).toEqual([true, true, true, false]);
 });
 
 test('profiles of another kind, and damaged ones: none, and no error', async () => {
@@ -183,4 +205,25 @@ test('a photo of an iPhone with strong colors, as a JPG', async ({ page }) => {
   expect([starts(strong.data), same(strong.said?.icc, icc), starts(calm.data), calm.said]).toEqual(['jpg', true, 'jpg', null]);
   // One has the same numbers as the other: only what they mean is another.
   expect((await between(page, Buffer.from(strong.said!.bare!), calm.data)).mean).toBeLessThan(1.5);
+});
+
+test('an AVIF that names its colors by numbers keeps the strong ones, and one with a profile as well is not turned twice', async ({ page }) => {
+  await open(page, { as: 'jpg' });
+  const one = (nclx: [number, number, number, boolean], more = {}) => heifFile({ width: 128, height: 128, columns: 1, tiles: [squares('av01')[0]], nclx, brand: 'avif', ...more });
+  await bring(page, [given('numbers.avif', one([12, 13, 6, true])), given('both.avif', one([12, 13, 6, true], { icc })), given('plain.avif', one([1, 13, 6, true]))]);
+  const numbers = await out(page, 'numbers.avif'), both = await out(page, 'both.avif', 1), plain = await out(page, 'plain.avif', 2);
+  expect([same(numbers.said?.icc, p3()), same(both.said?.icc, icc), plain.said]).toEqual([true, true, null]);
+  // All three hold the same numbers: only what they mean is another.
+  for (const { data, said } of [numbers, both]) { expect(starts(data)).toBe('jpg'); expect((await between(page, Buffer.from(said!.bare!), plain.data)).mean).toBeLessThan(1.5); }
+});
+
+test('an AVIF for HDR screens: an ordinary JPG in every browser, also in those that show it gray or nearly black', async ({ page, browserName }) => {
+  const errors = pageErrors(page);
+  await open(page, { as: 'jpg' });
+  await bring(page, [given('lamps.avif', BRIGHT.buffer)]);
+  await expect(says(page)).toHaveText(browserName === 'chromium' ? /you cannot tell them apart\.$/ : /It is for HDR screens, and this browser does not show it right\. The new one is as it should be\.$/);
+  const { data, said } = await out(page, 'lamps.avif'), { size, colors } = await colorsAt(page, data, BRIGHT.at);
+  expect([starts(data), said, size]).toEqual(['jpg', null, [128, 64]]);
+  colors.forEach((c, i) => c.forEach((v, k) => expect(Math.abs(v - BRIGHT.colors[i][k]), `${c} for ${BRIGHT.colors[i]}`).toBeLessThanOrEqual(5)));
+  expect(errors).toEqual([]);
 });

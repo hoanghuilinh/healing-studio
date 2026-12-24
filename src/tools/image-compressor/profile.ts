@@ -1,6 +1,7 @@
 import { readHeif } from '../../lib/heic/read';
 import { cleanWebp } from './clean';
 import { joined, partsOf } from './notes';
+import { p3 } from './p3';
 import { chunksOf, unpacked } from './png-read';
 
 // What the numbers of a picture mean. Every screen can show sRGB, and a canvas knows nothing else. Phones and Macs take stronger colors as well (Display P3), and
@@ -35,12 +36,18 @@ export async function profileIn(b: Uint8Array): Promise<{ icc: Uint8Array; bare?
     return icc ? { icc, bare: cleanWebp(b, true) } : null;
   }
   if (!says(b, 'ftyp', 4)) return null;
-  const { icc } = readHeif(b);
-  if (!icc || !says(b, 'avi', 8)) return icc ? { icc } : null;
+  const { icc: own, numbers, primaries, transfer } = readHeif(b), icc = own ?? (primaries === 12 && transfer === 13 ? p3() : null);
+  if (!icc || !says(b, 'avi', 8)) return icc && { icc };
   // The box around it is called something that nobody looks for.
-  const bare = Uint8Array.from(b), at = icc.byteOffset - b.byteOffset - 8;
-  bare.set([102, 114, 101, 101], at);
+  const bare = asScreen(b, numbers);
+  if (own) bare.set([102, 114, 101, 101], own.byteOffset - b.byteOffset - 8);
   return { icc, bare };
+}
+/** An AVIF that says its numbers are those of every screen (1 and 13), whatever they are: a browser then leaves them alone. `numbers`: where it says so. */
+export function asScreen(b: Uint8Array, numbers?: Uint8Array): Uint8Array<ArrayBuffer> {
+  const out = Uint8Array.from(b);
+  if (numbers) out.set([0, 1, 0, 13], numbers.byteOffset - b.byteOffset);
+  return out;
 }
 
 type Color = [number, number, number];

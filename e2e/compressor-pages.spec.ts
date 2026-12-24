@@ -8,7 +8,7 @@ import { htmlOf, widthsFor } from '../src/tools/image-compressor/widths';
 import { axe } from './axe';
 import { between, camera, canvas, chips, give, hidden, list, pictures, ready, save, says, starts, TOLD, told } from './compressor';
 import { pageErrors } from './errors';
-import { heic, opens } from './heif-file';
+import { BRIGHT, heic, opens } from './heif-file';
 import { holdScripts } from './hold';
 import { live } from './live';
 import { unzip } from './unzip';
@@ -135,6 +135,34 @@ test('a WebP becomes a JPG or a PNG, also one that only has the name of a JPG, a
   const { name, data } = await save(page);
   expect([name, starts(data)]).toEqual(['photo.png', 'png']);
   expect(errors).toEqual([]);
+});
+
+test('a .jfif is a .jpg from then on, and not one pixel is another, whatever the system says it is', async ({ page }) => {
+  const errors = pageErrors(page);
+  await page.goto(`${TOOL}/jfif-to-jpg`);
+  const made = await pictures(page), photo = told(made('photo.jpg'), 6, 'DSC_0042.JFIF');
+  // Some systems do not know the name, and some websites send a WebP under it.
+  await choose(page).setInputFiles([{ ...photo, mimeType: '' }, { ...made('photo.webp', 'shop.jfif'), mimeType: 'image/jpeg' }]);
+  await arrived(page, 'jfif-to-jpg', 2);
+  await expect(pressed(page, 'Quality')).toHaveText('Lossless');
+  await expect(pressed(page, 'What stays in the file')).toHaveText('Date and camera');
+  await expect(says(page)).toContainText('Not one pixel has changed.');
+  const files = unzip((await save(page, 'Download all')).data), jpg = files.get('DSC_0042.jpg')!;
+  expect([...files].map(([name, data]) => [name, starts(data)])).toEqual([['DSC_0042.jpg', 'jpg'], ['shop.jpg', 'jpg']]);
+  expect(await between(page, photo.buffer, jpg)).toMatchObject({ same: true, worst: 0 });
+  expect(jpg.length).toBeLessThan(photo.buffer.length);
+  expect(aboutOf(jpg)).toMatchObject({ turn: 6, facts: [{ kind: 'date' }, { kind: 'camera' }] });
+  expect(errors).toEqual([]);
+});
+
+test('an AVIF becomes a JPG, also one that only has the name of a JPG', async ({ page }) => {
+  await page.goto(`${TOOL}/avif-to-jpg`);
+  await choose(page).setInputFiles([{ name: 'lamps.avif', mimeType: 'image/avif', buffer: BRIGHT.buffer }, { name: 'renamed.jpg', mimeType: 'image/jpeg', buffer: BRIGHT.buffer }]);
+  await arrived(page, 'avif-to-jpg', 2);
+  await expect(pressed(page, 'Save as')).toHaveText('JPG');
+  const files = unzip((await save(page, 'Download all')).data);
+  expect([...files].map(([name, data]) => [name, starts(data)])).toEqual([['lamps.jpg', 'jpg'], ['renamed.jpg', 'jpg']]);
+  expect(Buffer.compare(files.get('lamps.jpg')!, files.get('renamed.jpg')!)).toBe(0);
 });
 
 test('photos of an iPhone: the page has tried whether this browser opens them, and they come out as JPG with their day and without their place', async ({ page, browserName }) => {
