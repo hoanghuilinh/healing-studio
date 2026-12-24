@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (24/12/2026)
 
-- **Sản phẩm:** 26 công cụ, 34 kiểu gradient, 250 trang trong sitemap. Miễn phí, MIT, repo Public.
-- **Đang chạy** trên https://healingstudio.vercel.app: commit `5cc20e7` (tới PR #144), deploy 24/12: bản 3.2 trong What's new.
-- **Trên `main`, chưa deploy:** công cụ mới Image compressor, bản 3.3 trong What's new (ngày của bản này sửa thành ngày deploy).
+- **Sản phẩm:** 26 công cụ, 34 kiểu gradient, 255 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Đang chạy** trên https://healingstudio.vercel.app: commit `7654a8f` (tới PR #145), deploy 24/12: bản 3.3 trong What's new.
+- **Trên `main`, chưa deploy:** năm trang của Image compressor, nén lần hai không mất thêm: bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -26,7 +26,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Image compressor: các trang con (nén PNG, nén JPG, vừa 100 KB, PNG sang JPG, PNG sang WebP, WebP sang PNG, HEIC sang JPG, xoá EXIF, cỡ ảnh cho mạng xã hội); đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
+1. Image compressor: xuất một ảnh ra nhiều bề rộng kèm mã HTML (`srcset`); loạt trang đổi loại file (PNG sang JPG, WebP sang JPG, HEIC sang JPG...); đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cắt và đổi cỡ ảnh (ảnh thẻ, mạng xã hội), một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
 2. QR codes: trang kiểm tra tự chụp thử mã nhiều lần rồi nói đọc được mấy lần; đặt mã lên ảnh của mình rồi tải cả ảnh về; PDF trong file ZIP của trang bulk; mã thanh toán (VietQR, SEPA). PDF cho nhà in ở Waves and blobs và Patterns, dùng lại `print-files.ts`; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 3. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 4. Có issue mới trên GitHub thì đọc ở đầu phiên.
@@ -53,7 +53,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Mã QR: khung xem trước và file cùng đi qua `svgOf` (`src/tools/qr-code/svg.ts`). Ngưỡng cảnh báo trong `check.ts` là số đo, bảng ở nhật ký; muốn đổi thì đo lại, đừng ước chừng. Con số viết trên các trang con lấy từ `src/data/qr-measured.ts`, đừng gõ tay vào câu chữ. Mật khẩu Wi-Fi ở `useState`, không bao giờ vào `Settings`. Tấm thẻ: mọi chỗ vẽ (khung xem trước, SVG, PNG, bản in) theo `cardOf` (`card.ts`), đừng tính vị trí ở nơi khác. In một thứ ra giấy đúng cỡ: mẫu ở `printCards` (`card-files.ts`).
 - File cho nhà in: `pdfOf` và `epsOf` (`src/lib/print-files.ts`) nhận các lớp (đường viền SVG và màu), mẫu ở `print-code.ts`. Thứ làm ra file chỉ `import()` khi bấm nút (`make-file.ts`), không nhập thẳng: trang con hết chỗ rất nhanh. Mã bị phủ một phần: `laid` rồi `harmOf` (`harm.ts`), ngưỡng là số đo.
 - Đọc mã QR: `scan` (`src/tools/qr-code/scan.ts`, chạy trong worker) và `meaningOf` (`meaning.ts`). Kiểm tra một mã: `factsOf` (`facts.ts`) đo, `checkOf` (`points.ts`) phán, cùng ngưỡng với `check.ts`. Bốn cách nhìn trong `PASSES` (`read.ts`) là kết quả đo; sửa bộ đọc thì chạy `e2e/qr-read.spec.ts` và đo lại (cả thời gian lâu nhất), số trên trang ở `SCAN_READ`, `DAMAGE_READ` và `GONE`. Mã mất một ô góc: `Read.gone` nói ô nào. Ảnh đi từ trang đọc này sang trang đọc kia nằm ở biến `passed` (`scanner.tsx`), không lưu vào đâu. Trang nào có phần nặng của riêng nó thì có thư mục route riêng cạnh `[slug]` (mẫu: `qr-code-scanner`, `bulk-qr-code-generator`): nó không tải phần của trang khác.
-- Image compressor: `press` (`press.ts`) là đường đi của một ảnh; JPG và PNG tự đọc và viết, chỉ WebP nhờ trình duyệt. Đọc điểm ảnh của PNG bằng `readPng`, không qua canvas (canvas làm lệch màu chỗ nửa trong mờ). Các ngưỡng (`LOOK` của từng nút, `WORST`, `WELL`, `WORTH`) là số đo bằng SSIMULACRA2 thật, bảng ở nhật ký: đổi thì đo lại. Câu nói dưới ảnh ở `words.ts` chỉ hứa điều đã đúng.
+- Image compressor: `press` (`press.ts`) là đường đi của một ảnh; JPG và PNG tự đọc và viết, chỉ WebP nhờ trình duyệt. Đọc điểm ảnh của PNG bằng `readPng`, không qua canvas (canvas làm lệch màu chỗ nửa trong mờ). Các ngưỡng (`LOOK` của từng nút, `WORST`, `WELL`, `WORTH`, và những số trong `soft.ts`, `lostIn`) là số đo bằng SSIMULACRA2 thật, bảng ở nhật ký: đổi thì đo lại, kể cả số in trên các trang con (`src/data/compressor-measured.ts`). Câu nói dưới ảnh ở `words.ts` chỉ hứa điều đã đúng.
 - `<image>` trong SVG không theo `slice` khi ảnh là SVG (Chrome): tự tính khung (`Cover` trong `src/tools/shape/drawn.tsx`). CSS không dừng được `<animate>`: thêm một bản đứng yên trong file (`blobSvg`).
 - Lưu và chia sẻ file: `src/lib/save.ts` (ảnh qua `canvasBlob`, không gọi `toBlob`: Chromium để nó chờ tới khi trang rảnh, có lúc 6,7 giây), `src/components/share-button.tsx`.
 - `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Trang con cũng có mức riêng (65 KB): mỗi loại hình một file viết mã thì trang chỉ lấy file nó cần (mẫu: `code-*.ts` trong `src/tools/shape/`). Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt). Trang có ảnh dùng `PicturePage`, trang không có ảnh dùng `TemplatePage`.

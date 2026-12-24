@@ -155,12 +155,11 @@ export function colorsOf(made: Float32Array, see = 0.8): Uint8Array {
 
 /** How much of what a pixel lost goes on to its neighbors: the fewer colors there are, the more. */
 const mixOf = (most: number) => (most > 100 ? 0.5 : most > 40 ? 0.75 : 0.9);
-/** A picture with at most this many colors: which each pixel has, and the colors, those that can be seen through first. */
+/** A picture with at most this many colors: which they are, and which of them each pixel gets. */
 export function fewer(pixels: Pixels, { color, many, cut }: ReturnType<typeof countOf>, most: number): { made: Float32Array; colors: Uint8Array; drawn: (part: Pixels) => Uint8Array } {
   const places = new Float32Array(color.length * 4);
   color.forEach((c, i) => placeOf(c & 255, (c >>> 8) & 255, (c >>> 16) & 255, c >>> 24, places, i * 4));
   // Colors that come often count, but not as much as that: a small thing in a color of its own has to keep it.
-  const found = paletteOf(places, many.map((n) => n ** 0.75), most), said = colorsOf(found), order = Array.from({ length: found.length / 4 }, (_, i) => i).sort((a, b) => said[a * 4 + 3] - said[b * 4 + 3] || found[a * 4] - found[b * 4]), made = new Float32Array(found.length), colors = new Uint8Array(found.length);
-  order.forEach((from, to) => { made.set(found.subarray(from * 4, from * 4 + 4), to * 4); colors.set(said.subarray(from * 4, from * 4 + 4), to * 4); });
-  return { made, colors, drawn: (part) => drawnIn(part, made, color.length > most ? mixOf(most) : 0, cut) };
+  const made = paletteOf(places, many.map((n) => n ** 0.75), most);
+  return { made, colors: colorsOf(made), drawn: (part) => drawnIn(part, made, color.length > most ? mixOf(most) : 0, cut) };
 }

@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { live } from './live';
 import { settled } from './settled';
 
 // The makers on the pages under /tools/qr-code: how a test opens one, presses and types in it, and takes its files.
@@ -9,7 +10,7 @@ export const stage = (page: Page) => maker(page).getByRole('img').first();
 export async function open(page: Page, slug: string) {
   await settled(page);
   await page.goto(`/tools/qr-code/${slug}`);
-  await page.waitForFunction(() => Object.keys(document.querySelector('main .bg-card :is(input, textarea), input[aria-label="A picture with a QR code"]') ?? {}).some((k) => k.startsWith('__react')));
+  await live(page, 'main .bg-card :is(input, textarea), input[aria-label="A picture with a QR code"]');
 }
 export const press = (page: Page, name: string | RegExp) => maker(page).getByRole('button', { name, exact: true }).click();
 export const type = (page: Page, label: string, text: string) => maker(page).locator('input, textarea').and(page.getByLabel(label, { exact: true })).fill(text);

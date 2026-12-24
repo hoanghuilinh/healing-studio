@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'tailwindcss';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
+import { live } from './live';
 import { settled } from './settled';
 import { asUrl, far, shot, type Shot } from './shot';
 import { hexToRgb } from '../src/engine/color';
@@ -20,7 +21,7 @@ import { asClass, asUtility } from '../src/lib/css-rule';
 
 const at = (slug: string) => `/tools/shape/${slug}`;
 const maker = (page: Page) => page.locator('main .bg-card').first();
-const listens = (page: Page) => page.waitForFunction(() => Object.keys(document.querySelector('[data-code]') ?? {}).some((k) => k.startsWith('__react')));
+const listens = (page: Page) => live(page, '[data-code]');
 /** Opens a page and waits until its maker listens: that part comes in a file of its own. */
 async function open(page: Page, slug: string) {
   await settled(page);

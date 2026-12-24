@@ -121,6 +121,40 @@ if (!only.length) {
   await card('public/og.jpg', { style: 'melt', palette: 'd-melt', title: 'Healing Studio', line: 'Free design tools in your browser. No sign-up.' });
 }
 
+/**
+ * Lays the picture of a page over the whole window. Each page has those of others in its links, mostly of the next ones: it goes back from one
+ * to the one before until there is one that has it. They are drawn by their width, so that they can fill a card. `without`: parts of it to leave out.
+ */
+async function thumb(p, tool, slugs, slug, without) {
+  for (let back = 1; !(await p.locator(`[data-thumb="${slug}"]`).count()) && back < slugs.length; back++) await p.goto(`${BASE}/tools/${tool}/${slugs.at(slugs.indexOf(slug) - back)}`);
+  await p.locator(`[data-thumb="${slug}"]`).evaluate((thumb, without) => {
+    document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
+    const d = document.createElement('div');
+    d.id = 'cover';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99';
+    d.append(thumb.cloneNode(true));
+    if (without) d.querySelectorAll(without).forEach((e) => e.remove());
+    // A photo that is small in a link may have a larger one for the card.
+    d.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; if (i.dataset.large) i.src = i.dataset.large; });
+    document.body.append(d);
+  }, without);
+  await p.waitForFunction(() => [...document.querySelectorAll('#cover img')].every((i) => i.complete && i.naturalWidth));
+  await p.waitForTimeout(300);
+}
+const slugsOf = async (p, tool) => {
+  await p.goto(`${BASE}/tools/${tool}`);
+  return p.locator(`a[href^="/tools/${tool}/"]`).evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop()));
+};
+/** Share cards for the pages of a tool. */
+async function thumbCards(p, tool) {
+  await p.setViewportSize({ width: 1200, height: 630 });
+  const slugs = await slugsOf(p, tool);
+  for (const slug of slugs) {
+    await thumb(p, tool, slugs, slug);
+    await p.screenshot({ path: `public/og/${tool}-${slug}.jpg`, type: 'jpeg', quality: 90 });
+  }
+}
+
 /** A page to work a tool in, and what saves its picture and makes a share card of it. */
 async function toolPage() {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
@@ -405,6 +439,7 @@ if (!only.length || only.includes('tools') || only.includes('image-compressor'))
   await shot.goto(`${BASE}/tools/image-compressor`);
   await shot.getByRole('button', { name: 'Try it with a sample' }).click();
   await shot.getByRole('status').filter({ hasText: 'smaller' }).waitFor();
+  for (const alt of ['As it came', 'As it is now']) await shot.locator(`img[alt="${alt}"]`).first().waitFor({ state: 'attached' });
   for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/image-compressor.webp'], [1200, 630, 'image/jpeg', 'public/og/image-compressor-tool.jpg']]) {
     const out = await shot.evaluate(async ([ww, hh, tt]) => {
       const pictures = await Promise.all(['As it came', 'As it is now'].map(async (alt) => { const i = new Image(); i.src = document.querySelector(`img[alt="${alt}"]`).src; await i.decode(); return i; }));
@@ -429,6 +464,7 @@ if (!only.length || only.includes('tools') || only.includes('image-compressor'))
     }, [w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
+  await thumbCards(shot, 'image-compressor');
   await ctx.close();
 }
 
@@ -661,37 +697,6 @@ if (!only.length || only.includes('tools') || only.includes('type-scale')) {
     await p.screenshot({ path: `public/og/type-scale-${slug}.jpg`, type: 'jpeg', quality: 90 });
   }
   await ctx.close();
-}
-
-/**
- * Lays the picture of a page over the whole window. Each page has those of others in its links, mostly of the next ones: it goes back from one
- * to the one before until there is one that has it. They are drawn by their width, so that they can fill a card. `without`: parts of it to leave out.
- */
-async function thumb(p, tool, slugs, slug, without) {
-  for (let back = 1; !(await p.locator(`[data-thumb="${slug}"]`).count()) && back < slugs.length; back++) await p.goto(`${BASE}/tools/${tool}/${slugs.at(slugs.indexOf(slug) - back)}`);
-  await p.locator(`[data-thumb="${slug}"]`).evaluate((thumb, without) => {
-    document.querySelectorAll('#cover, nextjs-portal').forEach((e) => e.remove());
-    const d = document.createElement('div');
-    d.id = 'cover';
-    d.style.cssText = 'position:fixed;inset:0;z-index:99';
-    d.append(thumb.cloneNode(true));
-    if (without) d.querySelectorAll(without).forEach((e) => e.remove());
-    document.body.append(d);
-  }, without);
-  await p.waitForTimeout(300); // the photo in some of them
-}
-const slugsOf = async (p, tool) => {
-  await p.goto(`${BASE}/tools/${tool}`);
-  return p.locator(`a[href^="/tools/${tool}/"]`).evaluateAll((list) => list.map((a) => a.getAttribute('href').split('/').pop()));
-};
-/** Share cards for the pages of a tool. */
-async function thumbCards(p, tool) {
-  await p.setViewportSize({ width: 1200, height: 630 });
-  const slugs = await slugsOf(p, tool);
-  for (const slug of slugs) {
-    await thumb(p, tool, slugs, slug);
-    await p.screenshot({ path: `public/og/${tool}-${slug}.jpg`, type: 'jpeg', quality: 90 });
-  }
 }
 
 // CSS gradient: one picture for each use, with gradients that the tool starts with.

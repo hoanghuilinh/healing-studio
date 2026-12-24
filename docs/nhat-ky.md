@@ -4,6 +4,15 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Image compressor: nén lần thứ hai không mất thêm gì, và màu của JPG** (24/12).
+- *Nén hai lần:* trước đó mỗi lần nén lại một file do chính công cụ làm ra thì mất thêm 13 đến 16% (JPG), có ảnh WebP mất tới 71% và 5 đến 10 điểm chất lượng. Lý do: công cụ so ảnh với file vừa đưa vào, mà file đó đã mất một phần rồi.
+- *JPG:* các bước làm tròn nằm sẵn trong file, nên biết file từng được nén ở mức nào (`stepsOf`, `qualityLeft` trong `soft.ts`). Mức cần thiết không thấp hơn mức cũ rõ rệt thì trả lại đúng file cũ. Đo trên 332 ảnh: làm ở "Looks the same" thì trả lại 332, ở mức thấp hơn 327 và 328. Ảnh từ máy ảnh (mức cao) không bị giữ lại nhầm: 5 trong 332.
+- *WebP:* trình duyệt không cho biết các con số, nên đọc bước làm tròn từ file (`webp-read.ts`), rồi nén thử chính ảnh đó dời đi 2 điểm ảnh ở cùng bước: mất bao nhiêu khi dời là đã mất bấy nhiêu lúc trước. Cộng phần đã mất với phần sắp mất (`lookAt`, `lossAt` trong `alike.ts`) khớp với SSIMULACRA2 thật. 25 trong 30 ảnh trả lại nguyên, năm ảnh kia nhỏ thêm 5 đến 32%; WebP của nơi khác ở mức 94 vẫn nhỏ được 11 đến 36% (14 trong 15 ảnh).
+- *PNG:* ảnh đã bớt màu thì không bớt lần nữa (`fewColors` trong `quality.ts`): 19 trong 23 trả lại nguyên.
+- *Màu của JPG:* đa số chương trình ghi màu mịn bằng nửa độ sáng (4:2:0). Trước đây công cụ giữ nguyên cách ghi của file vào; giờ thử ghi màu bằng nửa khi mắt không thấy, và giữ nguyên khi thấy: chữ đỏ, chữ xanh trên nền trắng. `lostIn` ước lượng phần mất từ chính màu của ảnh. WebP lúc nào cũng chỉ có màu bằng nửa, nên ảnh như vậy thì "Best" không chọn WebP.
+- *PNG nhỏ hơn 1 đến 3%* với cùng điểm ảnh: đánh số màu theo thứ tự gặp trong ảnh, không theo độ sáng.
+- Test: `what was made here is not taken from again` và `colors: half as sharp…` trong `e2e/image-compressor.spec.ts`.
+
 **Công cụ mới: Image compressor** (24/12), `/tools/image-compressor`, mã ở `src/tools/image-compressor/`.
 - *Vì sao:* ảnh nặng là thứ đầu tiên làm một trang chậm, và nhiều người tìm "compress jpg", "compress png". Phần lớn trang cho việc này gửi ảnh lên máy chủ của họ; ở đây mọi thứ chạy trong trình duyệt, như các công cụ khác.
 - *Đường đi của một ảnh* (`press.ts`, trong worker, 2 đến 4 ảnh một lúc, `bench.ts` xếp hàng): JPG và PNG tự đọc, tự viết, ở trình duyệt nào cũng ra cùng một file; WebP do trình duyệt viết; loại khác (AVIF, GIF đứng yên, SVG, HEIC trong Safari) lấy điểm ảnh từ trình duyệt.
@@ -280,6 +289,17 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Công cụ gradient cũng cất bản nháp** (22/12): mở link chia sẻ hoặc một kiểu từ `/gradients` đè lên việc đã làm thì bản cũ vào Saved với tên "Before · <kiểu>", và Undo dùng được. Saved đọc lại bộ nhớ trước khi ghi (nhiều tab), và báo khi bộ nhớ đầy.
 
 ## Trang cho người tìm trên Google
+
+**Năm trang của Image compressor** (24/12): `compress-jpeg`, `compress-png`, `compress-image-to-100kb`, `remove-exif-data`, `optimize-images-for-web`. Lời ở `src/data/compressor-pages.ts`, phần giữa trang ở `src/components/compressor-page.tsx`.
+- *Chọn ảnh ngay trên trang* (nút vàng, thả vào bất cứ đâu, dán): ảnh đi thẳng sang công cụ, công cụ mở ra đã đặt sẵn cho việc của trang đó (`starts.ts`, `?template=<trang>`, thêm `&most=` hoặc `&side=` khi người ta chọn trên trang). File nằm trong bộ nhớ của tab, không lưu vào đâu (`src/lib/pass-files.ts`). Ô chọn file là của HTML, nên chọn trước khi script tải xong cũng không mất. Công cụ còn mở từ trước thì đổi cài đặt theo trang và giữ các ảnh cũ. Khi mới chuyển trang, địa chỉ trên thanh chưa đổi: cài đặt lấy từ `passedFiles()`, không từ `location`.
+- *Số trên trang là số đo* bằng đúng mã đang chạy, trên 137 ảnh nền của Linux Budgie thu về 1.200 px, điểm "trông như cũ" là SSIMULACRA2 từ 80:
+  - Mức chất lượng thấp nhất mà vẫn trông như cũ trải từ 54 tới 98. Đặt cố định 80 thì 49 trong 137 ảnh đạt; đặt 90 thì 133 ảnh đạt nhưng cả bộ nặng thêm 31%. Đây là lý do công cụ không có một số chung.
+  - Cỡ file theo bề rộng và bề rộng theo số KB: `src/data/compressor-measured.ts`. Đổi cách ghi file thì đo lại.
+  - WebP so với JPG của mình ở cùng chất lượng (141 ảnh): ngang nhau, mỗi bên hơn rõ ở một phần tư tới một phần năm số ảnh. Ảnh chụp màn hình và hình vẽ thì WebP nhỏ hơn hơn một phần ba.
+- *Ảnh mẫu* ở `public/compress/`, đều CC0, tên người chụp ghi dưới ảnh và trong README. Ảnh "trước" và "sau" là một mảnh 640 × 480 cắt nguyên điểm ảnh, đặt đúng 100%, nên không cần tải cả ảnh lớn.
+- *Giới hạn của các mẫu đơn* (visa Mỹ, hộ chiếu Anh, thi ngân hàng Ấn Độ) lấy từ trang chính thức, ghi rõ tháng 12/2026. Ảnh visa Mỹ chỉ được nén tối đa 20 lần: dễ bỏ sót, nên ghi dưới bảng.
+- Trang `optimize-images-for-web` có một máy tính nhỏ (`img-tag.tsx`): chọn bề rộng hiển thị và hình dạng, ra số điểm ảnh cần có, mã HTML hoặc Tailwind, và nút chọn ảnh mở công cụ với cạnh dài đúng số đó.
+- Test: `e2e/compressor-pages.spec.ts` (chọn, thả, dán, chọn trước khi script tới, công cụ còn mở từ trước, điện thoại, axe sáng tối). Hàm dùng chung cho hai file test: `e2e/compressor.ts`; chờ một phần tử nghe được: `e2e/live.ts`.
 
 **Trang đọc mã QR hỏng** (24/12): `damaged-qr-code`, route riêng (47 KB).
 - Mở ra với một nhãn rách góc, dính vòng cà phê, có nét bút và vết xước (`scripts/worn-label.mjs` vẽ, `npm run images -- qr-code` chụp lại): không bộ đọc nào trong sáu bộ kia đọc được. Kéo mép qua lại để so cái còn lại với mã lành, rồi tải SVG, PDF, EPS, PNG. Kết quả có sẵn trong HTML (`WORN_CODE` trong `src/data/qr-sample.ts`), test đọc lại ảnh và so. Đổi nhãn thì lấy số mới từ test.
