@@ -6,6 +6,7 @@ const STAYS = { q: 'Are my pictures uploaded?', a: 'No. Everything is worked out
 const FREE = { q: 'Is it free?', a: 'Yes, with no sign-up, no watermark and no limit per day. Healing Studio is open source under the MIT license.' };
 const CHOOSE = 'Choose your pictures, drop them anywhere on this page, or paste one with Cmd/Ctrl+V. Up to 200 at a time.';
 const SAVE = 'Download them under the names they had. Several come as one ZIP.';
+const SAME = 'Not so that you could see it, not even side by side at 100%. A JPG always leaves something out, and the tool measures for each picture how far that may go.';
 
 export const COMPRESSOR_PAGES: PageCopy[] = [
   {
@@ -68,6 +69,70 @@ export const COMPRESSOR_PAGES: PageCopy[] = [
       { q: 'Do the date and the place stay?', a: 'The day, the time and the camera stay, so that every program puts your photos in the right order. The place, names and serial numbers go. To keep those too, pick Everything under Hidden in the file.' },
       { q: 'What about Live Photos, HDR and portraits?', a: 'You get the photo as you know it. The film of a Live Photo is a file of its own and stays where it is. The extra light for HDR screens is left out, as an ordinary JPG has no place for it. A portrait keeps its soft background, but you can no longer change how soft it is.' },
       { q: 'Can I get WebP instead?', a: 'Yes, under Save as. For a website that is the better choice, for everything else JPG is.' },
+      STAYS, FREE,
+    ],
+  },
+  {
+    slug: 'png-to-jpg', name: 'png jpeg converter transparent background color', title: 'PNG to JPG converter',
+    description: 'Turn PNG pictures into JPG files that look the same at a tenth of the size. You choose the color behind see-through parts. Up to 200 at once, nothing uploaded.',
+    intro: 'A photo that was saved as a PNG takes about ten times the room it needs. Get it as a JPG that looks the same, and choose the color that goes behind everything see-through.',
+    uses: 'Photos and pictures from an AI for a website or an email, product pictures for a shop, and forms that take only JPG.',
+    steps: [
+      'Pick the color for what is see-through. When nothing is, any will do.',
+      CHOOSE,
+      'Each becomes a JPG that looks the same. Pull the edge to compare, and press the picture to see it at 100%.',
+      'When the tool says that a PNG would be smaller still, it is a screenshot or a drawing. Press the button next to it.',
+      'Download them: cup.png becomes cup.jpg. Several come as one ZIP.',
+    ],
+    faq: [
+      { q: 'What happens to see-through parts?', a: 'A JPG has none, so a color goes behind them: white, unless you pick another one here or in the tool. Smooth edges and soft shadows are mixed with it pixel by pixel.' },
+      { q: 'Does the picture get worse?', a: SAME },
+      { q: 'Which is better, PNG or JPG?', a: 'For photos JPG: they look the same in a tenth of the room. For screenshots, logos, drawings and everything see-through PNG: there it is the smaller one, and every edge stays sharp.' },
+      { q: 'Why did my file get larger?', a: 'Then it is most likely a screenshot or a drawing, and as a PNG it had few colors and little to say. The tool tells you when that is so, and gives it to you as a smaller PNG instead.' },
+      { q: 'Can I turn the JPG back into a PNG?', a: 'Yes, but the see-through parts do not come back, and neither does what the JPG has left out. Keep the PNG if you may need it again.' },
+      { q: 'What about a PNG that moves?', a: 'A JPG holds a single picture, so you get the first one.' },
+      STAYS, FREE,
+    ],
+  },
+  {
+    slug: 'webp-to-jpg', name: 'webp jpeg converter save image as jpg', title: 'WebP to JPG converter',
+    description: 'Turn WebP pictures into JPG files that open everywhere, up to 200 at once, without a difference you could see. Free, and nothing is uploaded.',
+    intro: 'Pictures saved from a website are often WebP, and many forms, shops and older programs turn that away. Get them as JPG, which opens everywhere, without a difference you could see.',
+    uses: 'Pictures from a website, for a document, an email, a form, a print shop or an older program.',
+    steps: [
+      CHOOSE,
+      'Each becomes a JPG that looks the same. Pull the edge to compare, and press the picture to see it at 100%.',
+      'What was see-through gets a white background. Pick another color under Save as.',
+      'Download them: photo.webp becomes photo.jpg. Several come as one ZIP.',
+    ],
+    faq: [
+      { q: 'Why do I get WebP files at all?', a: 'Because the website shows them. For the same look a WebP takes less room than a JPG, so pages are there sooner, and every browser of the last years knows it. When you save a picture, you get the file that the page uses.' },
+      { q: 'Does the photo get worse?', a: SAME },
+      { q: 'Why is the JPG larger than the WebP?', a: 'JPG is the older way to write a picture, and needs about half as much room again for the same look. Other converters often make it three times as large, because they use one high quality for all.' },
+      { q: 'Should I take JPG or PNG?', a: 'A photo as a JPG. A screenshot, a logo, a drawing or anything see-through as a PNG: it stays sharp, and is mostly smaller too. In the tool that is one press under Save as.' },
+      { q: 'Can my browser save JPG right away?', a: 'No, it saves the file that is there. What works for a single picture is to copy it in the browser and to paste it into your document. For many, bring them here.' },
+      { q: 'What about a WebP that moves?', a: 'A JPG holds a single picture, so you get the first one.' },
+      STAYS, FREE,
+    ],
+  },
+  {
+    slug: 'webp-to-png', name: 'webp png converter sticker transparent', title: 'WebP to PNG converter',
+    description: 'Turn WebP stickers, logos and screenshots into PNG files that stay sharp and see-through, up to 200 at once. Free, and nothing is uploaded.',
+    intro: 'For stickers, logos and screenshots that came as WebP. As a PNG they open in every program, stay sharp and see-through, and take a third of the room that other converters need, or less.',
+    uses: 'Stickers and emoji for a chat, logos for slides and print, screenshots for a document, and pictures that you want to go on editing.',
+    steps: [
+      CHOOSE,
+      'Each becomes a PNG that looks the same, with as few colors as that takes. Pull the edge to compare, and press the picture to see it at 100%.',
+      'Pick Lossless when you want to go on editing: then it keeps all of its colors.',
+      'Does a chat ask for a certain size? Set the longest side.',
+      'Download them: sticker.webp becomes sticker.png. Several come as one ZIP.',
+    ],
+    faq: [
+      { q: 'Does it stay see-through?', a: 'Yes, and so does what is only half see-through, such as a soft shadow or the smooth edge of a sticker.' },
+      { q: 'Does the picture get better as a PNG?', a: 'No. What the WebP has left out does not come back. But from now on nothing more gets lost, however often you change and save it.' },
+      { q: 'Why is the PNG larger than the WebP?', a: 'A WebP may leave out what eyes miss, and a PNG writes down every pixel. With logos and drawings the PNG from here is often the smaller one all the same. With photos it is far larger, so take JPG for them.' },
+      { q: 'Looks the same or Lossless?', a: 'Looks the same picks up to 256 colors, so that nobody sees a difference, and mostly takes a third of the room. Lossless keeps all of them, for a picture that you want to go on editing.' },
+      { q: 'What about stickers that move?', a: 'You get the first picture. To keep it moving, leave the sticker as it is.' },
       STAYS, FREE,
     ],
   },

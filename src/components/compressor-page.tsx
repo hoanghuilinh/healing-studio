@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { KINDS } from '@/components/compressor-kinds';
-import { Close, Edge, file, Media, n, Note, type Own, Photo, size, Tag, Tells, Thumb, Whole } from '@/components/compressor-pieces';
+import { Bar, CLEAR, Close, Edge, file, Media, n, Named, Note, type Own, Photo, size, Tag, Tells, Thumb, Whole } from '@/components/compressor-pieces';
 import { Icon } from '@/components/icon';
 import { Case, Cases, Sample } from '@/components/page-code';
 import { link, Out, Part, Table, ring } from '@/components/page-parts';
@@ -94,7 +94,7 @@ function Jpeg() {
 const PNGS = [
   { name: 'Screenshot', picture: 'kind-screenshot.png', kb: [117, 96, 40], jpg: 65 },
   { name: 'Drawing', picture: 'kind-drawing.png', kb: [67, 50, 18], jpg: 36 },
-  { name: 'Logo, see-through', picture: 'kind-logo.png', kb: [26, 19, 5.6], jpg: null },
+  { name: 'Logo, see-through', picture: 'kind-logo.png', whole: true, kb: [26, 19, 5.6], jpg: null },
   { name: 'App icon', picture: 'kind-icon.png', kb: [1368, 849, 206], jpg: 24 },
   { name: 'Photo', picture: 'photo-cat.jpg', kb: [1131, 1009, 342], jpg: 86 },
 ];
@@ -106,7 +106,7 @@ function Png() {
         <Table
           label="Five kinds of PNG, before and after" heads={['Picture', 'As it came', 'Lossless', 'Looks the same', 'JPG']}
           rows={PNGS.map((k) => [
-            <span key="name" className="flex items-center gap-3"><img src={file(k.picture)} alt="" width={72} height={48} loading="lazy" decoding="async" className={`h-10 w-15 flex-none rounded-md max-sm:hidden ${ring} ${k.name.startsWith('Logo') ? 'bg-white object-contain px-1' : 'object-cover'}`} />{k.name}</span>,
+            <Named key="name" picture={k.picture} whole={k.whole}>{k.name}</Named>,
             size(k.kb[0]), size(k.kb[1]), <strong key="same" className="font-semibold">{size(k.kb[2])}</strong>, k.jpg ? size(k.jpg) : 'None',
           ])}
         />
@@ -218,12 +218,7 @@ function Exif() {
 const WAY = [{ what: 'As it came from the camera', more: '3,840 pixels wide', kb: 1575 }, { what: 'As wide as a screen', more: '1,920 pixels', kb: 559 }, { what: 'With the quality it needs', more: 'and nobody sees it', kb: 221 }];
 const Way = () => (
   <ol className="flex flex-col gap-3">
-    {WAY.map((w) => (
-      <li key={w.what} className="text-sm">
-        <p className="flex justify-between gap-x-3"><span><strong className="font-semibold">{w.what}</strong> <span className="text-muted-foreground">{w.more}</span></span><span className="font-semibold tabular-nums">{size(w.kb)}</span></p>
-        <span aria-hidden="true" className="mt-1.5 block h-3 rounded-r-sm bg-foreground/70" style={{ width: `${(w.kb / WAY[0].kb) * 100}%` }} />
-      </li>
-    ))}
+    {WAY.map((w) => <Bar key={w.what} name={w.what} more={w.more} value={size(w.kb)} part={w.kb / WAY[0].kb} />)}
   </ol>
 );
 /** A page in a few lines: words, and the place of a picture. */
@@ -299,12 +294,7 @@ function Several() {
           </div>
           <figure className="min-w-0 rounded-2xl border border-border bg-card p-4">
             <ol className="flex flex-col gap-3">
-              {[...COUNTS, ROUND].map(({ name, widths }) => (
-                <li key={name} className={`text-sm ${name === ROUND.name ? 'border-t border-border pt-3' : ''}`}>
-                  <p className="flex justify-between gap-x-3"><span><strong className="font-semibold">{name}</strong> <span className="text-muted-foreground tabular-nums">{widths.map(n).join(', ')}</span></span><span className="font-semibold tabular-nums">+{over(widths)}%</span></p>
-                  <span aria-hidden="true" className="mt-1.5 block h-3 rounded-r-sm bg-foreground/70" style={{ width: `${(over(widths) / OVER_MOST) * 100}%` }} />
-                </li>
-              ))}
+              {[...COUNTS, ROUND].map(({ name, widths }) => <Bar key={name} name={name} more={widths.map(n).join(', ')} value={`+${over(widths)}%`} part={over(widths) / OVER_MOST} className={name === ROUND.name ? 'border-t border-border pt-3' : ''} />)}
             </ol>
             <figcaption className="mt-4 text-xs text-muted-foreground">What people load beyond the pixels that their screens can show, for a picture as wide as the window</figcaption>
           </figure>
@@ -368,7 +358,7 @@ const PAGES: Record<string, Own> = {
         <Note>Part of a screenshot of 1,200 × 800 pixels at 100%: before with 70,000 colors, now with 256.</Note>
       </Media>
     ),
-    thumb: <Thumb className="grid grid-rows-[100%] place-items-center bg-[conic-gradient(#E4E1EA_25%,#fff_0_50%,#E4E1EA_0_75%,#fff_0)] bg-[length:9cqw_9cqw]"><img src={file('logo.png')} alt="" width={1200} height={480} loading="lazy" decoding="async" className="mb-[14cqw] h-auto w-[74%]" /><Tag className="bottom-[5cqw] left-[5cqw]">26 KB</Tag><Tag className="right-[5cqw] bottom-[5cqw]">5.6 KB</Tag></Thumb>,
+    thumb: <Thumb className={`grid grid-rows-[100%] place-items-center ${CLEAR} bg-[length:9cqw_9cqw]`}><img src={file('logo.png')} alt="" width={1200} height={480} loading="lazy" decoding="async" className="mb-[14cqw] h-auto w-[74%]" /><Tag className="bottom-[5cqw] left-[5cqw]">26 KB</Tag><Tag className="right-[5cqw] bottom-[5cqw]">5.6 KB</Tag></Thumb>,
   },
   'compress-image-to-100kb': {
     drop: 'Drop them to make them fit', parts: <Kb />, media: <Media><Fit /></Media>,

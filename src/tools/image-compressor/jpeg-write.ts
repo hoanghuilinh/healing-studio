@@ -230,11 +230,28 @@ function weighed({ raw, worth }: Waves, steps: Uint16Array, a: number, b: number
   }
 }
 
-/** Waves as the numbers of a file, for steps of this size. */
-export function numbersOf(all: Waves[], steps: Uint16Array): Part[] {
+/** The whole number that a plain block is shown as, one that holds a single color. */
+function plain({ raw, worth }: Waves, at: number): number | undefined {
+  for (let k = 1; k < 64; k++) if (raw[at + k]) return undefined;
+  return Math.round((raw[at] * worth[0]) / 8);
+}
+/** Whether steps of this size would give a background another color: the light, blue or red of many plain blocks lies between two of them. */
+function misses(all: Waves[], step: number): boolean {
+  let blocks = 0, wrong = 0;
+  for (const w of all) for (let at = 0; at < w.raw.length; at += 64, blocks++) { const v = plain(w, at); if (v !== undefined && Math.max(-128, Math.min(127, Math.round((Math.round((8 * v) / step) * step) / 8))) !== v) wrong++; }
+  return wrong * 50 > blocks;
+}
+/**
+ * Waves as the numbers of a file, for steps of this size. With `exact` a plain part keeps its color, so that a picture on the ground of a page has no edge there:
+ * with steps of 8 or less for the mean, each of the 16.7 million colors comes back within 1 of 255. Files are written that way. The quality is found without it:
+ * `alike` was weighed like that, and would be too kind to words on a plain ground.
+ */
+export function numbersOf(all: Waves[], asked: Uint16Array, exact = false): Part[] {
+  const steps = exact && asked[0] > 8 && misses(all, asked[0]) ? Uint16Array.from(asked, (s, k) => (k ? s : 8)) : asked;
   return all.map(({ raw, worth, ...rest }, color): Part => {
     const q = new Int16Array(raw.length), each = Float64Array.from(steps, (s, k) => worth[k] / s), part = { ...rest, q, steps };
     for (let i = 0; i < raw.length; i++) q[i] = Math.round(raw[i] * each[i & 63]);
+    if (exact) for (let at = 0; at < raw.length; at += 64) { const v = plain(all[color], at); if (v !== undefined) q[at] = Math.round((8 * v) / steps[0]); }
     for (const cut of cutsOf(color)) { const n = new Count(); waves(part, cut, n.say); weighed({ ...rest, raw, worth }, steps, cut.a, cut.b, costsOf(n.words), q); }
     return part;
   });

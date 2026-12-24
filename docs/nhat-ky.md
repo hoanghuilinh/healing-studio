@@ -4,6 +4,13 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Image compressor: màu nền của JPG về đúng, gợi ý lấy PNG, ảnh động lấy hình đầu** (24/12), làm cùng ba trang đổi loại file.
+- *Màu nền:* ảnh PNG trong suốt thành JPG đặt trên nền do người dùng chọn, để dán lên trang cùng màu thì không thấy cái hộp quanh ảnh. Trước đây màu phẳng về lệch 1 đến 2/255 ở mức "Looks the same", ở mức nén mạnh có khi 5. Lỗi nằm ở bước làm tròn giá trị trung bình của mỗi ô 8 × 8: trình duyệt hiện màu theo bậc nguyên, và bước lớn hơn 8 thì nhảy qua bậc cần tìm. Tính trên 16,7 triệu màu: bước đúng 8 cho 24% màu đúng hẳn, còn lại lệch 1; bước 14 (mức "Smaller") lệch 2 trở lên ở 37%, bước 4 cũng lệch 2 ở 12% vì rơi vào giữa hai bậc.
+- *Sửa* trong `numbersOf` (`jpeg-write.ts`): ô chỉ có một màu thì làm tròn về bậc nguyên trước; nếu bước đang dùng làm sai màu của nhiều ô như vậy (hơn 1 trong 50) thì lấy bước 8. File to thêm 0,1% ở "Looks the same", 2% ở "Smallest" (33 ảnh). `writtenAt` (`soft.ts`) bỏ qua bước đầu tiên khi nhận ra file từng đi qua đây.
+- *Mức chất lượng vẫn tìm như cũ* (`exact` chỉ bật lúc ghi file). Đã thử cho `alike` thấy cả phần sửa: file nhỏ hơn 2 đến 8%, nhưng ảnh giao diện tụt từ 69 xuống 63 điểm SSIMULACRA2 thật, vì `alike` được cân khi màu phẳng còn sai và dễ tính với chữ trên nền phẳng. Muốn lấy phần đó thì phải cân lại `alike` với nhiều ảnh giao diện.
+- *Ảnh chụp màn hình, bản vẽ mà chọn JPG:* công cụ làm thử luôn bản PNG của ảnh đang xem (khi không còn ảnh nào chờ), nhỏ hơn thì nói và đưa nút "As a PNG: 40 KB", bấm lại được. Ước lượng dung lượng PNG mà không làm thật thì sai tới 60%, lại chậm thêm 2 giây, nên bỏ.
+- *Ảnh động* (GIF, WebP, APNG) mà chọn JPG hoặc PNG: lấy hình đầu tiên và nói rõ. Chọn Same, Best, WebP thì vẫn để nguyên cho nó chuyển động.
+
 **Image compressor: chọn thông tin nào ở lại trong ảnh** (24/12). Mục Hidden giờ có hai bảng ("Taken out", "Still in the smaller file") và ba lựa chọn: Nothing, Date and camera, Everything. Mã ở `exif.ts`, `notes.ts`, `hidden.tsx`; phần đọc HEIC và AVIF ở `src/lib/heic/read.ts` (`saidIn`).
 - *Vì sao:* trước chỉ có bỏ hết hoặc giữ hết. Bỏ hết thì mất luôn ngày chụp, ảnh cả chuyến đi dồn vào hôm nay; giữ hết thì nơi chụp đi theo. Trang HEIC sang JPG mở công cụ ở "Date and camera".
 - *"Date and camera"* viết một cây EXIF mới (`dayAndCamera`): ngày giờ, máy, ống kính, tốc độ, khẩu độ, chiều xoay. Không có: nơi chụp, tên người, số máy, ghi chú riêng của hãng, và cả múi giờ, vì nó nói bạn ở phần nào của thế giới. Ảnh iPhone 13 Pro: 2.618 byte còn 566; Xiaomi: 192.168 còn 520. So từng giá trị với exiftool trên tám file thật: không sai số nào.
@@ -329,7 +336,14 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Trang cho người tìm trên Google
 
-**Trang `heic-to-jpg` của Image compressor** (24/12), trang đầu của loạt đổi loại file. Phần giữa trang ở `src/components/compressor-kinds.tsx`; mảnh dùng chung với các trang nén ở `compressor-pieces.tsx`.
+**Ba trang đổi loại file của Image compressor: `png-to-jpg`, `webp-to-jpg`, `webp-to-png`** (24/12). Phần giữa trang ở `src/components/compressor-png-to-jpg.tsx` và `compressor-webp.tsx`; `compressor-kinds.tsx` giờ chỉ là danh sách, phần của HEIC dời sang `compressor-heic.tsx`.
+- *PNG sang JPG* có phần chọn màu nền ngay trên trang (`behind.tsx`): kéo vạch giữa ô caro và màu vừa chọn, rồi màu đó đi theo ảnh sang công cụ qua `&ground=<hex>` (`startOf` kiểm tra). Bảng ai đòi JPG hoặc PNG không trong suốt (App Store, Google Play, Amazon, Etsy, eBay), lấy từ tài liệu của từng nơi.
+- *WebP sang JPG:* cái gì mở được WebP, cái gì không; JPG to hơn bao nhiêu (12 ảnh: 837 KB thành 1.243 KB ở đây, 2.292 KB ở ImageMagick); file chỉ đổi tên thành .jpg; cách làm bằng thứ có sẵn trên máy.
+- *WebP sang PNG:* nhãn dán, logo. Bảng cỡ mà Telegram, Discord, Slack, WhatsApp, Google Play đòi, mỗi cỡ một link mở công cụ với cỡ đó (`&side=512`).
+- *Số đo* đều do chính công cụ làm (`press.ts`); ảnh cốc cà phê (Matt Hoffman), máy bay (Travis Soule), khung gỗ do AI vẽ (Marc Gilligan) đều CC0, ở `public/compress/`.
+- Tính năng của Android: HEIC mở được từ Android 9, không phải 8 như trang HEIC từng ghi (theo developer.android.com).
+
+**Trang `heic-to-jpg` của Image compressor** (24/12), trang đầu của loạt đổi loại file. Phần giữa trang ở `src/components/compressor-heic.tsx`; mảnh dùng chung với các trang nén ở `compressor-pieces.tsx`.
 - *Trang tự thử trước khi người ta chọn ảnh:* dòng dưới nút vàng (`heic-check.tsx`) mở thật một ảnh HEIC 488 byte (`src/lib/heic/check.ts`), trước bằng `<img>`, không được thì bằng bộ giải mã phim của máy, rồi nói trình duyệt này có mở được không và nên làm gì. Các trang đổi HEIC khác chỉ báo lỗi sau khi đã chọn hai trăm ảnh. Không thử được (mạng yếu) thì giữ câu chung.
 - *Riêng của trang:* HEIC mở được ở đâu, bốn chỗ hay hỏng khi đổi (màu nhạt đi, mất ngày chụp, xoay hai lần, nơi chụp đi theo), và cách để điện thoại đưa ra JPG ngay từ đầu.
 - *Số đo:* ba ảnh như máy đưa ra (iPhone 13 Pro, iPhone 8 Plus, Vision Pro): HEIC 1.299, 792, 1.275 KB; JPG của `heic-convert` (chất lượng 92, mặc định của nó) 1.665, 1.628, 1.295 KB; JPG ở đây 653, 491, 510 KB. SSIMULACRA2 so với HEIC: khoảng 79 ở đây, 89 đến 91 ở `heic-convert` (quanh 80 là đặt cạnh nhau không phân biệt được, từ 85 là cả khi đổi qua đổi lại ở một chỗ). `heic-convert` bỏ hồ sơ màu: 10% điểm ảnh rực nhất của ảnh quýt chỉ còn 85% độ rực, ở đây 99%. Ba ảnh thật đó chỉ để đo, không nằm trong repo.
