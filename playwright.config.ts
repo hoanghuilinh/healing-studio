@@ -1,14 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Runs against the production build (`npm run build` first, then `next start`). WebGL uses
-// SwiftShader so the tests also work on CI machines without a GPU.
+// SwiftShader so the tests also work on CI machines without a GPU. After a deploy the same tests can
+// go through the live site: `BASE_URL=https://healingstudio.vercel.app npm run test:e2e -- --project=chromium qr-scan`.
+const live = process.env.BASE_URL;
 export default defineConfig({
   testDir: 'e2e',
   timeout: 120_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: live ?? 'http://localhost:4173',
     trace: 'off',
   },
   projects: [
@@ -22,7 +24,7 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /a11y/, expect: { timeout: 15_000 } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /a11y/, expect: { timeout: 15_000 } },
   ],
-  webServer: {
+  webServer: live ? undefined : {
     command: 'npx next start -p 4173',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,

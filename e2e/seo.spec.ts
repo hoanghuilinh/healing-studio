@@ -295,10 +295,11 @@ test('the pictures in the sitemap exist and are on their page; the icons of the 
     }
   }
   expect(pictures).toBeGreaterThan(300);
-  for (const [icon, type] of [['/favicon.ico', 'image/x-icon'], ['/favicon.svg', 'image/svg+xml'], ['/apple-touch-icon.png', 'image/png']]) {
+  // One type, two names: Next's own server says the old one, Vercel the registered one.
+  for (const [icon, type] of [['/favicon.ico', /^image\/(x-icon|vnd\.microsoft\.icon)$/], ['/favicon.svg', /^image\/svg\+xml$/], ['/apple-touch-icon.png', /^image\/png$/]] as const) {
     const res = await request.get(icon);
     expect(res.status(), icon).toBe(200);
-    expect(res.headers()['content-type'], icon).toBe(type);
+    expect(res.headers()['content-type'], icon).toMatch(type);
   }
 });
 

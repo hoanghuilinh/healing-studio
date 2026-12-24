@@ -189,6 +189,8 @@ test('qr scanner: whoever comes from another page of the site can use the camera
   test.skip(browserName !== 'chromium', 'Only Chromium keeps the rules of the first page');
   await film(page, LINK, 0);
   await page.goto('/tools/qr-code/qr-code-no-expiration');
+  // Before the link listens, the browser opens the page anew by itself, and then the camera is allowed at once.
+  await live(page, `a[href="${HERE}"]`);
   await page.getByRole('link', { name: 'QR code scanner' }).first().click();
   await page.waitForURL(`**${HERE}`);
   await live(page, 'input[aria-label="A picture with a QR code"]');

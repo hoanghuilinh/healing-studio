@@ -22,6 +22,7 @@ v3 (studio nhiều công cụ, `docs/ke-hoach-v3.md`) đã xong; giờ làm từ
 | `npm run build` | `next build` |
 | `npm run check` | Cả ba lệnh trên, chạy trước khi commit |
 | `npm run test:e2e` | Playwright trên bản build: 34 kiểu vẽ được, xuất ảnh, link chia sẻ, 34 trang SEO, axe 0 lỗi (cần `npm run build` trước) |
+| `npm run check:live` | Sau khi deploy: đi hết sitemap của bản thật, mở từng công cụ, xem header và bộ đếm (40 giây) |
 | `npm run images` | Vẽ lại ảnh trang SEO, ảnh chia sẻ và ảnh công cụ (`public/gradients`, `public/og`, `public/og.jpg`, `public/tools`) bằng chính renderer. `npm run images -- tools` chỉ vẽ ảnh công cụ. Chạy `npm run dev` trước |
 
 ## Quy tắc lâu dài
@@ -54,7 +55,7 @@ v3 (studio nhiều công cụ, `docs/ke-hoach-v3.md`) đã xong; giờ làm từ
 - Cách deploy: project Vercel `healing-studio` (đã `vercel link`; CLI đã đăng nhập tài khoản Linh). Deploy từ một bản sạch của `main` để không gửi `.env.local` lên: `git worktree add --detach <thư mục tạm> origin/main`, chép `.vercel/project.json` vào, chạy `npx vercel deploy --prod --yes` ở đó, xong thì `rm -rf <thư mục> && git worktree remove <thư mục>`. Trên Windows lệnh xoá có thể báo "Permission denied" vì tiến trình Vercel còn giữ file: chạy `git worktree prune`, rồi xoá thư mục ở lần sau (lúc đó file đã được nhả).
 - **Deploy từ phiên cloud** (không có máy Linh): dùng môi trường cloud `healing-studio` (mạng mở cho Vercel, GitHub, Google Fonts; token Vercel lưu ở network secret của `api.vercel.com`, proxy tự gắn, Claude không thấy giá trị). Tạo bản sạch như trên, ghi `.vercel/project.json` với `projectId` `prj_QR5xYqfCQN1MPxX9VvrKiQmxM9UK` và `orgId` `team_wrLYCEMMhBzcuOUbEjdhFcVf`, chạy `npx vercel deploy --prod --yes --token proxyinjected` (giá trị giả, không có dấu gạch ngang; proxy thay bằng token thật). Token hết hạn thì Linh tạo token mới và lưu lại trong cài đặt môi trường.
 - Production: https://healingstudio.vercel.app (biến `SITE_URL` trên Vercel trỏ về đây cho canonical, ảnh chia sẻ, sitemap). Web Analytics đã bật. Google Search Console xác minh bằng tệp `public/googlee20fee7ccd1d8107.html`: không xoá. Địa chỉ cũ `gradient-studio-eight.vercel.app` chuyển hướng 308 sang địa chỉ mới (`next.config.ts`). `healing-studio.vercel.app` đã có người khác dùng.
-- Sau mỗi lần deploy: kiểm tra canonical và sitemap trên bản thật, chạy Lighthouse 3 trang (`/`, `/gradients`, `/gradients/aurora-gradient`) bằng Chromium của Playwright (`--remote-debugging-port`), báo điểm cho Linh.
+- Sau mỗi lần deploy: `npm run check:live` (sitemap, canonical, 404, CSP, từng công cụ), rồi chạy Lighthouse 3 trang (`/`, `/gradients`, `/gradients/aurora-gradient`) bằng Chromium của Playwright (`--remote-debugging-port`), báo điểm cho Linh.
 
 ## Kiểm tra trước khi commit
 

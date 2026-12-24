@@ -5,14 +5,13 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 ## Tình trạng (24/12/2026)
 
 - **Sản phẩm:** 25 công cụ, 34 kiểu gradient, 249 trang trong sitemap. Miễn phí, MIT, repo Public.
-- **Đang chạy** trên https://healingstudio.vercel.app: commit `0618282` (tới PR #84), deploy 22/12.
-- **Trên `main`, chưa deploy:** từ PR #85, tức là bản 3.2 trong What's new (công cụ QR codes, tấm thẻ để in, đọc mã từ ảnh và máy ảnh kể cả mã rách hay mất một ô góc, PDF cho nhà in, và 19 trang của nó, Waves and blobs và 11 trang của nó, CSS gradient và 8 trang của nó, Color converter, Contrast checker và Type scale, nút chia sẻ trên điện thoại, trang Privacy và CSP, cỡ chữ và tương phản cao, mạng yếu, icon Android, theme shadcn/ui, daisyUI, Bootstrap, Material UI và Mantine, Design kit có cỡ chữ và nhận màu thương hiệu, trang mẫu của Image effects, Wallpapers và nhiều công cụ khác). Chờ Linh cho deploy.
+- **Đang chạy** trên https://healingstudio.vercel.app: commit `014c3a7` (tới PR #143), deploy 24/12: bản 3.2 trong What's new.
+- **Trên `main`, chưa deploy:** chỉ script kiểm tra sau deploy và test (người dùng không thấy gì khác).
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
 ## Chờ Linh trả lời
 
-- Deploy `main` lên healingstudio.vercel.app.
 - Căn đều hai dòng tiêu đề trên ảnh (Screenshot studio, video): cân hơn, nhưng đổi chỗ xuống dòng của ảnh đang làm dở.
 - Chạy được khi không có mạng (service worker), giao diện tiếng Việt: hai việc lớn, chỉ làm khi Linh muốn.
 
@@ -65,7 +64,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Khi deploy
 
-Làm theo mục "Deploy khi Linh yêu cầu" trong `CLAUDE.md`. Trước đó: sửa ngày của bản mới nhất trong `src/data/changelog.ts` thành ngày deploy (sitemap lấy ngày đó); bản có số mới thì sửa ở `src/data/version.ts`. Sau đó, ngoài các bước đã ghi: header `Content-Security-Policy` có trên trang, lượt xem vẫn được đếm trong Web Analytics và không kèm phần sau dấu `#`, `/favicon.ico` và `/apple-touch-icon.png` trả 200; rồi sửa hai dòng "Đang chạy" và "chưa deploy" ở trên, bỏ dấu (*) trong `docs/kiem-tra-dien-thoai.md`.
+Làm theo mục "Deploy khi Linh yêu cầu" trong `CLAUDE.md`. Trước đó: sửa ngày của bản mới nhất trong `src/data/changelog.ts` thành ngày deploy (sitemap lấy ngày đó); bản có số mới thì sửa ở `src/data/version.ts`. Sau đó `npm run check:live` (40 giây: mọi trang trong sitemap, 404, CSP, quyền máy ảnh, mở từng công cụ, bộ đếm không nhận phần sau dấu `#`) và Lighthouse; muốn kỹ hơn thì chạy chính bộ e2e trên bản thật bằng `BASE_URL=https://healingstudio.vercel.app npm run test:e2e -- --project=chromium <file>`; rồi sửa hai dòng "Đang chạy" và "chưa deploy" ở trên, bỏ dấu (*) trong `docs/kiem-tra-dien-thoai.md`.
 
 ## Quyết định đã chốt
 
