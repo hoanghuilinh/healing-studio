@@ -1,14 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { KB_BY_WIDTH, WIDTH_BY_KB } from '../src/data/compressor-measured';
+import { kbAt, KB_BY_WIDTH, WIDTH_BY_KB } from '../src/data/compressor-measured';
 import { COMPRESSOR_PAGES } from '../src/data/compressor-pages';
 import { aboutOf } from '../src/tools/image-compressor/about';
 import { isSettings } from '../src/tools/image-compressor/settings';
 import { startOf, STARTS } from '../src/tools/image-compressor/starts';
+import { htmlOf, widthsFor } from '../src/tools/image-compressor/widths';
 import { axe } from './axe';
 import { canvas, chips, give, hidden, list, pictures, ready, save, says, starts, TOLD, told } from './compressor';
 import { pageErrors } from './errors';
 import { holdScripts } from './hold';
 import { live } from './live';
+import { unzip } from './unzip';
 
 const TOOL = '/tools/image-compressor';
 /** The yellow button of a page, with the file input in it. */
@@ -27,9 +29,13 @@ test('what the pages open the tool with is something it accepts, and numbers in 
   expect(startOf('?template=compress-image-to-100kb&most=50')?.set).toMatchObject({ how: 'size', most: 50 });
   expect(startOf('?template=optimize-images-for-web&side=800')?.set).toMatchObject({ as: 'best', side: 800 });
   for (const bad of ['most=0', 'most=-5', 'most=1e9', 'most=x', 'side=3', 'side=99999', 'side=']) expect(startOf(`?template=compress-image-to-100kb&${bad}`), bad).toEqual(STARTS['compress-image-to-100kb']);
+  for (const shown of [0, 800]) expect(startOf(`?template=responsive-images&shown=${shown}`)?.set).toMatchObject({ as: 'best', shown, widths: widthsFor(shown) });
+  for (const bad of ['', '&shown=3', '&shown=1e9', '&shown=x', '&shown=-800']) expect(startOf(`?template=responsive-images${bad}`), bad).toEqual(STARTS['responsive-images']);
+  expect(startOf('?template=compress-jpeg&shown=800')).toEqual(STARTS['compress-jpeg']);
   for (const none of ['', '?template=', '?template=toString', '?template=__proto__', '?most=50']) expect(startOf(none), none).toBeNull();
   // The tables: more pixels take more bytes, a busy photo more than a calm one.
-  KB_BY_WIDTH.forEach((r, i) => { expect(r.simple < r.half && r.half < r.busy).toBe(true); if (i) expect(r.half).toBeGreaterThan(KB_BY_WIDTH[i - 1].half); });
+  KB_BY_WIDTH.forEach((r, i) => { expect(r.simple < r.half && r.half < r.busy).toBe(true); if (i) expect(r.half).toBeGreaterThan(KB_BY_WIDTH[i - 1].half); expect(kbAt(r.width)).toBeCloseTo(r.half, 6); });
+  for (let w = 100; w < 4000; w += 50) expect(kbAt(w + 50), `${w}`).toBeGreaterThan(kbAt(w));
   WIDTH_BY_KB.forEach((r, i) => { expect(r.same.busy < r.same.half && r.less.busy < r.less.half && r.same.half < r.less.half).toBe(true); if (i) expect(r.same.half).toBeGreaterThan(WIDTH_BY_KB[i - 1].same.half); });
 });
 
@@ -70,7 +76,6 @@ test('a size picked on the page goes along, and the picture fits', async ({ page
 test('a photo pasted on the page tells what it says, and says none of it any more', async ({ page }) => {
   await page.goto(`${TOOL}/remove-exif-data`);
   const made = await pictures(page), photo = told(made('photo.jpg'), 6);
-  await live(page, 'main input[type=file]');
   await give(page, 'paste', [photo]);
   await arrived(page, 'remove-exif-data');
   await expect(pressed(page, 'Quality')).toHaveText('Lossless');
@@ -100,6 +105,43 @@ test('pictures for a website: the pixels for their place, the HTML for it, and t
   await arrived(page, 'optimize-images-for-web', 1, '&side=900');
   await expect(pressed(page, 'Save as')).toHaveText('Best');
   await expect(canvas(page)).toContainText('900×600');
+});
+
+test('several widths: which screen takes which file, the HTML for one place on a page, and the tool set to it', async ({ page }) => {
+  const errors = pageErrors(page);
+  await page.goto(`${TOOL}/responsive-images`);
+  const made = await pictures(page, 1000, 750), main = page.getByRole('main'), photo = main.getByRole('img', { name: /^A ladder/ }), wide = main.getByRole('slider', { name: 'How wide it gets' });
+  // The page does as it says: a small screen gets the small file, and a large one the other, where the pixels of the small one do not reach.
+  await expect(main.getByText('Phone: 92 KB in place of 593')).toBeVisible();
+  await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/photo-ladder\.jpg$/);
+  await main.getByRole('button', { name: /^Large screen/ }).click();
+  await expect(main.getByText('1,920 px wide: needs 1,920, takes the file with 1,920.')).toBeVisible();
+  const sharp = await page.evaluate(() => devicePixelRatio);
+  await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(sharp > 1 ? /\/ladder\.jpg$/ : /photo-ladder\.jpg$/);
+
+  const code = main.getByRole('region', { name: 'HTML and CSS code' }), full = main.getByRole('checkbox', { name: /^As wide as the window/ });
+  await expect(code).toContainText(htmlOf([830, 1090, 1290, 1600].map((width) => ({ name: `photo-${width}.webp`, width, height: Math.round((width * 2) / 3) })), 800));
+  await full.check();
+  await expect(code).toContainText('photo-2560.webp 2560w');
+  await expect(code).toContainText('sizes="100vw"');
+  await expect(wide).toHaveAttribute('aria-valuetext', 'as the window');
+  // Pulled again, it has a width of its own.
+  await wide.fill('400');
+  await expect(full).not.toBeChecked();
+  await main.getByRole('checkbox', { name: /^It is seen first/ }).check();
+  await expect(code).toContainText('sizes="(min-width: 400px) 400px, 100vw"');
+  await expect(code).toContainText('fetchpriority="high"');
+  await expect(main.getByRole('listitem').filter({ hasText: 'needs 1,170 pixels, takes 800' })).toHaveText(/^Sharper phone.*56 KB$/);
+  await main.getByRole('group', { name: 'Language of the code' }).getByRole('button', { name: 'React' }).click();
+  await expect(main.getByRole('region', { name: 'React code' })).toHaveText(/srcSet="[^]*fetchPriority="high"/);
+
+  await main.getByLabel('Choose pictures for these widths').setInputFiles([made('photo.jpg')]);
+  await arrived(page, 'responsive-images', 1, '&shown=400');
+  await expect(pressed(page, 'Save as')).toHaveText('Best');
+  await expect(pressed(page, 'How wide it gets on your page')).toHaveText('400 px');
+  await expect(chips(page, 'Width of the file').getByRole('button')).toHaveText([/^400 px/, /^600 px/, /^800 px/]);
+  expect([...unzip((await save(page)).data).keys()].map((n) => n.replace(/\.(jpg|webp)$/, ''))).toEqual(['photo-400', 'photo-600', 'photo-800', 'pictures.html']);
+  expect(errors).toEqual([]);
 });
 
 test('whoever chooses a picture before the script of the page is there loses nothing', async ({ page }) => {

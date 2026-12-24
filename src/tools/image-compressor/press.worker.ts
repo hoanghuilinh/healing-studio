@@ -1,10 +1,10 @@
 // Works on one picture at a time, apart from the page, so that the page goes on answering.
 import { aboutOf, type Fact } from './about';
-import { press, Refused, type Pressed, type Wish } from './press';
+import { pressAll, Refused, type Pressed, type Wish } from './press';
 
 /** A picture to work on. Or, for one that only the page can open, what it made of it: a picture, or why there is none. */
 export type PressRequest = { id: number; file: File; wish: Wish } | { id: number; picture: ImageBitmap | string };
-export type PressReply = { id: number; done: Pressed & { facts: Fact[] } } | { id: number; open: true } | { id: number; why: string };
+export type PressReply = { id: number; files: Pressed[]; facts: Fact[] } | { id: number; open: true } | { id: number; why: string };
 
 let given: ((picture: ImageBitmap | string) => void) | null = null;
 const post = (reply: PressReply, move: Transferable[] = []) => (self as unknown as Worker).postMessage(reply, move);
@@ -23,8 +23,8 @@ self.onmessage = async ({ data }: MessageEvent<PressRequest>) => {
   let one: Promise<ImageBitmap> | undefined;
   const picture = () => (one ??= opened());
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer()), about = aboutOf(bytes), done = await press(bytes, wish, picture, about);
-    post({ id, done: { ...done, facts: about.facts } }, [done.data.buffer]);
+    const bytes = new Uint8Array(await file.arrayBuffer()), about = aboutOf(bytes), files = await pressAll(bytes, wish, picture, about);
+    post({ id, files, facts: about.facts }, [...new Set(files.map((f) => f.data.buffer))]);
   } catch (e) {
     if (!(e instanceof Refused)) console.error(e);
     post({ id, why: e instanceof Refused ? e.message : 'This picture could not be made smaller.' });

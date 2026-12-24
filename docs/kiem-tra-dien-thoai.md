@@ -40,7 +40,7 @@ Mở https://healingstudio.vercel.app trên điện thoại. Bản deploy 24/12 
 
 ## D. Nén ảnh: `/tools/image-compressor`
 
-25. **Image compressor:** bấm Choose pictures, chọn năm ảnh trong Photos. Mỗi ảnh hiện cỡ trước và sau; kéo vạch xanh giữa ảnh bằng ngón tay, bấm vào ảnh để xem ở 100%. Tab Hidden nói nơi và ngày chụp. Bấm nút chia sẻ, Save Image: năm ảnh vào Photos, không bị xoay. Thử thêm một ảnh thật lớn (48 MP nếu máy có). (*) Trang `/tools/image-compressor/remove-exif-data`: kéo vạch xanh trên ảnh bằng ngón tay, bấm Choose pictures, chọn một ảnh: công cụ mở ra có sẵn ảnh đó, ở tab Hidden.
+25. **Image compressor:** bấm Choose pictures, chọn năm ảnh trong Photos. Mỗi ảnh hiện cỡ trước và sau; kéo vạch xanh giữa ảnh bằng ngón tay, bấm vào ảnh để xem ở 100%. Tab Hidden nói nơi và ngày chụp. Bấm nút chia sẻ, Save Image: năm ảnh vào Photos, không bị xoay. Thử thêm một ảnh thật lớn (48 MP nếu máy có). (*) Trang `/tools/image-compressor/remove-exif-data`: kéo vạch xanh trên ảnh bằng ngón tay, bấm Choose pictures, chọn một ảnh: công cụ mở ra có sẵn ảnh đó, ở tab Hidden. (*) Tab File, tích Several widths, for a website: trên ảnh có hàng nút 830 px, 1180 px...; bấm từng nút thì ảnh đổi theo, bấm Download thì được một file ZIP.
 
 ## Kết quả
 

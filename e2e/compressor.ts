@@ -1,7 +1,9 @@
 // The image compressor, worked by a test: pictures to give it, what it says about them, and what comes out.
 import { expect, type Page } from '@playwright/test';
+import type { Given } from './paste';
 
-export interface Given { name: string; mimeType: string; buffer: Buffer }
+export { give } from './paste';
+export type { Given };
 export const MIME: Record<string, string> = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
 export const starts = (b: Buffer) => (b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.toString('latin1', 1, 4) === 'PNG' ? 'png' : b.toString('latin1', 8, 12) === 'WEBP' ? 'webp' : b.toString('latin1', 0, 3).toLowerCase());
 
@@ -87,11 +89,3 @@ export const TOLD = [{ kind: 'place', text: '21.0250° N, 105.8500° E' }, { kin
 /** A JPG with the notes of a camera put in. */
 export const told = (jpg: Given, turn = 1, name = jpg.name): Given => { const d = camera(turn), size = Buffer.alloc(2); size.writeUInt16BE(d.length + 8); return { ...jpg, name, buffer: Buffer.concat([jpg.buffer.subarray(0, 2), Buffer.from([0xff, 0xe1]), size, Buffer.from('Exif\0\0', 'latin1'), d, jpg.buffer.subarray(2)]) }; };
 
-/** Files that are dropped on the page, or pasted. `over`: they are only held above it. */
-export const give = (page: Page, how: 'drop' | 'paste' | 'dragenter', files: Given[]) => page.evaluate(([how, files]) => {
-  const data = new DataTransfer(), on = { bubbles: true, cancelable: true };
-  for (const { name, mimeType, b64 } of files) data.items.add(new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name, { type: mimeType }));
-  const event = how === 'paste' ? new ClipboardEvent('paste', { clipboardData: data, ...on }) : new DragEvent(how, { dataTransfer: data, ...on });
-  if (event instanceof ClipboardEvent && !event.clipboardData?.files.length) Object.defineProperty(event, 'clipboardData', { value: data });
-  document.body.dispatchEvent(event);
-}, [how, files.map(({ name, mimeType, buffer }) => ({ name, mimeType, b64: buffer.toString('base64') }))] as const);

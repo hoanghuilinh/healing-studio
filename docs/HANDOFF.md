@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (24/12/2026)
 
-- **Sản phẩm:** 26 công cụ, 34 kiểu gradient, 255 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 26 công cụ, 34 kiểu gradient, 256 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `7654a8f` (tới PR #145), deploy 24/12: bản 3.3 trong What's new.
-- **Trên `main`, chưa deploy:** năm trang của Image compressor, nén lần hai không mất thêm: bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
+- **Trên `main`, chưa deploy:** sáu trang của Image compressor, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`: bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -26,7 +26,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Image compressor: xuất một ảnh ra nhiều bề rộng kèm mã HTML (`srcset`); loạt trang đổi loại file (PNG sang JPG, WebP sang JPG, HEIC sang JPG...); đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cắt và đổi cỡ ảnh (ảnh thẻ, mạng xã hội), một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
+1. Nút Copy ở mọi khối mã trên các trang con. Image compressor: loạt trang đổi loại file (PNG sang JPG, WebP sang JPG, HEIC sang JPG...); đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cắt và đổi cỡ ảnh (ảnh thẻ, mạng xã hội), một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
 2. QR codes: trang kiểm tra tự chụp thử mã nhiều lần rồi nói đọc được mấy lần; đặt mã lên ảnh của mình rồi tải cả ảnh về; PDF trong file ZIP của trang bulk; mã thanh toán (VietQR, SEPA). PDF cho nhà in ở Waves and blobs và Patterns, dùng lại `print-files.ts`; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 3. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 4. Có issue mới trên GitHub thì đọc ở đầu phiên.

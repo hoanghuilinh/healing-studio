@@ -21,7 +21,8 @@ export const LATEST: Release = {
   date: '2026-12-24',
   title: 'Drop a picture, and it is done',
   items: [
-    { tag: 'new', about: 'image-compressor', text: 'Five pages around the Image compressor: JPEG and PNG without visible loss, up to 100 KB, EXIF data taken out, and pictures ready for a website. Choose or drop a picture right there, and the tool opens with it, set for the job.' },
+    { tag: 'new', about: 'image-compressor', text: 'Six pages around the Image compressor: JPEG and PNG without visible loss, up to 100 KB, EXIF data taken out, and pictures ready for a website. Choose or drop a picture right there, and the tool opens with it, set for the job.' },
+    { tag: 'new', about: 'image-compressor', text: 'Several widths of a picture at once, for a website: a phone loads a small file and a large screen a large one. The widths are picked for the screens people have, and the HTML with srcset and sizes is written for you.' },
     { tag: 'improved', about: 'image-compressor', text: 'Compress a picture twice, and the second time nothing more is lost: the tool sees that it is as small as it gets, and hands the same file back.' },
     { tag: 'improved', about: 'image-compressor', text: 'Red and blue words stay sharp in a JPG. Where nobody would see it, the colors take less room than before. PNG files are up to 3% smaller, with the same pixels.' },
   ],

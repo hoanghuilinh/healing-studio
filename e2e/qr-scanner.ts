@@ -2,6 +2,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { expect, type Page } from '@playwright/test';
 import { encode } from '../src/tools/qr-code/encode';
 import type { Pixels } from '../src/tools/qr-code/read';
+import { give as giveAll, type Given } from './paste';
 import { photo, type Shot } from './photo';
 
 // The two pages under /tools/qr-code that read codes: how a test gives one a picture, and what it says about it.
@@ -21,19 +22,11 @@ export function png({ data, width, height }: Pixels): Buffer {
 }
 /** The frame around each code: its corners, as parts of the picture. */
 export const frames = (page: Page) => scanner(page).locator('svg[viewBox="0 0 1 1"] path[stroke="#2F5BFF"]').evaluateAll((all) => all.map((p) => p.getAttribute('d')!.match(/[\d.-]+/g)!.map(Number)));
-export interface Given { name: string; mimeType: string; buffer: Buffer }
 /** A picture of a code with this text, as somebody takes it by hand. */
 export const picture = (text: string, shot: Shot = { blur: 0.45, turned: [14, -18, 9] }, name = 'photo.png'): Given => ({ name, mimeType: 'image/png', buffer: png(photo(encode(text, 'M')!, shot)) });
 export const choose = (page: Page, file: Given) => page.getByLabel('A picture with a QR code').setInputFiles(file);
 /** The same dropped on the page, or pasted into it. */
-export const give = (page: Page, how: 'drop' | 'paste', { name, mimeType, buffer }: Given) => page.evaluate(([how, name, type, b64]) => {
-  const file = new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name, { type }), data = new DataTransfer();
-  data.items.add(file);
-  const on = { bubbles: true, cancelable: true }, event = how === 'drop' ? new DragEvent('drop', { dataTransfer: data, ...on }) : new ClipboardEvent('paste', { clipboardData: data, ...on });
-  // Firefox gives an event made by a script no files.
-  if (event instanceof ClipboardEvent && !event.clipboardData?.files.length) Object.defineProperty(event, 'clipboardData', { value: data });
-  document.body.dispatchEvent(event);
-}, [how, name, mimeType, buffer.toString('base64')] as const);
+export const give = (page: Page, how: 'drop' | 'paste', file: Given) => giveAll(page, how, [file]);
 /** What the page asks for or sends that is not a file of its own. */
 export function outside(page: Page): string[] {
   const all: string[] = [];

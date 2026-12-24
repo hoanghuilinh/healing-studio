@@ -4,23 +4,26 @@ import type { Fact } from './about';
 import type { Pressed, Wish } from './press';
 import type { PressReply, PressRequest } from './press.worker';
 
-export interface Result extends Omit<Pressed, 'data'> { blob: Blob; url: string; facts: Fact[]; wish: string }
+export interface Result extends Omit<Pressed, 'data'> { blob: Blob; url: string }
+/** What came of one wish: a file, or one for each width, from the narrowest on. */
+export interface Made { wish: string; files: Result[]; facts: Fact[] }
 export interface Picture {
   id: string;
   file: File;
   /** The address of the picture as it came. */
   url: string;
   /** What was made of it, the newest last: whoever goes back and forth between two ways does not wait again. */
-  made: Result[];
+  made: Made[];
   failed?: { wish: string; why: string; /** The code of the workers did not come: it is asked for again. */ lost?: true };
   /** This one is to become another kind of file than the others. */
   as?: Wish['as'];
 }
 /** A picture as it is asked for now: what was made of it, or why that cannot be done. With neither it is still being worked on. */
-export interface Shown extends Picture { done?: Result; why?: string; /** The same, or the last that was made of it while the next is on its way. */ last?: Result }
+export interface Shown extends Picture { done?: Made; why?: string; /** The same, or the last that was made of it while the next is on its way. */ last?: Made }
 
 interface Hand { worker: Worker; spoke: boolean; job?: { id: number; of: string; wish: string } }
 const KEPT = 4;
+const forget = ({ files }: Made) => { for (const { url } of files) URL.revokeObjectURL(url); };
 /** As many at once as there is room for: a phone has little memory. */
 const most = () => Math.max(1, Math.min(matchMedia('(pointer: coarse)').matches ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1));
 
@@ -67,9 +70,9 @@ export function makeBench(open: (file: File) => Promise<ImageBitmap | string>) {
     h.job = undefined;
     if ('why' in data) change(p.id, { failed: { wish: job.wish, why: data.why } });
     else {
-      const { data: bytes, ...rest } = data.done, blob = new Blob([bytes], { type: rest.mime });
-      const made = [...p.made, { ...rest, blob, url: URL.createObjectURL(blob), wish: job.wish }];
-      for (const old of made.splice(0, made.length - KEPT)) URL.revokeObjectURL(old.url);
+      const files = data.files.map(({ data: bytes, ...rest }): Result => { const blob = new Blob([bytes], { type: rest.mime }); return { ...rest, blob, url: URL.createObjectURL(blob) }; });
+      const made = [...p.made, { wish: job.wish, files, facts: data.facts }];
+      for (const old of made.splice(0, made.length - KEPT)) forget(old);
       change(p.id, { made });
     }
     go();
@@ -100,7 +103,7 @@ export function makeBench(open: (file: File) => Promise<ImageBitmap | string>) {
     },
     remove(id: string) {
       const p = list.find((x) => x.id === id);
-      if (p) for (const { url } of [p, ...p.made]) URL.revokeObjectURL(url);
+      if (p) { URL.revokeObjectURL(p.url); p.made.forEach(forget); }
       list = list.filter((x) => x !== p);
       go();
     },

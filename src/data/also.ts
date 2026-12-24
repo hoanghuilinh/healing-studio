@@ -147,6 +147,7 @@ const W = {
   fitKb: way('image-compressor/compress-image-to-100kb', 'Image to 100 KB', 'The best picture that fits into so many KB, for forms and uploads.'),
   noExif: way('image-compressor/remove-exif-data', 'Remove EXIF data', 'What a photo says about you, from the place to the phone, shown and taken out.'),
   forWeb: way('image-compressor/optimize-images-for-web', 'Images for the web', 'Fewer pixels, the right kind of file, and the HTML that goes with it.'),
+  manyWidths: way('image-compressor/responsive-images', 'Responsive images', 'Each picture in a few widths, and the srcset that lets every screen take its own.'),
   /* video */
   launch: way('showcase-video/product-launch-video', 'Product launch video', 'Your screenshots in a short video with titles.'),
   walkthrough: way('showcase-video/app-walkthrough-video', 'App walkthrough video', 'Phone screens that scroll and rise, as a story or wide.'),
@@ -173,7 +174,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'gradient-text': to('textShimmer', 'contrast', 'letterSpacing'),
     'gradient-border': to('coloredShadow', 'glassCard', 'cssBlob'),
     'tailwind-gradient': to('tailwindColors', 'tailwindTheme', 'tailwindFonts'),
-    'image-overlay': to('onImage', 'forWeb', 'slanted'),
+    'image-overlay': to('onImage', 'manyWidths', 'slanted'),
     'gradient-button': to('buttonShine', 'buttonContrast', 'spring'),
     'animated-gradient': to('waveMotion', 'textShimmer', 'studio'),
     'css-gradient-to-tailwind': to('tailwindColors', 'tailwindTheme', 'fluidTailwind'),
@@ -337,6 +338,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'compress-image-to-100kb': to('linkedin', 'xHeader', 'ogImage'),
     'remove-exif-data': to('duotone', 'linkedin', 'qrContact'),
     'optimize-images-for-web': to('skeleton', 'ogImage', 'overlay'),
+    'responsive-images': to('clamp', 'overlay', 'laptopPhone'),
   },
   pattern: {
     'dot-pattern': to('halftone', 'qrCustom', 'ogImage'),
