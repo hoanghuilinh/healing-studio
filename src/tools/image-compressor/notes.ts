@@ -1,9 +1,11 @@
 import { chunksOf } from './png-read';
 import { chunk } from './png-write';
+import { deflate } from '../../lib/deflate';
 
-// What a file says beside its picture, taken along when the picture becomes another file: the notes of the camera (EXIF) and of programs (XMP).
+// What a file says beside its picture, taken along when the picture becomes another file: the notes of the camera (EXIF) and of programs (XMP), and what its colors
+// mean (ICC).
 
-export interface Notes { exif?: Uint8Array; xmp?: Uint8Array }
+export interface Notes { exif?: Uint8Array; xmp?: Uint8Array; icc?: Uint8Array }
 const says = (b: Uint8Array, word: string, at = 0) => [...word].every((c, i) => b[at + i] === c.charCodeAt(0)), letters = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
 const EXIF = 'Exif\0\0', XMP = 'http://ns.adobe.com/xap/1.0/\0', IN_PNG = 'XML:com.adobe.xmp\0\0\0\0\0';
 export const joined = (parts: Uint8Array[]) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); parts.reduce((at, p) => { out.set(p, at); return at + p.length; }, 0); return out; };
@@ -61,17 +63,19 @@ function upright(exif: Uint8Array): Uint8Array {
   return out;
 }
 
+/** At most so many bytes more do they make of a file. */
+export const roomFor = ({ exif, xmp, icc }: Notes) => [exif, xmp, icc].reduce((n, d) => n + (d ? d.length + 64 : 0), 0);
 /** A file of another kind, made from pixels, with the notes put in. */
-export function withNotes(file: Uint8Array, { exif, xmp }: Notes): Uint8Array {
-  if (!exif && !xmp) return file;
+export function withNotes(file: Uint8Array, { exif, xmp, icc }: Notes): Uint8Array {
+  if (!exif && !xmp && !icc) return file;
   const camera = exif && upright(exif);
   if (file[0] === 0xff) {
     // One piece holds no more than 65,533 bytes.
-    const piece = (head: string, d: Uint8Array) => { const n = d.length + head.length + 2; return n < 65536 ? [Uint8Array.of(0xff, 0xe1, n >> 8, n & 255), letters(head), d] : []; };
-    return joined([file.subarray(0, 2), ...(camera ? piece(EXIF, camera) : []), ...(xmp ? piece(XMP, xmp) : []), file.subarray(2)]);
+    const piece = (head: string, d: Uint8Array, id = 0xe1) => { const n = d.length + head.length + 2; return n < 65536 ? [Uint8Array.of(0xff, id, n >> 8, n & 255), letters(head), d] : []; };
+    return joined([file.subarray(0, 2), ...(camera ? piece(EXIF, camera) : []), ...(xmp ? piece(XMP, xmp) : []), ...(icc ? piece('ICC_PROFILE\0\x01\x01', icc, 0xe2) : []), file.subarray(2)]);
   }
   // Behind the first piece, which says how large the picture is.
-  if (file[0] === 137) return joined([file.subarray(0, 33), ...(camera ? [chunk({ type: 'eXIf', data: camera })] : []), ...(xmp ? [chunk({ type: 'iTXt', data: joined([letters(IN_PNG), xmp]) })] : []), file.subarray(33)]);
+  if (file[0] === 137) return joined([file.subarray(0, 33), ...(icc ? [chunk({ type: 'iCCP', data: joined([letters('icc\0\0'), deflate(icc)]) })] : []), ...(camera ? [chunk({ type: 'eXIf', data: camera })] : []), ...(xmp ? [chunk({ type: 'iTXt', data: joined([letters(IN_PNG), xmp]) })] : []), file.subarray(33)]);
   const parts = partsOf(file), bits = parts.find(({ type }) => type === 'VP8L')?.data, plain = parts.find(({ type }) => type === 'VP8 ')?.data;
   let head = parts.find(({ type }) => type === 'VP8X')?.data.slice();
   if (!head) {
@@ -80,6 +84,6 @@ export function withNotes(file: Uint8Array, { exif, xmp }: Notes): Uint8Array {
     head[0] = bits && size & (1 << 28) ? 16 : 0;
     v.setUint16(4, w, true); v.setUint16(7, h, true);
   }
-  head[0] |= (camera ? 8 : 0) | (xmp ? 4 : 0);
-  return webpFrom([{ type: 'VP8X', data: head }, ...parts.filter(({ type }) => type !== 'VP8X'), ...(camera ? [{ type: 'EXIF', data: camera }] : []), ...(xmp ? [{ type: 'XMP ', data: xmp }] : [])]);
+  head[0] |= (camera ? 8 : 0) | (xmp ? 4 : 0) | (icc ? 32 : 0);
+  return webpFrom([{ type: 'VP8X', data: head }, ...(icc ? [{ type: 'ICCP', data: icc }] : []), ...parts.filter(({ type }) => type !== 'VP8X'), ...(camera ? [{ type: 'EXIF', data: camera }] : []), ...(xmp ? [{ type: 'XMP ', data: xmp }] : [])]);
 }
