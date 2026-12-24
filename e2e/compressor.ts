@@ -69,6 +69,13 @@ export const between = (page: Page, a: Buffer, b: Buffer) => page.evaluate(async
   return { size: [q.w, q.h], same: p.w === q.w && p.h === q.h, worst, mean: sum / p.d.length };
 }, [a, b].map((f) => [MIME[starts(f)], f.toString('base64')]));
 
+/** A file that the browser opens: its size, and its colors at some places. */
+export const colorsAt = (page: Page, file: Buffer, at: number[][]) => page.evaluate(async ([b64, type, at]) => {
+  const i = new Image(), c = document.createElement('canvas'), g = c.getContext('2d')!;
+  i.src = `data:${type};base64,${b64}`; await i.decode(); c.width = i.naturalWidth; c.height = i.naturalHeight; g.drawImage(i, 0, 0);
+  return { size: [c.width, c.height], colors: at.map(([x, y]) => [...g.getImageData(x, y, 1, 1).data.slice(0, 3)]) };
+}, [file.toString('base64'), MIME[starts(file)], at] as const);
+
 /** Notes of a camera, as a phone writes them: how the picture has to be turned, its name, the day and the place. With `all`, also whose it is, its number, the time zone, a small copy, and `room` bytes that only its maker can read. */
 export function camera(turn: number, { little = false, all = false, room = 40 } = {}): Buffer {
   type Row = [tag: number, is: number, many: number, value: Buffer];

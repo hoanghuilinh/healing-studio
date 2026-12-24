@@ -112,7 +112,7 @@ Issues and pull requests are welcome. Please run `npm run check` and `npm run te
 
 - **Rang, Melt and Kasane**, with their Finish dials and true 16-bit PNG export, come from **Gradient Builder** ([feralui.dev/gradients](https://feralui.dev/gradients)), created by **Linh Hoang and Sarthak Navalekar**. Their drawing code is kept exactly as in Gradient Builder, in `src/engine/pro/`.
 - Libraries loaded when you export: [mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0) to write MP4 and WebM files, [gifenc](https://github.com/mattdesl/gifenc) (MIT) for GIFs, and [fix-webm-duration](https://github.com/yusitnikov/fix-webm-duration) (MIT) for recorded WebM files.
-- Photos on the pages of the Image compressor (`public/compress/`), all CC0: Matthias Ripp, Bastian Greshake Tzovaras, Jacob Vlijm, Monika Murren, Matt Moloney, Brodie Vissers, Erwan Hesry, Matt Hoffman, Travis Soule and Marc Gilligan (made with AI).
+- Photos on the pages of the Image compressor (`public/compress/`), all CC0: Matthias Ripp, Bastian Greshake Tzovaras, Jacob Vlijm, Monika Murren, Mattias Andersson, Kari Shea, Matt Moloney, Brodie Vissers, Erwan Hesry, Matt Hoffman, Travis Soule and Marc Gilligan (made with AI).
 - Icons: [HL] Icons by Linh Hoang. Typeface: [Inter](https://rsms.me/inter/) and Instrument Serif (SIL Open Font License).
 
 ## License

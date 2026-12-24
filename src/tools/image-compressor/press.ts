@@ -55,11 +55,13 @@ export interface Pressed {
   photo?: number;
   /** A JPG of a drawing or a screenshot: as a PNG it may well be smaller. */
   drawn?: true;
+  /** This browser does not show the picture as it came right: it is one for HDR screens. */
+  dark?: true;
 }
 /** With what the new file still says beside its picture. */
 export interface Told extends Pressed { still: Fact[] }
 /** A picture as pixels. `wide`: what their numbers mean, when some of its colors are stronger than every screen can show. */
-export interface Opened { bitmap: ImageBitmap; wide?: { icc: Uint8Array; means: Means } }
+export interface Opened { bitmap: ImageBitmap; wide?: { icc: Uint8Array; means: Means }; /** It is for HDR screens, and this browser draws it far too dark, or gray: it was opened here. */ dark?: true }
 /** What cannot be done, said to the person who asked. */
 export class Refused extends Error { name = 'Refused'; }
 
@@ -228,7 +230,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
       k = Math.sqrt(wish.most! / made.size);
     }
   }
-  const { bitmap: p, wide } = await picture(), whole = { width: p.width, height: p.height }, wished = Math.min(1, (wish.side ?? Infinity) / Math.max(p.width, p.height));
+  const { bitmap: p, wide, dark } = await picture(), whole = { width: p.width, height: p.height }, wished = Math.min(1, (wish.side ?? Infinity) / Math.max(p.width, p.height));
   if (small(whole) && (from === to ? wish.most && tidy().length <= wish.most : from === 'avif' && !wish.as && !wish.most)) return leave(from === to ? 'small' : 'kind', whole);
   k = Math.min(k, wished);
   // What goes along takes some of the room.
@@ -250,7 +252,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
     }
     if ('data' in made) {
       const room = asked.most ? asked.most / long : 1, next = Math.min(k * Math.sqrt(room * 0.95), over * 0.97, wished);
-      fits = { ...as(made.data, size, made.look), photo: made.photo, ...(about.moves && { first: true }), ...(shrunk && { shrunk }), ...(to === 'jpg' && from !== 'jpg' && from !== 'heic' && !wish.most && isDrawn(on.c, on.g) && { drawn: true }), ...(made.look >= 100 && (k < 1 ? { but: 'sized' } : half(on.c, on.g) && { but: 'round' })) };
+      fits = { ...as(made.data, size, made.look), photo: made.photo, ...(dark && { dark }), ...(about.moves && { first: true }), ...(shrunk && { shrunk }), ...(to === 'jpg' && from !== 'jpg' && from !== 'heic' && !wish.most && isDrawn(on.c, on.g) && { drawn: true }), ...(made.look >= 100 && (k < 1 ? { but: 'sized' } : half(on.c, on.g) && { but: 'round' })) };
       if (!shrunk || next < k * 1.06 || turn > 5) break;
       k = next;
     } else {

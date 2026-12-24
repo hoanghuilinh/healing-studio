@@ -53,6 +53,14 @@ const SQUARES = {
 const bytes = (b64: string) => new Uint8Array(Buffer.from(b64, 'base64'));
 export const squares = (kind: Square['kind']): Square[] => SQUARES[kind].data.map((data) => ({ kind, setup: bytes(SQUARES[kind].setup), data: bytes(data), width: 128, height: 128 }));
 
+/** A picture for HDR screens, as programs for photos save it (made with libaom): eight squares of 32 pixels. Their numbers are light, from 5 to 1,000 nits, and `colors` is what Chrome makes of them. */
+export const BRIGHT = {
+  buffer: Buffer.from('AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAEQAAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAIAAAABAAAAAEHBpeGkAAAAAAwoKCgAAAAxhdjFDgQBMAAAAABNjb2xybmNseAAJABAACYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAAExtZGF0EgAKCRgZf//NCRAJhDI1EkAAAEBA9cz8W3fmSeFtf8ewg/YijrnQdd4xIhbKiaPc+TaH59BQsUUm7Acvm8aRXKNZDfg=', 'base64'),
+  numbers: [[63, 63, 63], [107, 107, 107], [148, 148, 148], [177, 177, 177], [129, 113, 91], [90, 127, 137], [148, 0, 0], [192, 192, 192]],
+  colors: [[29, 29, 29], [89, 89, 89], [187, 187, 187], [238, 238, 238], [154, 95, 55], [0, 135, 159], [235, 0, 0], [255, 255, 255]],
+  at: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [(i % 4) * 32 + 16, (i >> 2) * 32 + 16]),
+};
+
 const letters = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
 const joined = (parts: (Uint8Array | number[])[]) => Uint8Array.from(parts.flatMap((p) => [...p]));
 const n2 = (n: number) => [(n >> 8) & 255, n & 255], n4 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
@@ -87,6 +95,8 @@ export function heifFile({ width, height, columns, tiles, steps = [], icc, nclx,
   if (alpha) { put(alpha, 200, [prop(full('auxC', 0, 0, letters('urn:mpeg:mpegB:cicp:systems:auxiliary:alpha\0')))]); ways.push(['auxl', 200, [100]]); if (times) ways.push(['prem', 100, [200]]); }
   if (light) { put(light, 400, [prop(full('auxC', 0, 0, letters('urn:com:apple:photo:2020:aux:hdrgainmap\0')))]); ways.push(['auxl', 400, [100]]); }
 
+  // Whoever does not know one of these must not show the picture. The others, its colors among them, may be passed over: so do all programs that write such files.
+  const must = (p: number) => (/av1C|hvcC|irot|imir|clap/.test(String.fromCharCode(...props[p - 1].subarray(4, 8))) ? p | 128 : p);
   const inside = joined(items.filter((i) => i.inside).map((i) => i.data)), told = items.filter((i) => i.props.length).sort((a, b) => a.id - b.id);
   const build = (start: number) => {
     let near = 0, far = start;
@@ -98,7 +108,7 @@ export function heifFile({ width, height, columns, tiles, steps = [], icc, nclx,
         full('iloc', 1, 0, [0x44, 0], n2(items.length), ...places),
         full('iinf', 0, 0, n2(items.length), ...items.map((i) => full('infe', 2, 0, n2(i.id), n2(0), letters(i.kind), [0], letters(i.is ? `${i.is}\0` : '')))),
         full('iref', 0, 0, ...ways.map(([type, from, to]) => box(type, n2(from), n2(to.length), ...to.map(n2)))),
-        box('iprp', box('ipco', ...props), full('ipma', 0, 0, n4(told.length), ...told.map((i) => joined([n2(i.id), [i.props.length], i.props.map((p) => p | 128)])))),
+        box('iprp', box('ipco', ...props), full('ipma', 0, 0, n4(told.length), ...told.map((i) => joined([n2(i.id), [i.props.length], i.props.map(must)])))),
         ...(inside.length ? [box('idat', inside)] : [])),
     ]);
   };

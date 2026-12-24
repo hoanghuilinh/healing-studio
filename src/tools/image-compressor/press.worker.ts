@@ -1,6 +1,7 @@
 // Works on one picture at a time, apart from the page, so that the page goes on answering.
 import { heicToPng } from '@/lib/heic/open';
 import { aboutOf, type Fact } from './about';
+import { openBright } from './bright';
 import { kindOf, pressAll, Refused, type Opened, type Told, type Wish } from './press';
 import { dyedOf, openStrong, type Dyed } from './strong';
 
@@ -20,6 +21,8 @@ self.onmessage = async ({ data }: MessageEvent<PressRequest>) => {
     let made: ReturnType<typeof heicToPng> | undefined;
     const heic = () => (made ??= heicToPng(bytes)), strong = dyed && (await openStrong(file, dyed, heic).catch(() => null));
     if (strong) return strong;
+    const bright = kindOf(bytes) === 'avif' && (await openBright(bytes).catch(() => null));
+    if (bright) return bright;
     try { return { bitmap: await createImageBitmap(plain ? new Blob([plain]) : file) }; } catch { /* It is one of these. */ }
     const png = kindOf(bytes) === 'heic' && await heic();
     if (png && 'png' in png) return { bitmap: await createImageBitmap(png.png) };

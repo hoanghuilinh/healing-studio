@@ -13,6 +13,8 @@ export interface Heif extends Layer {
   icc?: Uint8Array;
   primaries: number;
   transfer: number;
+  /** Where these numbers stand in the file: two bytes for each. */
+  numbers?: Uint8Array;
   /** How much there is to see of each pixel. */
   alpha?: Layer;
   /** The colors are held times how much there is to see of them. */
@@ -112,7 +114,7 @@ export function readHeif(file: Uint8Array): Heif {
     if (!setup) throw new Unread(`It is a picture of another kind: ${kinds.get(id) ?? 'none'}`);
     return { kind, setup: setup.rest(), ...sizeOf(id), data: bytesOf(id) };
   };
-  const layer = (id: number): Layer & { icc?: Uint8Array; primaries: number; transfer: number } => {
+  const layer = (id: number): Layer & Pick<Heif, 'icc' | 'primaries' | 'transfer' | 'numbers'> => {
     let size = sizeOf(id), columns = 1, ids = [id];
     if (kinds.get(id) === 'grid') {
       const g = new Reader(bytesOf(id)), four = (g.number(1), g.number(1) & 1), rows = g.number(1) + 1;
@@ -126,9 +128,9 @@ export function readHeif(file: Uint8Array): Heif {
     if (!size.width || !size.height) size = { width, height };
     if (columns * width < size.width || (tiles.length / columns) * height < size.height) throw new Unread('The squares do not fill the picture');
     // What the colors are is said of the whole, or of its squares, or among their bits.
-    const colr = [id, ids[0]].flatMap(propsOf).filter((p) => p.type === 'colr').map(({ r }) => ({ is: r.word(), r })), numbers = colr.find((c) => c.is === 'nclx')?.r, icc = colr.find((c) => c.is === 'prof' || c.is === 'rICC')?.r.rest();
+    const colr = [id, ids[0]].flatMap(propsOf).filter((p) => p.type === 'colr').map(({ r }) => ({ is: r.word(), r })), numbers = colr.find((c) => c.is === 'nclx')?.r, where = numbers?.rest(), icc = colr.find((c) => c.is === 'prof' || c.is === 'rICC')?.r.rest();
     const said = numbers ? { primaries: numbers.number(2), transfer: numbers.number(2), matrix: numbers.number(2), full: numbers.number(1) > 127 } : tiles[0].kind === 'hvc1' ? coloursIn(tiles[0].setup) : { primaries: 2, transfer: 2, matrix: 2, full: true };
-    return { ...size, columns, tiles, ...said, icc: icc?.length ? icc : undefined };
+    return { ...size, columns, tiles, ...said, numbers: where, icc: icc?.length ? icc : undefined };
   };
 
   let id = picture;

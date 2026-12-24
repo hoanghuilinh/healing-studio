@@ -4,6 +4,13 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Image compressor: AVIF cho màn hình HDR ra đúng độ sáng, màu ghi bằng số được giữ, `.jfif` thành `.jpg`** (24/12). Làm cùng hai trang AVIF và JFIF sang JPG.
+- *HDR:* phần mềm ảnh và máy ảnh mới lưu AVIF mà con số bên trong là lượng ánh sáng (PQ, tới 10.000 nit), không phải màu. Chrome hạ xuống đúng, Firefox lấy số lớn nhất làm trắng nên ảnh gần như đen, WebKit trên Linux hiện xám. `bright.ts` tự hạ ánh sáng: lấy file, sửa con số nói về màu thành của màn hình thường (`asScreen`) để trình duyệt không đụng vào, rồi tính từng điểm ảnh theo đúng đường cong của Chrome (đo bằng dải xám: lệch tối đa 1 bậc). Chỉ dùng bản của mình khi ảnh trình duyệt đưa ra tối hơn một nửa hoặc đúng bằng con số thô; khi đó công cụ nói rõ. Ba trình duyệt giờ ra ba file lệch nhau 0,1 đến 0,3% trung bình.
+- *Màu mạnh ghi bằng số* (`nclx` 12 và 13, tức Display P3 mà không có hồ sơ): JPG không có chỗ ghi số nên trước đây màu bị cắt về sRGB. `p3.ts` dựng một hồ sơ Display P3 khoảng 500 byte và ghi vào file mới. AVIF có cả hồ sơ lẫn số thì số cũng được sửa, không thì trình duyệt đổi màu hai lần.
+- *`.jfif`:* tên Windows đặt cho JPG. Công cụ nào cũng nhận (`typeOf` trong `src/lib/drop.ts`, thêm cả khi hệ thống chỉ nói "octet-stream" hoặc `image/pjpeg`), và ở đây nó ra `.jpg` (`nameOf`).
+- *Để nguyên:* HDR kiểu HLG (WebKit trên Linux hiện hơi nhạt).
+- Test: `e2e/compressor-colors.spec.ts`; ảnh HDR nhỏ 350 byte trong `e2e/heif-file.ts` (`BRIGHT`).
+
 **Image compressor: màu nền của JPG về đúng, gợi ý lấy PNG, ảnh động lấy hình đầu** (24/12), làm cùng ba trang đổi loại file.
 - *Màu nền:* ảnh PNG trong suốt thành JPG đặt trên nền do người dùng chọn, để dán lên trang cùng màu thì không thấy cái hộp quanh ảnh. Trước đây màu phẳng về lệch 1 đến 2/255 ở mức "Looks the same", ở mức nén mạnh có khi 5. Lỗi nằm ở bước làm tròn giá trị trung bình của mỗi ô 8 × 8: trình duyệt hiện màu theo bậc nguyên, và bước lớn hơn 8 thì nhảy qua bậc cần tìm. Tính trên 16,7 triệu màu: bước đúng 8 cho 24% màu đúng hẳn, còn lại lệch 1; bước 14 (mức "Smaller") lệch 2 trở lên ở 37%, bước 4 cũng lệch 2 ở 12% vì rơi vào giữa hai bậc.
 - *Sửa* trong `numbersOf` (`jpeg-write.ts`): ô chỉ có một màu thì làm tròn về bậc nguyên trước; nếu bước đang dùng làm sai màu của nhiều ô như vậy (hơn 1 trong 50) thì lấy bước 8. File to thêm 0,1% ở "Looks the same", 2% ở "Smallest" (33 ảnh). `writtenAt` (`soft.ts`) bỏ qua bước đầu tiên khi nhận ra file từng đi qua đây.
@@ -25,7 +32,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 - *Hồ sơ sRGB thì bỏ:* Photoshop, GIMP và nhiều máy ảnh gắn hồ sơ sRGB 0,6 đến 9 KB vào mỗi file, mà ảnh không có hồ sơ vốn được hiểu là sRGB. `ordinary` thử 125 màu: lệch dưới 1 trên 255 thì là sRGB. Đúng với mọi biến thể gặp trong 83.000 ảnh ở đây (HP 3.144 byte, GIMP 672, Apple, Google 456). Chọn giữ thông tin của file (`keep`) thì giữ cả hồ sơ này.
 - *Màu nền sau logo* trong suốt khi ra JPG: màu người dùng chọn là sRGB, nên đổi sang con số của hồ sơ (`means.numbers`).
 - *Sửa kèm:* bật giữ thông tin của file và chọn "Up to a file size" thì phần thông tin được cộng vào sau khi ảnh đã vừa cỡ, nên file vượt quá (test: 19,1 KB khi xin 12 KB). Giờ trừ trước (`roomFor`).
-- *Để nguyên:* hồ sơ dạng bảng (CMYK, máy in), ảnh xám, AVIF ghi màu bằng số (`nclx`) thay vì bằng hồ sơ.
+- *Để nguyên:* hồ sơ dạng bảng (CMYK, máy in), ảnh xám. AVIF ghi màu bằng số (`nclx`) thay vì bằng hồ sơ: làm ở đợt sau, đoạn HDR ở trên.
 
 **Ảnh HEIC của iPhone mở được ở mọi công cụ** (24/12). Mã ở `src/lib/heic/`, gọi từ `loadImageFile` (`src/lib/upload.ts`) và từ worker của Image compressor.
 - *Vì sao:* iPhone chụp HEIC, và ảnh gửi sang máy tính vẫn là HEIC. Trước đó chỉ Safari mở được, Chrome thì công cụ nào cũng báo lỗi. Các trang đổi HEIC trên mạng hoặc gửi ảnh lên máy chủ, hoặc tải một thư viện WebAssembly hơn 1 MB (CSP ở đây không cho). Tự viết bộ giải mã HEVC thì vừa nặng vừa vướng bằng sáng chế.
@@ -336,6 +343,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Trang cho người tìm trên Google
 
+**Hai trang nữa của Image compressor: `avif-to-jpg` và `jfif-to-jpg`** (24/12). Phần giữa trang ở `src/components/compressor-avif.tsx` và `compressor-jfif.tsx`. Ảnh trên hai trang do chính công cụ làm ra.
+- *JFIF:* là JPG mang tên khác, nên trang nói thẳng rằng đổi tên là đủ, và chỉ cách làm trên Windows, trong một thư mục (`ren *.jfif *.jpg`) và trên Mac. Phần đáng giá nhất: một dòng lệnh làm Windows thôi đặt tên đó (`reg add "HKCR\MIME\Database\Content Type\image/jpeg" /v Extension /d .jpg /f`). Đã thử trong Wine 9, chưa thử trên Windows thật. Đừng chỉ cách ghi vào HKCU: khoá trùng tên ở đó che mất cả khoá của máy. Trang mở công cụ ở "Lossless": 12 ảnh nhỏ đi 4,6% (0 đến 15%) mà không điểm ảnh nào đổi; lưu lại ở 92 như nhiều trang khác thì to thêm 17% và hơn nửa số điểm ảnh đổi.
+- *AVIF:* cái gì mở được, cái gì không (tám dòng có nguồn); JPG to hơn bao nhiêu (12 ảnh: AVIF 728 KB, JPG ở đây 1.265 KB, ImageMagick ở 92 là 2.375 KB); bốn chỗ hay hỏng (HDR xám hoặc đen, chi tiết bị làm mịn từ trước, chỉ đổi tên, hộp đen quanh ảnh trong suốt).
+- *Sửa kèm:* `Code` nhận `wrap="words"` cho dòng lệnh dài (xuống dòng ở khoảng trắng, không chui dưới nút Copy); khối mã một dòng không còn vuông góc bên phải (`copy-code.tsx`).
+- Lối sang hai trang: `halftone-image` và `muted-color-palette` (`src/data/also.ts`).
+
 **Ba trang đổi loại file của Image compressor: `png-to-jpg`, `webp-to-jpg`, `webp-to-png`** (24/12). Phần giữa trang ở `src/components/compressor-png-to-jpg.tsx` và `compressor-webp.tsx`; `compressor-kinds.tsx` giờ chỉ là danh sách, phần của HEIC dời sang `compressor-heic.tsx`.
 - *PNG sang JPG* có phần chọn màu nền ngay trên trang (`behind.tsx`): kéo vạch giữa ô caro và màu vừa chọn, rồi màu đó đi theo ảnh sang công cụ qua `&ground=<hex>` (`startOf` kiểm tra). Bảng ai đòi JPG hoặc PNG không trong suốt (App Store, Google Play, Amazon, Etsy, eBay), lấy từ tài liệu của từng nơi.
 - *WebP sang JPG:* cái gì mở được WebP, cái gì không; JPG to hơn bao nhiêu (12 ảnh: 837 KB thành 1.243 KB ở đây, 2.292 KB ở ImageMagick); file chỉ đổi tên thành .jpg; cách làm bằng thứ có sẵn trên máy.
@@ -487,6 +500,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 - Trong HEIC và AVIF, EXIF và XMP là những mục có địa chỉ riêng (`iloc`), không nối đuôi nhau tới cuối file. Ảnh iPhone có vài mục XMP: một cho ảnh chính (`cdsc` trỏ về nó), các mục khác cho ảnh phụ.
 - Vài mục EXIF chỉ nói "phần này nằm ở byte thứ mấy" (`POINTS` trong `exif.ts`: Interop, MakerNote, StripOffsets...). Chép nguyên sang một cây mới thì nó trỏ vào chỗ của mục khác; có lần trỏ đúng vào phần GPS.
 - Một mảnh của JPG chứa tối đa 65.533 byte. Điện thoại Xiaomi ghi EXIF 192 KB vào HEIC.
+
+**Ảnh HDR trong ba trình duyệt** (24/12), đo bằng dải xám và ô màu tự làm:
+- AVIF kiểu PQ (`nclx` transfer 16): 203 nit là giấy trắng. Chrome 158 hạ xuống theo đường cong trắng chuẩn của SMPTE ST 2094-50, luôn tính cho 1.000 nit dù file có ghi `clli` khác: tới 203 nit giữ một nửa ánh sáng, từ đó cong dần tới trắng ở 1.000. Xám 1, 10, 80, 203, 400, 1.000 nit ra 8, 44, 123, 187, 224, 255.
+- Firefox 155 có quản lý màu thì PQ gần như đen (203 nit ra 39; lỗi 1793091 của họ), HLG đúng. WebKit trên Linux không đọc các con số này: PQ xám, HLG nhạt, P3 bị hiểu là sRGB. Safari thật có lẽ đúng, chưa thử.
+- Firefox của Playwright tắt quản lý màu: muốn thấy đúng thứ người dùng thấy thì đặt `gfx.color_management.mode` là 2 (`playwright.config.ts` đã đặt; script viết riêng phải tự đặt).
+- Trong HEIF, thuộc tính đánh dấu "bắt buộc" mà trình duyệt không biết thì ảnh không mở. Hồ sơ màu trong file thật không bị đánh dấu thế, nên đổi tên cái hộp của nó thành `free` là cách bỏ an toàn; `e2e/heif-file.ts` từng đánh dấu tất cả, giờ làm như các bộ ghi thật.
 
 **Màu của ảnh trong ba trình duyệt** (24/12), khi làm phần Display P3:
 - `createImageBitmap(file, { colorSpaceConversion: 'none' })` để nguyên con số trong Chromium và Firefox, nhưng WebKit trên Linux vẫn đổi PNG và JPG. Cách chạy ở mọi nơi: bỏ hồ sơ màu khỏi byte rồi mới mở. PNG thì bỏ cả `gAMA`, `cHRM`, `sRGB`, vì không còn hồ sơ là chúng có hiệu lực.

@@ -1,8 +1,8 @@
 import { inflateSync } from 'node:zlib';
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser } from '@playwright/test';
 import { pngOf, wayOf, type Pixels, type Planes } from '../src/lib/heic/png';
 import { asFilm, codecOf, coloursIn, readHeif, Unread, type Heif, type Step } from '../src/lib/heic/read';
-import { between, bring, camera, canvas, give, hidden, list, open, save, says, starts, TOLD } from './compressor';
+import { between, bring, camera, canvas, colorsAt, give, hidden, list, open, save, says, starts, TOLD } from './compressor';
 import { pageErrors } from './errors';
 import { COLORS, heic, heifFile, opens, photo, squares } from './heif-file';
 
@@ -111,12 +111,6 @@ test('colors: out of light, blue and red as each kind of file means them', () =>
 
 /** The browser's own Firefox gives light that is a little too bright. It opens AVIF by itself, and HEIC only when somebody has asked for it. */
 const near = (browser: Browser) => (browser.browserType().name() === 'firefox' ? 24 : 8);
-/** The colors in the middle of each square, of a file that the browser opens. */
-const middles = (page: Page, file: { buffer: Buffer; type: string }, at: number[][]) => page.evaluate(async ([b64, type, at]) => {
-  const i = new Image(), c = document.createElement('canvas'), g = c.getContext('2d')!;
-  i.src = `data:${type};base64,${b64}`; await i.decode(); c.width = i.naturalWidth; c.height = i.naturalHeight; g.drawImage(i, 0, 0);
-  return { size: [c.width, c.height], colors: at.map(([x, y]) => [...g.getImageData(x, y, 1, 1).data.slice(0, 3)]) };
-}, [file.buffer.toString('base64'), file.type, at] as const);
 const apart = (a: number[][], b: number[][]) => Math.max(...a.flatMap((c, i) => c.map((v, k) => Math.abs(v - b[i][k]))));
 
 test('a photo of an iPhone in the image compressor: opened, compared and saved as a JPG, without what it said', async ({ page, browser }) => {
@@ -136,7 +130,7 @@ test('a photo of an iPhone in the image compressor: opened, compared and saved a
   const made = await save(page);
   expect(made.name).toBe('IMG_0001.jpg');
   // Turned by three quarters against the clock: the squares of the lower row come first.
-  const { size, colors } = await middles(page, { buffer: made.data, type: 'image/jpeg' }, [3, 0, 4, 1, 5, 2].map((_, i) => [i % 2 ? 176 : 48, 90 + Math.floor(i / 2) * 120]));
+  const { size, colors } = await colorsAt(page, made.data, [3, 0, 4, 1, 5, 2].map((_, i) => [i % 2 ? 176 : 48, 90 + Math.floor(i / 2) * 120]));
   expect(size).toEqual([240, 360]);
   expect(apart(colors, [3, 0, 4, 1, 5, 2].map((i) => COLORS[i]))).toBeLessThan(near(browser));
   expect(errors).toEqual([]);

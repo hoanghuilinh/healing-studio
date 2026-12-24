@@ -3,19 +3,21 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { isIos } from './device';
 
 export const SVG_TYPE = 'image/svg+xml', IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', SVG_TYPE];
-/** What a file button asks for, with the photos of an iPhone (HEIC) under all their names. */
-export const ANY_IMAGE = `${IMAGE_TYPES.join(',')},image/heic,image/heif,.heic,.heif,.hif`;
+/** What a file button asks for, with the photos of an iPhone (HEIC) under all their names, and JPG under the one that Windows gives it. */
+export const ANY_IMAGE = `${IMAGE_TYPES.join(',')},.jfif,image/heic,image/heif,.heic,.heif,.hif`;
 /** An iPhone itself hands its photos over as JPG when HEIC is not asked for, and those open everywhere. */
 export const IMAGE_ACCEPT = isIos() ? IMAGE_TYPES.join(',') : ANY_IMAGE;
 const never = () => () => {};
 /** The same for a button that is in the page before its script knows the device. */
 export const useImageAccept = () => useSyncExternalStore(never, () => IMAGE_ACCEPT, () => ANY_IMAGE);
 
-/** The type of a file, from its name when the system does not know it (HEIC on Windows). */
+/** The type of a file, from its name when the system does not know it (HEIC on Windows), says only that it is bytes, or has an old word for a JPG. */
 export const typeOf = (file: File) => {
-  if (file.type) return file.type;
+  if (file.type && !/octet|pjpeg/.test(file.type)) return file.type;
   const ext = file.name.split('.').pop()!.toLowerCase();
-  return ({ jpg: 'image/jpeg', svg: SVG_TYPE, heif: 'image/heic', hif: 'image/heic' } as Record<string, string>)[ext] ?? (/^(png|jpeg|webp|avif|gif|heic)$/.test(ext) ? `image/${ext}` : '');
+  if (ext === 'svg') return SVG_TYPE;
+  const is = /^(jpe?g|jpe|jfif|jif|pjp(eg)?)$/.test(ext) ? 'jpeg' : /^hei?f$|^hif$/.test(ext) ? 'heic' : /^(png|webp|avif|gif|heic)$/.test(ext) && ext;
+  return is ? `image/${is}` : '';
 };
 
 /**
