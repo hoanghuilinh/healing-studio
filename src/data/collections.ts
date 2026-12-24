@@ -89,6 +89,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'loader', why: 'A spinner in your color as SVG, CSS or a React component, with no library.' },
       { tool: 'pattern', why: 'A background tile without a seam, as a small SVG or as CSS.' },
       { tool: 'app-icon', why: 'favicon.ico, the touch icon, the web manifest and the lines for your head element, in one ZIP.' },
+      { tool: 'image-compressor', why: 'The pictures of the page as small as they get before anybody sees it: the first thing to do for a page that loads slowly.' },
       { tool: 'screenshot', why: 'The share card of the page, so that a link to it looks like something.' },
       { tool: 'ui-sounds', why: 'Short sounds for success and errors, made by a small script with no audio files.' },
     ],
@@ -107,6 +108,7 @@ export const COLLECTIONS: Collection[] = [
     steps: [
       { tool: 'screenshot', why: 'Share cards (1200×630), X headers, LinkedIn covers, YouTube banners and framed screenshots for posts.' },
       { tool: 'image-effects', why: 'One look for every picture you post: duotone, halftone or grain in your colors.' },
+      { tool: 'image-compressor', why: 'Keep a picture under the limit of an upload form, and take the place it was shot at out of the file.' },
       { tool: 'showcase-video', why: 'Short videos for posts and stories from your screenshots, with titles and a moving gradient.' },
       { tool: 'gradient', why: 'A gradient for any background, or a short looping video for a story.' },
       { tool: 'wallpaper', why: 'A free wallpaper set to give your followers: phone, tablet and computer in one ZIP.' },

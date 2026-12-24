@@ -4,6 +4,19 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Công cụ mới: Image compressor** (24/12), `/tools/image-compressor`, mã ở `src/tools/image-compressor/`.
+- *Vì sao:* ảnh nặng là thứ đầu tiên làm một trang chậm, và nhiều người tìm "compress jpg", "compress png". Phần lớn trang cho việc này gửi ảnh lên máy chủ của họ; ở đây mọi thứ chạy trong trình duyệt, như các công cụ khác.
+- *Đường đi của một ảnh* (`press.ts`, trong worker, 2 đến 4 ảnh một lúc, `bench.ts` xếp hàng): JPG và PNG tự đọc, tự viết, ở trình duyệt nào cũng ra cùng một file; WebP do trình duyệt viết; loại khác (AVIF, GIF đứng yên, SVG, HEIC trong Safari) lấy điểm ảnh từ trình duyệt.
+- *JPG* (`jpeg-read.ts`, `jpeg-write.ts`): đọc tới các con số trong file chứ không thành điểm ảnh, rồi viết lại: bảng mã riêng cho từng ảnh, chi tiết nhỏ được cân với số bit nó tốn, viết từ thô tới mịn (progressive). Lossless: 56 file thử và 13 ảnh thật giống hệt tới từng điểm ảnh, còn 94,3% cỡ gốc (`jpegtran -progressive` 95,9%). Có mất: ở cùng điểm số thật, nhỏ hơn libjpeg-turbo 9 đến 12% với ảnh chụp, 14 đến 19% với hình vẽ.
+- *PNG* (`png-read.ts`, `png-write.ts`, `colors.ts`, `src/lib/deflate.ts`): ít bit nhất cho mỗi điểm ảnh, chọn cách viết từng hàng, nén kỹ hơn trình duyệt. 8 ảnh chụp màn hình còn 80,3% cỡ gốc mà không mất gì (`zopflipng` 80,0%, lâu gấp mười). "Looks the same" bớt màu: ảnh chụp màn hình còn 25 đến 35%.
+- *Mỗi ảnh một mức chất lượng* (`quality.ts`, `alike.ts`): cùng một mức thì ảnh này đẹp, ảnh kia hỏng. `alike` ước lượng điểm SSIMULACRA2 ngay trên các con số của JPG (lệch khoảng 3 điểm, cân trên 49 ảnh nén bằng năm bộ mã hoá, sáu mức). Bốn nút là bốn điểm: 100, 80 (đặt cạnh nhau ở 100% không phân biệt được), 70 (khó thấy nếu không có bản gốc), 58. Đo lại bằng SSIMULACRA2 thật: nhắm 80 ra 78,9 ± 2,0; 70 ra 68,9 ± 3,0; 58 ra 56,2 ± 4,5. Ảnh thật ở mức 80 còn 8 đến 47% cỡ gốc, 1 đến 3 giây cho 8 đến 24 MP.
+- *WebP:* thử từng mức trên 49 mảnh 128 px của ảnh lớn rồi mới nén cả ảnh. Chỉ so phần giữa của mỗi mảnh: chỗ hai mảnh giáp nhau có một mép mà ảnh không có, tính cả vào thì chọn mức cao hơn cần thiết (832 KB thay vì 591 KB).
+- *Vừa một số KB:* tìm mức tốt nhất vừa chỗ; nếu ở mức đó ảnh xấu quá (dưới 57 điểm) thì thu nhỏ ảnh, và nói ra. KB tính 1.000 byte, để nơi nào tính 1.024 cũng vừa.
+- *Thứ giấu trong file* (`about.ts`, `clean.ts`, `notes.ts`): nơi chụp, ngày, máy và số máy, tên người, chương trình, ảnh thu nhỏ còn thấy phần đã cắt, đoạn phim của ảnh động, dấu của ảnh AI. Mặc định bỏ hết, chỉ giữ hướng xoay và bộ màu; muốn giữ thì tích một ô. Đã so với `exiftool`.
+- *Không bao giờ nói quá:* chỉ viết "Not one pixel has changed" khi đúng thế. Ảnh bị thu nhỏ, ảnh nửa trong mờ đi qua canvas (xem mục "Ảnh qua trình duyệt" ở phần lỗi), ảnh động để nguyên, file không nhỏ được nữa: mỗi trường hợp một câu riêng trong `words.ts`.
+- *Test:* `e2e/image-compressor.spec.ts` so từng điểm ảnh ở cả ba trình duyệt. Viết test này lòi ra một lỗi: quay lại một cách nén đã có sẵn kết quả thì mục Hidden nói theo kết quả làm sau cùng, không phải kết quả đang xem.
+- 200 ảnh nhỏ xong trong 4 giây, 40 ảnh 8 MP trong 27 giây, trang không đứng quá 0,1 giây. Công cụ nặng 165 KB (mức là 190), phần nén chỉ tải cùng worker.
+
 **QR codes: đọc mã bị rách, bẩn, mất một ô góc** (24/12), làm cùng trang `damaged-qr-code`.
 - *Vì sao:* bộ đọc nào cũng tìm ba ô góc trước, nên mã mất một ô là coi như không có mã. Trên 300 ảnh mới bị che một ô góc, bản cũ của mình đọc 0, sáu bộ đọc khác cộng lại được 1. Giờ đọc đủ 300.
 - *Hai ô góc* (`twos`, `mapsOfTwo` trong `read.ts`): khi không còn bộ ba nào, đo hình dáng của từng ô góc (bốn cạnh nằm thế nào, hoặc hình bầu dục nếu là vòng tròn), từ đó biết hai ô đứng cạnh nhau hay chéo nhau, mã rộng bao nhiêu ô, và đặt lưới từ tám góc của chúng. Hàng chấm cạnh ô góc phải khớp thì mới đọc tiếp, nên ảnh không có mã gần như không chậm đi (giới hạn 0,7 giây của máy ảnh: trung bình 118 lên 131 ms). Ô nào mất thì `Read.gone` nói.
@@ -374,6 +387,14 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**Ảnh qua trình duyệt không nguyên vẹn như tưởng** (24/12), gặp khi làm Image compressor:
+- *Canvas nhân màu với độ trong:* điểm ảnh nửa trong mờ đọc ra lệch 1 đến 2 trên 255. Canvas WebGL với `premultipliedAlpha: false` chỉ đúng ở Firefox (Chromium lệch tới 124), nên bỏ. PNG vì vậy được đọc bằng `readPng`, không qua canvas.
+- *Hướng xoay trong PNG và AVIF:* Chrome và Firefox xoay ảnh theo ghi chú, Safari thì không; với WebP không ai xoay. JPG thì ai cũng xoay.
+- *`convertToBlob` của `OffscreenCanvas` chưa có context thì báo lỗi:* xin `getContext` trước.
+- *WebP ở chất lượng 1 là không mất gì* (`VP8L`) ở Chrome và Firefox. Chrome gói thêm 456 byte mô tả màu sRGB vào mọi WebP.
+- *File cụt đuôi:* Chrome hiện PNG cụt tới chỗ nó còn, WebP cụt thì trống, đều không báo lỗi. Bản đầu của công cụ "nén" chúng thành file 33 byte và khen nhỏ hơn 99%. Giờ `breaksOff` xem file có đuôi chưa.
+- *Kéo ảnh trong Firefox* là bôi đen nó: khung kéo được cần `select-none`.
+
 **Gõ vào trang chưa tải xong thì mất chữ** (23/12): trên mạng chậm, trang hiện ra trước mã của nó, và người ta gõ ngay. Hai lỗi, ở mọi trang có ô nhập:
 - *Ô nhiều dòng mất sạch:* khi React nhận lại trang (hydration), nó ghi chữ gốc của trang đè lên mọi `<textarea>`, trước khi effect nào chạy. `useEarlyText` không thấy gì để giữ. Nay một dòng script trong `<head>` (`src/lib/early-script.ts`) ghi lại chữ vừa gõ vào `el.early`, và `useEarlyText` đọc từ đó.
 - *Nhiều ô thì chỉ ô cuối được tính:* các ô nói lên cùng một lượt vẽ, mỗi ô ghép phần của mình vào bản cài đặt cũ, nên ô sau xoá ô trước. Sửa một phần của một phần thì `update` phải nhận hàm: `update((now) => ({ words: { ...now.words, [id]: v } }))`.
@@ -506,6 +527,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Mốc Lighthouse trước deploy** (21/12, bản build trên máy cloud, Lighthouse 12, giả lập điện thoại, WebGL bằng SwiftShader nên Perf thấp hơn máy thật): `/` 95/100/100/100 (Perf/A11y/Best/SEO, LCP 2,8 s); `/tools/gradient` 82 (LCP 3,5 s, TBT 390 ms); `/tools/screenshot` 81 (LCP 3,7 s); `/tools/logo-grid` 94; `/tools/app-icon` 82 (LCP 4,0 s); `/tools/image-effects` 90; `/for/app-makers` 97. A11y, Best, SEO đều 100. Sau deploy đo lại trên bản thật để so.
 
 ## Deploy và CI
+
+**Đã deploy 24/12 lần hai (commit 5cc20e7, PR #144):** người dùng thấy giống hệt lần sáng, chỉ thêm script kiểm tra và test. `npm run check:live`: 249 địa chỉ, 56 trang mở không lỗi. Lighthouse: `/` 98, `/gradients` 99, `/gradients/aurora-gradient` 98; A11y, Best, SEO đều 100.
 
 **Đã deploy 24/12 (commit 014c3a7, PR #85 tới #143, bản 3.2):** 249 địa chỉ trong sitemap đều trả 200, canonical đúng, tên sai 404, CSP có ở mọi trang, máy ảnh chỉ được phép ở trang quét mã. 57 trang mở trong Chromium không lỗi console, không nối tới máy chủ khác. Bộ đếm nhận `/tools/qr-code`, không còn nhận phần sau dấu `#` (bản trước còn gửi kèm cài đặt trong link chia sẻ). Lighthouse (Perf; ba mục còn lại đều 100): `/` 98, `/gradients` 100, `/gradients/aurora-gradient` 97, `/tools/qr-code/damaged-qr-code` 99.
 

@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (24/12/2026)
 
-- **Sản phẩm:** 25 công cụ, 34 kiểu gradient, 249 trang trong sitemap. Miễn phí, MIT, repo Public.
-- **Đang chạy** trên https://healingstudio.vercel.app: commit `014c3a7` (tới PR #143), deploy 24/12: bản 3.2 trong What's new.
-- **Trên `main`, chưa deploy:** chỉ script kiểm tra sau deploy và test (người dùng không thấy gì khác).
+- **Sản phẩm:** 26 công cụ, 34 kiểu gradient, 250 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Đang chạy** trên https://healingstudio.vercel.app: commit `5cc20e7` (tới PR #144), deploy 24/12: bản 3.2 trong What's new.
+- **Trên `main`, chưa deploy:** công cụ mới Image compressor, bản 3.3 trong What's new (ngày của bản này sửa thành ngày deploy).
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -21,13 +21,15 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Trình đọc màn hình, giao diện tương phản của Windows, chữ viết từ phải sang trái.
 - Icon trong Xcode và Android Studio, mã SwiftUI của Easing, nghe âm thanh của UI sounds bằng tai.
 - Mã QR: máy ảnh của iPhone và Android (mới đo bằng sáu bộ đọc mã nguồn mở), Wi-Fi, danh bạ và lịch trên máy thật, SVG trong Illustrator; tấm thẻ in ra giấy, in từ iPhone; trang quét mã bằng máy ảnh thật (mới thử bằng máy ảnh giả của Chromium và đoạn phim vẽ trên canvas); bề rộng của trang cỡ in từ khoảng cách thật, trang kiểm tra mã với mã tự in; PDF và EPS trong Illustrator, InDesign và ở nhà in; mã rách, bẩn thật chụp bằng điện thoại.
+- Image compressor: ảnh HEIC và ảnh 48 MP trên iPhone (Safari trên Linux không mở HEIC), bộ nhớ của điện thoại khi nén nhiều ảnh lớn một lúc.
 - Đoạn CSS theo Dynamic Type ở trang `/tools/type-scale/ios-font-sizes`: cần một chiếc iPhone đổi cỡ chữ trong Cài đặt.
 
 ## Việc tiếp theo
 
-1. QR codes: trang kiểm tra tự chụp thử mã nhiều lần rồi nói đọc được mấy lần; đặt mã lên ảnh của mình rồi tải cả ảnh về; PDF trong file ZIP của trang bulk; mã thanh toán (VietQR, SEPA). PDF cho nhà in ở Waves and blobs và Patterns, dùng lại `print-files.ts`; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
-2. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
-3. Có issue mới trên GitHub thì đọc ở đầu phiên.
+1. Image compressor: các trang con (nén PNG, nén JPG, vừa 100 KB, PNG sang JPG, PNG sang WebP, WebP sang PNG, HEIC sang JPG, xoá EXIF, cỡ ảnh cho mạng xã hội); đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
+2. QR codes: trang kiểm tra tự chụp thử mã nhiều lần rồi nói đọc được mấy lần; đặt mã lên ảnh của mình rồi tải cả ảnh về; PDF trong file ZIP của trang bulk; mã thanh toán (VietQR, SEPA). PDF cho nhà in ở Waves and blobs và Patterns, dùng lại `print-files.ts`; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+3. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
+4. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
 ## Dễ vấp
 
@@ -51,6 +53,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Mã QR: khung xem trước và file cùng đi qua `svgOf` (`src/tools/qr-code/svg.ts`). Ngưỡng cảnh báo trong `check.ts` là số đo, bảng ở nhật ký; muốn đổi thì đo lại, đừng ước chừng. Con số viết trên các trang con lấy từ `src/data/qr-measured.ts`, đừng gõ tay vào câu chữ. Mật khẩu Wi-Fi ở `useState`, không bao giờ vào `Settings`. Tấm thẻ: mọi chỗ vẽ (khung xem trước, SVG, PNG, bản in) theo `cardOf` (`card.ts`), đừng tính vị trí ở nơi khác. In một thứ ra giấy đúng cỡ: mẫu ở `printCards` (`card-files.ts`).
 - File cho nhà in: `pdfOf` và `epsOf` (`src/lib/print-files.ts`) nhận các lớp (đường viền SVG và màu), mẫu ở `print-code.ts`. Thứ làm ra file chỉ `import()` khi bấm nút (`make-file.ts`), không nhập thẳng: trang con hết chỗ rất nhanh. Mã bị phủ một phần: `laid` rồi `harmOf` (`harm.ts`), ngưỡng là số đo.
 - Đọc mã QR: `scan` (`src/tools/qr-code/scan.ts`, chạy trong worker) và `meaningOf` (`meaning.ts`). Kiểm tra một mã: `factsOf` (`facts.ts`) đo, `checkOf` (`points.ts`) phán, cùng ngưỡng với `check.ts`. Bốn cách nhìn trong `PASSES` (`read.ts`) là kết quả đo; sửa bộ đọc thì chạy `e2e/qr-read.spec.ts` và đo lại (cả thời gian lâu nhất), số trên trang ở `SCAN_READ`, `DAMAGE_READ` và `GONE`. Mã mất một ô góc: `Read.gone` nói ô nào. Ảnh đi từ trang đọc này sang trang đọc kia nằm ở biến `passed` (`scanner.tsx`), không lưu vào đâu. Trang nào có phần nặng của riêng nó thì có thư mục route riêng cạnh `[slug]` (mẫu: `qr-code-scanner`, `bulk-qr-code-generator`): nó không tải phần của trang khác.
+- Image compressor: `press` (`press.ts`) là đường đi của một ảnh; JPG và PNG tự đọc và viết, chỉ WebP nhờ trình duyệt. Đọc điểm ảnh của PNG bằng `readPng`, không qua canvas (canvas làm lệch màu chỗ nửa trong mờ). Các ngưỡng (`LOOK` của từng nút, `WORST`, `WELL`, `WORTH`) là số đo bằng SSIMULACRA2 thật, bảng ở nhật ký: đổi thì đo lại. Câu nói dưới ảnh ở `words.ts` chỉ hứa điều đã đúng.
 - `<image>` trong SVG không theo `slice` khi ảnh là SVG (Chrome): tự tính khung (`Cover` trong `src/tools/shape/drawn.tsx`). CSS không dừng được `<animate>`: thêm một bản đứng yên trong file (`blobSvg`).
 - Lưu và chia sẻ file: `src/lib/save.ts` (ảnh qua `canvasBlob`, không gọi `toBlob`: Chromium để nó chờ tới khi trang rảnh, có lúc 6,7 giây), `src/components/share-button.tsx`.
 - `e2e/weight.spec.ts` báo một công cụ nặng lên: thường là một `import` nhỏ kéo theo cả file dữ liệu. Tách hàm đó ra, đừng nâng số. Trang con cũng có mức riêng (65 KB): mỗi loại hình một file viết mã thì trang chỉ lấy file nó cần (mẫu: `code-*.ts` trong `src/tools/shape/`). Phần chỉ hiện trong popover thì tải cùng nó (`bring` của `LazyPopover`). Máy tính nhỏ trên trang con lấy nút từ `choices.tsx`, không từ `tool-controls.tsx` (kéo theo bảng chọn màu và thanh trượt). Trang có ảnh dùng `PicturePage`, trang không có ảnh dùng `TemplatePage`.
@@ -93,6 +96,7 @@ Làm theo mục "Deploy khi Linh yêu cầu" trong `CLAUDE.md`. Trước đó: s
 | 21/12 | Thêm `gifenc` (MIT, khoảng 5 kB, tải khi xuất) | Xuất GIF: giảm màu và nén LZW nhanh, ảnh đẹp hơn tự viết |
 | 23/12 | Tự viết bộ mã hoá QR (`src/tools/qr-code/encode.ts`) thay vì thêm thư viện | Cần biết ô nào thuộc khối sửa lỗi nào để tính logo che bao nhiêu; các thư viện không cho biết. 2.136 mã giống hệt thư viện `qrcode`, chữ và số xen nhau thì mã nhỏ hơn |
 | 23/12 | Tự viết bộ đọc QR (`src/tools/qr-code/read.ts`, 9 kB nén, tải khi có ảnh cần đọc) thay vì thêm thư viện | `zxing-wasm` nặng 958 kB và CSP không cho WebAssembly; `jsqr` và `qr` đọc kém hẳn ảnh mờ, nghiêng, cong. Trên 3.600 ảnh mới, bản này hơn cả sáu bộ đọc mã nguồn mở ở mọi loại ảnh khó (ảnh tối thì ngang ZXing), không đọc sai chữ nào; bảng ở nhật ký. `BarcodeDetector` có sẵn chỉ ở vài trình duyệt |
+| 24/12 | Tự viết bộ đọc và viết JPG, PNG (`src/tools/image-compressor/`, `src/lib/deflate.ts`) thay vì thêm thư viện | Các bộ nén tốt chạy trong trình duyệt đều là WebAssembly (MozJPEG 252 kB, OxiPNG 164 kB), CSP không cho. Bản này nén ngang `zopflipng`, hơn `jpegtran`, giống nhau ở mọi trình duyệt, nặng 51 kB (22 kB khi nén) và chỉ tải khi có ảnh |
 | 23/12 | Thêm `jsqr` (Apache-2.0, chỉ dùng trong test) | Đọc lại mã bằng chương trình không chung dòng nào với bộ mã hoá của mình |
 | 11/12 | v2: Next.js 16, Tailwind 4, shadcn (preset `b27MIq36`, Base UI, Neutral, vàng), icon HL thay Lucide | Cần trang SEO, đã ở Vercel, chung stack với Healing Icons. Xem `docs/ke-hoach-v2.md` |
 | 11/12 | v2: bố cục 3 cột, vàng chỉ cho nút chính | Chỉnh màu cần nền trung tính; chỉnh màu không phải cuộn qua 34 kiểu |
