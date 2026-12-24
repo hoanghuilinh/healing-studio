@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Code, Part, Table } from '@/components/page-parts';
+import { Code } from '@/components/page-code';
+import { Part, Table } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { CONTRAST_PAGES, type ContrastPage } from '@/data/contrast-pages';
 import { pageMetadata, shortTitle } from '@/lib/seo';

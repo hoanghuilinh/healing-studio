@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Code, Part, Table } from '@/components/page-parts';
+import { Code } from '@/components/page-code';
+import { Part, Table } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { TYPE_PAGES, type TypePage } from '@/data/type-pages';
 import {

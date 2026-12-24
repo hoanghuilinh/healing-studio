@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Case, Cases, Code, Frame, Part, Table, V, ring } from '@/components/page-parts';
+import { Case, Cases, Code } from '@/components/page-code';
+import { Frame, Part, Table, V, ring } from '@/components/page-parts';
 import { TemplatePage } from '@/components/template-page';
 import { GRADIENT_PAGES } from '@/data/css-gradient-pages';
 import { BORDER_LOOKS, BUTTON_LOOKS, CSS_TO_CONVERT, MOTION_LOOKS, OVERLAY_LOOKS, STARTS, STEP_LOOK, TAILWIND_LOOKS, TEXT_LOOKS } from '@/data/gradient-looks';
@@ -58,7 +59,7 @@ const MORE: Record<string, () => ReactNode> = {
         <Case
           title="A colored block, and no words" text="The shorthand background sets background-clip back to the whole box. The clip has to come after it."
           wrong={<p className={big}><span style={{ background: now(WORDS), color: 'transparent' }}>Hello</span></p>} right={<p className={big}><span style={clip}>Hello</span></p>}
-          code={'background: linear-gradient(…);\n-webkit-background-clip: text;\nbackground-clip: text;\ncolor: transparent;\n'}
+          code={'background: linear-gradient(90deg, #7c3aed, #db2777);\n-webkit-background-clip: text;\nbackground-clip: text;\ncolor: transparent;\n'}
         />
         <Case
           title="Letters lose their feet" text="With a tight line height, g and y reach out of the box, and there is no background out there. Give a block some room below, or put the class on a span."

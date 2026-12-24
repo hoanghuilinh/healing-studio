@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { TOOLS } from '../src/data/tools';
+import { settled } from './settled';
 
 // Every tool; /gradients is a list of pages.
 const PAGES = TOOLS.map((t) => t.href).filter((h) => h.startsWith('/tools/'));
@@ -12,6 +13,7 @@ test('on a phone: every tab of every tool is on the screen and its sliders work'
   test.slow();
   await page.setViewportSize({ width: 375, height: 760 });
   for (const href of PAGES) {
+    await settled(page);
     await page.goto(href);
     await expect(tabs(page).first()).toBeVisible();
     const last = await tabs(page).last().boundingBox();
@@ -79,6 +81,7 @@ test('on a phone held on its side: the panel is beside the picture, not under it
   test.slow();
   await page.setViewportSize({ width: 740, height: 360 });
   for (const href of PAGES) {
+    await settled(page);
     await page.goto(href);
     await expect(tabs(page).first()).toBeVisible();
     const canvas = (await page.getByRole('region', { name: 'Canvas', exact: true }).boundingBox())!, tab = (await tabs(page).first().boundingBox())!;

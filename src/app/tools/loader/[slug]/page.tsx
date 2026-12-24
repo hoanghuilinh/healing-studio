@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LOADER_PAGES, loaderPageBySlug, type LoaderPage } from '@/data/loader-pages';
+import { Code } from '@/components/page-code';
 import { TemplatePage } from '@/components/template-page';
 import { Live } from '@/tools/loader/live';
 import { loaderCode } from '@/tools/loader/loaders';
@@ -95,9 +96,7 @@ async function LoaderContent({ params }: { params: Promise<{ slug: string }> }) 
         <section className="mt-14">
           <h2 className="text-2xl font-semibold tracking-tight">HTML and CSS for this {small}</h2>
           <p className="mt-2 text-[0.9375rem] text-muted-foreground">Paste it where the loader should be. Change the color and the two sizes to suit your page.</p>
-          <pre tabIndex={0} role="region" aria-label="HTML code" className="mt-4 max-h-72 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-            {loaderCode(p.looks[0].look, 'html')}
-          </pre>
+          <Code label="HTML code" of={`HTML and CSS for this ${small}`} className="mt-4 max-h-72">{loaderCode(p.looks[0].look, 'html')}</Code>
         </section>
       </TemplatePage>
     </div>

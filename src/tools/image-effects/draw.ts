@@ -52,12 +52,15 @@ async function draw(src: HTMLCanvasElement, effects: Effects, type?: ImageType):
   });
 }
 
-/** The picture at a size, ready for its effects. A phone's photo is turned the right way up here. */
+/**
+ * The picture at a size, ready for its effects. A phone's photo is turned the right way up here. It is kept in ordinary memory, where the worker
+ * reads it: WebKit on Linux gives back one on the graphics card from the wrong thread, and the page dies of it.
+ */
 export function pictureAt(image: CanvasImageSource, w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  drawPicture(c.getContext('2d')!, image, 0, 0, w, h);
+  drawPicture(c.getContext('2d', { willReadFrequently: true })!, image, 0, 0, w, h);
   return c;
 }
 

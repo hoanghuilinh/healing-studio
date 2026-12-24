@@ -1,6 +1,7 @@
 // The page under /tools/qr-code about codes that do not expire: what it says besides its words (src/data/qr-pages.ts).
 import type { ReactNode } from 'react';
-import { Case, Cases, Out, Part, Sample, Table, V } from '@/components/page-parts';
+import { Case, Cases, Sample } from '@/components/page-code';
+import { Out, Part, Table, V } from '@/components/page-parts';
 import { Qr, Tips, page, plain } from '@/components/qr-parts';
 import { drawingOf } from '@/tools/qr-code/drawing';
 import type { Settings } from '@/tools/qr-code/settings';

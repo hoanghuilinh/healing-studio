@@ -6,7 +6,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 - **Sản phẩm:** 26 công cụ, 34 kiểu gradient, 256 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `7654a8f` (tới PR #145), deploy 24/12: bản 3.3 trong What's new.
-- **Trên `main`, chưa deploy:** sáu trang của Image compressor, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`: bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
+- **Trên `main`, chưa deploy:** sáu trang của Image compressor, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`, nút Copy ở mọi khối mã trên các trang con: bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -26,7 +26,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Nút Copy ở mọi khối mã trên các trang con. Image compressor: loạt trang đổi loại file (PNG sang JPG, WebP sang JPG, HEIC sang JPG...); đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cắt và đổi cỡ ảnh (ảnh thẻ, mạng xã hội), một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
+1. Image compressor: loạt trang đổi loại file (PNG sang JPG, WebP sang JPG, HEIC sang JPG...); đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cắt và đổi cỡ ảnh (ảnh thẻ, mạng xã hội), một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
 2. QR codes: trang kiểm tra tự chụp thử mã nhiều lần rồi nói đọc được mấy lần; đặt mã lên ảnh của mình rồi tải cả ảnh về; PDF trong file ZIP của trang bulk; mã thanh toán (VietQR, SEPA). PDF cho nhà in ở Waves and blobs và Patterns, dùng lại `print-files.ts`; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
 3. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
 4. Có issue mới trên GitHub thì đọc ở đầu phiên.
@@ -48,6 +48,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Chữ trên canvas: `src/lib/text.ts` (`useCanvasFont`, `loadCanvasFont`, `fitText`, `fillLine`, cắt chữ bằng `pieces` và `split`), không thì tiếng Việt lẫn font.
 - Canvas WebGL giữ lâu phải dùng `whenLost` (`src/lib/context-loss.ts`); máy không có WebGL thì hiện `NO_WEBGL`.
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`. Nền của một hình: `useStill` (`src/state/still.ts`), `undefined` là đang vẽ, `null` là không có.
+- Canvas mà ảnh của nó đi sang worker (`createImageBitmap`) phải xin context với `willReadFrequently: true`, không thì WebKit trên Linux sập (`e2e/downloads.spec.ts` canh).
 - Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`; ảnh nhỏ của gradient: `drawPictures` trong `src/engine/thumbs.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
 - Nhiều lớp SVG chồng nhau mà mép cùng nằm trên một hàng: màu lớp sau lộ ra thành vệt mảnh khi hàng đó rơi giữa một điểm ảnh. Lớp trước phải đi quá mép xa hơn lớp sau (`MORE` trong `src/tools/shape/layers.ts`). Nền của phần trang kế tiếp không che được SVG tràn ra từ phần trước.
 - Mã QR: khung xem trước và file cùng đi qua `svgOf` (`src/tools/qr-code/svg.ts`). Ngưỡng cảnh báo trong `check.ts` là số đo, bảng ở nhật ký; muốn đổi thì đo lại, đừng ước chừng. Con số viết trên các trang con lấy từ `src/data/qr-measured.ts`, đừng gõ tay vào câu chữ. Mật khẩu Wi-Fi ở `useState`, không bao giờ vào `Settings`. Tấm thẻ: mọi chỗ vẽ (khung xem trước, SVG, PNG, bản in) theo `cardOf` (`card.ts`), đừng tính vị trí ở nơi khác. In một thứ ra giấy đúng cỡ: mẫu ở `printCards` (`card-files.ts`).
@@ -62,7 +63,8 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Đừng đổi tên job `e2e`: ruleset `main` bắt buộc đúng tên đó. File test tên `a11y*` chỉ chạy Chromium, còn lại chạy cả ba trình duyệt. Firefox của Playwright không giả làm điện thoại (`isMobile`) và không cho quyền clipboard: test cần hai thứ đó thì chỉ chạy Chromium, bỏ qua ngay ở `describe`. Dán chữ trong test: `e2e/paste.ts`. Phiên cloud lấy đúng Firefox và WebKit của CI bằng `node scripts/ci-browsers.mjs`, rồi `PLAYWRIGHT_BROWSERS_PATH=node_modules/.cache/ci-browsers xvfb-run -a npm run test:e2e -- --project=webkit --project=firefox` (thiếu `xvfb-run -a` thì Firefox không có WebGL và hơn chục test đỏ).
 - Test đi qua nhiều trang: `settled(page)` (`e2e/settled.ts`) trước khi rời trang, không thì WebKit trên Linux thỉnh thoảng sập ("internal error", hoặc bấm link mà đứng yên).
 - Hàng nút xếp vừa khít thì chừa ít nhất 8px: máy khác vẽ chữ rộng hơn vài điểm ảnh.
-- WebKit lỗi trên CI mà không rõ vì sao: cài WebKitGTK trên máy cloud để thử (cách làm trong nhật ký).
+- WebKit lỗi trên CI mà không rõ vì sao: dựng lại đúng máy của CI (Ubuntu 26.04 và WebKit của nó) rồi chạy nhiều lần, `node scripts/ci-machine.mjs --project=webkit <file> --repeat-each 8`, với bản build ở cổng 4173. Bản WebKit cho Ubuntu 24.04 ở phiên cloud không có mọi lỗi của bản đó.
+- Test đọc trạng thái ngay sau một cú bấm hay kéo thì qua `expect.poll`; bấm vào trang tĩnh thì chờ `live(page, …)` trước.
 - Vercel Hobby: 100 lần deploy mỗi ngày cho **cả tài khoản**, kể cả dự án khác. Hobby chỉ nhận commit do Linh làm tác giả (email noreply). Web Analytics gói này chỉ đếm lượt xem trang.
 
 ## Khi deploy

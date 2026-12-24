@@ -278,7 +278,7 @@ test('conversion pages: the converter on the page works, and goes on in the tool
   await page.goto('/tools/color-converter/hex-to-rgb');
   await page.getByRole('main').getByRole('textbox').fill('#C2185B');
   if (browserName === 'chromium') {
-    await page.getByRole('main').getByRole('button', { name: 'Copy' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Copy', exact: true }).click();
     await expect(page.getByRole('main').getByText('Copied', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('rgb(194 24 91)');
   }

@@ -83,6 +83,30 @@ for (const { tool, group = 'Format', size, picture, formats } of TOOLS) {
   });
 }
 
+// WebKit on Linux gives back a picture of the graphics card from the wrong thread: one page in ten died of the third file it made, nine in ten of the ninth.
+test('a picture that goes to a worker lies in ordinary memory, and many files in a row do no harm', async ({ page, browserName }) => {
+  await page.addInitScript(() => {
+    const real = window.createImageBitmap, seen: unknown[] = [];
+    Object.assign(window, { seen, createImageBitmap: (...all: Parameters<typeof real>) => { if (all[0] instanceof HTMLCanvasElement) seen.push(all[0].getContext('2d')!.getContextAttributes().willReadFrequently); return real(...all); } });
+  });
+  const seen = () => page.evaluate(() => (window as unknown as { seen: boolean[] }).seen);
+  await page.goto('/tools/image-effects');
+  const button = page.getByRole('banner').getByRole('button', { name: /^Download/ }), formats = page.getByRole('group', { name: 'Format', exact: true }).getByRole('button'), files = browserName === 'webkit' ? 9 : 2;
+  await formats.first().waitFor();
+  for (let i = 0; i < files; i++) {
+    await formats.nth(i % await formats.count()).click();
+    await Promise.all([page.waitForEvent('download'), button.click()]);
+    await expect(button).toBeEnabled();
+  }
+  // The picture that is shown, and one for each file.
+  expect(await seen()).toEqual(Array(files + 1).fill(true));
+
+  // A drawing is opened by the page, for the worker.
+  await page.goto('/tools/image-compressor');
+  await page.locator('input[type=file]').first().setInputFiles('public/tools/sample-logo.svg');
+  await expect.poll(seen).toEqual([true]);
+});
+
 // Chromium makes a PNG on the page only while there is nothing else to do there: a busy one waited 6.7 seconds for it.
 test('a picture does not wait for the page to be idle, and comes as well when its worker did not load', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1280, height: 860 });

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { TOOLS } from '../src/data/tools';
 import { pageAddress } from '../src/lib/site';
 import { refusals } from './errors';
+import { settled } from './settled';
 
 // "Your files never leave your device": every tool says so, and the policy in next.config.ts makes the
 // browser hold the site to it. (downloads.spec.ts watches the policy while files are made.)
@@ -12,6 +13,7 @@ test('no page asks another server for anything, or runs into its own policy', as
   const refused = refusals(page), outside: string[] = [];
   page.on('request', (r) => { if (![`${baseURL}/`, 'blob:', 'data:'].some((own) => r.url().startsWith(own))) outside.push(`${page.url()}: ${r.url()}`); });
   for (const path of PAGES) {
+    await settled(page);
     expect((await page.goto(path))!.status(), path).toBe(200);
     await expect(page.locator('#poster')).toHaveCount(0);
     await expect(page.locator('main').first()).toBeVisible();
