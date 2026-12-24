@@ -38,6 +38,7 @@ export const give = (page: Page, how: 'drop' | 'paste', { name, mimeType, buffer
 /** What the page asks for or sends that is not a file of its own. */
 export function outside(page: Page): string[] {
   const all: string[] = [];
-  page.on('request', (r) => { if (r.method() !== 'GET' || !/^(blob:|data:|https?:\/\/(127\.0\.0\.1|localhost)[:/])/.test(r.url())) all.push(`${r.method()} ${r.url()}`); });
+  let own = ''; // Where the page itself came from: the first thing asked for.
+  page.on('request', (r) => { const { protocol, origin } = new URL(r.url()); if (/^(blob|data):$/.test(protocol)) return; own ||= origin; if (r.method() !== 'GET' || origin !== own) all.push(`${r.method()} ${r.url()}`); });
   return all;
 }

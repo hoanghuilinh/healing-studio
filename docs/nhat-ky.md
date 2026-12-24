@@ -507,6 +507,10 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Deploy và CI
 
+**Đã deploy 24/12 (commit 014c3a7, PR #85 tới #143, bản 3.2):** 249 địa chỉ trong sitemap đều trả 200, canonical đúng, tên sai 404, CSP có ở mọi trang, máy ảnh chỉ được phép ở trang quét mã. 57 trang mở trong Chromium không lỗi console, không nối tới máy chủ khác. Bộ đếm nhận `/tools/qr-code`, không còn nhận phần sau dấu `#` (bản trước còn gửi kèm cài đặt trong link chia sẻ). Lighthouse (Perf; ba mục còn lại đều 100): `/` 98, `/gradients` 100, `/gradients/aurora-gradient` 97, `/tools/qr-code/damaged-qr-code` 99.
+
+**`npm run check:live`** (24/12): các bước trên thành một script, vì phiên cloud nào cũng phải viết lại từ đầu. Nó mở trang bằng trình duyệt tự nhận là máy nên không làm bẩn số liệu Analytics; chỉ một lượt đóng vai người đọc để nghe bộ đếm được kể gì. `BASE_URL=https://healingstudio.vercel.app` cho chính bộ e2e chạy trên bản thật. Lần đầu chạy vậy có 4 test đỏ, đều do test: hàm `outside` coi "trong nhà" là `localhost`, và một test bấm link trước khi trang có script (khi đó trình duyệt tự mở trang mới, máy ảnh được phép ngay).
+
 **Firefox và WebKit của CI chạy được trong phiên cloud** (23/12): mạng chặn `cdn.playwright.dev`, nhưng image Docker chính thức của Playwright (`mcr.microsoft.com`) có sẵn cả hai. `node scripts/ci-browsers.mjs` lấy ra đúng bản mà CI dùng (25 giây, 600 MB trong `node_modules/.cache`), kèm vài thư viện WebKit cần. Trước đó một lỗi chỉ có ở WebKit phải đoán qua log CI, mỗi lượt 9 phút.
 
 **Firefox chạy cả bộ test** (23/12), chia hai phần như Chromium. Firefox của Playwright khác bản thường ở vài chỗ: `isMobile` báo lỗi ngay khi tạo trang nên phải `test.skip` ở `describe`, `grantPermissions` cho clipboard cũng báo lỗi, sự kiện dán do test tạo ra không có `clipboardData` (`e2e/paste.ts` gắn vào), ảnh chụp trang không có `backdrop-filter`. Lời báo riêng của từng trình duyệt trong console nằm ở `OTHER` (`e2e/errors.ts`).
