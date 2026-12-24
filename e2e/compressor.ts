@@ -69,23 +69,26 @@ export const between = (page: Page, a: Buffer, b: Buffer) => page.evaluate(async
   return { size: [q.w, q.h], same: p.w === q.w && p.h === q.h, worst, mean: sum / p.d.length };
 }, [a, b].map((f) => [MIME[starts(f)], f.toString('base64')]));
 
-/** Notes of a camera, as a phone writes them: how the picture has to be turned, its name, the day and the place. */
-export function camera(turn: number): Buffer {
-  const text = (s: string) => Buffer.from(`${s}\0`, 'latin1'), parts = (...n: number[]) => Buffer.concat(n.map((v) => { const b = Buffer.alloc(8); b.writeUInt32BE(v); b.writeUInt32BE(1, 4); return b; }));
-  const short = (n: number) => { const b = Buffer.alloc(4); b.writeUInt16BE(n); return b; }, long = (n: number) => { const b = Buffer.alloc(4); b.writeUInt32BE(n); return b; };
-  let out = Buffer.from('MM\0*\0\0\0\x08', 'latin1');
-  const write = (notes: [tag: number, is: number, many: number, value: Buffer][]) => {
-    let behind = out.length + 2 + notes.length * 12 + 4;
-    const rows = notes.map(([tag, is, many, value]) => { const at = value.length > 4 ? long(behind) : Buffer.concat([value, Buffer.alloc(4)]).subarray(0, 4), row = Buffer.concat([short(tag).subarray(0, 2), short(is).subarray(0, 2), long(many), at]); if (value.length > 4) behind += value.length; return row; });
-    out = Buffer.concat([out, short(notes.length).subarray(0, 2), ...rows, long(0), ...notes.filter((n) => n[3].length > 4).map((n) => n[3])]);
+/** Notes of a camera, as a phone writes them: how the picture has to be turned, its name, the day and the place. With `all`, also whose it is, its number, the time zone, a small copy, and `room` bytes that only its maker can read. */
+export function camera(turn: number, { little = false, all = false, room = 40 } = {}): Buffer {
+  type Row = [tag: number, is: number, many: number, value: Buffer];
+  const n = (size: 2 | 4, v: number) => { const b = Buffer.alloc(size); if (little) b.writeUIntLE(v, 0, size); else b.writeUIntBE(v, 0, size); return b; };
+  const text = (tag: number, s: string): Row => [tag, 2, s.length + 1, Buffer.from(`${s}\0`, 'latin1')], long = (tag: number, v: number): Row => [tag, 4, 1, n(4, v)], parts = (tag: number, ...v: number[]): Row => [tag, 5, v.length, Buffer.concat(v.flatMap((x) => [n(4, x), n(4, 1)]))];
+  const branch = (at: number, rows: Row[], next = 0) => {
+    let behind = at + 2 + rows.length * 12 + 4;
+    const near = rows.map(([tag, is, many, value]) => { const far = value.length > 4, row = Buffer.concat([n(2, tag), n(2, is), n(4, many), far ? n(4, behind) : value, Buffer.alloc(far ? 0 : 4 - value.length)]); if (far) behind += value.length; return row; });
+    return Buffer.concat([n(2, rows.length), ...near, n(4, next), ...rows.filter((r) => r[3].length > 4).map((r) => r[3])]);
   };
-  const name = text('Garden phone'), top = 8 + 2 + 4 * 12 + 4 + name.length, day = text('2026:07:18 19:42:10');
-  write([[0x110, 2, name.length, name], [0x112, 3, 1, short(turn)], [0x8769, 4, 1, long(top)], [0x8825, 4, 1, long(top + 2 + 12 + 4 + day.length)]]);
-  write([[0x9003, 2, day.length, day]]);
-  write([[1, 2, 2, text('N')], [2, 5, 3, parts(21, 1, 30)], [3, 2, 2, text('E')], [4, 5, 3, parts(105, 51, 0)]]);
-  return out;
+  const head = Buffer.concat([Buffer.from(little ? 'II' : 'MM'), n(2, 42), n(4, 8)]), maker = Buffer.alloc(room, 'only its maker knows. ');
+  // Where a branch begins is known once those before it are written. How long they are does not hang on it.
+  const top = (more: number, place: number, small: number) => branch(8, [text(0x110, 'Garden phone'), [0x112, 3, 1, n(2, turn)], ...(all ? [text(0x131, 'Pictures 4.2'), text(0x13b, 'Jane Doe')] : []), long(0x8769, more), long(0x8825, place)], small);
+  const second = 8 + top(0, 0, 0).length, more = branch(second, [text(0x9003, '2026:07:18 19:42:10'), ...(all ? [text(0x9011, '+07:00'), [0x927c, 7, room, maker] as Row, text(0xa431, 'SN-4711')] : [])]);
+  const third = second + more.length, place = branch(third, [text(1, 'N'), parts(2, 21, 1, 30), text(3, 'E'), parts(4, 105, 51, 0)]), fourth = third + place.length;
+  return Buffer.concat([head, top(second, third, all ? fourth : 0), more, place, ...(all ? [branch(fourth, [long(0x201, fourth + 30), long(0x202, 600)]), Buffer.alloc(600, 'a small copy ')] : [])]);
 }
 export const TOLD = [{ kind: 'place', text: '21.0250° N, 105.8500° E' }, { kind: 'date', text: '2026-07-18 19:42' }, { kind: 'camera', text: 'Garden phone' }];
+/** With `all`: these too. */
+export const MORE = [{ kind: 'serial', text: 'SN-4711' }, { kind: 'person', text: 'Jane Doe' }, { kind: 'program', text: 'Pictures 4.2' }, { kind: 'small', text: '' }];
 /** A JPG with the notes of a camera put in. */
 export const told = (jpg: Given, turn = 1, name = jpg.name): Given => { const d = camera(turn), size = Buffer.alloc(2); size.writeUInt16BE(d.length + 8); return { ...jpg, name, buffer: Buffer.concat([jpg.buffer.subarray(0, 2), Buffer.from([0xff, 0xe1]), size, Buffer.from('Exif\0\0', 'latin1'), d, jpg.buffer.subarray(2)]) }; };
 

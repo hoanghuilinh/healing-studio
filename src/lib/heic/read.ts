@@ -44,7 +44,8 @@ class Reader {
   }
 }
 
-export function readHeif(file: Uint8Array): Heif {
+/** Everything that is in the file, by its number: pictures, squares of them, and notes. */
+function itemsIn(file: Uint8Array) {
   let meta: Reader | undefined;
   // Only up to there: some phones put things behind the last box that are none.
   for (const [type, b] of new Reader(file).boxes()) if (type === 'meta') { meta = b; break; }
@@ -57,7 +58,7 @@ export function readHeif(file: Uint8Array): Heif {
     else if (type === 'idat') inside = b.rest();
     else if (type === 'iinf') {
       b.number(b.head()[0] ? 4 : 2);
-      for (const [, i] of b.boxes()) { const [v] = i.head(); if (v < 2) continue; const id = i.number(v > 2 ? 4 : 2); i.number(2); kinds.set(id, i.word()); }
+      for (const [, i] of b.boxes()) { const [v] = i.head(); if (v < 2) continue; const id = i.number(v > 2 ? 4 : 2), kind = (i.number(2), i.word()); kinds.set(id, kind === 'mime' ? new TextDecoder().decode(i.rest()).split('\0')[1] ?? '' : kind); }
     } else if (type === 'iref') {
       const size = b.head()[0] ? 4 : 2;
       for (const [t, r] of b.boxes()) ways.push({ type: t, from: r.number(size), to: Array.from({ length: r.number(2) }, () => r.number(size)) });
@@ -75,14 +76,36 @@ export function readHeif(file: Uint8Array): Heif {
     }
   }
   const propsOf = (id: number) => (has.get(id) ?? []).flatMap((i) => (props[i - 1] ? [{ type: props[i - 1][0], r: new Reader(props[i - 1][1].bytes, props[i - 1][1].at, props[i - 1][1].end) }] : [])), prop = (id: number, type: string) => propsOf(id).find((p) => p.type === type)?.r;
-  const madeOf = (id: number) => ways.find((w) => w.type === 'dimg' && w.from === id)?.to ?? [];
-  const bytesOf = (id: number) => {
+  /** Where it stands in the file: mostly in one piece. */
+  const partsOf = (id: number) => {
     const { how, parts } = places.get(id) ?? { how: 9, parts: [] }, from = how ? inside : file;
     if (how > 1) throw new Unread('A part of the picture is somewhere else');
-    const all = parts.map(([at, long]) => { if (at + long > from.length) throw new Unread('The file ends too soon'); return from.subarray(at, long ? at + long : undefined); }), out = new Uint8Array(all.reduce((n, p) => n + p.length, 0));
+    return parts.map(([at, long]) => { if (at + long > from.length) throw new Unread('The file ends too soon'); return from.subarray(at, long ? at + long : undefined); });
+  };
+  const bytesOf = (id: number) => {
+    const all = partsOf(id), out = new Uint8Array(all.reduce((n, p) => n + p.length, 0));
     all.reduce((at, p) => { out.set(p, at); return at + p.length; }, 0);
     return out;
   };
+  // Some files name no picture, or one that is not there.
+  return { kinds, ways, propsOf, prop, partsOf, bytesOf, picture: kinds.has(primary) ? primary : [...kinds].find(([, kind]) => /^(grid|hvc1|av01)$/.test(kind))?.[0] ?? primary };
+}
+
+const XMP = 'application/rdf+xml';
+/** What the file says beside its picture: the notes of a camera (EXIF, behind a few bytes that are none), and those of programs (XMP). Of a second picture it can have some, too. */
+export function saidIn(file: Uint8Array): { exif?: Uint8Array; xmp?: Uint8Array } {
+  const { kinds, ways, bytesOf, picture } = itemsIn(file), about = (id: number) => ways.find((w) => w.type === 'cdsc' && w.from === id)?.to ?? [picture];
+  const said = (kind: string) => { const id = [...kinds].find(([id, k]) => k === kind && about(id).includes(picture))?.[0]; return id === undefined ? undefined : bytesOf(id); };
+  return { exif: said('Exif'), xmp: said(XMP) };
+}
+/** The same notes, of all its pictures, where they stand in the file: what is written there is written into it. */
+export function placesOfNotes(file: Uint8Array): { exif: Uint8Array[]; xmp: Uint8Array[] } {
+  const { kinds, partsOf } = itemsIn(file), all = (kind: string) => [...kinds].filter(([, k]) => k === kind).flatMap(([id]) => partsOf(id));
+  return { exif: all('Exif'), xmp: all(XMP) };
+}
+
+export function readHeif(file: Uint8Array): Heif {
+  const { kinds, ways, propsOf, prop, bytesOf, picture } = itemsIn(file), madeOf = (id: number) => ways.find((w) => w.type === 'dimg' && w.from === id)?.to ?? [];
   const sizeOf = (id: number) => { const r = prop(id, 'ispe'); return r ? { width: (r.head(), r.number(4)), height: r.number(4) } : { width: 0, height: 0 }; };
   const coded = (id: number): Coded => {
     const kind = kinds.get(id) === 'av01' ? 'av01' : 'hvc1', setup = prop(id, kind === 'av01' ? 'av1C' : 'hvcC');
@@ -108,8 +131,7 @@ export function readHeif(file: Uint8Array): Heif {
     return { ...size, columns, tiles, ...said, icc: icc?.length ? icc : undefined };
   };
 
-  // Some files name no picture, or one that is not there.
-  let id = kinds.has(primary) ? primary : [...kinds].find(([, kind]) => /^(grid|hvc1|av01)$/.test(kind))?.[0] ?? primary;
+  let id = picture;
   const steps: Step[] = [], turned = (id: number, from: { width: number; height: number }) => {
     let { width, height } = from;
     for (const { type, r } of propsOf(id)) {

@@ -1,10 +1,11 @@
+import { isTiff, treeOf, turnOf, type Note } from './exif';
 import { notesIn, partsOf } from './notes';
 import { chunksOf } from './png-read';
 
 // What a file says beside its picture: where and when it was taken, with what, by whom, and pictures and films hidden behind it. A page that
 // only shows the picture never tells, but everybody who gets the file can read it.
 
-export type Kind = 'place' | 'date' | 'camera' | 'person' | 'program' | 'edits' | 'small' | 'film' | 'light' | 'origin';
+export type Kind = 'place' | 'date' | 'camera' | 'serial' | 'person' | 'program' | 'edits' | 'small' | 'film' | 'light' | 'origin';
 export interface Fact { kind: Kind; text: string }
 export interface About { facts: Fact[]; /** Several pictures, one after the other. */ moves: boolean; /** How it has to be turned, 1 to 8, as cameras say it. */ turn: number }
 
@@ -13,32 +14,23 @@ const text = (b: Uint8Array) => new TextDecoder().decode(b);
 
 /** The notes of a camera: a small tree of numbered things (TIFF). */
 function notesOf(b: Uint8Array, out: Fact[]): number {
-  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), little = b[0] === 0x49, two = (at: number) => v.getUint16(at, little), four = (at: number) => v.getUint32(at, little);
-  type Note = { is: number; many: number; at: number };
-  const branch = (at: number): Map<number, Note> => {
-    const all = new Map<number, Note>();
-    if (at < 8 || at + 2 > b.length) return all;
-    for (let i = 0, n = two(at), p = at + 2; i < n && p + 12 <= b.length; i++, p += 12) { const is = two(p + 2), many = four(p + 4), size = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8][is] * many || 0, from = size > 4 ? four(p + 8) : p + 8; if (from + size <= b.length) all.set(two(p), { is, many, at: from }); }
-    return all;
-  };
-  const words = (n?: Note) => (n && n.is === 2 ? text(b.subarray(n.at, n.at + n.many)).replace(/\0[\s\S]*$/, '').trim() : ''), number = (n?: Note) => (n ? (n.is === 3 ? two(n.at) : four(n.at)) : 0), part = (n: Note, i: number) => { const under = four(n.at + i * 8 + 4); return under ? four(n.at + i * 8) / under : 0; };
-  if ((b[0] !== 0x49 && b[0] !== 0x4d) || two(2) !== 42) return 1;
-  const top = branch(four(4)), more = branch(number(top.get(0x8769))), place = branch(number(top.get(0x8825)));
+  if (!isTiff(b)) return 1;
+  const { four, number, top, more, place, small } = treeOf(b);
+  const words = (n?: Note) => (n && n.is === 2 ? text(b.subarray(n.at, n.at + n.many)).replace(/\0[\s\S]*$/, '').trim() : ''), part = (n: Note, i: number) => { const under = four(n.at + i * 8 + 4); return under ? four(n.at + i * 8) / under : 0; };
   const angle = (n: Note | undefined, side: string) => (n && n.is === 5 && n.many >= 3 ? (part(n, 0) + part(n, 1) / 60 + part(n, 2) / 3600) * (/[SW]/.test(side) ? -1 : 1) : NaN), up = angle(place.get(2), words(place.get(1))), across = angle(place.get(4), words(place.get(3)));
   if (Number.isFinite(up) && Number.isFinite(across) && (up || across)) out.push({ kind: 'place', text: `${Math.abs(up).toFixed(4)}° ${up < 0 ? 'S' : 'N'}, ${Math.abs(across).toFixed(4)}° ${across < 0 ? 'W' : 'E'}` });
   const when = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(words(more.get(0x9003)) || words(top.get(0x132)));
   if (when && +when[1]) out.push({ kind: 'date', text: `${when[1]}-${when[2]}-${when[3]} ${when[4]}:${when[5]}` });
-  const make = words(top.get(0x10f)), model = words(top.get(0x110)), number_ = words(more.get(0xa431)), camera = model.toLowerCase().startsWith(make.toLowerCase().split(' ')[0]) ? model : `${make} ${model}`.trim();
-  if (camera) out.push({ kind: 'camera', text: camera + (number_ ? `, serial number ${number_}` : '') });
+  const make = words(top.get(0x10f)), model = words(top.get(0x110)), serial = words(more.get(0xa431)), camera = model.toLowerCase().startsWith(make.toLowerCase().split(' ')[0]) ? model : `${make} ${model}`.trim();
+  if (camera) out.push({ kind: 'camera', text: camera });
+  if (serial) out.push({ kind: 'serial', text: serial });
   const who = words(more.get(0xa430)) || words(top.get(0x13b)) || words(top.get(0x8298));
   if (who) out.push({ kind: 'person', text: who });
   const program = words(top.get(0x131));
   if (program) out.push({ kind: 'program', text: program });
-  // The next branch is a small copy, which can still show what was cut off later.
-  const start = four(4), next = start + 2 + two(start) * 12;
-  if (next + 4 <= b.length && number(branch(four(next)).get(0x202))) out.push({ kind: 'small', text: '' });
-  const turn = number(top.get(0x112));
-  return turn >= 1 && turn <= 8 ? turn : 1;
+  // A small copy can still show what was cut off later.
+  if (number(small.get(0x202))) out.push({ kind: 'small', text: '' });
+  return turnOf(b);
 }
 /** What programs write about a picture (XMP). */
 function writtenOf(xml: string, out: Fact[]) {

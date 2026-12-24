@@ -144,6 +144,7 @@ const W = {
   /* smaller files */
   smallJpg: way('image-compressor/compress-jpeg', 'Compress JPEG', 'Photos as small as they get before you would see it.'),
   smallPng: way('image-compressor/compress-png', 'Compress PNG', 'Screenshots and logos at a third of their size, still sharp and see-through.'),
+  heicJpg: way('image-compressor/heic-to-jpg', 'HEIC to JPG', 'Photos from an iPhone as files that open everywhere, with their colors and dates.'),
   fitKb: way('image-compressor/compress-image-to-100kb', 'Image to 100 KB', 'The best picture that fits into so many KB, for forms and uploads.'),
   noExif: way('image-compressor/remove-exif-data', 'Remove EXIF data', 'What a photo says about you, from the place to the phone, shown and taken out.'),
   forWeb: way('image-compressor/optimize-images-for-web', 'Images for the web', 'Fewer pixels, the right kind of file, and the HTML that goes with it.'),
@@ -189,7 +190,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'torn-paper-edge': to('paper', 'filmGrain', 'cardShadow'),
     'drip-effect': to('confetti', 'halftone', 'poster'),
     'blob-generator': to('glassCard', 'coloredShadow', 'steps'),
-    'blob-image-mask': to('duotone', 'gradientBorder', 'gradientMap'),
+    'blob-image-mask': to('duotone', 'gradientBorder', 'heicJpg'),
     'animated-blob': to('moving', 'pulsingDots', 'spring'),
     'css-blob': to('gradientBorder', 'softShadow', 'gradientButton'),
   },
@@ -335,6 +336,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
   'image-compressor': {
     'compress-jpeg': to('duotone', 'imagePalette', 'blobPhoto'),
     'compress-png': to('browser', 'logoColors', 'favicon'),
+    'heic-to-jpg': to('duotone', 'muted', 'iphoneWall'),
     'compress-image-to-100kb': to('linkedin', 'xHeader', 'ogImage'),
     'remove-exif-data': to('duotone', 'linkedin', 'qrContact'),
     'optimize-images-for-web': to('skeleton', 'ogImage', 'overlay'),

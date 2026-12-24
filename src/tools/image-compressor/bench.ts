@@ -2,10 +2,10 @@
 import { pause, whyFailed } from '@/lib/not-loaded';
 import { fromHeic } from '@/lib/upload';
 import type { Fact } from './about';
-import type { Pressed, Wish } from './press';
+import type { Told, Wish } from './press';
 import type { PressReply, PressRequest } from './press.worker';
 
-export interface Result extends Omit<Pressed, 'data'> { blob: Blob; url: string }
+export interface Result extends Omit<Told, 'data'> { blob: Blob; url: string }
 /** What came of one wish: a file, or one for each width, from the narrowest on. */
 export interface Made { wish: string; files: Result[]; facts: Fact[] }
 export interface Picture {

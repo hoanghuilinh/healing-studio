@@ -2,13 +2,9 @@ import { inflateSync } from 'node:zlib';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { pngOf, wayOf, type Pixels, type Planes } from '../src/lib/heic/png';
 import { asFilm, codecOf, coloursIn, readHeif, Unread, type Heif, type Step } from '../src/lib/heic/read';
-import { between, bring, camera, canvas, type Given, give, hidden, list, open, save, says, TOLD } from './compressor';
+import { between, bring, camera, canvas, give, hidden, list, open, save, says, starts, TOLD } from './compressor';
 import { pageErrors } from './errors';
-import { COLORS, heifFile, squares, type Square, type Wanted } from './heif-file';
-
-/** Six squares as one photo: a bit is cut off at the right and at the bottom, as with most photos. */
-const photo = (kind: Square['kind'], more: Partial<Wanted> = {}) => heifFile({ width: 360, height: 240, columns: 3, tiles: squares(kind), nclx: [1, 13, 6, true], ...more });
-const heic = (kind: Square['kind'], name = 'IMG_0001.HEIC', more?: Partial<Wanted>): Given => ({ name, mimeType: '', buffer: photo(kind, more) });
+import { COLORS, heic, heifFile, opens, photo, squares } from './heif-file';
 
 /* ---------- what stands in the file ---------- */
 
@@ -113,11 +109,6 @@ test('colors: out of light, blue and red as each kind of file means them', () =>
 
 /* ---------- in the browser ---------- */
 
-/** Which of the two this browser opens, and which it does not. Ours for tests have no HEVC in Chrome, as some computers. */
-const opens = (page: Page) => page.evaluate(async (codecs) => {
-  const can = await Promise.all(codecs.map(async (codec) => !!(await VideoDecoder.isConfigSupported({ codec }).catch(() => null))?.supported));
-  return { yes: can[0] ? 'hvc1' as const : can[1] ? 'av01' as const : null, no: can[0] ? null : 'hvc1' as const };
-}, ['hvc1.3.E.L30', 'av01.0.00M.08']);
 /** The browser's own Firefox gives light that is a little too bright. It opens AVIF by itself, and HEIC only when somebody has asked for it. */
 const near = (browser: Browser) => (browser.browserType().name() === 'firefox' ? 24 : 8);
 /** The colors in the middle of each square, of a file that the browser opens. */
@@ -140,7 +131,8 @@ test('a photo of an iPhone in the image compressor: opened, compared and saved a
   for (const alt of ['As it came', 'As it is now']) await expect.poll(() => canvas(page).getByAltText(alt).evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([240, 360]);
   for (const { text } of TOLD) await expect(hidden(page).getByText(text)).toBeVisible();
   await expect(hidden(page).getByText('A second picture, for bright HDR screens')).toBeVisible();
-  await expect(hidden(page).getByText('Taken out: the smaller file says none of this.')).toBeVisible();
+  await expect(hidden(page).getByRole('heading', { name: 'Taken out' })).toBeVisible();
+  await expect(hidden(page).getByRole('heading', { name: 'Still in the smaller file' })).toHaveCount(0);
   const made = await save(page);
   expect(made.name).toBe('IMG_0001.jpg');
   // Turned by three quarters against the clock: the squares of the lower row come first.
@@ -178,7 +170,7 @@ test('every other tool opens them too, also when they are called .jpg', async ({
   const toast = page.locator('[data-sonner-toast]');
   // Its last square breaks off.
   await give(page, 'drop', [heic(yes!, 'IMG_0003.HEIC', { tiles: squares(yes!).map((s, i) => (i < 5 ? s : { ...s, data: s.data.subarray(0, 20) })) })]);
-  await expect(toast.filter({ hasText: /damaged, or of a kind that browsers cannot open/ })).toBeVisible();
+  await expect(toast.filter({ hasText: /damaged, or of a kind that this browser cannot open/ })).toBeVisible();
   if (!no) return;
   await give(page, 'drop', [heic(no, 'IMG_0004.HEIC')]);
   await expect(toast.filter({ hasText: /cannot open HEIC photos/ })).toBeVisible();
@@ -201,6 +193,9 @@ function anotherDevice(as: string) {
       const all = Array.from({ length: w * h }, (_, i) => i), light = (i: number) => from[at[0].offset + Math.floor(i / w) * at[0].stride + (i % w)], color = (k: number, i: number) => from[at[k].offset + (Math.floor(i / w) >> 1) * at[k].stride + ((i % w) >> 1)];
       const even = all.filter((i) => !(i & 1)), quarter = even.filter((i) => !(Math.floor(i / w) & 1)), two = (which: number[]) => [1, 2].flatMap((k) => which.map((i) => color(k, i)));
       f.close();
+      // Its rows are longer than it says, as WebKit on Linux has them at some widths: each begins a good way further into the picture than the one above it.
+      if (as === 'torn') { const long = w + 32, real = all.map((i) => { const x = i % w, y = Math.floor(i / w), at = y * w + x; return at % long < w ? light(Math.floor(at / long) * w + (at % long)) : 0; }); return new VideoFrame(Uint8Array.from([...real, ...two(quarter)]), { ...how, format: 'I420' }); }
+      if (as === 'stripes') return new VideoFrame(Uint8Array.from([...all.map((i) => (((i % w) + w * 100 - 32 * Math.floor(i / w)) % 100 < 50 ? 40 : 210)), ...two(quarter)]), { ...how, format: 'I420' });
       if (as === 'NV12') return new VideoFrame(Uint8Array.from([...all.map(light), ...quarter.flatMap((i) => [color(1, i), color(2, i)])]), { ...how, format: 'NV12' });
       if (as === 'I420P10') return new VideoFrame(Uint16Array.from([...all.map(light), ...two(quarter)], (v) => v * 4), { ...how, format: 'I420P10' as VideoPixelFormat });
       if (as === 'I422') return new VideoFrame(Uint8Array.from([...all.map(light), ...two(even)]), { ...how, format: 'I422' });
@@ -231,6 +226,20 @@ test('the frames of other devices: two planes, more bits, more color, or only to
   for (const as of ['NV12', 'I420P10']) expect(await between(page, files[''], files[as]), as).toMatchObject({ same: true, worst: 0 });
   // Here each number of color was only written down twice or four times: at the edges it lies a bit differently.
   for (const as of ['I422', 'I444', 'drawn']) { const { same, mean } = await between(page, files[''], files[as]); expect([same, mean < 0.6], `${as} ${mean}`).toEqual([true, true]); }
+});
+
+test('a browser that mixes up the rows of a photo: it says that it cannot, and hands out no torn picture. One of slanted stripes only looks like that', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can put such frames together');
+  // WebKit on Linux is the one that does it. The others are not even asked.
+  const userAgent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15', no = 'This HEIC photo is damaged, or of a kind that this browser cannot open.';
+  for (const as of ['torn', 'stripes']) {
+    const page = await (await browser.newContext({ userAgent })).newPage();
+    await page.route(/turbopack-worker/, async (r) => { const answer = await r.fetch(); await r.fulfill({ response: answer, body: `(${anotherDevice})(${JSON.stringify(as)});\n${await answer.text()}` }); });
+    await open(page);
+    await bring(page, [heic('av01')]);
+    if (as === 'torn') await expect(says(page)).toHaveText(no); else { await expect(says(page)).not.toHaveText(no); expect(starts((await save(page)).data)).toBe('jpg'); }
+    await page.context().close();
+  }
 });
 
 test('what a file button asks for: HEIC too, only not from an iPhone, which then hands over JPG', async ({ browser }) => {

@@ -1,3 +1,4 @@
+import type { Keep } from './notes';
 import type { Format, Wish } from './press';
 import { MANY } from './widths';
 
@@ -19,8 +20,7 @@ export interface Settings {
   shown?: number;
   /** What stands behind see-through parts in a JPG. */
   ground: string;
-  /** What a file says beside its picture stays in it. */
-  keep: boolean;
+  keep: Keep;
 }
 export const LOOK = { min: 40, max: 95 }, MOST = { min: 5, max: 20000 }, SIDE = { min: 16, max: 16000 }, SHOWN = { min: 16, max: 8000 };
 export const DEFAULTS: Settings = { how: 'same', look: 75, most: 200, as: 'same', side: 0, ground: '#FFFFFF', keep: false };
@@ -40,7 +40,7 @@ export function isSettings(v: unknown): v is Settings {
   const s = v as Settings | null;
   return typeof s === 'object' && !!s && HOWS.some((h) => h.id === s.how) && within(s.look, LOOK) && within(s.most, MOST) && ['same', 'best', 'jpg', 'png', 'webp'].includes(s.as)
     && (s.side === 0 || within(s.side, SIDE)) && (s.widths === undefined || (Array.isArray(s.widths) && s.widths.length > 0 && s.widths.length <= MANY && s.widths.every((w) => within(w, SIDE))))
-    && (s.shown === undefined || s.shown === 0 || within(s.shown, SHOWN)) && typeof s.ground === 'string' && /^#[0-9A-F]{6}$/i.test(s.ground) && typeof s.keep === 'boolean';
+    && (s.shown === undefined || s.shown === 0 || within(s.shown, SHOWN)) && typeof s.ground === 'string' && /^#[0-9A-F]{6}$/i.test(s.ground) && (typeof s.keep === 'boolean' || s.keep === 'date');
 }
 
 /** What is asked for one picture. `as`: when this one is to become something else than the others. */

@@ -4,6 +4,14 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Image compressor: chọn thông tin nào ở lại trong ảnh** (24/12). Mục Hidden giờ có hai bảng ("Taken out", "Still in the smaller file") và ba lựa chọn: Nothing, Date and camera, Everything. Mã ở `exif.ts`, `notes.ts`, `hidden.tsx`; phần đọc HEIC và AVIF ở `src/lib/heic/read.ts` (`saidIn`).
+- *Vì sao:* trước chỉ có bỏ hết hoặc giữ hết. Bỏ hết thì mất luôn ngày chụp, ảnh cả chuyến đi dồn vào hôm nay; giữ hết thì nơi chụp đi theo. Trang HEIC sang JPG mở công cụ ở "Date and camera".
+- *"Date and camera"* viết một cây EXIF mới (`dayAndCamera`): ngày giờ, máy, ống kính, tốc độ, khẩu độ, chiều xoay. Không có: nơi chụp, tên người, số máy, ghi chú riêng của hãng, và cả múi giờ, vì nó nói bạn ở phần nào của thế giới. Ảnh iPhone 13 Pro: 2.618 byte còn 566; Xiaomi: 192.168 còn 520. So từng giá trị với exiftool trên tám file thật: không sai số nào.
+- *Lỗi tìm ra khi làm, đã sửa:* giữ thông tin của ảnh HEIC hoặc AVIF thì `notesIn` chép từ chỗ EXIF bắt đầu tới hết file (hàng trăm KB dữ liệu ảnh), và lấy nhầm phần XMP của ảnh phụ. EXIF dài hơn 65.533 byte (Xiaomi) không vừa một mảnh JPG nên mất hẳn: giờ bỏ những mục dài, giữ phần còn lại (`lean`). AVIF để nguyên là AVIF thì vẫn còn nơi chụp mà mục Hidden không nói: `cleanAvif` ghi đè lên đó, không xê dịch byte nào của ảnh.
+- *"Still in the smaller file"* đọc lại từ file vừa làm ra, không phải từ ý định của mã.
+- *File ZIP:* mỗi ảnh mang ngày chụp ghi trong ảnh, không có thì ngày của file gốc (`dayOf`). Chọn Nothing thì mọi file cùng một ngày cố định, vì ngày chụp cũng là thứ phải bỏ.
+- Test: `e2e/compressor-notes.spec.ts` (kèm 3.000 bản EXIF bị làm hỏng), `e2e/heif.spec.ts`.
+
 **Image compressor giữ màu mạnh của ảnh điện thoại, bỏ hồ sơ màu thừa** (24/12). Mã ở `src/tools/image-compressor/profile.ts` (đọc hồ sơ màu ICC) và `strong.ts` (mở ảnh trong worker).
 - *Vì sao:* iPhone, Mac và nhiều máy Android lưu ảnh theo Display P3, có những màu đỏ, cam, xanh lá mạnh hơn sRGB. Khi ảnh đổi loại file hoặc thu nhỏ, nó đi qua canvas, mà canvas chỉ có sRGB: màu mạnh bị cắt. Đo trên một ảnh hoa (LittleCMS, đọc như một phần mềm có quản lý màu): 2% điểm ảnh mạnh nhất lệch ΔE 20, nhìn là thấy. Giờ còn 1,5, và file không to thêm (49.931 so với 49.942 byte).
 - *Cách làm:* lấy hồ sơ màu ra khỏi byte của file trước khi trình duyệt mở, thế là các con số giữ nguyên; nén như thường; ghi lại đúng hồ sơ đó vào file mới (JPG `APP2`, PNG `iCCP`, WebP `ICCP`). Chỉ làm vậy khi ảnh thật sự có màu ngoài sRGB (xem bản thu nhỏ 256 px: hơn 0,05% điểm ảnh vượt quá 5 trên thang 255). Ảnh khác vẫn đổi sang sRGB như trước: nhỏ hơn, và đúng cả trong phần mềm không đọc hồ sơ màu. Trong 22 ảnh thật mang hồ sơ màu rộng ở phiên này, chỉ 3 ảnh có màu mạnh.
@@ -321,6 +329,13 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Trang cho người tìm trên Google
 
+**Trang `heic-to-jpg` của Image compressor** (24/12), trang đầu của loạt đổi loại file. Phần giữa trang ở `src/components/compressor-kinds.tsx`; mảnh dùng chung với các trang nén ở `compressor-pieces.tsx`.
+- *Trang tự thử trước khi người ta chọn ảnh:* dòng dưới nút vàng (`heic-check.tsx`) mở thật một ảnh HEIC 488 byte (`src/lib/heic/check.ts`), trước bằng `<img>`, không được thì bằng bộ giải mã phim của máy, rồi nói trình duyệt này có mở được không và nên làm gì. Các trang đổi HEIC khác chỉ báo lỗi sau khi đã chọn hai trăm ảnh. Không thử được (mạng yếu) thì giữ câu chung.
+- *Riêng của trang:* HEIC mở được ở đâu, bốn chỗ hay hỏng khi đổi (màu nhạt đi, mất ngày chụp, xoay hai lần, nơi chụp đi theo), và cách để điện thoại đưa ra JPG ngay từ đầu.
+- *Số đo:* ba ảnh như máy đưa ra (iPhone 13 Pro, iPhone 8 Plus, Vision Pro): HEIC 1.299, 792, 1.275 KB; JPG của `heic-convert` (chất lượng 92, mặc định của nó) 1.665, 1.628, 1.295 KB; JPG ở đây 653, 491, 510 KB. SSIMULACRA2 so với HEIC: khoảng 79 ở đây, 89 đến 91 ở `heic-convert` (quanh 80 là đặt cạnh nhau không phân biệt được, từ 85 là cả khi đổi qua đổi lại ở một chỗ). `heic-convert` bỏ hồ sơ màu: 10% điểm ảnh rực nhất của ảnh quýt chỉ còn 85% độ rực, ở đây 99%. Ba ảnh thật đó chỉ để đo, không nằm trong repo.
+- Ảnh quýt trên trang: Erwan Hesry, CC0.
+- Test: `e2e/compressor-pages.spec.ts` (dòng tự thử ở từng trình duyệt, ảnh ra JPG đúng tên, đúng ngày).
+
 **Nút Copy ở mọi khối mã trên các trang con** (24/12): 167 khối trên 115 trang trước đó phải bôi đen bằng tay.
 - `Code`, `Case`, `Sample`, `Cases` chuyển sang `src/components/page-code.tsx`, nút ở `copy-code.tsx`. Tách khỏi `page-parts.tsx` vì nút kéo theo script, còn phần lớn trang không có mã.
 - Nút nằm trên mã, ở góc phải: dòng dài mờ dần dưới nó, `pre` chừa thêm chỗ bên phải để cuộn tới cuối dòng. Trên Windows thanh cuộn chiếm chỗ, nên nút đo bề rộng của nó (`ResizeObserver`) rồi đứng cạnh, không đứng lên trên.
@@ -449,6 +464,16 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**WebKit trên Linux đưa ra ảnh xé hàng, và cách nhận ra** (24/12), khi thử ảnh HEIC có ô không rộng 512:
+- `VideoFrame.copyTo` ở đó nói mỗi hàng dài đúng bằng bề rộng (480, 720, 800, 960, 1080, 1200), còn trong bộ nhớ thật ra là bội số của 128 (512, 768, 896, 1024, 1152, 1280). Các bề rộng 256, 400, 512, 640, 768, 1024, 1280, 1536, 1920 thì đúng. Không báo lỗi gì, ảnh ra thành sọc.
+- *Không vẽ lại được:* vẽ khung hình lên `OffscreenCanvas` trong worker thì trang sập hoặc ra màu đen. Nên `open.ts` chỉ nhận ra rồi từ chối, chứ không đưa ra ảnh hỏng.
+- *Cách nhận ra* (`inPlace`): nếu hàng thật dài hơn, điểm ảnh nằm dưới sẽ lệch đi đúng ngần ấy, kể cả chỗ đã sang hàng sau. Bản đầu chỉ xét trong một hàng, và từ chối nhầm một nửa số ảnh toàn sọc xiên thoải (rèm cửa, vách gỗ). Xét thêm chỗ sang hàng thì còn 2%, và giờ chỉ hỏi ở WebKit: Chrome, Edge và Firefox không có lỗi này. Trên 1.917 mảnh ảnh thật không nhầm lần nào; ảnh xé có tỉ số 0,10 đến 0,21, ảnh thật thấp nhất 1,08, ngưỡng 0,33.
+
+**Thông tin ẩn trong file ảnh** (24/12), khi làm ba lựa chọn của mục Hidden:
+- Trong HEIC và AVIF, EXIF và XMP là những mục có địa chỉ riêng (`iloc`), không nối đuôi nhau tới cuối file. Ảnh iPhone có vài mục XMP: một cho ảnh chính (`cdsc` trỏ về nó), các mục khác cho ảnh phụ.
+- Vài mục EXIF chỉ nói "phần này nằm ở byte thứ mấy" (`POINTS` trong `exif.ts`: Interop, MakerNote, StripOffsets...). Chép nguyên sang một cây mới thì nó trỏ vào chỗ của mục khác; có lần trỏ đúng vào phần GPS.
+- Một mảnh của JPG chứa tối đa 65.533 byte. Điện thoại Xiaomi ghi EXIF 192 KB vào HEIC.
+
 **Màu của ảnh trong ba trình duyệt** (24/12), khi làm phần Display P3:
 - `createImageBitmap(file, { colorSpaceConversion: 'none' })` để nguyên con số trong Chromium và Firefox, nhưng WebKit trên Linux vẫn đổi PNG và JPG. Cách chạy ở mọi nơi: bỏ hồ sơ màu khỏi byte rồi mới mở. PNG thì bỏ cả `gAMA`, `cHRM`, `sRGB`, vì không còn hồ sơ là chúng có hiệu lực.
 - Firefox của Playwright tắt quản lý màu (`gfx.color_management.mode` là 0), khác Firefox thật. `playwright.config.ts` bật lại thành 2.
@@ -457,7 +482,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 - Viết lại một file cụt đuôi (bỏ hồ sơ màu khỏi WebP) làm nó trông như lành lặn, và cảnh báo "its end is missing" biến mất. Kiểm tra `breaksOff` trước khi sửa byte.
 
 **Đọc khung hình của bộ giải mã phim** (24/12), khi làm phần HEIC:
-- WebKit trên Linux chép sai hàng (`VideoFrame.copyTo`) với những bề rộng như 64, 1026, 1200: có hàng toàn số 0 xen giữa. Bề rộng 128 và 512 thì đúng, nên ô mẫu trong test rộng 128. Ảnh thật của điện thoại là ô 512.
+- WebKit trên Linux chép sai hàng (`VideoFrame.copyTo`) với vài bề rộng (xem mục ở trên). Bề rộng 128 và 512 thì đúng, nên ô mẫu trong test rộng 128. Ảnh thật của điện thoại là ô 512.
 - `Buffer.slice` của Node là một cửa sổ nhìn vào cùng vùng nhớ, còn `Uint8Array.slice` là bản sao. Hàm nào chạy cả trong test (Node, nhận `Buffer`) thì chép bằng `Uint8Array.from`, không thì nó sửa luôn dữ liệu vào.
 - Ghi đè vài byte cuối của một ô HEVC thì bộ giải mã của WebKit vẫn đưa ra khung hình, không báo gì. Muốn thử file hỏng thì cắt cụt ô đó.
 - `page.route` chặn được mã của worker, nhưng Turbopack để nó ở `turbopack-worker-….js` trong `static/chunks`, không ở thư mục `worker`. Test cũ chặn `/worker/` nên từ lâu không chặn gì; giờ nó đếm số lần chặn.

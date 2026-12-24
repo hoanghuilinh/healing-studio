@@ -1,5 +1,5 @@
 // The pages under /tools/image-compressor/<slug>: one use of the tool each. What stands between the example and the steps is in
-// src/components/compressor-page.tsx, what the tool opens with in src/tools/image-compressor/starts.ts, and the numbers in compressor-measured.ts.
+// src/components/compressor-page.tsx and compressor-kinds.tsx (those that make another kind of file), what the tool opens with in src/tools/image-compressor/starts.ts, and the numbers in compressor-measured.ts.
 import type { PageCopy } from './page-copy';
 
 const STAYS = { q: 'Are my pictures uploaded?', a: 'No. Everything is worked out in your browser, and your pictures never leave your device. That is also why there is nothing to wait for on a slow connection.' };
@@ -50,6 +50,28 @@ export const COMPRESSOR_PAGES: PageCopy[] = [
     ],
   },
   {
+    slug: 'heic-to-jpg', name: 'heic converter heif jpeg iphone photos', title: 'HEIC to JPG converter',
+    description: 'Turn HEIC photos from an iPhone into JPG files that open everywhere, up to 200 at once. Colors and dates stay, the place goes. Free, nothing is uploaded.',
+    intro: 'An iPhone saves its photos as HEIC, and many programs and forms do not know what to do with that. Get them as JPG, which opens everywhere: with the same strong colors, on the day they were taken, and mostly in less room than before.',
+    uses: 'Photos from a phone for a Windows PC, an upload form, a print shop, a website or an older program.',
+    steps: [
+      CHOOSE,
+      'Each photo becomes a JPG that looks the same. Pull the edge to compare, and press the photo to see it at 100%.',
+      'The day and the camera stay in the file, the place does not. Under Hidden in the file you can keep everything, or nothing.',
+      'Download them: IMG_2041.HEIC becomes IMG_2041.jpg. Several come as one ZIP, each with the date of its photo.',
+    ],
+    faq: [
+      { q: 'What is a HEIC file?', a: 'The kind of file in which iPhones have saved photos since 2017. Inside, the picture is stored like one frame of a film in HEVC, which saves room. HEIF is the name of the wrapping, and a file called .heif opens here as well.' },
+      { q: 'Why does my computer not open it?', a: 'HEVC is covered by patents, and whoever builds it in has to pay for that. So Windows leaves it out and offers it in its store, and most browsers do not show such photos at all. JPG is more than thirty years old, free of all that, and opens on everything.' },
+      { q: 'In which browsers does this work?', a: 'In Safari since version 17, which opens them by itself. In Chrome with the decoder for films that is built into the device: nearly every Mac has one, and most phones and PCs. Edge on Windows needs the HEVC Video Extensions from the Microsoft Store, and Firefox cannot do it yet. The line under the button has just tried it for yours.' },
+      { q: 'Does the photo get worse?', a: 'Not so that you could see it, not even side by side at 100%. A JPG always leaves something out, and the tool measures for each photo how far that may go. If you want to edit a photo a lot, take PNG under Save as: it keeps every pixel, and is about ten times as large.' },
+      { q: 'Do the date and the place stay?', a: 'The day, the time and the camera stay, so that every program puts your photos in the right order. The place, names and serial numbers go. To keep those too, pick Everything under Hidden in the file.' },
+      { q: 'What about Live Photos, HDR and portraits?', a: 'You get the photo as you know it. The film of a Live Photo is a file of its own and stays where it is. The extra light for HDR screens is left out, as an ordinary JPG has no place for it. A portrait keeps its soft background, but you can no longer change how soft it is.' },
+      { q: 'Can I get WebP instead?', a: 'Yes, under Save as. For a website that is the better choice, for everything else JPG is.' },
+      STAYS, FREE,
+    ],
+  },
+  {
     slug: 'compress-image-to-100kb', name: 'compress image to 50kb 20kb 200kb', title: 'Compress an image to 100 KB',
     description: 'Compress an image to 100 KB, or to 20, 50, 200 or any other number of KB. You get the best picture that fits, many at once. Free, nothing is uploaded.',
     intro: 'Say how large the file may be, and get the best picture that fits. When the pixels are too many for so few bytes, it gets fewer of them instead of blocks and smears, and the tool tells you.',
@@ -71,26 +93,6 @@ export const COMPRESSOR_PAGES: PageCopy[] = [
     ],
   },
   {
-    slug: 'remove-exif-data', name: 'exif remover metadata gps', title: 'Remove EXIF data from photos',
-    description: 'See what a photo says about you: the place, the day, the phone, a name. Take it out without changing a pixel, many at once. Free, nothing is uploaded.',
-    intro: 'Many photos say where they were taken, to within a few meters, on which day and with which phone. See what is in yours, and take it out. The picture stays as it is, down to the last pixel.',
-    uses: 'Photos of things you sell, photos of children, and everything you send to strangers or put on a website.',
-    steps: [
-      CHOOSE,
-      'Under Hidden in the file you see what each photo says about itself, and about you.',
-      'All of that is taken out. Only two things stay, as the picture needs them: which way up it is, and what its colors mean.',
-      SAVE,
-      'To check, drop the new file on the page again: there is nothing left to show.',
-    ],
-    faq: [
-      { q: 'What is EXIF data?', a: 'Notes that a camera writes into each photo: the day and the time, the lens and the light, and on a phone often the place. Programs add more, such as names, a list of what was changed, and a small copy of the picture.' },
-      { q: 'Does the picture change?', a: 'No. This page opens the tool with Lossless: every pixel stays as it was. The file mostly gets a little smaller, because the notes are gone.' },
-      { q: 'Will my photo lie on its side afterwards?', a: 'No. Which way up it is belongs to the notes too, and many programs throw that out with the rest. Here it stays.' },
-      { q: 'Can somebody still find out where it was taken?', a: 'Not from the file. From the picture perhaps: a street sign, a view from the window, a school on a shirt. Look at it once as a stranger would.' },
-      STAYS, FREE,
-    ],
-  },
-  {
     slug: 'optimize-images-for-web', name: 'image optimizer website', title: 'Optimize images for the web',
     description: 'Get pictures ready for a website: fewer pixels, the smallest kind of file, and no byte that nobody sees. Many at once, with the HTML. Free, nothing is uploaded.',
     intro: 'A photo from a phone has several times the pixels that a page can show. Bring it down to those, let each picture have the quality it needs, and it takes a fifth of the bytes or less.',
@@ -108,6 +110,27 @@ export const COMPRESSOR_PAGES: PageCopy[] = [
       { q: 'WebP, AVIF or JPG?', a: 'WebP: every current browser shows it, and for screenshots and drawings it is more than a third smaller than a JPG. For photos the two come out alike when both are made with care, so the tool tries both and takes the smaller one. AVIF is often smaller still, but browsers can only show it and not write it, so this tool cannot make it.' },
       { q: 'Do phones need files of their own?', a: 'For a picture across the whole page, yes: a phone shows less than a fifth of the pixels of a sharp laptop. Turn on “Several widths, for a website” under File, and each picture comes in the widths that are worth it, with the HTML that lets every screen take the right one.' },
       { q: 'Does this help my score in PageSpeed Insights?', a: 'Often more than anything else. The largest picture on the first screen usually decides how fast a page feels, which Google calls Largest Contentful Paint, and it appears when its last byte has arrived.' },
+      STAYS, FREE,
+    ],
+  },
+  {
+    slug: 'remove-exif-data', name: 'exif remover metadata gps', title: 'Remove EXIF data from photos',
+    description: 'See what a photo says about you: the place, the day, the phone, a name. Take it out without changing a pixel, many at once. Free, nothing is uploaded.',
+    intro: 'Many photos say where they were taken, to within a few meters, on which day and with which phone. See what is in yours, and take it out. The picture stays as it is, down to the last pixel.',
+    uses: 'Photos of things you sell, photos of children, and everything you send to strangers or put on a website.',
+    steps: [
+      CHOOSE,
+      'Under Hidden in the file you see what each photo says about itself, and about you.',
+      'All of that is taken out. Only two things stay, as the picture needs them: which way up it is, and what its colors mean.',
+      SAVE,
+      'To check, drop the new file on the page again: there is nothing left to show.',
+    ],
+    faq: [
+      { q: 'What is EXIF data?', a: 'Notes that a camera writes into each photo: the day and the time, the lens and the light, and on a phone often the place. Programs add more, such as names, a list of what was changed, and a small copy of the picture.' },
+      { q: 'Does the picture change?', a: 'No. This page opens the tool with Lossless: every pixel stays as it was. The file mostly gets a little smaller, because the notes are gone.' },
+      { q: 'Can I keep the date and take out the rest?', a: 'Yes: pick Date and camera under Hidden in the file. Then photos of a trip stay in order, and the place, names and serial numbers are gone.' },
+      { q: 'Will my photo lie on its side afterwards?', a: 'No. Which way up it is belongs to the notes too, and many programs throw that out with the rest. Here it stays.' },
+      { q: 'Can somebody still find out where it was taken?', a: 'Not from the file. From the picture perhaps: a street sign, a view from the window, a school on a shirt. Look at it once as a stranger would.' },
       STAYS, FREE,
     ],
   },

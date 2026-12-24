@@ -16,7 +16,14 @@ function crc32(data: Uint8Array) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-export interface ZipEntry { path: string; data: Uint8Array }
+export interface ZipEntry { path: string; data: Uint8Array; /** When it was made, in milliseconds. Without it, all have the same day: that keeps archives identical run to run. */ date?: number }
+
+/** A day and a time as MS-DOS wrote them: in two numbers, by the clock on the wall, and to two seconds. */
+function dosOf(date?: number): [time: number, day: number] {
+  const d = new Date(date ?? NaN), year = d.getFullYear();
+  if (!(year >= 1980 && year < 2108)) return [0, ((2026 - 1980) << 9) | (1 << 5) | 1];
+  return [(d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()];
+}
 
 /** A ZIP archive with every file stored (no compression). Paths use forward slashes. */
 export function zip(entries: ZipEntry[]): Blob {
@@ -24,10 +31,8 @@ export function zip(entries: ZipEntry[]): Blob {
   const parts: Uint8Array[] = [];
   const central: Uint8Array[] = [];
   let offset = 0;
-  // 1 January 2026, 00:00, in MS-DOS time: a fixed date keeps archives identical run to run.
-  const dosTime = 0, dosDate = ((2026 - 1980) << 9) | (1 << 5) | 1;
   for (const e of entries) {
-    const name = enc.encode(e.path);
+    const name = enc.encode(e.path), [dosTime, dosDate] = dosOf(e.date);
     const crc = crc32(e.data);
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);

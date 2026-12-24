@@ -2,6 +2,8 @@
 // it is compared with; the numbers were measured (docs/nhat-ky.md says how).
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { KINDS } from '@/components/compressor-kinds';
+import { Close, Edge, file, Media, n, Note, type Own, Photo, size, Tag, Tells, Thumb, Whole } from '@/components/compressor-pieces';
 import { Icon } from '@/components/icon';
 import { Case, Cases, Sample } from '@/components/page-code';
 import { link, Out, Part, Table, ring } from '@/components/page-parts';
@@ -20,20 +22,6 @@ import { loadsOf, needOf, pickOf, waysFor, widthsFor } from '@/tools/image-compr
 const TOOL = '/tools/image-compressor';
 const ogOf = (p: PageCopy) => `/og/image-compressor-${p.slug}.jpg`;
 export const compressorMetadata = (p: PageCopy) => pageMetadata({ path: `${TOOL}/${p.slug}`, title: p.title, description: p.description, image: ogOf(p), alt: p.title });
-
-const n = (v: number) => v.toLocaleString('en-US');
-/** A size of a file. The number and the unit stay on one line. */
-const size = (kb: number) => (kb < 1000 ? `${kb}\u00a0KB` : `${(kb / 1000).toFixed(1)}\u00a0MB`);
-const file = (name: string) => `/compress/${name}`;
-/** What is told of a picture in small letters. */
-const Note = ({ children }: { children: ReactNode }) => <p className="mt-3 text-xs text-muted-foreground">{children}</p>;
-/** What stands beside the title. In one column it does not grow past the pictures in it. */
-const Media = ({ children }: { children: ReactNode }) => <div className="w-full max-w-[640px] min-w-0 lg:max-w-none">{children}</div>;
-/** One pixel of the picture for one of the page: nothing is hidden by making it smaller. */
-const Whole = ({ src, alt, at = 'object-center', first }: { src: string; alt: string; at?: string; first?: boolean }) => <img src={file(src)} alt={alt} width={640} height={480} decoding="async" fetchPriority={first ? 'high' : 'low'} className={`size-full object-none ${at}`} />;
-/** A small place in a picture, two times as large. */
-const Close = ({ src }: { src: string }) => <img src={file(src)} alt="" width={108} height={72} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover [image-rendering:pixelated]" />;
-const Photo = ({ of, className = '', large, now }: { of: string; className?: string; /** For a share card. */ large?: string; now?: boolean }) => <img src={file(`${of}.jpg`)} data-large={large && file(large)} alt="" width={480} height={320} loading={now ? undefined : 'lazy'} decoding="async" className={`absolute inset-0 size-full object-cover ${className}`} />;
 
 /* ---------- smaller without a visible difference ---------- */
 
@@ -103,7 +91,7 @@ function Jpeg() {
   );
 }
 
-const KINDS = [
+const PNGS = [
   { name: 'Screenshot', picture: 'kind-screenshot.png', kb: [117, 96, 40], jpg: 65 },
   { name: 'Drawing', picture: 'kind-drawing.png', kb: [67, 50, 18], jpg: 36 },
   { name: 'Logo, see-through', picture: 'kind-logo.png', kb: [26, 19, 5.6], jpg: null },
@@ -117,7 +105,7 @@ function Png() {
       <Part title="How far each kind goes" note="Five PNG files, as this tool makes them. The last column is for comparison: a JPG that looks just as good.">
         <Table
           label="Five kinds of PNG, before and after" heads={['Picture', 'As it came', 'Lossless', 'Looks the same', 'JPG']}
-          rows={KINDS.map((k) => [
+          rows={PNGS.map((k) => [
             <span key="name" className="flex items-center gap-3"><img src={file(k.picture)} alt="" width={72} height={48} loading="lazy" decoding="async" className={`h-10 w-15 flex-none rounded-md max-sm:hidden ${ring} ${k.name.startsWith('Logo') ? 'bg-white object-contain px-1' : 'object-cover'}`} />{k.name}</span>,
             size(k.kb[0]), size(k.kb[1]), <strong key="same" className="font-semibold">{size(k.kb[2])}</strong>, k.jpg ? size(k.jpg) : 'None',
           ])}
@@ -179,13 +167,6 @@ function Kb() {
 }
 
 /* ---------- what a photo says ---------- */
-
-const TELLS: [string, string][] = [['Where it was taken', '48.8462° N, 2.3372° E'], ['When', '18 October 2026, 09:12'], ['Camera', 'Garden phone 7, C02F8QX1'], ['By', 'Mai Tran']];
-const Tells = ({ className, struck, many }: { className: string; struck?: boolean; many?: number }) => (
-  <span className={`flex flex-col gap-[0.5em] rounded-[0.8em] bg-[#17141F]/90 p-[1em] leading-snug text-white ${className}`}>
-    {TELLS.slice(0, many).map(([what, is]) => <span key={what} className="flex flex-col"><span className="text-[0.82em] text-white/75">{what}</span><span className={`font-semibold tabular-nums ${struck ? 'line-through decoration-[#FFB4A8] decoration-[0.14em]' : ''}`}>{is}</span></span>)}
-  </span>
-);
 
 function Exif() {
   return (
@@ -368,12 +349,6 @@ function Several() {
 
 /* ---------- each page ---------- */
 
-/** For the links between the pages, and large on the cards of shared links: all of it is measured by the width of its frame. */
-const Thumb = ({ children, className = '' }: { children: ReactNode; className?: string }) => <span className="@container relative block size-full overflow-clip"><span className={`absolute inset-0 ${className}`}>{children}</span></span>;
-const Tag = ({ children, className }: { children: ReactNode; className: string }) => <span className={`absolute rounded-full bg-[#17141F] px-[0.7em] py-[0.25em] text-[6.4cqw] leading-tight font-semibold tracking-tight whitespace-nowrap text-white ${className}`}>{children}</span>;
-const Edge = () => <span className="absolute inset-y-0 left-1/2 w-[0.7cqw] -translate-x-1/2 bg-[#2F5BFF]"><span className="absolute top-1/2 left-1/2 grid size-[12cqw] -translate-1/2 place-items-center rounded-full bg-[#2F5BFF] text-white [&>svg]:size-[6cqw]"><Icon name="swap" /></span></span>;
-
-interface Own { drop: string; media: ReactNode; parts: ReactNode; thumb: ReactNode; around?: (page: ReactNode) => ReactNode; open?: (className: string) => ReactNode }
 const PAGES: Record<string, Own> = {
   'compress-jpeg': {
     drop: 'Drop them to make them smaller', parts: <Jpeg />,
@@ -439,15 +414,23 @@ const PAGES: Record<string, Own> = {
       </Thumb>
     ),
   },
+  ...KINDS,
 };
+
+/** Those that make files smaller, and those that make another kind of them. Each leads to the next ones of its own sort, and to two of the others. */
+const KIND = COMPRESSOR_PAGES.filter((p) => p.slug in KINDS), LESS = COMPRESSOR_PAGES.filter((p) => !KIND.includes(p)), MANY = 5;
+function others(p: PageCopy) {
+  const [own, rest] = KIND.includes(p) ? [KIND, LESS] : [LESS, KIND], at = own.indexOf(p), from = (list: PageCopy[], start: number) => list.map((_, i) => list[(start + i) % list.length]);
+  return [...from(own, at + 1).filter((o) => o !== p).slice(0, MANY - Math.min(2, rest.length)), ...from(rest, at)].slice(0, MANY);
+}
 
 export function CompressorPageView({ page: p }: { page: PageCopy }) {
   const own = PAGES[p.slug], page = (
     <TemplatePage
-      tool={{ name: 'Image compressor', href: TOOL }} words={{ use: 'Choose pictures', more: 'More ways to make pictures smaller', how: 'How it works' }}
+      tool={{ name: 'Image compressor', href: TOOL }} words={{ use: 'Choose pictures', more: 'More for your pictures', how: 'How it works' }}
       open={own.open ?? ((className) => <Bring query={`?template=${p.slug}`} drop={own.drop} className={className} />)}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} og={ogOf(p)} steps={p.steps} faq={p.faq} media={own.media}
-      others={COMPRESSOR_PAGES.filter((o) => o !== p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), media: <span aria-hidden="true" data-thumb={o.slug} className="block size-full">{PAGES[o.slug].thumb}</span> }))}
+      others={others(p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), media: <span aria-hidden="true" data-thumb={o.slug} className="block size-full">{PAGES[o.slug].thumb}</span> }))}
     >
       {own.parts}
     </TemplatePage>

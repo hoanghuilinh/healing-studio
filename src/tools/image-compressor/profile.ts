@@ -38,7 +38,7 @@ export async function profileIn(b: Uint8Array): Promise<{ icc: Uint8Array; bare?
   const { icc } = readHeif(b);
   if (!icc || !says(b, 'avi', 8)) return icc ? { icc } : null;
   // The box around it is called something that nobody looks for.
-  const bare = b.slice(), at = icc.byteOffset - b.byteOffset - 8;
+  const bare = Uint8Array.from(b), at = icc.byteOffset - b.byteOffset - 8;
   bare.set([102, 114, 101, 101], at);
   return { icc, bare };
 }

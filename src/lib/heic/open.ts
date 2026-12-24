@@ -15,6 +15,32 @@ const MATRIX: Record<number, string> = { 0: 'rgb', 1: 'bt709', 9: 'bt2020-ncl' }
 /** This device has no decoder for it. */
 class Cannot extends Error {}
 
+/** At some widths, such as 480 and 1080, WebKit on Linux takes the rows of a frame to be shorter than they are, and hands out a torn picture without a word. */
+const TEARS = /AppleWebKit(?!.* Chrom)/.test(navigator.userAgent);
+/**
+ * Whether the rows of a frame are as long as it says. If they are longer, what belongs below a pixel is found that much further on, also where this is beyond the
+ * end of the next row. A photo of slanted stripes looks much the same, but not there. Nothing when there is too little to see in it to tell.
+ */
+function inPlace(light: (at: number) => number, row: number, wide: number, high: number): boolean | null {
+  const some = Array.from({ length: 24 }, (_, i) => Math.floor(((i + 0.5) / 24) * (high - 2)) * row).filter((at) => {
+    let middle = 0, sum = 0;
+    for (let x = 0; x < wide; x++) middle += light(at + x) / wide;
+    for (let x = 0; x < wide; x++) sum += Math.abs(light(at + x) - middle);
+    return sum / wide >= 3;
+  });
+  if (some.length < 4) return null;
+  /** How far these pixels are from those below them, if a row were so much longer. */
+  const apart = (more: number, from: number, to: number) => {
+    let sum = 0;
+    for (const at of some) for (let x = from; x < to; x++) sum += Math.abs(light(at + x) - light(at + x + row + more));
+    return sum / some.length / Math.max(1, to - from);
+  };
+  const third = apart(0, 0, wide) / 3;
+  // They begin at a multiple of 16, or of more.
+  for (let more = 16 - (row % 16); more < Math.min(row / 2, 512); more += 16) { const end = Math.min(wide, row - more); if (apart(more, 0, end) < third && apart(more, end, wide) < third) return false; }
+  return true;
+}
+
 /** The squares of a layer put together. */
 async function open(layer: Layer): Promise<Planes | Pixels> {
   if (typeof VideoDecoder === 'undefined') throw new Cannot();
@@ -37,7 +63,7 @@ async function open(layer: Layer): Promise<Planes | Pixels> {
 
 async function decoded({ tiles, columns }: Layer, configOf: (setup: Uint8Array) => VideoDecoderConfig): Promise<Planes | Pixels> {
   const [{ width: w, height: h }] = tiles, width = columns * w, height = (tiles.length / columns) * h;
-  let planes: Planes | null = null, ink: OffscreenCanvasRenderingContext2D | null = null;
+  let planes: Planes | null = null, ink: OffscreenCanvasRenderingContext2D | null = null, sure = !TEARS;
   const take = async (frame: VideoFrame) => {
     try {
       const i = Math.round(frame.timestamp / 1000), x0 = (i % columns) * w, y0 = Math.floor(i / columns) * h, is = FORMAT.exec(frame.format ?? '');
@@ -53,6 +79,11 @@ async function decoded({ tiles, columns }: Layer, configOf: (setup: Uint8Array) 
           else to.set(data.subarray(from, from + many), p);
         }
       };
+      if (!sure) {
+        const { offset, stride } = at[0], good = inPlace(deep ? (p) => data[offset + p * 2 + 1] * 256 + data[offset + p * 2] >> deep : (p) => data[offset + p], deep ? stride / 2 : stride, wide, high);
+        if (good === false) throw new Error('Its rows are longer than it says');
+        sure = !!good;
+      }
       put(planes.y, width, x0, y0, wide, high, at[0]);
       put(planes.u, cw, cx, cy, cwide, chigh, at[1], at[2] ? 1 : 2);
       put(planes.v, cw, cx, cy, cwide, chigh, at[2] ?? at[1], at[2] ? 1 : 2, at[2] ? 0 : 1);

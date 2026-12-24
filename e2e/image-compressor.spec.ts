@@ -235,16 +235,16 @@ test('what a photo says about itself: shown, taken out, or kept; and it stays up
   await bring(page, [photo]);
   await expect(canvas(page)).toContainText('300×400');
   for (const { text } of TOLD) await expect(hidden(page)).toContainText(text);
-  await expect(hidden(page)).toContainText('Taken out: the smaller file says none of this.');
+  await expect(hidden(page).getByRole('heading', { name: 'Taken out' })).toBeVisible();
   for (const how of ['Looks the same', 'Lossless']) for (const as of ['Same', 'JPG', 'PNG', 'WebP']) {
     await chips(page, 'Quality').getByRole('button', { name: how, exact: true }).click();
     await chips(page, 'Save as').getByRole('button', { name: as, exact: true }).click();
-    for (const keep of [true, false]) {
-      await page.getByRole('checkbox', { name: 'Keep it in the file' }).setChecked(keep);
+    for (const [keep, facts] of [['Everything', TOLD], ['Date and camera', TOLD.slice(1)], ['Nothing', []]] as const) {
+      await chips(page, 'What stays in the file').getByRole('button', { name: keep, exact: true }).click();
       await ready(page);
-      await expect(hidden(page)).toContainText(keep ? 'Still in the smaller file' : 'Taken out');
-      const { data } = await save(page), what = `${how}, ${as}, ${keep ? 'kept' : 'taken out'}`;
-      expect(aboutOf(data).facts, what).toEqual(keep ? TOLD : []);
+      const { data } = await save(page), what = `${how}, ${as}, ${keep}`;
+      expect(aboutOf(data).facts, what).toEqual(facts);
+      await expect(hidden(page).getByRole('heading', { name: 'Still in the smaller file' }), what).toHaveCount(facts.length ? 1 : 0);
       const far = await between(page, photo.buffer, data);
       expect(far, what).toMatchObject({ size: [300, 400], same: true });
       expect(far.mean, what).toBeLessThan(how === 'Lossless' ? 1 : 4.5);

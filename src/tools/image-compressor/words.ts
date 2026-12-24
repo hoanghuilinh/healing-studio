@@ -9,6 +9,7 @@ export const FACTS: Record<Kind, string> = {
   place: 'Where it was taken',
   date: 'When',
   camera: 'Camera',
+  serial: 'Serial number of the camera',
   person: 'By',
   program: 'Made with',
   origin: 'A note on where it comes from',
@@ -17,8 +18,6 @@ export const FACTS: Record<Kind, string> = {
   film: 'A short film behind the picture',
   light: 'A second picture, for bright HDR screens',
 };
-/** These two go in any case: they are no part of the picture, and take more room than it. */
-export const GOES = (f: Fact) => f.kind === 'film' || f.kind === 'light';
 
 /** How a picture turned out, in one line. */
 export function resultText({ left, look, mime, photo, shrunk, but, width, height }: Result, how: How, file: File): string {
@@ -49,6 +48,12 @@ export function namesOf(all: { file: File; mime: string }[]): string[] {
     used.add(now.toLowerCase());
     return now;
   });
+}
+
+/** The day a photo was taken, by the clock on the wall there, or else that of its file: a file that was sent around is from the day it came. */
+export function dayOf(file: File, facts: Fact[]): number {
+  const taken = facts.find((f) => f.kind === 'date' && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(f.text));
+  return (taken && Date.parse(taken.text.replace(' ', 'T'))) || file.lastModified;
 }
 
 /** The names of files of several widths: easy to use in an address, with their width at the end. No two are alike. */
