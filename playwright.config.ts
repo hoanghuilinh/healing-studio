@@ -22,7 +22,8 @@ export default defineConfig({
     // Safari's engine, and Firefox. Accessibility runs once, in Chromium.
     // Without a graphics card they draw WebGL inside the page itself: the first pictures of a new machine hold it up for seconds.
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /a11y/, expect: { timeout: 15_000 } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /a11y/, expect: { timeout: 15_000 } },
+    // Playwright's Firefox shows the numbers of a picture as they are. This turns on what people's Firefox does: a picture with a color profile is shown as that says.
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'gfx.color_management.mode': 2 } } }, testIgnore: /a11y/, expect: { timeout: 15_000 } },
   ],
   webServer: live ? undefined : {
     command: 'npx next start -p 4173',

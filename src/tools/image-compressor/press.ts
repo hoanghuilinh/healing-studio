@@ -4,9 +4,10 @@ import { alike, lookAt, lossAt, seenOf } from './alike';
 import { besidePng, breaksOff, cleanPng, cleanSegments, cleanWebp } from './clean';
 import { readJpeg } from './jpeg-read';
 import { wavesOf, writeJpeg, type Waves } from './jpeg-write';
-import { notesIn, withNotes } from './notes';
+import { notesIn, roomFor, withNotes, type Notes } from './notes';
 import { readPng, type Pixels } from './png-read';
 import { bestOf, tight, writePng } from './png-write';
+import type { Means } from './profile';
 import { fewColors, jpegAt, jpegWithin, lostIn, qualityFor, SEEN, sizeAt, wavesIn, wholeOf, type Strip, type Whole } from './quality';
 import { qualityLeft, softer } from './soft';
 import { stepsOf } from './webp-read';
@@ -52,6 +53,8 @@ export interface Pressed {
   /** What the file said beside its picture is still in it. */
   says: boolean;
 }
+/** A picture as pixels. `wide`: what their numbers mean, when some of its colors are stronger than every screen can show. */
+export interface Opened { bitmap: ImageBitmap; wide?: { icc: Uint8Array; means: Means } }
 /** What cannot be done, said to the person who asked. */
 export class Refused extends Error { name = 'Refused'; }
 
@@ -167,11 +170,11 @@ const WORST = 57, WELL = 64;
 const ENOUGH = 90;
 
 /** `picture` is asked for only when the file cannot be worked on as it is. It is the same one each time, and closed by whoever hands it out. */
-export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () => Promise<ImageBitmap>, about: About = aboutOf(file)): Promise<Pressed> {
+export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () => Promise<Opened>, about: About = aboutOf(file)): Promise<Pressed> {
   if (wish.as === 'best') return bestOfAll(file, wish, picture, about);
   const from = kindOf(file), to: Format = wish.as ?? (from === 'jpg' || from === 'heic' ? 'jpg' : from === 'webp' ? 'webp' : 'png'), exact = wish.look >= 100 && !wish.most;
   const tidy = () => (wish.keep ? file : from === 'png' ? cleanPng(file, about.turn) : from === 'webp' ? cleanWebp(file) : file) as Uint8Array<ArrayBuffer>;
-  const mime = MIME[from as Format] ?? `image/${from}`, notes = wish.keep ? notesIn(file) : {};
+  const mime = MIME[from as Format] ?? `image/${from}`;
   type Size = { width: number; height: number };
   const as = (data: Uint8Array, { width, height }: Size, look: number): Pressed => ({ data: data as Uint8Array<ArrayBuffer>, mime: MIME[to], width, height, look, says: wish.keep });
   /** The file as it was, unless it said something that has to go. */
@@ -179,7 +182,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
   const small = (size: Size) => !wish.side || Math.max(size.width, size.height) <= wish.side;
 
   if (breaksOff(file)) throw new Refused('This file is damaged: its end is missing.');
-  if (about.moves) return leave('moves', await picture());
+  if (about.moves) return leave('moves', (await picture()).bitmap);
   let k = 1;
   if (from === 'jpg' && to === 'jpg') {
     // Its numbers are written anew, without ever becoming pixels: nothing is lost but what is left out.
@@ -203,39 +206,42 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
     const p = await readPng(file);
     if (p && small(p)) {
       // Whether it is turned depends on the browser.
-      const size = about.turn > 4 ? await picture() : p;
+      const size = about.turn > 4 ? (await picture()).bitmap : p;
       if (exact && p.deep) return leave('deep', size);
       const made = await pngOf(p, wish.keep ? p.chunks : besidePng(p.chunks, about.turn), wish, WORST);
       if ('data' in made) return { ...(made.look === 100 && made.data.length >= file.length ? leave('small', size) : as(made.data, size, made.look)), photo: made.photo };
       k = Math.sqrt(wish.most! / made.size);
     }
   }
-  const p = await picture(), whole = { width: p.width, height: p.height }, wished = Math.min(1, (wish.side ?? Infinity) / Math.max(p.width, p.height));
+  const { bitmap: p, wide } = await picture(), whole = { width: p.width, height: p.height }, wished = Math.min(1, (wish.side ?? Infinity) / Math.max(p.width, p.height));
   if (small(whole) && (from === to ? wish.most && tidy().length <= wish.most : from === 'avif' && !wish.as && !wish.most)) return leave(from === to ? 'small' : 'kind', whole);
   k = Math.min(k, wished);
+  // What goes along takes some of the room.
+  const notes: Notes = { ...(wish.keep && notesIn(file)), icc: wide?.icc }, left = (most?: number) => most && Math.max(1, most - roomFor(notes)), asked = { ...wish, most: left(wish.most), beat: left(wish.beat) }, ground = wide ? wide.means.numbers(wish.ground) : wish.ground;
   /** The most pixels that fit, and the fewest that do not. */
   let fits: Pressed | null = null, over = Infinity;
   const steps = to === 'webp' && from === 'webp' ? stepsOf(file) : null;
   for (let turn = 0; turn < 8; turn++) {
-    const size = { width: Math.max(1, Math.round(p.width * k)), height: Math.max(1, Math.round(p.height * k)) }, shrunk = k < wished, on = drawn(p, size.width, size.height, to === 'jpg' ? wish.ground : undefined);
-    let made = await pixelsAs(to, on, wish, shrunk ? WELL : WORST, k === 1 ? steps : null);
+    const size = { width: Math.max(1, Math.round(p.width * k)), height: Math.max(1, Math.round(p.height * k)) }, shrunk = k < wished, on = drawn(p, size.width, size.height, to === 'jpg' ? ground : undefined);
+    let made = await pixelsAs(to, on, asked, shrunk ? WELL : WORST, k === 1 ? steps : null);
+    const long = made && 'data' in made ? made.data.length : 0;
     if (made && 'data' in made) made.data = withNotes(made.data, notes);
     if (!made) { if (from === 'webp' && k === 1 && !wish.most) return leave('kind', whole); throw new Refused('This browser cannot write WebP. Pick JPG or PNG instead.'); }
     if (!wish.most && (from === to || (from === 'gif' && !wish.as)) && 'data' in made && made.data.length >= tidy().length * (steps ? WORTH : 1)) {
       // No smaller than it was: then rather the file itself, or, with fewer pixels, one that is pressed further.
       if (k === 1) return leave('small', whole);
-      const less = await pixelsAs(to, on, { ...wish, most: tidy().length * 0.95 }, WORST);
+      const less = await pixelsAs(to, on, { ...wish, most: left(tidy().length * 0.95) }, WORST);
       if (less && 'data' in less) made = { ...less, data: withNotes(less.data, notes) };
     }
     if ('data' in made) {
-      const room = wish.most ? wish.most / made.data.length : 1, next = Math.min(k * Math.sqrt(room * 0.95), over * 0.97, wished);
+      const room = asked.most ? asked.most / long : 1, next = Math.min(k * Math.sqrt(room * 0.95), over * 0.97, wished);
       fits = { ...as(made.data, size, made.look), photo: made.photo, ...(shrunk && { shrunk }), ...(made.look >= 100 && (k < 1 ? { but: 'sized' } : half(on.c, on.g) && { but: 'round' })) };
       if (!shrunk || next < k * 1.06 || turn > 5) break;
       k = next;
     } else {
       if (to === 'png' && wish.beat) break;
       over = k;
-      const next = k * Math.min(0.92, Math.sqrt(wish.most! / made.size) * 0.98);
+      const next = k * Math.min(0.92, Math.sqrt(asked.most! / made.size) * 0.98);
       if (fits && next <= fits.width / p.width) break;
       k = next;
     }
@@ -245,9 +251,9 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
 }
 
 /** The file that was asked for, or one for each width, from the narrowest on. */
-export async function pressAll(file: Uint8Array<ArrayBuffer>, { widths, ...wish }: Wish, picture: () => Promise<ImageBitmap>, about: About = aboutOf(file)): Promise<Pressed[]> {
+export async function pressAll(file: Uint8Array<ArrayBuffer>, { widths, ...wish }: Wish, picture: () => Promise<Opened>, about: About = aboutOf(file)): Promise<Pressed[]> {
   if (!widths?.length || about.moves) return [await press(file, wish, picture, about)];
-  const { width, height } = await picture(), all: Pressed[] = [];
+  const { width, height } = (await picture()).bitmap, all: Pressed[] = [];
   let { as } = wish;
   // The widest comes first, and says what kind of file they all are. A picture with too few pixels is not blown up.
   for (const w of [...new Set(widths.map((v) => Math.min(v, width)))].sort((a, b) => b - a)) {
@@ -260,12 +266,12 @@ export async function pressAll(file: Uint8Array<ArrayBuffer>, { widths, ...wish 
 }
 
 /** Each kind of file is tried. The smallest wins; of those that are to fit in so many bytes, the one that shows the most. */
-async function bestOfAll(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () => Promise<ImageBitmap>, about: About): Promise<Pressed> {
+async function bestOfAll(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () => Promise<Opened>, about: About): Promise<Pressed> {
   const from = kindOf(file), kinds: Format[] = from === 'jpg' || from === 'heic' ? ['jpg', 'webp'] : ['webp', 'jpg', 'png'];
   let best: Pressed | null = null, why: Refused | null = null;
   for (const as of kinds) {
     // A JPG has a color where others can be seen through, and always loses something.
-    if (as === 'jpg' && as !== from && from !== 'heic' && (wish.look >= 100 && !wish.most || seeThrough(await picture()))) continue;
+    if (as === 'jpg' && as !== from && from !== 'heic' && (wish.look >= 100 && !wish.most || seeThrough((await picture()).bitmap))) continue;
     try {
       const made = await press(file, { ...wish, as, beat: best?.data.length }, picture, about);
       if (made.left === 'moves') return made;
@@ -279,7 +285,8 @@ async function bestOfAll(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () 
   }
   if (!best) throw why;
   // What browsers show and do not write can be smaller than all of these.
-  if ((from === 'avif' || from === 'gif') && file.length <= best.data.length && !(Math.max((await picture()).width, (await picture()).height) > (wish.side ?? Infinity))) { const { width, height } = await picture(); return { data: file, mime: `image/${from}`, width, height, look: 100, left: 'small', says: true }; }
+  const { width, height } = (await picture()).bitmap;
+  if ((from === 'avif' || from === 'gif') && file.length <= best.data.length && Math.max(width, height) <= (wish.side ?? Infinity)) return { data: file, mime: `image/${from}`, width, height, look: 100, left: 'small', says: true };
   return best;
 }
 /** Looked at small: one pixel here is several there, and lets as much through as they do together. */

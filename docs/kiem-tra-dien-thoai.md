@@ -41,7 +41,7 @@ Mở https://healingstudio.vercel.app trên điện thoại. Bản deploy 24/12 
 ## D. Nén ảnh: `/tools/image-compressor`
 
 25. **Image compressor:** bấm Choose pictures, chọn năm ảnh trong Photos. Mỗi ảnh hiện cỡ trước và sau; kéo vạch xanh giữa ảnh bằng ngón tay, bấm vào ảnh để xem ở 100%. Tab Hidden nói nơi và ngày chụp. Bấm nút chia sẻ, Save Image: năm ảnh vào Photos, không bị xoay. Thử thêm một ảnh thật lớn (48 MP nếu máy có). (*) Trang `/tools/image-compressor/remove-exif-data`: kéo vạch xanh trên ảnh bằng ngón tay, bấm Choose pictures, chọn một ảnh: công cụ mở ra có sẵn ảnh đó, ở tab Hidden. (*) Tab File, tích Several widths, for a website: trên ảnh có hàng nút 830 px, 1180 px...; bấm từng nút thì ảnh đổi theo, bấm Download thì được một file ZIP.
-26. (*) **Ảnh HEIC, thử trên máy tính hoặc máy Android:** gửi một ảnh chụp bằng iPhone sang đó dưới dạng file (tên kết thúc bằng `.heic`), mở `/tools/image-compressor` và `/tools/screenshot` bằng Chrome, thả ảnh vào. Ảnh hiện ra trong khoảng một giây, đúng chiều, đúng màu. Thử thêm bằng Edge: nếu không mở được thì trang phải nói rõ là nên dùng Chrome hoặc Safari.
+26. (*) **Ảnh HEIC, thử trên máy tính hoặc máy Android:** gửi một ảnh chụp bằng iPhone sang đó dưới dạng file (tên kết thúc bằng `.heic`), mở `/tools/image-compressor` và `/tools/screenshot` bằng Chrome, thả ảnh vào. Ảnh hiện ra trong khoảng một giây, đúng chiều, đúng màu. Thử thêm bằng Edge: nếu không mở được thì trang phải nói rõ là nên dùng Chrome hoặc Safari. Ảnh có màu rực (hoa đỏ, đèn neon) trên Mac hoặc màn hình tốt: kéo thanh so sánh, màu hai bên phải như nhau.
 
 ## Kết quả
 

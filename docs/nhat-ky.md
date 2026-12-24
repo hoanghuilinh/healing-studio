@@ -4,9 +4,17 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Image compressor giữ màu mạnh của ảnh điện thoại, bỏ hồ sơ màu thừa** (24/12). Mã ở `src/tools/image-compressor/profile.ts` (đọc hồ sơ màu ICC) và `strong.ts` (mở ảnh trong worker).
+- *Vì sao:* iPhone, Mac và nhiều máy Android lưu ảnh theo Display P3, có những màu đỏ, cam, xanh lá mạnh hơn sRGB. Khi ảnh đổi loại file hoặc thu nhỏ, nó đi qua canvas, mà canvas chỉ có sRGB: màu mạnh bị cắt. Đo trên một ảnh hoa (LittleCMS, đọc như một phần mềm có quản lý màu): 2% điểm ảnh mạnh nhất lệch ΔE 20, nhìn là thấy. Giờ còn 1,5, và file không to thêm (49.931 so với 49.942 byte).
+- *Cách làm:* lấy hồ sơ màu ra khỏi byte của file trước khi trình duyệt mở, thế là các con số giữ nguyên; nén như thường; ghi lại đúng hồ sơ đó vào file mới (JPG `APP2`, PNG `iCCP`, WebP `ICCP`). Chỉ làm vậy khi ảnh thật sự có màu ngoài sRGB (xem bản thu nhỏ 256 px: hơn 0,05% điểm ảnh vượt quá 5 trên thang 255). Ảnh khác vẫn đổi sang sRGB như trước: nhỏ hơn, và đúng cả trong phần mềm không đọc hồ sơ màu. Trong 22 ảnh thật mang hồ sơ màu rộng ở phiên này, chỉ 3 ảnh có màu mạnh.
+- *Hồ sơ sRGB thì bỏ:* Photoshop, GIMP và nhiều máy ảnh gắn hồ sơ sRGB 0,6 đến 9 KB vào mỗi file, mà ảnh không có hồ sơ vốn được hiểu là sRGB. `ordinary` thử 125 màu: lệch dưới 1 trên 255 thì là sRGB. Đúng với mọi biến thể gặp trong 83.000 ảnh ở đây (HP 3.144 byte, GIMP 672, Apple, Google 456). Chọn giữ thông tin của file (`keep`) thì giữ cả hồ sơ này.
+- *Màu nền sau logo* trong suốt khi ra JPG: màu người dùng chọn là sRGB, nên đổi sang con số của hồ sơ (`means.numbers`).
+- *Sửa kèm:* bật giữ thông tin của file và chọn "Up to a file size" thì phần thông tin được cộng vào sau khi ảnh đã vừa cỡ, nên file vượt quá (test: 19,1 KB khi xin 12 KB). Giờ trừ trước (`roomFor`).
+- *Để nguyên:* hồ sơ dạng bảng (CMYK, máy in), ảnh xám, AVIF ghi màu bằng số (`nclx`) thay vì bằng hồ sơ.
+
 **Ảnh HEIC của iPhone mở được ở mọi công cụ** (24/12). Mã ở `src/lib/heic/`, gọi từ `loadImageFile` (`src/lib/upload.ts`) và từ worker của Image compressor.
 - *Vì sao:* iPhone chụp HEIC, và ảnh gửi sang máy tính vẫn là HEIC. Trước đó chỉ Safari mở được, Chrome thì công cụ nào cũng báo lỗi. Các trang đổi HEIC trên mạng hoặc gửi ảnh lên máy chủ, hoặc tải một thư viện WebAssembly hơn 1 MB (CSP ở đây không cho). Tự viết bộ giải mã HEVC thì vừa nặng vừa vướng bằng sáng chế.
-- *Cách làm:* file HEIC là một cái hộp đựng nhiều ô HEVC, ảnh iPhone 12 MP là 48 ô 512 × 512. `read.ts` đọc hộp; bộ giải mã phim có sẵn của máy (WebCodecs, `VideoDecoder`) mở từng ô như một khung phim; `png.ts` ghép lại, xoay, lật, cắt, đổi ra màu và viết một file PNG kèm bộ màu của ảnh (Display P3). Tất cả trong worker, mã khoảng 10 KB và chỉ tải khi gặp ảnh HEIC mà trình duyệt không tự mở được. Ảnh 12 MP mất khoảng nửa giây.
+- *Cách làm:* file HEIC là một cái hộp đựng nhiều ô HEVC, ảnh iPhone 12 MP là 48 ô 512 × 512. `read.ts` đọc hộp; bộ giải mã phim có sẵn của máy (WebCodecs, `VideoDecoder`) mở từng ô như một khung phim; `png.ts` ghép lại, xoay, lật, cắt, đổi ra màu và viết một file PNG kèm bộ màu của ảnh (Display P3). Tất cả trong worker, mã 13 KB (6 KB khi nén) và chỉ tải khi gặp ảnh HEIC mà trình duyệt không tự mở được. Ảnh 12 MP mất khoảng nửa giây.
 - *Ai mở được* (webcodecsfundamentals.org, 7,65 triệu phiên thật): Chrome 84% máy Windows, 97% Mac, gần hết Android; Edge 98% Mac nhưng 57% Windows (cần HEVC Video Extensions của Microsoft Store); Safari tự mở; Firefox không có. Không mở được thì công cụ nói rõ vì sao và nên làm gì.
 - *iPhone báo ảnh là "Main Still Picture"* (profile 3), có máy chỉ nhận phim (profile 1). Hai loại giống hệt nhau về cách giải mã, nên khi máy từ chối thì `asFilm` đổi con số đó rồi thử lại: ra đúng từng điểm ảnh như cũ.
 - *Khung hình mỗi máy đưa ra một kiểu:* ba mặt phẳng, hai mặt phẳng (NV12), 10 bit, 4:2:2, 4:4:4, hoặc không cho chép mà chỉ cho vẽ. Test dựng lại từng kiểu bằng một `VideoDecoder` giả đặt trước mã của worker.
@@ -440,6 +448,13 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #36 (đã deploy 21/12; Lighthouse `/` Perf 90, `/gradients` và `/gradients/aurora-gradient` 100 cả bốn):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 
 ## Lỗi đã gặp và cách làm rút ra
+
+**Màu của ảnh trong ba trình duyệt** (24/12), khi làm phần Display P3:
+- `createImageBitmap(file, { colorSpaceConversion: 'none' })` để nguyên con số trong Chromium và Firefox, nhưng WebKit trên Linux vẫn đổi PNG và JPG. Cách chạy ở mọi nơi: bỏ hồ sơ màu khỏi byte rồi mới mở. PNG thì bỏ cả `gAMA`, `cHRM`, `sRGB`, vì không còn hồ sơ là chúng có hiệu lực.
+- Firefox của Playwright tắt quản lý màu (`gfx.color_management.mode` là 0), khác Firefox thật. `playwright.config.ts` bật lại thành 2.
+- Firefox nhận loại file của một `Blob` chỉ từ mảnh đầu tiên. JPG ghép từ nhiều mảnh mà mảnh đầu dài 2 byte thì báo "could not be decoded": ghép thành một mảng trước (`joined`).
+- `DataView.getInt32(NaN)` đọc ở vị trí 0 chứ không báo lỗi, nên hồ sơ thiếu một mục vẫn cho ra số. Phải tự kiểm tra mục đó có hay không.
+- Viết lại một file cụt đuôi (bỏ hồ sơ màu khỏi WebP) làm nó trông như lành lặn, và cảnh báo "its end is missing" biến mất. Kiểm tra `breaksOff` trước khi sửa byte.
 
 **Đọc khung hình của bộ giải mã phim** (24/12), khi làm phần HEIC:
 - WebKit trên Linux chép sai hàng (`VideoFrame.copyTo`) với những bề rộng như 64, 1026, 1200: có hàng toàn số 0 xen giữa. Bề rộng 128 và 512 thì đúng, nên ô mẫu trong test rộng 128. Ảnh thật của điện thoại là ô 512.
