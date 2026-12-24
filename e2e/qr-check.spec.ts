@@ -114,15 +114,15 @@ test('qr check: photos of a good code say nothing bad about it, and what is only
 });
 
 test('qr check: each limit does what the page says about it', () => {
-  const free = { squares: 4, cut: false, dark: false, bent: false }, fine: Omit<Facts, 'corners'> = { each: 10, drawn: true, sharp: 1, even: 1, ground: 1, ink: 0.1, colors: ['#FFFFFF', '#1A1A1A'], clear: false, room: [free, free, free, free], turn: 0, mirrored: false, off: [], marks: { round: false, hidden: false, ink: 0.1 }, fill: 1 };
+  const free = { squares: 4, cut: false, dark: false, bent: false }, fine: Omit<Facts, 'corners'> = { each: 10, drawn: true, sharp: 1, even: 1, ground: 1, ink: 0.1, colors: ['#FFFFFF', '#1A1A1A'], clear: false, room: [free, free, free, free], turn: 0, mirrored: false, off: [], marks: { round: false, ink: 0.1, hidden: [] }, fill: 1 };
   const of = (more: Partial<typeof fine>, { size = CODE.size, wrong = 0, used = 0, text = 'Hello' } = {}) => checkOf({ ...fine, ...more }, { size, dark: new Uint8Array(size * size), level: 'M' }, { wrong, used, inverted: false }, meaningOf(text)), room = (one: Partial<typeof free>) => ({ room: [free, { ...free, ...one }, free, free] as Facts['room'] });
   const cases: [string, Check, string, Check['grade'] | null][] = [
-    ['40 apart', of({ ink: 0.6 }), 'colors', 0], ['39 apart', of({ ink: 0.61 }), 'colors', 1], ['26 apart', of({ ink: 0.74 }), 'colors', 1], ['25 apart', of({ ink: 0.75 }), 'colors', 2], ['pale marks', of({ marks: { round: false, hidden: false, ink: 0.8 } }), 'colors', 2],
+    ['40 apart', of({ ink: 0.6 }), 'colors', 0], ['39 apart', of({ ink: 0.61 }), 'colors', 1], ['26 apart', of({ ink: 0.74 }), 'colors', 1], ['25 apart', of({ ink: 0.75 }), 'colors', 2], ['pale marks', of({ marks: { round: false, ink: 0.8, hidden: [] } }), 'colors', 2],
     ['a ground of 60', of({ ground: 0.6 }), 'colors', 0], ['a ground of 59', of({ ground: 0.59 }), 'colors', 1], ['a ground of 45', of({ ground: 0.45, ink: 0 }), 'colors', 1], ['a ground of 44', of({ ground: 0.44, ink: 0 }), 'colors', 2],
     ['2 squares', of(room({ squares: 2, dark: true })), 'room', 0], ['1 square', of(room({ squares: 1, dark: true })), 'room', 1], ['none, something light', of(room({ squares: 0 })), 'room', 1], ['none, something dark', of(room({ squares: 0, dark: true })), 'room', 2],
     ['cut in a photo', of({ ...room({ squares: 1, cut: true }), drawn: false }), 'room', null], ['bent there', of(room({ squares: 0, dark: true, bent: true })), 'room', 0], ['bent all around', of({ drawn: false, room: Array(4).fill({ ...free, bent: true }) as Facts['room'] }), 'room', null],
     ['half of the repair', of({ off: [300, 301] }, { wrong: 5, used: 0.5 }), 'repair', 0], ['more than half', of({ off: [300, 301] }, { wrong: 6, used: 0.51 }), 'repair', 1], ['nearly all of it', of({ off: [300, 301] }, { wrong: 9, used: 0.91 }), 'repair', 2],
-    ['round marks', of({ marks: { round: true, hidden: false, ink: 0.1 } }), 'marks', 1], ['a hidden mark', of({ marks: { round: false, hidden: true, ink: 0.1 } }), 'marks', 2],
+    ['round marks', of({ marks: { round: true, ink: 0.1, hidden: [] } }), 'marks', 1], ['a hidden mark', of({ marks: { round: false, ink: 0.1, hidden: [{ at: [-0.7, 0.7], off: [0, 1, 2, 3, 4] }] } }), 'marks', 2], ['a corner of one', of({ marks: { round: false, ink: 0.1, hidden: [{ at: [0.1, -1], off: [0, 1], corner: true }] } }), 'marks', 1],
     ['73 squares', of({}, { size: 73 }), 'squares', 0], ['77 squares', of({}, { size: 77 }), 'squares', 1], ['small dots', of({ fill: 0.44 }), 'squares', 1], ['dots', of({ fill: 0.6 }), 'squares', 0],
   ];
   for (const [what, c, id, grade] of cases) {
@@ -217,7 +217,7 @@ test('qr checker: says of a picture that is chosen, dropped or pasted how easy i
   await expect(codes(page).getByRole('heading')).toHaveText([/^Code 1: /, /^Code 2: /]);
   await choose(page, { name: 'wall.png', mimeType: 'image/png', buffer: png(photo({ size: 21, dark: new Uint8Array(441) })) });
   await expect(status(page)).toHaveText('No QR code found in this picture');
-  await expect(scanner(page).getByText('other scanners will hardly read it either: something covers a part of a corner square')).toBeVisible();
+  await expect(scanner(page).getByText('others will hardly read it either: too much of it is hidden')).toBeVisible();
   expect(sent).toEqual([]);
   expect(errors).toEqual([]);
   expect(refused).toEqual([]);

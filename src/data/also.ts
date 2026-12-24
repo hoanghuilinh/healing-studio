@@ -205,6 +205,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'qr-code-checker': to('onImage', 'finder', 'poster'),
     'qr-code-to-vector': to('svgWave', 'businessCard', 'squareGrid'),
     'qr-code-error-correction': to('paper', 'onImage', 'dots'),
+    'damaged-qr-code': to('paper', 'imagePalette', 'poster'),
   },
   shimmer: {
     'skeleton-loading': to('ring', 'cardShadow', 'easeOut'),

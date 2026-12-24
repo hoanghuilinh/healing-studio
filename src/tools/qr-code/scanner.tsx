@@ -3,6 +3,7 @@
 // The pages that read codes: from a picture, or in front of the camera. What a code does is said before anything of it is opened, or how well
 // others will read it. Reading is code of its own (scan.ts), and so is the camera: each comes when it is first asked for.
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { createContext, use, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { Icon } from '@/components/icon';
 import { card } from '@/components/maker';
@@ -24,11 +25,15 @@ export interface Shown {
   found: Scanned[] | null;
   /** The one that is there at the start. */
   sample?: boolean;
+  /** What somebody chose, or what the camera saw. */
+  file?: Blob;
 }
-/** What a page does with the codes: `says` stands under its sample, `code` shows one. `want`: what else to find out about them. `itself`: a single one shows itself, and needs no picture above it. `withCamera`: only where the rules of the site allow it (next.config.ts). */
-interface Job { says: string; code: ComponentType<{ code: Scanned; number?: number }>; want?: Want; itself?: boolean; withCamera?: boolean }
+/** What a page does with the codes: `says` stands under its sample, `code` shows one. `want`: what else to find out about them. `itself`: a single one shows itself, and needs no picture above it. `withCamera`: only where the rules of the site allow it (next.config.ts). `lost`: one more thing to say when no code is found. `ways`: other pages about codes that can go on with the same picture. */
+interface Job { says: string; code: ComponentType<{ code: Scanned; number?: number }>; want?: Want; itself?: boolean; withCamera?: boolean; lost?: ReactNode; ways?: { slug: string; words: string }[] }
 interface Scanning extends Job { shown: Shown; camera: boolean; failed: string; choose: () => void; openCamera: () => void; closeCamera: (why?: string) => void; show: (next: Shown) => void; stageRef: RefObject<HTMLElement | null> }
 const Scan = createContext<Scanning | null>(null);
+/** A picture on its way to another of these pages. It stays in the memory of this tab. */
+let passed: Blob | null = null;
 
 /** Around the page: the buttons stand beside its title, the picture next to them. */
 export function ScanPage({ sample, children, ...job }: Job & { sample: Shown; children: ReactNode }) {
@@ -45,15 +50,15 @@ export function ScanPage({ sample, children, ...job }: Job & { sample: Shown; ch
     const { top } = stageRef.current!.getBoundingClientRect();
     if (top < 0 || top > innerHeight / 3) stageRef.current!.scrollIntoView();
   }, [shown, camera]);
-  const take = useCallback(async (file: File) => {
+  const take = useCallback(async (file: Blob) => {
     const mine = ++turn.current;
     try {
-      const [{ loadImageFile }, { pixelsOf, scan }] = await Promise.all([import('@/lib/upload'), import('./scan')]), { image, url, width, height } = await loadImageFile(file);
+      const [{ loadImageFile }, { pixelsOf, scan }] = await Promise.all([import('@/lib/upload'), import('./scan')]), { image, url, width, height } = await loadImageFile(file instanceof File ? file : new File([file], 'code', { type: file.type }));
       if (mine !== turn.current) { URL.revokeObjectURL(url); return; }
       // Most pictures are read at once. One that takes longer is shown meanwhile.
-      const soon = setTimeout(() => { if (mine === turn.current) show({ src: url, width, height, found: null }); }, 200);
+      const soon = setTimeout(() => { if (mine === turn.current) show({ file, src: url, width, height, found: null }); }, 200);
       const found = await scan(pixelsOf(image, width, height), { want }).finally(() => clearTimeout(soon));
-      if (mine === turn.current) show({ src: url, width, height, found });
+      if (mine === turn.current) show({ file, src: url, width, height, found });
     } catch (e) {
       if (mine !== turn.current) return;
       setCamera(false);
@@ -61,6 +66,11 @@ export function ScanPage({ sample, children, ...job }: Job & { sample: Shown; ch
     }
   }, [show, want]);
   useImageDrop(take);
+  useEffect(() => {
+    const file = passed;
+    passed = null;
+    if (file) queueMicrotask(() => void take(file));
+  }, [take]);
   const startCamera = useCallback(() => {
     turn.current++;
     setFailed('');
@@ -97,7 +107,7 @@ export function ScanButtons({ className }: { className: string }) {
 const many = (n: number) => (n ? `${n} QR code${n > 1 ? 's' : ''} in this picture` : 'No QR code found in this picture');
 
 export function Scanner() {
-  const { shown, camera, failed, choose, closeCamera, show, stageRef, says, code: Code, want, itself } = use(Scan)!, { src, width, height, found, sample } = shown;
+  const { shown, camera, failed, choose, closeCamera, show, stageRef, says, code: Code, itself, lost, ways } = use(Scan)!, { src, width, height, found, sample, file } = shown;
   return (
     <section ref={stageRef} aria-label="Scanner" className={`scroll-mt-4 ${card}`}>
       {camera ? <Camera onFound={show} onEnd={closeCamera} /> : !(itself && found?.length === 1) && <Picture shown={shown} key={src} ratio={width / height} />}
@@ -109,16 +119,17 @@ export function Scanner() {
         <>
           <h2 id="codes" className="sr-only">Codes in the picture</h2>
           <ol className="flex flex-col gap-3" aria-labelledby="codes">{found.map((code, i) => <Code key={`${src}-${i}`} code={code} number={found.length > 1 ? i + 1 : undefined} />)}</ol>
+          {file && ways && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span className="mr-1">Go on with this picture</span>{ways.map(({ slug, words }) => <Link key={slug} href={`/tools/qr-code/${slug}`} className={btn} onNavigate={() => { passed = file; }}>{words}</Link>)}</p>}
         </>
       )}
       {!camera && !failed && found && !found.length && (
         <div className="flex flex-col items-start gap-3 text-sm">
           <ul className="flex list-disc flex-col gap-1.5 pl-5 leading-relaxed text-muted-foreground">
-            <li>All three corner squares have to be in the picture, whole.</li>
+            <li>At least two of its three corner squares have to be in the picture, whole.</li>
             <li>Cut the picture so that the code fills most of it, or go closer.</li>
             <li>Tilt it a little when it shines. Behind foil and glass a lamp hides many squares.</li>
             <li>It has to be a QR code. Bars, Data Matrix, Aztec and Micro QR codes are not read here.</li>
-            {want === 'check' && <li>If all of this is as it should be, other scanners will hardly read it either: something covers a part of a corner square, too much of the rest is hidden, or its colors are too much alike.</li>}
+            {lost && <li>{lost}</li>}
           </ul>
           <button type="button" className={btn} onClick={choose}><Icon name="image" />Another picture</button>
         </div>

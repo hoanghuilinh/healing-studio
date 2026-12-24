@@ -56,17 +56,20 @@ function what(off: number[], size: number, drawn: boolean): string {
   return off.length > 3 && middle > off.length * 0.6 ? 'What lies in the middle' : drawn ? 'What hides its squares' : 'What cannot be made out in this picture';
 }
 const REPAIRS = { L: 7, M: 15, Q: 25, H: 30 };
+/** Where something is, seen from the middle of the code. */
+const where = ([x, y]: [number, number]) => { const high = Math.abs(y) > 0.4 && (y < 0 ? 'top' : 'bottom'), side = Math.abs(x) > 0.4 && (x < 0 ? 'left' : 'right'); return `${high ? 'at' : 'on'} the ${[high, side].filter(Boolean).join(' ')}`; };
 
 export function checkOf(facts: Measured, { size, dark, level }: Pick<Code, 'size' | 'dark' | 'level'>, { wrong, used, inverted }: { wrong: number; used: number; inverted: boolean }, meaning: Pick<Meaning, 'href' | 'notes' | 'rows'>, least?: number): Check {
   // Squares that say nothing about its words do not count.
-  const { marks, fill, each, sharp, even, drawn, room, turn, mirrored } = facts, off = wrong ? facts.off : [], lost = new Set(off), wide = (metres: number) => sayWide(printed({ code: { size } }, { margin: 4 }, metres)), site = meaning.href && meaning.rows.find((r) => r.strong)?.value;
+  const { marks, fill, each, sharp, even, drawn, room, turn, mirrored } = facts, off = wrong ? facts.off : [], lost = new Set([...off, ...marks.hidden.flatMap((m) => m.off)]), wide = (metres: number) => sayWide(printed({ code: { size } }, { margin: 4 }, metres)), gone = marks.hidden.find((m) => !m.corner), site = meaning.href && meaning.rows.find((r) => r.strong)?.value;
   const points: Point[] = [
     { id: 'colors', title: 'Colors', ...colors(facts, inverted) },
     { id: 'room', title: 'Room around it', ...around(room, drawn) },
     { id: 'repair', title: 'Logo and damage', ...(wrong
       ? { grade: used > 0.9 ? 2 : used > SAFE ? 1 : 0, says: `${what(off, size, drawn)} takes ${of(used)} of 100 of what the code can repair. ${used > SAFE ? (drawn ? 'A little dirt on top, and it is gone.' : 'When it is only a lamp or a shadow, take another picture.') : `Up to ${of(SAFE)} it stays as easy to read.`}` }
       : { grade: 0, says: `Nothing hides its squares. All that it can repair, about ${REPAIRS[level]} of 100, is left for dirt and scratches.` }) },
-    { id: 'marks', title: 'Corner marks', ...(marks.hidden ? { grade: 2, says: 'One of the three is partly hidden. Scanners look for all of them, and most give up without one.' }
+    { id: 'marks', title: 'Corner marks', ...(gone ? { grade: 2, says: `The one ${where(gone.at)} is hidden, or a part of it. Scanners look for all three, and most give up without one.` }
+      : marks.hidden.length ? { grade: 1, says: `The one ${where(marks.hidden[0].at)} has lost a corner. Then about half of the scanners no longer find the code.` }
       : marks.round ? { grade: 1, says: 'Three of the six scanners we tried often miss corner marks of this shape. Rounded squares are fine.' } : { grade: 0, says: 'Three squares, as every scanner looks for them.' }) },
     { id: 'squares', title: 'Squares', ...(size > 73 ? { grade: 1, says: `${size} across, which is a lot of text. Shorten it, or print it large: at least ${wide(0.4)} wide on a table.` }
       // Measured in a picture it comes out a little more or less.

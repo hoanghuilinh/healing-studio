@@ -39,8 +39,8 @@ export interface Facts {
   mirrored: boolean;
   /** Squares that were seen as something else than they are, by their numbers row by row. Those of the three marks are not among them. */
   off: number[];
-  /** Its three corner marks: `round` when they are far from square, `hidden` when something lies on one. `ink`: the palest of them, like the one above. */
-  marks: { round: boolean; hidden: boolean; ink: number };
+  /** Its three corner marks: `round` when they are far from square. `ink`: the palest of them, like the one above. `hidden`: those that something lies on, or only on a `corner` of them; where they are in the picture, seen from its middle; and their squares that look like something else. */
+  marks: { round: boolean; ink: number; hidden: { at: Point; off: number[]; corner?: true }[] };
   /** How much of a dark square is filled, when that can be seen. */
   fill?: number;
 }
@@ -91,12 +91,13 @@ function closer(light: (x: number, y: number) => number, corners: Point[], size:
 }
 
 /** `code`: the code as it is meant to be, of the same words. */
-export function factsOf({ data, width, height }: Pixels, { corners, inverted, mirrored, seen }: Read, { size, dark }: Pick<Code, 'size' | 'dark'>): Facts {
+export function factsOf({ data, width, height }: Pixels, { corners, inverted, mirrored, gone, seen }: Read, { size, dark }: Pick<Code, 'size' | 'dark'>): Facts {
   const long = ([ax, ay]: Point, [bx, by]: Point) => Math.hypot(bx - ax, by - ay) / size, one = ([a, b, c, d]: Point[]) => Math.min(long(a, b) + long(d, c), long(a, d) + long(b, c)) / 2, under = inverted ? 0 : 255;
   const map = closer((x, y) => {
     const i = (Math.min(height - 1, Math.max(0, y | 0)) * width + Math.min(width - 1, Math.max(0, x | 0))) * 4, a = data[i + 3] / 255, v = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) * a + under * (1 - a);
     return inverted ? -v : v;
   }, corners, size, (k) => (seen[k] === dark[k] ? dark[k] : null), one(corners)), lies: Facts['corners'] = [put(map, 0, 0), put(map, size, 0), put(map, size, size), put(map, 0, size)], each = one(lies);
+  const short = (v: number) => Math.round(v * 1000) / 1000;
   /** The color at a place, on white where nothing is. Null outside the picture. */
   const at = (u: number, v: number): Color | null => {
     const [x, y] = put(map, u, v);
@@ -130,15 +131,30 @@ export function factsOf({ data, width, height }: Pixels, { corners, inverted, mi
   const inkOf = (k: number) => { if (drawn) return luma(colors[k]!); let sum = 0, many = 0; nearby(k, 3, (i) => { if (!dark[i] && colors[i]) { sum += luma(colors[i]!); many++; } }); return many ? ground * Math.min(1, (luma(colors[k]!) * many) / Math.max(0.01, sum)) : 0; };
   const ink = share(darks.map(inkOf), inverted ? 0.1 : drawn ? 0.9 : 0.8);
 
-  const marks = [[0, 0], [size - 7, 0], [0, size - 7]].map(([x, y]) => {
+  const marks = [[0, 0], [size - 7, 0], [0, size - 7]].map(([x, y], which) => {
     const light = (a: number, b: number) => { const c = at(x + a, y + b); return c ? luma(c) : 1; }, all = (list: Point[]) => list.map(([a, b]) => light(a + 0.5, b + 0.5)), side = [2, 3, 4], round4 = (r: number): Point[] => side.flatMap((a): Point[] => [[a, r], [a, 6 - r], [r, a], [6 - r, a]]);
     const core = side.flatMap((a) => side.map((b): Point => [a, b])), dot = share(all(core), 0.5), ring = share(all(round4(1)), 0.5), half = (dot + ring) / 2, same = (v: number) => (v < half) === (dot < half);
-    // Under a shadow a light one is as dark as a dark one beside it, and the reader still knows.
-    const off = (list: Point[], light: boolean) => all(list).filter((v, i) => { const [a, b] = list[i], k = (y + b) * size + x + a; return same(v) === light && seen[k] !== dark[k]; }).length;
+    // What the reader took for something else. Where a shadow ends it is wrong as well, but there a square is still lighter or darker than those around it.
+    const lost = Array.from({ length: 49 }, (_, i): Point => [i % 7, Math.floor(i / 7)]).filter(([a, b]) => {
+      const kind = dark[(y + b) * size + x + a], near: Point[] = [];
+      if (seen[(y + b) * size + x + a] === kind) return false;
+      for (let q = Math.max(0, b - 1); q <= Math.min(6, b + 1); q++) for (let p = Math.max(0, a - 1); p <= Math.min(6, a + 1); p++) if (dark[(y + q) * size + x + p] !== kind) near.push([p, q]);
+      const own = light(a + 0.5, b + 0.5), others = all(near).reduce((sum, v) => sum + v, 0) / near.length, [more, less] = (kind === 1) !== inverted ? [others, own] : [own, others];
+      return more - less < more * 0.4 * (Math.abs(paper - pen) / Math.max(paper, pen));
+    });
+    // The corners of the ring are drawn in many ways, so it is the rest that tells whether something lies on it.
+    const wrong = lost.filter(([a, b]) => Math.min(a, 6 - a) > 1 || Math.min(b, 6 - b) > 1).length;
     // A little in from the edge and beside each corner: dark there when it is square or rounded, not when it is a circle or a leaf.
     const cut = [[1.2, 0.3], [5.8, 0.3], [1.2, 6.7], [5.8, 6.7]].filter(([a, b]) => !same((light(a, b) + light(a < 3 ? b : 7 - b, a < 3 === b < 3 ? a : 7 - a)) / 2)).length;
-    return { cut, wrong: off([...core, ...round4(0)], false) + off(round4(1), true), ink: Math.max(...side.map((b) => inkOf((y + b) * size + x + 3))) };
+    const [px, py] = put(map, x + 3.5, y + 3.5), [cx, cy] = put(map, size / 2, size / 2), far = Math.hypot(px - cx, py - cy);
+    return {
+      cut, ink: Math.max(...side.map((b) => inkOf((y + b) * size + x + 3))), hidden: wrong > 4 || (gone === which && wrong > 2),
+      at: [short((px - cx) / far), short((py - cy) / far)] as Point, off: lost.map(([a, b]) => (y + b) * size + x + a),
+    };
   });
+
+  // What lies on one says nothing about how it was drawn. And when only one of them has lost a corner, it was not drawn that way.
+  const whole = marks.filter((m) => !m.hidden), torn = whole.filter((m) => m.off.length > 1 && marks.every((o) => o === m || o.hidden || !o.off.length));
 
   // From each side outward, until as much as one square of its edge meets something dark, or the picture ends. What is dark there, the squares of that edge tell.
   const between = (k: number) => { const near = [0, 0], many = [0, 0]; nearby(k, 3, (i) => { if (colors[i] && seen[i] === dark[i]) { near[dark[i]] += luma(colors[i]!); many[dark[i]]++; } }); return many[0] && many[1] ? (near[0] / many[0] + near[1] / many[1]) / 2 : (paper + pen) / 2; }, FINE = 4;
@@ -170,11 +186,10 @@ export function factsOf({ data, width, height }: Pixels, { corners, inverted, mi
     const n = Math.round(each), cells = those(1, 0).filter((k) => !ofMark(k)).slice(0, 300).map((k) => mean(Array.from({ length: n * n }, (_, i) => [(k % size) + ((i % n) + 0.5) / n, Math.floor(k / size) + (Math.floor(i / n) + 0.5) / n]))).filter((c) => c !== null);
     if (cells.length) fill = cells.reduce((sum, c) => sum + (paper - luma(c)) / (paper - pen), 0) / cells.length;
   }
-  const short = (v: number) => Math.round(v * 1000) / 1000;
   return {
     corners: lies.map(([x, y]) => [short(x), short(y)]) as Facts['corners'],
     each: short(each), drawn, sharp: short(Math.min(1, share(alone, 0.5) || 1)), even: short(Math.min(1, share(of(lights), 0.1) / Math.max(0.01, share(of(lights), 0.9)))), ground: short(ground), ink: short(ink), colors: [hex(usual), hex(middle(darks.map((k) => colors[k]!)))],
     clear: share(lights.map((k) => colors[k]![3]), 0.5) < 0.1, room, turn, mirrored, off,
-    marks: { round: marks.reduce((sum, m) => sum + m.cut, 0) > 4, hidden: marks.some((m) => m.wrong > 4), ink: short(Math.max(...marks.map((m) => m.ink))) }, ...(fill !== undefined && { fill: short(fill) }),
+    marks: { round: whole.reduce((sum, m) => sum + m.cut, 0) > 4, ink: short(Math.max(...(whole.length ? whole : marks).map((m) => m.ink))), hidden: marks.filter((m) => m.hidden || torn.includes(m)).map((m) => ({ at: m.at, off: m.off, ...(!m.hidden && { corner: true as const }) })) }, ...(fill !== undefined && { fill: short(fill) }),
   };
 }

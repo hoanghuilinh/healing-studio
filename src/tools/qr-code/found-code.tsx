@@ -1,7 +1,7 @@
 'use client';
 
 // One code that was read: what it does, what stands in it, what to look at first, and what to do with it.
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icon';
 import { passText } from '@/lib/pass-text';
 import { toCode } from '@/lib/share';
@@ -13,11 +13,13 @@ import { DEFAULTS } from './settings';
 const inParts = (value: string) => value.split(/(?<=[/.?&@])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>);
 const small = `inline-grid size-7 flex-none place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${focusRing}`;
 
-export function FoundCode({ code: { text, meaning: { name, says, rows, notes, href, again }, size, level, wrong, repairs, inverted, part, least }, number }: { code: Scanned; number?: number }) {
+/** `top` stands above what it says, and tells how it was found. `instead`: below that, in place of the way to make it again. */
+export function FoundCode({ code: { text, meaning: { name, says, rows, notes, href, again }, size, level, wrong, repairs, inverted, gone, part, least }, number, top, instead }: { code: Scanned; number?: number; top?: ReactNode; instead?: ReactNode }) {
   const [open, setOpen] = useState(false), [told, setTold] = useState<{ of: string; says: string } | null>(null);
   const copy = (what: string, value: string) => navigator.clipboard.writeText(value).then(() => setTold({ of: what, says: `${what} copied` }), () => setTold({ of: '', says: 'Copy failed. Your browser blocked the clipboard.' }));
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-xl border border-border p-3 sm:p-4">
+    <li className={`@container flex min-w-0 flex-col gap-3 ${top && !number ? '' : 'rounded-xl border border-border p-3 sm:p-4'}`}>
+      {top}
       <div className="flex min-w-0 items-start gap-2.5">
         {number && <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-[#2F5BFF] text-xs font-semibold text-white forced-color-adjust-none">{number}</span>}
         <div className="flex min-w-0 flex-col">
@@ -44,11 +46,13 @@ export function FoundCode({ code: { text, meaning: { name, says, rows, notes, hr
       <div className="flex flex-wrap items-center gap-2">
         {href && <a className={btn} href={href} target="_blank" rel="noopener noreferrer nofollow"><Icon name="link" />Open link</a>}
         <button type="button" className={btn} onClick={() => copy('All of it', text)}><Icon name="copy" />Copy all</button>
-        {again && <a className={btn} href={`/tools/qr-code#s=${toCode({ ...DEFAULTS, ...again.words })}`} onClick={() => { if (again.password) passText(`wifi:${again.password}`); }}><Icon name="magic-wand" />Make it again</a>}
+        {again && !instead && <a className={btn} href={`/tools/qr-code#s=${toCode({ ...DEFAULTS, ...again.words })}`} onClick={() => { if (again.password) passText(`wifi:${again.password}`); }}><Icon name="magic-wand" />Make it again</a>}
         <span role="status" className="text-xs text-muted-foreground empty:hidden">{told?.says}</span>
       </div>
+      {instead}
       <p className="text-xs leading-relaxed text-muted-foreground">
-        {`${size} × ${size} squares, repair level ${level}. ${wrong ? `${wrong} of its pieces had to be repaired; it can repair ${repairs}.` : 'Nothing had to be repaired.'}`}
+        {`${size} × ${size} squares, repair level ${level}. ${!wrong ? 'Nothing had to be repaired.' : wrong > repairs ? `${wrong} of its pieces are gone. It can repair ${repairs}, and up to twice as many when it is plain which ones are gone.` : `${wrong} of its pieces had to be repaired; it can repair ${repairs}.`}`}
+        {gone !== undefined && !top && ' One of its corner squares could not be made out, and most other scanners give up then.'}
         {part && ` It is part ${part.at} of ${part.of}: the text goes on in the others.`}
         {inverted && ' Its squares are light on dark, which half of the scanners we tried do not read.'}
         {least && ` Made here, the same text takes ${least} × ${least}: larger squares, which are read from further away.`}

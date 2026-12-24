@@ -47,7 +47,7 @@ test('qr scanner: takes a picture that is chosen, dropped or pasted, and says wh
   await choose(page, empty);
   await expect(status(page)).toHaveText('No QR code found in this picture');
   await expect(codes(page)).toHaveCount(0);
-  await expect(scanner(page).getByText('All three corner squares have to be in the picture, whole.')).toBeVisible();
+  await expect(scanner(page).getByText('At least two of its three corner squares have to be in the picture, whole.')).toBeVisible();
   await choose(page, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('no picture') });
   await expect(status(page)).toHaveText('Use a PNG, JPG, WebP, AVIF, GIF or SVG file');
   // The last one counts, whichever is read first.
