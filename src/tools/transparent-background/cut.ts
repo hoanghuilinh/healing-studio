@@ -116,10 +116,10 @@ function wrapOf(top: number, first: Int32Array, last: Int32Array): Wrap {
   return { top, from, to, size: Math.max(1, Math.abs(size)) };
 }
 
-/** How much of the background shows through a color at most, and the color that is left: for a shadow, or what fades out. It begins where the background ends, `from` away from its color. */
+/** How much of the background shows through a color at most, and the color that is left: for a shadow, or what fades out. It begins softly where the background ends, `from` away from its color. */
 function through(d: Bytes, o: number, B: Color, from: number, out: Bytes) {
   let a = 0;
-  for (let k = 0; k < 3; k++) { const c = d[o + k], b = B[k], room = (c < b ? b : 255 - b) - from, t = room > 0 ? (Math.abs(c - b) - from) / room : 0; if (t > a) a = t; }
+  for (let k = 0; k < 3; k++) { const c = d[o + k], b = B[k], off = Math.abs(c - b), room = c < b ? b : 255 - b, t = off > from && room > 0 ? (off - from * clamp((4 * from - off) / (3 * from), 0, 1)) / room : 0; if (t > a) a = t; }
   out[o + 3] = Math.round(a * 255);
   if (a) for (let k = 0; k < 3; k++) out[o + k] = (d[o + k] - B[k] * (1 - a)) / a;
 }
@@ -382,6 +382,12 @@ export function cut(picture: Picture, wish: Wish): Cut {
   const goes = new Uint8Array(n), out = new Uint8ClampedArray(d);
   for (let i = 0; i < n; i++) goes[i] = +(label[i] ? areas[label[i] - 1].away : is[i] === GROUND || is[i] === SOFT);
   const stays = (i: number) => label[i] > 0 && !goes[i];
+  // A shadow does not end where the noise of a JPG begins to hide it, but where nothing is to be seen of it.
+  if (fades) {
+    end = 0;
+    for (let i = 0; i < n; i++) if (goes[i] && is[i] === SOFT) row[end++] = i;
+    for (let at = 0; at < end; at++) beside(row[at], (j) => { if (goes[j] && is[j] !== SOFT && far[j] > faint && far[j] <= far[row[at]] + 2) put(j, SOFT); });
+  }
 
   // Where the picture has one color over three by three pixels.
   const same = Math.max(3, noise * 0.7), even = new Uint8Array(n);

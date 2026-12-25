@@ -36,7 +36,7 @@ const FAQ = [
 export default function TransparentBackgroundPage() {
   return (
     <ToolPage
-      slug="transparent-background" name="transparent background maker" description={description} steps={STEPS} faq={FAQ}
+      slug="transparent-background" name="transparent background maker" description={description} steps={STEPS} faq={FAQ} examples="What people use it for"
       about={{
         title: 'About transparent backgrounds',
         text: <>

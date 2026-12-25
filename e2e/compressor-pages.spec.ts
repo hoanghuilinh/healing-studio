@@ -35,6 +35,8 @@ test('what the pages open the tool with is something it accepts, and numbers in 
   expect(startOf('?template=compress-jpeg&shown=800')).toEqual(STARTS['compress-jpeg']);
   expect(startOf('?template=png-to-jpg&ground=ffc83c')?.set).toMatchObject({ as: 'jpg', ground: '#FFC83C' });
   for (const bad of ['', 'fff', 'gggggg', 'FFC83C0', '%23FFC83C', 'red']) expect(startOf(`?template=png-to-jpg&ground=${bad}`), bad).toEqual(STARTS['png-to-jpg']);
+  expect(startOf('?template=jpg-to-png&how=exact')?.set).toMatchObject({ as: 'png', how: 'exact' });
+  for (const bad of ['', '&how=', '&how=least', '&how=toString']) expect(startOf(`?template=jpg-to-png${bad}`), bad).toEqual(STARTS['jpg-to-png']);
   for (const none of ['', '?template=', '?template=toString', '?template=__proto__', '?most=50']) expect(startOf(none), none).toBeNull();
   // The tables: more pixels take more bytes, a busy photo more than a calm one.
   KB_BY_WIDTH.forEach((r, i) => { expect(r.simple < r.half && r.half < r.busy).toBe(true); if (i) expect(r.half).toBeGreaterThan(KB_BY_WIDTH[i - 1].half); expect(kbAt(r.width)).toBeCloseTo(r.half, 6); });
@@ -54,6 +56,35 @@ test('a picture chosen on a page is in the tool at once, and smaller', async ({ 
   // And the way back leads to the page.
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compress JPEG without visible loss');
+  expect(errors).toEqual([]);
+});
+
+test('JPG to PNG: what it is for says how it is made, and which tool it goes to', async ({ page }) => {
+  const errors = pageErrors(page), main = page.getByRole('main'), purpose = (name: string) => main.getByRole('group', { name: 'What is the PNG for?' }).getByRole('button', { name });
+  await page.goto(`${TOOL}/jpg-to-png`);
+  const made = await pictures(page), photo = made('photo.jpg');
+  await purpose('To go on editing').click();
+  await expect(main.getByText('after 24 small changes')).toBeVisible();
+  await choose(page).setInputFiles([photo]);
+  await arrived(page, 'jpg-to-png', 1, '&how=exact');
+  await expect(pressed(page, 'Quality')).toHaveText('Lossless');
+  const { name, data } = await save(page);
+  expect([name, data.toString('hex', 0, 8)]).toEqual(['photo.png', '89504e470d0a1a0a']);
+  // Every pixel is that of the JPG.
+  expect(await page.evaluate(async (files) => {
+    const [a, b] = await Promise.all(files.map(async ([type, b64]) => {
+      const img = new Image(); img.src = `data:${type};base64,${b64}`; await img.decode();
+      const g = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight }).getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0);
+      return g.getImageData(0, 0, img.naturalWidth, img.naturalHeight).data;
+    }));
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }, [['image/jpeg', photo.buffer.toString('base64')], ['image/png', data.toString('base64')]])).toBe(true);
+  // A logo that is to lose its background goes to the tool for that.
+  await page.goto(`${TOOL}/jpg-to-png`);
+  await purpose('Without its background').click();
+  await main.getByLabel('Choose picture', { exact: true }).setInputFiles([photo]);
+  await expect(page).toHaveURL(/\/tools\/transparent-background\?template=remove-white-background$/);
+  await expect(page.getByText('photo, ')).toBeAttached();
   expect(errors).toEqual([]);
 });
 

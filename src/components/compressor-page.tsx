@@ -12,11 +12,11 @@ import { kbAt, KB_BY_WIDTH, WIDTH_BY_KB } from '@/data/compressor-measured';
 import { COMPRESSOR_PAGES } from '@/data/compressor-pages';
 import type { PageCopy } from '@/data/page-copy';
 import { pageMetadata, shortTitle } from '@/lib/seo';
-import { Bring } from '@/tools/image-compressor/bring';
+import { Bring } from '@/components/bring';
 import { Fit, FitBring, Fitting } from '@/tools/image-compressor/fit';
 import { ImgTag, SrcSet } from '@/tools/image-compressor/img-tag';
 import { Screens } from '@/tools/image-compressor/screens';
-import { Sides } from '@/tools/image-compressor/sides';
+import { Sides } from '@/components/sides';
 import { loadsOf, needOf, pickOf, waysFor, widthsFor } from '@/tools/image-compressor/widths';
 
 const TOOL = '/tools/image-compressor';
@@ -418,7 +418,7 @@ export function CompressorPageView({ page: p }: { page: PageCopy }) {
   const own = PAGES[p.slug], page = (
     <TemplatePage
       tool={{ name: 'Image compressor', href: TOOL }} words={{ use: 'Choose pictures', more: 'More for your pictures', how: 'How it works' }}
-      open={own.open ?? ((className) => <Bring query={`?template=${p.slug}`} drop={own.drop} className={className} />)}
+      open={own.open ?? ((className) => <Bring to={TOOL} query={`?template=${p.slug}`} drop={own.drop} className={className} />)}
       slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} og={ogOf(p)} steps={p.steps} faq={p.faq} media={own.media}
       others={others(p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), media: <span aria-hidden="true" data-thumb={o.slug} className="block size-full">{PAGES[o.slug].thumb}</span> }))}
     >

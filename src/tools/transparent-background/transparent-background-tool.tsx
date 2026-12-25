@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
@@ -11,6 +11,7 @@ import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/too
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useImageDrop } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';
+import { passedFiles, takePassedFiles } from '@/lib/pass-files';
 import { useSample } from '@/lib/sample';
 import { fileSlug, saveBlob } from '@/lib/save';
 import { say } from '@/lib/say';
@@ -23,16 +24,17 @@ import { useDraft } from '@/state/draft';
 import { fileOf, show, type Shown, type Source } from './bench';
 import type { Spot } from './cut';
 import type { Ask } from './desk';
+import type { Kind } from './kind';
 import { COLORS, GROUNDS, INSIDE, LONGS, ROOMS, askOf, defaultSettings, hexOf, isSettings, markOf, type Look, type Mark, type Settings } from './settings';
 import { pixelsOf, placed, type Frame } from './shape';
 import { sourceOf } from './source';
 import { Stage } from './stage';
+import { startOf, type Start } from './starts';
 
 const DRAFT_KEY = toolKey('transparent-background', 'draft');
 const KINDS = [{ id: 'logo', label: 'Logo or drawing' }, { id: 'ink', label: 'Signature or ink on paper' }] as const;
 /** What there is to try it on, until somebody brings a picture. */
 const SAMPLES = [{ id: 'logo', label: 'Logo', src: '/tools/sample-on-white.svg' }, { id: 'signature', label: 'Signature', src: '/tools/sample-signature.webp' }] as const;
-type Sample = (typeof SAMPLES)[number]['id'];
 /** Where a logo goes on from here. */
 const NEXT = [{ id: 'app-icon', label: 'Favicon and app icon' }, { id: 'qr-code', label: 'QR code' }, { id: 'logo-grid', label: 'Logo grid' }, { id: 'screenshot', label: 'Screenshot studio' }] as const;
 
@@ -51,9 +53,11 @@ const Note = ({ children }: { children: ReactNode }) => <p className="text-xs te
 
 export function TransparentBackgroundTool() {
   const [theme, setTheme] = useTheme();
-  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSettings) ?? defaultSettings(), isSettings);
+  // A page about one use opened it. On the way from there the address is not in the bar yet.
+  const [asked] = useState(() => startOf(passedFiles()?.query ?? location.search));
+  const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => { const had = readStored(DRAFT_KEY, isSettings) ?? defaultSettings(); return asked ? { ...had, look: { ...had.look, ...asked.look } } : had; }, isSettings, false, true);
   const [picture, setPicture] = useState<(LoadedImage & { id: string }) | null>(null);
-  const [which, setWhich] = useState<Sample>('logo');
+  const [which, setWhich] = useState<Start['sample']>(asked?.sample ?? 'logo');
   const { src } = SAMPLES.find((s) => s.id === which)!, sample = useSample(src);
   const [view, setView] = useState<(Shown & { of: Source; ask: Ask; whole: boolean }) | null>(null);
   const viewRef = useRef<Shown | null>(null);
@@ -85,17 +89,25 @@ export function TransparentBackgroundTool() {
   const now = view?.of === source ? view : null, found = now?.found, kind = mark.kind ?? found?.kind ?? null;
   const used = source && pixelsOf(source, now ? now.ask.frame : mark.frame), out = used && placed(used, found?.box ?? null, look);
 
-  const takeFile = useCallback(async (file: File) => {
+  const takeFile = useCallback(async (file: File, kind: Kind | null = null) => {
     try {
       const loaded = await loadImageFile(file), id = crypto.randomUUID();
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return { ...loaded, id }; });
+      if (kind) setSet((s) => ({ ...s, mark: { ...markOf(id), kind } }));
       fresh();
       say('Picture added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, [fresh]);
-  useImageDrop(takeFile, setDragging);
+  }, [fresh, setSet]);
+  useImageDrop((file) => takeFile(file), setDragging);
+  /** Chosen on a page about one use. The tool may be here already, as it was left: then it is set to that use first. */
+  const arrive = useEffectEvent(() => {
+    const passed = takePassedFiles(), start = startOf(passed?.query ?? ''); if (!passed) return;
+    if (start) { setSet((s) => ({ ...s, look: { ...s.look, ...start.look } })); setWhich(start.sample); }
+    takeFile(passed.files[0], start?.kind);
+  });
+  useEffect(() => { queueMicrotask(arrive); }, []);
 
   const press = (spot: Spot) => {
     if (!found || !source || !used) return;
@@ -210,6 +222,7 @@ export function TransparentBackgroundTool() {
       <Group title="Of the logo or the ink">
         <Chips label="Color of the logo or the ink" value={look.color} options={COLORS} onChange={(color) => update({ color })} />
         {look.color === 'one' && <ColourField label="Your own" hex={look.hex} onChange={(hex) => update({ hex })} />}
+        {found && found.shades !== null && <Check checked={found.shades} onChange={(shades) => change({ shades })} title="Keep lighter parts lighter">Two colors that touch would grow together.</Check>}
       </Group>
       <Group title="See it on">
         <Chips label="See it on" value={look.behind} options={GROUNDS} onChange={(behind) => update({ behind })} />
@@ -257,7 +270,7 @@ export function TransparentBackgroundTool() {
                 <button className={btn} onClick={() => setFraming(false)}>Done</button>
               </>
             ) : (
-              <p className="flex min-w-0 items-baseline gap-2">
+              <p className="flex min-w-0 items-baseline gap-2 max-[20rem]:sr-only">
                 <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{name}</strong>
                 {found?.box && <span className="flex-none text-[0.8125rem] text-muted-foreground tabular-nums max-sm:hidden">{out.width}×{out.height}</span>}
               </p>

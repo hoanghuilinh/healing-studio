@@ -4,8 +4,8 @@
 import { createContext, use, useState, type ReactNode } from 'react';
 import { Hex } from '@/components/hex-field';
 import { chip } from '@/lib/ui';
-import { Bring } from './bring';
-import { Sides } from './sides';
+import { Bring } from '@/components/bring';
+import { Sides } from '@/components/sides';
 
 /** With what each does for a picture, and how many KB the cup takes on it as a JPG. */
 const GROUNDS = [
@@ -21,7 +21,7 @@ export function Grounds({ children }: { children: ReactNode }) {
   const [hex, pick] = useState(GROUNDS[0].hex);
   return <Picked value={{ hex, pick }}>{children}</Picked>;
 }
-export const GroundBring = ({ className }: { className: string }) => <Bring query={`?template=png-to-jpg&ground=${use(Picked)!.hex.slice(1)}`} drop="Drop them to get JPG files" className={className} />;
+export const GroundBring = ({ className }: { className: string }) => <Bring to="/tools/image-compressor" query={`?template=png-to-jpg&ground=${use(Picked)!.hex.slice(1)}`} drop="Drop them to get JPG files" className={className} />;
 
 const Cup = ({ alt = '' }: { alt?: string }) => <img src="/compress/cup.webp" width={1080} height={720} fetchPriority="high" alt={alt} className="size-full" />;
 export function Behind() {

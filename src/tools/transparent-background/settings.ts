@@ -17,7 +17,7 @@ export interface Look extends Shape {
   behind: (typeof GROUNDS)[number]['id'];
   behindHex: string;
 }
-export interface Mark extends Omit<Wish, 'ground'>, Pick<Ask, 'one' | 'lines'> {
+export interface Mark extends Omit<Wish, 'ground'>, Pick<Ask, 'one' | 'lines' | 'shades'> {
   /** Which picture this is about. For any other it counts for nothing. */
   of: string;
   kind: Kind | null;
@@ -27,7 +27,7 @@ export interface Mark extends Omit<Wish, 'ground'>, Pick<Ask, 'one' | 'lines'> {
 export interface Settings { look: Look; mark: Mark }
 
 export const defaultLook = (): Look => ({ color: 'own', hex: '#2350A5', behind: 'checks', behindHex: '#F2939B', trim: true, room: 0, square: false, long: 0 });
-export const markOf = (of: string): Mark => ({ of, kind: null, ground: null, reach: 50, inside: 'auto', shadow: true, one: null, lines: false, spots: [], frame: null });
+export const markOf = (of: string): Mark => ({ of, kind: null, ground: null, reach: 50, inside: 'auto', shadow: true, one: null, lines: false, shades: null, spots: [], frame: null });
 export const defaultSettings = (): Settings => ({ look: defaultLook(), mark: markOf('') });
 
 const isHex = (v: unknown) => typeof v === 'string' && /^#[0-9A-F]{6}$/i.test(v), isShare = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 1, isBool = (v: unknown) => typeof v === 'boolean';
@@ -36,7 +36,7 @@ export function isSettings(v: unknown): v is Settings {
   const { look: l, mark: m } = (v ?? {}) as Partial<Settings>;
   return !!l && !!m && COLORS.some((c) => c.id === l.color) && isHex(l.hex) && GROUNDS.some((g) => g.id === l.behind) && isHex(l.behindHex) && isBool(l.trim) && isBool(l.square) && ROOMS.includes(l.room) && LONGS.includes(l.long)
     && typeof m.of === 'string' && (m.kind === null || m.kind === 'logo' || m.kind === 'ink') && (m.ground === null || isHex(m.ground)) && typeof m.reach === 'number' && m.reach >= 0 && m.reach <= 100 && INSIDE.some((i) => i.id === m.inside)
-    && isBool(m.shadow) && (m.one === null || isBool(m.one)) && isBool(m.lines) && isFrame(m.frame as Frame | null)
+    && isBool(m.shadow) && (m.one === null || isBool(m.one)) && isBool(m.lines) && (m.shades === null || isBool(m.shades)) && isFrame(m.frame as Frame | null)
     && Array.isArray(m.spots) && m.spots.length <= 500 && m.spots.every((s: Partial<Spot> | null) => !!s && isShare(s.x) && isShare(s.y) && isBool(s.away) && (s.near === undefined || isShare(s.near)));
 }
 
@@ -48,7 +48,7 @@ export function askOf(m: Mark, as: Look['color'], hex: string): Ask {
   const color: Color | null = as === 'own' ? null : as === 'black' ? [0, 0, 0] : as === 'white' ? [255, 255, 255] : rgb(hex);
   const { x, y, width, height } = m.frame ?? { x: 0, y: 0, width: 1, height: 1 };
   return {
-    kind: m.kind, ground: m.ground ? rgb(m.ground) : null, reach: m.reach, inside: m.inside === 'auto' && color ? 'away' : m.inside, shadow: m.shadow, one: m.one, lines: m.lines, frame: m.frame, color,
+    kind: m.kind, ground: m.ground ? rgb(m.ground) : null, reach: m.reach, inside: m.inside === 'auto' && color ? 'away' : m.inside, shadow: m.shadow, one: m.one, lines: m.lines, shades: m.shades, frame: m.frame, color,
     // Places are kept for the whole picture. Those outside the frame do not count.
     spots: m.spots.map((s) => ({ ...s, x: (s.x - x) / width, y: (s.y - y) / height })).filter((s) => s.x >= 0 && s.x < 1 && s.y >= 0 && s.y < 1),
   };

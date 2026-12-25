@@ -17,6 +17,7 @@
 //   public/og/image-compressor-tool.jpg      1200x630 share card for the image compressor
 //   public/tools/transparent-background.webp 1600x900 its sample on white, on checks and on a gradient (`npm run images -- transparent-background`)
 //   public/og/transparent-background-tool.jpg 1200x630 share card for transparent backgrounds
+//   public/og/transparent-background-<slug>.jpg share cards for its pages
 //   public/tools/image-palette.webp          1600x900 sample picture and its palette (`npm run images -- image-palette`)
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
@@ -500,6 +501,7 @@ if (!only.length || only.includes('tools') || only.includes('transparent-backgro
     }, [made, w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
+  await thumbCards(shot, 'transparent-background');
   await ctx.close();
 }
 

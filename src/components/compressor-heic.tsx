@@ -1,7 +1,7 @@
 // The page that makes JPG files out of the photos of an iPhone. Its words are in src/data/compressor-pages.ts.
-import { Bring } from '@/tools/image-compressor/bring';
+import { Bring } from '@/components/bring';
 import { HeicCheck } from '@/tools/image-compressor/heic-check';
-import { Sides } from '@/tools/image-compressor/sides';
+import { Sides } from '@/components/sides';
 import { Edge, file, Media, Note, type Own, Photo, size, Tag, Thumb, Unknown } from './compressor-pieces';
 import { Case, Cases } from './page-code';
 import { Out, Part, Table } from './page-parts';
@@ -88,7 +88,7 @@ function Parts() {
 
 export const heicToJpg: Own = {
   drop: 'Drop them to get JPG files', parts: <Parts />,
-  open: (className) => <><Bring heic query="?template=heic-to-jpg" drop="Drop them to get JPG files" className={className} /><HeicCheck phone="#phone" /></>,
+  open: (className) => <><Bring to="/tools/image-compressor" heic query="?template=heic-to-jpg" drop="Drop them to get JPG files" className={className} /><HeicCheck phone="#phone" /></>,
   media: (
     <Media>
       <Sides

@@ -3,7 +3,7 @@
 // On the page about one file size: how many pixels of a photo fit into so many KB, drawn beside all of them. What is picked goes along into the tool.
 import { createContext, use, useState, type ReactNode } from 'react';
 import { chip } from '@/lib/ui';
-import { Bring } from './bring';
+import { Bring } from '@/components/bring';
 
 const FULL = { width: 3840, height: 2160 };
 /** One photo of 2.5 MB, as this tool makes it fit. */
@@ -23,7 +23,7 @@ export function Fitting({ children }: { children: ReactNode }) {
   const [kb, pick] = useState(100);
   return <Picked value={{ kb, pick }}>{children}</Picked>;
 }
-export const FitBring = ({ className }: { className: string }) => <Bring query={`?template=compress-image-to-100kb&most=${use(Picked)!.kb}`} drop="Drop them to make them fit" className={className} />;
+export const FitBring = ({ className }: { className: string }) => <Bring to="/tools/image-compressor" query={`?template=compress-image-to-100kb&most=${use(Picked)!.kb}`} drop="Drop them to make them fit" className={className} />;
 
 export function Fit() {
   const { kb: picked, pick } = use(Picked)!, fit = FITS.find(({ kb }) => kb === picked)!;
