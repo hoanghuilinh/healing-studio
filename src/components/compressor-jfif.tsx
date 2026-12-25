@@ -1,5 +1,5 @@
 // The page for JPG files that Windows has called .jfif. Its words are in src/data/compressor-pages.ts.
-import { Sides } from '@/tools/image-compressor/sides';
+import { Sides } from '@/components/sides';
 import { Edge, file, Media, Note, type Own, Photo, Tag, Thumb } from './compressor-pieces';
 import { Case, Cases, Code } from './page-code';
 import { Out, Part, Table, V } from './page-parts';

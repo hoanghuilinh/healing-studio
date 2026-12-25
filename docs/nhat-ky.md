@@ -4,6 +4,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Transparent background: bóng tan hẳn, hai màu chạm nhau vẫn là hai phần** (25/12), làm cùng ba trang của nó.
+- *Bóng từ ảnh JPG* từng dừng ở một mép cứng: JPG làm lệch vài bậc sáng, nên phần bóng nhạt nhất bị bỏ. Giờ bóng đi tiếp tới khi còn 6 bậc rồi nhạt dần về 0 (`cut.ts`). Đo lại trên các ảnh có bóng: PNG lệch 1,5 còn 0,7, JPG 3,7 còn 2,6; ảnh khác không đổi.
+- *Một màu mà vẫn đọc được* (`tones.ts`): logo có hai màu chạm nhau mà đổi hết sang trắng thì thành một cục. Khi độ sáng của hai phần cách nhau từ 30/255 và chúng chạm nhau, phần sáng hơn cho nền lọt qua một chút. Ô "Keep lighter parts lighter" trong bảng Color, chỉ hiện khi có hai phần như vậy.
+- Test: thêm trong `e2e/transparent-cut.spec.ts`.
+
 **Transparent background: công cụ thứ 27** (25/12), `/tools/transparent-background`. Logo, hình vẽ hoặc chữ ký vào, ra PNG trong suốt. Mã ở `src/tools/transparent-background/`.
 - *Vì sao:* người làm thương hiệu và làm web hay chỉ có logo JPG nền trắng. Các công cụ cùng loại hoặc gửi ảnh lên máy chủ, hoặc để lại viền trắng và những hạt rác của JPG. Không làm cho ảnh người hay ảnh chụp cảnh: việc đó cần mô hình học máy lớn. Gặp ảnh như vậy công cụ nói thẳng.
 - *Mép sạch* (`cut.ts`): màu của một điểm ở mép là màu thật trộn với nền, nên tính ngược ra cả màu lẫn độ trong suốt (trên giá trị sRGB, đúng như trình duyệt trộn), không chỉ xoá màu trắng. Đo với 173 ảnh tự vẽ có đáp án (PNG, JPG nén nhẹ tới mạnh): đặt lên nền đen, trắng, hồng thì mỗi điểm lệch trung bình 6,8/255 so với đáp án; đũa thần của phần mềm ảnh (ngưỡng 32) lệch 33,6, xoá mọi điểm gần trắng lệch 19,9.
@@ -356,6 +361,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Công cụ gradient cũng cất bản nháp** (22/12): mở link chia sẻ hoặc một kiểu từ `/gradients` đè lên việc đã làm thì bản cũ vào Saved với tên "Before · <kiểu>", và Undo dùng được. Saved đọc lại bộ nhớ trước khi ghi (nhiều tab), và báo khi bộ nhớ đầy.
 
 ## Trang cho người tìm trên Google
+
+**Ba trang của Transparent background và trang `jpg-to-png` của Image compressor** (25/12). Mã: `src/components/cut-page.tsx` (chữ ở `src/data/cut-pages.ts`, cài đặt mở công cụ ở `starts.ts`) và `src/components/compressor-jpg-to-png.tsx`. Logo và chữ ký trên các trang là hình tự vẽ (`public/cut/`), tên trên đó do mình đặt.
+- *`remove-white-background`:* nhìn gần mép chữ khi xoá điểm trắng, khi dùng đũa thần, và ở đây, kèm số đo (lệch 19,9, 33,6 và 6,8 trên 255). *`white-logo`:* chọn màu nền của mình để xem logo trắng hay đen dễ đọc hơn. *`transparent-signature`:* chụp thế nào, đặt vào Word, Google Docs, Preview, Acrobat ra sao, và khi nào một tấm hình chữ ký chưa đủ.
+- *`jpg-to-png`* hỏi một câu: PNG để làm gì? Gửi đi thì ít màu nhất mà vẫn như cũ (ảnh chụp to gấp ba, nơi khác gấp sáu tới tám); sửa tiếp thì giữ mọi điểm ảnh; bỏ nền thì ảnh vừa chọn mở thẳng trong Transparent background. Bảng sáu ảnh do chính công cụ làm ra. Trang nói rõ PNG không làm ảnh nét hơn và không tự trong suốt.
+- *Dùng chung:* nút chọn ảnh trên trang con (`src/components/bring.tsx`, có `one` cho công cụ chỉ nhận một ảnh) và hai ảnh trước sau có mép kéo (`src/components/sides.tsx`) dời ra khỏi thư mục của Image compressor. Bóng của `ring` nằm dưới ảnh, nên viền của khung ảnh là một lớp riêng ở trên (`Rim`).
+- Test: `e2e/transparent-pages.spec.ts`, `e2e/compressor-pages.spec.ts`.
 
 **Hai trang nữa của Image compressor: `avif-to-jpg` và `jfif-to-jpg`** (24/12). Phần giữa trang ở `src/components/compressor-avif.tsx` và `compressor-jfif.tsx`. Ảnh trên hai trang do chính công cụ làm ra.
 - *JFIF:* là JPG mang tên khác, nên trang nói thẳng rằng đổi tên là đủ, và chỉ cách làm trên Windows, trong một thư mục (`ren *.jfif *.jpg`) và trên Mac. Phần đáng giá nhất: một dòng lệnh làm Windows thôi đặt tên đó (`reg add "HKCR\MIME\Database\Content Type\image/jpeg" /v Extension /d .jpg /f`). Đã thử trong Wine 9, chưa thử trên Windows thật. Đừng chỉ cách ghi vào HKCU: khoá trùng tên ở đó che mất cả khoá của máy. Trang mở công cụ ở "Lossless": 12 ảnh nhỏ đi 4,6% (0 đến 15%) mà không điểm ảnh nào đổi; lưu lại ở 92 như nhiều trang khác thì to thêm 17% và hơn nửa số điểm ảnh đổi.

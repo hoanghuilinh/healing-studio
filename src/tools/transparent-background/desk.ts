@@ -5,6 +5,7 @@ import { cut, type Area, type Color, type Cut, type Picture, type Wish } from '.
 import { ink, type InkWish } from './ink';
 import { isPhoto, kindOf, type Kind } from './kind';
 import { pixelsOf, placed, type Frame, type Shape } from './shape';
+import { APART, inOne, tonesOf, type Tones } from './tones';
 
 export interface Ask extends Omit<Wish, 'spots'>, InkWish {
   /** null: whichever it looks like. */
@@ -12,6 +13,8 @@ export interface Ask extends Omit<Wish, 'spots'>, InkWish {
   frame: Frame | null;
   /** One color for all that is left. */
   color: Color | null;
+  /** In one color, lighter parts stay lighter. null: where two of its colors touch. */
+  shades: boolean | null;
 }
 /** What was found. Places and sizes are shares of the part that is used, so that they hold for a small copy too. */
 export interface Found {
@@ -29,6 +32,8 @@ export interface Found {
   box: Frame | null;
   /** What is left is light. */
   light: boolean;
+  /** In one color: some of its parts were lighter than others, and whether that can still be seen. null when all are alike. */
+  shades: boolean | null;
 }
 
 /** A part of a picture. */
@@ -41,11 +46,11 @@ const onWhite = ({ width, height, data }: Picture): Picture => ({ width, height,
 
 export class Desk {
   private picture: Picture | null = null;
-  private last: { key: string; asked: Kind | null; made: Cut; found: Found } | null = null;
+  private last: { key: string; asked: Kind | null; made: Cut; found: Found; tones?: Tones } | null = null;
 
   take(picture: Picture) { this.picture = picture; this.last = null; }
 
-  private make({ kind, frame, ground, reach, inside, shadow, one, lines: keep, spots }: Ask) {
+  private make({ kind, frame, ground, reach, inside, shadow, one, lines: keep, spots }: Ask): NonNullable<Desk['last']> {
     const wish = { ground, reach, inside, shadow, one, lines: keep, spots }, key = JSON.stringify([frame, wish]), { last } = this;
     if (last?.key === key && (kind === last.asked || kind === last.found.kind)) return last;
     this.last = null; // before the next one needs room
@@ -55,7 +60,7 @@ export class Desk {
     let left = w, right = -1, top = h, bottom = -1, sum = 0, all = 0;
     for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) if (a[o + 3] > 12) { if (x < left) left = x; if (x > right) right = x; if (y < top) top = y; bottom = y; sum += (a[o] * 77 + a[o + 1] * 150 + a[o + 2] * 29) / 256 * a[o + 3]; all += a[o + 3]; }
     const found: Found = {
-      kind: is, ground: made.ground, shadow: made.shadow, lines, many, clear: empty > w * h * 0.01, photo: is === 'logo' && empty <= w * h * 0.01 && isPhoto(given, made), light: sum > all * 185,
+      kind: is, ground: made.ground, shadow: made.shadow, lines, many, clear: empty > w * h * 0.01, photo: is === 'logo' && empty <= w * h * 0.01 && isPhoto(given, made), light: sum > all * 185, shades: null,
       areas: made.areas.map(({ x, y, away, left, top, width, height }) => ({ x, y, away, left: left / w, top: top / h, width: width / w, height: height / h })),
       box: right < 0 ? null : { x: left / w, y: top / h, width: (right - left + 1) / w, height: (bottom - top + 1) / h },
     };
@@ -64,9 +69,9 @@ export class Desk {
 
   /** The picture as it comes out, and what was found in it. */
   show(ask: Ask): { picture: Cut; found: Found } {
-    const { made, found } = this.make(ask), { color } = ask; if (!color) return { picture: made, found };
-    const data = made.data.slice(); for (let o = 0; o < data.length; o += 4) if (data[o + 3]) { data[o] = color[0]; data[o + 1] = color[1]; data[o + 2] = color[2]; }
-    return { picture: { ...made, data }, found: { ...found, light: color[0] * 77 + color[1] * 150 + color[2] * 29 > 185 * 256 } };
+    const last = this.make(ask), { made, found } = last, { color } = ask; if (!color) return { picture: made, found };
+    const tones = found.kind === 'logo' ? (last.tones ??= tonesOf(made)) : null, many = !!tones && tones.light - tones.dark > APART, shades = many && (ask.shades ?? tones.touch);
+    return { picture: { ...made, data: inOne(made, color, shades ? tones : null) }, found: { ...found, shades: many ? shades : null, light: color[0] * 77 + color[1] * 150 + color[2] * 29 > 185 * 256 } };
   }
 
   /** The PNG. */

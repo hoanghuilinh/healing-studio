@@ -95,6 +95,28 @@ export const COMPRESSOR_PAGES: PageCopy[] = [
     ],
   },
   {
+    slug: 'jpg-to-png', name: 'jpeg jpg png converter lossless transparent', title: 'JPG to PNG converter',
+    description: 'Turn JPG photos, logos and screenshots into PNG files, up to 200 at once: small ones for a form or a shop, lossless ones for editing. Free, nothing uploaded.',
+    intro: 'For a form, a shop or a program that takes only PNG, and for pictures that you are not done with yet. Say what it is for, and the file gets no larger than it has to be.',
+    uses: 'Uploads that ask for a PNG, pictures for a layout or a slide, and logos and screenshots that somebody saved as a JPG.',
+    steps: [
+      'Say what the PNG is for.',
+      CHOOSE,
+      'To send or upload, each gets as few colors as it can have and still look the same. To go on editing, it keeps every pixel. In the tool you can still change that, under Quality.',
+      'Pull the edge to compare, and press the picture to see it at 100%.',
+      'Download them: photo.jpg becomes photo.png. Several come as one ZIP.',
+    ],
+    faq: [
+      { q: 'Does the picture get better as a PNG?', a: 'No. What the JPG has left out does not come back. But from now on nothing more gets lost, however often you change and save it.' },
+      { q: 'Does the background become see-through?', a: 'Not by itself: a JPG has a color in every pixel, and the PNG keeps it. Pick “Without its background” above, and your logo, drawing or signature opens in the tool that takes it out.' },
+      { q: 'Why is the PNG so much larger?', a: 'A JPG leaves out what eyes miss, and a PNG writes down every pixel. For a photo that is six to eight times as much, and with fewer colors still about three times. Screenshots, drawings and logos come out as small as the JPG, or smaller.' },
+      { q: 'Looks the same or Lossless?', a: 'Looks the same picks up to 256 colors, so that nobody sees a difference: for everything that is ready. Lossless keeps all of them: for a picture that you want to go on editing, because changes to its light or its colors would bring the missing ones out.' },
+      { q: 'Can I just rename the file?', a: 'That changes its name and not what is in it. Some programs open it all the same, others and many forms do not.' },
+      { q: 'Is there a difference between JPG and JPEG?', a: 'No, only in the name. Both work here, and so do .jfif files from Windows.' },
+      STAYS, FREE,
+    ],
+  },
+  {
     slug: 'webp-to-jpg', name: 'webp jpeg converter save image as jpg', title: 'WebP to JPG converter',
     description: 'Turn WebP pictures into JPG files that open everywhere, up to 200 at once, without a difference you could see. Free, and nothing is uploaded.',
     intro: 'Pictures saved from a website are often WebP, and many forms, shops and older programs turn that away. Get them as JPG, which opens everywhere, without a difference you could see.',

@@ -7,7 +7,7 @@ import { Output } from '@/components/code-output';
 import { card, Range, Row } from '@/components/maker';
 import { kbAt } from '@/data/compressor-measured';
 import { btn } from '@/lib/ui';
-import { Choose } from './bring';
+import { Choose } from '@/components/bring';
 import { htmlOf, needOf, pickOf, widthsFor } from './widths';
 
 const SHAPES = [{ id: '3 / 2', label: '3:2' }, { id: '4 / 3', label: '4:3' }, { id: '16 / 9', label: '16:9' }, { id: '1 / 1', label: 'Square' }, { id: '2 / 3', label: 'Upright' }] as const;
@@ -38,7 +38,7 @@ export function ImgTag() {
         <Place shape={shape} onShape={setShape} first={first} onFirst={setFirst} />
         <div className="mt-auto flex flex-col items-start gap-3 border-t border-border pt-4">
           <p className="text-sm"><strong className="font-semibold tabular-nums">{n(width)} × {n(height)} pixels</strong> are enough: two for each that is shown. More would be loaded and thrown away.</p>
-          <Choose query={`?template=optimize-images-for-web&side=${side}`} className={way} words={`Choose pictures for ${n(side)} px`} />
+          <Choose to="/tools/image-compressor" query={`?template=optimize-images-for-web&side=${side}`} className={way} words={`Choose pictures for ${n(side)} px`} />
         </div>
       </div>
       <Output pieces={[
@@ -68,7 +68,7 @@ export function SrcSet() {
           <Place shape={shape} onShape={setShape} first={first} onFirst={setFirst} />
           <div className="mt-auto flex flex-col items-start gap-3 border-t border-border pt-4">
             <p className="text-sm"><strong className="font-semibold tabular-nums">{widths.length} files</strong>: {widths.slice(0, -1).map(n).join(', ')} and {n(last)} pixels wide.</p>
-            <Choose query={`?template=responsive-images&shown=${shown}`} className={way} words="Choose pictures for these widths" />
+            <Choose to="/tools/image-compressor" query={`?template=responsive-images&shown=${shown}`} className={way} words="Choose pictures for these widths" />
           </div>
         </div>
         <Output pieces={[

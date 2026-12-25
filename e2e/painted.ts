@@ -16,6 +16,20 @@ export function painted(width: number, height: number, ground: Color | ((x: numb
   return { width, height, data, truth };
 }
 
+/** How coarse a JPG of quality 50 is with each of the 64 waves that a block of eight by eight pixels is made of. */
+const STEPS = [16, 11, 10, 16, 24, 40, 51, 61, 12, 12, 14, 19, 26, 58, 60, 55, 14, 13, 16, 24, 40, 57, 69, 56, 14, 17, 22, 29, 51, 87, 80, 62, 18, 22, 37, 56, 68, 109, 103, 77, 24, 35, 55, 64, 81, 104, 113, 92, 49, 64, 78, 87, 103, 121, 120, 101, 72, 92, 95, 98, 112, 100, 103, 99];
+const WAVES = Array.from({ length: 64 }, (_, i) => Math.cos(((2 * (i >> 3) + 1) * (i & 7) * Math.PI) / 16) * (i & 7 ? 0.5 : Math.sqrt(1 / 8)));
+/** What a JPG makes of a picture: each block is turned into waves, and their heights are rounded. `much`: 1 is a quality of 50, 0.4 one of 80. */
+export function asJpg({ width: w, height: h, data }: Picture, much = 0.4): Picture & { data: Uint8ClampedArray } {
+  const out = new Uint8ClampedArray(data);
+  for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) for (let k = 0; k < 3; k++) {
+    const from = Array.from({ length: 64 }, (_, i) => data[(Math.min(h - 1, y + (i >> 3)) * w + Math.min(w - 1, x + (i & 7))) * 4 + k] - 128), to = new Float64Array(64);
+    for (let q = 0; q < 64; q++) { let sum = 0; for (let i = 0; i < 64; i++) sum += from[i] * WAVES[(i >> 3) * 8 + (q >> 3)] * WAVES[(i & 7) * 8 + (q & 7)]; const step = Math.max(1, STEPS[q] * much); to[q] = Math.round(sum / step) * step; }
+    for (let i = 0; i < 64; i++) { const Y = y + (i >> 3), X = x + (i & 7); if (Y >= h || X >= w) continue; let sum = 0; for (let q = 0; q < 64; q++) sum += to[q] * WAVES[(i >> 3) * 8 + (q >> 3)] * WAVES[(i & 7) * 8 + (q & 7)]; out[(Y * w + X) * 4 + k] = sum + 128; }
+  }
+  return { width: w, height: h, data: out };
+}
+
 /** How far a picture is from what it should be when both lie on a color: in the mean over the pixels that are not all empty, and at worst. */
 export function offBy(made: Uint8ClampedArray, truth: Uint8ClampedArray, on: Color) {
   let sum = 0, many = 0, worst = 0, brighter = 0;

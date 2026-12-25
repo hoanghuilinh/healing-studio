@@ -4,9 +4,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Tình trạng (25/12/2026)
 
-- **Sản phẩm:** 27 công cụ, 34 kiểu gradient, 263 trang trong sitemap. Miễn phí, MIT, repo Public.
+- **Sản phẩm:** 27 công cụ, 34 kiểu gradient, 267 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `7654a8f` (tới PR #145), deploy 24/12: bản 3.3 trong What's new.
-- **Trên `main`, chưa deploy:** công cụ mới Transparent background, mười hai trang của Image compressor (có HEIC, AVIF, JFIF, PNG, WebP sang JPG và WebP sang PNG), ảnh AVIF cho màn hình HDR ra đúng độ sáng ở mọi trình duyệt, màu nền của JPG về đúng màu đã chọn, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`, nút Copy ở mọi khối mã trên các trang con, ảnh HEIC của iPhone mở được ở mọi công cụ (Chrome, Edge, không chỉ Safari), màu mạnh (Display P3) giữ nguyên khi nén, chọn được thông tin nào ở lại trong ảnh (ngày chụp, nơi chụp): bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
+- **Trên `main`, chưa deploy:** công cụ mới Transparent background và ba trang của nó, mười ba trang của Image compressor (có HEIC, AVIF, JFIF, PNG, WebP sang JPG và JPG, WebP sang PNG), ảnh AVIF cho màn hình HDR ra đúng độ sáng ở mọi trình duyệt, màu nền của JPG về đúng màu đã chọn, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`, nút Copy ở mọi khối mã trên các trang con, ảnh HEIC của iPhone mở được ở mọi công cụ (Chrome, Edge, không chỉ Safari), màu mạnh (Display P3) giữ nguyên khi nén, chọn được thông tin nào ở lại trong ảnh (ngày chụp, nơi chụp): bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy).
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -28,10 +28,11 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 ## Việc tiếp theo
 
-1. Các trang của Transparent background (`transparent-signature`, `white-logo`, `remove-white-background`), kèm trang JPG sang PNG của Image compressor dẫn tới nó. Các trang đổi loại file còn lại, thêm vào `src/components/compressor-kinds.tsx`: sang WebP, sau khi có bộ ghi WebP riêng vì Safari không ghi được; JPEG XL sang JPG; đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cắt và đổi cỡ ảnh (ảnh thẻ, mạng xã hội), một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
-2. QR codes: trang kiểm tra tự chụp thử mã nhiều lần rồi nói đọc được mấy lần; đặt mã lên ảnh của mình rồi tải cả ảnh về; PDF trong file ZIP của trang bulk; mã thanh toán (VietQR, SEPA). PDF cho nhà in ở Waves and blobs và Patterns, dùng lại `print-files.ts`; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
-3. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
-4. Có issue mới trên GitHub thì đọc ở đầu phiên.
+1. Linh đã chốt (25/12): làm xong phần đang làm, rà soát lần cuối, rồi publish. Các mục dưới đây chỉ bắt đầu sau đó.
+2. Các trang đổi loại file còn lại, thêm vào `src/components/compressor-kinds.tsx`: sang WebP, sau khi có bộ ghi WebP riêng vì Safari không ghi được; JPEG XL sang JPG; đường từ công cụ khác sang (`handOffImage`). Sau đó một công cụ cắt và đổi cỡ ảnh (ảnh thẻ, mạng xã hội), một công cụ cho file SVG (dọn, thu nhỏ, xuất React và CSS).
+3. QR codes: trang kiểm tra tự chụp thử mã nhiều lần rồi nói đọc được mấy lần; đặt mã lên ảnh của mình rồi tải cả ảnh về; PDF trong file ZIP của trang bulk; mã thanh toán (VietQR, SEPA). PDF cho nhà in ở Waves and blobs và Patterns, dùng lại `print-files.ts`; các trang CSS gradient còn lại (SVG, OKLCH, linear, radial, conic, fade); Design kit thêm theme cho Ant Design và Chakra UI; Color scales xuất ảnh bảng màu; trang chủ nhắc lại công cụ dùng gần đây.
+4. Đầu tháng 1: xem mục Hiệu suất trong Search Console để biết người ta tìm gì, rồi chọn trang và kiểu gradient làm tiếp (có hẹn giờ 5/1/2027).
+5. Có issue mới trên GitHub thì đọc ở đầu phiên.
 
 ## Dễ vấp
 

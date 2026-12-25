@@ -6,7 +6,7 @@ import { ink } from '../src/tools/transparent-background/ink';
 import { isPhoto, kindOf } from '../src/tools/transparent-background/kind';
 import { askOf, defaultSettings, isSettings, markOf } from '../src/tools/transparent-background/settings';
 import { placed } from '../src/tools/transparent-background/shape';
-import { disc, offBy, painted, stroke } from './painted';
+import { asJpg, disc, offBy, painted, stroke } from './painted';
 
 // Taking a background out, without a page: on pictures painted here, of which it is known what should come out.
 const WHITE: Color = [255, 255, 255], BLACK: Color = [0, 0, 0], NAVY: Color = [22, 33, 62], RED: Color = [220, 60, 40];
@@ -95,6 +95,22 @@ test('a soft shadow stays soft and see-through, or goes', () => {
     const bare = cut(p, { ...wish, shadow: false });
     expect(bare.shadow, 'it is found all the same').toBe(true);
     expect([left(bare, 100, 85), left(bare, 100, 92), left(bare, 100, 60)]).toEqual([0, 0, 255]);
+  }
+});
+
+test('the shadow of a JPG ends as softly as it was, not where its noise begins', () => {
+  // Dark letters leave the bumps in the white around them that tell how rough the file is.
+  const button = box(60, 50, 220, 120, 30), letters = [30, 45, 60, 75, 90, 105, 190, 205, 220, 235, 250].map((x) => stroke(x, 14, x + 5, 32, 4));
+  const p = painted(280, 200, shaded(shadowOf(60, 62, 220, 132, 30, 14, 0.45)), (x, y) => (button(x, y) ? [47, 91, 255] : letters.some((l) => l(x, y)) ? NAVY : null));
+  for (const much of [0.4, 0.8]) {
+    const made = cut(asJpg(p, much), wish);
+    expect(made.shadow).toBe(true);
+    expect(offBy(made.data, p.data, WHITE).mean, 'on white it is as it was').toBeLessThan(3.5);
+    // Straight down from under the button: darkest there, nothing at the end, and no step on the way that could be seen.
+    const down = Array.from({ length: 70 }, (_, i) => left(made, 140, 126 + i)), step = Math.max(...down.slice(1).map((v, i) => Math.abs(down[i] - v)));
+    expect(down[0]).toBeGreaterThan(65); expect(down[69]).toBe(0);
+    expect(step, down.join(' ')).toBeLessThan(10);
+    expect([left(made, 4, 4), left(made, 275, 100), left(made, 140, 24)], 'and no dust around it').toEqual([0, 0, 0]);
   }
 });
 
@@ -216,7 +232,7 @@ test('only whole settings are taken, and a color in one asks for the holes', () 
   expect(isSettings(JSON.parse(JSON.stringify(s)))).toBe(true);
   const spot = { x: 0.5, y: 0.5, away: true, near: 0.01 };
   expect(isSettings({ ...s, mark: { ...s.mark, spots: [spot], frame: { x: 0, y: 0, width: 0.5, height: 1 }, ground: '#FFFFFF', kind: 'ink' } })).toBe(true);
-  for (const mark of [{ spots: [{ ...spot, x: 2 }] }, { spots: null }, { frame: { x: 0, y: 0, width: 0, height: 1 } }, { ground: 'red' }, { reach: 101 }, { inside: 'some' }, { kind: 'photo' }, { of: 3 }]) expect(isSettings({ ...s, mark: { ...s.mark, ...mark } }), JSON.stringify(mark)).toBe(false);
+  for (const mark of [{ spots: [{ ...spot, x: 2 }] }, { spots: null }, { frame: { x: 0, y: 0, width: 0, height: 1 } }, { ground: 'red' }, { reach: 101 }, { inside: 'some' }, { kind: 'photo' }, { shades: 'yes' }, { of: 3 }]) expect(isSettings({ ...s, mark: { ...s.mark, ...mark } }), JSON.stringify(mark)).toBe(false);
   for (const look of [{ hex: '#12' }, { long: 100 }, { room: 7 }, { trim: 1 }, { color: 'red' }]) expect(isSettings({ ...s, look: { ...s.look, ...look } }), JSON.stringify(look)).toBe(false);
   for (const v of [null, 3, 'x', {}, { look: s.look }]) expect(isSettings(v)).toBe(false);
 
@@ -224,6 +240,27 @@ test('only whole settings are taken, and a color in one asks for the holes', () 
   expect(askOf(mark, 'own', '#2350A5')).toMatchObject({ inside: 'auto', color: null, spots: [{ x: 0.5, y: 0.5, away: true }] });
   expect(askOf(mark, 'black', '#2350A5')).toMatchObject({ inside: 'away', color: [0, 0, 0] });
   expect(askOf({ ...mark, inside: 'stays' }, 'one', '#2350A5')).toMatchObject({ inside: 'stays', color: [35, 80, 165] });
+});
+
+test('in one color, two parts that touch do not grow together', () => {
+  const DARK: Color = [31, 111, 92], LIGHT: Color = [140, 201, 161], white = askOf(markOf('a'), 'white', '#000000');
+  const shown = (p: Picture, more: Partial<Ask> = {}) => { const desk = new Desk(); desk.take(p); const { picture, found } = desk.show({ ...white, ...more }); return { shades: found.shades, left: (x: number, y: number) => left(picture, x, y) }; };
+  const halves = painted(160, 120, WHITE, (x, y) => (disc(80, 60, 45)(x, y) ? (x < 80 ? LIGHT : DARK) : null));
+  for (const p of [halves, asJpg(halves)]) {
+    const two = shown(p);
+    expect(two.shades).toBe(true); expect(two.left(100, 60)).toBe(255); expect(two.left(5, 5)).toBe(0);
+    expect(two.left(55, 60)).toBeGreaterThan(70); expect(two.left(55, 60)).toBeLessThan(130);
+    expect(shown(p, { shades: false })).toMatchObject({ shades: false }); expect(shown(p, { shades: false }).left(55, 60)).toBe(255);
+    expect(shown(p, { color: null }).shades, 'not when it keeps its colors').toBeNull();
+  }
+  // With a gap between them there are two anyway, and both are solid.
+  const apart = painted(200, 120, WHITE, (x, y) => (disc(50, 60, 35)(x, y) ? LIGHT : disc(150, 60, 35)(x, y) ? DARK : null));
+  expect(shown(apart).shades).toBe(false); expect(shown(apart).left(50, 60)).toBe(255);
+  expect(shown(apart, { shades: true }).left(50, 60)).toBeLessThan(130);
+  expect(shown(painted(100, 100, WHITE, (x, y) => (disc(50, 50, 30)(x, y) ? DARK : null))).shades, 'one color has no lighter part').toBeNull();
+  // On gray a white star is no hole, and would be gone in a white badge.
+  const badge = shown(painted(140, 140, [214, 216, 220], (x, y) => (star(70, 70, 34)(x, y) ? WHITE : disc(70, 70, 55)(x, y) ? NAVY : null)));
+  expect(badge.shades).toBe(true); expect([badge.left(70, 70), badge.left(30, 95), badge.left(3, 3)]).toEqual([0, 255, 0]);
 });
 
 test('makes the picture and its file', async () => {
