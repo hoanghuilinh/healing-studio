@@ -11,18 +11,20 @@ import { useImageDrop } from '@/lib/drop';
 import { selectsAll } from '@/lib/fields';
 import { dropPassedText, passedText } from '@/lib/pass-text';
 import { say } from '@/lib/say';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
+import { oneOf, useChosen } from '@/state/chosen';
 import { isTyping, useDraft } from '@/state/draft';
+import { useNewest } from '@/state/newest';
 import { LINE, PAGE, RADIUS, USES, imagesOf } from './code';
 import { CHECKER, ColourBar, ColourList, EditColour, placed, type Editing } from './colours';
 import { BLENDS, SHAPES, closed, deepen, fit, isClosed, standing, type Gradient, type Stop } from './gradient';
 import { WORDS, bestWords, onPages } from './look';
 import { READY, SHADES, surprise } from './ready';
-import { DEFAULTS, DRAFT_KEY, FORMATS, MAX_WORDS, isSettings, outputOf, partOf, pictureLink, type Format, type Settings } from './settings';
+import { DEFAULTS, DRAFT_KEY, FORMATS, MAX_WORDS, isSettings, outputOf, partOf, pictureLink, type Settings } from './settings';
 import { Stage } from './stage';
 
 const SAMPLE = '/tools/sample-landscape.svg';
@@ -58,7 +60,7 @@ export function CssGradientTool() {
   const [theme, setTheme] = useTheme();
   const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSettings) ?? DEFAULTS, isSettings, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
-  const [chosen, setFormat] = useState<Format>('css');
+  const [chosen, setFormat] = useChosen(toolKey('css-gradient', 'format'), oneOf(FORMATS), 'css');
   const [picture, setPicture] = useState<LoadedImage | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -108,13 +110,15 @@ export function CssGradientTool() {
   }, []);
 
   // Only ever shown on this page: the picture is read from its own address in the browser.
+  const newest = useNewest();
   const take = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await newest(loadImageFile(file));
+      if (!loaded) return;
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       setSet((s) => (s.use === 'overlay' ? s : { ...s, use: 'overlay' }));
     } catch (e) { toast((e as Error).message); }
-  }, [setSet]);
+  }, [newest, setSet]);
   useImageDrop(take);
 
   const shuffle = () => {

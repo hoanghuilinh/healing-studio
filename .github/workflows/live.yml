@@ -1,0 +1,28 @@
+# Looks at the public site every hour. When it is not there, the run is red, and GitHub sends an
+# email about it. To be left in peace: the tab Actions, live, Disable workflow.
+name: live
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  up:
+    if: github.repository == 'hoanghuilinh/healing-studio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: The home page, a tool, and the script it runs on
+        shell: bash
+        run: |
+          # Asked again for two minutes, so that a hiccup on the way wakes nobody.
+          get() { curl -fsS --compressed --max-time 20 --retry 6 --retry-delay 20 --retry-all-errors "https://healingstudio.vercel.app$1"; }
+          home=$(get /)
+          tool=$(get /tools/qr-code)
+          grep -q '<h1' <<< "$home"
+          grep -q 'id="poster"' <<< "$tool"
+          script=$(grep -oE '/_next/static/[^" ]+\.js' <<< "$tool" | head -1)
+          get "$script" | wc -c

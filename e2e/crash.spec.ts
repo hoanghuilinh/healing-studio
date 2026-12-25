@@ -27,11 +27,12 @@ test('easing: a tool that stops says so, and opens as new with the work under Sa
 
   await page.getByRole('button', { name: 'Reload' }).click();
   await expect(stopped(page)).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('gs-easing-format-v1', '"tailwind"')); // this may be what stops it
   await page.getByRole('button', { name: 'Start fresh' }).click();
   await page.getByRole('button', { name: 'Save and share' }).click();
   await expect(page.getByRole('list', { name: 'Saved versions' }).getByRole('listitem')).toHaveText([/^Before /]);
-  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('gs-easing-saved-v1')!)[0].value);
-  expect(kept).toEqual(work);
+  const [kept, format] = await page.evaluate(() => [JSON.parse(localStorage.getItem('gs-easing-saved-v1')!)[0].value, localStorage.getItem('gs-easing-format-v1')]);
+  expect([kept, format]).toEqual([work, null]);
 });
 
 test('gradient: the design that stops the tool moves to Saved', async ({ page }) => {

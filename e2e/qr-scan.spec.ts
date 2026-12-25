@@ -167,8 +167,27 @@ test('qr scanner: the camera goes on when asked, and off as soon as a code is re
   // Large enough to take longer than the camera needs for one look.
   await give(page, 'drop', picture('Instead of the camera', { px: 13, blur: 0.4 }));
   await expect(codes(page).getByText('Instead of the camera')).toBeVisible();
-  expect(await tracks(page)).toEqual(['ended', 'ended', 'ended', 'ended']);
+  await expect.poll(() => tracks(page)).toEqual(['ended', 'ended', 'ended', 'ended']);
   expect(errors).toEqual([]);
+});
+
+test('qr scanner: a picture that is dropped counts, also when the camera sees a code in the same moment', async ({ page }) => {
+  await film(page, LINK, 0);
+  // What the camera saw becomes a picture as well. Here that takes long: the other one is there first.
+  await page.addInitScript(() => {
+    delete (Navigator.prototype as { userAgentData?: unknown }).userAgentData; // Chromium: the same way as in the others
+    const make = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (done, ...how) { make.call(this, (blob) => setTimeout(() => { done(blob); document.documentElement.dataset.made = 'yes'; }, 3000), ...how); };
+  });
+  await open(page);
+  await page.getByRole('button', { name: 'Use the camera' }).click();
+  await expect.poll(() => tracks(page), { timeout: 20_000 }).toEqual(['ended']);
+  await give(page, 'drop', picture('Instead of the camera'));
+  await reads(page, 'Shows a text');
+  await expect(page.locator('html[data-made]')).toBeAttached();
+  await page.waitForTimeout(300);
+  await expect(codes(page)).toHaveCount(1);
+  await expect(codes(page).getByText('Instead of the camera')).toBeVisible();
 });
 
 test('qr scanner: says what to do when there is no camera, or it may not be used', async ({ page }) => {

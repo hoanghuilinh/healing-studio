@@ -13,12 +13,14 @@ import { IMAGE_ACCEPT, useImageDrop } from '@/lib/drop';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { dropPassedText, passedText } from '@/lib/pass-text';
 import { saveBlob } from '@/lib/save';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import type { LoadedImage } from '@/lib/upload';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
+import { useNewest } from '@/state/newest';
 import { printed } from './check';
 import { Content } from './content';
 import { DRAFT_KEY, isSettings } from './draft';
@@ -59,6 +61,7 @@ function Ready({ name, on, tall, children, onPick }: { name: string; on: boolean
     </button>
   );
 }
+const FORMATS: { id: Format; label: string }[] = [{ id: 'png', label: 'PNG' }, { id: 'svg', label: 'SVG' }, { id: 'pdf', label: 'PDF' }];
 /** A small choice, with a picture on it or with words. */
 const choice = (on: boolean, words = false) => `inline-flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-medium ${words ? 'px-3' : 'w-9'} ${on ? 'bg-foreground text-background' : 'bg-muted hover:bg-accent'} ${focusRing}`;
 const has = (now: object, ready: object) => Object.entries(ready).every(([k, v]) => now[k as keyof typeof now] === v);
@@ -70,7 +73,7 @@ export function QrCodeTool() {
   /** Never kept, and never in a link. */
   const [password, setPassword] = useState('');
   const [own, setOwn] = useState<LoadedImage | null>(null);
-  const [chosen, setFormat] = useState<Format>('png'), [width, setWidth] = useState(1024), [real, setReal] = useState(false), [busy, setBusy] = useState(false);
+  const [chosen, setFormat] = useChosen<Format>(toolKey('qr-code', 'format'), oneOf(FORMATS), 'png'), [width, setWidth] = useState(1024), [real, setReal] = useState(false), [busy, setBusy] = useState(false);
   const [place, setPlace] = useState<(typeof PLACES)[number]['id']>('counter');
   const input = useRef<HTMLInputElement>(null);
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
@@ -95,13 +98,15 @@ export function QrCodeTool() {
   }, [svg, drawing, look, photo]);
 
   // Only ever shown on this page: read from its own address in the browser.
+  const newest = useNewest();
   const take = useCallback(async (file: File) => {
     try {
-      const loaded = await (await pictures()).loadImageFile(file);
+      const loaded = await newest(pictures().then((m) => m.loadImageFile(file)));
+      if (!loaded) return;
       setOwn((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       setSet((s) => ({ ...s, sign: 'own' }));
     } catch (e) { toast(whyFailed(e, (e as Error).message)); }
-  }, [setSet]);
+  }, [newest, setSet]);
   useImageDrop(take);
   // What came along from a page under this tool, besides the settings in its link.
   const [logoComes] = useState(set.sign === 'own');
@@ -241,7 +246,7 @@ export function QrCodeTool() {
   const exportPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={heading}>Export</h2>
-      <Chips label="Format" value={format} options={[{ id: 'png', label: 'PNG' }, { id: 'svg', label: 'SVG' }, ...(card ? [] : [{ id: 'pdf', label: 'PDF' } as const])]} onChange={setFormat} />
+      <Chips label="Format" value={format} options={card ? FORMATS.slice(0, 2) : FORMATS} onChange={setFormat} />
       {paper ? <p className={small}>{format === 'png' ? `${paper.px} pixels wide${paper.id === 'slide' ? '' : `, ${Math.round((paper.px / paper.w) * 2.54) * 10} for each inch of paper`}. ` : 'The words stay words: a program without the font Inter shows them in another one. '}The card as you see it, with the code on it.</p> : format === 'png' ? (
         <Group title="Pixels">
           <Chips label="Pixels" value={String(width)} options={WIDTHS.map((w) => ({ id: String(w), label: `${pixelsFor(side, w) * side}` }))} onChange={(w) => setWidth(Number(w))} />

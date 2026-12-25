@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { Range, Row, card } from '@/components/maker';
 import { useImageAccept, useImageDrop } from '@/lib/drop';
 import { focusRing } from '@/lib/ui';
+import { useNewest } from '@/state/newest';
 import { SAFE } from './drawing';
 import { LinkField, Preview, ReadyColours, columns } from './look-parts';
 import { Take, useBeside, useMaking } from './maker-parts';
@@ -21,14 +22,17 @@ export function LogoMaker() {
   const { set, update } = useMaking(), { logo, setLogo } = useBeside(), code = useCode(set, '', logo?.image ?? null, signOf(set.sign)), { drawing, look } = code;
   const [failed, setFailed] = useState(''), inputRef = useRef<HTMLInputElement>(null);
   // Only ever shown on this page: read from its own address in the browser.
+  const newest = useNewest();
   const take = useCallback(async (file: File) => {
     setFailed('');
     try {
-      const { loadImageFile } = await import('@/lib/upload');
-      setLogo({ image: await loadImageFile(file), file });
+      const image = await newest(import('@/lib/upload').then((m) => m.loadImageFile(file)));
+      if (!image) return;
+      setLogo({ image, file });
+      setFailed('');
       update({ sign: 'own' });
     } catch (e) { setFailed((e as Error).name === 'ChunkLoadError' ? 'The picture could not be opened. Check your connection and try again.' : (e as Error).message); }
-  }, [setLogo, update]);
+  }, [newest, setLogo, update]);
   useImageDrop(take);
   const pick = (on: boolean, words = false) => `inline-flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-medium ${words ? 'px-3' : 'w-9'} ${on ? 'bg-foreground text-background' : 'bg-muted hover:bg-accent'} ${focusRing}`;
   return (

@@ -41,7 +41,9 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 ## Dễ vấp
 
 **Dữ liệu và bản nháp**
-- Công cụ mới giữ cài đặt bằng `useDraft` (`src/state/draft.ts`): lưu nháp, undo, nhiều tab, link mở đè lên việc đang làm, bộ nhớ đầy đều đã lo ở đó. Đừng `useState` cộng `writeStored`.
+- Công cụ mới giữ cài đặt bằng `useDraft` (`src/state/draft.ts`): lưu nháp, undo, nhiều tab, link mở đè lên việc đang làm, bộ nhớ đầy đều đã lo ở đó. Đừng `useState` cộng `writeStored`. Lựa chọn không thuộc bản vẽ (kiểu file): `useChosen` (`src/state/chosen.ts`).
+- Kéo bằng chuột: lúc thả tay thì đọc chỗ cuối từ ref, không từ state. Lần di cuối có thể chưa được vẽ lại.
+- Việc phải chờ (mở ảnh, máy ảnh, đọc file) xong thì hỏi lại kết quả còn cần không rồi mới cho hiện: việc bắt đầu trước có thể xong sau. Chỗ giữ một ảnh: `useNewest`; giữ nhiều ảnh: `useInTurn` (`src/state/newest.ts`).
 - Hàm kiểm tra dữ liệu ngoài: xét `typeof` trước regex; giá trị là khoá của một object thì `Object.hasOwn`, không `in`. Trường mới luôn tuỳ chọn để bản cũ đọc được.
 - Người dùng vừa làm gì thì kết quả phải ở trong màn hình, kể cả trên điện thoại (`e2e/newcomer.spec.ts`). Đã thấy rồi thì dùng `say()`, không dùng toast. Màn hoặc bảng thay nhau ở một chỗ: `src/state/places.ts`, mỗi màn cuộn riêng có `key` riêng.
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.

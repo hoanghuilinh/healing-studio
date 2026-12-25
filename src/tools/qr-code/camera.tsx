@@ -4,6 +4,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
 import { whyFailed } from '@/lib/not-loaded';
+import { mustRead } from '@/lib/reads';
 import { canvasBlob } from '@/lib/save';
 import { btn } from '@/lib/ui';
 import { VIEW } from './frames';
@@ -25,9 +26,10 @@ export function Camera({ onFound, onEnd }: { onFound: (next: Shown) => void; onE
     const video = videoRef.current!;
     let live = true, stream: MediaStream | undefined;
     forget();
-    const stop = () => { live = false; stream?.getTracks().forEach((t) => t.stop()); };
+    const off = () => stream?.getTracks().forEach((t) => t.stop()), stop = () => { live = false; off(); };
     const away = () => { if (document.hidden) end(); };
     const look = async () => {
+      mustRead(); // Else it would be on, and never see anything.
       const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
       stream = await navigator.mediaDevices.getUserMedia({ video: chosen ? { deviceId: { exact: chosen }, ...size } : { facingMode: { ideal: 'environment' }, ...size } });
       if (!live) { stop(); return; }
@@ -48,9 +50,10 @@ export function Camera({ onFound, onEnd }: { onFound: (next: Shown) => void; onE
           const codes = await scan(g.getImageData(0, 0, canvas.width, canvas.height), { most: 700, quick: true });
           if (!live) return;
           if (codes.length) {
-            stop();
+            off();
             const file = await canvasBlob(canvas, 'image/jpeg');
-            found({ file, src: URL.createObjectURL(file), width: canvas.width, height: canvas.height, found: codes });
+            // Somebody may have dropped a picture meanwhile, and that one counts.
+            if (live) found({ file, src: URL.createObjectURL(file), width: canvas.width, height: canvas.height, found: codes });
             return;
           }
         }

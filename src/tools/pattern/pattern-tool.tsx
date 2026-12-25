@@ -13,6 +13,7 @@ import { patternPageBySlug } from '@/data/pattern-pages';
 import { whyFailed } from '@/lib/not-loaded';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useHidden } from '@/state/hidden';
 import { btn, btnPrimary, checkbox, chip, focusRing } from '@/lib/ui';
@@ -41,7 +42,7 @@ export function PatternTool() {
     return { id: page.id, ink, ground, clear: false, size, weight, seed: 1 };
   }, isPattern, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
-  const [output, setOutput] = useState<Output>('svg');
+  const [output, setOutput] = useChosen(toolKey('pattern', 'format'), oneOf(OUTPUTS), 'svg');
   const [busy, setBusy] = useState(false);
   const def = patternById(set.id);
   const texture = def.kind === 'texture';

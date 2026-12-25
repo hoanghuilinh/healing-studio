@@ -23,7 +23,9 @@ import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { logoIntroPageBySlug } from '@/data/logo-intro-pages';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
+import { useInTurn } from '@/state/newest';
 import { useWorkingStyle } from '@/state/style-ready';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barWords } from '@/lib/ui-tool';
@@ -53,6 +55,7 @@ const VARIANTS = {
   },
 } as const;
 const VIDEO = typeof window !== 'undefined' ? videoFormat() : null;
+const FORMATS: { id: VideoFormat | 'gif'; label: string }[] = [{ id: 'mp4', label: 'MP4' }, { id: 'webm', label: 'WebM' }, { id: 'gif', label: 'GIF' }];
 
 const WEIGHTS = '500 700';
 const gradientTime = (d: Design, seconds: number) => seconds * (0.2 + d.speed * 2.3);
@@ -126,7 +129,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   // frame, which is heavy while the page is still opening, and some people want no motion at all.
   const [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [format, setFormat] = useState<VideoFormat | 'gif'>('mp4');
+  const [format, setFormat] = useChosen(DRAFT_KEY.replace('-draft-', '-format-'), oneOf(FORMATS), 'mp4');
   const [gifSide, setGifSide] = useState<GifSide>('720');
   /** Formats this browser encodes frame by frame, per size; empty means real-time recording only. */
   const [checked, setChecked] = useState<{ key: string; formats: VideoFormat[] } | null>(null);
@@ -285,16 +288,22 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     }
     setUploads((u) => [...u, ...added]);
     setMotion((m) => ({ ...m, scenes }));
+    // The next ones may be ready before this is drawn.
+    nowRef.current = { uploads: [...now.uploads, ...added], motion: { ...now.motion, scenes }, selected: at < 0 ? now.selected : at };
     if (at >= 0) show(at, scenes);
     say(at >= 0 ? `${added.length > 1 ? `${added.length} ${cfg.picture}s` : cfg.picture} added, showing scene ${at + 1}` : `${cfg.picture} added`);
   }, [cfg.picture, setMotion, show, variant]);
+  const inTurn = useInTurn();
   const takeFiles = useCallback(async (files: File[], here = false) => {
-    const loaded: LoadedImage[] = [];
-    for (const file of files) {
-      try { loaded.push(await loadImageFile(file)); } catch (e) { toast(e instanceof Error ? e.message : 'That file could not be opened'); }
-    }
-    place(loaded, here);
-  }, [place]);
+    const open = async () => {
+      const loaded: LoadedImage[] = [];
+      for (const file of files) {
+        try { loaded.push(await loadImageFile(file)); } catch (e) { toast(e instanceof Error ? e.message : 'That file could not be opened'); }
+      }
+      return loaded;
+    };
+    place(await inTurn(open()), here);
+  }, [inTurn, place]);
   useImageDrop((file, all) => { const some = all.filter((f) => typeOf(f).startsWith('image/')); takeFiles(some.length ? some : [file]); }, setDragging);
   /** Whether the pictures to be chosen are for the open scene. */
   const hereRef = useRef(false);
@@ -491,7 +500,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       <Group title="Text color"><Chips label="Text color" value={motion.ink} onChange={(ink) => update({ ink })} options={[{ id: 'light', label: 'White' }, { id: 'dark', label: 'Black' }]} /></Group>
       {variant === 'showcase' && <Group title="Frame color"><Chips label="Frame color" value={motion.chrome} onChange={(chrome) => update({ chrome })} options={[{ id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Group>}
       <Group title="Export as">
-        <Chips label="Export format" value={format} onChange={(f) => { setFormat(f); if (f === 'gif') warmGif(); }} options={[{ id: 'mp4', label: 'MP4' }, { id: 'webm', label: 'WebM' }, { id: 'gif', label: 'GIF' }]} />
+        <Chips label="Export format" value={format} onChange={(f) => { setFormat(f); if (f === 'gif') warmGif(); }} options={FORMATS} />
         {format === 'gif' && <Chips label="GIF size" value={gifSide} onChange={setGifSide} options={GIF_SIDES} />}
         <p className="text-xs text-muted-foreground tabular-nums">
           {format === 'gif'

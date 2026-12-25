@@ -16,15 +16,17 @@ import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { iconPageBySlug } from '@/data/icon-pages';
+import { useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useHanded } from '@/state/handed';
+import { useNewest } from '@/state/newest';
 import { useStill } from '@/state/still';
 import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barWords } from '@/lib/ui-tool';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
-import { ADAPTIVE_FILES, ADAPTIVE_XML, HEAD_HTML, MANIFEST, MASKS, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
+import { ADAPTIVE_FILES, ADAPTIVE_XML, APP_MAX, HEAD_HTML, MANIFEST, MASKS, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
 
 const DRAFT_KEY = toolKey('app-icon', 'draft');
 const PREVIEW = 512;
@@ -84,15 +86,19 @@ function PhoneShapes({ set, art }: { set: IconSettings; art: (() => IconArt) | n
   );
 }
 
+const arePlatforms = (v: unknown): v is Platform[] => Array.isArray(v) && v.length > 0 && v.every((id) => PLATFORMS.some((p) => p.id === id));
+
 export function AppIconTool() {
   const [theme, setTheme] = useTheme();
   // An example page opens the tool with ?template=<slug>&look=<n>: its icon, for its platform.
   const [asked] = useState(() => { const q = new URLSearchParams(location.search), page = iconPageBySlug(q.get('template')); return page && { page, look: page.looks[Number(q.get('look'))] ?? page.looks[0] }; });
-  const [set, setSet, hist] = useDraft<IconSettings>(DRAFT_KEY, () => asked?.look.set ?? { ...(readStored(DRAFT_KEY, isIcon) ?? defaultIcon()), ...askedBackground() }, isIcon);
+  const [set, setSet, hist] = useDraft<IconSettings>(DRAFT_KEY, () => {
+    const old = readStored(DRAFT_KEY, isIcon);
+    return asked ? { ...asked.look.set, app: old?.app } : { ...(old ?? defaultIcon()), ...askedBackground() };
+  }, isIcon);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [logo, setLogo] = useState<LoadedImage | null>(null);
-  const [platforms, setPlatforms] = useState<Platform[]>(asked ? [asked.page.platform] : ['web', 'ios', 'android', 'macos']);
-  const [appName, setAppName] = useState('My app');
+  const [platforms, setPlatforms] = useChosen(toolKey('app-icon', 'platforms'), arePlatforms, PLATFORMS.map((p) => p.id), asked && [asked.page.platform]);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
@@ -103,7 +109,7 @@ export function AppIconTool() {
   const smallRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const update = (patch: Partial<IconSettings>) => setSet((s) => ({ ...s, ...patch }));
+  const update = (patch: Partial<IconSettings>) => setSet((s) => ({ ...s, ...patch })), appName = set.app ?? 'My app';
 
   const art = useCallback((): IconArt => ({
     background: background ?? null,
@@ -125,15 +131,17 @@ export function AppIconTool() {
     SMALL.forEach((s, i) => draw(smallRefs.current[i], s));
   }, [set, art, ready]);
 
+  const newest = useNewest();
   const takeFile = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await newest(loadImageFile(file));
+      if (!loaded) return;
       setLogo((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       say('Logo added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, []);
+  }, [newest]);
   useImageDrop(takeFile, setDragging);
   useHanded(takeFile);
 
@@ -254,7 +262,7 @@ export function AppIconTool() {
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <label className="flex flex-col gap-1.5 text-[0.8125rem]">
         <span className="text-muted-foreground">App name, for the web manifest</span>
-        <input className={field} value={appName} maxLength={40} onChange={(e) => setAppName(e.target.value)} />
+        <input className={field} value={appName} maxLength={APP_MAX} onChange={(e) => update({ app: e.target.value })} />
       </label>
       <Group title="Platforms">
         <ul className="flex flex-col gap-1">
@@ -262,7 +270,7 @@ export function AppIconTool() {
             <li key={p.id}>
               <label className="flex cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-muted">
                 <input type="checkbox" className={`mt-0.5 ${checkbox}`} checked={platforms.includes(p.id)}
-                  onChange={() => setPlatforms((ps) => (ps.includes(p.id) ? ps.filter((x) => x !== p.id) : [...ps, p.id]))} />
+                  onChange={() => setPlatforms(platforms.includes(p.id) ? platforms.filter((x) => x !== p.id) : [...platforms, p.id])} />
                 <span className="flex flex-col"><span className="text-sm font-medium">{p.label}</span><span className="text-xs text-muted-foreground">{p.hint}</span></span>
               </label>
             </li>

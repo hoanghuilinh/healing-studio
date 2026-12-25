@@ -26,6 +26,7 @@ export function startFresh(slug: string): boolean {
       if (!writeStored(saved, list)) { localStorage.setItem(key, raw); return false; }
     }
     localStorage.removeItem(key);
+    localStorage.removeItem(key.replace('draft', 'format')); // it may be the kind of file picked last that stops the tool
     return true;
   } catch {
     return false;

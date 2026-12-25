@@ -9,7 +9,7 @@ const gh = async (path, jq) => (await promisify(execFile)('gh', ['api', path, ..
 /** Does the same with each of a list, a few at a time. */
 async function each(list, work) { const left = [...list], out = []; await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (let x; (x = left.shift());) out.push(...await work(x)); })); return out; }
 
-const runs = (await each(Array.from({ length: Math.ceil(most / 100) }, (_, i) => i + 1), async (page) => JSON.parse(await gh(`${actions}/runs?status=completed&per_page=100&page=${page}`, '[.workflow_runs[] | {id, at: .created_at, branch: .head_branch}]'))))
+const runs = (await each(Array.from({ length: Math.ceil(most / 100) }, (_, i) => i + 1), async (page) => JSON.parse(await gh(`${actions}/workflows/ci.yml/runs?status=completed&per_page=100&page=${page}`, '[.workflow_runs[] | {id, at: .created_at, branch: .head_branch}]'))))
   .sort((a, b) => b.at.localeCompare(a.at)).slice(0, most);
 const jobs = await each(runs, async (run) => JSON.parse(await gh(`${actions}/runs/${run.id}/jobs?per_page=100&filter=all`, '[.jobs[] | select(.name | startswith("e2e ")) | {id, url: .html_url}]')).map((job) => ({ ...job, at: run.at })));
 const red = await each(jobs, async (job) => {

@@ -13,13 +13,15 @@ import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useImageDrop } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';
 import { saveBlob } from '@/lib/save';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
+import { useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useLessMotion } from '@/state/less-motion';
+import { useNewest } from '@/state/newest';
 import { BlobShape, blobBox } from './blob-shape';
 import { formatOf, formatsOf, outputOf } from './code';
 import type { Photo } from './drawn';
@@ -58,11 +60,14 @@ function Ready({ names, chosen, shape, draw, onPick }: { names: string[]; chosen
   );
 }
 
+/** For each kind of shape its own. */
+const areFormats = (v: unknown): v is Partial<Record<Kind, Format>> => !!v && typeof v === 'object' && Object.values(v).every((f) => typeof f === 'string' && Object.hasOwn(LABELS, f));
+
 export function ShapeTool() {
   const [theme, setTheme] = useTheme();
   const [set, setSet, hist] = useDraft<Settings>(DRAFT_KEY, () => readStored(DRAFT_KEY, isSettings) ?? DEFAULTS, isSettings, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
-  const [chosen, setFormat] = useState<Partial<Record<Kind, Format>>>({});
+  const [chosen, choose] = useChosen(toolKey('shape', 'format'), areFormats, {});
   const [twice, setTwice] = useState(false), [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState<boolean | null>(null), less = useLessMotion(), plays = asked ?? !less;
   const [picture, setPicture] = useState<LoadedImage | null>(null), photo = picture ? { url: picture.url, w: picture.width, h: picture.height } : SAMPLE;
@@ -78,13 +83,15 @@ export function ShapeTool() {
   const moves = kind === 'divider' ? d.moves && canMove(d) : kind === 'blob' && b.moves;
 
   // Only ever shown on this page: the photo is read from its own address in the browser.
+  const newest = useNewest();
   const take = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await newest(loadImageFile(file));
+      if (!loaded) return;
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       setSet((s) => (s.kind === 'divider' ? { ...s, divider: { ...s.divider, clear: true } } : { ...s, kind: 'blob', blob: { ...s.blob, fill: 'photo' } }));
     } catch (e) { toast((e as Error).message); }
-  }, [setSet]);
+  }, [newest, setSet]);
   useImageDrop(take);
   const choosePhoto = <div className="flex flex-col gap-2"><button type="button" className={`${btn} self-start`} onClick={() => input.current?.click()}><Icon name="image" />{picture ? 'Another photo' : 'Try your photo'}</button><AboutFile file={picture} what="one" /></div>;
 
@@ -242,7 +249,7 @@ export function ShapeTool() {
   const exportPanel = (
     <div className="flex flex-col gap-4">
       <h2 className={title}>Export</h2>
-      <Chips label="Format" value={format} options={formatsOf(set).map((id) => ({ id, label: LABELS[id] }))} onChange={(f) => setFormat((all) => ({ ...all, [kind]: f }))} />
+      <Chips label="Format" value={format} options={formatsOf(set).map((id) => ({ id, label: LABELS[id] }))} onChange={(f) => choose({ ...chosen, [kind]: f })} />
       <p className="-mt-1 text-xs text-muted-foreground">{out.note}</p>
       {kind === 'picture' && <Group title="Size"><Chips label="Size" value={p.size} options={SIZES} onChange={(next) => update('picture', { size: next })} /></Group>}
       {kind === 'picture' && format === 'png' && <Group title="Pixels"><Chips label="Pixels" value={twice ? '2' : '1'} options={[1, 2].map((k) => ({ id: String(k), label: `${size.w * k}×${size.h * k}` }))} onChange={(k) => setTwice(k === '2')} /></Group>}

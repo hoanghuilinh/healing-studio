@@ -25,7 +25,9 @@ import { say } from '@/lib/say';
 import { openPicture } from '@/lib/sample';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
+import { useInTurn } from '@/state/newest';
 import { useStill } from '@/state/still';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
@@ -73,7 +75,7 @@ export function MockupTool() {
   /** The picture somebody wants on the first device of a scene, where that is not the one that would go there. */
   const [first, setFirst] = useState<{ scene: string; picture: LoadedImage } | null>(null);
   const [samples, setSamples] = useState<{ desktop: Picture | null; phone: Picture | null }>({ desktop: null, phone: null });
-  const [format, setFormat] = useState<ImageType>('image/png');
+  const [format, setFormat] = useChosen(toolKey('mockup', 'format'), oneOf(IMAGE_FORMATS), 'image/png');
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
@@ -133,9 +135,10 @@ export function MockupTool() {
     drawMockup(c.getContext('2d')!, pw, ph, m, background, (it) => pictureFor(it, added, samples), gl, 1.1);
   }, [ready, picturesReady, m, background, pw, ph, added, samples]);
 
+  const inTurn = useInTurn();
   const takeFile = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await inTurn(loadImageFile(file));
       setUploads((u) => withPicture(u, loaded));
       // Whatever its shape, the one just added is the one to see.
       setFirst(alone ? { scene: m.scene, picture: loaded } : null);
@@ -143,7 +146,7 @@ export function MockupTool() {
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, [alone, m.scene]);
+  }, [alone, inTurn, m.scene]);
   useImageDrop(takeFile, setDragging);
 
   const renderFull = async (type: ImageType) => {

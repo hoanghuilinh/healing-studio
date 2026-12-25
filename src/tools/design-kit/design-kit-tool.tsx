@@ -11,9 +11,10 @@ import { framesOf } from '@/tools/shimmer/shimmer';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
 import { keepTrying } from '@/lib/not-loaded';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { KIT_LOOKS } from '@/data/kit-looks';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { barIcon, samplePair } from '@/lib/ui-tool';
@@ -22,7 +23,7 @@ import { PRESETS as MOTIONS } from '@/tools/easing/easing';
 import { PRESETS as SHADOWS } from '@/tools/shadow/shadow';
 import { onDevice } from '@/tools/type-scale/font-file';
 import { fontOf } from '@/tools/type-scale/settings';
-import { COLOURS, DEFAULTS, DRAFT_KEY, LOADERS, RADIUS_MAX, SIZES, SOUNDS, STARTS, formatsOf, isHex, isKit, kitOf, kitVars, loadOwn, settled, type KitFormat, type KitSettings, type Own } from './kit';
+import { COLOURS, DEFAULTS, DRAFT_KEY, KIT_FORMATS, LOADERS, RADIUS_MAX, SIZES, SOUNDS, STARTS, formatsOf, isHex, isKit, kitOf, kitVars, loadOwn, settled, type KitFormat, type KitSettings, type Own } from './kit';
 import { buttonNote } from './note';
 import { Sample } from './sample';
 
@@ -58,7 +59,7 @@ export function DesignKitTool() {
   // Who comes from a tool without having changed anything there still gets what they saw.
   const [ownNow] = useState(() => () => { const mine = loadOwn(), { yours } = asked; return yours && !mine[yours] ? { ...mine, [yours]: STARTS[yours] } : mine; });
   const [own, setOwn] = useState<Own>(ownNow);
-  const [format, setFormat] = useState<KitFormat>(asked.page?.format ?? 'css');
+  const [format, setFormat] = useChosen<KitFormat>(toolKey('design-kit', 'format'), oneOf(KIT_FORMATS), 'css', asked.page?.format);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   // Changes made in another tab show here at once.
   useEffect(() => {

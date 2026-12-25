@@ -19,8 +19,10 @@ import { useTheme } from '@/lib/theme';
 import { effectPageBySlug } from '@/data/effect-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useSample } from '@/lib/sample';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useHidden } from '@/state/hidden';
+import { useNewest } from '@/state/newest';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
@@ -80,7 +82,7 @@ export function ImageEffectsTool() {
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   // Until a picture is added, effects show on a sample: a landscape, with light, dark and plain parts.
   const sample = useSample(samplePath);
-  const [format, setFormat] = useState<ImageType>('image/png');
+  const [format, setFormat] = useChosen(toolKey('image-effects', 'format'), oneOf(IMAGE_FORMATS), 'image/png');
   const [maxSize, setMaxSize] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -99,15 +101,17 @@ export function ImageEffectsTool() {
   const hidden = useHidden();
   useEffect(() => { if (small && canvasRef.current) void preview(canvasRef.current, small, fx); }, [fx, small, hidden]);
 
+  const newest = useNewest();
   const takeFile = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await newest(loadImageFile(file));
+      if (!loaded) return;
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       say('Picture added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, []);
+  }, [newest]);
   useImageDrop(takeFile, setDragging);
 
   /** The whole picture as a file, its longest side at most `most` pixels. */

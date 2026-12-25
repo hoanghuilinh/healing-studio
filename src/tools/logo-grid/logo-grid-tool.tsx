@@ -14,8 +14,10 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useHanded } from '@/state/handed';
+import { useNewest } from '@/state/newest';
 import { btn, btnPrimary, checkbox, chip, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
@@ -25,6 +27,7 @@ import { Guides } from './grid-picture';
 
 const DRAFT_KEY = toolKey('logo-grid', 'draft');
 type Format = 'svg' | 'png';
+const FORMATS: { id: Format; label: string }[] = [{ id: 'svg', label: 'SVG' }, { id: 'png', label: 'PNG' }];
 const PNG_SIZES = [1024, 2048, 4096];
 
 interface Logo extends LoadedImage {
@@ -67,7 +70,7 @@ export function LogoGridTool() {
   }, isGrid);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [logo, setLogo] = useState<Logo | null>(null);
-  const [format, setFormat] = useState<Format>('svg');
+  const [format, setFormat] = useChosen(toolKey('logo-grid', 'format'), oneOf(FORMATS), 'svg');
   const [pngSize, setPngSize] = useState(2048);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -76,16 +79,17 @@ export function LogoGridTool() {
 
   const update = (patch: Partial<GridSettings>) => setGrid((g) => ({ ...g, ...patch }));
 
+  const newest = useNewest();
   const takeFile = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
-      const dataUrl = await blobToDataUrl(await (await fetch(loaded.url)).blob());
-      setLogo((old) => { if (old) URL.revokeObjectURL(old.url); return { ...loaded, dataUrl }; });
+      const loaded = await newest(loadImageFile(file).then(async (l) => ({ ...l, dataUrl: await blobToDataUrl(await (await fetch(l.url)).blob()) })));
+      if (!loaded) return;
+      setLogo((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       say('Logo added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, []);
+  }, [newest]);
   useImageDrop(takeFile, setDragging);
   useHanded(takeFile);
 
@@ -233,7 +237,7 @@ export function LogoGridTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Export</h2>
       <Group title="Format">
-        <Chips label="Format" value={format} onChange={setFormat} options={[{ id: 'svg', label: 'SVG' }, { id: 'png', label: 'PNG' }]} />
+        <Chips label="Format" value={format} onChange={setFormat} options={FORMATS} />
       </Group>
       {format === 'png' ? (
         <Group title="PNG size">

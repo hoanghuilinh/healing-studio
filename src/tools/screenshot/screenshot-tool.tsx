@@ -15,7 +15,9 @@ import { BackgroundPicker } from '@/components/background-picker';
 import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
+import { useNewest } from '@/state/newest';
 import { useStill } from '@/state/still';
 import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
@@ -59,6 +61,7 @@ export function ScreenshotTool() {
   const [theme, setTheme] = useTheme();
   const [shotImage, setShotImage] = useState<LoadedImage | null>(null);
   const [logo, setLogo] = useState<LoadedImage | null>(null);
+  const newestShot = useNewest(), newestLogo = useNewest();
   // A template page opens the tool with ?template=<slug>: its settings over the person's own.
   const [template] = useState(() => templateBySlug(new URLSearchParams(location.search).get('template')));
   const [shot, setShot, hist] = useDraft<Shot>(DRAFT_KEY, () => ({ ...(readStored(DRAFT_KEY, isShot) ?? defaultShot()), ...template?.shot, ...askedBackground() }), isShot);
@@ -70,16 +73,16 @@ export function ScreenshotTool() {
     // Another tool sent a picture ("Send to Screenshot studio" in the logo grid, image effects or transparent background).
     if (from) {
       takeHandOff().then(async (file) => {
-        if (!file) return;
-        const loaded = await loadImageFile(file);
+        const loaded = file && await newestShot(loadImageFile(file));
+        if (!loaded) return;
         // A logo without its background stands on the gradient by itself, not on a card.
         setShot((s) => ({ ...s, mode: 'screenshot', size: 'dribbble', frame: 'none', ...(from === 'transparent-background' ? { shadow: 0, radius: 0 } : {}) }));
         setShotImage((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
         say(`Picture from ${from === 'logo-grid' ? 'the logo grid' : from.replace(/-/g, ' ')} added`);
       }).catch(() => toast('The picture could not be opened'));
     }
-  }, [template, setShot]);
-  const [format, setFormat] = useState<ImageType>('image/png');
+  }, [template, setShot, newestShot]);
+  const [format, setFormat] = useChosen(toolKey('screenshot', 'format'), oneOf(IMAGE_FORMATS), 'image/png');
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
@@ -118,7 +121,8 @@ export function ScreenshotTool() {
 
   const takeFile = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await (shot.mode === 'screenshot' ? newestShot : newestLogo)(loadImageFile(file));
+      if (!loaded) return;
       const set = shot.mode === 'screenshot' ? setShotImage : setLogo;
       set((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       setShot((s) => { const frame = s.mode === 'screenshot' ? frameFor(s.frame, loaded) : s.frame; return frame === s.frame ? s : { ...s, frame }; });
@@ -126,7 +130,7 @@ export function ScreenshotTool() {
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, [shot.mode, setShot]);
+  }, [newestLogo, newestShot, shot.mode, setShot]);
   useImageDrop(takeFile, setDragging);
 
   const removeImage = () => {

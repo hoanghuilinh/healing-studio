@@ -8,12 +8,13 @@ import { Slider } from '@/components/slider-row';
 import { Chips, CodeBlock, ColourField, Group, InKit, Reads, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { shimmerPageBySlug } from '@/data/shimmer-pages';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary } from '@/lib/ui';
 import { barIcon, samplePair } from '@/lib/ui-tool';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
-import { DRAFT_KEY, KINDS, PAGE, RANGES, SHIMMER_FORMATS, coloursOf, framesOf, imageOf, isShimmer, kindById, loopOf, readingOf, shimmerCode, type Dial, type ShimmerFormat, type ShimmerSettings } from './shimmer';
+import { DRAFT_KEY, KINDS, PAGE, RANGES, SHIMMER_FORMATS, coloursOf, framesOf, imageOf, isShimmer, kindById, loopOf, readingOf, shimmerCode, type Dial, type ShimmerSettings } from './shimmer';
 
 const secs = (v: number) => `${(v / 1000).toFixed(2)} s`;
 const DIALS: { id: Dial; label: string; text: (v: number) => string }[] = [
@@ -60,7 +61,7 @@ export function ShimmerTool() {
   }, isShimmer, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [format, setFormat] = useState<ShimmerFormat>('css');
+  const [format, setFormat] = useChosen(toolKey('shimmer', 'format'), oneOf(SHIMMER_FORMATS), 'css');
   const update = (patch: Partial<ShimmerSettings>) => setSet((s) => ({ ...s, ...patch }));
 
   const kind = kindById(set.kind), f = SHIMMER_FORMATS.find((x) => x.id === format)!, file = `${kind.name}.${f.file}`;

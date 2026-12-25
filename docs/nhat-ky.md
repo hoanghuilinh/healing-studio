@@ -4,6 +4,22 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Thả hai ảnh liền nhau thì ảnh thả sau ở lại, dù ảnh trước nặng hơn** (25/12), khi soát lần cuối trước lúc publish.
+- *Vì sao:* một test máy ảnh của trang quét mã đỏ 1 trong 20 lượt trên WebKit của CI. Tìm ra thì là lỗi thật: máy ảnh thấy mã đúng lúc người dùng thả một ảnh vào, kết quả của máy ảnh về sau và đè lên ảnh vừa thả. Cùng loại lỗi nằm ở mọi công cụ nhận ảnh: ảnh iPhone mở mất vài giây, người ta tưởng chưa ăn nên thả ảnh khác, ảnh thứ hai hiện ra rồi vài giây sau bị ảnh đầu đè mất. Bản cũ sai ở cả 15 nơi đã thử.
+- *Giờ:* nơi giữ một ảnh thì đi qua `useNewest`, nơi giữ nhiều ảnh (Mockup, Showcase video, Logo intro) thì qua `useInTurn` để vào đúng thứ tự thả (`src/state/newest.ts`). Ảnh cũ chỉ nhường khi ảnh mới đã hiện: file thả sau mà hỏng thì ảnh trước vẫn hiện như thường.
+- Showcase video đặt ảnh vào cảnh theo số thứ tự lấy từ ref cập nhật sau khi vẽ; hai ảnh xong cùng lúc thì ảnh sau tính nhầm số, hai cảnh trỏ vào một ảnh. `place` giờ sửa ref ngay.
+- Trang quét mã không xin máy ảnh nữa khi trình duyệt giấu hình khỏi trang: có xin cũng chỉ đọc được nhiễu.
+- Test: `e2e/newest.spec.ts` (20 bài, đỏ trên bản cũ), `e2e/qr-scan.spec.ts` (ảnh thả vào đúng lúc máy ảnh thấy mã; chạy 60 lượt trên WebKit của CI đều xanh).
+
+**Kiểu file chọn lần trước được nhớ, ở mọi công cụ** (25/12), khi soát lần cuối trước lúc publish.
+- *Vì sao:* bấm ngẫu nhiên rồi tải lại trang ở từng công cụ, so mọi nút, ô và thanh trượt trước và sau. Bản vẽ được giữ đủ, trừ tên app ở App icon. Nhưng kiểu file thì chỉ Color scales, Image palette và Image compressor nhớ: người luôn dùng Tailwind phải bấm lại mỗi lần mở mười lăm công cụ kia.
+- *Giờ:* `useChosen` (`src/state/chosen.ts`) giữ lựa chọn không thuộc bản vẽ: không vào Undo, không vào link. Khoá `gs-<công cụ>-format-v1`; công cụ gradient có `gs-image-format-v1`, `gs-video-format-v1`, `gs-code-format-v1`, `gs-png-depth-v1`; App icon có `gs-app-icon-platforms-v1`. Trang con mở công cụ với một kiểu khác thì theo trang đó, nhưng không ghi đè lựa chọn cũ. Cỡ ảnh xuất (Longest side, PNG size) cố ý không nhớ: lần sau file nhỏ đi mà người ta không hay. Nút Start fresh ở trang báo lỗi bỏ luôn kiểu file đã nhớ, phòng khi chính nó làm công cụ dừng.
+- Tên app nằm trong bản nháp (`IconSettings.app`, tuỳ chọn), nên có Undo và đi cùng bản lưu.
+- *Nâng từ 3.3 lên 3.4:* làm việc ở trang đang chạy rồi mở cùng bộ nhớ và link trên bản mới, đủ 27 công cụ: bản nháp, bản lưu và link ra y nguyên, hình trùng từng điểm ảnh.
+- Test: `e2e/chosen.spec.ts`.
+
+**Transparent background: kéo khung nhanh rồi thả thì khung dừng đúng chỗ thả** (25/12). `check:flaky` báo một test đỏ hai lần trên WebKit rồi tự xanh; chạy lặp 20 lần trong máy của CI thì ra. Lần di chuột cuối và lúc thả tay có thể đến liền nhau, trước khi React vẽ lại, mà lúc thả lại đọc khung từ state của lần vẽ trước: mất đoạn kéo cuối. Giờ khung mới nhất nằm ở ref (`frame-box.tsx`). Các chỗ kéo khác ghi thẳng khi di nên không bị. Test gửi hai sự kiện liền nhau, nên đỏ trên mọi trình duyệt nếu lỗi quay lại.
+
 **Screenshot studio: cỡ và trang mẫu cho ảnh Product Hunt** (25/12). Người ra mắt sản phẩm cần vài tấm 1270 × 760 (cỡ Product Hunt khuyên dùng), mỗi tấm một câu và một ảnh chụp màn hình.
 - Cỡ `product-hunt` trong `SIZES.screenshot`, mẫu `product-hunt-gallery-image` (nền Kasane: phía trên tối nên chữ trắng đọc rõ, đã thử cả 34 nền). Cài đặt ở lại sau mỗi lần bấm Download, nên các ảnh trong một bộ trông như nhau: đổi ảnh, đổi câu, tải tiếp.
 - Tên riêng hai chữ (Product Hunt, Open Graph, Dynamic Type) không bị cắt đôi trong tiêu đề lớn của trang mẫu (`held` trong `template-page.tsx`). Dùng `inline-block`, không dùng dấu cách không ngắt: cỡ chữ rất lớn trên điện thoại thì hai chữ không đủ chỗ trên một dòng và tiêu đề tràn ra ngoài (`e2e/a11y-text-size.spec.ts` bắt được). Toast lúc mở mẫu dùng tên ngắn.
@@ -756,6 +772,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Mốc Lighthouse trước deploy** (21/12, bản build trên máy cloud, Lighthouse 12, giả lập điện thoại, WebGL bằng SwiftShader nên Perf thấp hơn máy thật): `/` 95/100/100/100 (Perf/A11y/Best/SEO, LCP 2,8 s); `/tools/gradient` 82 (LCP 3,5 s, TBT 390 ms); `/tools/screenshot` 81 (LCP 3,7 s); `/tools/logo-grid` 94; `/tools/app-icon` 82 (LCP 4,0 s); `/tools/image-effects` 90; `/for/app-makers` 97. A11y, Best, SEO đều 100. Sau deploy đo lại trên bản thật để so.
 
 ## Deploy và CI
+
+**Canh trang thật mỗi giờ, và đường lùi khi deploy hỏng** (25/12), chuẩn bị cho ngày ra mắt.
+- *Vì sao:* gói Hobby của Vercel có thể dừng mọi project khi vượt giới hạn, và một bản deploy hỏng cũng không báo cho ai. `check:live` chỉ chạy khi có người gọi.
+- `.github/workflows/live.yml`: mỗi giờ GitHub mở trang chủ, `/tools/qr-code` và script đầu tiên của trang đó, thử lại trong hai phút rồi mới báo đỏ. Ba lượt gọi một giờ, không đáng kể so với một triệu lượt mỗi tháng. Repo Public không có hoạt động trong 60 ngày thì GitHub tự tắt lịch này; bật lại ở tab Actions.
+- Lùi một bản: Instant Rollback của Vercel, ghi ở mục Deploy trong `CLAUDE.md`, kèm chỗ dễ vấp: sau khi lùi, bản deploy mới không tự lên tên miền, phải `vercel promote`.
 
 **Cả bộ test trên Firefox đang phát hành** (25/12): Firefox của Playwright là bản 155 đã vá, người dùng thì đang ở 162. Bản nguyên gốc của Mozilla có trên conda-forge (gói `firefox`, một file `.conda` là ZIP chứa `tar.zst`), và Playwright điều khiển được nó qua WebDriver BiDi: `channel: 'moz-firefox'`, `executablePath`, hai pref `webgl.forbid-software: false` và `gfx.color_management.mode: 2`. 614 test xanh, không có lỗi nào của trang. 17 test còn lại cần thứ BiDi chưa làm được: bớt chuyển động, chế độ tối, bản in, chạm tay, tắt JavaScript.
 - *Phải vá bản sao Playwright ở ba chỗ* (chỉ để chạy thử, không đưa vào repo): chữ của `fill` phải đi qua setter gốc của trình duyệt, nếu không React không thấy; mỗi cú bấm chỉ cuộn khi nút chưa ở trong màn hình; bỏ số mà Firefox thêm vào tên file tải trùng.

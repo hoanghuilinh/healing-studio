@@ -22,6 +22,7 @@ import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
 import { useHidden } from '@/state/hidden';
+import { useNewest } from '@/state/newest';
 import { fileOf, show, type Shown, type Source } from './bench';
 import type { Spot } from './cut';
 import type { Ask } from './desk';
@@ -96,9 +97,11 @@ export function TransparentBackgroundTool() {
   const now = view?.of === source ? view : null, found = now?.found, kind = mark.kind ?? found?.kind ?? null, why = stuck?.of === source ? stuck.why : undefined;
   const used = source && pixelsOf(source, now ? now.ask.frame : mark.frame), out = used && placed(used, found?.box ?? null, look);
 
+  const newest = useNewest();
   const takeFile = useCallback(async (file: File, kind: Kind | null = null) => {
     try {
-      const loaded = await loadImageFile(file), id = crypto.randomUUID();
+      const loaded = await newest(loadImageFile(file)), id = crypto.randomUUID();
+      if (!loaded) return;
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return { ...loaded, id }; });
       if (kind) setSet((s) => ({ ...s, mark: { ...markOf(id), kind } }));
       fresh();
@@ -106,7 +109,7 @@ export function TransparentBackgroundTool() {
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, [fresh, setSet]);
+  }, [fresh, newest, setSet]);
   useImageDrop((file) => takeFile(file), setDragging);
   /** Chosen on a page about one use. The tool may be here already, as it was left: then it is set to that use first. */
   const arrive = useEffectEvent(() => {

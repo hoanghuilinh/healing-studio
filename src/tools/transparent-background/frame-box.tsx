@@ -14,12 +14,14 @@ const EDGES = [['nw', 'top-0 left-0 cursor-nwse-resize'], ['n', 'top-0 left-1/2 
 /** `at`: where the picture is on the screen, in pixels from the corner of what this lies in. */
 export function FrameBox({ at, value, onChange }: { at: { left: number; top: number; width: number; height: number }; value: Frame | null; onChange: (f: Frame) => void }) {
   const [live, setLive] = useState<Frame | null>(null);
-  const holdRef = useRef<{ x: number; y: number; edge: string; from: Frame } | null>(null);
+  const holdRef = useRef<{ x: number; y: number; edge: string; from: Frame; last?: Frame } | null>(null);
   const f = live ?? value ?? WHOLE;
   const place = (e: PointerEvent) => { const b = e.currentTarget.getBoundingClientRect(); return { x: clamp((e.clientX - b.left) / b.width, 0, 1), y: clamp((e.clientY - b.top) / b.height, 0, 1) }; };
   const [left, top, width, height] = [f.x, f.y, f.width, f.height].map((n) => `${(n * 100).toFixed(4)}%`), place4 = { left, top, width, height };
   const least = { x: Math.min(1, 12 / at.width), y: Math.min(1, 12 / at.height) };
 
+  /** Noted down beside the state: letting go can come right after the last move, before that one is drawn. */
+  const show = (next: Frame) => { holdRef.current!.last = next; setLive(next); };
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button) return;
     const p = place(e), edge = (e.target as HTMLElement).closest('[data-edge]')?.getAttribute('data-edge');
@@ -30,7 +32,7 @@ export function FrameBox({ at, value, onChange }: { at: { left: number; top: num
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const hold = holdRef.current; if (!hold) return;
     const { x, y } = place(e), { from, edge } = hold;
-    if (edge === 'move') { setLive({ ...from, x: clamp(from.x + x - hold.x, 0, 1 - from.width), y: clamp(from.y + y - hold.y, 0, 1 - from.height) }); return; }
+    if (edge === 'move') { show({ ...from, x: clamp(from.x + x - hold.x, 0, 1 - from.width), y: clamp(from.y + y - hold.y, 0, 1 - from.height) }); return; }
     // From the corner across, or the edges that stay.
     let [x0, y0, x1, y1] = edge === 'new' ? [hold.x, hold.y, x, y] : [from.x, from.y, from.x + from.width, from.y + from.height];
     if (edge !== 'new') {
@@ -38,9 +40,9 @@ export function FrameBox({ at, value, onChange }: { at: { left: number; top: num
       if (edge.includes('n')) y0 = Math.min(y, y1 - least.y); else if (edge.includes('s')) y1 = Math.max(y, y0 + least.y);
     }
     const next = { x: Math.max(0, Math.min(x0, x1)), y: Math.max(0, Math.min(y0, y1)), width: Math.abs(x1 - x0), height: Math.abs(y1 - y0) };
-    if (next.width >= least.x && next.height >= least.y) setLive({ ...next, width: Math.min(next.width, 1 - next.x), height: Math.min(next.height, 1 - next.y) });
+    if (next.width >= least.x && next.height >= least.y) show({ ...next, width: Math.min(next.width, 1 - next.x), height: Math.min(next.height, 1 - next.y) });
   };
-  const up = () => { holdRef.current = null; if (live) { onChange(live); setLive(null); } };
+  const up = () => { const last = holdRef.current?.last; holdRef.current = null; if (last) { onChange(last); setLive(null); } };
   const key = (e: KeyboardEvent) => {
     const by = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[e.key]; if (!by) return;
     e.preventDefault();

@@ -9,6 +9,7 @@ import { Range, Row, card } from '@/components/maker';
 import { useImageAccept, useImageDrop } from '@/lib/drop';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { btn } from '@/lib/ui';
+import { useNewest } from '@/state/newest';
 import { PART, READY, STAGE, evenly, hardOn, veiled, type Behind } from './behind';
 import { inksOf, lightness } from './drawing';
 import { LinkField, Shown, stays } from './look-parts';
@@ -39,14 +40,20 @@ export function ClearMaker() {
   const [at, setAt] = useState('blend'), [colour, setColour] = useState('#F6C445'), [own, setOwn] = useState<{ url: string; image: Parameters<typeof import('./behind-picture').seenBehind>[0]; seen: Behind } | null>(null), [failed, setFailed] = useState(''), inputRef = useRef<HTMLInputElement>(null);
   const squares = shown.code.size + set.margin * 2, look = READY.find((b) => b.id === at), there = at === 'own' && own ? own.seen : look ? look.seen : evenly(colour);
   // Only ever shown on this page: read from its own address in the browser.
+  const newest = useNewest();
   const take = useCallback(async (file: File) => {
     setFailed('');
     try {
-      const [{ loadImageFile }, { seenBehind }] = await Promise.all([import('@/lib/upload'), import('./behind-picture')]), image = await loadImageFile(file), seen = seenBehind(image, 41, STAGE, PART);
-      setOwn((old) => { if (old) URL.revokeObjectURL(old.url); return { url: image.url, image, seen }; });
+      const opened = await newest(Promise.all([import('@/lib/upload'), import('./behind-picture')]).then(async ([{ loadImageFile }, { seenBehind }]) => {
+        const image = await loadImageFile(file);
+        return { url: image.url, image, seen: seenBehind(image, 41, STAGE, PART) };
+      }));
+      if (!opened) return;
+      setOwn((old) => { if (old) URL.revokeObjectURL(old.url); return opened; });
+      setFailed('');
       setAt('own');
     } catch (e) { setFailed(whyFailed(e, (e as Error).message)); }
-  }, []);
+  }, [newest]);
   useImageDrop(take);
   // Another link has more squares or fewer, and each of them hides another part of the picture.
   const image = own?.image;
