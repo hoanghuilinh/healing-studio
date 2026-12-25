@@ -9,7 +9,7 @@ const KEY = '"HKCR\\MIME\\Database\\Content Type\\image/jpeg" /v Extension';
 /** The first bytes of nearly every JPG on the web. Four of them are letters. */
 const BYTES = ['FF', 'D8', 'FF', 'E0', '00', '10', '4A', '46', '49', '46', '00'], SPELL = ['', '', '', '', '', '', 'J', 'F', 'I', 'F', ''];
 const Bytes = () => (
-  <span aria-hidden="true" className="flex gap-[0.4em] font-mono text-xs leading-snug">
+  <span aria-hidden="true" translate="no" className="flex gap-[0.4em] font-mono text-xs leading-snug">
     {BYTES.map((b, i) => <span key={i} className={`flex flex-col items-center ${SPELL[i] ? 'font-semibold text-foreground' : ''}`}><span>{b}</span><span>{SPELL[i]}</span></span>)}
   </span>
 );

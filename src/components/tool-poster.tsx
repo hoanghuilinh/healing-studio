@@ -7,7 +7,7 @@ export function Brand({ as: Tag = 'span', compact = false }: { as?: 'h1' | 'span
     <Link href="/" className={`flex flex-none items-center gap-2.5 rounded-lg ${focusRing}`} aria-label="Healing Studio, all tools">
       <span aria-hidden="true" className="brand-mark size-6 rounded-[7px] bg-[linear-gradient(135deg,#F2939B,#2350A5)]" />
       {/* compact: the logo alone on phones, where the tool's name needs the room; else only where there is none at all. */}
-      <Tag className={`text-[0.9375rem] font-bold tracking-tight whitespace-nowrap ${compact ? 'max-sm:sr-only' : 'max-[18.5rem]:sr-only'}`}>Healing Studio</Tag>
+      <Tag translate="no" className={`text-[0.9375rem] font-bold tracking-tight whitespace-nowrap ${compact ? 'max-sm:sr-only' : 'max-[18.5rem]:sr-only'}`}>Healing Studio</Tag>
     </Link>
   );
 }

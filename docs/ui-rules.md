@@ -67,6 +67,7 @@ Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục
 ## Trợ năng
 
 - Mọi phần tử bấm được là `button` hoặc `a`, có chữ hoặc `aria-label`. Kích thước chạm tối thiểu 36px trên máy tính, 44px cho thanh hành động điện thoại.
+- Trang được dịch: mã và giá trị (`font-mono`, `select-all`, `pre`) có `translate="no"` (`e2e/axe.ts` canh). Vùng, danh sách hay nhóm có nội dung đến sau thì lấy tên qua `aria-labelledby` từ tiêu đề có sẵn hoặc `<span id hidden>`: Chrome đã dịch một `aria-label` thì không đọc lại bên trong nó nữa.
 - Vòng màu và tay nắm thanh dải di chuyển được bằng phím mũi tên (Shift để bước lớn).
 - Cỡ chữ lớn đặt trong trình duyệt (24px): mọi chữ lớn theo, không có gì bị cắt hay tràn ngang ở 375px (`e2e/a11y-text-size.spec.ts`, mọi công cụ và mọi trang con). Chữ mẫu để xem một cỡ cũng viết bằng rem, như CSS xuất ra. Lưới một cột trên điện thoại ghi rõ `grid-cols-1`, nếu không một từ dài sẽ kéo cả trang rộng ra. Màn rất hẹp dùng `max-[20rem]`.
 - Tôn trọng `prefers-reduced-motion`: tắt chuyển động trang trí (mờ dần khi đổi kiểu, thẻ chạy khi rê chuột). Canvas chỉ chuyển động khi người dùng bật Motion.

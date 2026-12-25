@@ -39,7 +39,7 @@ export function RolesView({ palette }: { palette: Palette }) {
             {palette.roles.filter((r) => r.group === g).map((r) => (
               <tr key={r.id}>
                 <th scope="row" className="py-1.5 pr-3 text-left align-top font-normal">
-                  <button className={`rounded text-left font-mono text-[0.8125rem] font-medium hover:underline ${focusRing}`} title="Copy the variable" onClick={() => copyText(`var(--${r.id})`, `var(--${r.id}) copied`)}>{r.id}</button>
+                  <button className={`rounded text-left font-mono text-[0.8125rem] font-medium hover:underline ${focusRing}`} title="Copy the variable" onClick={() => copyText(`var(--${r.id})`, `var(--${r.id}) copied`)}><span translate="no">{r.id}</span></button>
                   <span className="block text-xs text-muted-foreground max-sm:hidden">{r.use}</span>
                 </th>
                 <Cell m={r.light} min={r.min} /><Cell m={r.dark} min={r.min} />

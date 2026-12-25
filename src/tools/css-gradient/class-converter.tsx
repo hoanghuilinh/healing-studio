@@ -51,7 +51,7 @@ export function ClassConverter({ text: start, first }: { text: string; first: Co
       <div role="img" aria-label="The gradient that was read" data-gradient className={`h-20 rounded-xl ${ring}`} style={{ background: cornered(imagesOf(g).now) }} />
       <ul className="flex flex-col gap-1.5 text-xs" aria-label="Its colors">
         {inOrder(g.stops).filter((s, i, all) => all.findIndex((x) => x.hex === s.hex) === i).map(({ hex }) => (
-          <li key={hex} className="flex items-center gap-2"><span aria-hidden="true" className={`size-4 flex-none rounded-full ${ring}`} style={{ background: hex }} /><span className="font-mono">{hex}</span><span className="text-muted-foreground">{made.names[hex] && `${made.names[hex].how}: ${made.names[hex].name}`}</span></li>
+          <li key={hex} className="flex items-center gap-2"><span aria-hidden="true" className={`size-4 flex-none rounded-full ${ring}`} style={{ background: hex }} /><span translate="no" className="font-mono">{hex}</span><span className="text-muted-foreground">{made.names[hex] && `${made.names[hex].how}: ${made.names[hex].name}`}</span></li>
         ))}
       </ul>
       <Row label="Colors in the classes"><Chips label="Colors in the classes" value={by} options={[{ id: 'exact', label: 'Exactly these' }, { id: 'names', label: 'Names of Tailwind' }]} onChange={setColours} /></Row>

@@ -87,6 +87,9 @@ export interface ToolPanel {
  * one screen high, each scrolling on its own; the left panel, the canvas, the other panels stacked
  * on the right. Below 1024px: the canvas sticks to the top, one tab per panel under it, and the
  * actions in a bar fixed to the bottom.
+ *
+ * Each part has its name from an element and not from an `aria-label`: once Chrome has translated one
+ * of those, it never looks into that part again, and all that came into it later stayed in English.
  */
 export function ToolLayout({ canvas, left, right, actions, start = left.id }: { canvas: ReactNode; left: ToolPanel; right: ToolPanel[]; actions: ReactNode; /** The tab open at first. */ start?: string }) {
   const panels = [left, ...right];
@@ -98,14 +101,16 @@ export function ToolLayout({ canvas, left, right, actions, start = left.id }: { 
   usePanelPlaces(tab, mainRef);
   return (
     <main ref={mainRef} className={layout.main} onFocus={wholeInView}>
-      <section aria-label="Canvas" className={layout.canvas}>
+      <section aria-labelledby="canvas-name" className={layout.canvas}>
         {canvas}
       </section>
+      <span id="canvas-name" hidden>Canvas</span>
 
       <div className={layout.tabs} role="group" aria-label="Panels">
         {panels.map((p) => (
           <button
             key={p.id}
+            id={`tab-${p.id}`}
             className={`h-9 flex-auto rounded-full font-medium ${panels.length > 4 ? 'px-1.5 text-[0.8125rem]' : 'px-2 text-sm'} ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
             onClick={(e) => { setTab(p.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
             aria-pressed={tab === p.id}
@@ -115,13 +120,13 @@ export function ToolLayout({ canvas, left, right, actions, start = left.id }: { 
         ))}
       </div>
 
-      <aside aria-label={left.label} className={`${layout.left} ${shown(left.id)}`}>
+      <aside aria-labelledby={`tab-${left.id}`} className={`${layout.left} ${shown(left.id)}`}>
         {left.node}
       </aside>
 
       <div className={`${layout.right} ${tab === left.id ? 'max-lg:hidden' : ''}`}>
         {right.map((p) => (
-          <section key={p.id} aria-label={p.label} className={`border-b border-border p-4 ${shown(p.id)}`}>
+          <section key={p.id} aria-labelledby={`tab-${p.id}`} className={`border-b border-border p-4 ${shown(p.id)}`}>
             {p.node}
           </section>
         ))}

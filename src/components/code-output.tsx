@@ -32,7 +32,7 @@ export function Output({ pieces, start }: { pieces: Piece[]; start?: string }) {
           {piece.file && <button type="button" className={btn} onClick={() => saveBlob(new Blob([piece.code], { type: 'text/plain' }), piece.file!)}><Icon name="download" />Download</button>}
         </span>
       </div>
-      <pre tabIndex={0} role="region" aria-label={`${piece.label} code`} data-code className={`max-h-72 overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed ${piece.wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : ''} ${focusRing}`}>{piece.code}</pre>
+      <pre translate="no" tabIndex={0} role="region" aria-label={`${piece.label} code`} data-code className={`max-h-72 overflow-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed ${piece.wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : ''} ${focusRing}`}>{piece.code}</pre>
       {piece.note && <p className="text-xs text-muted-foreground">{piece.note}</p>}
     </div>
   );

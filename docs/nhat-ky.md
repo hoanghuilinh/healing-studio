@@ -533,6 +533,15 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**Trang được trình duyệt dịch thì công cụ dừng hẳn** (25/12), tìm ra khi rà soát lần cuối: nhiều người Việt để Chrome tự dịch trang tiếng Anh.
+- *Trên bản đang chạy (3.3):* dịch công cụ gradient rồi bấm kiểu Melt là gặp "This tool stopped working"; ở trang đổi mã màu, gõ màu mới mà kết quả vẫn là màu cũ. Với cách của Firefox, chữ trên trang đứng yên ở giá trị cũ.
+- *Vì sao:* React giữ các mẩu chữ nó tạo ra và làm tiếp với chúng, còn trình dịch lấy mẩu chữ ra khỏi trang: Chrome đặt `<font>` vào chỗ đó, Safari đặt mẩu chữ mới, Firefox dồn chữ của nhiều mẩu vào một. React lỗi ở mẩu đầu tiên không còn ở chỗ cũ ("The node to be removed is not a child of this node").
+- *Sửa:* `src/lib/translated.ts` (chạy trước React, gọi từ `src/instrumentation-client.ts`): trình dịch đổi một ô nào thì nhớ ô đó như React để lại, và trả về như vậy ngay trước khi React đụng tới. Trang không dịch thì mỗi cú bấm tốn thêm chưa tới 0,1 ms.
+- *Chrome bỏ qua một số chỗ:* phần tử nào có `aria-label` hoặc `title` đã được dịch thì mọi thứ đến sau ở trong nó không bao giờ được dịch nữa. Nên các vùng lớn của công cụ, danh sách kết quả và chỗ hiện thông báo lấy tên qua `aria-labelledby`. Mã và giá trị có `translate="no"`, nếu không "0.24" có thể thành "0,24"; `e2e/axe.ts` canh ở mọi trang.
+- *Trang được dịch xong trước khi script tới* (mạng yếu): React dựng lại cả trang, nền tối thành nền sáng. `Themed` (`src/lib/theme.ts`) đặt lại. Nhờ vậy trang chữ cũng đổi sáng tối theo máy lúc đang mở, trước đây phải tải lại.
+- *Lớp chắn:* `Themed` và dòng nhắc trong app (`InApp`) nằm ở `layout.tsx`, ngoài tầm của `error.tsx`, nên một lỗi ở đó làm mất cả trang (test của trang báo lỗi tìm ra). Giờ chúng ở trong `Extras`: có hỏng thì trang vẫn chạy.
+- *Đã thử:* chính script dịch của Google trên cả 27 công cụ (khoảng 10.000 cú bấm ngẫu nhiên, không lỗi), ba cách dịch viết lại theo mã nguồn (script của Google, WebKit, Firefox) trong `e2e/translate.ts`, chạy ở cả ba trình duyệt. Chưa thử: nút Dịch của từng trình duyệt thật (mục 29 của `docs/kiem-tra-dien-thoai.md`); cách làm riêng của Edge thì không có mã nguồn để đọc.
+
 **Dấu cách giữ hai chữ lại với nhau** (25/12): `\s` trong JavaScript gồm cả dấu cách không xuống dòng (U+00A0, U+202F), nên chữ trên ảnh, video và thẻ mã QR vẫn xuống dòng ngay chỗ đó: "Prêt ?" gõ bằng bàn phím Pháp thành dấu hỏi đứng một mình, "12 MB" tách làm hai. `pieces` (`src/lib/lines.ts`) giờ chỉ xuống dòng ở dấu cách thường. Đoạn chữ dài chép từ trang khác mà toàn dấu cách loại này thì coi như dấu cách thường, không thì cả câu thành một chữ.
 
 **Thông báo che mất nút trên máy tính** (25/12), cũng tìm ra từ một test đỏ hiếm (nút "As a PNG" của Image compressor bấm mà không ăn):

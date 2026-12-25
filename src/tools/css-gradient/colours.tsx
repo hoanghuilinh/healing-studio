@@ -90,7 +90,7 @@ export function ColourList({ g, onStops, onEdit }: Props) {
             <button type="button" aria-haspopup="dialog" aria-label={`Change ${said(s)} at ${s.at}%`} onClick={(e) => onEdit({ index: i, anchor: e.currentTarget, side: 'left' })}
               className={`flex h-11 min-w-0 items-center gap-2.5 rounded-full bg-muted pr-3 pl-1.5 font-mono text-xs hover:bg-accent ${focusRing}`}>
               <span className="size-8 flex-none rounded-full shadow-[inset_0_0_0_1px_rgb(127_127_127/0.4)]" style={{ background: paint(s) }} />
-              <span className="truncate">{s.hex}{s.alpha < 100 && <span className="text-muted-foreground"> {Math.round(s.alpha)}%</span>}</span>
+              <span translate="no" className="truncate">{s.hex}{s.alpha < 100 && <span className="text-muted-foreground"> {Math.round(s.alpha)}%</span>}</span>
             </button>
             <NumberField bare label={`Place of ${s.hex}`} unit="%" value={s.at} min={0} max={100} places={1} onChange={(at) => onStops(g.stops.map((x, k) => (k === i ? { ...x, at } : x)))} />
             <button type="button" className={iconBtn} aria-label={`Remove ${s.hex}`} title="Remove" disabled={g.stops.length <= MIN_STOPS} onClick={() => { onEdit(null); onStops(g.stops.filter((_, k) => k !== i)); }}><Icon name="xmark" /></button>

@@ -207,7 +207,8 @@ export function ImagePaletteTool() {
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Palette</h2>
       {source && !picks.length && <p className="text-xs text-muted-foreground">This picture is fully see-through, so it has no colors to take.</p>}
-      <ul className="flex flex-col gap-1" aria-label="Colors">
+      <span id="colors-name" hidden>Colors</span>
+      <ul className="flex flex-col gap-1" aria-labelledby="colors-name">
         {picks.map((p, i) => (
           <li key={p.id}>
             <button className={`group flex w-full items-center gap-3 rounded-lg p-1.5 text-left hover:bg-muted ${focusRing}`}
@@ -216,7 +217,7 @@ export function ImagePaletteTool() {
               <span aria-hidden="true" className="size-10 flex-none rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]" style={{ background: p.hex }} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{names[i]}</span>
-                <span className="truncate font-mono text-xs text-muted-foreground">{colourText(p.hex, set.notation)}</span>
+                <span translate="no" className="truncate font-mono text-xs text-muted-foreground">{colourText(p.hex, set.notation)}</span>
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">{hand[p.id] ? 'Moved' : `${Math.max(1, Math.round(p.share * 100))}%`}</span>
               <Icon name="copy" />
@@ -255,7 +256,7 @@ export function ImagePaletteTool() {
       </Group>
       {code !== null && (
         <>
-          <pre tabIndex={0} role="region" aria-label={`${format.label} code`} className={`max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed ${focusRing}`}>{code}</pre>
+          <pre translate="no" tabIndex={0} role="region" aria-label={`${format.label} code`} className={`max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed ${focusRing}`}>{code}</pre>
           <button className={`${btn} self-start`} onClick={() => copyText(code, `${format.label} copied`)}><Icon name="code" />Copy {format.label}</button>
         </>
       )}

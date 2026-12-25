@@ -639,7 +639,7 @@ const RadiusParts = () => {
           {RADIUS_LOOKS.map(({ name, set }) => (
             <li key={name} className="flex min-w-0 items-center gap-4 rounded-2xl border border-border p-3">
               <span aria-hidden="true" className="size-14 flex-none" style={{ borderRadius: radiusOf(set), background: 'linear-gradient(135deg, #FF8A5C, #D9269A)' }} />
-              <span className="flex min-w-0 flex-col gap-0.5"><span className="text-sm font-medium">{name}</span><span className="font-mono text-xs text-muted-foreground select-all">{radiusOf(set)}</span></span>
+              <span className="flex min-w-0 flex-col gap-0.5"><span className="text-sm font-medium">{name}</span><span translate="no" className="font-mono text-xs text-muted-foreground select-all">{radiusOf(set)}</span></span>
             </li>
           ))}
         </ul>

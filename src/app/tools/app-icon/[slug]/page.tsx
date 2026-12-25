@@ -70,7 +70,7 @@ async function IconContent({ params }: { params: Promise<{ slug: string }> }) {
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">Files you get</h2>
         <ul className="mt-4 flex max-w-xl flex-col divide-y divide-border text-[0.9375rem]">
-          {files.map((f) => <li key={f.path} className="flex justify-between gap-4 py-2.5"><span className="min-w-0 font-mono text-sm break-all">{f.path}</span><span className="flex-none text-muted-foreground tabular-nums">{f.size}</span></li>)}
+          {files.map((f) => <li key={f.path} className="flex justify-between gap-4 py-2.5"><span translate="no" className="min-w-0 font-mono text-sm break-all">{f.path}</span><span className="flex-none text-muted-foreground tabular-nums">{f.size}</span></li>)}
         </ul>
         {p.platform === 'web' && <p className="mt-3 text-[0.9375rem] text-muted-foreground">Also in the ZIP: site.webmanifest and an HTML file with the link tags.</p>}
       </section>

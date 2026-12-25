@@ -132,7 +132,7 @@ function Steps({ page, at, small }: { page: ScalePage; at: number; small?: boole
   const { shades } = scalesOf(page.looks[at].set)[0];
   if (small) return <span className="flex size-full">{shades.map((s) => <span key={s.step} className="flex-1" style={{ background: s.hex }} />)}</span>;
   return (
-    <span className="flex size-full flex-col font-mono text-[0.6875rem] sm:text-xs">
+    <span translate="no" className="flex size-full flex-col font-mono text-[0.6875rem] sm:text-xs">
       {shades.map((s) => {
         const onWhite = contrast(s.hex, '#FFFFFF');
         return (

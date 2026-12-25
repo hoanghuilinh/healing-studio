@@ -24,7 +24,7 @@ export const contrastMetadata = (p: ContrastPage) => pageMetadata({ path: `${TOO
 const BESIDE = 'flex gap-x-2.5 gap-y-1 max-sm:flex-col sm:items-center';
 const Shown = ({ text, on, children }: { text: string; on: string; children: ReactNode }) => <span className={BESIDE}><Sample text={text} on={on} className="size-8 text-xs" /><span className="flex flex-col">{children}</span></span>;
 /** The code can be selected with one press. */
-const Hex = ({ children }: { children: string }) => <span className="font-mono text-xs select-all max-sm:text-[0.6875rem]">{children}</span>;
+const Hex = ({ children }: { children: string }) => <span translate="no" className="font-mono text-xs select-all max-sm:text-[0.6875rem]">{children}</span>;
 const Small = ({ children }: { children: ReactNode }) => <span className="text-xs text-muted-foreground tabular-nums">{children}</span>;
 const Dot = ({ hex }: { hex: string }) => <span aria-hidden="true" className={`size-6 flex-none rounded-md ${EDGE}`} style={{ background: hex }} />;
 

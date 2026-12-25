@@ -109,7 +109,8 @@ const many = (n: number) => (n ? `${n} QR code${n > 1 ? 's' : ''} in this pictur
 export function Scanner() {
   const { shown, camera, failed, choose, closeCamera, show, stageRef, says, code: Code, itself, lost, ways } = use(Scan)!, { src, width, height, found, sample, file } = shown;
   return (
-    <section ref={stageRef} aria-label="Scanner" className={`scroll-mt-4 ${card}`}>
+    <section ref={stageRef} aria-labelledby="scanner-name" className={`scroll-mt-4 ${card}`}>
+      <span id="scanner-name" hidden>Scanner</span>
       {camera ? <Camera onFound={show} onEnd={closeCamera} /> : !(itself && found?.length === 1) && <Picture shown={shown} key={src} ratio={width / height} />}
       <div className="flex flex-col gap-1">
         <p role="status" className="text-sm font-medium">{failed || (camera ? 'Hold a QR code in front of the camera' : !found ? 'Reading the picture' : sample ? says : many(found.length))}</p>

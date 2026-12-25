@@ -71,7 +71,7 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{name}</span>
-                <span className="font-mono text-xs text-muted-foreground">{c.hex}</span>
+                <span translate="no" className="font-mono text-xs text-muted-foreground">{c.hex}</span>
               </span>
               {colours.length > MIN_COLOURS && (
                 <button className={iconBtn} onClick={() => onRemove(i)} aria-label={`Remove ${name}`} title={`Remove ${name}`}>
@@ -100,7 +100,8 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
         </button>
       </div>
       {presetsOpen && (
-        <div id="colour-presets" className="grid grid-cols-2 gap-2" role="group" aria-label="Color presets">
+        <div id="colour-presets" className="grid grid-cols-2 gap-2" role="group" aria-labelledby="presets-name">
+          <span id="presets-name" hidden>Color presets</span>
           {/* Rang shows the original Rang colour sets (8 to 10 colours); the other styles the 12 palettes. */}
           {(design.style === 'rang'
             ? RANG_PALETTES.map((p) => ({ id: p.id, name: p.name, hexes: p.stops }))

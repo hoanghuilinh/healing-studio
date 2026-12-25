@@ -44,3 +44,11 @@ test('a theme chosen in one tab is taken over by the others', async ({ page, con
   expect(await dark(page)).toBe(true);
   expect(await bar(page)).toBe('#171717');
 });
+
+test('a page without a tool changes with the device while it is open', async ({ page }) => {
+  await page.goto('/tools/color-converter/hex-to-rgb');
+  expect(await dark(page)).toBe(false);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => dark(page)).toBe(true);
+  expect(await bar(page)).toBe('#171717');
+});

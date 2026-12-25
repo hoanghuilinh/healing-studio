@@ -22,7 +22,7 @@ export function PairConverter({ from, to, hex }: { from: Notation; to: Notation;
       <div className="flex flex-col gap-1.5">
         <span id="converted" className="text-sm font-medium">{labelOf(to)}</span>
         <div className="flex flex-wrap items-center gap-3">
-          <output aria-labelledby="converted" className="min-w-0 flex-1 basis-52 rounded-2xl bg-muted px-4 py-3 font-mono text-sm break-words select-all pointer-coarse:text-base">{text}</output>
+          <output aria-labelledby="converted" translate="no" className="min-w-0 flex-1 basis-52 rounded-2xl bg-muted px-4 py-3 font-mono text-sm break-words select-all pointer-coarse:text-base">{text}</output>
           <button type="button" className={btnPrimary} onClick={copy}><Icon name="copy" />Copy</button>
         </div>
         <p role="status" className="min-h-4 text-xs text-muted-foreground">{said || (to !== 'oklch' && !fits(colour, to === 'p3' ? 'p3' : 'srgb') ? `Stronger than ${labelOf(to)} can say: this is what an ordinary screen makes of it.` : '')}</p>

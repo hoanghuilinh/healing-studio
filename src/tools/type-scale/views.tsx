@@ -13,7 +13,7 @@ export function SizesView({ steps, sizeOf, look, words, onCopy }: { steps: Step[
       {steps.map((x) => (
         <li key={x.step} className="flex items-center gap-x-4 border-b border-border px-3 py-2.5 last:border-b-0 max-sm:flex-wrap sm:px-4">
           <div className="flex w-28 flex-none flex-col max-sm:w-auto max-sm:flex-1 max-sm:flex-row max-sm:items-baseline max-sm:gap-2">
-            <span className="font-mono text-xs">{x.name}</span>
+            <span translate="no" className="font-mono text-xs">{x.name}</span>
             <span className="text-xs text-muted-foreground tabular-nums">{pxText(sizeOf(x))}px, {rem(sizeOf(x))}</span>
           </div>
           <button className={`${iconBtn} sm:order-last`} onClick={() => onCopy(x)} aria-label={`Copy the value of ${x.name}`} title="Copy its value"><Icon name="copy" /></button>

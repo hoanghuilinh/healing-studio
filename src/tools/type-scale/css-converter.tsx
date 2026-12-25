@@ -59,7 +59,7 @@ export function CssConverter({ to }: { to: 'rem' | 'px' }) {
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-sm font-medium">In {to}</p>
-          <pre tabIndex={0} role="region" aria-label={`Your CSS in ${to}`} className={BOX}>{out}</pre>
+          <pre translate="no" tabIndex={0} role="region" aria-label={`Your CSS in ${to}`} className={BOX}>{out}</pre>
         </div>
       </div>
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">

@@ -133,7 +133,7 @@ export function KitNames({ names }: { names: [name: string, text: string][] }) {
             <span aria-hidden="true" className="grid h-14 grid-cols-2 overflow-clip rounded-xl border border-border text-sm font-medium">
               {[0, 1].map((i) => <span key={i} className="grid place-items-center" style={{ background: back[i], color: on ? on[i] : undefined }}>{on && 'Aa'}</span>)}
             </span>
-            <span className="truncate font-mono text-xs">{name.replace(/^(bs|color)-/, '')}</span>
+            <span translate="no" className="truncate font-mono text-xs">{name.replace(/^(bs|color)-/, '')}</span>
           </li>
         );
       })}
@@ -151,7 +151,7 @@ export function KitScales({ scales }: { scales: [name: string, label: string][] 
         return shades && (
           <li key={name} className="flex min-w-0 flex-col gap-1.5">
             <span aria-hidden="true" className="grid h-12 grid-cols-10 overflow-clip rounded-xl border border-border">{shades.map((c, i) => <Bar key={i} style={{ background: c }} />)}</span>
-            <span className="truncate font-mono text-xs">{label}</span>
+            <span translate="no" className="truncate font-mono text-xs">{label}</span>
           </li>
         );
       })}
@@ -171,7 +171,7 @@ export function KitFile() {
         <button type="button" className={btn} disabled={old} onClick={() => { saveBlob(new Blob([code], { type: mime }), file); setSaid({ of: code, text: `Downloaded ${file}` }); }}><Icon name="download" />{file}</button>
         <span role="status" className="text-sm text-muted-foreground">{said?.of === code && said.text}</span>
       </div>
-      <pre tabIndex={0} role="region" aria-label={file} className={`max-h-[28rem] overflow-auto rounded-xl bg-muted p-4 font-mono text-[0.8125rem] leading-relaxed ${focusRing}`}>{code}</pre>
+      <pre translate="no" tabIndex={0} role="region" aria-label={file} className={`max-h-[28rem] overflow-auto rounded-xl bg-muted p-4 font-mono text-[0.8125rem] leading-relaxed ${focusRing}`}>{code}</pre>
     </>
   );
 }

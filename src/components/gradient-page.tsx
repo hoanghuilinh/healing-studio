@@ -198,7 +198,7 @@ const MORE: Record<string, () => ReactNode> = {
     <>
       <Part title="How dark it has to be" note="How solid a layer of each color must be where white words stand, so that they can be read on any photo, even a white one.">
         <Table label="How solid an overlay has to be for white text" heads={['Color', 'Large text, 3:1', 'All text, 4.5:1', 'Strictest, 7:1']} rows={LAYERS.map(([name, hex]) => [
-          <span key="n" className="flex items-center gap-2"><span aria-hidden="true" className={`size-5 flex-none rounded-full ${ring}`} style={{ background: hex }} />{name}<span className="font-mono text-xs font-normal text-muted-foreground max-sm:hidden">{hex}</span></span>,
+          <span key="n" className="flex items-center gap-2"><span aria-hidden="true" className={`size-5 flex-none rounded-full ${ring}`} style={{ background: hex }} />{name}<span translate="no" className="font-mono text-xs font-normal text-muted-foreground max-sm:hidden">{hex}</span></span>,
           ...[3, 4.5, 7].map((need) => { const v = solidFor(hex, need); return v === null ? <span key={need} className="text-muted-foreground">Too light</span> : <V key={need}>{v}%</V>; }),
         ])} />
       </Part>
@@ -255,7 +255,7 @@ const MORE: Record<string, () => ReactNode> = {
               {/* A plain link: the tool starts in the browser and reads the address then. */}
               <a href={`${TOOL}#s=${toCode({ ...DEFAULTS, main: r.set, words: r.name })}`} className={`flex h-full flex-col gap-2 rounded-2xl p-1 ${focusRing}`}>
                 <span className="grid h-12 place-items-center rounded-full px-3 text-sm font-semibold text-white" style={{ background: now(r.set) }}>{r.name}</span>
-                <span className="px-2 text-center font-mono text-[0.6875rem] leading-snug text-muted-foreground">{r.set.stops.map((s) => s.hex.toLowerCase()).join(' ')}<br />{ratioText(worst(r.set, '#FFFFFF'))}</span>
+                <span translate="no" className="px-2 text-center font-mono text-[0.6875rem] leading-snug text-muted-foreground">{r.set.stops.map((s) => s.hex.toLowerCase()).join(' ')}<br />{ratioText(worst(r.set, '#FFFFFF'))}</span>
               </a>
             </li>
           ))}
@@ -399,11 +399,11 @@ const colors = Array.from({ length: 7 }, (_, i) => mix('#0d7dd4', '#fea92f', i /
 const THUMBS: Record<string, () => ReactNode> = {
   'gradient-text': () => <Frame className="bg-white font-bold" size={26}><span style={clip}>Glow</span></Frame>,
   'gradient-border': () => <Frame style={{ background: PAGE.dark, color: '#fff' }} size={10}><span className="px-[1.6em] py-[0.9em] font-semibold" style={{ border: '0.32em solid transparent', borderRadius: '1.6em', background: `linear-gradient(${PAGE.dark}, ${PAGE.dark}) padding-box, ${now(LINE)} border-box` }}>Pro plan</span></Frame>,
-  'tailwind-gradient': () => <Frame style={{ background: imageOf(TAILWIND_LOOKS[5].set) }} size={8.4}><span className="font-mono font-semibold text-white">bg-linear-to-r</span></Frame>,
+  'tailwind-gradient': () => <Frame style={{ background: imageOf(TAILWIND_LOOKS[5].set) }} size={8.4}><span translate="no" className="font-mono font-semibold text-white">bg-linear-to-r</span></Frame>,
   'image-overlay': () => <Frame className="bg-cover bg-center text-white" style={{ backgroundImage: `${now(SHADE)}, ${PICTURE}` }} size={11}><span className="absolute bottom-[0.6em] left-[0.7em] font-semibold tracking-tight">Words on a photo</span></Frame>,
   'gradient-button': () => <Frame className="bg-white" size={10}><span className="rounded-full px-[1.6em] py-[0.75em] font-semibold text-white" style={{ background: now(BUTTON_LOOKS[0].set) }}>Get started</span></Frame>,
   'animated-gradient': () => <Frame className="font-semibold text-white" style={{ background: now(MOTION_LOOKS[0].set) }} size={17}>Moving</Frame>,
-  'css-gradient-to-tailwind': () => <Frame style={{ background: '#18181B', color: '#F4F4F5' }} size={6.4}><span className="flex flex-col gap-[0.9em] font-mono"><span>linear-gradient(90deg, …)</span><span className="rounded-[0.6em] px-[0.8em] py-[0.6em] text-white" style={{ background: imageOf(TAILWIND_LOOKS[0].set) }}>bg-linear-to-r from-…</span></span></Frame>,
+  'css-gradient-to-tailwind': () => <Frame style={{ background: '#18181B', color: '#F4F4F5' }} size={6.4}><span translate="no" className="flex flex-col gap-[0.9em] font-mono"><span>linear-gradient(90deg, …)</span><span className="rounded-[0.6em] px-[0.8em] py-[0.6em] text-white" style={{ background: imageOf(TAILWIND_LOOKS[0].set) }}>bg-linear-to-r from-…</span></span></Frame>,
   'color-steps': () => <span className="flex size-full">{Array.from({ length: 7 }, (_, i) => <span key={i} className="flex-1" style={{ background: colourAt(STEP_LOOK, (i * 100) / 6).hex }} />)}</span>,
 };
 /** What the page starts with where that is read from CSS. */

@@ -76,7 +76,7 @@ export function FormatsPanel({ set, onSet, onCopy }: Pick<Props, 'set' | 'onSet'
           <li key={n.id}>
             <button className={`${ROW} min-h-10`} title={`Copy ${n.label}`} onClick={() => onCopy(n.id)}>
               <span className="w-[4.5rem] flex-none text-xs text-muted-foreground"><span className="sr-only">Copy </span>{n.label}</span>
-              <span className="min-w-0 flex-1 font-mono text-xs break-words">{write(colour, n.id, set.commas)}</span>
+              <span translate="no" className="min-w-0 flex-1 font-mono text-xs break-words">{write(colour, n.id, set.commas)}</span>
               <Icon name="copy" size={14} />
             </button>
           </li>

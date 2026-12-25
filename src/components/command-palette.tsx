@@ -79,7 +79,8 @@ export function CommandPalette({ open, onOpenChange, commands }: { open: boolean
           />
           <kbd className="rounded-md border border-border px-1.5 py-0.5 text-xs text-muted-foreground max-[20rem]:hidden">Esc</kbd>
         </div>
-        <div id="cmd-list" role="listbox" aria-label="Results" className="max-h-[min(60svh,27.5rem)] overflow-y-auto p-1.5">
+        <span id="cmd-results" hidden>Results</span>
+        <div id="cmd-list" role="listbox" aria-labelledby="cmd-results" className="max-h-[min(60svh,27.5rem)] overflow-y-auto p-1.5">
           {shown.length === 0 && <p className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p>}
           {groups.map((g) => (
             // Options sit in labelled groups so the listbox only holds groups and options.

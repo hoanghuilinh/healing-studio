@@ -23,7 +23,7 @@ export function Result({ label, code, note }: { label: string; code: string; not
     <div className="flex flex-col gap-1.5">
       <span id="result" className="text-sm font-medium">{label}</span>
       <div className="flex flex-wrap items-center gap-3">
-        <output aria-labelledby="result" className="min-w-0 flex-1 basis-52 rounded-2xl bg-muted px-4 py-3 font-mono text-sm break-words whitespace-pre-line select-all pointer-coarse:text-base">{code}</output>
+        <output aria-labelledby="result" translate="no" className="min-w-0 flex-1 basis-52 rounded-2xl bg-muted px-4 py-3 font-mono text-sm break-words whitespace-pre-line select-all pointer-coarse:text-base">{code}</output>
         <button type="button" className={btnPrimary} onClick={copy}><Icon name="copy" />Copy</button>
       </div>
       <p role="status" className="min-h-4 text-xs text-muted-foreground">{(said?.of === code && said.text) || note}</p>

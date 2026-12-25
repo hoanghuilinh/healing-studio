@@ -8,7 +8,7 @@ export function NewsList() {
     <article className="flex flex-col gap-2">
       <header className="flex items-center gap-2 text-xs text-muted-foreground">
         <span className="rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">{LATEST.version}</span>
-        <time dateTime={LATEST.date}>{new Date(`${LATEST.date}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
+        <time dateTime={LATEST.date}>{new Date(`${LATEST.date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>
       </header>
       <h3 className="text-sm font-semibold">{LATEST.title}</h3>
       <div className="text-[0.8125rem] leading-snug"><Changes items={LATEST.items.filter((i) => i.tag === 'new')} /></div>

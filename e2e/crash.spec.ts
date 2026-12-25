@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PRESETS } from '../src/tools/easing/easing';
 import { defaultDesign } from '../src/state/design';
+import { live } from './live';
 
 // A tool that stops with an error. Made here by browser features that fail while the work a person
 // has in the tool holds a certain mark: as if that work were what stops the tool.
@@ -39,6 +40,17 @@ test('gradient: the design that stops the tool moves to Saved', async ({ page })
   await page.getByRole('button', { name: 'Start fresh' }).click();
   await page.getByRole('button', { name: /^Saved/ }).click();
   await expect(page.getByRole('dialog', { name: 'Saved' }).getByText(/^Before /)).toBeVisible();
+});
+
+test('what every page has beside its own content may stop, and the page goes on', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('gs-theme', 'dark');
+    window.matchMedia = () => { throw new Error('Made to fail'); };
+  });
+  await page.goto('/tools/color-converter/hex-to-rgb');
+  await live(page, 'main input');
+  await page.getByRole('main').getByRole('textbox').fill('#C2185B');
+  await expect(page.getByRole('main').locator('output')).toHaveText('rgb(194 24 91)');
 });
 
 test('when there is no room for the work it stays where it is', async ({ page }) => {

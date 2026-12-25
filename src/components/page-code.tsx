@@ -10,7 +10,7 @@ import { CopyCode } from './copy-code';
  */
 export const Code = ({ label, of = label, children, className = 'max-h-96', plain, wrap }: { label: string; of?: string; children: string; className?: string; plain?: boolean; wrap?: boolean | 'words' }) => (
   <div className={`relative flex min-w-0 flex-col ${className}`}>
-    <pre tabIndex={0} role="region" aria-label={label} className={`min-h-0 flex-1 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed ${plain ? '' : wrap === 'words' ? 'pr-19' : 'pr-14'} ${wrap ? `whitespace-pre-wrap ${wrap === 'words' ? 'wrap-break-word' : 'break-all'}` : ''} ${focusRing}`}>{children}</pre>
+    <pre translate="no" tabIndex={0} role="region" aria-label={label} className={`min-h-0 flex-1 overflow-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed ${plain ? '' : wrap === 'words' ? 'pr-19' : 'pr-14'} ${wrap ? `whitespace-pre-wrap ${wrap === 'words' ? 'wrap-break-word' : 'break-all'}` : ''} ${focusRing}`}>{children}</pre>
     {!plain && <CopyCode of={of} />}
   </div>
 );
