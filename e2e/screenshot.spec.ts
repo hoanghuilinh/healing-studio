@@ -132,6 +132,33 @@ test('template pages open the tool with their settings; unknown ones are 404', a
   expect(sitemap).toMatch(/<loc>[^<]*\/tools\/screenshot\/open-graph-image-maker<\/loc>/);
 });
 
+test('the Product Hunt template: its size, a line above, and the next picture in the same look', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/screenshot/product-hunt-gallery-image');
+  // The name is not torn apart where the heading breaks.
+  const name = page.getByRole('heading', { level: 1, name: 'Product Hunt gallery image maker' }).getByText('Product Hunt', { exact: true });
+  expect(await name.evaluate((e) => {
+    const top = (from: number) => { const r = document.createRange(); r.setStart(e.firstChild!, from); r.setEnd(e.firstChild!, from + 1); return r.getBoundingClientRect().top; };
+    return top(0) === top(e.textContent!.length - 1);
+  })).toBe(true);
+  await page.getByRole('link', { name: 'Use this template' }).click();
+  await toolReady(page);
+  await expect(page.getByRole('button', { name: 'Product Hunt' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(toasts(page).first()).toContainText('Product Hunt gallery image template ready');
+
+  const title = page.getByRole('textbox', { name: 'Title', exact: true }), input = page.locator('input[type=file]');
+  await title.fill('New dashboard');
+  await input.setInputFiles({ name: 'my app.png', mimeType: 'image/png', buffer: await samplePng(page) });
+  await expect(page.getByText('my app, 640×400.')).toBeVisible();
+  expect(await savePng(page)).toEqual({ name: 'my-app-product-hunt.png', w: 1270, h: 760 });
+
+  // One from a phone gets a phone; the rest stays.
+  await input.setInputFiles({ name: 'on the go.png', mimeType: 'image/png', buffer: await samplePng(page, 390, 844) });
+  await expect(page.getByRole('button', { name: 'Phone' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(title).toHaveValue('New dashboard');
+  expect(await savePng(page)).toEqual({ name: 'on-the-go-product-hunt.png', w: 1270, h: 760 });
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`template page: no axe violations, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');

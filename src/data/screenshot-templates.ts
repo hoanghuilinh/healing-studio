@@ -49,6 +49,24 @@ export const SCREENSHOT_TEMPLATES: ScreenshotTemplate[] = [
     ],
   },
   {
+    slug: 'product-hunt-gallery-image',
+    name: 'Product Hunt gallery image',
+    title: 'Product Hunt gallery image maker',
+    description: 'Free Product Hunt gallery image maker: a line about your product above its screenshot, in a frame on a gradient, exported at 1270×760.',
+    intro: 'People skim a launch page, so let each picture say one thing: a line on top, your screenshot below it, a gradient behind. It comes out at 1270×760, the size Product Hunt recommends.',
+    uses: 'The gallery of a Product Hunt launch, and the posts that point to it.',
+    shot: {
+      mode: 'screenshot', size: 'product-hunt', frame: 'browser', chrome: 'light', heading: true, padding: 10, radius: 30, shadow: 55, ink: 'light', bg: 'kasane-gradient',
+      title: 'Gradients in one click', subtitle: 'Pick a style, change the colors, download',
+    },
+    sample: 'screenshot',
+    faq: [
+      { q: 'What size is a Product Hunt gallery image?', a: 'Product Hunt recommends 1270×760 pixels, and this template exports exactly that. The logo beside your product\u2019s name is a file of its own, 240×240.' },
+      { q: 'Can the whole gallery look alike?', a: 'Yes. Your settings stay: press Replace for the next screenshot, change the line above it, and download again.' },
+      { q: 'Does it work for a mobile app?', a: 'Yes. Add a screenshot taken on a phone, and the browser frame turns into a phone by itself.' },
+    ],
+  },
+  {
     slug: 'app-screenshot-mockup',
     name: 'App screenshot',
     title: 'App screenshot mockup',

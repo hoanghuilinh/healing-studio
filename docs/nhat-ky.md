@@ -4,6 +4,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Screenshot studio: cỡ và trang mẫu cho ảnh Product Hunt** (25/12). Người ra mắt sản phẩm cần vài tấm 1270 × 760 (cỡ Product Hunt khuyên dùng), mỗi tấm một câu và một ảnh chụp màn hình.
+- Cỡ `product-hunt` trong `SIZES.screenshot`, mẫu `product-hunt-gallery-image` (nền Kasane: phía trên tối nên chữ trắng đọc rõ, đã thử cả 34 nền). Cài đặt ở lại sau mỗi lần bấm Download, nên các ảnh trong một bộ trông như nhau: đổi ảnh, đổi câu, tải tiếp.
+- Tên riêng hai chữ (Product Hunt, Open Graph, Dynamic Type) không bị cắt đôi trong tiêu đề lớn của trang mẫu (`held` trong `template-page.tsx`). Dùng `inline-block`, không dùng dấu cách không ngắt: cỡ chữ rất lớn trên điện thoại thì hai chữ không đủ chỗ trên một dòng và tiêu đề tràn ra ngoài (`e2e/a11y-text-size.spec.ts` bắt được). Toast lúc mở mẫu dùng tên ngắn.
+- Test: `e2e/screenshot.spec.ts`.
+
 **Công cụ mở từ link trong app khác: nói trước là file có thể không lưu được** (25/12), chuẩn bị cho ngày đăng bài ra mắt.
 - *Vì sao:* người bấm link ngay trong app LinkedIn, Facebook, Instagram, Zalo sẽ thấy trang trong trình duyệt nhúng của app đó. Trình duyệt nhúng trên Android không lưu được file mà trang tự tạo ra (`blob:`), và cũng không có bảng chia sẻ; bảng thử của cộng đồng (`shalanah/inapp-debugger`, 2/2024) ghi Facebook, Instagram, TikTok đều hỏng, có app im lặng. Người ta bấm Download, không thấy gì, và nghĩ trang bị lỗi.
 - *Giờ:* một dòng ở trên đầu công cụ: "The LinkedIn app may not save files. Open this page in your browser first, from the app's menu", kèm nút Copy link và nút đóng. Nói từ lúc mở, vì ảnh đang làm trong app không mang sang trình duyệt khác được. Dòng này đẩy công cụ xuống, không che gì.

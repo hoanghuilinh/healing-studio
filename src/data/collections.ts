@@ -23,7 +23,7 @@ export const COLLECTIONS: Collection[] = [
     intro: 'Shipping an app means a pile of small design jobs: the icon in a dozen sizes, store screenshots, a launch post. These free tools do each in a minute, and your files never leave your device.',
     steps: [
       { tool: 'app-icon', why: 'Make the icon once: favicon.ico, web manifest icons, the iOS 1024, Android launcher and macOS sizes, in one ZIP.' },
-      { tool: 'screenshot', why: 'Put your app screens in a phone or browser frame on a gradient, sized for a story, X or LinkedIn.' },
+      { tool: 'screenshot', why: 'Put your app screens in a phone or browser frame on a gradient, sized for a story, X, LinkedIn or Product Hunt.' },
       { tool: 'mockup', why: 'Put the screens on a phone and a laptop in 3D for the store page and the website.' },
       { tool: 'showcase-video', why: 'Turn the same screens into a short launch video: each one scrolls, rises or tilts in with a title.' },
       { tool: 'design-kit', why: 'Put colors, type, shadows, corners and motion in one file your coding assistant can follow.' },
@@ -120,7 +120,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'styles', why: 'Ideas: every gradient style with examples, ready to open and edit.' },
     ],
     faq: [
-      { q: 'Which sizes are included?', a: 'Share card 1200×630, X header 1500×500, LinkedIn cover 1584×396, YouTube banner 2560×1440, Dribbble 1600×1200, X post 1600×900, square 1080×1080 and story 1080×1920.' },
+      { q: 'Which sizes are included?', a: 'Share card 1200×630, X header 1500×500, LinkedIn cover 1584×396, YouTube banner 2560×1440, Dribbble 1600×1200, X post 1600×900, Product Hunt 1270×760, square 1080×1080 and story 1080×1920.' },
       { q: 'Is there a watermark?', a: 'No. A small "Made with Healing Studio" label is available, but off unless you choose it.' },
     ],
   },
