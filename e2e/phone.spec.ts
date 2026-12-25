@@ -171,3 +171,19 @@ test('a message never covers the actions at the bottom, and its button is easy t
     expect(Math.round((await toast.getByRole('button', { name: 'Open Saved' }).boundingBox())!.height), `${width}`).toBeGreaterThanOrEqual(36);
   }
 });
+
+test('on a computer a message stands above what can be pressed at the lower edge of the picture', async ({ page }) => {
+  const press = (name: string) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click();
+  const speak = {
+    '/tools/gradient': () => press('Save'),
+    '/tools/css-gradient': () => press('Download CSS'),
+    '/tools/image-compressor': async () => { await press('Try it with a sample'); await press('Download'); },
+  };
+  for (const [width, height] of [[1024, 700], [1440, 900]]) for (const [href, say] of Object.entries(speak)) {
+    await page.setViewportSize({ width, height });
+    await page.goto(href);
+    await say();
+    const toast = page.locator('[data-sonner-toast]'), low = page.locator('[data-low]').filter({ visible: true });
+    await expect.poll(async () => { const t = (await toast.boundingBox())!, l = (await low.boundingBox())!; return Math.round(l.y - t.y - t.height); }, `${href}, ${width}`).toBeGreaterThanOrEqual(8);
+  }
+});

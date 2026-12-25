@@ -522,6 +522,13 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**Thông báo che mất nút trên máy tính** (25/12), cũng tìm ra từ một test đỏ hiếm (nút "As a PNG" của Image compressor bấm mà không ăn):
+- *Trước:* sau khi bấm Download, thông báo "Downloaded…" trượt lên nằm đúng trên nút "As a PNG: 40 KB" và ba nút phóng to, suốt bốn giây. Ở công cụ gradient, mỗi lần Save thì cả thanh Play, tốc độ và tỷ lệ khung bị che; ở CSS gradient là dải màu.
+- *Giờ:* thanh nào có nút ở mép dưới khung hình thì mang `data-low`, và thông báo đứng phía trên nó (`--toast-bottom` trong `globals.css`). Công cụ khác giữ như cũ: chỗ đó chỉ có hình. Test: `e2e/phone.spec.ts`.
+
+**Đọc lại các test đỏ rồi tự xanh** (25/12): Playwright chạy lại một lần, nên CI vẫn xanh và không ai biết. Đọc log của 110 lượt chạy: 59 lần đỏ, phần lớn đã sửa từ trước. Hai lỗi thật nằm sau những lần còn lại (mục này và mục dưới). Giờ có lệnh `npm run check:flaky`: danh sách test từng đỏ trong 50 lượt gần nhất, cái hay đỏ nhất ở trên.
+- Hai test khác đỏ vì chính nó: `early.spec.ts` chỉ chờ 0,1 giây cho chữ được chuyển sang, máy bận thì lâu hơn; `compressor-colors.spec.ts` đợi một câu mà vài trăm mili giây sau đã đổi thành câu khác (gợi ý PNG).
+
 **Chữ vừa vào ô bị mất trong WebKit** (25/12), tìm ra từ một test đỏ 1 trên 120 lần (`versions: logo-intro`, tên phiên bản thành "Version 1" thay cho "First idea"):
 - *Vì sao:* việc đang chờ một ảnh giải mã xong (`await picture.decode()`) có thể vẫn chờ khi chữ đi vào ô, và WebKit chạy nó ngay sau nơi nghe đầu tiên của sự kiện `input`. React khi đó vẽ lại trang, chưa hề biết chữ mới, và đặt chữ cũ vào ô. Chrome và Firefox chạy việc đó trước, nên không dính.
 - *Ai gặp:* gõ phím thật thì không (React nghe `keydown`, việc đang chờ chạy ở đó, 400 phím mất 0). Gợi ý trên bàn phím điện thoại và đọc chính tả đi đúng đường của test: chữ vào mà không có phím nào. Chưa thử trên iPhone thật.

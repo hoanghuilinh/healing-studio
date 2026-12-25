@@ -50,7 +50,7 @@ Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục
 | Hành động phụ (Save, Share, Saved) | `btn` |
 | Nút chỉ có icon | `iconBtn` + `aria-label` |
 | Lọc nhóm, tab điện thoại | `chip(on)` + `aria-pressed` |
-| Thông báo ngắn | `toast()` của Sonner, luôn nằm trên thanh hành động, rộng vừa bằng chữ. Chỉ cho việc **không nhìn thấy** trên màn hình (đã lưu, đã copy, bị từ chối) hoặc có nút bấm. Thay đổi dễ bấm nhầm (Shuffle, Tidy, Reset sliders, xoá màu, đổi palette, xoá bản lưu) có nút Undo trong toast |
+| Thông báo ngắn | `toast()` của Sonner, luôn nằm trên thanh hành động, rộng vừa bằng chữ. Trên máy tính cũng không che nút: thanh có nút ở mép dưới khung hình mang `data-low`. Chỉ cho việc **không nhìn thấy** trên màn hình (đã lưu, đã copy, bị từ chối) hoặc có nút bấm. Thay đổi dễ bấm nhầm (Shuffle, Tidy, Reset sliders, xoá màu, đổi palette, xoá bản lưu) có nút Undo trong toast |
 | Việc vừa làm đã hiện ngay trước mắt (thêm ảnh, mở font) | `say()` (`src/lib/say.ts`): chỉ đọc cho trình đọc màn hình, không che gì |
 | Dòng dưới nút chọn file | `AboutFile` (`tool-shell.tsx`): tên và cỡ file, lời kéo thả tự ẩn trên màn cảm ứng |
 | Hộp thoại | `Dialog` shadcn (`src/components/ui/dialog.tsx`). Export là hộp thoại 3 tab Image / Video / CSS (`export-dialog.tsx`) |

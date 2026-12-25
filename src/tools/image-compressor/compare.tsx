@@ -94,7 +94,7 @@ export function Compare({ before, after, size, bytes, onOdd, children }: { befor
         />
       </div>
     </div>
-    <div className="flex min-h-9 flex-wrap items-center gap-3 max-lg:min-h-8 max-lg:gap-2">
+    <div data-low className="flex min-h-9 flex-wrap items-center gap-3 max-lg:min-h-8 max-lg:gap-2">
       <div className="flex min-w-32 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-muted-foreground max-lg:text-xs">{children}</div>
       <div role="group" aria-label="Zoom" className="flex flex-none gap-1">
         {ZOOMS.map((z) => <button key={z.id} aria-pressed={zoom === z.id} onClick={() => { spotRef.current = [0.5, 0.5]; setZoom(z.id); }} className={`${chip(zoom === z.id)} max-sm:px-2.5`}>{z.label}</button>)}

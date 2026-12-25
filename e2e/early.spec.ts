@@ -73,8 +73,11 @@ test('whatever is typed into the fields of a page before its script is there cou
     const known = () => fields.evaluateAll((list) => list.map((el) => { const key = Object.keys(el).find((k) => k.startsWith('__reactProps')); return key ? String((el as unknown as Record<string, { value: unknown }>)[key].value) : 'asleep'; }));
     await expect.poll(async () => (await known()).includes('asleep')).toBe(false);
     await page.waitForTimeout(100);
-    const now = await known();
-    said.forEach((text, i) => { if (text && now[i] !== text) off.push(`${path}, field ${i + 1}: ${now[i]}, not ${text}`); });
+    // It is handed over a moment after the page has come to life: a busy computer takes longer than that.
+    const lost = async () => { const now = await known(); return said.flatMap((text, i) => (text && now[i] !== text ? [`${path}, field ${i + 1}: ${now[i]}, not ${text}`] : [])); };
+    let wrong = await lost();
+    for (const start = Date.now(); wrong.length && Date.now() - start < 5000; wrong = await lost()) await page.waitForTimeout(50);
+    off.push(...wrong);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   }
   expect(off).toEqual([]);

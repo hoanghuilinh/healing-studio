@@ -7,7 +7,7 @@ import { joined, withNotes } from '../src/tools/image-compressor/notes';
 import { p3 } from '../src/tools/image-compressor/p3';
 import { chunk } from '../src/tools/image-compressor/png-write';
 import { apart, meansOf, ordinary, profileIn, reaches, strongIn } from '../src/tools/image-compressor/profile';
-import { between, bring, camera, colorsAt, type Given, list, MIME, open, pictures, save, says, starts, told } from './compressor';
+import { between, bring, camera, colorsAt, type Given, list, MIME, open, pictures, ready, save, says, starts, told } from './compressor';
 import { pageErrors } from './errors';
 import { BRIGHT, heifFile, squares } from './heif-file';
 import { P3, profile, SRGB } from './icc';
@@ -221,7 +221,10 @@ test('an AVIF for HDR screens: an ordinary JPG in every browser, also in those t
   const errors = pageErrors(page);
   await open(page, { as: 'jpg' });
   await bring(page, [given('lamps.avif', BRIGHT.buffer)]);
-  await expect(says(page)).toHaveText(browserName === 'chromium' ? /you cannot tell them apart\.$/ : /It is for HDR screens, and this browser does not show it right\. The new one is as it should be\.$/);
+  // Chromium shows it right: nothing is said of it there.
+  await ready(page);
+  if (browserName === 'chromium') await expect(says(page)).not.toContainText('HDR');
+  else await expect(says(page)).toHaveText(/It is for HDR screens, and this browser does not show it right\. The new one is as it should be\.$/);
   const { data, said } = await out(page, 'lamps.avif'), { size, colors } = await colorsAt(page, data, BRIGHT.at);
   expect([starts(data), said, size]).toEqual(['jpg', null, [128, 64]]);
   colors.forEach((c, i) => c.forEach((v, k) => expect(Math.abs(v - BRIGHT.colors[i][k]), `${c} for ${BRIGHT.colors[i]}`).toBeLessThanOrEqual(5)));

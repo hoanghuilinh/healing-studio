@@ -565,6 +565,7 @@ export function App() {
       className="flex flex-none items-center gap-1 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] max-lg:order-1 max-sm:justify-between sm:max-lg:max-w-full sm:max-lg:self-center lg:absolute lg:bottom-3 lg:left-1/2 lg:z-10 lg:max-w-[calc(100%-16px)] lg:-translate-x-1/2 lg:bg-neutral-950/75 lg:text-white lg:shadow-lg lg:backdrop-blur-md"
       role="toolbar"
       aria-label="Canvas"
+      data-low
     >
       <button
         className={`${barBtn} size-8 justify-center px-0 ${barOn}`}

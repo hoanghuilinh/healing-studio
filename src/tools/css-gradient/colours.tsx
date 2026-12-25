@@ -42,7 +42,7 @@ export function ColourBar({ g, onStops, onEdit }: Props) {
 
   return (
     <div
-      ref={barRef} data-bar role="group" aria-label="Colors along the gradient" className={`ramp touch-none ${full ? '' : 'cursor-copy'}`}
+      ref={barRef} data-bar data-low role="group" aria-label="Colors along the gradient" className={`ramp touch-none ${full ? '' : 'cursor-copy'}`}
       style={{ background: `${imagesOf({ ...g, shape: 'linear', angle: 90 }).now}, ${CHECKER}` }}
       onPointerDown={(e) => {
         if (e.target !== e.currentTarget || full || e.button) return;
