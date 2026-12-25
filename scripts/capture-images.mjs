@@ -15,6 +15,8 @@
 //   public/og/image-effects-tool.jpg         1200x630 share card for image effects
 //   public/tools/image-compressor.webp       1600x900 its sample before and after (`npm run images -- image-compressor`)
 //   public/og/image-compressor-tool.jpg      1200x630 share card for the image compressor
+//   public/tools/transparent-background.webp 1600x900 its sample on white, on checks and on a gradient (`npm run images -- transparent-background`)
+//   public/og/transparent-background-tool.jpg 1200x630 share card for transparent backgrounds
 //   public/tools/image-palette.webp          1600x900 sample picture and its palette (`npm run images -- image-palette`)
 //   public/og/image-palette-tool.jpg         1200x630 share card for the image palette
 //   public/tools/color-scale.webp            1600x900 the starting colour scales (`npm run images -- color-scale`)
@@ -465,6 +467,39 @@ if (!only.length || only.includes('tools') || only.includes('image-compressor'))
     await writeFile(file, Buffer.from(out, 'base64'));
   }
   await thumbCards(shot, 'image-compressor');
+  await ctx.close();
+}
+
+// Transparent background: one logo on the white it came with, without it, and in white on a gradient.
+if (!only.length || only.includes('tools') || only.includes('transparent-background')) {
+  const { ctx, shot } = await toolPage();
+  await shot.goto(`${BASE}/tools/transparent-background`);
+  const save = async (color) => {
+    await shot.getByRole('group', { name: 'Color of the logo or the ink' }).getByRole('button', { name: color }).click();
+    await shot.locator('[role=application][aria-busy=false]').waitFor();
+    const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+    return (await readFile(await dl.path())).toString('base64');
+  };
+  const made = [await save('As it is'), await save('White')];
+  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/transparent-background.webp'], [1200, 630, 'image/jpeg', 'public/og/transparent-background-tool.jpg']]) {
+    const out = await shot.evaluate(async ([made, w, h, type]) => {
+      const open = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+      const [own, white] = await Promise.all(made.map((b) => open(`data:image/png;base64,${b}`))), gradient = await open('/gradients/silk-gradient-sunset.webp');
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'), k = (w * 0.78) / own.width, x = (w - own.width * k) / 2, y = (h - own.height * k) / 2, side = w / 50;
+      // Between the badge and the name, and after "Moon".
+      const cuts = [0, x + own.width * 0.295 * k, x + own.width * 0.7205 * k, w];
+      const cover = Math.max((cuts[3] - cuts[2]) / gradient.width, h / gradient.height);
+      g.imageSmoothingQuality = 'high';
+      [
+        () => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); },
+        () => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#DEDEDE'; for (let q = 0; q * side < h; q++) for (let p = q % 2; p * side < w; p += 2) g.fillRect(p * side, q * side, side, side); },
+        () => g.drawImage(gradient, w - gradient.width * cover, 0, gradient.width * cover, gradient.height * cover),
+      ].forEach((ground, i) => { g.save(); g.beginPath(); g.rect(cuts[i], 0, cuts[i + 1] - cuts[i], h); g.clip(); ground(); g.drawImage(i < 2 ? own : white, x, y, own.width * k, own.height * k); g.restore(); });
+      return c.toDataURL(type, 0.9).split(',')[1];
+    }, [made, w, h, type]);
+    await writeFile(file, Buffer.from(out, 'base64'));
+  }
   await ctx.close();
 }
 

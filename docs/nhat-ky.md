@@ -4,6 +4,19 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Transparent background: công cụ thứ 27** (25/12), `/tools/transparent-background`. Logo, hình vẽ hoặc chữ ký vào, ra PNG trong suốt. Mã ở `src/tools/transparent-background/`.
+- *Vì sao:* người làm thương hiệu và làm web hay chỉ có logo JPG nền trắng. Các công cụ cùng loại hoặc gửi ảnh lên máy chủ, hoặc để lại viền trắng và những hạt rác của JPG. Không làm cho ảnh người hay ảnh chụp cảnh: việc đó cần mô hình học máy lớn. Gặp ảnh như vậy công cụ nói thẳng.
+- *Mép sạch* (`cut.ts`): màu của một điểm ở mép là màu thật trộn với nền, nên tính ngược ra cả màu lẫn độ trong suốt (trên giá trị sRGB, đúng như trình duyệt trộn), không chỉ xoá màu trắng. Đo với 173 ảnh tự vẽ có đáp án (PNG, JPG nén nhẹ tới mạnh): đặt lên nền đen, trắng, hồng thì mỗi điểm lệch trung bình 6,8/255 so với đáp án; đũa thần của phần mềm ảnh (ngưỡng 32) lệch 33,6, xoá mọi điểm gần trắng lệch 19,9.
+- *Lỗ hay hình?* Phần trắng nằm trong logo là lỗ của chữ "o" hoặc là trái tim trắng trên huy hiệu. Chế độ Automatic nhìn hình: tròn thì là lỗ, nằm trên một miếng nền đặc và không đối xứng thì là hình. Đoán sai thì bấm một cái vào đó.
+- *Bóng đổ mềm* được giữ thành bóng trong suốt thật (màu đen, độ trong suốt đúng), hoặc bỏ hẳn. Bóng bắt đầu êm, viền mờ của chữ thì không: phân biệt bằng độ dốc hai điểm ảnh đầu tiên.
+- *Nền loang* (`net.ts`): nền sáng dần, giấy ngả màu, vệt tối ở góc: dựng một lưới màu nền rồi mới trừ.
+- *Chữ ký* (`ink.ts`, `lines.ts`): giấy là chỗ sáng nhất quanh mỗi ô, nên bóng của bàn tay không thành mực. Mực một màu thì mọi điểm lấy đúng màu đó. Đường kẻ để ký lên được nhận ra và bỏ, chỗ nét chữ cắt qua thì vẫn liền; nét thẳng của chữ "T" không bị coi là đường kẻ (cùng độ dày, đủ dài, có mực ở trên nó).
+- *Nhanh:* bản xem trước cỡ nhỏ ra trong 0,3 đến 0,5 giây, bản đủ cỡ tính tiếp trong worker rồi thay vào. Logo 5000 × 2543: 2,8 giây. `writePng` có thêm cách ghi vội (`hurry`): to hơn khoảng 2%, nhanh gấp ba.
+- *Đi tiếp:* sang Favicon and app icon, QR codes, Logo grid, Screenshot studio qua `handOffImage`; hai công cụ đầu giờ nhận ảnh bằng `useHanded` (`src/state/handed.ts`).
+- *Bài học:* thử thuật toán với ảnh vô nghĩa (nhiễu, bàn cờ, lưới) ngay từ đầu. Chế độ chữ ký từng chạy vài phút trên một ảnh nhiễu, vì nó so từng cặp trong hàng nghìn mẩu đường: giờ tối đa 200 mẩu, và ảnh có hơn 40% là mực thì không tìm đường kẻ. Test có một bộ ảnh như vậy, giới hạn 15 giây.
+- *Chưa làm:* ảnh JPG của tấm thẻ trắng có bóng trên nền trắng (thẻ mất theo nền); san đều màu của logo JPG.
+- Test: `e2e/transparent-cut.spec.ts` (phần tính, hình vẽ có đáp án trong `e2e/painted.ts`), `e2e/transparent-background.spec.ts` (trang).
+
 **Image compressor: AVIF cho màn hình HDR ra đúng độ sáng, màu ghi bằng số được giữ, `.jfif` thành `.jpg`** (24/12). Làm cùng hai trang AVIF và JFIF sang JPG.
 - *HDR:* phần mềm ảnh và máy ảnh mới lưu AVIF mà con số bên trong là lượng ánh sáng (PQ, tới 10.000 nit), không phải màu. Chrome hạ xuống đúng, Firefox lấy số lớn nhất làm trắng nên ảnh gần như đen, WebKit trên Linux hiện xám. `bright.ts` tự hạ ánh sáng: lấy file, sửa con số nói về màu thành của màn hình thường (`asScreen`) để trình duyệt không đụng vào, rồi tính từng điểm ảnh theo đúng đường cong của Chrome (đo bằng dải xám: lệch tối đa 1 bậc). Chỉ dùng bản của mình khi ảnh trình duyệt đưa ra tối hơn một nửa hoặc đúng bằng con số thô; khi đó công cụ nói rõ. Ba trình duyệt giờ ra ba file lệch nhau 0,1 đến 0,3% trung bình.
 - *Màu mạnh ghi bằng số* (`nclx` 12 và 13, tức Display P3 mà không có hồ sơ): JPG không có chỗ ghi số nên trước đây màu bị cắt về sRGB. `p3.ts` dựng một hồ sơ Display P3 khoảng 500 byte và ghi vào file mới. AVIF có cả hồ sơ lẫn số thì số cũng được sửa, không thì trình duyệt đổi màu hai lần.

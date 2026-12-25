@@ -67,14 +67,15 @@ export function ScreenshotTool() {
     const from = new URLSearchParams(location.search).get('from');
     history.replaceState(null, '', location.pathname);
     if (template) toast(`${template.title} template ready`);
-    // Another tool sent a picture ("Send to Screenshot studio" in the logo grid or image effects).
+    // Another tool sent a picture ("Send to Screenshot studio" in the logo grid, image effects or transparent background).
     if (from) {
       takeHandOff().then(async (file) => {
         if (!file) return;
         const loaded = await loadImageFile(file);
-        setShot((s) => ({ ...s, mode: 'screenshot', size: 'dribbble', frame: 'none' }));
+        // A logo without its background stands on the gradient by itself, not on a card.
+        setShot((s) => ({ ...s, mode: 'screenshot', size: 'dribbble', frame: 'none', ...(from === 'transparent-background' ? { shadow: 0, radius: 0 } : {}) }));
         setShotImage((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
-        say(`Picture from ${from === 'image-effects' ? 'image effects' : 'the logo grid'} added`);
+        say(`Picture from ${from === 'logo-grid' ? 'the logo grid' : from.replace(/-/g, ' ')} added`);
       }).catch(() => toast('The picture could not be opened'));
     }
   }, [template, setShot]);

@@ -17,6 +17,7 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { iconPageBySlug } from '@/data/icon-pages';
 import { useDraft } from '@/state/draft';
+import { useHanded } from '@/state/handed';
 import { useStill } from '@/state/still';
 import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barWords } from '@/lib/ui-tool';
@@ -134,6 +135,7 @@ export function AppIconTool() {
     }
   }, []);
   useImageDrop(takeFile, setDragging);
+  useHanded(takeFile);
 
   const render = (size: number, kind: IconFile['kind'], a: IconArt) => {
     const c = document.createElement('canvas');

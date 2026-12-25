@@ -1,7 +1,7 @@
 // Every tool, once: the home page, the collection pages and the JSON-LD lists read from here.
 import { STYLES } from './styles';
 
-export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-compressor' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shape' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'qr-code' | 'styles';
+export type ToolSlug = 'gradient' | 'screenshot' | 'logo-grid' | 'app-icon' | 'image-effects' | 'image-compressor' | 'transparent-background' | 'image-palette' | 'color-scale' | 'color-converter' | 'contrast-checker' | 'type-scale' | 'wallpaper' | 'pattern' | 'css-gradient' | 'shape' | 'shadow' | 'easing' | 'shimmer' | 'glass' | 'ui-sounds' | 'loader' | 'design-kit' | 'showcase-video' | 'logo-intro' | 'mockup' | 'qr-code' | 'styles';
 
 export type ToolGroup = 'gradients' | 'pictures' | 'colour' | 'interface' | 'brand' | 'video';
 
@@ -34,6 +34,9 @@ export const TOOLS: ToolCard[] = [
   { slug: 'screenshot', group: 'pictures', name: 'Screenshot studio', href: '/tools/screenshot', image: '/tools/screenshot.webp', cta: 'Open the screenshot studio',
     find: 'browser frame iphone social card banner og image dribbble',
     text: 'Your screenshot on a gradient with a browser or phone frame, or a share card and banner from your logo and a title.' },
+  { slug: 'transparent-background', group: 'brand', name: 'Transparent background', href: '/tools/transparent-background', image: '/tools/transparent-background.webp', cta: 'Open transparent background',
+    find: 'remove background remover eraser png logo signature sign stamp cut out cutout white see-through clear alpha checkerboard',
+    text: 'Takes the white out from behind a logo, a drawing or a signature, with clean edges and no light rim. PNG, in color, black or white.' },
   { slug: 'logo-grid', group: 'brand', name: 'Logo grid', href: '/tools/logo-grid', image: '/tools/logo-grid.webp', cta: 'Open the logo grid',
     find: 'golden ratio construction guides keylines',
     text: 'Golden circles, a golden spiral, grids and icon keylines over your logo. Export a vector SVG or a PNG.' },

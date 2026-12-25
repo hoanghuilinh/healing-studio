@@ -133,12 +133,13 @@ export async function bestOf(all: Rows[]): Promise<{ rows: Rows; way: Choice; si
   return best;
 }
 
-/** A picture as a file. `keep` are pieces that say how the colors are meant. `soon`: a large photo, of which there is next to nothing to be had, is not worth a wait. */
-export async function writePng(all: Rows[], keep: Chunk[] = [], soon = false): Promise<Uint8Array> {
+/** A picture as a file. `keep` are pieces that say how the colors are meant. `soon`: a large photo, of which there is next to nothing to be had, is not worth a wait. `hurry`: somebody waits for it, and a file 2% larger is there in a third of the time. */
+export async function writePng(all: Rows[], keep: Chunk[] = [], soon = false, hurry = false): Promise<Uint8Array> {
   const { rows, way, size } = await bestOf(all), { width, height, kind, depth, long, before } = rows, head = new Uint8Array(13), v = new DataView(head.buffer);
   v.setUint32(0, width); v.setUint32(4, height); head[8] = depth; head[9] = kind;
   // The more there is to say, the less time for each place.
-  const data = soon && size > 4e6 ? await quickly(filtered(rows, way)) : deflate(filtered(rows, way), { row: long + 1, rows: 2, depth: size < 1.5e6 ? 100 : size < 5e6 ? 32 : 12, turns: size < 5e6 ? 3 : 2 });
+  const data = (soon && size > 4e6) || (hurry && long * height > 24e6) ? await quickly(filtered(rows, way))
+    : deflate(filtered(rows, way), { row: long + 1, rows: 2, ...(hurry ? { depth: 12, turns: 1 } : { depth: size < 1.5e6 ? 100 : size < 5e6 ? 32 : 12, turns: size < 5e6 ? 3 : 2 }) });
   const parts = [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), ...[{ type: 'IHDR', data: head }, ...keep, ...before, { type: 'IDAT', data }, { type: 'IEND', data: new Uint8Array() }].map(chunk)], out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   parts.reduce((at, p) => { out.set(p, at); return at + p.length; }, 0);
   return out;
