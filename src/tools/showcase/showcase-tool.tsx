@@ -520,7 +520,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
               <input type="range" min={0} max={total} step={0.01} value={Math.min(time, total)} aria-label="Time" disabled={!!busy}
                 onChange={(e) => scrub(Number(e.target.value))}
                 className={`time min-w-0 flex-1 ${focusRing}`} style={{ '--at': Math.min(1, time / total) } as CSSProperties} />
-              <span className="w-20 text-right text-[0.8125rem] text-muted-foreground tabular-nums">{Math.min(time, total).toFixed(1)} / {total.toFixed(1)} s</span>
+              <span translate="no" className="w-20 text-right text-[0.8125rem] text-muted-foreground tabular-nums">{Math.min(time, total).toFixed(1)} / {total.toFixed(1)} s</span>
             </div>
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Video preview"

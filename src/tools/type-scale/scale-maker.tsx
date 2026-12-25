@@ -23,7 +23,7 @@ export function ScaleMaker({ base = 16, ratio, ratios, up, down }: { base?: numb
       <ul aria-label="The sizes" className="flex flex-col overflow-hidden">
         {steps.map((x) => (
           <li key={x.step} className="flex items-center gap-4 border-b border-border py-1.5 last:border-b-0">
-            <span className="w-24 flex-none text-xs text-muted-foreground tabular-nums"><span className="block font-mono text-foreground">{pxText(x.px)}px</span>{rem(x.px)}</span>
+            <span className="w-24 flex-none text-xs text-muted-foreground tabular-nums"><span translate="no" className="block font-mono text-foreground">{pxText(x.px)}px</span>{rem(x.px)}</span>
             <span aria-hidden="true" className="min-w-0 flex-1 overflow-hidden leading-[1.15] font-medium tracking-tight whitespace-nowrap" style={{ fontSize: rem(x.px) }}>Good type</span>
           </li>
         ))}

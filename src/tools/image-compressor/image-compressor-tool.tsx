@@ -131,8 +131,9 @@ export function ImageCompressorTool() {
     <div className="flex flex-col gap-4">
       <h2 className={TITLE}>Pictures{many && <span className="font-normal text-muted-foreground tabular-nums"> ({all.length})</span>}</h2>
       <button className={`${btn} self-start`} onClick={choose}><Icon name="plus" />{all.length ? 'Add more' : 'Choose pictures'}</button>
+      <span id="your-pictures" hidden>Your pictures</span>
       {all.length > 0 && (
-        <ul className="flex flex-col gap-1" aria-label="Your pictures">
+        <ul className="flex flex-col gap-1" aria-labelledby="your-pictures">
           {all.map((p) => (
             <li key={p.id} className="flex items-center gap-1">
               <button className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left ${p === now ? 'bg-muted outline-2 outline-foreground' : 'hover:bg-muted'} ${focusRing}`} aria-pressed={p === now} onClick={() => setChosen(p.id)}>

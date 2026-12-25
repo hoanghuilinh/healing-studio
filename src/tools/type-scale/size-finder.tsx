@@ -32,7 +32,7 @@ export function SizeFinder({ tool }: { tool: string }) {
           <table className="w-full text-left text-sm tabular-nums [&_:is(td,th)]:px-3 [&_:is(td,th)]:py-1.5">
             <thead className="sticky top-0 bg-muted text-xs text-muted-foreground"><tr>{['Size', 'REM', 'Used', 'Close to'].map((h) => <th key={h} scope="col" className="font-medium">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-border">
-              {sizes.map((s, i) => <tr key={s.px}><th scope="row" className="font-medium">{pxText(s.px)}px</th><td className="font-mono text-xs">{rem(s.px)}</td><td>{s.uses}</td><td>{close[i] ? `${pxText(close[i])}px` : ''}</td></tr>)}
+              {sizes.map((s, i) => <tr key={s.px}><th scope="row" className="font-medium">{pxText(s.px)}px</th><td translate="no" className="font-mono text-xs">{rem(s.px)}</td><td>{s.uses}</td><td>{close[i] ? `${pxText(close[i])}px` : ''}</td></tr>)}
             </tbody>
           </table>
         </div>

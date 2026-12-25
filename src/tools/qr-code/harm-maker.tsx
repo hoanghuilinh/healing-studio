@@ -64,7 +64,8 @@ export function HarmMaker() {
           </div>
           <p className="text-center text-xs text-muted-foreground">Press on it for a blot, or draw across it.</p>
         </div>
-        <ul aria-label="The same at each level" className="grid grid-cols-4 content-start gap-2 @md:grid-cols-2 @md:gap-3">
+        <span id="levels-name" hidden>The same at each level</span>
+        <ul aria-labelledby="levels-name" className="grid grid-cols-4 content-start gap-2 @md:grid-cols-2 @md:gap-3">
           {all.map(({ id, code, harm, drawing }) => (
             <li key={id} className="min-w-0">
               <button type="button" aria-pressed={id === level} disabled={!code} onClick={() => update({ repair: id })} className={`flex w-full flex-col gap-1.5 rounded-lg text-left ${focusRing}`}>

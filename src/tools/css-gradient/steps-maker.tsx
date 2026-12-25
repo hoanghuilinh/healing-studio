@@ -29,7 +29,7 @@ export function StepsMaker() {
         {all.map((hex, i) => (
           <li key={i} className="flex min-w-0 flex-1">
             <button type="button" aria-label={`Copy ${hex}, step ${i + 1}`} title={hex} onClick={() => void copy(hex)} className="grid min-w-0 flex-1 place-items-center overflow-clip outline-ring focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-4" style={{ background: hex, color: contrast(hex, WORDS.white) >= 4.5 ? WORDS.white : '#000000' }}>
-              <span aria-hidden="true" className="font-mono text-xs [writing-mode:vertical-rl] max-sm:text-[0.6875rem]">{n > 12 ? '' : hex}</span>
+              <span aria-hidden="true" translate="no" className="font-mono text-xs [writing-mode:vertical-rl] max-sm:text-[0.6875rem]">{n > 12 ? '' : hex}</span>
             </button>
           </li>
         ))}

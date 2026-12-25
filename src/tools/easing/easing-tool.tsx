@@ -98,7 +98,7 @@ export function EasingTool() {
             <li key={r.id} className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="flex items-baseline justify-between gap-2"><span className="font-medium">{r.label}</span><span className="text-xs text-muted-foreground tabular-nums">{lengthOf(set[r.id])} ms</span></p>
-                <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground" title={css}>{css}</p>
+                <p translate="no" className="mt-0.5 truncate font-mono text-xs text-muted-foreground" title={css}>{css}</p>
               </div>
               <button className={`${btn} size-9 flex-none justify-center px-0`} aria-label={`Copy ${r.label} easing`} title="Copy" onClick={() => copyText(css, `${r.label} easing copied`)}><Icon name="copy" /></button>
             </li>

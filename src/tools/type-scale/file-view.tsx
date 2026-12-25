@@ -74,7 +74,7 @@ export function FileView({ text, name, steps, fluid, reading, fit, isFit, onText
             <tbody>
               {rows.map(({ x, yours }) => (
                 <tr key={x.step} className="border-t border-border align-top">
-                  <th scope="row" className="py-2 pr-3 text-left font-normal whitespace-nowrap"><span className="inline-block w-10 font-mono text-xs">{x.name}</span> <span className="tabular-nums">{pxText(x.large)}px</span></th>
+                  <th scope="row" className="py-2 pr-3 text-left font-normal whitespace-nowrap"><span translate="no" className="inline-block w-10 font-mono text-xs">{x.name}</span> <span className="tabular-nums">{pxText(x.large)}px</span></th>
                   <td className="py-2">
                     {yours.length ? (
                       <ul className="flex flex-wrap gap-x-4 gap-y-1">

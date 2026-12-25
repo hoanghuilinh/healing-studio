@@ -157,12 +157,13 @@ export function CssGradientTool() {
       <h2 className={title}>Colors</h2>
       <ColourList g={g} onStops={onStops} onEdit={edit} />
       <Group title="Between them">
-        <div className="flex flex-col gap-2" role="group" aria-label="Between them">
+        <span id="between-name" hidden>Between them</span>
+        <div className="flex flex-col gap-2" role="group" aria-labelledby="between-name">
           {BLENDS.map((b) => (
             <button key={b.id} type="button" aria-pressed={g.blend === b.id} onClick={() => change({ blend: b.id })}
               className={`flex flex-col gap-1.5 rounded-xl p-2.5 text-left ${g.blend === b.id ? 'shadow-[inset_0_0_0_2px_var(--foreground)]' : 'shadow-[inset_0_0_0_1px_var(--border)] hover:bg-muted'} ${focusRing}`}>
               <span className="h-5 w-full rounded-md" style={{ background: `${imagesOf({ ...flat, blend: b.id }).now}, ${CHECKER}` }} />
-              <span className="flex items-baseline justify-between text-sm"><span className="font-medium">{b.label}</span><span className="font-mono text-xs text-muted-foreground">{b.space}</span></span>
+              <span className="flex items-baseline justify-between text-sm"><span className="font-medium">{b.label}</span><span translate="no" className="font-mono text-xs text-muted-foreground">{b.space}</span></span>
               {g.blend === b.id && <span className="text-xs text-muted-foreground">{b.note}</span>}
             </button>
           ))}

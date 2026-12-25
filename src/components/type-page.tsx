@@ -27,7 +27,7 @@ export const typeMetadata = (p: TypePage) => pageMetadata({ path: `${TOOL}/${p.s
 /* ---------- pieces ---------- */
 
 /** A value to copy: one press selects all of it. */
-const V = ({ children, long = false }: { children: ReactNode; /** May take more than one line, in a sentence on a phone. */ long?: boolean }) => <span className={`font-mono text-xs select-all ${long ? 'break-words' : 'whitespace-nowrap'}`}>{children}</span>;
+const V = ({ children, long = false }: { children: ReactNode; /** May take more than one line, in a sentence on a phone. */ long?: boolean }) => <span translate="no" className={`font-mono text-xs select-all ${long ? 'break-words' : 'whitespace-nowrap'}`}>{children}</span>;
 const None = () => <span className="text-xs text-muted-foreground">None</span>;
 const px = (v: number) => `${+v.toFixed(2) + 0}px`;
 const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
@@ -356,7 +356,7 @@ const THUMBS: Record<string, [string, string]> = {
 };
 const Thumb = ({ slug }: { slug: string }) => (
   <span aria-hidden="true" className="flex size-full flex-col justify-center gap-0.5 px-4">
-    <span className="truncate text-2xl font-semibold tracking-tight">{THUMBS[slug][0]}</span><span className="truncate font-mono text-xs text-muted-foreground">{THUMBS[slug][1]}</span>
+    <span className="truncate text-2xl font-semibold tracking-tight">{THUMBS[slug][0]}</span><span translate="no" className="truncate font-mono text-xs text-muted-foreground">{THUMBS[slug][1]}</span>
   </span>
 );
 

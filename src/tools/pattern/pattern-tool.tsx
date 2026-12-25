@@ -135,7 +135,7 @@ export function PatternTool() {
         {outputs.map((o) => <button key={o.id} className={chip(out.id === o.id)} aria-pressed={out.id === o.id} onClick={() => setOutput(o.id)}>{o.label}</button>)}
       </div>
       <p className="-mt-1 text-xs text-muted-foreground">{texture && out.id === 'tile' ? 'One repeat as a 256×256 picture.' : out.note}</p>
-      <pre tabIndex={0} role="region" aria-label="CSS code" className={`max-h-40 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap ${focusRing}`}>{css}</pre>
+      <pre translate="no" tabIndex={0} role="region" aria-label="CSS code" className={`max-h-40 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap ${focusRing}`}>{css}</pre>
       {texture && <p className="-mt-1 text-xs text-muted-foreground">Put the PNG tile beside your CSS file.</p>}
       <Group title="Use it behind">
         <div className="flex flex-wrap gap-2">

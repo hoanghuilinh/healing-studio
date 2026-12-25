@@ -22,7 +22,8 @@ export function useTheme() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.dataset.theme = theme;
-    document.getElementById('bar')?.setAttribute('content', BAR[theme]);
+    const bar = document.getElementById('bar') ?? document.head.appendChild(Object.assign(document.createElement('meta'), { id: 'bar', name: 'theme-color' }));
+    bar.setAttribute('content', BAR[theme]);
   }, [theme]);
   // It changes while the page is open: the device at sunset, or a choice made in another tab, or on
   // a page the person comes back from.
@@ -31,6 +32,7 @@ export function useTheme() {
     media.addEventListener('change', follow);
     window.addEventListener('storage', follow);
     window.addEventListener('pageshow', follow);
+    queueMicrotask(follow); // It may have changed since the first render.
     return () => {
       media.removeEventListener('change', follow);
       window.removeEventListener('storage', follow);
@@ -42,4 +44,13 @@ export function useTheme() {
     try { localStorage.setItem('gs-theme', next); } catch { /* blocked */ }
   }, []);
   return [theme, choose] as const;
+}
+
+/**
+ * On every page, for those without a tool: they follow the device too. And when a page was changed before React came to it (translated, on a
+ * slow connection), React makes all of it anew, and what THEME_SCRIPT did is gone.
+ */
+export function Themed() {
+  useTheme();
+  return null;
 }

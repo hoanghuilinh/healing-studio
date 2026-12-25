@@ -232,7 +232,7 @@ const MenuParts = () => (
 
 const REVIEW = STARTS['google-review-qr-code'], asking = (title: string, text: string) => ({ ...flat(REVIEW), card: { ...REVIEW.card!, size: 'square' as const, title, text } });
 /** Long, and nothing to copy: on a phone it goes on in the next line. */
-const Address = ({ children }: { children: ReactNode }) => <span className="font-mono text-xs wrap-anywhere">{children}</span>;
+const Address = ({ children }: { children: ReactNode }) => <span translate="no" className="font-mono text-xs wrap-anywhere">{children}</span>;
 const Card2 = ({ set, name }: { set: Settings; name: string }) => <span className="absolute inset-0 grid place-items-center"><Print set={set} name={name} className="h-32" /></span>;
 const ReviewParts = () => (
   <>

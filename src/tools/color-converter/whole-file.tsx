@@ -46,7 +46,7 @@ export function FileCanvas({ text, name, to, result, onText, onOpen }: { text: s
       </div>
       <div className="flex min-h-0 flex-col gap-1.5">
         <p className="flex h-6 items-center text-xs text-muted-foreground">In {labelOf(to)}</p>
-        <pre tabIndex={0} role="region" aria-label={`Your file in ${labelOf(to)}`} className={BOX}>{result.text}</pre>
+        <pre translate="no" tabIndex={0} role="region" aria-label={`Your file in ${labelOf(to)}`} className={BOX}>{result.text}</pre>
       </div>
     </div>
   );
@@ -81,7 +81,7 @@ export function ChangesPanel({ empty, to, result: { changed, left, cut, whole } 
           {changed.slice(0, ROWS).map((c) => (
             <li key={c.from} className="flex items-center gap-3 font-mono text-xs">
               <span aria-hidden="true" className="size-7 flex-none rounded-md shadow-[inset_0_0_0_1px_rgb(127_127_127/0.35)]" style={{ background: c.to }} />
-              <span className="flex min-w-0 flex-col break-words"><span className="text-muted-foreground">{c.from}</span><span><span className="sr-only">is now </span>{c.to}</span></span>
+              <span className="flex min-w-0 flex-col break-words"><span translate="no" className="text-muted-foreground">{c.from}</span><span><span className="sr-only">is now </span><span translate="no">{c.to}</span></span></span>
             </li>
           ))}
         </ul>

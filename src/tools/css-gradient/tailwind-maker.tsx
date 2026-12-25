@@ -20,7 +20,7 @@ function Pick({ label, name, onName, onRemove }: { label: string; name: string; 
   const [family, shade = ''] = name.split('-');
   return (
     <div role="group" aria-label={`${label} color`} className="flex items-center gap-2">
-      <span className="w-9 flex-none font-mono text-xs">{label}</span>
+      <span translate="no" className="w-9 flex-none font-mono text-xs">{label}</span>
       <span aria-hidden="true" className={`size-7 flex-none rounded-full ${ring}`} style={{ background: cssOfName(name) }} />
       <select className={`${field} flex-1`} aria-label={`${label}: color`} value={family} onChange={(e) => onName(['white', 'black'].includes(e.target.value) ? e.target.value : `${e.target.value}-${shade || 500}`)}>{FAMILY_NAMES.map((f) => <option key={f}>{f}</option>)}</select>
       <select className={`${field} w-18 flex-none tabular-nums`} aria-label={`${label}: shade`} value={shade} disabled={!shade} onChange={(e) => onName(`${family}-${e.target.value}`)}>{!shade && <option value="" />}{SHADES.map((s) => <option key={s}>{s}</option>)}</select>

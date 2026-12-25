@@ -687,7 +687,7 @@ export function App() {
         <main key="studio" ref={mainRef} className={layout.main} onFocus={wholeInView}>
           {/* Canvas column. On phones it sticks to the top so the picture stays in view while editing. */}
           <section
-            aria-label="Canvas"
+            aria-labelledby="canvas-name"
             className={layout.canvas}
           >
             <div className="flex items-center gap-2 max-lg:order-last">
@@ -721,6 +721,10 @@ export function App() {
               overlay={canvasBar}
             />
           </section>
+          {/* Names of the parts, as elements: see ToolLayout. */}
+          <span id="canvas-name" hidden>Canvas</span>
+          <span id="styles-name" hidden>Styles</span>
+          <span id="inspector-name" hidden>Inspector</span>
 
           <div className={layout.tabs} role="group" aria-label="Panels">
             {PANELS.map((p) => (
@@ -736,14 +740,14 @@ export function App() {
           </div>
 
           <aside
-            aria-label="Styles"
+            aria-labelledby="styles-name"
             className={`${layout.left} ${panel === 'style' ? '' : 'max-lg:hidden'}`}
           >
             <StylePanel design={design} value={design.style} thumbs={thumbs} onPick={(id) => update({ style: id })} />
           </aside>
 
           <aside
-            aria-label="Inspector"
+            aria-labelledby="inspector-name"
             className={`${layout.right} ${panel === 'style' ? 'max-lg:hidden' : ''}`}
           >
             <ColoursSection

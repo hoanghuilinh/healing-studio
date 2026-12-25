@@ -32,7 +32,7 @@ function Thumb({ page: p }: { page: ConverterPage }) {
   if ('list' in p) return <span aria-hidden="true" className="grid size-full grid-cols-11">{FAMILIES.slice(0, 6).flatMap(([, shades]) => shades).map((t) => <span key={t.name} style={{ background: toHex(t.colour) }} />)}</span>;
   const [from, to] = 'file' in p ? ['hsl', p.file] as const : [p.from, p.to], hex = 'file' in p ? '#C2410C' : p.sample, colour = readColour(hex)!;
   return (
-    <span aria-hidden="true" className="flex size-full flex-col justify-center gap-1 p-3 font-mono text-[0.6875rem] leading-tight break-words" style={{ background: hex, color: contrast(hex, '#FFFFFF') >= contrast(hex, '#000000') ? '#FFFFFF' : '#000000' }}>
+    <span aria-hidden="true" translate="no" className="flex size-full flex-col justify-center gap-1 p-3 font-mono text-[0.6875rem] leading-tight break-words" style={{ background: hex, color: contrast(hex, '#FFFFFF') >= contrast(hex, '#000000') ? '#FFFFFF' : '#000000' }}>
       <span>{write(colour, from)}</span><span>{write(colour, to)}</span>
     </span>
   );
@@ -52,8 +52,8 @@ function Pair({ page: p }: { page: PairPage }) {
                 return (
                   <tr key={hex}>
                     <th scope="row" className="px-4 py-2.5 font-medium"><span className="flex items-center gap-3"><span aria-hidden="true" className={`size-6 flex-none rounded-md ${edge}`} style={{ background: hex }} />{name}</span></th>
-                    <td className="py-2.5 pr-4 font-mono text-xs select-all">{write(colour, p.from)}</td>
-                    <td className="py-2.5 pr-4 font-mono text-xs select-all">{write(colour, p.to)}</td>
+                    <td translate="no" className="py-2.5 pr-4 font-mono text-xs select-all">{write(colour, p.from)}</td>
+                    <td translate="no" className="py-2.5 pr-4 font-mono text-xs select-all">{write(colour, p.to)}</td>
                   </tr>
                 );
               })}
@@ -82,7 +82,7 @@ function Tailwind() {
         {FAMILIES.map(([family, shades]) => (
           <section key={family} id={family} aria-labelledby={`${family}-title`} className="scroll-mt-6">
             <h2 id={`${family}-title`} className="text-lg font-semibold tracking-tight">{capital(family)}</h2>
-            <table className={shadeTable}>
+            <table translate="no" className={shadeTable}>
               <thead className="sr-only"><tr><th scope="col">Step</th><th scope="col">HEX</th><th scope="col">RGB</th><th scope="col">OKLCH</th></tr></thead>
               <tbody>
                 {shades.map((t) => (

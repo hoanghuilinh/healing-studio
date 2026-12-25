@@ -164,7 +164,7 @@ export function PaletteView({ current, onUse, onCopy }: { current: string; onUse
                       {/* Words sit on a frosted chip so they read on any colour. */}
                       <span className={`flex min-w-0 flex-col rounded-md px-1.5 py-1 text-left text-[0.6875rem] leading-tight backdrop-blur ${light ? 'bg-black/45 text-white' : 'bg-white/70 text-neutral-950'}`}>
                         <span className="truncate font-medium">{c.name}</span>
-                        <span className="font-mono">{copied === c.hex ? 'Copied' : c.hex}</span>
+                        <span className="font-mono">{copied === c.hex ? 'Copied' : <span translate="no">{c.hex}</span>}</span>
                       </span>
                     </button>
                   );
@@ -200,7 +200,7 @@ export function SavedList({ items, onOpen, onDelete }: { items: SavedItem[]; onO
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">{it.name}</span>
-              <span className="text-xs text-muted-foreground">{styleById(it.design.style).name} · {new Date(it.savedAt).toLocaleDateString()}</span>
+              <span className="text-xs text-muted-foreground">{styleById(it.design.style).name} · {new Date(it.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </div>
             <button className={iconBtn} onClick={() => onDelete(it.id)} aria-label={`Delete ${it.name}`}>
               <Icon name="trash" />

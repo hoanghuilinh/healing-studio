@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Suspense } from 'react';
+import { Extras } from '@/components/extras';
 import { InApp } from '@/components/in-app';
 import { VisitCount } from '@/components/visit-count';
 import { SPRITE } from '@/sprite';
@@ -8,6 +9,7 @@ import { EARLY_SCRIPT } from '@/lib/early-script';
 import { cn } from '@/lib/utils';
 import { SITE_CARD, SITE_WORDS } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
+import { Themed } from '@/lib/theme';
 import { THEME_SCRIPT } from '@/lib/theme-script';
 import './globals.css';
 
@@ -35,7 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* [HL] Icons sprite, referenced with <use href="#i-name"> */}
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }} dangerouslySetInnerHTML={{ __html: `<defs>${SPRITE}</defs>` }} />
-        <Suspense><InApp /></Suspense>
+        <Extras>
+          <Themed />
+          <Suspense><InApp /></Suspense>
+        </Extras>
         {children}
         {process.env.VERCEL && <VisitCount />}
       </body>

@@ -128,7 +128,7 @@ test('easing: waits for Play when the person prefers less motion', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/tools/easing');
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
-  const moving = () => page.evaluate(() => document.querySelector('[aria-label="Canvas"]')!.getAnimations({ subtree: true }).length);
+  const moving = () => page.evaluate(() => document.querySelector('[aria-labelledby="canvas-name"]')!.getAnimations({ subtree: true }).length);
   await page.waitForTimeout(1500);
   expect(await moving()).toBe(0);
   await page.getByRole('button', { name: 'Play', exact: true }).click();

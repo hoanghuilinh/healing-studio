@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /**
  * Runs axe once the page has settled: popovers, dialogs and list highlights fade in, and a
  * colour-contrast check made mid-fade sees half-transparent text (this made CI flaky).
  * Endless animations (spinners, the moving canvas) are not waited for.
+ *
+ * Code and values must not be translated by a browser either: where people write 0,24 it would make that of 0.24.
  */
 export async function axe(page: Page) {
   // Two frames first: WebKit starts an opening animation a frame late, and would look settled.
@@ -12,5 +14,7 @@ export async function axe(page: Page) {
   await page.waitForFunction(() =>
     document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity),
   );
+  expect(await page.evaluate(() => [...document.querySelectorAll('.font-mono, .select-all')].filter((e) => !e.matches('input, textarea') && [e, ...e.querySelectorAll('*')].some((x) =>
+    (x as HTMLElement).translate && !x.closest('code, kbd, .sr-only') && [...x.childNodes].some((n) => n instanceof Text && n.data.trim()))).map((e) => e.outerHTML.slice(0, 160))), 'says translate="no"').toEqual([]);
   return new AxeBuilder({ page }).analyze();
 }

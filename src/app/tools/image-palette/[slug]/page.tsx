@@ -60,7 +60,7 @@ async function PaletteContent({ params }: { params: Promise<{ slug: string }> })
             <li key={s.hex} className="flex flex-col gap-1.5">
               <span aria-hidden="true" className="h-16 rounded-xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]" style={{ background: s.hex }} />
               <span className="text-sm font-medium">{s.name}</span>
-              <span className="font-mono text-xs text-muted-foreground">{colourText(s.hex, notation)}</span>
+              <span translate="no" className="font-mono text-xs text-muted-foreground">{colourText(s.hex, notation)}</span>
             </li>
           ))}
         </ul>
