@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 /**
@@ -43,6 +43,16 @@ test('no pictures are made on request, and a browser keeps those it has', async 
     expect(res.status(), file).toBe(200);
     expect(res.headers()['cache-control'], file).toContain('max-age=86400');
   }
+});
+
+// The names of pages are checked by a function (src/proxy.ts), and each time it runs counts too.
+test('a picture runs no function, the address of a page does', () => {
+  const built = '.next/server/functions-config-manifest.json';
+  test.skip(!existsSync(built), 'Only where the site was built');
+  const { functions } = JSON.parse(readFileSync(built, 'utf8')) as { functions: Record<string, { matchers?: { regexp: string }[] }> };
+  const ways = Object.values(functions).flatMap((f) => f.matchers ?? []).map((m) => new RegExp(m.regexp)), runs = (path: string) => ways.some((w) => w.test(path));
+  for (const page of ['/gradients/aurora-gradient', '/tools/pattern/dot-pattern', '/for/app-makers']) expect(runs(page), page).toBe(true);
+  for (const file of ['/', '/gradients', '/gradients/aurora-gradient.webp', '/gradients/aurora-gradient-lagoon.half.webp', '/tools/pattern.webp', '/_next/static/x.js']) expect(runs(file), file).toBe(false);
 });
 
 test('another page is fetched once somebody is about to open it', async ({ page }) => {

@@ -16,11 +16,12 @@ export function proxy(request: NextRequest) {
   const [, first, second, third] = request.nextUrl.pathname.split('/');
   const known = first === 'tools' ? TOOL_SLUGS.get(second as ToolSlug) : first === 'for' ? FOR : STYLE_SLUGS;
   const slug = first === 'tools' ? third : second;
-  // Pictures live under /gradients too (flow-gradient.webp): leave files alone, and the data Next asks for.
-  const file = slug && (first === 'gradients' ? slug.includes('.') : /\.(rsc|segments)$/.test(slug));
-  if (slug && !file && !known?.has(slug)) {
+  // The data Next asks for goes through.
+  if (slug && !/\.(rsc|segments)$/.test(slug) && !known?.has(slug)) {
     return NextResponse.rewrite(new URL('/not-found-page', request.url), { status: 404 });
   }
 }
 
-export const config = { matcher: ['/gradients/:slug', '/tools/:tool/:slug', '/for/:slug'] };
+// Pictures live under /gradients too (flow-gradient.webp). They are left out here and not above: each time this runs
+// counts on Vercel, and a page of styles has 34 of them.
+export const config = { matcher: ['/gradients/:slug([^.]+)', '/tools/:tool/:slug', '/for/:slug'] };
