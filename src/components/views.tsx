@@ -4,9 +4,10 @@ import { GALLERY, type GalleryItem } from '@/data/gallery';
 import { PALETTES, type Palette } from '@/data/palettes';
 import { FAMILIES, styleById, type Family } from '@/data/styles';
 import { wantsLightText } from '@/engine/color';
-import { drawPictures, type Pictures } from '@/engine/thumbs';
+import { drawPictures, pictureOf, type Pictures } from '@/engine/thumbs';
 import { LivePreview, reducedMotion } from './live-preview';
 import type { Design, SavedItem } from '@/state/design';
+import { useHidden } from '@/state/hidden';
 import { Icon } from './icon';
 import { btn, chip, focusRing, iconBtn } from '@/lib/ui';
 
@@ -75,15 +76,15 @@ export function GalleryView({ toDesign, onOpen, onCopyCss }: {
   onCopyCss: (item: GalleryItem) => void;
 }) {
   const [family, setFamily] = useState<Family | 'all'>('all');
-  const [thumbs, setThumbs] = useState(drawn);
+  const [thumbs, setThumbs] = useState(drawn), hidden = useHidden();
   const [live, setLive] = useState<string | null>(null);
   // Stable objects, so a moving preview is not restarted on every render.
   const designs = useMemo(() => Object.fromEntries(GALLERY.map((g) => [g.id, toDesign(g)])), [toDesign]);
   useEffect(() => {
-    const stop = new AbortController();
-    drawPictures(GALLERY.filter((g) => !drawn[g.id]).map((g) => [g.id, designs[g.id]]), 560, 380, (part) => { drawn = { ...drawn, ...part }; setThumbs(drawn); }, stop.signal);
+    const stop = new AbortController(), inPlace = Object.fromEntries(GALLERY.map((g) => [g.id, pictureOf(g.style)]));
+    drawPictures(GALLERY.filter((g) => !drawn[g.id] || drawn[g.id] === inPlace[g.id]).map((g) => [g.id, designs[g.id]]), 560, 380, (part) => { drawn = { ...drawn, ...part }; setThumbs(drawn); }, stop.signal, (id) => inPlace[id]);
     return () => stop.abort();
-  }, [designs]);
+  }, [designs, hidden]);
 
   const items = GALLERY.filter((g) => family === 'all' || styleById(g.style).family === family);
 

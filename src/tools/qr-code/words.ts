@@ -60,6 +60,11 @@ const lines = (rows: (string | undefined)[]) => rows.filter(Boolean).join('\r\n'
 const dialled = (s: string) => s.replace(/[^\d+*#,]/g, '');
 /** A time as a calendar file has it. Without a zone nine o'clock is nine o'clock wherever it is read; as a moment each calendar turns it into its own time. */
 const stamp = (s: string, moment?: boolean) => (moment && !Number.isNaN(+new Date(s)) ? new Date(s).toISOString().replace(/[-:]|\.\d+/g, '') : s.replace(/[-:]/g, '').slice(0, 13).padEnd(15, '0'));
+/** The zone that a typed time is taken to be in, such as GMT+7. Said beside a moment: some browsers do not tell a page where they are, and count as if it were Greenwich. */
+export function zoneAt(typed = ''): string {
+  const at = new Date(typed), off = -(Number.isNaN(+at) ? new Date() : at).getTimezoneOffset(), minutes = Math.abs(off) % 60;
+  return `GMT${off < 0 ? '-' : '+'}${Math.floor(Math.abs(off) / 60)}${minutes ? `:${minutes}` : ''}`;
+}
 
 /** Where the code of a country ends: one digit, two, or else three. */
 const COUNTRY = /^(1|7|2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58]|\d{3})(\d+)$/;

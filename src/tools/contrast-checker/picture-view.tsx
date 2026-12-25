@@ -5,7 +5,9 @@ import { RecentColours } from '@/components/colour-parts';
 import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, Group } from '@/components/tool-controls';
 import { drawPicture } from '@/lib/draw-picture';
+import { HIDDEN } from '@/lib/reads';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
+import { useHidden } from '@/state/hidden';
 import { ColourInput } from '../color-converter/colour-input';
 import { readColour, type Colour } from '../color-converter/convert';
 import { hexOf, scoreText, seen, type Goal } from './contrast';
@@ -33,7 +35,7 @@ function shrink({ image, w, h }: Source): Pixels {
 export function useOnPicture(set: Settings, source: Source | null) {
   /** The place of each line of the words, from their top left corner. */
   const [offsets, setOffsets] = useState<Box[]>([]);
-  const pixels = useMemo(() => source && shrink(source), [source]);
+  const hidden = useHidden(), pixels = useMemo(() => (source && !hidden ? shrink(source) : null), [source, hidden]);
   const { picture: p, goal } = set, text = seen({ ...p.text, a: 1 });
   const lines = offsets.map((o) => ({ ...o, x: p.x + o.x, y: p.y + o.y }));
   const layer: Layer = { kind: p.layer, dark: wantsDark(text), strength: p.strength }, at = lines.length && pixels ? { pixels, lines, box: around(lines) } : null;
@@ -116,7 +118,7 @@ export function PictureCanvas({ set, look, marks, onSet }: { set: Settings; look
     <>
       <p role="status" className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
         {result && <strong className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{scoreText(result.worst, goal.rule)}</strong>}
-        <span className="text-sm">{!result ? 'Write some words to check them.' : ok ? 'at its weakest: it can be read everywhere' : `at its weakest: ${Math.max(1, Math.round((1 - result.share) * 100))}% of the place is below ${needText(goal)}`}</span>
+        <span className="text-sm">{source && !pixels ? HIDDEN : !result ? 'Write some words to check them.' : ok ? 'at its weakest: it can be read everywhere' : `at its weakest: ${Math.max(1, Math.round((1 - result.share) * 100))}% of the place is below ${needText(goal)}`}</span>
       </p>
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0 grid place-items-center [container-type:size]">

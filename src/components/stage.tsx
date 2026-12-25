@@ -3,6 +3,7 @@ import { colourName } from '@/data/palettes';
 import { styleById } from '@/data/styles';
 import { Renderer } from '@/engine/renderer';
 import { whenLost } from '@/lib/context-loss';
+import { whyFailed } from '@/lib/not-loaded';
 import { centerOf, type Colour, type Design } from '@/state/design';
 
 export interface StageHandle {
@@ -89,7 +90,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
     } catch (e) {
       // WebGL can only be tried once the canvas exists; this runs once, on mount.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setError((e as Error).message);
+      setError(whyFailed(e, `Your browser could not start WebGL: ${(e as Error).message}`));
     }
     return () => {
       stop();
@@ -191,7 +192,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
         style={fit(ratio, room)}
       >
         <div ref={canvasHostRef} className="absolute inset-0" />
-        {error && <div className="absolute inset-0 grid place-items-center p-6 text-center text-muted-foreground">Your browser could not start WebGL: {error}</div>}
+        {error && <div className="absolute inset-0 grid place-items-center p-6 text-center text-balance text-muted-foreground">{error}</div>}
         {rings.map((r) => (
           <button
             key={r.key}

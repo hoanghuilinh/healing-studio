@@ -11,7 +11,7 @@ import { focusRing } from '@/lib/ui';
 import type { Drawing } from './drawing';
 import { TextField } from './field';
 import type { Settings } from './settings';
-import { FIELDS, KINDS, LOCKS, type Said } from './words';
+import { FIELDS, KINDS, LOCKS, zoneAt, type Said } from './words';
 
 export function Content({ set, said, drawing, password, onPassword, onSet }: { set: Settings; said: Said; drawing: Drawing | null; password: string; onPassword: (v: string) => void; onSet: (patch: Partial<Settings>) => void }) {
   const { kind, words } = set, word = (id: string, v: string) => onSet({ words: { ...words, [id]: v } }), inputRef = useRef<HTMLInputElement>(null);
@@ -45,7 +45,7 @@ export function Content({ set, said, drawing, password, onPassword, onSet }: { s
             <Check checked={set.hidden} onChange={(hidden) => onSet({ hidden })} title="A hidden network">It does not show its name. Not every phone joins such a network from a code.</Check>
           </>
         )}
-        {kind === 'event' && <Check checked={!!set.moment} onChange={(moment) => onSet({ moment })} title="People scan it in other time zones">{set.moment ? 'Every calendar shows the hour that it is there at that moment. The times above are those of this device.' : 'Without it nine o\u2019clock is nine o\u2019clock in every calendar, right for people who are where it happens.'}</Check>}
+        {kind === 'event' && <Check checked={!!set.moment} onChange={(moment) => onSet({ moment })} title="People scan it in other time zones">{set.moment ? `Every calendar shows the hour that it is there at that moment. The times above are those of this device (${zoneAt(words.from)}).` : 'Without it nine o\u2019clock is nine o\u2019clock in every calendar, right for people who are where it happens.'}</Check>}
         {kind === 'chat' && <p className="text-xs text-muted-foreground">The message is written but not sent: people can change it first. Healing Studio has nothing to do with WhatsApp.</p>}
         {kind === 'contact' && <p className="text-xs text-muted-foreground">Fill in what matters. Each line makes the squares smaller.</p>}
       </div>

@@ -12,6 +12,7 @@ import { PALETTES } from '@/data/palettes';
 import type { ImageType } from '@/engine/renderer';
 import { useImageDrop } from '@/lib/drop';
 import { IMAGE_FORMATS } from '@/lib/image-formats';
+import { whyFailed } from '@/lib/not-loaded';
 import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -19,6 +20,7 @@ import { effectPageBySlug } from '@/data/effect-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useSample } from '@/lib/sample';
 import { useDraft } from '@/state/draft';
+import { useHidden } from '@/state/hidden';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
@@ -94,7 +96,8 @@ export function ImageEffectsTool() {
     const k = Math.min(1, PREVIEW_MAX / Math.max(source.w, source.h));
     return pictureAt(source.image, Math.max(1, Math.round(source.w * k)), Math.max(1, Math.round(source.h * k)));
   }, [source]);
-  useEffect(() => { if (small && canvasRef.current) void preview(canvasRef.current, small, fx); }, [fx, small]);
+  const hidden = useHidden();
+  useEffect(() => { if (small && canvasRef.current) void preview(canvasRef.current, small, fx); }, [fx, small, hidden]);
 
   const takeFile = useCallback(async (file: File) => {
     try {
@@ -124,8 +127,8 @@ export function ImageEffectsTool() {
       const { blob, name, w, h } = await makeFile();
       saveBlob(blob, name);
       toast(`Downloaded ${w}×${h} ${fileType.label}`);
-    } catch {
-      toast('Export failed. Try a smaller size.');
+    } catch (e) {
+      toast(whyFailed(e, 'Export failed. Try a smaller size.'));
     } finally {
       setBusy(false);
     }
@@ -145,8 +148,8 @@ export function ImageEffectsTool() {
       if (!(await handOffImage(blob, `${baseName()}-effects.png`))) { toast('The picture is too large to pass on. Download it instead.'); return; }
       // A full load: the screenshot studio reads ?from= when it starts.
       window.location.assign(new URL('/tools/screenshot?from=image-effects', window.location.href));
-    } catch {
-      toast('Could not pass the picture on. Download it instead.');
+    } catch (e) {
+      toast(whyFailed(e, 'Could not pass the picture on. Download it instead.'));
     } finally {
       setBusy(false);
     }

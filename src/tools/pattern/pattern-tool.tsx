@@ -10,9 +10,11 @@ import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { randomHex } from '@/engine/color';
 import { patternPageBySlug } from '@/data/pattern-pages';
+import { whyFailed } from '@/lib/not-loaded';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
+import { useHidden } from '@/state/hidden';
 import { btn, btnPrimary, checkbox, chip, focusRing } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { canvasBlob, saveBlob } from '@/lib/save';
@@ -49,15 +51,15 @@ export function PatternTool() {
 
   const update = (patch: Partial<PatternSettings>) => setSet((s) => ({ ...s, ...patch }));
 
-  const tile = useMemo(() => tileUrl(set), [set]);
+  const hidden = useHidden(), tile = useMemo(() => tileUrl(set, hidden), [set, hidden]);
   const css = texture
     ? `background: url("${set.id}-tile.png") 0 0 / ${tile.w}px ${tile.h}px;`
     : `background: url("${tile.url}") 0 0 / ${tile.w}px ${tile.h}px;`;
   // Ink on ground, in the colours chosen, at a size that suits a small picture.
-  const thumbs = useMemo(() => PATTERNS.map((p) => tileUrl({ ...set, id: p.id, size: p.kind === 'texture' ? 160 : p.id === 'confetti' ? 90 : Math.min(28, p.size), weight: p.weight, clear: false, seed: 1 })),
+  const thumbs = useMemo(() => PATTERNS.map((p) => tileUrl({ ...set, id: p.id, size: p.kind === 'texture' ? 160 : p.id === 'confetti' ? 90 : Math.min(28, p.size), weight: p.weight, clear: false, seed: 1 }, hidden)),
     // Only the colours change the thumbnails.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [set.ink, set.ground]);
+    [set.ink, set.ground, hidden]);
 
   const makeFile = async () => {
     if (out.id === 'svg') return { blob: new Blob([tileSvg(set).svg], { type: 'image/svg+xml' }), name: `${set.id}-tile.svg` };
@@ -70,8 +72,8 @@ export function PatternTool() {
       const { blob, name } = await makeFile();
       saveBlob(blob, name);
       toast(`${def.name} downloaded, ${out.label}`);
-    } catch {
-      toast('Export failed. Try another browser.');
+    } catch (e) {
+      toast(whyFailed(e, 'Export failed. Try another browser.'));
     } finally {
       setBusy(false);
     }

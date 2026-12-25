@@ -38,6 +38,7 @@ export const LATEST: Release = {
     { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
     { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },
     { tag: 'improved', about: 'site', text: 'Let your browser translate a tool, and it goes on working: whatever you change is translated too, while codes and values stay as they are.' },
+    { tag: 'improved', text: 'LibreWolf, Tor Browser and Firefox set to resist fingerprinting hide from a page what it has drawn. The tools now say so, and how to allow it, where they used to save a file of stripes. Once allowed, pictures have their full size there too.' },
   ],
 };
 

@@ -15,7 +15,11 @@ test('without WebGL: the tools that need it say so, the others work', async ({ p
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   }
   await page.goto('/tools/gradient');
-  await expect(page.getByText(/could not start WebGL/)).toBeVisible();
+  await expect(page.getByText(/^Gradients need WebGL/)).toBeVisible();
+  // The styles are still there to look at.
+  await expect.poll(() => page.locator('.style-card img').evaluateAll((all) => (all as HTMLImageElement[]).filter((i) => i.naturalWidth > 1).length)).toBeGreaterThan(5);
+  await page.goto('/tools/wallpaper');
+  await expect(page.locator('[data-sonner-toast]').getByText(/^Gradients need WebGL/)).toBeVisible();
   for (const tool of ['image-effects', 'pattern', 'image-palette']) {
     await page.goto(`/tools/${tool}`);
     await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);

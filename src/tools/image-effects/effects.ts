@@ -1,6 +1,7 @@
 // Effects for a person's picture, drawn on the CPU so the preview and the export match exactly.
 // Order: blur, colour (duotone or gradient map), chromatic split, halftone, grain.
 import { drawBlurred } from '@/lib/blur';
+import { reads } from '@/lib/reads';
 import { newCanvas } from '@/lib/draw-picture';
 import { PALETTES } from '@/data/palettes';
 import type { ImageType } from '@/engine/renderer';
@@ -165,6 +166,8 @@ function halftone(px: Uint8ClampedArray, w: number, h: number, cell: number) {
  */
 export function applyEffects(src: Sized, e: Effects): HTMLCanvasElement | OffscreenCanvas {
   const { width: w, height: h } = src, c = newCanvas(w, h), ctx = c.getContext('2d', { willReadFrequently: true }) as Ctx;
+  // Nothing can be made of noise: then the picture is shown as it came.
+  if (reads() === 'noise') { ctx.drawImage(src, 0, 0); return c; }
   const unit = Math.max(w, h) / 1000; // one "pixel" at 1000 px across
   const img = pixelsOf(ctx, src, (e.blur / 100) * 20 * unit), px = img.data;
 

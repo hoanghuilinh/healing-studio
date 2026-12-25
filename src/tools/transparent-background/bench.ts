@@ -47,7 +47,7 @@ function bench(most: number) {
 const quick = bench(SMALL), full = bench(LARGE), always = () => true;
 
 /** Shows what comes of a picture: of a large one from its small copy first. Gives back how to stop it. */
-export function show(source: Source, ask: Ask, put: (shown: Shown, whole: boolean) => void, fail: () => void): () => void {
+export function show(source: Source, ask: Ask, put: (shown: Shown, whole: boolean) => void, fail: (why: unknown) => void): () => void {
   let on = true;
   const live = () => on;
   (async () => {
@@ -61,7 +61,7 @@ export function show(source: Source, ask: Ask, put: (shown: Shown, whole: boolea
     }
     const all = await full(live, source, { ...ask, kind });
     if (on && all?.shown) put(all.shown, true);
-  })().catch(() => { if (on) fail(); });
+  })().catch((e) => { if (on) fail(e); });
   return () => { on = false; };
 }
 

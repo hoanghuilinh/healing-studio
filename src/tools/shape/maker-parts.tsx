@@ -1,12 +1,12 @@
 'use client';
 
 // What the makers of the pages under /tools/shape share besides src/components/maker.tsx.
-import { useState } from 'react';
 import type { Piece } from '@/components/code-output';
 import { Icon } from '@/components/icon';
 import { makingOf } from '@/components/maker';
 import { saveBlob } from '@/lib/save';
 import { btn } from '@/lib/ui';
+import { useRun } from '@/state/run';
 import { LABELS, type Format, type Output } from './markup';
 import type { Settings } from './settings';
 
@@ -22,18 +22,12 @@ export const piecesOf = (output: (format: Format) => Output, formats: Format[]):
 
 /** The shape as a picture. What draws it comes with the first press. `name`: of the file. */
 export function SavePng({ set, name, photo = '', words = 'Download PNG' }: { set: Settings; name: string; photo?: string; words?: string }) {
-  const [state, setState] = useState<'' | 'busy' | 'failed'>('');
-  const save = async () => {
-    setState('busy');
-    try {
-      saveBlob(await (await import('./draw')).pngOf(set, 1, photo), `${name}.png`);
-      setState('');
-    } catch { setState('failed'); }
-  };
+  const { busy, says, run } = useRun();
+  const save = async () => saveBlob(await (await import('./draw')).pngOf(set, 1, photo), `${name}.png`);
   return (
     <>
-      <button type="button" className={btn} disabled={state === 'busy'} onClick={() => void save()}><Icon name="download" />{words}</button>
-      <span role="status" className="text-xs text-muted-foreground empty:hidden">{state === 'failed' && 'The picture could not be made. Check your connection and try again.'}</span>
+      <button type="button" className={btn} disabled={busy} onClick={() => run(save, 'The picture could not be made. Check your connection and try again.')}><Icon name="download" />{words}</button>
+      <span role="status" className="text-xs text-muted-foreground empty:hidden">{says}</span>
     </>
   );
 }

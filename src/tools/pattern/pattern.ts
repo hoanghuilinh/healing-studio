@@ -1,6 +1,7 @@
 // Patterns and textures that repeat without a seam. Patterns are vectors (one SVG tile);
 // textures are drawn dot by dot on a tile whose noise wraps around at the edges.
 import { hexToRgb } from '@/engine/color';
+import { reads } from '@/lib/reads';
 import { svgUrl } from '@/lib/svg-url';
 
 export interface PatternSettings {
@@ -193,8 +194,12 @@ export function textureTile(set: PatternSettings): HTMLCanvasElement {
 }
 
 /** The tile ready to use as a CSS background. */
-export function tileUrl(set: PatternSettings): { url: string; w: number; h: number } {
-  if (patternById(set.id).kind === 'texture') return { url: textureTile(set).toDataURL('image/png'), w: Math.round(set.size), h: Math.round(set.size) };
+export function tileUrl(set: PatternSettings, hidden = reads() === 'noise'): { url: string; w: number; h: number } {
+  if (patternById(set.id).kind === 'texture') {
+    // Where a page reads nothing but noise, only the ground can be shown.
+    const url = hidden ? svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><path fill="${set.clear ? 'none' : set.ground}" d="M0 0h1v1H0z"/></svg>`) : textureTile(set).toDataURL('image/png');
+    return { url, w: Math.round(set.size), h: Math.round(set.size) };
+  }
   const { svg, w, h } = tileSvg(set);
   return { url: svgUrl(svg), w, h };
 }

@@ -30,6 +30,7 @@ import { barWords } from '@/lib/ui-tool';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, type LoadedImage } from '@/lib/upload';
 import { saveBlob } from '@/lib/save';
+import { mustRead } from '@/lib/reads';
 import { say } from '@/lib/say';
 import { shareAction } from '@/lib/share-files';
 import { frameFor } from '@/tools/screenshot/compose';
@@ -351,6 +352,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
 
   /** Fallback where WebCodecs is missing: records in real time with MediaRecorder (as long to make as to watch). */
   const recordRealtime = async (mime: string): Promise<Blob> => {
+    mustRead();
     setBusy('Recording 0%');
     if (isProStyle(design.style)) await loadProPaint();
     const W = size.w, H = size.h;

@@ -1,4 +1,5 @@
 import type { ImageType } from '@/engine/renderer';
+import { mustRead } from './reads';
 
 /**
  * Saves a blob as a file. Its address lives for a minute: Safari on an iPhone asks first, and only
@@ -18,6 +19,7 @@ export function saveBlob(blob: Blob, name: string) {
  * seconds for its file, and then stands still for it. So there a worker makes it. Other browsers do not wait.
  */
 export async function canvasBlob(canvas: HTMLCanvasElement | OffscreenCanvas, type: ImageType = 'image/png', quality = 0.92): Promise<Blob> {
+  mustRead();
   if ('convertToBlob' in canvas) return canvas.convertToBlob({ type, quality });
   const made = 'userAgentData' in navigator && await import('./encode').then((m) => m.encoded(canvas, type, quality)).catch(() => undefined);
   return made || new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('export failed'))), type, quality));

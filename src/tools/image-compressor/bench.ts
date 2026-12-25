@@ -1,5 +1,6 @@
 // The pictures somebody brought, and what became of each. Several are worked on at once, all of it on the device of the person.
 import { pause, whyFailed } from '@/lib/not-loaded';
+import { HIDDEN, hearReads, lastRead, reads } from '@/lib/reads';
 import { fromHeic } from '@/lib/upload';
 import type { Fact } from './about';
 import type { Told, Wish } from './press';
@@ -78,8 +79,11 @@ export function makeBench(open: (file: File) => Promise<ImageBitmap | string>) {
     if (!job || !p || data.id !== job.id) return;
     if ('open' in data) { const picture = await open(p.file); h.worker.postMessage({ id: job.id, picture } satisfies PressRequest, typeof picture === 'string' ? [] : [picture]); return; }
     h.job = undefined;
-    if ('why' in data) change(p.id, { failed: { wish: job.wish, why: data.why } });
-    else {
+    if ('why' in data) {
+      change(p.id, { failed: { wish: job.wish, why: data.why } });
+      // Read here too: that is what shows how to allow it (browser-note.tsx).
+      if (data.why === HIDDEN && lastRead() !== 'noise') reads();
+    } else {
       const files = data.files.map(({ data: bytes, ...rest }): Result => { const blob = new Blob([bytes], { type: rest.mime }); return { ...rest, blob, url: URL.createObjectURL(blob) }; });
       // What was made beside the one that is asked for does not take its place.
       const now = madeOf(p), made = [...p.made.filter((m) => m !== now), { wish: job.wish, files, facts: data.facts }, ...(now ? [now] : [])];
@@ -121,6 +125,9 @@ export function makeBench(open: (file: File) => Promise<ImageBitmap | string>) {
     show();
     void unfold();
   }
+
+  // Those are done once the person has allowed it.
+  hearReads(() => { if (lastRead() !== 'noise' && list.some((p) => p.failed?.why === HIDDEN)) { list = list.map((p) => (p.failed?.why === HIDDEN ? { ...p, failed: undefined } : p)); go(); } });
 
   return {
     subscribe: (h: () => void) => { heard.add(h); return () => { heard.delete(h); }; },

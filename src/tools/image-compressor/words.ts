@@ -30,7 +30,7 @@ export function resultText({ left, look, mime, photo, first, dark, shrunk, but, 
   if (first) return `${made}This is the first of its pictures: a ${mime === 'image/jpeg' ? 'JPG' : 'PNG'} does not move.`;
   if (dark) return `${made}It is for HDR screens, and this browser does not show it right. The new one is as it should be.`;
   if (png) return `${made}As a PNG it would be smaller still.`;
-  if (look >= 100) return but === 'round' ? `${made}Nothing is lost, but browsers round the colors of what is half see-through.` : made ? `${made}Nothing else is lost.` : 'Not one pixel has changed.';
+  if (look >= 100) return but === 'near' ? `${made}Nothing you can see is lost: your browser changes pixels by a hair when a page reads them.` : but === 'round' ? `${made}Nothing is lost, but browsers round the colors of what is half see-through.` : made ? `${made}Nothing else is lost.` : 'Not one pixel has changed.';
   if (how === 'exact') return 'A JPG always loses a little. PNG and WebP can keep every pixel.';
   return made + (look >= 77 ? 'Side by side at 100%, you cannot tell them apart.' : look >= 67 ? 'Hard to notice without the original beside it.' : look >= 55 ? 'Up close, it shows.' : 'It shows.');
 }

@@ -17,6 +17,8 @@ interface Props {
   shown: Shown | null;
   /** What is shown is not what was asked for yet. */
   busy: boolean;
+  /** Why nothing can be shown. */
+  stuck?: string;
   /** The picture as it was, and how large it is worked on. */
   image: CanvasImageSource | null;
   size: Size;
@@ -43,7 +45,7 @@ function seen(pixels: ImageBitmap, x: number, y: number, r: number) {
   return false;
 }
 
-export function Stage({ shown, busy, image, size, frame, out, ground, label, title, onPress, onFrame }: Props) {
+export function Stage({ shown, busy, stuck, image, size, frame, out, ground, label, title, onPress, onFrame }: Props) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View | null>(null);
   /** Where it stood when it was pressed: what is left stays there, for the next press. */
@@ -177,7 +179,7 @@ export function Stage({ shown, busy, image, size, frame, out, ground, label, tit
             <canvas ref={canvasRef} role="img" aria-label={label} className="absolute inset-0 size-full" />
           </div>
           {onFrame && box.w > 0 && <FrameBox at={{ left: X(-used.left), top: Y(-used.top), width: size.width * v.k, height: size.height * v.k }} value={frame} onChange={onFrame} />}
-          {!shown && !whole && <p className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-muted-foreground animate-in fade-in fill-mode-both delay-300">Working…</p>}
+          {!shown && !whole && <p className="pointer-events-none absolute inset-0 grid place-items-center px-3 text-center text-sm text-balance text-muted-foreground animate-in fade-in fill-mode-both delay-300">{stuck ? <span className="rounded-lg bg-background px-4 py-3">{stuck}</span> : 'Working…'}</p>}
         </div>
       </div>
       <div className="flex min-h-9 items-center gap-2 max-lg:order-last lg:order-first">

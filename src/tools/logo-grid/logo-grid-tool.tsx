@@ -8,6 +8,7 @@ import { Slider } from '@/components/slider-row';
 import { ShareButton } from '@/components/share-button';
 import { AboutFile, ChoosePicture, ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { useImageDrop } from '@/lib/drop';
+import { whyFailed } from '@/lib/not-loaded';
 import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -130,8 +131,8 @@ export function LogoGridTool() {
         saveBlob(await toPng(pngSize), `${baseName()}-grid-${pngSize}.png`);
         toast(`Downloaded ${pngSize}×${pngSize} PNG`);
       }
-    } catch {
-      toast('Export failed. Try another format or browser.');
+    } catch (e) {
+      toast(whyFailed(e, 'Export failed. Try another format or browser.'));
     } finally {
       setBusy(false);
     }
@@ -149,8 +150,8 @@ export function LogoGridTool() {
       if (!(await handOffImage(await toPng(2048), `${baseName()}-grid.png`))) { toast('The picture is too large to pass on. Download it instead.'); return; }
       // A full load: the screenshot studio reads ?from= when it starts.
       window.location.assign(new URL('/tools/screenshot?from=logo-grid', window.location.href));
-    } catch {
-      toast('Could not pass the picture on. Download it instead.');
+    } catch (e) {
+      toast(whyFailed(e, 'Could not pass the picture on. Download it instead.'));
     } finally {
       setBusy(false);
     }

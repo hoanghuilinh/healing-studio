@@ -42,8 +42,8 @@ export function ClearMaker() {
   const take = useCallback(async (file: File) => {
     setFailed('');
     try {
-      const [{ loadImageFile }, { seenBehind }] = await Promise.all([import('@/lib/upload'), import('./behind-picture')]), image = await loadImageFile(file);
-      setOwn((old) => { if (old) URL.revokeObjectURL(old.url); return { url: image.url, image, seen: seenBehind(image, 41, STAGE, PART) }; });
+      const [{ loadImageFile }, { seenBehind }] = await Promise.all([import('@/lib/upload'), import('./behind-picture')]), image = await loadImageFile(file), seen = seenBehind(image, 41, STAGE, PART);
+      setOwn((old) => { if (old) URL.revokeObjectURL(old.url); return { url: image.url, image, seen }; });
       setAt('own');
     } catch (e) { setFailed(whyFailed(e, (e as Error).message)); }
   }, []);
