@@ -23,6 +23,7 @@ v3 (studio nhiều công cụ, `docs/ke-hoach-v3.md`) đã xong; giờ làm từ
 | `npm run check` | Cả ba lệnh trên, chạy trước khi commit |
 | `npm run test:e2e` | Playwright trên bản build: 34 kiểu vẽ được, xuất ảnh, link chia sẻ, 34 trang SEO, axe 0 lỗi (cần `npm run build` trước) |
 | `npm run check:live` | Sau khi deploy: đi hết sitemap của bản thật, mở từng công cụ, xem header và bộ đếm (40 giây) |
+| `npm run check:flaky` | Test từng đỏ trong 50 lượt CI gần nhất, kể cả cái chạy lại thì xanh (GitHub không báo). Đôi khi sau đó là lỗi thật (20 giây, cần `gh`) |
 | `npm run images` | Vẽ lại ảnh trang SEO, ảnh chia sẻ và ảnh công cụ (`public/gradients`, `public/og`, `public/og.jpg`, `public/tools`) bằng chính renderer. `npm run images -- tools` chỉ vẽ ảnh công cụ. Chạy `npm run dev` trước |
 
 ## Quy tắc lâu dài
