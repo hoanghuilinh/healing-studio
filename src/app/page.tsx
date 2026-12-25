@@ -6,13 +6,14 @@ import { TOOLS, TOOL_GROUPS } from '@/data/tools';
 import { ToolCards } from '@/components/tool-cards';
 import { ToolSearch } from '@/components/tool-search';
 import { Facts } from '@/components/page-parts';
-import { listFacts, siteFacts } from '@/lib/seo';
+import { HOME_TITLE, listFacts, SITE_CARD, siteFacts } from '@/lib/seo';
 import { GRADIENT_TOOL, SiteFooter, SiteHeader } from '@/components/site-header';
 
-// Its description and share card are the ones of the whole site (layout.tsx).
+// Its description is the one of the whole site (layout.tsx).
 export const metadata: Metadata = {
-  title: 'Healing Studio: free design tools in your browser',
+  title: HOME_TITLE,
   alternates: { canonical: '/' },
+  openGraph: { ...SITE_CARD, url: '/' },
 };
 
 // The gradient tool used to live here. Its share links (/#d=...) and views (#gallery, #palettes,

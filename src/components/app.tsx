@@ -312,6 +312,7 @@ export function App() {
 
   // Changes that are easy to make by mistake say so, with a way back.
   const withUndo = (message: string, change: (d: Design) => Design) => {
+    hist.apart();
     setDesign(change);
     toast(message, { action: { label: 'Undo', onClick: () => hist.undo() } });
   };

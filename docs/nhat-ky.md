@@ -4,6 +4,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Mỗi cú bấm là một bước Undo, ở mọi công cụ** (25/12), khi rà soát trước lúc publish.
+- *Trước:* bấm Shuffle nhanh ba lần rồi Undo thì về tận đầu, vì `useUndoable` gộp mọi thay đổi cách nhau dưới 0,4 giây. Đúng cho thanh trượt và gõ chữ, sai cho nút bấm. Giờ thay đổi sinh ra trong một sự kiện `click` luôn là một bước riêng (`src/state/history.ts`, nhìn `window.event`); hai thay đổi của cùng một cú bấm vẫn là một bước. Bấm đi bấm lại rồi về đúng chỗ cũ thì vẫn không tính là bước nào. `hist.apart()` còn dùng cho thứ không phải nút: chạm vào canvas, phím tắt.
+- Test: `e2e/history-share.spec.ts`, bốn công cụ, hai nút bấm cách nhau 60 ms (đỏ trên bản cũ).
+
+**Image compressor: ảnh AVIF phải ghi lại thì ra JPG, không ra PNG** (25/12). Trình duyệt không ghi được AVIF. Để "Same" mà đổi cạnh dài hoặc đặt mức KB thì trước đây mọi ảnh AVIF thành PNG: mười hai ảnh chụp thu về 1200 px ra 5,2 MB (78 tới 996 KB mỗi ảnh). Giờ công cụ làm cả JPG và PNG rồi lấy file nhỏ hơn: cùng mười hai ảnh ấy còn 1,0 MB (30 tới 156 KB). Hình vẽ và ảnh trong suốt vẫn ra PNG, "Lossless" luôn là PNG. Nhiều bề rộng một lúc thì cả bộ cùng một loại, kể cả bản rộng bằng ảnh gốc. Mã: `press.ts`; ảnh thử `CAT` ở `e2e/heif-file.ts`.
+
 **Transparent background: bóng tan hẳn, hai màu chạm nhau vẫn là hai phần** (25/12), làm cùng ba trang của nó.
 - *Bóng từ ảnh JPG* từng dừng ở một mép cứng: JPG làm lệch vài bậc sáng, nên phần bóng nhạt nhất bị bỏ. Giờ bóng đi tiếp tới khi còn 6 bậc rồi nhạt dần về 0 (`cut.ts`). Đo lại trên các ảnh có bóng: PNG lệch 1,5 còn 0,7, JPG 3,7 còn 2,6; ảnh khác không đổi.
 - *Một màu mà vẫn đọc được* (`tones.ts`): logo có hai màu chạm nhau mà đổi hết sang trắng thì thành một cục. Khi độ sáng của hai phần cách nhau từ 30/255 và chúng chạm nhau, phần sáng hơn cho nền lọt qua một chút. Ô "Keep lighter parts lighter" trong bảng Color, chỉ hiện khi có hai phần như vậy.
@@ -516,6 +522,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**Chữ vừa vào ô bị mất trong WebKit** (25/12), tìm ra từ một test đỏ 1 trên 120 lần (`versions: logo-intro`, tên phiên bản thành "Version 1" thay cho "First idea"):
+- *Vì sao:* việc đang chờ một ảnh giải mã xong (`await picture.decode()`) có thể vẫn chờ khi chữ đi vào ô, và WebKit chạy nó ngay sau nơi nghe đầu tiên của sự kiện `input`. React khi đó vẽ lại trang, chưa hề biết chữ mới, và đặt chữ cũ vào ô. Chrome và Firefox chạy việc đó trước, nên không dính.
+- *Ai gặp:* gõ phím thật thì không (React nghe `keydown`, việc đang chờ chạy ở đó, 400 phím mất 0). Gợi ý trên bàn phím điện thoại và đọc chính tả đi đúng đường của test: chữ vào mà không có phím nào. Chưa thử trên iPhone thật.
+- *Sửa:* một nơi nghe `beforeinput` không làm gì cả, trong `src/lib/early-script.ts` (có ở mọi trang): việc đang chờ chạy xong trước khi chữ vào. Test trong `e2e/early.spec.ts` mất 10 đến 11 trên 120 chữ khi không có dòng này, 0 khi có.
+- *Bài học:* đoạn ghi dấu vết đầu tiên của mình cũng nghe `beforeinput`, nên chạy 300 lần không đỏ lần nào. Khi lỗi biến mất lúc soi vào, hãy nghi chính đoạn soi.
+
 **WebKit trên Linux đưa ra ảnh xé hàng, và cách nhận ra** (24/12), khi thử ảnh HEIC có ô không rộng 512:
 - `VideoFrame.copyTo` ở đó nói mỗi hàng dài đúng bằng bề rộng (480, 720, 800, 960, 1080, 1200), còn trong bộ nhớ thật ra là bội số của 128 (512, 768, 896, 1024, 1152, 1280). Các bề rộng 256, 400, 512, 640, 768, 1024, 1280, 1536, 1920 thì đúng. Không báo lỗi gì, ảnh ra thành sọc.
 - *Không vẽ lại được:* vẽ khung hình lên `OffscreenCanvas` trong worker thì trang sập hoặc ra màu đen. Nên `open.ts` chỉ nhận ra rồi từ chối, chứ không đưa ra ảnh hỏng.
@@ -693,6 +705,10 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Mốc Lighthouse trước deploy** (21/12, bản build trên máy cloud, Lighthouse 12, giả lập điện thoại, WebGL bằng SwiftShader nên Perf thấp hơn máy thật): `/` 95/100/100/100 (Perf/A11y/Best/SEO, LCP 2,8 s); `/tools/gradient` 82 (LCP 3,5 s, TBT 390 ms); `/tools/screenshot` 81 (LCP 3,7 s); `/tools/logo-grid` 94; `/tools/app-icon` 82 (LCP 4,0 s); `/tools/image-effects` 90; `/for/app-makers` 97. A11y, Best, SEO đều 100. Sau deploy đo lại trên bản thật để so.
 
 ## Deploy và CI
+
+**Rà soát lần cuối trước khi publish** (25/12): một script đi hết 267 trang của sitemap ở 375 px sáng và 1280 px tối trên bản build. Không lỗi console, không ảnh hỏng, không trang nào rộng quá màn hình, 777 link trong trang và 264 ảnh chia sẻ đều mở được, dữ liệu JSON-LD đọc được. Tìm ra một chỗ: trang chủ thiếu `og:url` (đã thêm, và `e2e/seo.spec.ts` giờ hỏi điều đó ở mọi trang). Quét toàn bộ lịch sử repo: không có token, khoá hay email cá nhân. `npm audit`: 0.
+- *Bản vá:* Next 16.5.1 lên 16.5.3 (sửa cách xử lý địa chỉ bắt đầu bằng `//` và chuyển hướng), Tailwind 4.3.3 lên 4.3.5. So file CSS sinh ra trước và sau: cùng số luật, chỉ khác cách viết selector. Chưa nâng Base UI 1.10, TypeScript 7, Playwright 1.66: thay đổi lớn hơn, để sau khi publish.
+- *Cho người ngoài đọc repo:* `CONTRIBUTING.md` (cài đặt, lệnh chạy trước khi gửi PR, những điều dự án giữ), ảnh đầu README.
 
 **Đã deploy 24/12 lần hai (commit 5cc20e7, PR #144):** người dùng thấy giống hệt lần sáng, chỉ thêm script kiểm tra và test. `npm run check:live`: 249 địa chỉ, 56 trang mở không lỗi. Lighthouse: `/` 98, `/gradients` 99, `/gradients/aurora-gradient` 98; A11y, Best, SEO đều 100.
 

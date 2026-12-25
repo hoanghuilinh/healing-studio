@@ -266,7 +266,8 @@ test('every page fits a search result, and says where it is', async ({ request }
     expect(words.length, `${path}: ${words}`).toBeGreaterThan(80);
     expect(seen.has(title) || seen.has(words), `${path} says the same as another page`).toBe(false);
     seen.add(title).add(words);
-    expect(pathOf(html.match(/rel="canonical" href="([^"]+)"/)![1]), path).toBe(path);
+    // Search engines and shared links are told the same address.
+    for (const said of [/rel="canonical" href="([^"]+)"/, /property="og:url" content="([^"]+)"/]) expect(pathOf(html.match(said)?.[1] ?? 'none:'), `${path}: ${said}`).toBe(path);
     if (path === '/') continue;
     // The way to the page, for search engines: from the home page, through pages that exist, to this one.
     const facts = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]) as { '@type': string; itemListElement: { position: number; name: string; item: string }[] }[];

@@ -32,7 +32,9 @@ export const LATEST: Release = {
     { tag: 'improved', about: 'image-compressor', text: 'A screenshot or a drawing is smaller and sharper as a PNG. When you ask for a JPG of one, the tool says how small the PNG would be, and one press takes it.' },
     { tag: 'improved', about: 'image-compressor', text: 'The strong colors of a phone’s photo (Display P3) stay, also when it becomes another kind of file or gets fewer pixels. A color profile that says nothing new is left out: up to 3 KB less in each file.' },
     { tag: 'improved', about: 'image-compressor', text: 'An AVIF for HDR screens becomes an ordinary picture in the right light, also in Firefox, which shows it nearly black. And a .jfif, as Windows likes to call a JPG, is a .jpg from then on.' },
+    { tag: 'improved', about: 'image-compressor', text: 'An AVIF photo with fewer pixels, or up to a number of KB, comes out as a small JPG and no longer as a large PNG.' },
     { tag: 'improved', about: 'image-compressor', text: 'Red and blue words stay sharp in a JPG. Where nobody would see it, the colors take less room than before. PNG files are up to 3% smaller, with the same pixels.' },
+    { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
     { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },
   ],
 };

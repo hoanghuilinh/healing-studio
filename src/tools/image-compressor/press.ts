@@ -200,6 +200,11 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
 
   if (breaksOff(file)) throw new Refused('This file is damaged: its end is missing.');
   if (about.moves && !stands(from, wish.as)) return leave('moves', (await picture()).bitmap);
+  if (from === 'avif' && !wish.as) {
+    // No browser writes AVIF. One that cannot stay as it is becomes whatever is smaller: mostly a JPG for a photo, and a PNG for what is drawn.
+    const { bitmap } = await picture(), fits = !wish.most || tidy().length <= wish.most;
+    return fits && small(bitmap) ? leave(wish.most ? 'small' : 'kind', bitmap) : bestOfAll(file, wish, picture, about, ['jpg', 'png']);
+  }
   let k = 1;
   if (from === 'jpg' && to === 'jpg') {
     // Its numbers are written anew, without ever becoming pixels: nothing is lost but what is left out.
@@ -231,7 +236,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
     }
   }
   const { bitmap: p, wide, dark } = await picture(), whole = { width: p.width, height: p.height }, wished = Math.min(1, (wish.side ?? Infinity) / Math.max(p.width, p.height));
-  if (small(whole) && (from === to ? wish.most && tidy().length <= wish.most : from === 'avif' && !wish.as && !wish.most)) return leave(from === to ? 'small' : 'kind', whole);
+  if (from === to && small(whole) && wish.most && tidy().length <= wish.most) return leave('small', whole);
   k = Math.min(k, wished);
   // What goes along takes some of the room.
   const notes: Notes = { ...kept, exif: kept.exif && upright(kept.exif), icc: wide?.icc }, left = (most?: number) => most && Math.max(1, most - roomFor(notes)), asked = { ...wish, most: left(wish.most), beat: left(wish.beat) }, ground = wide ? wide.means.numbers(wish.ground) : wish.ground;
@@ -281,14 +286,17 @@ export async function pressAll(file: Uint8Array<ArrayBuffer>, { widths, ...wish 
     // To fit in few bytes, two of them can come out alike.
     if (!all.length || made.width < all[0].width) all.unshift(made);
   }
+  // One that no browser writes stays as it is only when it is alone: beside others it is of their kind.
+  const widest = all[all.length - 1];
+  if (all.length > 1 && widest.mime !== all[0].mime) all[all.length - 1] = await press(file, { ...wish, as }, picture, about);
   return all.map(told);
 }
 
 /** Each kind of file is tried. The smallest wins; of those that are to fit in so many bytes, the one that shows the most. */
-async function bestOfAll(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () => Promise<Opened>, about: About): Promise<Pressed> {
-  const from = kindOf(file), kinds: Format[] = from === 'jpg' || from === 'heic' ? ['jpg', 'webp'] : ['webp', 'jpg', 'png'];
+async function bestOfAll(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: () => Promise<Opened>, about: About, kinds?: Format[]): Promise<Pressed> {
+  const from = kindOf(file);
   let best: Pressed | null = null, why: Refused | null = null;
-  for (const as of kinds) {
+  for (const as of kinds ?? (from === 'jpg' || from === 'heic' ? ['jpg', 'webp'] as const : ['webp', 'jpg', 'png'] as const)) {
     // A JPG has a color where others can be seen through, and always loses something.
     if (as === 'jpg' && as !== from && from !== 'heic' && (wish.look >= 100 && !wish.most || seeThrough((await picture()).bitmap))) continue;
     try {

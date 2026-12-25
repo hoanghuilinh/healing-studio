@@ -80,3 +80,29 @@ test('whatever is typed into the fields of a page before its script is there cou
   expect(off).toEqual([]);
   expect(pages).toBeGreaterThan(50);
 });
+
+test('no letter is lost when a picture gets ready at the very moment it comes in', async ({ page }) => {
+  // WebKit without the listener to `beforeinput` in src/lib/early-script.ts: about ten of the 120 letters were gone.
+  await page.goto('/tools/logo-intro');
+  const title = page.getByRole('textbox', { name: 'Title', exact: true });
+  await title.fill('');
+  // One picture after the other that takes a while to draw; each one that is ready changes something in the tool.
+  await page.evaluate(async () => {
+    const chips = ['MP4', 'WebM'].map((name) => [...document.querySelectorAll('button')].find((b) => b.textContent === name)!);
+    const heavy = () => `<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768">${Array.from({ length: 1500 }, (_, i) => `<path d="M${i} 9L700 ${Math.random() * 700}" stroke="red"/>`).join('')}</svg>`;
+    const next = async (i: number) => {
+      const picture = new Image(), url = URL.createObjectURL(new Blob([heavy()], { type: 'image/svg+xml' }));
+      picture.src = url;
+      await picture.decode();
+      chips[i % 2].click();
+      URL.revokeObjectURL(url);
+    };
+    await next(0);
+    (async () => { for (let i = 1; i < 2000; i++) await next(i); })();
+  });
+  for (let i = 0; i < 12; i++) {
+    await Promise.all(Array.from({ length: 10 }, () => page.keyboard.insertText('a')));
+    await page.waitForTimeout(15 + i);
+  }
+  await expect(title).toHaveValue('a'.repeat(120));
+});
