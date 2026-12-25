@@ -15,10 +15,11 @@ import { say } from '@/lib/say';
 import { canvasBlob, saveBlob } from '@/lib/save';
 import { readStored, toolKey } from '@/lib/storage';
 import { canvasFamily, useCanvasFont } from '@/lib/text';
+import { readText } from '@/lib/text-file';
 import { useTheme } from '@/lib/theme';
 import { btnPrimary, chip } from '@/lib/ui';
 import { barIcon } from '@/lib/ui-tool';
-import { useImageDrop } from '@/lib/drop';
+import { ONLY_LINK, isLink, useImageDrop } from '@/lib/drop';
 import { oneOf, useChosen } from '@/state/chosen';
 import { isTyping, useDraft } from '@/state/draft';
 import { TYPE_FORMATS, typeCode, type TypeFormat } from './export';
@@ -106,8 +107,9 @@ export function TypeScaleTool() {
     if (text) setOwnView(true);
   };
   const openFile = async (file: File) => {
+    if (isLink(file)) { toast(ONLY_LINK); return; }
     if (file.size > MAX_FILE) { toast('This file is too large. The limit is 5 MB.'); return; }
-    const text = await file.text();
+    const text = await readText(file).catch(() => '\0');
     if (text.includes('\0')) toast('This is not a text file. Open a stylesheet, a component or design tokens.');
     else takeText(text, file.name);
   };

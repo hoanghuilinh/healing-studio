@@ -7,6 +7,7 @@ import { findingsOf, printed } from '../src/tools/qr-code/check';
 import { DRAFT_KEY, isSettings } from '../src/tools/qr-code/draft';
 import { SAFE, costOf, drawingOf, inSpace, lightness, spaceOf } from '../src/tools/qr-code/drawing';
 import { LEVELS, encode, type Code } from '../src/tools/qr-code/encode';
+import { textIn } from '../src/lib/text-file';
 import { MOST_CODES, filesOf, listOf, tableOf } from '../src/tools/qr-code/list';
 import { COLOURINGS, LOOKS } from '../src/tools/qr-code/looks';
 import { DEFAULTS, FRAMES, VEIL, type Settings } from '../src/tools/qr-code/settings';
@@ -170,6 +171,8 @@ test('qr codes: a list is read as people write it and as spreadsheets give it', 
   expect(of('Table 1, https://example.com/?t=1,a\nTable 2; https://example.com/?t=2\nhttps://example.com/?t=3, Table 3\nTable 4\texample.com/4').rows).toEqual(['Table 1 > https://example.com/?t=1,a', 'Table 2 > https://example.com/?t=2', 'Table 3 > https://example.com/?t=3', 'Table 4 > https://example.com/4']);
   const heads = 'The first line names the columns, so it is left out.';
   expect(of('\ufeffname,url\r\n"Tran, Mai","https://example.com/?a=1,2"\r\n"He said ""hi""",https://example.com/b')).toEqual({ rows: ['Tran, Mai > https://example.com/?a=1,2', 'He said "hi" > https://example.com/b'], notes: [heads] });
+  // A cell with two lines in it is one cell.
+  expect(of('"Hall A,\nfirst floor",https://example.com/a\r\n"Hall\r\nB"\texample.com/b\n5" pipe, example.com/c').rows).toEqual(['Hall A, first floor > https://example.com/a', 'Hall B > https://example.com/b', '5" pipe > https://example.com/c']);
   // Words are words: a comma in them parts no columns, and a first line without a column is one of them.
   expect(of('Hello, world\nHow are you?')).toEqual({ rows: ['Hello, world > Hello, world', 'How are you? > How are you?'], notes: [] });
   expect(of('Welcome\nexample.com/a')).toEqual({ rows: ['Welcome > Welcome', 'example.com/a > https://example.com/a'], notes: [] });
@@ -189,6 +192,28 @@ test('qr codes: a list is read as people write it and as spreadsheets give it', 
   expect(files('', '!!!')).toEqual(['code', 'code-2']);
   expect(new Set(files(...Array.from({ length: 1000 }, (_, i) => ['x', 'X', 'x 2'][i % 3]))).size).toBe(1000);
   expect(tableOf([{ name: 'Say "hi", all', text: 'https://example.com/a', link: true }], ['say-hi-all'], 'svg')).toBe('\ufeffName,Content,File\r\n"Say ""hi"", all",https://example.com/a,say-hi-all.svg\r\n');
+});
+
+// Excel saves a CSV in the letters of its computer, unless it is asked for UTF-8. These are the bytes it writes, and the languages of the browser that opens them.
+test('qr codes: a list from Excel keeps its letters, wherever it was saved', () => {
+  for (const [languages, bytes, text] of [
+    [['de-DE', 'de', 'en'], '4afc7267656e204dfc6c6c6572', 'Jürgen Müller'], // Excel in Germany
+    [['en-US'], '5a6feb204f92427269656e', 'Zoë O’Brien'],
+    [['ja'], '4be474686520576569df', 'Käthe Weiß'], // from there, on a computer in Japan
+    [['fr-FR'], '4a6f738e20428e72616e676572', 'José Béranger'], // Excel on a Mac
+    [['pl'], 'a3756b61737a20576f9f6e69616b', 'Łukasz Woźniak'],
+    [['en-US', 'cs'], '4f6e64f8656a2052f99e69e86b61', 'Ondřej Růžička'], // a browser in English
+    [['tr-TR'], '49fefd6c20446ff0616e', 'Işıl Doğan'],
+    [['ru'], 'cce0f0e8ff20c8e2e0edeee2e0', 'Мария Иванова'],
+    [['ru', 'en'], '88e2e0ed2091ece8f0edeee2', 'Иван Смирнов'], // Excel on a Mac
+    [['el'], 'c3e9fef1e3eff220cfe9eaefedfceceff5', 'Γιώργος Οικονόμου'],
+    [['vi-VN'], '4e677579eade6e20546869f22048fdf56e67', 'Nguyễn Thị Hương'],
+    [['ja'], '8db293a12089d48e71', '佐藤 花子'],
+    [['zh-TW'], 'b3afa7d3a9fa', '陳志明'],
+    [['zh-CN'], 'cdf5d0e3d3a2', '王秀英'],
+    [['ko-KR'], 'b1e8b9cec1d8', '김민준'],
+    [['en-US'], 'fffe4d0061006900200054007200a71e6e0009003100', 'Mai Trần\t1'], // Unicode text of Excel
+  ] as const) expect(textIn(Uint8Array.from(bytes.match(/../g)!, (b) => parseInt(b, 16)), languages), text).toBe(text);
 });
 
 test('qr codes: settings from outside are looked at', () => {
@@ -373,17 +398,17 @@ test('qr code tool: a logo of your own is in both files, and is not kept', async
   }, data.toString('base64'));
   expect(red[0] / red[1], 'as wide for its height as it was').toBeCloseTo(3, 0);
   expect((await readFile(page, data, 'image/png')).says).toBe(LINK);
-  // In an SVG a drawing stays a drawing, without what does not belong in a picture.
+  // In an SVG a drawing stays a drawing, without what does not belong in a picture, and is a group: an SVG in an SVG is left out by some programs.
   await press(page, 'Format', 'SVG');
   const svg = (await save(page)).data;
-  expect(svg.toString()).toMatch(/<svg [^>]*viewBox="0 0 30 10"[\s\S]*#E11D48/);
-  expect(svg.toString()).not.toMatch(/onload|blob:|<image/);
+  expect(svg.toString()).toMatch(/<g [^>]*transform="translate\([\d.]+ [\d.]+\) scale\([\d.]+\)"[^>]*><rect width="30" height="10" fill="#E11D48"\/><\/g>/);
+  expect(svg.toString()).not.toMatch(/onload|blob:|<image|<svg[\s\S]*<svg/);
   expect((await readFile(page, svg, 'image/svg+xml', 600)).says).toBe(LINK);
   // A photo goes in as one.
   await input.setInputFiles('public/tools/sample-desktop.webp');
   await expect(page.getByText(/^sample-desktop, \d+×\d+\./)).toBeVisible();
   const photo = (await save(page)).data;
-  expect(photo.toString()).toContain('<image href="data:image/png;base64,');
+  expect(photo.toString()).toMatch(/<image [^>]*xlink:href="data:image\/png;base64,/);
   expect((await readFile(page, photo, 'image/svg+xml', 600)).says).toBe(LINK);
   // After a visit the code is whole again, and asks for the picture.
   await page.reload();

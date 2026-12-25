@@ -10,7 +10,7 @@ import { Check, Chips, ColourField, Group } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { Toaster } from '@/components/ui/sonner';
 import { newCanvas, drawPicture } from '@/lib/draw-picture';
-import { IMAGE_ACCEPT, IMAGE_TYPES, typeOf, useImageDrop } from '@/lib/drop';
+import { IMAGE_ACCEPT, IMAGE_TYPES, ONLY_LINK, isLink, typeOf, useImageDrop } from '@/lib/drop';
 import type { ZipEntry } from '@/lib/files';
 import { canWebp } from '@/lib/image-formats';
 import { saveBlob } from '@/lib/save';
@@ -94,7 +94,7 @@ export function ImageCompressorTool() {
     if (good.length > room) toast(`There is room for ${AT_ONCE} pictures at a time. The rest was left out.`);
     else if (out) toast(files.some((f) => f.size > MAX_BYTES) ? `Left out: ${out === 1 ? 'a file' : `${out} files`} over 100 MB or of another kind.` : files.length === 1 ? 'Use a PNG, JPG, HEIC, WebP, AVIF, GIF or SVG file' : `${out} of ${files.length} files are no pictures and were left out.`);
   };
-  useImageDrop((_, files) => take(files), setDragging);
+  useImageDrop((file, files) => { if (isLink(file)) toast(ONLY_LINK); else take(files); }, setDragging);
   /** Pictures from a page. The tool may still be there from the visit before: then it begins anew, as this page asks. */
   const arrive = useEffectEvent(() => { const passed = takePassedFiles(); if (!passed) return; const start = startOf(passed.query); if (start) { setAsked(start); setSet(start.set); } take(passed.files); });
   useEffect(() => { queueMicrotask(arrive); }, []);

@@ -137,8 +137,14 @@ export function tileSvg(set: PatternSettings, k = 1): { svg: string; w: number; 
   const body = t.body.replaceAll('INK', set.ink);
   const around = [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x) => `<use href="#t" x="${n(x * t.w)}" y="${n(y * t.h)}"/>`)).join('');
   const inside = t.wrap ? `<defs><g id="t">${body}</g></defs>${around}` : body;
-  const back = set.clear ? '' : `<rect width="100%" height="100%" fill="${set.ground}"/>`;
+  const back = set.clear ? '' : `<rect width="${n(t.w)}" height="${n(t.h)}" fill="${set.ground}"/>`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${n(t.w)} ${n(t.h)}" preserveAspectRatio="none">${back}${inside}</svg>`, w, h };
+}
+
+/** The tile as a file. What its copies point to goes under the older name there: Inkscape and other programs look for no other, and show an empty tile. */
+export function tileFile(set: PatternSettings): string {
+  const { svg } = tileSvg(set);
+  return svg.includes(' href=') ? svg.replace(' width=', ' xmlns:xlink="http://www.w3.org/1999/xlink" width=').replaceAll(' href=', ' xlink:href=') : svg;
 }
 
 /** Smooth noise that repeats every `cells` cells: neighbours are looked up around the edge. */

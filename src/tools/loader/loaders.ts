@@ -42,6 +42,8 @@ const ease = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
 const bump = (p: number, part: number) => (p < part ? Math.sin((Math.PI * p) / part) ** 2 : 0);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const circle = (cx: number, cy: number, r: number, attrs: Shape['attrs'] = {}, ahead = 0): Shape => ({ tag: 'circle', attrs: { cx: +cx.toFixed(2), cy: +cy.toFixed(2), r: +r.toFixed(2), ...attrs }, at: [+cx.toFixed(2), +cy.toFixed(2)], ahead });
+/** What makes a line of dashes: `on` and `off` are hundredths of it. `pathLength` says so too, but only to a browser. */
+const dashed = (long: number, on: number, off: number): Shape['attrs'] => ({ 'stroke-dasharray': `${+((long * on) / 100).toFixed(2)} ${+((long * off) / 100).toFixed(2)}` });
 const line = (w: number, extra: Shape['attrs'] = {}): Shape['attrs'] => ({ fill: 'none', stroke: 'currentColor', 'stroke-width': +w.toFixed(2), 'stroke-linecap': 'round', ...extra });
 
 export const LOADERS = [
@@ -85,12 +87,12 @@ function draw(s: Look): Drawing {
   switch (s.id) {
     case 'ring': {
       const r = 46 - t / 2;
-      return { shapes: [{ ...circle(50, 50, r, line(t, { opacity: 0.18 })), still: true }, circle(50, 50, r, line(t, { pathLength: 100, 'stroke-dasharray': '28 72' }))], pose: spin };
+      return { shapes: [{ ...circle(50, 50, r, line(t, { opacity: 0.18 })), still: true }, circle(50, 50, r, line(t, dashed(TAU * r, 28, 100)))], pose: spin };
     }
     case 'stretch': {
       const r = 46 - t / 2;
       // The arc grows at its head, then its tail catches up, while the whole thing turns.
-      return { shapes: [circle(50, 50, r, line(t, { pathLength: 100, 'stroke-dasharray': '75 125' }))], group: spin, pose: (p) => ({ r: 360 * ease(p), dash: 70 * (1 - wave(p)) }) };
+      return { shapes: [circle(50, 50, r, line(t, dashed(TAU * r, 75, 125)))], group: spin, pose: (p) => ({ r: 360 * ease(p), dash: 0.7 * TAU * r * (1 - wave(p)) }) };
     }
     case 'comet':
       return { shapes: range(n).map((i) => { const a = TAU * (i / n) * 0.8 - TAU / 4, r = (4 + w * 6) * (0.35 + (0.65 * (i + 1)) / n); return { ...circle(50 + 38 * Math.cos(a), 50 + 38 * Math.sin(a), r, { opacity: +((i + 1) / n).toFixed(2) }), still: true }; }), pose: () => ({}), group: spin };
@@ -126,9 +128,9 @@ function draw(s: Look): Drawing {
       return { shapes: [{ tag: 'rect', attrs: { x: +(50 - b / 2).toFixed(2), y: +(50 - b / 2).toFixed(2), width: +b.toFixed(2), height: +b.toFixed(2), rx: +(b * 0.24).toFixed(2) }, at: [50, 50] }], pose: (p) => { const q = Math.min(1, p / 0.75), k = 1 - 0.28 * bump(p, 0.75); return { r: 360 * ease(q), sx: k, sy: k }; } };
     }
     case 'track': {
-      const h = 6 + w * 14;
+      const h = 6 + w * 14, long = 92 - h;
       const d = `M${(4 + h / 2).toFixed(2)} 50H${(96 - h / 2).toFixed(2)}`;
-      return { shapes: [{ tag: 'path', attrs: { d, ...line(h, { opacity: 0.18 }) }, at: [50, 50], still: true }, { tag: 'path', attrs: { d, ...line(h, { pathLength: 100, 'stroke-dasharray': '34 166' }) }, at: [50, 50] }], pose: (p) => ({ dash: -66 * wave(p) }) };
+      return { shapes: [{ tag: 'path', attrs: { d, ...line(h, { opacity: 0.18 }) }, at: [50, 50], still: true }, { tag: 'path', attrs: { d, ...line(h, dashed(long, 34, 166)) }, at: [50, 50] }], pose: (p) => ({ dash: -0.66 * long * wave(p) }) };
     }
   }
 }

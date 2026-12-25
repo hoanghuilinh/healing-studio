@@ -1,7 +1,7 @@
 // Pictures people bring into a tool: read and drawn in the browser, never sent anywhere.
 import { toast } from 'sonner';
 import { isDrawing } from './draw-picture';
-import { IMAGE_TYPES, SVG_TYPE, typeOf } from './drop';
+import { IMAGE_TYPES, ONLY_LINK, SVG_TYPE, isLink, typeOf } from './drop';
 import { whyFailed } from './not-loaded';
 
 export { IMAGE_ACCEPT } from './drop';
@@ -64,6 +64,24 @@ function readSvg(text: string): Document | null {
   return as(new XMLSerializer().serializeToString(svg));
 }
 
+/**
+ * Sites with icons write on the drawing itself that it is turned or mirrored, around its middle. Safari does not look for it
+ * there, and in a part of another picture it would be another middle: it goes to what is inside. `box`: what the picture
+ * shows, `per`: how many pixels one of its units was.
+ */
+function turnInside(svg: SVGSVGElement, [x, y, w, h]: number[], per: number) {
+  const own = svg.transform.baseVal.consolidate()?.matrix;
+  let turn: DOMMatrix;
+  try { turn = new DOMMatrix(svg.style.transform || (own ? [own.a, own.b, own.c, own.d, own.e, own.f] : 'none')); } catch { return; }
+  if (turn.isIdentity) return;
+  const { a, b, c, d, e, f } = turn, mx = x + w / 2, my = y + h / 2, g = svg.ownerDocument.createElementNS(SVG, 'g');
+  g.setAttribute('transform', `matrix(${[a, b, c, d, mx + e / per - a * mx - c * my, my + f / per - b * mx - d * my].map((v) => +v.toFixed(5)).join(' ')})`);
+  g.append(...Array.from(svg.childNodes));
+  svg.append(g);
+  svg.removeAttribute('transform');
+  svg.style.removeProperty('transform');
+}
+
 /** What an SVG may have that no picture can hold: people are told, or they would look for it. */
 const LOST = {
   words: 'The words in this SVG are left out: they are parts of a web page. Use a PNG of it instead.',
@@ -78,7 +96,7 @@ const LOST = {
  * a larger one when it is as small as an icon.
  */
 function sanitizeSvg(text: string): { svg: string; lost: keyof typeof LOST | '' } | null {
-  const doc = readSvg(text), svg = doc?.documentElement;
+  const doc = readSvg(text), svg = doc?.documentElement as SVGSVGElement | undefined;
   if (!doc || !svg) return null;
   // Mermaid writes its words as HTML. Other programs have plain ones beside them, for a program that cannot show a page.
   let lost: keyof typeof LOST | '' = Array.from(doc.querySelectorAll('foreignObject')).some((el) => el.textContent?.trim() && !el.closest('switch')) ? 'words' : '';
@@ -107,9 +125,9 @@ function sanitizeSvg(text: string): { svg: string; lost: keyof typeof LOST | '' 
   /** A side in pixels; 0 when it is missing, or measured against something else (%, em). */
   const side = (name: string) => { const m = /^\s*(\d*\.?\d+)\s*(p[xtc]|[cm]m|in)?\s*$/.exec(svg.getAttribute(name) ?? ''); return m ? Number(m[1]) * PX[m[2] ?? 'px'] : 0; };
   const own = [side('width'), side('height')];
-  const hasSize = own[0] > 0 && own[1] > 0;
+  const hasSize = own[0] > 0 && own[1] > 0, [w, h] = hasSize ? own : boxed ? [box[2], box[3]] : [512, 512];
+  turnInside(svg, boxed ? box : [0, 0, w, h], boxed ? w / box[2] : 1);
   if (!hasSize || Math.max(...own) < SVG_MIN) {
-    const [w, h] = hasSize ? own : boxed ? [box[2], box[3]] : [512, 512];
     if (hasSize && !boxed) svg.setAttribute('viewBox', `0 0 ${w} ${h}`); // so the drawing grows with it
     const k = 1024 / Math.max(w, h); // draw large enough to stay sharp on a 2x export
     svg.setAttribute('width', String(Math.round(w * k)));
@@ -138,6 +156,7 @@ export async function fromHeic(file: Blob, quiet?: boolean): Promise<Blob> {
 /** Reads an image file the person picked, dropped or pasted. Throws a message fit to show them. */
 export async function loadImageFile(file: File): Promise<LoadedImage> {
   const type = typeOf(file);
+  if (isLink(file)) throw new Error(ONLY_LINK);
   if (!IMAGE_TYPES.includes(type) && !isHeic(type)) throw new Error('Use a PNG, JPG, HEIC, WebP, AVIF, GIF or SVG file');
   if (file.size > MAX_BYTES) throw new Error('That file is over 40 MB');
   let blob: Blob = file;

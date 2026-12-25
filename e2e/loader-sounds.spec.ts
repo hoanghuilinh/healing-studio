@@ -18,7 +18,7 @@ test('loaders: all twelve export an SVG that moves and a component without lefto
     await list.nth(i).click();
     await format(page, 'SVG');
     const svg = await page.getByRole('region', { name: 'SVG code' }).textContent();
-    expect(svg).not.toMatch(/NaN|undefined/);
+    expect(svg).not.toMatch(/NaN|undefined|pathLength/); // the last one is known to browsers alone: a ring would be a dotted line elsewhere
     // Valid XML on its own, and something in it is animated.
     const seen = await other.evaluate((x) => {
       const doc = new DOMParser().parseFromString(x!, 'image/svg+xml');

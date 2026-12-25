@@ -24,7 +24,7 @@ const STEPS = [
 
 const FAQ = [
   { q: 'What is a logo intro for?', a: 'The first or last seconds of a video: YouTube intros and outros, product demos, social clips and presentation openers.' },
-  { q: 'Which file should my logo be?', a: 'SVG keeps it sharp at any size. PNG with a transparent background works too. Files are cleaned and never leave your device.' },
+  { q: 'Which file should my logo be?', a: 'SVG keeps it sharp at any size, as a file or pasted as code (Copy as SVG in Figma). PNG with a transparent background works too. Files are cleaned and never leave your device.' },
   { q: 'Can I use it as a video for the start of my YouTube videos?', a: 'Yes. Export MP4 at 1920×1080 and put it at the start of your edit in any video editor.' },
   { q: 'How long should it be?', a: 'Two to four seconds: long enough to read the name, short enough that nobody skips it.' },
   { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },

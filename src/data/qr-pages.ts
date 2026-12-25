@@ -162,7 +162,7 @@ export const QR_PAGES: PageCopy[] = [
     intro: 'One line, one code. Paste a list from a spreadsheet, or write Table {1-40} and let it count. You get a ZIP with a file for each, or pages of labels with the names on them.',
     uses: 'Tables, seats, rooms, name badges, stock, tickets, machines.',
     steps: [
-      'Paste your list, or open a CSV file. A line is a link, or a name and a link.',
+      'Paste your list, or drop a CSV file on the page. A line is a link, or a name and a link.',
       'For numbers write the first and the last in braces, as in {1-40}. {001-250} keeps the zeros.',
       'Choose whether you want labels with the names or only the codes, and the colors.',
       'Download the ZIP, or print the labels, and scan the first and the last one.',
@@ -172,6 +172,7 @@ export const QR_PAGES: PageCopy[] = [
       { q: 'Is my list uploaded?', a: 'No. It is read and drawn in your browser, and gone when you close the page.' },
       { q: 'What are the files called?', a: 'After the names on your list: Table 7 becomes table-7.png. Two with the same name get a number. A table called list.csv says which file belongs to which line.' },
       { q: 'Can I copy it from Excel or Google Sheets?', a: 'Yes. Select the two columns, copy, and paste them here. If the first row has the names of the columns, it is left out.' },
+      { q: 'Do letters such as \u00e9, \u0142 or \u00fc stay right?', a: 'Yes. Excel often saves a CSV in the letters of its own computer, where other programs show boxes and question marks instead. This page sees that and reads them. A name that is wrong in the box above was lost when the file was saved: copy the cells and paste them.' },
       { q: 'Can they be something other than links?', a: 'Yes. A line without a link becomes a code with just that text, such as a serial number. For networks, contacts and events use the full tool.' },
       { q: 'Can I count how often each one is scanned?', a: 'Your own website can. Add something to each link that tells them apart, such as ?utm_source=table-7, and look at the visits in your statistics. The codes themselves count nobody.' },
       FREE,

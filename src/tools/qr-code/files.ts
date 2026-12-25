@@ -7,7 +7,7 @@ import type { LoadedImage } from '@/lib/upload';
 import { REACH, inksOf, pixelsFor, sideOf, signInk, type Drawn } from './drawing';
 import type { Settings } from './settings';
 import { signOf } from './signs';
-import { imageTag, placesOf, plate, short, svgOf, type Own } from './svg';
+import { placesOf, plate, svgOf, type Own } from './svg';
 
 export function drawCode(d: Drawn, set: Settings, per: number, own?: LoadedImage | null): HTMLCanvasElement {
   const { size } = d.code, side = sideOf(d, set), c = newCanvas(side * per, side * per) as HTMLCanvasElement, g = c.getContext('2d');
@@ -46,22 +46,6 @@ export async function pngOf(d: Drawn, set: Settings, px: number, own?: LoadedIma
 /** The most pixels on a side that a photo in the middle takes along: it is a few centimetres wide on a poster. */
 const LARGEST = 1200;
 /** A picture written into the file: a drawing stays one, so that Illustrator and Figma open it; a photo goes in at the size it needs. */
-export async function insideOf(own: LoadedImage): Promise<Own> {
-  const ratio = own.width / own.height;
-  if (own.svg) {
-    const svg = new DOMParser().parseFromString(own.svg, 'image/svg+xml').documentElement as unknown as SVGSVGElement;
-    if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', `0 0 ${own.width} ${own.height}`);
-    (await import('./nested')).nested(svg);
-    return { ratio, tag: ({ x, y, w, h }) => { Object.entries({ x, y, width: w, height: h }).forEach(([k, v]) => svg.setAttribute(k, short(v))); return new XMLSerializer().serializeToString(svg); } };
-  }
-  const k = Math.min(1, LARGEST / Math.max(own.width, own.height)), c = newCanvas(Math.max(1, Math.round(own.width * k)), Math.max(1, Math.round(own.height * k))) as HTMLCanvasElement;
-  drawPicture(c.getContext('2d')!, own.image, 0, 0, c.width, c.height);
-  const blob = await canvasBlob(c), reader = new FileReader();
-  return new Promise((done, failed) => {
-    reader.onload = () => done({ ratio, tag: imageTag(reader.result as string) });
-    reader.onerror = () => failed(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
+export const insideOf = async (own: LoadedImage): Promise<Own> => ({ ratio: own.width / own.height, tag: await (await import('@/lib/inside-svg')).insideSvg(own, LARGEST) });
 /** 1024 wide wherever it is opened without a size of its own. */
 export const svgFile = async (d: Drawn, set: Settings, title: string, own?: LoadedImage | null, width: number | string = 1024) => svgOf(d, set, { own: own ? await insideOf(own) : undefined, sign: signOf(set.sign), title, width });

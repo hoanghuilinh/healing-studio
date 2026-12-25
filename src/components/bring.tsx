@@ -4,7 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
 import { Icon } from '@/components/icon';
-import { ANY_IMAGE, useImageAccept, useImageDrop } from '@/lib/drop';
+import { ANY_IMAGE, ONLY_LINK, isLink, useImageAccept, useImageDrop } from '@/lib/drop';
 import { passFiles } from '@/lib/pass-files';
 
 /** `to`: the tool. `query`: what it opens with (its starts.ts). */
@@ -42,12 +42,12 @@ export function Choose({ to, query, className, heic, one, words = one ? 'Choose 
 
 /** The button, and the whole page as a place to drop pictures on. `drop`: what is said while files are held over it. */
 export function Bring({ drop, ...way }: Way & { drop: string }) {
-  const { bring } = useBring(way.to, way.query), [over, setOver] = useState(false);
-  useImageDrop((_, files) => bring(files), setOver);
+  const { bring } = useBring(way.to, way.query), [over, setOver] = useState(false), [link, setLink] = useState(false);
+  useImageDrop((file, files) => { setLink(isLink(file)); bring(files); }, setOver);
   return (
     <>
       <Choose {...way} />
-      <p className="w-full text-sm text-muted-foreground"><span className="pointer-coarse:hidden">{way.one ? 'Or drop it anywhere on this page, or paste it with Cmd/Ctrl+V. ' : 'Or drop them anywhere on this page, or paste one with Cmd/Ctrl+V. '}</span>{way.one ? 'It never leaves your device.' : 'They never leave your device.'}</p>
+      <p className="w-full text-sm text-muted-foreground" role={link ? 'alert' : undefined}><span className="pointer-coarse:hidden">{link ? `${ONLY_LINK} ` : way.one ? 'Or drop it anywhere on this page, or paste it with Cmd/Ctrl+V. ' : 'Or drop them anywhere on this page, or paste one with Cmd/Ctrl+V. '}</span>{way.one ? 'It never leaves your device.' : 'They never leave your device.'}</p>
       {over && <div className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-2xl border-2 border-dashed border-foreground bg-background/80 text-lg font-semibold">{drop}</div>}
     </>
   );

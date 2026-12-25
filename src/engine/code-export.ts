@@ -37,11 +37,11 @@ export function toJson(d: Design, name: string, link: string): string {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** An SVG holding the rendered picture, so it scales in any layout and opens in design tools. */
+/** An SVG holding the rendered picture, so it scales in any layout and opens in design tools: many of them know a picture under the older name of its address alone. */
 export function toSvg(pngDataUrl: string, w: number, h: number, name: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <title>${esc(name)}</title>
-  <image href="${pngDataUrl}" width="${w}" height="${h}" preserveAspectRatio="none"/>
+  <image xlink:href="${pngDataUrl}" width="${w}" height="${h}" preserveAspectRatio="none"/>
 </svg>
 `;
 }

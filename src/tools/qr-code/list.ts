@@ -36,7 +36,9 @@ function* spread(line: string, notes: Set<string>): Generator<string> {
 
 /** `text` as typed, pasted or read from a file. */
 export function listOf(text: string): List {
-  const lines = text.replace(/^\ufeff/, '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean), notes = new Set<string>(), entries: Entry[] = [];
+  // In a sheet a cell may have lines of its own: between its quotes they begin no new row.
+  const rows = text.replace(/^\ufeff/, '').replace(/(?<=^|[,;\t\n])"(?:[^"]|"")*"(?=[,;\t\r\n]|$)/g, (cell) => cell.replace(/\s*\n\s*/g, ' '));
+  const lines = rows.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), notes = new Set<string>(), entries: Entry[] = [];
   const read = (line: string) => { const cells = cellsOf(line).filter(Boolean), at = cells.findIndex(isLink); return { cells, at }; };
   // The names of the columns are none of the codes.
   const heads = lines.length > 1 && /[^,;\t][,;\t]./.test(lines[0]) && read(lines[0]).at < 0 && read(lines[1]).at >= 0 && read(lines[1]).cells.length > 1;

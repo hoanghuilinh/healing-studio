@@ -211,11 +211,11 @@ test('a whole file: paste or drop it, see what changed, download it; it is not k
   await page.getByRole('group', { name: 'Every color in' }).getByRole('button', { name: 'HEX' }).click();
   await expect(result).toContainText('--primary: #2563eb;');
 
-  await page.locator('input[type=file]').setInputFiles({ name: 'theme.css', mimeType: 'text/css', buffer: Buffer.from('a { color: rgb(1 2 3) }') });
-  await expect(page.getByRole('textbox', { name: 'theme.css' })).toHaveValue('a { color: rgb(1 2 3) }');
+  await page.locator('input[type=file]').setInputFiles({ name: 'theme.css', mimeType: 'text/css', buffer: Buffer.from('a { color: rgb(1 2 3) } /* Gr\xfcn */', 'latin1') });
+  await expect(page.getByRole('textbox', { name: 'theme.css' })).toHaveValue('a { color: rgb(1 2 3) } /* Gr\u00fcn */');
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
   expect(file.suggestedFilename()).toBe('theme.css');
-  expect(await readFile(await file.path(), 'utf8')).toBe('a { color: #010203 }');
+  expect(await readFile(await file.path(), 'utf8')).toBe('a { color: #010203 } /* Gr\u00fcn */');
   await page.locator('input[type=file]').setInputFiles({ name: 'picture.css', mimeType: 'text/css', buffer: Buffer.from([137, 80, 78, 71, 0, 0, 1]) });
   await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'This is not a text file' })).toBeVisible();
 

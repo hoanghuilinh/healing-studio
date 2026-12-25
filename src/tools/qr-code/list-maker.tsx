@@ -5,8 +5,10 @@ import { useDeferredValue, useMemo, useRef, useState, useSyncExternalStore } fro
 import { Chips } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { Row, card as box } from '@/components/maker';
+import { ONLY_LINK, isLink, useImageDrop } from '@/lib/drop';
 import { useEarlyText } from '@/lib/fields';
 import { whyFailed } from '@/lib/not-loaded';
+import { readText } from '@/lib/text-file';
 import { btn, focusRing } from '@/lib/ui';
 import { CardLooks } from './card-looks';
 import { pageCard } from './card';
@@ -29,7 +31,7 @@ const sayCodes = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'code'
 
 export function ListMaker() {
   const { set, update } = useMaking(), [text, setText] = useState(LISTS[0].text), late = useDeferredValue(text), { entries, notes } = useMemo(() => listOf(late), [late]);
-  const [format, setFormat] = useState<'png' | 'svg'>('png'), [px, setPx] = useState(1024), [state, setState] = useState<{ done?: number; says?: string }>({}), [asked, setAsked] = useState<PaperId>();
+  const [format, setFormat] = useState<'png' | 'svg'>('png'), [px, setPx] = useState(1024), [state, setState] = useState<{ done?: number; says?: string }>({}), [asked, setAsked] = useState<PaperId>(), [over, setOver] = useState(false);
   const usual = useSyncExternalStore<PaperId>(never, usualPaper, () => 'a4'), paper = asked ?? usual, areaRef = useRef<HTMLTextAreaElement>(null), fileRef = useRef<HTMLInputElement>(null);
   const labels = !!set.card, busy = state.done !== undefined, label: Card = { size: 'label', paint: 'paper', plain: false, ...set.card }, perPage = (({ cols, rows }) => cols * rows)(sheetOf({ w: 40, h: 50 }, paper, { label: true }));
   /** The settings for one of them. */
@@ -43,9 +45,11 @@ export function ListMaker() {
   useEarlyText(areaRef, take);
   const open = async (file: File | undefined) => {
     if (!file) return;
-    const read = await file.text().catch(() => '');
-    if (/\0/.test(read) || !read.trim()) setState({ says: 'This is not a text file. Save the sheet as CSV first.' }); else take(read);
+    if (isLink(file)) { setState({ says: ONLY_LINK }); return; }
+    const read = file.type.startsWith('image/') ? '' : await readText(file).catch(() => '');
+    if (/\0/.test(read) || !read.trim()) setState({ says: 'This is not a text file. Save the sheet as CSV first.' }); else take(read.replace(/\r\n?/g, '\n'));
   };
+  useImageDrop((file) => void open(file), setOver);
 
   const made = () => entries.map((e) => { const s = one(e); return { e, set: s, drawing: drawingOf(e.text, s) }; });
   const run = async (what: () => Promise<string>, otherwise: string) => {
@@ -72,7 +76,7 @@ export function ListMaker() {
   }, 'The labels could not be printed. Download them instead.');
 
   return (
-    <div className={`@container ${box}`}>
+    <div className={`@container ${box} ${over ? 'outline-2 outline-foreground outline-dashed' : ''}`}>
       <label className="flex flex-col gap-1.5 text-[0.8125rem]">
         <span className="text-muted-foreground">One on each line: a link, or a name and a link</span>
         <textarea ref={areaRef} value={text} spellCheck={false} autoCapitalize="none" autoCorrect="off" onChange={(e) => take(e.target.value)} className={`h-36 w-full resize-y rounded-xl bg-muted p-3 font-mono text-[0.8125rem] leading-relaxed ${focusRing}`} />
