@@ -40,6 +40,7 @@ export const LATEST: Release = {
     { tag: 'improved', text: 'Copy a logo as SVG in Figma, or an icon on its page, and paste it into any tool that takes pictures.' },
     { tag: 'improved', text: 'The SVG files you download look the same in Inkscape and other drawing programs as here. Most patterns opened empty there, and a photo in a QR code was missing. An SVG logo on a logo grid now comes as shapes you can edit.' },
     { tag: 'improved', about: 'qr-code', text: 'A list for many QR codes keeps its é, ł and ü when it comes as a CSV from Excel. Drop the file anywhere on the page.' },
+    { tag: 'improved', about: 'app-icon', text: 'A site with these icons can be installed as an app, with an icon that Android cuts to its own shape. The iOS and macOS icons come as a folder that Xcode takes as it is.' },
     { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
     { tag: 'improved', text: 'The kind of file you pick is there the next time you come: Tailwind stays Tailwind, and JPG stays JPG. App icon keeps the name of your app and the platforms you ticked.' },
     { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },

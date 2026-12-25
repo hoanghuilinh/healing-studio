@@ -26,7 +26,7 @@ import { barWords } from '@/lib/ui-tool';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
-import { ADAPTIVE_FILES, ADAPTIVE_XML, APP_MAX, HEAD_HTML, MANIFEST, MASKS, PLATFORMS, defaultIcon, drawIcon, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
+import { APP_MAX, MASKS, PLATFORMS, defaultIcon, drawIcon, drawInstalled, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, notesFor, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
 
 const DRAFT_KEY = toolKey('app-icon', 'draft');
 const PREVIEW = 512;
@@ -60,7 +60,7 @@ function Chips<T extends string>({ label, value, options, onChange }: { label: s
 const field = `h-9 w-full rounded-lg border border-border bg-background px-3 text-sm ${focusRing}`;
 const canvasPng = async (c: HTMLCanvasElement) => new Uint8Array(await (await canvasBlob(c)).arrayBuffer());
 
-/** The icon as phones cut it. It draws itself, since on a phone the Export panel opens long after the main icon was drawn. */
+/** The icon as phones cut it, that of an app and that of an installed site. It draws itself, since on a phone the Export panel opens long after the main icon was drawn. */
 function PhoneShapes({ set, art }: { set: IconSettings; art: (() => IconArt) | null }) {
   const refs = useRef<(HTMLCanvasElement | null)[]>([]);
   useEffect(() => {
@@ -150,6 +150,7 @@ export function AppIconTool() {
     c.width = c.height = size;
     const ctx = c.getContext('2d')!;
     if (kind === 'mac') drawMacIcon(ctx, size, set, a);
+    else if (kind === 'installed') drawInstalled(ctx, size, set, a);
     else if (kind === 'shape' || kind === 'round' || kind === 'full') drawIcon(ctx, 0, 0, size, set, a, kind === 'full' ? 'square' : kind === 'round' ? 'circle' : set.shape);
     else drawLayer(ctx, size, kind, set, a);
     return c;
@@ -173,12 +174,8 @@ export function AppIconTool() {
         const c = render(f.size, f.kind, a);
         entries.push({ path: f.path, data: f.opaque ? await pngRgb(c) : await canvasPng(c) });
       }
-      if (platforms.includes('android')) for (const path of ADAPTIVE_FILES) entries.push({ path, data: enc.encode(ADAPTIVE_XML(mono)) });
-      if (platforms.includes('web')) {
-        entries.push({ path: 'web/favicon.ico', data: await favicon(a) });
-        entries.push({ path: 'web/site.webmanifest', data: enc.encode(MANIFEST(appName.trim() || 'My app')) });
-        entries.push({ path: 'web/head.html', data: enc.encode(HEAD_HTML) });
-      }
+      if (platforms.includes('web')) entries.push({ path: 'web/favicon.ico', data: await favicon(a) });
+      for (const { path, text } of notesFor(platforms, appName.trim() || 'My app', mono)) entries.push({ path, data: enc.encode(text) });
       saveBlob(zip(entries), `${slug()}-icons.zip`);
       toast(`Downloaded ${entries.length} files`);
     } catch (e) {
@@ -277,7 +274,7 @@ export function AppIconTool() {
           ))}
         </ul>
       </Group>
-      {platforms.includes('android') && font && <PhoneShapes set={set} art={ready ? art : null} />}
+      {(platforms.includes('android') || platforms.includes('web')) && font && <PhoneShapes set={set} art={ready ? art : null} />}
       <div className="flex flex-wrap gap-2">
         <button className={btn} onClick={downloadIco} disabled={busy}>favicon.ico</button>
         <button className={btn} onClick={downloadPng} disabled={busy}>PNG 1024</button>

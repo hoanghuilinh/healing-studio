@@ -19,7 +19,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 - Điện thoại, máy tính bảng, Safari trên iPhone: danh sách 15 phút ở `docs/kiem-tra-dien-thoai.md`.
 - Trình đọc màn hình, giao diện tương phản của Windows, chữ viết từ phải sang trái.
-- Icon trong Xcode và Android Studio, mã SwiftUI của Easing, nghe âm thanh của UI sounds bằng tai.
+- Icon trong Xcode (`AppIcon.appiconset` viết theo mẫu của Capacitor và Flutter) và Android Studio (đã qua `aapt2`, công cụ build của nó), mã SwiftUI của Easing, nghe âm thanh của UI sounds bằng tai.
 - Mã QR: máy ảnh của iPhone và Android (mới đo bằng sáu bộ đọc mã nguồn mở), Wi-Fi, danh bạ và lịch trên máy thật, SVG trong Illustrator; tấm thẻ in ra giấy, in từ iPhone; trang quét mã bằng máy ảnh thật (mới thử bằng máy ảnh giả của Chromium và đoạn phim vẽ trên canvas); bề rộng của trang cỡ in từ khoảng cách thật, trang kiểm tra mã với mã tự in; PDF và EPS trong Illustrator, InDesign và ở nhà in; mã rách, bẩn thật chụp bằng điện thoại.
 - Ảnh HEIC trong Chrome và Edge thật (Windows, Mac, Android) và trên iPhone, kể cả dòng tự thử ở trang `heic-to-jpg`: ở đây mới thử bằng WebKit và bằng khung hình giả lập trong Chromium.
 - Image compressor: ảnh 48 MP, bộ nhớ của điện thoại khi nén nhiều ảnh lớn một lúc.

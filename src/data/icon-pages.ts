@@ -28,6 +28,8 @@ export const ICON_PAGES: IconPage[] = [
     faq: [
       { q: 'Do I still need favicon.ico?', a: 'It is a safe thing to have. Browsers ask for /favicon.ico when a page names no icon, and other programs do too. The file holds 16, 32 and 48 pixel versions.' },
       { q: 'Why does my new favicon not show?', a: 'Browsers keep favicons for a long time. Open /favicon.ico itself and reload it, or look in a private window.' },
+      { q: 'Can people install my site as an app?', a: 'Once the files are on your site, yes. site.webmanifest has what Chrome asks for: a name, the page the app starts with, and icons of 192 and 512 pixels. If your app does not start at the front page, change start_url in it.' },
+      { q: 'What is the maskable icon for?', a: 'Android cuts the icon of an installed site to the shape its phone uses. icon-maskable-512.png is made for that: the background goes to the edge, and your logo stays in the part that every shape shows.' },
       { q: 'Which favicon does Google show?', a: 'A square one, and Google recommends more than 48 pixels. The 192 pixel PNG in the link tags covers that. It can take days before a change is seen.' },
     ],
   },
@@ -37,7 +39,7 @@ export const ICON_PAGES: IconPage[] = [
     intro: 'The 1024 pixel icon that Xcode asks for, edge to edge and without transparency. The preview shows it with the rounded shape people will see.',
     uses: 'App Store listings, TestFlight builds, prototypes.',
     looks: [look('Letters on Aurora', 'aurora', 'Hs'), look('Glass on Melt', 'melt', 'M', { glass: true, logoSize: 70 }), look('Letters on round shapes', 'ios', 'Yo'), look('One letter on Glow', 'glow', 'N', { logoSize: 75 })],
-    steps: [place, 'Keep the logo away from the edges: the corners are cut off later.', 'Press Download all. The ios folder holds AppIcon-1024.png.', 'Drag it into AppIcon in the asset catalog of your Xcode project.'],
+    steps: [place, 'Keep the logo away from the edges: the corners are cut off later.', 'Press Download all. The ios folder holds AppIcon.appiconset: the picture, and the note that Xcode keeps beside it.', 'In Finder, put that folder into Assets.xcassets of your project, in place of the one there. Or drag the picture into AppIcon in Xcode.'],
     faq: [
       { q: 'Why is the file square?', a: 'iOS cuts the rounded shape itself. An icon that is already rounded ends up with dark or double corners.' },
       { q: 'Why was my icon refused for its alpha channel?', a: 'The App Store does not accept transparency in this icon. The file from this tool has no alpha channel at all.' },
@@ -64,7 +66,7 @@ export const ICON_PAGES: IconPage[] = [
     intro: 'A Mac icon in seven sizes, from 16 to 1024 pixels. The shape fills 824 of the 1024 pixels and has its shadow, so it looks right beside the others in the Dock.',
     uses: 'Mac apps, Electron and Tauri apps, menu bar tools.',
     looks: [look('Letters on Flow', 'flow', 'Ed'), look('One letter on Melt', 'melt', 'K', { logoSize: 75 }), look('Glass on Silk', 'silk', 'Fx', { glass: true }), look('Letters on Sunrise', 'sunrise', 'Up')],
-    steps: [place, 'Pick a background that stands out on both a light and a dark Dock.', 'Press Download all. The macos folder holds the seven PNG files.', 'Drag them into AppIcon in Xcode, or give the largest one to the icon step of Electron or Tauri.'],
+    steps: [place, 'Pick a background that stands out on both a light and a dark Dock.', 'Press Download all. The macos folder holds AppIcon.appiconset: seven pictures, and a note that tells Xcode which one is for which size.', 'In Finder, put that folder into Assets.xcassets of your project, in place of the one there. For Electron or Tauri, give icon-1024.png to their icon step.'],
     faq: [
       { q: 'Why is there empty space around the icon?', a: 'Mac icons leave a margin for their shadow. Without it your icon looks larger than every other one in the Dock.' },
       { q: 'How do I make an .icns file?', a: 'Xcode, Electron and Tauri make it from PNG files. On a Mac you can also use the iconutil command, after renaming the files the way it asks.' },
