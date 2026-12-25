@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { pieces, wrap } from '../src/lib/lines';
 
 const title = (page: Page) => page.locator('input[maxlength="120"]').first();
 const canvas = (page: Page) => page.locator('canvas').first();
@@ -49,4 +50,15 @@ test('long words and scripts without spaces stay inside the picture', async ({ p
     expect(to, words).toBeLessThan(0.97);
     expect(to, words).toBeGreaterThan(0.6);
   }
+});
+
+// French keyboards put such a space before a question mark: it once stood alone at the start of a line.
+test('words held together by a no-break space stay on one line', () => {
+  const texts = (words: string) => pieces(words).map((p) => p.text), pen = { measureText: (words: string) => ({ width: words.length }) };
+  expect(texts('Prêt\u00a0? Oui\u202f!')).toEqual(['Prêt\u00a0?', 'Oui\u202f!']);
+  expect(wrap(pen, 'Only 12\u00a0MB left', 8)).toEqual(['Only', '12\u00a0MB', 'left']);
+  expect(texts('東京\u00a05\u00a0月')).toEqual(['東京\u00a05\u00a0月']);
+  // Text copied from another page can have nothing else between its words.
+  expect(texts('A\u00a0whole\u00a0line\u00a0like\u00a0this')).toEqual(['A', 'whole', 'line', 'like', 'this']);
+  expect(texts(' \u00a0 ')).toEqual([]);
 });

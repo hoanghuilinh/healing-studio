@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { Suspense } from 'react';
+import { InApp } from '@/components/in-app';
 import { VisitCount } from '@/components/visit-count';
 import { SPRITE } from '@/sprite';
 import { EARLY_SCRIPT } from '@/lib/early-script';
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* [HL] Icons sprite, referenced with <use href="#i-name"> */}
         <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }} dangerouslySetInnerHTML={{ __html: `<defs>${SPRITE}</defs>` }} />
+        <Suspense><InApp /></Suspense>
         {children}
         {process.env.VERCEL && <VisitCount />}
       </body>
