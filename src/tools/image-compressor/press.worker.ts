@@ -1,5 +1,6 @@
 // Works on one picture at a time, apart from the page, so that the page goes on answering.
 import { heicToPng } from '@/lib/heic/open';
+import { notOurs, whyFailed } from '@/lib/not-loaded';
 import { aboutOf, type Fact } from './about';
 import { openBright } from './bright';
 import { kindOf, pressAll, Refused, type Opened, type Told, type Wish } from './press';
@@ -38,8 +39,8 @@ self.onmessage = async ({ data }: MessageEvent<PressRequest>) => {
     const plain = dyed?.plain && dyed.bare && dyed.bare.length < bytes.length ? dyed.bare : undefined, files = await pressAll(plain && wish.keep !== true ? plain : bytes, wish, () => (one ??= opened(bytes, dyed, plain)), about);
     post({ id, files, facts: about.facts }, [...new Set(files.map((f) => f.data.buffer))]);
   } catch (e) {
-    if (!(e instanceof Refused)) console.error(e);
-    post({ id, why: e instanceof Refused ? e.message : 'This picture could not be made smaller.' });
+    if (!(e instanceof Refused || notOurs(e))) console.error(e);
+    post({ id, why: e instanceof Refused ? e.message : whyFailed(e, 'This picture could not be made smaller.') });
   }
   one?.then(({ bitmap }) => bitmap.close(), () => {});
 };

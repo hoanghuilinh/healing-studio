@@ -533,6 +533,18 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**Trình duyệt giấu ảnh khỏi trang: nói ra, không lưu ảnh sọc** (25/12). Trang nào cũng có thể nhận ra một máy qua cách máy đó vẽ canvas, nên vài trình duyệt sửa thứ mà trang đọc lại từ canvas của chính nó.
+- *Đo được:* Firefox bật `privacy.resistFingerprinting` (LibreWolf, Tor, Mullvad bật sẵn) trả về toàn nhiễu cho mọi cách đọc: `getImageData`, `toBlob`, `convertToBlob`, `readPixels`, `captureStream`, cả trong worker. Trên màn hình thì vẽ đúng. Trên bản đang chạy, ảnh nhỏ của 34 kiểu là sọc màu, mọi file tải về là sọc, và công cụ vẫn nói "Downloaded 6 wallpapers". Sau khi người ta bấm Allow thì đọc đúng ngay, không cần tải lại trang. Safari trong cửa sổ riêng tư (từ bản 17, đọc mã nguồn WebKit) và Brave chỉ lệch một tới ba bậc trên 255: mắt không thấy.
+- *Giờ:* `reads()` (`src/lib/reads.ts`) vẽ 64 màu rồi đọc lại: `true`, `nearly` (lệch chút) hay `noise`. Mọi chỗ làm ra file gọi `mustRead()` trước, nên không còn file nhiễu nào; lời báo là "Your browser hides pictures from this page. Allow them beside the address, then try again". Lần đầu đọc ra nhiễu thì trên đầu công cụ hiện một dòng nói vậy: nút Allow đọc thử ngay trong cú bấm để Firefox hỏi, rồi nút Done. Cho phép xong thì mọi thứ trên màn hình tự vẽ lại (`useHidden`, `src/state/hidden.ts`), ảnh đang chờ nén chạy tiếp; không tải lại trang nên không mất ảnh đang làm. Ảnh nhỏ của 34 kiểu thay bằng ảnh có sẵn của trang kiểu đó. Bảng màu, nền trong suốt, tương phản trên ảnh nói lý do ở chỗ của kết quả.
+- *Đừng thăm dò nhiều lần:* đọc canvas ngoài một cú bấm thì Firefox đóng câu hỏi đang mở. Dòng nhắc chỉ đọc khi bấm nút của nó.
+- *Rút ra:* trong hàm cập nhật của `setState` không gọi thứ có thể ném lỗi. React ném lại lỗi đó lúc vẽ, ngoài `try` của mình, và cả trang thành trang lỗi. Tính trước, rồi mới `setState`.
+- *Không lách:* có vài đường đọc vòng qua lớp bảo vệ này; cố ý không dùng. Người ta bật nó thì trang phải hỏi.
+- *Nén ảnh khi lệch chút:* WebP, AVIF sang PNG từng thành PNG có kênh trong suốt (nặng hơn khoảng 13%) kèm câu giải thích sai, vì độ đục 255 bị đổi thành 252. Giờ 250 trở lên tính là đục, và câu nói là "your browser changes pixels by a hair when a page reads them".
+- *Hai lỗi khác lộ ra khi chạy cả bộ test với các lớp bảo vệ còn lại:* (1) hình nền ra 922 × 2048 thay vì 1080 × 2400, vì Firefox khai `MAX_RENDERBUFFER_SIZE` thấp hơn thật (2048); giờ hỏi thẳng `drawingBufferWidth` sau khi đặt cỡ (`room` trong `renderer.ts`). (2) Trình duyệt giấu múi giờ thì giờ của mã QR sự kiện bị tính theo Greenwich; giờ câu dưới ô chọn nói rõ múi giờ đang dùng, ví dụ GMT+7.
+- *Máy tắt WebGL* (LibreWolf tắt sẵn, theo trí nhớ): mọi công cụ nói cùng một câu, cần bật gì ở đâu.
+- Undo và Redo bằng phím đỏ trong Playwright khi bật lớp bảo vệ này, nhưng bấm phím thật (xdotool) thì đúng: Playwright gửi chữ thường kèm Shift, Firefox suy Shift từ chữ.
+- Test: `e2e/noise.spec.ts` (Firefox thật với cài đặt đó; hai trình duyệt kia giả lập).
+
 **Trang được trình duyệt dịch thì công cụ dừng hẳn** (25/12), tìm ra khi rà soát lần cuối: nhiều người Việt để Chrome tự dịch trang tiếng Anh.
 - *Trên bản đang chạy (3.3):* dịch công cụ gradient rồi bấm kiểu Melt là gặp "This tool stopped working"; ở trang đổi mã màu, gõ màu mới mà kết quả vẫn là màu cũ. Với cách của Firefox, chữ trên trang đứng yên ở giá trị cũ.
 - *Vì sao:* React giữ các mẩu chữ nó tạo ra và làm tiếp với chúng, còn trình dịch lấy mẩu chữ ra khỏi trang: Chrome đặt `<font>` vào chỗ đó, Safari đặt mẩu chữ mới, Firefox dồn chữ của nhiều mẩu vào một. React lỗi ở mẩu đầu tiên không còn ở chỗ cũ ("The node to be removed is not a child of this node").

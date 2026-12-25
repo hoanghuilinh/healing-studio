@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { renderThumb } from '@/engine/renderer';
 import type { Background } from '@/lib/backgrounds';
 import type { PatternBackground } from '@/lib/pattern-backgrounds';
+import { useHidden } from '@/state/hidden';
 import { useStyleReady } from '@/state/style-ready';
+import { lastRead } from '@/lib/reads';
 import { patternById, tileUrl, type PatternSettings } from '@/tools/pattern/pattern';
 import { chip, focusRing } from '@/lib/ui';
 import { Picture } from './picture';
@@ -17,7 +19,7 @@ import { Picture } from './picture';
 export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, patterns, hasPattern }: {
   backgrounds: Background[]; value: string; onPick: (id: string) => void; hasDraft: boolean; patterns?: PatternBackground[]; hasPattern?: boolean;
 }) {
-  const [tab, setTab] = useState<'gradients' | 'patterns'>(() => (patterns?.some((p) => p.id === value) ? 'patterns' : 'gradients'));
+  const hidden = useHidden(), [tab, setTab] = useState<'gradients' | 'patterns'>(() => (patterns?.some((p) => p.id === value) ? 'patterns' : 'gradients'));
   return (
     <div className="flex flex-col gap-3">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Background</h2>
@@ -30,7 +32,7 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
       )}
       {patterns && tab === 'patterns' ? (
         <>
-          <ul className="grid grid-cols-2 gap-2.5 sm:max-lg:grid-cols-4 side:grid-cols-3">
+          <ul key={String(hidden)} className="grid grid-cols-2 gap-2.5 sm:max-lg:grid-cols-4 side:grid-cols-3">
             {patterns.map((b) => (
               <li key={b.id}>
                 <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={value === b.id} onClick={() => onPick(b.id)}>
@@ -52,7 +54,7 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
             <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={value === b.id} onClick={() => onPick(b.id)}>
               {b.thumb
                 ? <Picture src={b.thumb} width={640} height={360} sizes="(min-width: 1024px) 140px, (min-width: 640px) 25vw, 45vw" loading={i < 4 ? 'eager' : 'lazy'} fetchPriority={i < 2 ? 'high' : 'auto'} className={`aspect-video w-full rounded-lg object-cover ${value === b.id ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />
-                : <DraftThumb bg={b} on={value === b.id} />}
+                : <DraftThumb key={String(hidden)} bg={b} on={value === b.id} />}
               <span className="truncate text-xs">{b.name}</span>
             </button>
           </li>
@@ -71,7 +73,7 @@ function tileOf(pattern: PatternSettings) {
   const known = tiles.get(pattern);
   if (known) return known;
   const { url, w, h } = tileUrl(pattern), style = { backgroundImage: `url("${url}")`, backgroundSize: `${w / 2}px ${h / 2}px` };
-  tiles.set(pattern, style);
+  if (lastRead() !== 'noise') tiles.set(pattern, style);
   return style;
 }
 

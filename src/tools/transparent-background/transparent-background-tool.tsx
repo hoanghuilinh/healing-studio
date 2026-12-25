@@ -21,6 +21,7 @@ import { btn, btnPrimary, chip, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
+import { useHidden } from '@/state/hidden';
 import { fileOf, show, type Shown, type Source } from './bench';
 import type { Spot } from './cut';
 import type { Ask } from './desk';
@@ -60,7 +61,8 @@ export function TransparentBackgroundTool() {
   const [which, setWhich] = useState<Start['sample']>(asked?.sample ?? 'logo');
   const { src } = SAMPLES.find((s) => s.id === which)!, sample = useSample(src);
   const [view, setView] = useState<(Shown & { of: Source; ask: Ask; whole: boolean }) | null>(null);
-  const viewRef = useRef<Shown | null>(null);
+  const viewRef = useRef<(Shown & { of: Source }) | null>(null);
+  const [stuck, setStuck] = useState<{ of: Source; why: string } | null>(null);
   const [framing, setFraming] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -74,19 +76,24 @@ export function TransparentBackgroundTool() {
   const change = (patch: Partial<Mark> | ((now: Mark) => Partial<Mark>)) => setSet((s) => { const now = s.mark.of === of ? s.mark : markOf(of); return { ...s, mark: { ...now, ...(typeof patch === 'function' ? patch(now) : patch) } }; });
 
   const source = useMemo(() => (picture ? sourceOf(picture.image, !!picture.svg) : sample ? sourceOf(sample, sample.src.endsWith('.svg')) : null), [picture, sample]);
-  const ask = useMemo(() => askOf(mark, look.color, look.hex), [mark, look.color, look.hex]);
+  const ask = useMemo(() => askOf(mark, look.color, look.hex), [mark, look.color, look.hex]), hidden = useHidden();
   useEffect(() => {
     if (!source) return;
     return show(source, ask, (shown, whole) => {
       // The one before may still be on its way to the screen.
       const old = viewRef.current; if (old) setTimeout(() => old.pixels.close(), 1000);
-      viewRef.current = shown;
+      viewRef.current = { ...shown, of: source };
       setView({ ...shown, of: source, ask, whole });
-    }, () => toast('This picture is too large for this device. Try a smaller one.'));
-  }, [source, ask]);
+      setStuck(null);
+    }, (e) => {
+      const why = whyFailed(e, 'This picture is too large for this device. Try a smaller one.');
+      // In the place of the picture, unless what came of it before is there.
+      if (viewRef.current?.of === source) toast(why); else setStuck({ of: source, why });
+    });
+  }, [source, ask, hidden]);
 
   /** What is on the screen is of this picture, and not of the one before. */
-  const now = view?.of === source ? view : null, found = now?.found, kind = mark.kind ?? found?.kind ?? null;
+  const now = view?.of === source ? view : null, found = now?.found, kind = mark.kind ?? found?.kind ?? null, why = stuck?.of === source ? stuck.why : undefined;
   const used = source && pixelsOf(source, now ? now.ask.frame : mark.frame), out = used && placed(used, found?.box ?? null, look);
 
   const takeFile = useCallback(async (file: File, kind: Kind | null = null) => {
@@ -261,7 +268,7 @@ export function TransparentBackgroundTool() {
         onChange={(e) => { const f = e.target.files?.[0]; if (f) takeFile(f); e.target.value = ''; }} />
       <ToolLayout
         canvas={source && out ? (
-          <Stage key={of} shown={now} busy={now?.ask !== ask || !now.whole} image={picture?.image ?? sample} size={source} frame={now && !framing ? now.ask.frame : mark.frame} out={out}
+          <Stage key={of} shown={now} busy={!why && (now?.ask !== ask || !now.whole)} stuck={why} image={picture?.image ?? sample} size={source} frame={now && !framing ? now.ask.frame : mark.frame} out={out}
             ground={look.behind === 'checks' ? null : look.behind === 'white' ? '#FFFFFF' : look.behind === 'black' ? '#000000' : look.behindHex}
             label={`${name} without its background`} onPress={press} onFrame={framing ? (frame) => change({ frame, spots: mark.spots }) : undefined}
             title={framing ? (

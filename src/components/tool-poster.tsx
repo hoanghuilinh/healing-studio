@@ -13,7 +13,7 @@ export function Brand({ as: Tag = 'span', compact = false }: { as?: 'h1' | 'span
 }
 
 /** Shown in place of a tool that cannot draw at all without WebGL. */
-export const NO_WEBGL = 'This tool needs WebGL, and your browser has it switched off. Turn on hardware acceleration in the browser settings and reload, or open this page in another browser.';
+export const NO_WEBGL = 'This tool needs WebGL, and your browser has it switched off. Turn on WebGL or hardware acceleration in its settings and reload, or open this page in another browser.';
 
 const NOT_STARTED = 'This tool did not start, because a part of the page is missing. Check your connection and reload. If that does not help, update your browser.';
 const NO_SCRIPT = 'This tool runs in your browser with JavaScript, which is switched off here. Switch it on and reload the page.';

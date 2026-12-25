@@ -1,6 +1,7 @@
 // A blur for canvas pictures that looks the same in every browser. Safari has no canvas filters
 // (`ctx.filter`): setting one there does nothing, and says nothing.
 import { drawPicture, newCanvas } from './draw-picture';
+import { reads } from './reads';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -71,10 +72,15 @@ export function drawBlurred(ctx: Ctx, src: CanvasImageSource, x: number, y: numb
   const c = newCanvas(Math.max(1, Math.round(fullW * k)), Math.max(1, Math.round(fullH * k)));
   const kx = c.width / fullW, ky = c.height / fullH;
   const g = c.getContext('2d', { willReadFrequently: true }) as Ctx;
+  // Where a page reads nothing but noise, the browser has to do it.
+  const own = reads() !== 'noise';
+  if (!own) g.filter = `blur(${sigma * k}px)`;
   drawPicture(g, src, pad * kx, pad * ky, w * kx, h * ky);
-  const pixels = g.getImageData(0, 0, c.width, c.height);
-  blurPixels(pixels, sigma * k);
-  g.putImageData(pixels, 0, 0);
+  if (own) {
+    const pixels = g.getImageData(0, 0, c.width, c.height);
+    blurPixels(pixels, sigma * k);
+    g.putImageData(pixels, 0, 0);
+  }
   const quality = ctx.imageSmoothingQuality;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(c, x - pad, y - pad, fullW, fullH);

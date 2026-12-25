@@ -8,6 +8,7 @@ import { ShareButton } from '@/components/share-button';
 import { Chips, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { useImageDrop } from '@/lib/drop';
+import { whyFailed } from '@/lib/not-loaded';
 import { say } from '@/lib/say';
 import { useSample } from '@/lib/sample';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
@@ -127,7 +128,7 @@ export function ContrastCheckerTool() {
       const made = await makePicture();
       saveBlob(made.blob, made.name);
       toast('Downloaded the picture with its layer');
-    } catch { toast('This picture is too large to export here.'); }
+    } catch (e) { toast(whyFailed(e, 'This picture is too large to export here.')); }
   };
 
   const copyResult = () => { keep(set.text); keep(set.on); void copyText(reportOf(set), 'Result copied'); };

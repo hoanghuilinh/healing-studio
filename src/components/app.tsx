@@ -23,9 +23,10 @@ import { same, useUndoable } from '@/state/history';
 import { designFor, isStyleId } from '@/lib/design-for';
 import type { VideoFormat } from '@/lib/motion/export';
 import { canCopyPicture, copyPicture, copyText } from '@/lib/copy';
-import { notLoaded, whyFailed } from '@/lib/not-loaded';
+import { notOurs, whyFailed } from '@/lib/not-loaded';
 import { useWorkingStyle } from '@/state/style-ready';
 import { REPORT_URL } from '@/lib/site';
+import { useHidden } from '@/state/hidden';
 import { addRecent, loadRecent } from '@/state/recent';
 import { wholeInView } from '@/lib/fields';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
@@ -271,7 +272,7 @@ export function App() {
 
   /* ---------- style thumbnails, redrawn (debounced) when colours change ---------- */
   const [thumbs, setThumbs] = useState<Partial<Record<StyleId, string>>>({});
-  const thumbKey = JSON.stringify([design.colours, design.seed]);
+  const thumbKey = JSON.stringify([design.colours, design.seed]), hidden = useHidden();
   const firstThumbs = useRef(true);
   useEffect(() => {
     const stop = new AbortController();
@@ -281,7 +282,7 @@ export function App() {
     firstThumbs.current = false;
     return () => { stop.abort(); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [thumbKey]);
+  }, [thumbKey, hidden]);
 
   /* ---------- edits ---------- */
   const update = useCallback((patch: Partial<Design>) => setDesign((d) => ({ ...d, ...patch })), [setDesign]);
@@ -368,7 +369,7 @@ export function App() {
   // Failed exports offer a way to tell us, with the reason already in the message.
   const sayFailed = (what: string, e: unknown) => toast(
     whyFailed(e, `${what} failed: ${(e as Error).message}`),
-    notLoaded(e) ? undefined : { action: { label: 'Report', onClick: () => window.open(REPORT_URL, '_blank', 'noreferrer') } },
+    notOurs(e) ? undefined : { action: { label: 'Report', onClick: () => window.open(REPORT_URL, '_blank', 'noreferrer') } },
   );
 
   const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {

@@ -1,4 +1,5 @@
 import { drawPicture, newCanvas } from '@/lib/draw-picture';
+import { mustRead, reads } from '@/lib/reads';
 import { aboutOf, type About, type Fact } from './about';
 import { alike, lookAt, lossAt, seenOf } from './alike';
 import { besidePng, breaksOff, cleanAvif, cleanPng, cleanSegments, cleanWebp } from './clean';
@@ -47,8 +48,8 @@ export interface Pressed {
   left?: 'moves' | 'kind' | 'deep' | 'small';
   /** It has fewer pixels than were asked for, as it would not have fit in so few bytes. */
   shrunk?: true;
-  /** For one that nothing is lost of, all but this: it has fewer pixels, as was asked for; or the browser has rounded the colors of what is half see-through. */
-  but?: 'sized' | 'round';
+  /** For one that nothing is lost of, all but this: it has fewer pixels, as was asked for; the browser has rounded the colors of what is half see-through; or it changes each picture a little that a page reads. */
+  but?: 'sized' | 'round' | 'near';
   /** The first picture of one that moves: a file of the kind that was asked for holds only one. */
   first?: true;
   /** As a JPG it would be about this large: said when that is far less. */
@@ -82,7 +83,14 @@ export function kindOf(b: Uint8Array): string {
 type Canvas = HTMLCanvasElement | OffscreenCanvas;
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const inkOf = (c: Canvas) => c.getContext('2d', { willReadFrequently: true }) as Ctx | null;
+/** The pixels of some rows. Where the browser changes them a little, it does so with how solid they are too: a whole picture would then be one that can be seen through. */
+function rowsOf(g: Ctx, width: number, y: number, rows: number): Uint8ClampedArray {
+  const { data } = g.getImageData(0, y, width, rows);
+  if (reads() === 'nearly') for (let i = 3; i < data.length; i += 4) if (data[i] >= 250) data[i] = 255;
+  return data;
+}
 function drawn(picture: ImageBitmap, width: number, height: number, ground?: string): { c: Canvas; g: Ctx } {
+  mustRead();
   const c = newCanvas(width, height), g = inkOf(c);
   // An iPhone has no canvas of more than about 16 million pixels: it stays empty, without a word.
   if (g) { g.fillStyle = '#fff'; g.fillRect(0, 0, 1, 1); }
@@ -101,11 +109,11 @@ async function webp(c: Canvas, quality: number): Promise<Uint8Array | null> {
 }
 /** Whether something is half see-through. The browser holds its colors times how much there is to see of them: they come back rounded. */
 function half({ width, height }: Canvas, g: Ctx): boolean {
-  for (let y = 0; y < height; y += 256) { const { data } = g.getImageData(0, y, width, Math.min(256, height - y)); for (let i = 3; i < data.length; i += 4) if (data[i] > 0 && data[i] < 255) return true; }
+  for (let y = 0; y < height; y += 256) { const data = rowsOf(g, width, y, Math.min(256, height - y)); for (let i = 3; i < data.length; i += 4) if (data[i] > 0 && data[i] < 255) return true; }
   return false;
 }
 /** What can be seen through is looked at on gray. */
-const onGray = (g: Ctx, width: number): Strip => (y, rows) => { const { data } = g.getImageData(0, y, width, rows); for (let i = 0; i < data.length; i += 4) if (data[i + 3] < 255) for (let c = 0; c < 3; c++) data[i + c] = 128 + ((data[i + c] - 128) * data[i + 3]) / 255; return data; };
+const onGray = (g: Ctx, width: number): Strip => (y, rows) => { const data = rowsOf(g, width, y, rows); for (let i = 0; i < data.length; i += 4) if (data[i + 3] < 255) for (let c = 0; c < 3; c++) data[i + c] = 128 + ((data[i + c] - 128) * data[i + 3]) / 255; return data; };
 const wavesAt = (g: Ctx, width: number, height: number): Waves[] => wavesOf(width, height, false, onGray(g, width));
 
 /** Pieces of a large picture side by side, 7 by 7: what is true for them is true for the whole. */
@@ -257,7 +265,7 @@ export async function press(file: Uint8Array<ArrayBuffer>, wish: Wish, picture: 
     }
     if ('data' in made) {
       const room = asked.most ? asked.most / long : 1, next = Math.min(k * Math.sqrt(room * 0.95), over * 0.97, wished);
-      fits = { ...as(made.data, size, made.look), photo: made.photo, ...(dark && { dark }), ...(about.moves && { first: true }), ...(shrunk && { shrunk }), ...(to === 'jpg' && from !== 'jpg' && from !== 'heic' && !wish.most && isDrawn(on.c, on.g) && { drawn: true }), ...(made.look >= 100 && (k < 1 ? { but: 'sized' } : half(on.c, on.g) && { but: 'round' })) };
+      fits = { ...as(made.data, size, made.look), photo: made.photo, ...(dark && { dark }), ...(about.moves && { first: true }), ...(shrunk && { shrunk }), ...(to === 'jpg' && from !== 'jpg' && from !== 'heic' && !wish.most && isDrawn(on.c, on.g) && { drawn: true }), ...(made.look >= 100 && (k < 1 ? { but: 'sized' } : reads() === 'nearly' ? { but: 'near' } : half(on.c, on.g) && { but: 'round' })) };
       if (!shrunk || next < k * 1.06 || turn > 5) break;
       k = next;
     } else {
@@ -327,9 +335,9 @@ interface Made { data: Uint8Array; look: number; photo?: number }
 /** Pixels as a file of a kind, or how large it would be when it does not fit without looking worse than `worst`. Null when the browser cannot write it. */
 async function pixelsAs(to: Format, { c, g }: { c: Canvas; g: Ctx }, wish: Wish, worst: number, steps: number | null = null): Promise<Made | { size: number } | null> {
   const { width, height } = c;
-  if (to === 'png') return pngOf({ width, height, data: g.getImageData(0, 0, width, height).data }, [], wish, worst);
+  if (to === 'png') return pngOf({ width, height, data: rowsOf(g, width, 0, height) }, [], wish, worst);
   if (to === 'jpg') {
-    const all = wholeOf(width, height, (y, rows) => g.getImageData(0, y, width, rows).data, wish.look >= 100 && !wish.most);
+    const all = wholeOf(width, height, (y, rows) => rowsOf(g, width, y, rows), wish.look >= 100 && !wish.most);
     if (!wish.most) return { data: jpegAt(all, wish.look >= 100 ? TOP : qualityFor(all, wish.look)), look: Math.min(wish.look, TOP) };
     const best = qualityFor(all, ENOUGH), enough = sizeAt(all.waves, best) < wish.most && jpegAt(all, best);
     return enough && enough.length <= wish.most ? { data: enough, look: ENOUGH } : jpegWithin(all, wish.most, worst) ?? { size: sizeAt(all.waves, qualityFor(all, worst)) };

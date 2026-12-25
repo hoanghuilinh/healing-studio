@@ -3,6 +3,7 @@
 // component and the frames of the GIF all come from that same function.
 
 import { loadGif } from '@/lib/gif';
+import { mustRead } from '@/lib/reads';
 import { hexToRgb } from '@/engine/color';
 import { toolKey } from '@/lib/storage';
 
@@ -215,6 +216,7 @@ export function loaderCode(s: Look, format: Exclude<LoaderFormat, 'gif'>): strin
 export type GifGround = 'clear' | 'white' | 'black';
 /** A looping GIF, `px` pixels square. */
 export async function loaderGif(s: Look, px: number, ground: GifGround): Promise<Blob> {
+  mustRead();
   const { GIFEncoder } = await loadGif();
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = px;

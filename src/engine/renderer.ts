@@ -2,6 +2,8 @@ import { buildFrag, VERT } from './shader';
 import { hexToLab, lightness } from './color';
 import type { StyleId } from '../data/styles';
 import { centerOf, finishOf, paramsOf, type Design } from '../state/design';
+import { worded } from '../lib/not-loaded';
+import { mustRead } from '../lib/reads';
 import { canvasBlob } from '../lib/save';
 import { isProStyle, loadProPaint, proPaint, whenProPaint, type ProPaint } from './pro/load';
 
@@ -39,7 +41,7 @@ export class Renderer {
       premultipliedAlpha: false,
       preserveDrawingBuffer: !!opts.preserve,
     });
-    if (!gl) throw new Error('WebGL is not available in this browser.');
+    if (!gl) throw worded('Gradients need WebGL, and your browser has it switched off. Turn on WebGL or hardware acceleration in its settings and reload, or open this page in another browser.');
     this.gl = gl;
     this.vert = this.compile(gl.VERTEX_SHADER, VERT);
     this.buf = gl.createBuffer()!;
@@ -82,8 +84,12 @@ export class Renderer {
     if (this.lost) throw new Error('The browser stopped drawing.');
   }
 
-  get maxSize(): number {
-    return this.gl.getParameter(this.gl.MAX_RENDERBUFFER_SIZE) as number;
+  /** How much of a size this graphics chip can draw (1: all of it). Tried, not read: a browser that guards against fingerprints says 2048, and draws far more. */
+  room(width: number, height: number): number {
+    const { gl, canvas } = this;
+    canvas.width = width;
+    canvas.height = height;
+    return gl.drawingBufferWidth === width && gl.drawingBufferHeight === height ? 1 : Math.min(1, (gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number) / Math.max(width, height));
   }
 
   /** Rang, Melt and Kasane: the original drawing, painted again only when its inputs (or, for Melt, the time) change. */
@@ -226,8 +232,7 @@ export async function renderToBlob(d: Design, width: number, height: number, tim
   const canvas = document.createElement('canvas');
   const r = new Renderer(canvas, { preserve: true });
   try {
-    const max = r.maxSize;
-    const k = Math.min(1, max / Math.max(width, height));
+    const k = r.room(width, height);
     r.render(d, Math.round(width * k), Math.round(height * k), time);
     r.check();
     return await canvasBlob(canvas, type);
@@ -245,7 +250,7 @@ export async function renderToCanvas(d: Design, width: number, height: number, t
   const gl = document.createElement('canvas');
   const r = new Renderer(gl, { preserve: true });
   try {
-    const k = Math.min(1, r.maxSize / Math.max(width, height));
+    const k = r.room(width, height);
     const w = Math.round(width * k), h = Math.round(height * k);
     r.render(d, w, h, time);
     r.check();
@@ -275,6 +280,7 @@ let thumbRenderer: Renderer | null = null;
  * plain ramp until the original drawing code has loaded: await loadProPaint() first if it matters.
  */
 export function renderThumb(d: Design, width: number, height: number): string {
+  mustRead();
   if (!thumbRenderer || thumbRenderer.lost) thumbRenderer = new Renderer(document.createElement('canvas'), { preserve: true });
   thumbRenderer.render(d, width, height, 0);
   return (thumbRenderer.canvas as HTMLCanvasElement).toDataURL('image/png');
@@ -302,7 +308,7 @@ export async function gradientClip(d: Design, width: number, height: number, sec
   if (isProStyle(d.style)) await loadProPaint();
   const canvas = document.createElement('canvas');
   const r = new Renderer(canvas, { preserve: true });
-  const k = Math.min(1, r.maxSize / Math.max(width, height));
+  const k = r.room(width, height);
   const w = Math.round(width * k / 2) * 2, h = Math.round(height * k / 2) * 2;
   // Looping draws on a 2D canvas where the two moments are mixed; otherwise the WebGL one is used.
   const out = loop ? document.createElement('canvas') : null;
@@ -339,6 +345,7 @@ export async function recordGradient(
 ): Promise<{ blob: Blob; ext: string }> {
   const fmt = videoFormat();
   if (!fmt) throw new Error('This browser cannot record video.');
+  mustRead();
   const clip = await gradientClip(d, width, height, seconds, startTime, opts.loop);
   const chunks: Blob[] = [];
   try {

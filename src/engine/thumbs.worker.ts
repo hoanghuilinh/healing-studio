@@ -1,6 +1,7 @@
 // Draws small pictures of gradients off the main thread, so dragging a colour stays smooth and the
 // Gallery opens at once. They go back in small batches, in the order asked, as soon as they are drawn.
 import type { Design } from '../state/design';
+import { mustRead } from '../lib/reads';
 import { Renderer } from './renderer';
 import { isProStyle, loadProPaint } from './pro/load';
 
@@ -20,6 +21,7 @@ const post = (reply: ThumbReply) => (self as unknown as Worker).postMessage(repl
 const drop = (job?: Job) => { const i = job ? jobs.indexOf(job) : -1; if (i >= 0) jobs.splice(i, 1); };
 
 async function draw([, design]: Wanted, width: number, height: number) {
+  mustRead();
   // Rang, Melt and Kasane need the original drawing code; fetch it only when their turn comes.
   if (isProStyle(design.style)) await loadProPaint();
   if (!renderer || renderer.lost) renderer = new Renderer(new OffscreenCanvas(width, height), { preserve: true });

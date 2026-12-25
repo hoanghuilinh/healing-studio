@@ -14,7 +14,7 @@ import { TextField } from './field';
 import { Take, Verdict, useBeside, useMaking } from './maker-parts';
 import { CARDS, firstCard, type Card, type Settings } from './settings';
 import { useCode } from './use-code';
-import { FIELDS, LOCKS } from './words';
+import { FIELDS, LOCKS, zoneAt } from './words';
 
 const PAIRS = 'grid grid-cols-1 gap-3 @md:grid-cols-2';
 /** What the box says that puts it in letters on the card. */
@@ -61,7 +61,7 @@ export function CodeMaker({ lead = [], sign, hellos, hints }: { lead?: (Card['si
             </>
           )}
           {hellos && <Chips label="Ready messages" value={words.chat ?? ''} options={hellos} onChange={(v) => word('chat', v)} />}
-          {kind === 'event' && <Check checked={!!set.moment} onChange={(moment) => update({ moment })} title="People scan it in other time zones">Their calendars then show the hour that it is there at that moment.</Check>}
+          {kind === 'event' && <Check checked={!!set.moment} onChange={(moment) => update({ moment })} title="People scan it in other time zones">Their calendars then show the hour that it is there at that moment.{set.moment && ` The times above are those of this device (${zoneAt(words.from)}).`}</Check>}
           {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
           {beside && choice}
           {kind === 'link' && lines}

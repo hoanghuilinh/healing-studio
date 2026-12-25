@@ -2,6 +2,7 @@
 // It comes with the first one of them.
 import { lineAt } from '../../lib/blend';
 import { drawPicture, newCanvas } from '../../lib/draw-picture';
+import { mustRead } from '../../lib/reads';
 import { epsOf, pdfOf, type Bitmap, type Layer, type Page } from '../../lib/print-files';
 import type { LoadedImage } from '../../lib/upload';
 import { REACH, inksOf, sideOf, signInk, type Drawn } from './drawing';
@@ -12,11 +13,12 @@ import { placesOf, plate } from './svg';
 /** The most pixels on a side that a picture in the middle takes along: enough for ten centimeters. */
 const LARGEST = 1200;
 function pixelsOf({ image, width, height, svg }: LoadedImage): Omit<Bitmap, 'box'> {
+  mustRead();
   // A drawing can be drawn at any size.
   const k = LARGEST / Math.max(width, height, svg ? 0 : LARGEST), w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k)), g = newCanvas(w, h).getContext('2d') as CanvasRenderingContext2D;
   drawPicture(g, image, 0, 0, w, h);
   const { data } = g.getImageData(0, 0, w, h), alpha = data.filter((_, i) => i % 4 === 3);
-  return { width: w, height: h, rgb: Uint8Array.from(data.filter((_, i) => i % 4 !== 3)), ...(alpha.some((a) => a < 255) && { alpha: Uint8Array.from(alpha) }) };
+  return { width: w, height: h, rgb: Uint8Array.from(data.filter((_, i) => i % 4 !== 3)), ...(alpha.some((a) => a < 250) && { alpha: Uint8Array.from(alpha) }) };
 }
 /** An EPS has no place for a picture: only for a code without one. */
 export const printFile = (d: Drawn, set: Settings, format: 'pdf' | 'eps', cm: number, title: string, own?: LoadedImage | null): Promise<Blob> | Blob =>

@@ -1,5 +1,6 @@
 // Reads the codes in a picture. Its pixels go to a worker of this page, and nowhere else.
 import { drawPicture } from '@/lib/draw-picture';
+import { mustRead } from '@/lib/reads';
 import type { ScanReply, ScanRequest, Scanned, Want } from './scan.worker';
 
 export type { Scanned, Want };
@@ -50,6 +51,7 @@ export function scan({ data, width, height }: ImageData, how: Pick<ScanRequest, 
 /** What a phone's photo is made smaller to: enough for a code that fills a tenth of it. */
 const MOST = 4e6;
 export function pixelsOf(image: CanvasImageSource, width: number, height: number, most = MOST): ImageData {
+  mustRead();
   const k = Math.min(1, Math.sqrt(most / (width * height))), w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k)), c = document.createElement('canvas');
   c.width = w;
   c.height = h;

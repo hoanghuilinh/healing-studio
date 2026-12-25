@@ -20,6 +20,7 @@ const SECTIONS: { title: string; body: ReactNode[] }[] = [
     body: [
       'Pictures, logos, fonts and text are read and drawn on your device. They are not uploaded, and there is no server here that would take them. When you close the page, your pictures and files are gone from it.',
       'One page can use your camera, the one that reads QR codes, and only once you press its button. What the camera sees is looked at on your device and thrown away. Nothing is recorded, and the camera goes off as soon as a code is read or you leave the page.',
+      'Some browsers, such as LibreWolf and Tor Browser, hide from a page what it has drawn, because pages can use that to recognize a device, and ask you before they show it. Here it is how a file is made: the picture is drawn on your device, read back and saved. It is used for nothing else, and not sent anywhere.',
       'You do not have to take our word for it. Every page tells your browser, with a Content Security Policy, to refuse any connection to another server. And you can look: open the developer tools of your browser, choose Network, and add a picture. Nothing is sent.',
     ],
   },
@@ -70,7 +71,7 @@ export default function PrivacyPage() {
             {s.body.map((p, i) => <p key={i} className="mt-3 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">{p}</p>)}
           </section>
         ))}
-        <p className="mt-10 text-sm text-muted-foreground">Last changed on 23 December 2026.</p>
+        <p className="mt-10 text-sm text-muted-foreground">Last changed on 25 December 2026.</p>
       </main>
       <SiteFooter />
       <Facts of={[wayFacts(WAY)]} />

@@ -1,5 +1,6 @@
 // Small file writers for exports, so no library is needed: a ZIP (files stored as they are,
 // which suits PNGs that are compressed already) and an ICO holding PNG pictures.
+import { mustRead } from './reads';
 
 let crcTable: Uint32Array | null = null;
 function crc32(data: Uint8Array) {
@@ -122,6 +123,7 @@ export async function withSize(png: Blob, pixelsPerMm: number): Promise<Blob> {
  * exports RGBA. Uses the browser's own deflate (CompressionStream).
  */
 export async function pngRgb(canvas: HTMLCanvasElement): Promise<Uint8Array> {
+  mustRead();
   const { width: w, height: h } = canvas;
   const px = canvas.getContext('2d')!.getImageData(0, 0, w, h).data;
   const raw = new Uint8Array((w * 3 + 1) * h);

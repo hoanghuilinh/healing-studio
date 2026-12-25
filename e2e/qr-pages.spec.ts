@@ -199,6 +199,7 @@ test('qr pages: a line says which link of Google opens the review, and which hou
   const text = async () => (await readFile(there, (await save(there, 'Download PNG')).data, 'image/png', 1240)).says!;
   expect(await text()).toMatch(/DTSTART:20270814T200000\r\nDTEND:20270814T223000/);
   await maker(there).getByLabel('People scan it in other time zones').check();
+  await expect(maker(there).getByText('The times above are those of this device (GMT+7).')).toBeVisible();
   expect(await text()).toMatch(/DTSTART:20270814T130000Z\r\nDTEND:20270814T153000Z/);
   await far.close();
 });

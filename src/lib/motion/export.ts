@@ -4,6 +4,7 @@
 import { isProStyle, loadProPaint } from '@/engine/pro/load';
 import { Renderer, gradientBitrate, gradientClip, recordGradient } from '@/engine/renderer';
 import { loadGif } from '@/lib/gif';
+import { mustRead } from '@/lib/reads';
 import type { Design } from '@/state/design';
 import { drawMotionFrame, type MotionArt } from './draw';
 import { totalSeconds, type Motion } from './model';
@@ -152,6 +153,7 @@ function dither(data: Uint8ClampedArray, w: number, strength = 8) {
  * than the video; each frame gets its own 256 colours.
  */
 export async function encodeGif(job: ExportJob, maxSide = 720): Promise<Blob> {
+  mustRead();
   const { GIFEncoder, quantize, applyPalette } = await loadGif();
   const k = Math.min(1, maxSide / Math.max(job.width, job.height));
   const w = Math.round(job.width * k), h = Math.round(job.height * k);

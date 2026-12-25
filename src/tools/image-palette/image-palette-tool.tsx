@@ -9,12 +9,15 @@ import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/too
 import { lightness, rgbToHex } from '@/engine/color';
 import { drawPicture } from '@/lib/draw-picture';
 import { useImageDrop } from '@/lib/drop';
+import { whyFailed } from '@/lib/not-loaded';
+import { HIDDEN } from '@/lib/reads';
 import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { copyText } from '@/lib/copy';
 import { useSample } from '@/lib/sample';
 import { useDraft } from '@/state/draft';
+import { useHidden } from '@/state/hidden';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
@@ -88,8 +91,9 @@ export function ImagePaletteTool() {
     drawPicture(c.getContext('2d', { willReadFrequently: true })!, source.image, 0, 0, pw, ph);
   }, [source, pw, ph]);
 
+  const hidden = useHidden();
   const pixels = useMemo(() => {
-    if (!source) return null;
+    if (!source || hidden) return null;
     const s = Math.min(1, READ_MAX / Math.max(source.w, source.h));
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(source.w * s));
@@ -97,7 +101,7 @@ export function ImagePaletteTool() {
     const g = c.getContext('2d', { willReadFrequently: true })!;
     drawPicture(g, source.image, 0, 0, c.width, c.height);
     return g.getImageData(0, 0, c.width, c.height);
-  }, [source]);
+  }, [source, hidden]);
   const [result, setResult] = useState<{ pixels: ImageData; key: string; picks: Pick[] } | null>(null);
   useEffect(() => {
     if (!pixels) return;
@@ -154,8 +158,8 @@ export function ImagePaletteTool() {
     try {
       saveBlob(code !== null ? new Blob([code], { type: format.mime }) : await card(), `${baseName}.${format.file}`);
       toast(`Downloaded ${swatches.length} colors as ${format.label}`);
-    } catch {
-      toast('Export failed. Try another format.');
+    } catch (e) {
+      toast(whyFailed(e, 'Export failed. Try another format.'));
     }
   };
 
@@ -206,7 +210,7 @@ export function ImagePaletteTool() {
   const palettePanel = (
     <div className="flex flex-col gap-4">
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Palette</h2>
-      {source && !picks.length && <p className="text-xs text-muted-foreground">This picture is fully see-through, so it has no colors to take.</p>}
+      {source && (!pixels || (shown && !picks.length)) && <p className="text-xs text-muted-foreground">{pixels ? 'This picture is fully see-through, so it has no colors to take.' : HIDDEN}</p>}
       <span id="colors-name" hidden>Colors</span>
       <ul className="flex flex-col gap-1" aria-labelledby="colors-name">
         {picks.map((p, i) => (
