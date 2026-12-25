@@ -28,7 +28,7 @@ import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { whyFailed } from '@/lib/not-loaded';
 import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
-import { SIZES, compose, defaultShot, frameFor, isShot, sizeOf, type Shot } from './compose';
+import { SIZES, compose, defaultShot, frameFor, isLong, isPage, isShot, shownOf, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
 // The preview shows at most about 650 css px wide: 1200 stays sharp on 2x screens and draws faster on opening.
@@ -75,8 +75,8 @@ export function ScreenshotTool() {
       takeHandOff().then(async (file) => {
         const loaded = file && await newestShot(loadImageFile(file));
         if (!loaded) return;
-        // A logo without its background stands on the gradient by itself, not on a card.
-        setShot((s) => ({ ...s, mode: 'screenshot', size: 'dribbble', frame: 'none', ...(from === 'transparent-background' ? { shadow: 0, radius: 0 } : {}) }));
+        // A logo without its background stands on the gradient by itself, not on a card. A tall one is no page: all of it is shown.
+        setShot((s) => ({ ...s, mode: 'screenshot', size: 'dribbble', frame: 'none', ...(isPage(loaded) ? { show: 'whole' } : {}), ...(from === 'transparent-background' ? { shadow: 0, radius: 0 } : {}) }));
         setShotImage((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
         say(`Picture from ${from === 'logo-grid' ? 'the logo grid' : from.replace(/-/g, ' ')} added`);
       }).catch(() => toast('The picture could not be opened'));
@@ -125,7 +125,8 @@ export function ScreenshotTool() {
       if (!loaded) return;
       const set = shot.mode === 'screenshot' ? setShotImage : setLogo;
       set((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
-      setShot((s) => { const frame = s.mode === 'screenshot' ? frameFor(s.frame, loaded) : s.frame; return frame === s.frame ? s : { ...s, frame }; });
+      // Another page begins at its top.
+      setShot((s) => { const frame = s.mode === 'screenshot' ? frameFor(s.frame, loaded) : s.frame; return frame === s.frame && !s.down ? s : { ...s, frame, down: undefined }; });
       say(`${shot.mode === 'screenshot' ? 'Screenshot' : 'Logo'} added`);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
@@ -162,6 +163,7 @@ export function ScreenshotTool() {
   };
 
   const needsImage = shot.mode === 'screenshot' && !shotImage;
+  const long = shot.mode === 'screenshot' && shotImage && isLong(shot.frame, shotImage) ? shotImage : null;
   const choose = () => fileRef.current?.click();
   const askForImage = () => toast('Add a screenshot first', { action: { label: 'Choose', onClick: choose } });
 
@@ -227,6 +229,12 @@ export function ScreenshotTool() {
         </div>
         <AboutFile file={image} kinds="PNG, JPG, HEIC, WebP, GIF or SVG." />
       </Group>
+      {long && (
+        <Group title="How much to show">
+          <Chips label="How much to show" value={shownOf(shot, long)} onChange={(show) => update({ show })} options={[{ id: 'screen', label: 'One screen' }, { id: 'whole', label: 'The whole page' }]} />
+          {shownOf(shot, long) === 'screen' && <Slider label="Scrolled down" value={(shot.down ?? 0) / 100} defaultValue={0} onChange={(v) => update({ down: Math.round(v * 100) })} />}
+        </Group>
+      )}
       {shot.mode === 'screenshot' && (
         <label className="flex items-center gap-2.5 text-[0.8125rem]">
           <input type="checkbox" className={checkbox} checked={!!shot.heading} onChange={(e) => update({ heading: e.target.checked })} />

@@ -4,6 +4,23 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Ảnh chụp cả trang web dài không còn thành một dải mảnh** (25/12), khi soát lần cuối trước lúc publish.
+- *Vì sao:* thử ảnh rất lớn trong 15 công cụ nhận ảnh. Mở được và ra file hết, nhưng nhìn vào hình thì ảnh chụp cả trang (1440 × 9000, kiểu ai làm web cũng hay chụp; điện thoại Android cũng chụp cuộn được) trong Screenshot studio và Showcase video chỉ còn một dải rộng vài phần trăm khung hình.
+- *Giờ:* `isPage` (`src/tools/screenshot/compose.ts`): cao hơn 2,7 lần bề rộng là cả một trang, vì màn hình điện thoại gập cao nhất cũng chỉ tới đó. Khung hiện một màn hình của trang (16:10 trong cửa sổ trình duyệt, 9:19,5 trong điện thoại). Screenshot studio có thêm "How much to show" (One screen, The whole page) và thanh "Scrolled down"; ảnh cao hơn 1,2 lần bề rộng cũng chọn được, nhưng mặc định vẫn hiện cả ảnh như trước. Trang chụp trên điện thoại vào khung điện thoại. Showcase video hiện màn hình đầu ở Rise, Slow zoom, Tilt; cảnh Scroll cuộn tiếp từ đó.
+- Ảnh gửi từ công cụ khác sang (logo, ảnh có hiệu ứng) không phải trang web: cao mấy cũng hiện cả.
+- *Contrast checker:* ảnh xuất ra to bằng ảnh gốc, nên bản vẽ khổ biển quảng cáo (10 m, 37795 px) báo "too large to export". Giờ thử lại ở 6000 rồi 4096 px. iPhone chạy iOS 17 trở xuống có canvas tối đa 4096 × 4096 (từ iOS 18 là 8192 × 8192; đọc trong mã nguồn WebKit), nên ảnh 24 MP của iPhone 15 cũng ra file ở đó.
+- Test: `e2e/screenshot.spec.ts`, `e2e/showcase.spec.ts` ("whole page"), `e2e/contrast-checker.spec.ts` ("billboard").
+
+**File SVG mở ra đúng như chương trình đã vẽ, và logo SVG không làm hỏng mã QR nữa** (25/12), khi soát lần cuối trước lúc publish.
+- *Vì sao:* thử 32 file SVG viết đúng theo kiểu của Illustrator, CorelDRAW, Inkscape, Figma, Sketch, Canva, Excalidraw, Mermaid và các trang icon, so từng điểm ảnh với file gốc trong ba trình duyệt. Ra bảy lỗi, bản 3.3 đang chạy cũng có. Nặng nhất: mã QR tải về dạng SVG (hoặc in lên thẻ) có logo mang stylesheet kiểu `path{fill:…}`, thứ rất hay gặp ở favicon, thì cả mã thành một ô vuông đặc, trong khi khung xem trước và file PNG vẫn đúng.
+- *Mã QR:* SVG đặt thẳng trong SVG khác thì stylesheet của nó tô cả phần xung quanh. `nested()` (`src/tools/qr-code/nested.ts`, chỉ tải khi cần) đọc stylesheet bằng `CSSStyleSheet` rồi ghi từng luật vào đúng phần tử nó trúng, theo thứ tự ưu tiên của CSS; chỉ `@font-face` và `@keyframes` ở lại trong `<style>`.
+- *Màu và font:* một dòng `@import` font Google, hay một `url()` ra ngoài, từng làm mất cả stylesheet: logo hiện ra đen thui. Giờ chỉ bỏ đúng chỗ đó (`ownCss` trong `src/lib/upload.ts`); font nhúng trong file (`data:`) được giữ.
+- *Chữ:* đọc được file ghi bằng iso-8859-1, windows-1251, UTF-16 và `.svgz` (nén).
+- *Sáng tối:* ảnh xuất ra không được khác nhau theo máy của người làm. SVG luôn mở theo giao diện sáng: favicon có bản cho nền tối từng thành trắng trên trắng, và Safari ở chế độ tối vẽ `currentColor` màu trắng.
+- *Cỡ:* logo ghi cỡ bằng mm mở ra chỉ khoảng 190 px; giờ phóng lên như icon.
+- *Nói ra thay vì im:* chữ của Mermaid (là mảnh trang web, canvas không vẽ được) và ảnh chỉ là một link thì bị bỏ, giờ có thông báo và cách làm khác.
+- Test: `e2e/upload.spec.ts`, `e2e/logo-grid.spec.ts`, `e2e/qr-code.spec.ts` (đọc lại mã từ file SVG, so điểm ảnh với PNG); cả bốn bài mới đều đỏ trên bản 3.3.
+
 **Thả hai ảnh liền nhau thì ảnh thả sau ở lại, dù ảnh trước nặng hơn** (25/12), khi soát lần cuối trước lúc publish.
 - *Vì sao:* một test máy ảnh của trang quét mã đỏ 1 trong 20 lượt trên WebKit của CI. Tìm ra thì là lỗi thật: máy ảnh thấy mã đúng lúc người dùng thả một ảnh vào, kết quả của máy ảnh về sau và đè lên ảnh vừa thả. Cùng loại lỗi nằm ở mọi công cụ nhận ảnh: ảnh iPhone mở mất vài giây, người ta tưởng chưa ăn nên thả ảnh khác, ảnh thứ hai hiện ra rồi vài giây sau bị ảnh đầu đè mất. Bản cũ sai ở cả 15 nơi đã thử.
 - *Giờ:* nơi giữ một ảnh thì đi qua `useNewest`, nơi giữ nhiều ảnh (Mockup, Showcase video, Logo intro) thì qua `useInTurn` để vào đúng thứ tự thả (`src/state/newest.ts`). Ảnh cũ chỉ nhường khi ảnh mới đã hiện: file thả sau mà hỏng thì ảnh trước vẫn hiện như thường.

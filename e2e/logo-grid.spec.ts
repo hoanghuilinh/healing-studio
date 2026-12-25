@@ -63,6 +63,21 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
+test('logo grid: the letters and the font of a logo stay as they are', async ({ page }) => {
+  await page.goto('/tools/logo-grid');
+  const logo = `<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [<!ENTITY ns_ai "http://ns.adobe.com/AdobeIllustrator/10.0/">]>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:i="&ns_ai;" width="600" height="600" viewBox="0 0 60 60"><style>@import url(https://fonts.googleapis.com/css?family=Lato); @font-face{font-family:Mark;src:url(data:font/woff2;base64,d09GMgABAAAAAA==)} .a{fill:#e30613}</style><text class="a" x="4" y="36" style="font-family:Mark;cursor:url(https://example.com/a.cur)">Caf\u00e9</text></svg>`;
+  await page.locator('input[type=file]').setInputFiles({ name: 'Cafe.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(logo, 'latin1') });
+  await expect(page.getByText('Cafe, 600×600.')).toBeVisible();
+  const [file] = await Promise.all([page.waitForEvent('download'), download(page).click()]), svg = Buffer.concat(await (await file.createReadStream()).toArray()).toString();
+  const inner = Buffer.from(svg.match(/base64,([^"]+)"/)![1], 'base64').toString();
+  expect(inner).toMatch(/^<svg [\s\S]*Caf\u00e9<\/text><\/svg>$/);
+  expect(inner).toContain('src:url(data:font/woff2;base64,d09GMgABAAAAAA==)');
+  expect(inner).toContain('.a{fill:#e30613}');
+  expect(inner).not.toMatch(/googleapis|example\.com|iso-8859/);
+});
+
 test('logo grid: Send to Screenshot studio opens the picture there, once', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/logo-grid');

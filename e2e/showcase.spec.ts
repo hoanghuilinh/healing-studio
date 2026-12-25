@@ -48,6 +48,28 @@ test('showcase video: scenes draw over time; add, move and remove scenes; settin
   await expect(page.getByRole('complementary', { name: 'Scenes' }).getByRole('listitem').first()).toContainText('Every page, scrolled');
 });
 
+test('showcase video: of a whole page the frame shows one screen, and a scroll begins there', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/showcase-video');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  // Red at the top, blue at the bottom.
+  const long = await page.evaluate(() => {
+    const c = Object.assign(document.createElement('canvas'), { width: 1440, height: 9000 }), g = c.getContext('2d')!;
+    for (const [i, color] of ['#f00', '#0f0', '#00f'].entries()) { g.fillStyle = color; g.fillRect(0, i * 3000, 1440, 3000); }
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: Buffer.from(long, 'base64') });
+  await expect(page.getByText('page, 1440×9000', { exact: true })).toBeVisible();
+  /** The middle of the frame, and to the left of it, where a thin strip would leave only the background. */
+  const middle = () => page.locator('canvas[aria-label="Video preview"]').evaluate((c: HTMLCanvasElement) => [0.5, 0.35].map((x) => c.getContext('2d')!.getImageData(c.width * x, c.height * 0.6, 1, 1).data.slice(0, 3).join(' ')));
+  for (const motion of ['Rise', 'Slow zoom', 'Tilt']) {
+    await page.getByRole('button', { name: motion, exact: true }).click();
+    await expect.poll(middle, motion).toEqual(['255 0 0', '255 0 0']);
+  }
+  await page.getByRole('button', { name: 'Scroll', exact: true }).click();
+  await expect.poll(async () => (await middle())[1] !== '255 0 0' || page.getByRole('slider', { name: 'Time' }).inputValue()).toBe(true);
+});
+
 test('showcase video: exports MP4 and GIF frame by frame', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 800 });

@@ -11,11 +11,11 @@ const never = () => () => {};
 /** The same for a button that is in the page before its script knows the device. */
 export const useImageAccept = () => useSyncExternalStore(never, () => IMAGE_ACCEPT, () => ANY_IMAGE);
 
-/** The type of a file, from its name when the system does not know it (HEIC on Windows), says only that it is bytes, or has an old word for a JPG. */
+/** The type of a file, from its name when the system does not know it (HEIC on Windows), says only that it is bytes or packed, or has an old word for a JPG. */
 export const typeOf = (file: File) => {
-  if (file.type && !/octet|pjpeg/.test(file.type)) return file.type;
+  if (file.type && !/octet|pjpeg|compressed|gzip/.test(file.type)) return file.type;
   const ext = file.name.split('.').pop()!.toLowerCase();
-  if (ext === 'svg') return SVG_TYPE;
+  if (/^svgz?$/.test(ext)) return SVG_TYPE;
   const is = /^(jpe?g|jpe|jfif|jif|pjp(eg)?)$/.test(ext) ? 'jpeg' : /^hei?f$|^hif$/.test(ext) ? 'heic' : /^(png|webp|avif|gif|heic)$/.test(ext) && ext;
   return is ? `image/${is}` : '';
 };

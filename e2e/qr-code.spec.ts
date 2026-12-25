@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
-import { readFile, readPixels } from './read-qr';
+import { pixelsIn, readFile, readPixels } from './read-qr';
 import { shot } from './shot';
 import { findingsOf, printed } from '../src/tools/qr-code/check';
 import { DRAFT_KEY, isSettings } from '../src/tools/qr-code/draft';
@@ -390,6 +390,31 @@ test('qr code tool: a logo of your own is in both files, and is not kept', async
   await expect(page.getByRole('button', { name: 'Choose it again' })).toBeVisible();
   await expect(card(page).locator('image')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+// It stands inside the file, where its stylesheet would speak for the code too: a favicon that says path{fill:red} once made it one red square.
+test('qr code tool: a logo with a stylesheet of its own colors nothing but itself', async ({ page }) => {
+  await open(page);
+  const svg = (inside: string, more = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"${more}>${inside}</svg>`, box = '<path d="M2 2h20v20H2z"/>';
+  for (const [name, logo] of [
+    ['favicon', svg(`<style>path{fill:#e30613}@media (prefers-color-scheme:dark){path{fill:#fff}}</style>${box}`)],
+    ['lines', svg('<style>*{stroke:#0044cc;stroke-width:2}</style><circle cx="12" cy="12" r="9" fill="none"/>')],
+    ['icon', svg('<path fill="currentColor" d="M3 3h12v4H3z M3 9h18v12H3z"/>', ' style="width:24px;height:24px"')],
+    // The stronger rule counts, and not the last one; what a part says of itself is stronger still, but for !important.
+    ['rules', svg(`<style>#top .a{fill:#0a7a3c}.a{fill:#e30613}g{fill:#ff9900}.b{fill:url(#mix)!important}.c{fill:#e30613}@media (min-width:1px){.c{stroke:#111}}</style><defs><linearGradient id="mix"><stop stop-color="#06f"/><stop offset="1" stop-color="#0f8"/></linearGradient></defs>
+      <g id="top"><rect class="a" x="1" y="1" width="10" height="10"/></g><g><rect x="13" y="1" width="10" height="10"/></g><rect class="b" x="1" y="13" width="10" height="10" style="fill:#000"/><rect class="c" x="13" y="13" width="10" height="10" style="fill:#7c3aed"/>`)],
+  ]) {
+    await page.getByLabel('Logo to use').setInputFiles({ name: `${name}.svg`, mimeType: 'image/svg+xml', buffer: Buffer.from(logo) });
+    await expect(page.getByText(`${name}, 1024×1024.`)).toBeVisible();
+    await press(page, 'Format', 'PNG');
+    const png = (await save(page)).data;
+    await press(page, 'Format', 'SVG');
+    const file = (await save(page)).data, [a, b] = [(await pixelsIn(page, png, 'image/png', 600)).data, (await pixelsIn(page, file, 'image/svg+xml', 600)).data];
+    expect(readPixels(b, 600), name).toBe(LINK);
+    let off = 0;
+    for (let i = 0; i < a.length; i += 4) if ([0, 1, 2].some((k) => Math.abs(a[i + k] - b[i + k]) > 100)) off++;
+    expect(off / (600 * 600), `${name}: how much of it is of another color than the PNG`).toBeLessThan(0.01);
+  }
 });
 
 test('qr code tool: the scanner of the device has a say, where there is one', async ({ page }) => {

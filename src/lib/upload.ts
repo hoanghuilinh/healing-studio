@@ -1,4 +1,5 @@
 // Pictures people bring into a tool: read and drawn in the browser, never sent anywhere.
+import { toast } from 'sonner';
 import { isDrawing } from './draw-picture';
 import { IMAGE_TYPES, SVG_TYPE, typeOf } from './drop';
 import { whyFailed } from './not-loaded';
@@ -21,8 +22,30 @@ export interface LoadedImage {
 
 const isHeic = (type: string) => /^image\/hei[cf]/.test(type);
 
-/** The shortest long side an SVG is opened at: icons are often 24 px, and would be exported at that size. */
+/** The shortest long side an SVG is opened at: icons are often 24 px and logos 50 mm (190 px), and would be exported at that size. */
 const SVG_MIN = 512;
+/** What the units of a drawing program come to in pixels. */
+const PX: Record<string, number> = { px: 1, pt: 4 / 3, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4 };
+
+/** What an SVG says. Drawing programs also write Latin-1, Windows-1251 or UTF-16, as the first line of the file tells, and pack it (.svgz). */
+async function wordsOf(file: Blob): Promise<string> {
+  const [zip, zip2] = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  const plain = zip === 0x1f && zip2 === 0x8b ? new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))) : file;
+  const bytes = new Uint8Array(await plain.arrayBuffer()), [a, b] = bytes;
+  const named = /encoding\s*=\s*["']([\w-]+)/.exec(new TextDecoder('latin1').decode(bytes.subarray(0, 150)))?.[1] ?? '';
+  const as = a === 0xff || b === 0 ? 'utf-16le' : a === 0xfe || a === 0 ? 'utf-16be' : /^utf-?16/i.test(named) ? '' : named;
+  try { return new TextDecoder(as || 'utf-8').decode(bytes); } catch { return new TextDecoder().decode(bytes); }
+}
+
+/**
+ * A stylesheet without what it takes from outside its file. All else stays: the colors of a drawing often stand beside the
+ * font that it asks Google for. Of a drawing with a light and a dark look (a favicon) it is always the light one: a
+ * picture is not to change with the device it is opened on.
+ */
+const ownCss = (css: string) => css
+  .replace(/(prefers-)?color-scheme\s*:([^;{})]+)/gi, (_, asks, what) => (!asks ? 'color-scheme:light' : /dark/i.test(what) ? 'max-width:0' : 'min-width:0'))
+  .replace(/@import\s*(?:url\((?:\s*"[^"]*"\s*|\s*'[^']*'\s*|[^)"']*)\)|"[^"]*"|'[^']*')[^;{}]*;?/gi, '')
+  .replace(/url\((?!\s*["']?\s*(?:#|data:))(?:\s*"[^"]*"\s*|\s*'[^']*'\s*|[^)"']*)\)/gi, 'none');
 
 const SVG = 'http://www.w3.org/2000/svg';
 function readSvg(text: string): Document | null {
@@ -41,6 +64,12 @@ function readSvg(text: string): Document | null {
   return as(new XMLSerializer().serializeToString(svg));
 }
 
+/** What an SVG may have that no picture can hold: people are told, or they would look for it. */
+const LOST = {
+  words: 'The words in this SVG are left out: they are parts of a web page. Use a PNG of it instead.',
+  picture: 'A picture in this SVG is only a link, so it is left out. Embed it when you save the SVG, or use a PNG.',
+};
+
 /**
  * Makes an SVG safe to draw: drops scripts, foreign HTML, event handlers and links to anything
  * outside the file. Browsers already ignore scripts in an SVG shown as an image, but foreign
@@ -48,38 +77,46 @@ function readSvg(text: string): Document | null {
  * safer if it is ever shown another way. Also gives the SVG a size when it only has a viewBox, and
  * a larger one when it is as small as an icon.
  */
-export function sanitizeSvg(text: string): string | null {
+function sanitizeSvg(text: string): { svg: string; lost: keyof typeof LOST | '' } | null {
   const doc = readSvg(text), svg = doc?.documentElement;
   if (!doc || !svg) return null;
+  // Mermaid writes its words as HTML. Other programs have plain ones beside them, for a program that cannot show a page.
+  let lost: keyof typeof LOST | '' = Array.from(doc.querySelectorAll('foreignObject')).some((el) => el.textContent?.trim() && !el.closest('switch')) ? 'words' : '';
   doc.querySelectorAll('script, foreignObject, iframe, object, embed, audio, video, handler, listener').forEach((el) => el.remove());
   for (const el of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
+    // Fonts and pictures from outside do not come, and the rest of the sheet is not to go with them.
+    if (el.localName === 'style') el.textContent = ownCss(el.textContent ?? '');
     for (const attr of Array.from(el.attributes)) {
       const name = attr.name.toLowerCase();
       const value = attr.value.trim().toLowerCase();
       if (name.startsWith('on')) el.removeAttribute(attr.name);
-      else if ((name === 'href' || name === 'xlink:href' || name === 'src') && !value.startsWith('#') && !value.startsWith('data:image/')) el.removeAttribute(attr.name);
-      else if (name === 'style' && /url\(\s*['"]?(?!#|data:image\/)/i.test(attr.value)) el.removeAttribute(attr.name);
+      else if (name === 'style' || value.includes('url(')) attr.value = ownCss(attr.value);
+      else if (/^(xlink:)?href$|^src$/.test(name) && !/^(#|data:image\/)/.test(value)) {
+        if (value && el.localName === 'image') lost ||= 'picture';
+        el.removeAttribute(attr.name);
+      }
     }
   }
-  // <style> blocks may pull in outside fonts or pictures.
-  doc.querySelectorAll('style').forEach((el) => { if (/@import|url\(\s*['"]?(?!#|data:image\/)/i.test(el.textContent ?? '')) el.remove(); });
+  // Taken out of a page it may be hidden there (Firefox then draws nothing), or have the color of the words around it: by
+  // itself that is black, and white in a Safari that is set to dark, on white paper too.
+  svg.style.removeProperty('display');
+  if (!svg.hasAttribute('color')) svg.setAttribute('color', '#000');
   // An SVG with no width and height draws at 0 or 150px: size it from its viewBox.
   const box = svg.getAttribute('viewBox')?.split(/[\s,]+/).map(Number);
   const boxed = box?.length === 4 && box[2] > 0 && box[3] > 0;
   /** A side in pixels; 0 when it is missing, or measured against something else (%, em). */
-  const side = (name: string) => { const m = /^\s*(\d*\.?\d+)\s*(px)?\s*$/.exec(svg.getAttribute(name) ?? ''); return m ? Number(m[1]) : 0; };
+  const side = (name: string) => { const m = /^\s*(\d*\.?\d+)\s*(p[xtc]|[cm]m|in)?\s*$/.exec(svg.getAttribute(name) ?? ''); return m ? Number(m[1]) * PX[m[2] ?? 'px'] : 0; };
   const own = [side('width'), side('height')];
-  // Millimetres and the like are sizes too: the browser knows what they come to.
-  const inUnits = ['width', 'height'].every((n) => /^\s*\d*\.?\d+\s*(pt|pc|mm|cm|in)\s*$/.test(svg.getAttribute(n) ?? ''));
   const hasSize = own[0] > 0 && own[1] > 0;
-  if (!inUnits && (!hasSize || Math.max(...own) < SVG_MIN)) {
+  if (!hasSize || Math.max(...own) < SVG_MIN) {
     const [w, h] = hasSize ? own : boxed ? [box[2], box[3]] : [512, 512];
     if (hasSize && !boxed) svg.setAttribute('viewBox', `0 0 ${w} ${h}`); // so the drawing grows with it
     const k = 1024 / Math.max(w, h); // draw large enough to stay sharp on a 2x export
     svg.setAttribute('width', String(Math.round(w * k)));
     svg.setAttribute('height', String(Math.round(h * k)));
   }
-  return new XMLSerializer().serializeToString(doc);
+  // Without the first line, which may name other letters than those it is written in from here on.
+  return { svg: new XMLSerializer().serializeToString(svg), lost };
 }
 
 /** An element with the picture in it, and the address behind it. Nothing when the browser does not know its kind, or it is damaged. */
@@ -104,17 +141,14 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
   if (!IMAGE_TYPES.includes(type) && !isHeic(type)) throw new Error('Use a PNG, JPG, HEIC, WebP, AVIF, GIF or SVG file');
   if (file.size > MAX_BYTES) throw new Error('That file is over 40 MB');
   let blob: Blob = file;
-  let svg: string | undefined;
-  if (type === SVG_TYPE) {
-    const clean = sanitizeSvg(await file.text());
-    if (!clean) throw new Error('That SVG could not be read');
-    svg = clean;
-    blob = new Blob([clean], { type: SVG_TYPE });
-  }
+  const clean = type === SVG_TYPE ? sanitizeSvg(await wordsOf(file).catch(() => '')) : undefined, svg = clean?.svg;
+  if (clean === null) throw new Error('That SVG could not be read');
+  if (svg) blob = new Blob([svg], { type: SVG_TYPE });
   const opened = await shown(blob) ?? await shown(await fromHeic(file));
   if (!opened) throw new Error(NOT_OPENED);
   const { image, url } = opened;
   if (svg) isDrawing(image);
+  if (clean?.lost) toast(LOST[clean.lost], { duration: 9000 });
   return { image, width: image.naturalWidth, height: image.naturalHeight, name: file.name.replace(/\.[^.]+$/, '') || 'image', url, svg };
 }
 

@@ -159,6 +159,50 @@ test('the Product Hunt template: its size, a line above, and the next picture in
   expect(await savePng(page)).toEqual({ name: 'on-the-go-product-hunt.png', w: 1270, h: 760 });
 });
 
+/** A picture in bands of one color each, from top to bottom. */
+const bands = (page: Page, w: number, h: number, colors: string[]) => page.evaluate(([w, h, colors]) => {
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d')!;
+  colors.forEach((color, i) => { g.fillStyle = color; g.fillRect(0, (h * i) / colors.length, w, h / colors.length + 1); });
+  return c.toDataURL('image/png').split(',')[1];
+}, [w, h, colors] as const).then((b) => Buffer.from(b, 'base64'));
+
+test('a whole page stands in its frame as one screen, and scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/tools/screenshot');
+  await toolReady(page);
+  const RED = '255 0 0', GREEN = '0 255 0', BLUE = '0 0 255', input = page.locator('input[type=file]');
+  /** What the preview shows in its middle, and to the left of it: there a thin strip leaves only the background. */
+  const middle = () => page.locator('canvas[aria-label^="Preview,"]').evaluate((c: HTMLCanvasElement) => [0.5, 0.2].map((x) => c.getContext('2d')!.getImageData(c.width * x, c.height / 2, 1, 1).data.slice(0, 3).join(' ')));
+  const give = async (name: string, w: number, h: number) => { await input.setInputFiles({ name: `${name}.png`, mimeType: 'image/png', buffer: await bands(page, w, h, ['#f00', '#0f0', '#00f']) }); await expect(page.getByText(`${name}, ${w}×${h}.`)).toBeVisible(); };
+  const much = page.getByRole('group', { name: 'How much to show' }), down = page.getByRole('slider', { name: 'Scrolled down' });
+
+  await give('page', 1440, 9000);
+  await expect(page.getByRole('button', { name: 'Browser' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(much.getByRole('button', { name: 'One screen' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(middle).toEqual([RED, RED]);
+  await down.focus();
+  await page.keyboard.press('End');
+  await expect.poll(middle).toEqual([BLUE, BLUE]);
+  const wide = await savePng(page);
+  expect(wide).toEqual({ name: 'page-dribbble.png', w: 1600, h: 1200 });
+
+  await much.getByRole('button', { name: 'The whole page' }).click();
+  await expect.poll(async () => { const [at, left] = await middle(); return [at, [RED, GREEN, BLUE].includes(left)]; }).toEqual([GREEN, false]);
+  await expect(down).toHaveCount(0);
+  await much.getByRole('button', { name: 'One screen' }).click();
+  await expect.poll(middle).toEqual([BLUE, BLUE]);
+
+  // The next one begins at its top. That of a phone gets a phone, and what fits on a screen has nothing to choose.
+  await give('other', 1440, 6000);
+  await expect.poll(middle).toEqual([RED, RED]);
+  await give('on the go', 1170, 9000);
+  await expect(page.getByRole('button', { name: 'Phone' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(much.getByRole('button', { name: 'One screen' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await middle())[0]).toBe(RED);
+  await give('screen', 1170, 2532);
+  await expect(much).toHaveCount(0);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`template page: no axe violations, ${theme}`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Accessibility runs once, in Chromium');

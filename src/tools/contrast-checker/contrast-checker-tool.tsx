@@ -7,8 +7,9 @@ import { Icon } from '@/components/icon';
 import { ShareButton } from '@/components/share-button';
 import { Chips, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
+import { drawPicture } from '@/lib/draw-picture';
 import { useImageDrop } from '@/lib/drop';
-import { whyFailed } from '@/lib/not-loaded';
+import { notOurs, whyFailed } from '@/lib/not-loaded';
 import { say } from '@/lib/say';
 import { useSample } from '@/lib/sample';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
@@ -114,17 +115,24 @@ export function ContrastCheckerTool() {
   }, [newest, setSet]);
   useImageDrop(takeFile, setDragging);
   const pictureCss = `.on-picture {\n  color: ${look.hex};\n  background: ${look.css ? `${look.css},\n    ` : ''}url("your-picture.jpg") center / cover;\n}`;
-  /** The picture with the layer on it, without the words. */
-  const makePicture = async () => {
-    const { image, w, h, name } = source!, c = document.createElement('canvas');
+  /** The picture with the layer on it, without the words. Where it is too large for this browser (a drawing can be meters wide), it is made smaller. */
+  const makePicture = async (most = Infinity): Promise<{ blob: Blob; name: string }> => {
+    const { image, name, ...full } = source!, k = Math.min(1, most / Math.max(full.w, full.h)), w = Math.max(1, Math.round(full.w * k)), h = Math.max(1, Math.round(full.h * k));
+    const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
-    const g = c.getContext('2d')!;
-    g.fillStyle = '#FFFFFF';
-    g.fillRect(0, 0, w, h);
-    g.drawImage(image, 0, 0, w, h);
-    if (look.box) drawLayer(g, w, h, look.layer, look.box);
-    return { blob: await canvasBlob(c, 'image/jpeg'), name: `${fileSlug(name, 'picture')}-for-text.jpg` };
+    try {
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(0, 0, w, h);
+      drawPicture(g, image, 0, 0, w, h);
+      if (look.box) drawLayer(g, w, h, look.layer, look.box);
+      return { blob: await canvasBlob(c, 'image/jpeg'), name: `${fileSlug(name, 'picture')}-for-text.jpg` };
+    } catch (e) {
+      // An older iPhone has no canvas of more than 4096 by 4096.
+      if (most === 4096 || notOurs(e)) throw e;
+      return makePicture(most > 6000 ? 6000 : 4096);
+    }
   };
   const downloadPicture = async () => {
     try {
