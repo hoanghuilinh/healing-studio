@@ -136,10 +136,10 @@ export type Layer = 'background' | 'foreground' | 'monochrome';
 
 /**
  * One layer of an Android adaptive icon. A launcher shows the middle 72 of its 108 units and cuts
- * the shape itself, so the logo is as large in there as it is in the preview.
+ * the shape itself, so the logo is as large in there as it is in the preview. `part`: how much is sure to be seen.
  */
-export function drawLayer(ctx: CanvasRenderingContext2D, size: number, layer: Layer, set: IconSettings, art: IconArt) {
-  const seen = (size * 72) / 108, at = (size - seen) / 2;
+export function drawLayer(ctx: CanvasRenderingContext2D, size: number, layer: Layer, set: IconSettings, art: IconArt, part = 72 / 108) {
+  const seen = size * part, at = (size - seen) / 2;
   if (layer === 'background') {
     drawBack(ctx, 0, 0, size, art);
     if (set.glass) {
@@ -151,6 +151,11 @@ export function drawLayer(ctx: CanvasRenderingContext2D, size: number, layer: La
   }
   // Themed icons take only the shape of this layer: a plain colour, no shadow.
   drawMark(ctx, at, at, seen, layer === 'monochrome' ? { ...set, tint: 'white', shadow: false } : set, art);
+}
+
+/** The icon of a site that is installed on a phone, in one picture: a circle of 80% of it is sure to be seen. */
+export function drawInstalled(ctx: CanvasRenderingContext2D, size: number, set: IconSettings, art: IconArt) {
+  for (const layer of ['background', 'foreground'] as const) drawLayer(ctx, size, layer, set, art, 0.8);
 }
 
 /** macOS: the icon body sits inside the 1024 grid (824 wide) with a drop shadow, as in Apple's template. */
@@ -193,7 +198,10 @@ export const PLATFORMS: { id: Platform; label: string; hint: string }[] = [
 ];
 
 /** Each file to make: its path in the ZIP, its size, and how it is drawn. */
-export interface IconFile { path: string; size: number; kind: 'shape' | 'round' | 'full' | 'mac' | Layer; /** No alpha channel (the App Store refuses one). */ opaque?: boolean }
+export interface IconFile { path: string; size: number; kind: 'shape' | 'round' | 'full' | 'installed' | 'mac' | Layer; /** No alpha channel (the App Store refuses one). */ opaque?: boolean }
+
+/** Xcode takes these folders as they are. */
+const IOS = 'ios/AppIcon.appiconset', MACOS = 'macos/AppIcon.appiconset';
 
 /** `mono`: with the layer for themed icons, which suits letters; a logo's outline may be a plain block. */
 export function filesFor(platforms: Platform[], mono = true): IconFile[] {
@@ -202,11 +210,12 @@ export function filesFor(platforms: Platform[], mono = true): IconFile[] {
     out.push(
       { path: 'web/icon-192.png', size: 192, kind: 'shape' },
       { path: 'web/icon-512.png', size: 512, kind: 'shape' },
+      { path: 'web/icon-maskable-512.png', size: 512, kind: 'installed', opaque: true },
       { path: 'web/apple-touch-icon.png', size: 180, kind: 'full' },
       { path: 'web/favicon-32.png', size: 32, kind: 'shape' },
     );
   }
-  if (platforms.includes('ios')) out.push({ path: 'ios/AppIcon-1024.png', size: 1024, kind: 'full', opaque: true });
+  if (platforms.includes('ios')) out.push({ path: `${IOS}/AppIcon-1024.png`, size: 1024, kind: 'full', opaque: true });
   if (platforms.includes('android')) {
     out.push({ path: 'android/play-store-512.png', size: 512, kind: 'full' });
     for (const [d, s] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi', 144], ['xxxhdpi', 192]] as const) {
@@ -217,32 +226,45 @@ export function filesFor(platforms: Platform[], mono = true): IconFile[] {
     }
   }
   if (platforms.includes('macos')) {
-    for (const s of [16, 32, 64, 128, 256, 512, 1024]) out.push({ path: `macos/icon-${s}.png`, size: s, kind: 'mac' });
+    for (const s of [16, 32, 64, 128, 256, 512, 1024]) out.push({ path: `${MACOS}/icon-${s}.png`, size: s, kind: 'mac' });
   }
   return out;
 }
 
-/** Tells Android 8 and later to build the icon from its layers. */
-export const ADAPTIVE_XML = (mono: boolean) => `<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@mipmap/ic_launcher_background" />
-    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
-${mono ? '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />\n' : ''}</adaptive-icon>
-`;
-export const ADAPTIVE_FILES = ['android/mipmap-anydpi-v26/ic_launcher.xml', 'android/mipmap-anydpi-v26/ic_launcher_round.xml'];
-
-export const MANIFEST = (name: string) => JSON.stringify({
-  name,
-  short_name: name,
-  icons: [
-    { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-    { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-  ],
-  display: 'standalone',
-}, null, 2);
-
-export const HEAD_HTML = `<link rel="icon" href="/favicon.ico" sizes="32x32">
+const HEAD = `<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 `;
+const json = (v: object) => JSON.stringify(v, null, 2);
+/** What makes a folder of pictures an icon in the asset catalog of Xcode. */
+const catalog = (images: object[]) => json({ images, info: { author: 'xcode', version: 1 } });
+
+/** The files beside the pictures, which tell a browser, Android and Xcode what each of them is for. */
+export function notesFor(platforms: Platform[], name: string, mono = true): { path: string; kind: 'HTML' | 'JSON' | 'XML'; text: string }[] {
+  const of = <T,>(p: Platform, notes: T[]) => (platforms.includes(p) ? notes : []);
+  return [
+    ...of('web', [
+      { path: 'web/head.html', kind: 'HTML' as const, text: HEAD },
+      // Chrome offers to install a site only when this says where it starts.
+      { path: 'web/site.webmanifest', kind: 'JSON' as const, text: json({
+        name, short_name: name, start_url: '/', display: 'standalone',
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      }) },
+    ]),
+    ...of('ios', [{ path: `${IOS}/Contents.json`, kind: 'JSON' as const, text: catalog([{ filename: 'AppIcon-1024.png', idiom: 'universal', platform: 'ios', size: '1024x1024' }]) }]),
+    // Android 8 and later build the icon from its layers.
+    ...of('android', ['ic_launcher', 'ic_launcher_round'].map((file) => ({ path: `android/mipmap-anydpi-v26/${file}.xml`, kind: 'XML' as const, text: `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+${mono ? '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />\n' : ''}</adaptive-icon>
+` }))),
+    // A size on ordinary screens is half of one on Retina screens: 32 pixels are 32 points, and 16 of them sharper.
+    ...of('macos', [{ path: `${MACOS}/Contents.json`, kind: 'JSON' as const, text: catalog([16, 32, 128, 256, 512].flatMap((s) => [1, 2].map((k) => ({ filename: `icon-${s * k}.png`, idiom: 'mac', scale: `${k}x`, size: `${s}x${s}` })))) }]),
+  ];
+}

@@ -9,6 +9,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 - *Kéo thả:* thử bằng chuột thật (hai cửa sổ, xdotool). Chrome đưa cả file ảnh sang nên vẫn chạy. Firefox chỉ đưa địa chỉ, rồi tự mở địa chỉ đó thay chỗ công cụ: ảnh đang làm mất hết. Kéo một link, hay chỉ vài chữ, cũng vậy. Giờ trang giữ lại, và nói "That was only a link. Save the file first, then drop it here." Thả chữ vào một ô nhập thì vẫn như thường; thứ kéo từ chính trang này thì để trình duyệt lo.
 - Test: `e2e/upload.spec.ts` (hai bài cuối).
 
+**App icon: file dùng được ngay, không phải sửa thêm** (26/12), khi đưa ZIP của công cụ vào phần mềm thật.
+- *Vì sao:* `site.webmanifest` thiếu `start_url`, nên Chrome không cho cài trang đó như một app (`Page.getInstallabilityErrors`: `start-url-not-valid`). Không có icon maskable. Ở Xcode phải kéo bảy ảnh macOS vào mười ô.
+- *Giờ:* manifest có `start_url`; thêm `icon-maskable-512.png` (nền tới mép, logo nằm trong 80% ở giữa mà mọi hình cắt đều chừa lại, theo W3C). iOS và macOS ra thành thư mục `AppIcon.appiconset` có `Contents.json`: chép đè lên thư mục cùng tên trong `Assets.xcassets`. Ba hình cắt trong Export hiện cả khi chỉ chọn Web. File chữ của ZIP nằm ở một chỗ (`notesFor` trong `icon.ts`), trang con đọc từ đó.
+- *Kiểm bằng phần mềm thật:* bộ icon Android qua `aapt2` của Android 14 (compile và link) không một cảnh báo. `Contents.json` giống mẫu đi kèm Capacitor (iOS) và Flutter (macOS, cũng bảy ảnh cho mười ô). Chưa mở trong Xcode.
+- Test: `e2e/app-icon.spec.ts` mở một trang có đúng các file đó và hỏi chính Chrome. Phải dùng Chromium đầy đủ (`channel: 'chromium'`): bản headless shell của các test khác luôn trả lời là không thiếu gì.
+
 **Danh sách CSV từ Excel giữ đúng chữ có dấu** (25/12), khi soát lần cuối trước lúc publish.
 - *Vì sao:* Excel trên Windows lưu "CSV (Comma delimited)" theo bảng mã của máy (Tây Âu, Ba Lan, Nga, Nhật...), không phải UTF-8. Trang tạo nhiều mã QR đọc file như UTF-8, nên "Jürgen" thành "J�rgen" trong mã, trên nhãn và trong tên file. Color converter và Type scale cũng làm hỏng chữ có dấu trong ghi chú của một stylesheet cũ.
 - *Giờ:* `readText` (`src/lib/text-file.ts`): UTF-8 và UTF-16 thì đọc thẳng; còn lại thì thử bảng mã theo ngôn ngữ của trình duyệt, Tây Âu và bảng mã của Excel trên Mac, rồi lấy cách đọc ra giống chữ nhất (chữ cái đứng cạnh chữ cái cùng loại, không có ký hiệu hay chữ hoa lọt giữa từ). Thử 1.736 danh sách tên giả của 21 ngôn ngữ, mở trên máy đặt đúng ngôn ngữ đó: đúng hết, trừ 7 danh sách ngắn tiếng Nga và Ukraina lưu từ Excel trên Mac. Chỗ không phân biệt được: file tiếng Pháp hay Bồ Đào Nha mở trên máy Ba Lan, Litva (è thành č); tên hiện ngay trong khung nên người dùng thấy.
@@ -583,6 +589,10 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #36 (đã deploy 21/12; Lighthouse `/` Perf 90, `/gradients` và `/gradients/aurora-gradient` 100 cả bốn):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 
 ## Lỗi đã gặp và cách làm rút ra
+
+**Mọi file làm ra và mọi đoạn mã trên trang, qua phần mềm kiểm độc lập** (26/12), trước khi publish. Không phải sửa gì ngoài App icon (mục ở phần Công cụ).
+- *Đã làm:* tải mọi định dạng của 27 công cụ (188 file khác nhau, kể cả trong ZIP), đọc bằng `pngcheck`, `jpeginfo`, `djpeg`, `webpinfo`, `gifsicle`, `ffmpeg`, `soxi`, `icotool`, `qpdf`, `mutool`, `xmllint`, `7z`; HTML, CSS, SVG qua Nu HTML Checker (`vnu-jar`) và Lightning CSS; TSX qua `tsc --strict`; file Tokens qua Style Dictionary 5 và Terrazzo 2 (đúng chuẩn DTCG, ra đúng biến). 195 đoạn mã của 268 trang cũng qua các bộ này.
+- *Báo sai mà không phải lỗi:* Nu chưa biết `linear-gradient(#000 0 0)`, `in oklab`, `@theme`, `@utility`; bản mới của nó chê `<style>` trong `<body>`, trình duyệt vẫn đọc.
 
 **Trình duyệt giấu ảnh khỏi trang: nói ra, không lưu ảnh sọc** (25/12). Trang nào cũng có thể nhận ra một máy qua cách máy đó vẽ canvas, nên vài trình duyệt sửa thứ mà trang đọc lại từ canvas của chính nó.
 - *Đo được:* Firefox bật `privacy.resistFingerprinting` (LibreWolf, Tor, Mullvad bật sẵn) trả về toàn nhiễu cho mọi cách đọc: `getImageData`, `toBlob`, `convertToBlob`, `readPixels`, `captureStream`, cả trong worker. Trên màn hình thì vẽ đúng. Trên bản đang chạy, ảnh nhỏ của 34 kiểu là sọc màu, mọi file tải về là sọc, và công cụ vẫn nói "Downloaded 6 wallpapers". Sau khi người ta bấm Allow thì đọc đúng ngay, không cần tải lại trang. Safari trong cửa sổ riêng tư (từ bản 17, đọc mã nguồn WebKit) và Brave chỉ lệch một tới ba bậc trên 255: mắt không thấy.

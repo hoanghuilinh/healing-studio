@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { axe } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 import { unzip } from './unzip';
@@ -22,10 +24,16 @@ test('app icon: one ZIP with every size; iOS icon has no alpha; favicon.ico hold
   expect(z.name).toBe('acme-notes-icons.zip');
   const files = unzip(z.data);
   for (const path of ['web/favicon.ico', 'web/icon-192.png', 'web/icon-512.png', 'web/apple-touch-icon.png', 'web/site.webmanifest', 'web/head.html',
-    'ios/AppIcon-1024.png', 'android/play-store-512.png', 'android/mipmap-xxxhdpi/ic_launcher.png', 'macos/icon-16.png', 'macos/icon-1024.png']) {
+    'android/play-store-512.png', 'android/mipmap-xxxhdpi/ic_launcher.png']) {
     expect(files.has(path), path).toBe(true);
   }
-  const ios = files.get('ios/AppIcon-1024.png')!;
+  // Xcode takes the two folders as they are: a note says which picture is for which size, and each of them is there and is that large.
+  for (const [folder, sizes] of [['ios/AppIcon.appiconset', ['universal 1024x1024']], ['macos/AppIcon.appiconset', [16, 32, 128, 256, 512].flatMap((s) => [`mac ${s}x${s}@1x`, `mac ${s}x${s}@2x`])]] as const) {
+    const { images, info } = JSON.parse(files.get(`${folder}/Contents.json`)!.toString()) as { images: { filename: string; idiom: string; size: string; scale?: string }[]; info: object };
+    expect([images.map((i) => `${i.idiom} ${i.size}${i.scale ? `@${i.scale}` : ''}`), info]).toEqual([sizes, { author: 'xcode', version: 1 }]);
+    for (const i of images) expect(files.get(`${folder}/${i.filename}`)!.readUInt32BE(16), `${i.size} ${i.scale}`).toBe(parseInt(i.size) * parseInt(i.scale ?? '1'));
+  }
+  const ios = files.get('ios/AppIcon.appiconset/AppIcon-1024.png')!;
   // IHDR: 1024 × 1024, 8 bits, colour type 2 (RGB, no alpha).
   expect([ios.readUInt32BE(16), ios.readUInt32BE(20), ios[24], ios[25]]).toEqual([1024, 1024, 8, 2]);
   const mipmap = files.get('android/mipmap-mdpi/ic_launcher.png')!;
@@ -41,6 +49,41 @@ test('app icon: one ZIP with every size; iOS icon has no alpha; favicon.ico hold
   await page.reload();
   await expect(page.getByRole('textbox', { name: /Letters/ })).toHaveValue('Ab');
   await expect(page.getByRole('textbox', { name: /App name/ })).toHaveValue('Acme Notes');
+});
+
+test('app icon: a site with its files can be installed, and its icon goes to the edge', async ({ page, browserName, playwright }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/app-icon?template=favicon-generator&look=1');
+  await toolReady(page);
+  const files = unzip((await save(page, page.getByRole('banner').getByRole('button', { name: 'Download all' }))).data);
+  // The background fills the maskable icon, where the plain one is a circle; the letter stays in the 80% that every shape shows.
+  const alphas = await page.evaluate((srcs) => Promise.all(srcs.map(async (src) => {
+    const img = new Image(), c = document.createElement('canvas'), g = c.getContext('2d')!;
+    img.src = src; await img.decode();
+    c.width = c.height = 512; g.drawImage(img, 0, 0);
+    return [g.getImageData(2, 2, 1, 1).data[3], g.getImageData(256, 256, 1, 1).data[3]];
+  })), ['icon-512', 'icon-maskable-512'].map((n) => `data:image/png;base64,${files.get(`web/${n}.png`)!.toString('base64')}`));
+  expect(alphas).toEqual([[0, 255], [255, 255]]);
+  test.skip(browserName !== 'chromium', 'Only Chromium says what a site lacks to be installed');
+  // Chrome itself looks at a site that has these files at its root and the link tags in its head: the whole browser, as the small one of the other tests finds nothing missing anywhere.
+  const site = createServer((q, r) => {
+    const file = files.get(`web${q.url}`), type = { png: 'image/png', ico: 'image/x-icon', webmanifest: 'application/manifest+json' }[q.url!.split('.').pop()!];
+    r.writeHead(file || q.url === '/' ? 200 : 404, { 'content-type': file ? type ?? 'text/plain' : 'text/html' });
+    r.end(file ?? `<!doctype html><title>A site</title>${files.get('web/head.html')}`);
+  });
+  await new Promise<void>((done) => { site.listen(0, 'localhost', done); });
+  const chrome = await playwright.chromium.launch({ channel: 'chromium' });
+  try {
+    const it = await chrome.newPage(), cdp = await it.context().newCDPSession(it);
+    await it.goto(`http://localhost:${(site.address() as AddressInfo).port}/`);
+    const { errors } = await cdp.send('Page.getAppManifest'), { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+    // One thing is left, and that is the test's: its window is a private one.
+    expect([errors, installabilityErrors.map((e) => e.errorId)]).toEqual([[], ['in-incognito']]);
+  } finally {
+    await chrome.close();
+    site.close();
+  }
 });
 
 test('app icon: an Android adaptive icon in layers, themed only for letters', async ({ page }) => {

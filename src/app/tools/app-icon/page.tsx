@@ -26,7 +26,7 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: 'What is in the ZIP?', a: 'favicon.ico (16, 32 and 48 px), icon-192 and icon-512 for the web manifest, apple-touch-icon, a site.webmanifest and the HTML link tags; the 1024 iOS App Store icon; the 512 Play Store icon and Android adaptive icon in layers, with plain launcher icons for each density; and macOS icons from 16 to 1024 on Apple\u2019s grid.' },
+  { q: 'What is in the ZIP?', a: 'favicon.ico (16, 32 and 48 px), icon-192, icon-512 and a maskable icon with their site.webmanifest, apple-touch-icon and the HTML link tags; the 512 Play Store icon and the Android adaptive icon in layers, with plain launcher icons for each density; the 1024 iOS App Store icon and macOS icons from 16 to 1024 on Apple\u2019s grid, each in a folder that Xcode takes as it is.' },
   { q: 'Can I paste my logo from Figma?', a: 'Yes. Right-click it in Figma, choose Copy/Paste as, then Copy as SVG, and press Cmd/Ctrl+V here. The code that an icon site copies for you works the same way.' },
   { q: 'Why is the iOS icon square?', a: 'iOS and the Play Store cut the rounded shape themselves. A square, edge to edge icon is what they ask for; the preview shows the shape people will see.' },
   { q: 'Can I use the gradient I made?', a: `Yes. The gradient you last made in the gradient generator (${GRADIENT_TOOL}) is first in the list of backgrounds.` },

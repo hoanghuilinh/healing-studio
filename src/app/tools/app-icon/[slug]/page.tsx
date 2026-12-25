@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import { Picture } from '@/components/picture';
 import { ICON_PAGES, iconImage, iconPageBySlug } from '@/data/icon-pages';
 import { PicturePage } from '@/components/picture-page';
-import { ADAPTIVE_FILES, filesFor } from '@/tools/app-icon/icon';
+import { filesFor, notesFor } from '@/tools/app-icon/icon';
 import { pageMetadata, shortTitle } from '@/lib/seo';
 import { SiteFooter, SiteHeader } from '@/components/site-header';
 
 const TOOL = '/tools/app-icon';
+/** Where the name of a file begins, after its folders: on a phone it stands below them, in one piece. */
+const nameAt = (path: string) => path.lastIndexOf('/') + 1;
 
 export function generateStaticParams() {
   return ICON_PAGES.map((p) => ({ slug: p.slug }));
@@ -43,7 +45,7 @@ async function IconContent({ params }: { params: Promise<{ slug: string }> }) {
   const files = [
     ...(p.platform === 'web' ? [{ path: 'web/favicon.ico', size: '16, 32 and 48' }] : []),
     ...filesFor([p.platform]).map((f) => ({ path: f.path, size: `${f.size}×${f.size}` })),
-    ...(p.platform === 'android' ? ADAPTIVE_FILES.map((path) => ({ path, size: 'XML' })) : []),
+    ...notesFor([p.platform], '').map((f) => ({ path: f.path, size: f.kind })),
   ];
   const faq = [...p.faq, { q: 'Is my logo uploaded?', a: 'No. The icons are drawn in your browser, and your logo never leaves your device.' }];
   return (
@@ -70,9 +72,8 @@ async function IconContent({ params }: { params: Promise<{ slug: string }> }) {
       <section className="mt-14">
         <h2 className="text-2xl font-semibold tracking-tight">Files you get</h2>
         <ul className="mt-4 flex max-w-xl flex-col divide-y divide-border text-[0.9375rem]">
-          {files.map((f) => <li key={f.path} className="flex justify-between gap-4 py-2.5"><span translate="no" className="min-w-0 font-mono text-sm break-all">{f.path}</span><span className="flex-none text-muted-foreground tabular-nums">{f.size}</span></li>)}
+          {files.map((f) => <li key={f.path} className="flex justify-between gap-4 py-2.5"><span translate="no" className="min-w-0 font-mono text-sm break-all">{f.path.slice(0, nameAt(f.path))}<span className="inline-block">{f.path.slice(nameAt(f.path))}</span></span><span className="flex-none text-muted-foreground tabular-nums">{f.size}</span></li>)}
         </ul>
-        {p.platform === 'web' && <p className="mt-3 text-[0.9375rem] text-muted-foreground">Also in the ZIP: site.webmanifest and an HTML file with the link tags.</p>}
       </section>
     </PicturePage>
   );
