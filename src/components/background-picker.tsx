@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { renderThumb } from '@/engine/renderer';
 import type { Background } from '@/lib/backgrounds';
@@ -8,6 +7,7 @@ import type { PatternBackground } from '@/lib/pattern-backgrounds';
 import { useStyleReady } from '@/state/style-ready';
 import { patternById, tileUrl, type PatternSettings } from '@/tools/pattern/pattern';
 import { chip, focusRing } from '@/lib/ui';
+import { Picture } from './picture';
 
 /**
  * The backgrounds a tool can sit its work on: the 34 gradient styles, the person's own gradient if any,
@@ -51,7 +51,7 @@ export function BackgroundPicker({ backgrounds, value, onPick, hasDraft, pattern
           <li key={b.id}>
             <button className={`flex w-full flex-col gap-1.5 rounded-xl text-left ${focusRing}`} aria-pressed={value === b.id} onClick={() => onPick(b.id)}>
               {b.thumb
-                ? <Image src={b.thumb} alt="" width={640} height={360} sizes="(min-width: 1024px) 140px, (min-width: 640px) 25vw, 45vw" loading={i < 4 ? 'eager' : 'lazy'} fetchPriority={i < 2 ? 'high' : 'auto'} className={`aspect-video w-full rounded-lg object-cover ${value === b.id ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />
+                ? <Picture src={b.thumb} width={640} height={360} sizes="(min-width: 1024px) 140px, (min-width: 640px) 25vw, 45vw" loading={i < 4 ? 'eager' : 'lazy'} fetchPriority={i < 2 ? 'high' : 'auto'} className={`aspect-video w-full rounded-lg object-cover ${value === b.id ? 'outline-2 outline-offset-2 outline-foreground' : ''}`} />
                 : <DraftThumb bg={b} on={value === b.id} />}
               <span className="truncate text-xs">{b.name}</span>
             </button>

@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
+import { Link } from './link';
 import { SiteFooter } from './site-header';
 import { examplesOf } from '@/data/examples';
 import { toolBySlug, type ToolSlug } from '@/data/tools';

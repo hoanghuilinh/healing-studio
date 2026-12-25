@@ -1,6 +1,6 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import type { ToolCard } from '@/data/tools';
+import { Link } from './link';
+import { ACROSS, Picture } from './picture';
 
 const card = 'group flex flex-col overflow-hidden rounded-2xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring';
 
@@ -11,7 +11,7 @@ export function ToolCards({ tools, priority = false, note }: { tools: ToolCard[]
       {tools.map((t, i) => {
         const body = (
           <>
-            <Image src={t.image} alt="" width={1600} height={900} priority={priority && i === 0} sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+            <Picture src={t.image} width={1600} height={900} first={priority && i === 0} sizes={`(min-width: 1280px) 400px, (min-width: 768px) 48vw, ${ACROSS}`}
               className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
             <span className="flex flex-col gap-1 p-5">
               <span className="text-xl font-semibold tracking-tight">{t.name}</span>

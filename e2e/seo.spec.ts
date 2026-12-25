@@ -46,9 +46,8 @@ test('How to make it: four steps true to each style, and every example picture e
       expect(steps[2], slug).toContain('Finish: Soften');
       expect(steps[3], slug).toContain('16-bit');
     }
-    // Example pictures go through next/image; ask for each original file.
-    const files = await page.locator('main img').evaluateAll((imgs) => imgs.map((i) => decodeURIComponent((i as HTMLImageElement).currentSrc || (i as HTMLImageElement).src)));
-    const examples = [...new Set(files.flatMap((u) => u.match(new RegExp(`/gradients/${slug}[a-z0-9-]*\\.webp`)) ?? []))];
+    const files = await page.locator('main img').evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src') ?? ''));
+    const examples = [...new Set(files.filter((f) => new RegExp(`^/gradients/${slug}[a-z0-9-]*\\.webp$`).test(f)))];
     expect(examples.length, slug).toBe(4);
     for (const e of examples) expect((await request.get(e)).status(), e).toBe(200);
   }

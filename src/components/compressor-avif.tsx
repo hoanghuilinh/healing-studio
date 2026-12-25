@@ -1,7 +1,7 @@
 // The page that makes JPG files out of AVIF files. Its words are in src/data/compressor-pages.ts.
-import Link from 'next/link';
 import { Sides } from '@/components/sides';
 import { Bar, Close, Edge, file, Media, Note, type Own, Photo, size, Tag, Thumb, Unknown } from './compressor-pieces';
+import { Link } from './link';
 import { Case, Cases } from './page-code';
 import { link, Out, Part, Table } from './page-parts';
 

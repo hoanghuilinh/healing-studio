@@ -676,6 +676,13 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Tốc độ
 
+**Đứng được trong ngày ra mắt với gói Vercel miễn phí** (25/12): gói này cho mỗi tháng 5.000 ảnh qua bộ xử lý ảnh (https://vercel.com/docs/image-optimization/limits-and-pricing), một triệu lượt yêu cầu và một triệu lần chạy hàm (https://vercel.com/docs/plans/hobby), tính chung mọi dự án của tài khoản. 374 ảnh của trang đi qua `next/image`, mỗi ảnh vài bề rộng và vài loại trình duyệt, nên một tháng đông khách là hết: sau đó ảnh mới trả lời 402 và **để trống**. Quá các mức còn lại thì Vercel có thể tạm dừng cả tài khoản.
+- Ảnh: mỗi ảnh có sẵn hai file, bản gốc và một bản nửa bề rộng `*.half.webp` (`npm run images` ghi cả hai), đi qua `Picture` (`src/components/picture.tsx`). Bản gốc ghi lại nhẹ nhất mà SSIMULACRA2 còn từ 82 (12,3 còn 9,5 MB), trừ 13 ảnh gradient mà Image palette và Image effects mở làm mẫu (bảng màu in trên trang tính từ đúng file đó); bản nửa từ 78, riêng gradient giữ chất lượng 85 vì màu tối và mềm lộ ô vuông mà điểm số không thấy. `images.unoptimized` đóng luôn địa chỉ `/_next/image`, để không ai xin ảnh bằng tài khoản của mình.
+- `sizes` ghi theo số đo thật: Chrome lấy file nhỏ nhất đủ số điểm của màn hình, nên nói rộng hơn thật vài điểm ảnh là nó lấy bản lớn. Ảnh 1600 chiếm hết bề ngang điện thoại thì ghi 55vw (`ACROSS`): bản 800 đã có hơn hai điểm cho mỗi điểm của bố cục.
+- Link: Next tải trước mọi trang có link đang hiện trên màn hình, khoảng một phần ba số yêu cầu là cho trang không ai mở. `Link` (`src/components/link.tsx`) chỉ tải trước khi con trỏ, ngón tay hoặc phím Tab tới link.
+- Trình duyệt giữ ảnh một ngày (`Cache-Control` trong `next.config.ts`); trước đây trang nào cũng hỏi lại từng ảnh.
+- Lần đầu vào trang, số yêu cầu và KB: trang chủ 55 còn 40 (762 còn 646 KB), `/gradients` 62 còn 46 (517 thành 572 KB, ảnh mịn hơn), một trang gradient 43 còn 28, trang mã QR 52 còn 15 (624 còn 301 KB), một công cụ 40 còn 21 (497 còn 351 KB). `e2e/requests.spec.ts` canh cả ba việc; ESLint không cho nhập thẳng `next/image` và `next/link`.
+
 **Phần làm file chỉ tới khi bấm nút** (23/12): thêm PDF làm các trang mã QR lên 65,1 KB (mức là 65), trang vector 68,2. `make-file.ts` cùng tên file và cách lưu giờ tải một lần ở cú bấm đầu tiên (`import('./make-file')`), mọi trang nhẹ đi 1,4 KB. Trang vector kéo theo cả bộ đọc 17 KB chỉ vì hai hàm nhỏ của nó: phần dùng trong worker tách sang `trace.ts`, trang còn 49,8 KB.
 
 **Trang chữ nhẹ đi 14 KB** (23/12): `TemplatePage` nhập `next/image`, nên trang không có ảnh nào cũng tải mã của nó. Nay phần ảnh ở `src/components/picture-page.tsx` (`PicturePage`), chỉ mười loại trang có ảnh dùng. Trang CSS gradient từ 49 còn 34 KB, Waves and blobs từ 59 còn 43 KB, trang chỉ có chữ thì không thêm gì.

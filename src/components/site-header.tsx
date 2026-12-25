@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { REPORT_URL } from '@/lib/site';
+import { Link } from './link';
 
 const link = 'inline-flex h-8 items-center rounded-full px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 const tab = (on: boolean) => `${link} ${on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'} max-sm:flex-1 max-sm:justify-center`;

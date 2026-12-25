@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Link } from '@/components/link';
 import { Breadcrumb, Facts, Questions } from '@/components/page-parts';
+import { ACROSS, Picture } from '@/components/picture';
 import { paletteName } from '@/data/style-examples';
 import { STYLE_PAGES, howToSteps, pageBySlug, styleWord } from '@/data/style-pages';
 import { appFacts, faqFacts, pageMetadata, shortTitle, wayFacts } from '@/lib/seo';
@@ -65,15 +65,15 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
             <div className="mt-2 flex flex-wrap gap-3">
               <a href={studio(s.id, p.heroPalette)} className={cta}>Open {s.name} in the Studio</a>
             </div>
-            {PLAIN_CSS.has(s.id) && <p className="text-sm text-muted-foreground">Only need the code? <Link href="/tools/css-gradient" prefetch={false} className="rounded-sm text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">CSS gradient</Link> writes it for backgrounds, text, borders and photos.</p>}
+            {PLAIN_CSS.has(s.id) && <p className="text-sm text-muted-foreground">Only need the code? <Link href="/tools/css-gradient" className="rounded-sm text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">CSS gradient</Link> writes it for backgrounds, text, borders and photos.</p>}
           </div>
-          <Image
+          <Picture
             src={`/gradients/${p.slug}.webp`}
             alt={`${s.name} gradient in the ${paletteName(p.heroPalette)} palette`}
             width={1600}
             height={900}
-            priority
-            sizes="(min-width: 1024px) 560px, 100vw"
+            first
+            sizes={`(min-width: 1024px) 600px, ${ACROSS}`}
             className="h-auto w-full rounded-2xl shadow-[0_0_0_1px_var(--border)]"
           />
         </div>
@@ -85,7 +85,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
             {p.variants.map((v) => (
               <li key={v.key}>
                 <a href={studio(s.id, v.palette, v.soften)} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                  <Image src={`/gradients/${p.slug}-${v.key}.webp`} alt="" width={640} height={360} sizes="(min-width: 640px) 320px, 100vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)] transition-transform group-hover:scale-[1.02] motion-reduce:transition-none" />
+                  <Picture src={`/gradients/${p.slug}-${v.key}.webp`} width={640} height={360} sizes="(min-width: 640px) 320px, 100vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)] transition-transform group-hover:scale-[1.02] motion-reduce:transition-none" />
                   <span className="text-sm font-medium">{s.name} in {paletteName(v.palette)}{v.soften ? ', softened' : ''}</span>
                 </a>
               </li>
@@ -112,7 +112,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
             {related.map((o) => (
               <li key={o.slug}>
                 <Link href={`/gradients/${o.slug}`} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                  <Image src={`/gradients/${o.slug}.webp`} alt="" width={1600} height={900} sizes="(min-width: 640px) 240px, 50vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)]" />
+                  <Picture src={`/gradients/${o.slug}.webp`} width={1600} height={900} sizes="(min-width: 640px) 240px, 50vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)]" />
                   <span className="text-sm font-medium">{o.style.name}</span>
                 </Link>
               </li>

@@ -1,6 +1,5 @@
 // The pages under /tools/image-compressor/<slug>. The pictures in public/compress were made by the tool itself, and by the programs that
 // it is compared with; the numbers were measured (docs/nhat-ky.md says how).
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { KINDS } from '@/components/compressor-kinds';
 import { Bar, CLEAR, Close, Edge, file, Media, n, Named, Note, type Own, Photo, size, Tag, Tells, Thumb, Whole } from '@/components/compressor-pieces';
@@ -18,6 +17,7 @@ import { ImgTag, SrcSet } from '@/tools/image-compressor/img-tag';
 import { Screens } from '@/tools/image-compressor/screens';
 import { Sides } from '@/components/sides';
 import { loadsOf, needOf, pickOf, waysFor, widthsFor } from '@/tools/image-compressor/widths';
+import { Link } from './link';
 
 const TOOL = '/tools/image-compressor';
 const ogOf = (p: PageCopy) => `/og/image-compressor-${p.slug}.jpg`;

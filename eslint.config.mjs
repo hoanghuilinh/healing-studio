@@ -5,13 +5,17 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Thumbnails are data URLs drawn by our own WebGL renderer in the browser, and
-  // tools show files of the person that never leave it: next/image has nothing to
-  // optimise there.
+  // Pictures of the site and links inside it go through two components of our own, which say why. Thumbnails are
+  // drawn in the browser and tools show files of the person that never leave it: those are plain <img>.
   {
-    files: ["src/components/**", "src/tools/**"],
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/components/link.tsx"],
     rules: {
       "@next/next/no-img-element": "off",
+      "no-restricted-imports": ["error", { paths: [
+        { name: "next/image", message: "Use Picture from src/components/picture.tsx." },
+        { name: "next/link", message: "Use Link from src/components/link.tsx." },
+      ] }],
     },
   },
   // Words people read have one spelling, that of CSS and Tailwind: color, gray, center. Names in the code

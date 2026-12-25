@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { Picture } from '@/components/picture';
 import { PATTERN_PAGES, patternImage, patternPageBySlug } from '@/data/pattern-pages';
 import { Code } from '@/components/page-code';
 import { PicturePage } from '@/components/picture-page';
@@ -71,7 +71,7 @@ async function PatternContent({ params }: { params: Promise<{ slug: string }> })
             <li key={a + b}>
               {/* A plain link: the tool starts in the browser and reads the address then. */}
               <a href={`${TOOL}?template=${p.slug}&look=${i + 1}`} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                <Image src={patternImage(p.slug, i + 1).src} alt="" width={640} height={480} sizes="(min-width: 640px) 320px, 100vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)]" />
+                <Picture {...patternImage(p.slug, i + 1)} sizes="(min-width: 640px) 320px, 100vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)]" />
                 <span className="text-sm font-medium underline-offset-2 group-hover:underline">{a} on {b}</span>
               </a>
             </li>

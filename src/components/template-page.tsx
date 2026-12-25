@@ -1,8 +1,8 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ALSO } from '@/data/also';
 import { appFacts, faqFacts, shortTitle, wayFacts, type Question } from '@/lib/seo';
 import { focusRing } from '@/lib/ui';
+import { Link } from './link';
 import { Breadcrumb, Facts, Questions } from './page-parts';
 
 export interface TemplatePageProps {

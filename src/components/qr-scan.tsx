@@ -1,5 +1,4 @@
 // The page under /tools/qr-code that reads codes: the picture it begins with, and what it says besides its words (src/data/qr-pages.ts).
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Out, Part, Table, V, link, ring } from '@/components/page-parts';
 import { Print, Tips, flat, page as to } from '@/components/qr-parts';
@@ -12,6 +11,7 @@ import { siteNotes } from '@/tools/qr-code/link-notes';
 import { meaningOf } from '@/tools/qr-code/meaning';
 import type { Shown } from '@/tools/qr-code/scanner';
 import type { Settings } from '@/tools/qr-code/settings';
+import { Link } from './link';
 
 /** A link that only looks like one of a city. */
 const LINK = 'https://parking.city.gov.m7x.example/pay', TRICK: Settings = { ...flat(STARTS['menu-qr-code']), words: { link: LINK }, ink: '#1D3FD8', ground: '#FFFFFF', sign: 'none', card: { size: 'label', paint: 'ink', title: 'Pay here', text: '', plain: false } };

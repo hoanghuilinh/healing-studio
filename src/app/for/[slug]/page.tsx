@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Link } from '@/components/link';
 import { COLLECTIONS, collectionBySlug } from '@/data/collections';
 import { examplesOf } from '@/data/examples';
 import { toolBySlug } from '@/data/tools';
