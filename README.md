@@ -1,5 +1,7 @@
 # Healing Studio
 
+![Healing Studio: free design tools in your browser](public/og.jpg)
+
 Free, open-source design tools that run in your browser. Make gradients, patterns and wallpapers, frame screenshots and mockups, build icons, QR codes, color and type scales and the small parts of an interface, and turn designs and logos into short videos. No sign-up, no paywall, and your files never leave your device.
 
 **Live:** https://healingstudio.vercel.app
@@ -107,7 +109,7 @@ On Vercel, visits are counted with Web Analytics: no cookies, and without the pa
 
 ## Contributing
 
-Issues and pull requests are welcome. Please run `npm run check` and `npm run test:e2e` before opening a pull request.
+Ideas, bug reports and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) says how to set up, what to run before a pull request, and what the project holds to.
 
 ## Credits
 

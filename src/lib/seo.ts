@@ -4,6 +4,14 @@ import { siteUrl } from './site';
 
 const SITE = 'Healing Studio';
 
+export const HOME_TITLE = `${SITE}: free design tools in your browser`, SITE_WORDS = 'Free design tools in your browser: gradients, screenshots, mockups, app icons, palettes, shadows, loaders and more. No sign-up. Your files stay on your device.';
+
+/** The card of the whole site: for the home page, and for whatever has none of its own. */
+export const SITE_CARD = {
+  type: 'website', siteName: SITE, title: HOME_TITLE, description: SITE_WORDS,
+  images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Healing Studio over a gradient' }],
+} satisfies Metadata['openGraph'];
+
 /** A search result shows about this much of a title and of a description, and cuts the rest. */
 export const TITLE_MOST = 60, DESCRIPTION_MOST = 160;
 

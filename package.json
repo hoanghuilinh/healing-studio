@@ -23,7 +23,7 @@
     "fix-webm-duration": "^1.0.6",
     "gifenc": "^1.0.3",
     "mediabunny": "^1.66.8",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sonner": "^2.0.8",
@@ -32,15 +32,15 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.63.0",
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.3",
     "jsqr": "^1.4.0",
     "shadcn": "^4.24.1",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "^5"
   },
   "overrides": {

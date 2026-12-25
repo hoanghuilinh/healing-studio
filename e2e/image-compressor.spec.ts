@@ -9,6 +9,7 @@ import { htmlOf, loadsOf, needOf, pickOf, readWidths, waysFor, widthsFor } from 
 import { axe } from './axe';
 import { between, bring, canvas, chips, type Given, give, hidden, list, MIME, open, pictures, ready, save, says, starts, TOLD, told } from './compressor';
 import { pageErrors } from './errors';
+import { BRIGHT, CAT } from './heif-file';
 import { shareSheet, shared } from './share-sheet';
 import { far, shot } from './shot';
 import { unzip } from './unzip';
@@ -197,6 +198,27 @@ test('the longest side: smaller pictures stay as they are', async ({ page }) => 
   await page.keyboard.press('Enter');
   await ready(page);
   await expect(canvas(page)).toContainText('400×300');
+});
+
+test('an AVIF, which no browser writes: it stays as long as it may, then a photo is a JPG and a drawing a PNG', async ({ page }) => {
+  // The lamps are squares of even colors.
+  const cat: Given = { name: 'cat.avif', mimeType: 'image/avif', buffer: CAT }, lamps: Given = { name: 'lamps.avif', mimeType: 'image/avif', buffer: BRIGHT.buffer };
+  await open(page);
+  await bring(page, [cat]);
+  expect((await save(page)).name).toBe('cat.avif');
+  for (const [set, name, most] of [[{ side: 96 }, 'cat.jpg', 2500], [{ how: 'size', most: 10 }, 'cat.avif', CAT.length], [{ how: 'exact', side: 96 }, 'cat.png', 40_000]] as const) {
+    await open(page, set);
+    await bring(page, [cat]);
+    const made = await save(page);
+    expect([made.name, made.data.length <= most], JSON.stringify(set)).toEqual([name, true]);
+  }
+  await open(page, { side: 100 });
+  await bring(page, [lamps]);
+  expect((await save(page)).name).toBe('lamps.png');
+  // Files that belong together are of one kind, also the one that is as wide as the picture.
+  await open(page, { widths: [72, 144], shown: 72 });
+  await bring(page, [cat]);
+  expect([...unzip((await save(page)).data).keys()].sort()).toEqual(['cat-144.jpg', 'cat-72.jpg', 'pictures.html']);
 });
 
 test('several widths at once: each file as wide as it says, one kind for all of a picture, and the HTML in the tool and in the ZIP', async ({ page }) => {

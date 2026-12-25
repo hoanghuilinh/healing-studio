@@ -41,6 +41,24 @@ for (const tool of TOOLS) {
   });
 }
 
+for (const [tool, group, names] of [['css-gradient', 'Shape', ['Radial', 'Conic']], ['mockup', 'Device color', ['Silver', 'White']], ['qr-code', 'Corner marks', ['Square', 'Round']], ['screenshot', 'Frame', ['None', 'Phone']]] as const) {
+  test(`undo: ${tool}, two buttons pressed one right after the other are two steps`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`/tools/${tool}`);
+    const undo = page.getByRole('banner').getByRole('button', { name: /^Undo/ }), chips = page.getByRole('main').getByRole('group', { name: group, exact: true }).getByRole('button');
+    const pressed = () => chips.evaluateAll((all) => all.filter((b) => b.ariaPressed === 'true').map((b) => b.ariaLabel ?? b.textContent)[0]);
+    await chips.first().waitFor();
+    const start = await pressed();
+    await chips.evaluateAll(async (all, names) => { for (const name of names) { (all.find((b) => (b.ariaLabel ?? b.textContent) === name) as HTMLElement).click(); await new Promise((r) => setTimeout(r, 60)); } }, names);
+    await expect.poll(pressed).toBe(names[1]);
+    await undo.click();
+    await expect.poll(pressed).toBe(names[0]);
+    await undo.click();
+    await expect.poll(pressed).toBe(start);
+    await expect(undo).toBeDisabled();
+  });
+}
+
 for (const tool of ['color-converter', 'color-scale', 'contrast-checker', 'css-gradient', 'easing', 'glass', 'image-compressor', 'loader', 'pattern', 'qr-code', 'shadow', 'shape', 'shimmer', 'type-scale', 'ui-sounds']) {
   test(`share link: ${tool} opens as it was sent; a broken link does no harm`, async ({ page, browser, browserName }) => {
     test.skip(browserName !== 'chromium', 'Reading the clipboard is for Chromium only');
