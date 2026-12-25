@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { pageErrors } from './errors';
+import { settled } from './settled';
 
 const whole = {
   style: 'waves', colours: [{ hex: '#112233', x: 0.2, y: 0.2, stop: 0 }, { hex: '#AABBCC', x: 0.8, y: 0.8, stop: 1 }],
@@ -12,12 +13,14 @@ test('gradient: a design with a broken part opens with the rest of it, from the 
   const errors = pageErrors(page);
   for (const part of broken) {
     const design = JSON.stringify({ ...whole, ...part });
+    await settled(page);
     await page.goto('/gradients');
     await page.evaluate((d) => localStorage.setItem('gs-draft-v1', d), design);
     await page.goto('/tools/gradient');
     await expect(page.getByRole('button', { name: /^Saved/ }).first(), design).toBeVisible();
     expect(await page.evaluate(colours), design).toEqual(['#112233', '#AABBCC']);
     await page.evaluate(() => localStorage.clear());
+    await settled(page);
     await page.goto('/gradients');
     await page.goto(`/tools/gradient#d=${Buffer.from(design).toString('base64url')}`);
     await expect.poll(() => page.evaluate(colours), { message: design }).toEqual(['#112233', '#AABBCC']);
