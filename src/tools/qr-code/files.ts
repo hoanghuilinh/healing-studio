@@ -49,8 +49,9 @@ const LARGEST = 1200;
 export async function insideOf(own: LoadedImage): Promise<Own> {
   const ratio = own.width / own.height;
   if (own.svg) {
-    const svg = new DOMParser().parseFromString(own.svg, 'image/svg+xml').documentElement;
+    const svg = new DOMParser().parseFromString(own.svg, 'image/svg+xml').documentElement as unknown as SVGSVGElement;
     if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', `0 0 ${own.width} ${own.height}`);
+    (await import('./nested')).nested(svg);
     return { ratio, tag: ({ x, y, w, h }) => { Object.entries({ x, y, width: w, height: h }).forEach(([k, v]) => svg.setAttribute(k, short(v))); return new XMLSerializer().serializeToString(svg); } };
   }
   const k = Math.min(1, LARGEST / Math.max(own.width, own.height)), c = newCanvas(Math.max(1, Math.round(own.width * k)), Math.max(1, Math.round(own.height * k))) as HTMLCanvasElement;

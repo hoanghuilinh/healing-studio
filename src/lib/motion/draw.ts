@@ -2,7 +2,7 @@
 // preview, the video export and the GIF export all show exactly the same frames.
 import { drawBlurred } from '@/lib/blur';
 import { drawPicture } from '@/lib/draw-picture';
-import { drawFramed, drawHeading, type Art, type Shot } from '@/tools/screenshot/compose';
+import { SCREEN, drawFramed, drawHeading, isPage, type Art, type Shot } from '@/tools/screenshot/compose';
 import { between, clamp01, easeInOutCubic, easeInOutSine, easeOutCubic, spring } from './easing';
 import { TRANSITION_SECONDS, pictureOf, sceneAt, type Motion, type Scene } from './model';
 
@@ -74,6 +74,8 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, m: Motio
   }
   const boxW = W - 2 * pad;
   const cx = W / 2, cy = top + boxH / 2;
+  // Of a whole page the frame shows the first screen, where a scroll begins.
+  const first = sc.frame !== 'none' && isPage(img) ? { aspect: SCREEN[sc.frame], y: 0 } : undefined;
 
   ctx.save();
   switch (sc.template) {
@@ -83,7 +85,7 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, m: Motio
       ctx.translate(cx, cy + (1 - e) * H * 0.12);
       ctx.scale(0.94 + 0.06 * e, 0.94 + 0.06 * e);
       ctx.translate(-cx, -cy);
-      drawFramed(ctx, img, pad, top, boxW, boxH, S, shot);
+      drawFramed(ctx, img, pad, top, boxW, boxH, S, shot, first);
       break;
     }
     case 'kenburns': {
@@ -92,14 +94,13 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, m: Motio
       ctx.translate(cx + (e - 0.5) * W * 0.03, cy);
       ctx.scale(1 + 0.12 * e, 1 + 0.12 * e);
       ctx.translate(-cx, -cy);
-      drawFramed(ctx, img, pad, top, boxW, boxH, S, shot);
+      drawFramed(ctx, img, pad, top, boxW, boxH, S, shot, first);
       break;
     }
     case 'scroll': {
       // The frame keeps a screen's shape; the picture scrolls from top to bottom inside it.
-      const aspect = sc.frame === 'phone' ? 9 / 19.5 : 16 / 10;
       ctx.globalAlpha = easeOutCubic(between(p, 0, 0.15));
-      drawFramed(ctx, img, pad, top, boxW, boxH, S, shot, { aspect, y: easeInOutCubic(between(p, 0.15, 0.9)) });
+      drawFramed(ctx, img, pad, top, boxW, boxH, S, shot, { aspect: SCREEN[sc.frame], y: easeInOutCubic(between(p, 0.15, 0.9)) });
       break;
     }
     case 'tilt': {
@@ -112,7 +113,7 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, m: Motio
       ctx.transform(1, 0, -0.25 * k, 1, 0, 0);
       ctx.scale(1 - 0.12 * k, 1 - 0.2 * k);
       ctx.translate(-cx, -cy);
-      drawFramed(ctx, img, pad, top, boxW, boxH, S, shot);
+      drawFramed(ctx, img, pad, top, boxW, boxH, S, shot, first);
       break;
     }
   }

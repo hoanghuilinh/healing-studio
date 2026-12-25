@@ -35,6 +35,8 @@ export const LATEST: Release = {
     { tag: 'improved', about: 'image-compressor', text: 'An AVIF for HDR screens becomes an ordinary picture in the right light, also in Firefox, which shows it nearly black. And a .jfif, as Windows likes to call a JPG, is a .jpg from then on.' },
     { tag: 'improved', about: 'image-compressor', text: 'An AVIF photo with fewer pixels, or up to a number of KB, comes out as a small JPG and no longer as a large PNG.' },
     { tag: 'improved', about: 'image-compressor', text: 'Red and blue words stay sharp in a JPG. Where nobody would see it, the colors take less room than before. PNG files are up to 3% smaller, with the same pixels.' },
+    { tag: 'improved', text: 'A screenshot of a whole page is no thin strip any more. In Screenshot studio its frame shows one screen: scroll down to the part you want, or show all of it. In Showcase video the frame shows the top, and the Scroll motion goes on from there.' },
+    { tag: 'improved', text: 'An SVG looks as it did in the program that made it: its colors, its letters and its own fonts, also from CorelDRAW and older versions of Illustrator, and on a dark device too. A QR code saved as SVG keeps its colors, whatever the logo in it brings along.' },
     { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
     { tag: 'improved', text: 'The kind of file you pick is there the next time you come: Tailwind stays Tailwind, and JPG stays JPG. App icon keeps the name of your app and the platforms you ticked.' },
     { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },

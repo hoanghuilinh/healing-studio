@@ -24,6 +24,7 @@ const STEPS = [
 
 const FAQ = [
   { q: 'What can I make with it?', a: 'Launch videos, product walkthroughs, portfolio reels and short clips of new features: anything that starts as screenshots or designs.' },
+  { q: 'Can I show a whole page?', a: 'Yes. Add a screenshot of all of it and pick the Scroll motion: the page scrolls from its top to its end inside the frame. In the other motions the frame shows its first screen.' },
   { q: 'Which formats can I export?', a: 'MP4 (H.264 where your browser has it) and WebM at 30 fps, drawn frame by frame so no frame is ever dropped, or a looping GIF at 15 fps for README files, docs and email.' },
   { q: 'How long does exporting take?', a: 'Usually less than the length of the video. Browsers without WebCodecs record in real time instead, which takes as long as the video.' },
   { q: 'Are my pictures uploaded?', a: 'No. Everything is drawn in your browser and your pictures never leave your device. Only the scene settings are kept, on this device.' },

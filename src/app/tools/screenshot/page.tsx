@@ -28,6 +28,7 @@ const STEPS = [
 
 const FAQ = [
   { q: 'Is my screenshot uploaded anywhere?', a: 'No. The picture is read and drawn in your browser and never leaves your device. Nothing is stored after you close the page, apart from your settings.' },
+  { q: 'Does it work with a screenshot of a whole page?', a: 'Yes. The frame shows one screen of it, like a browser or a phone would: scroll down to the part you want, or switch to the whole page.' },
   { q: 'Can I make a share card or banner?', a: 'Yes. Switch to Social image, add your logo (SVG, PNG or JPG), a title and a line under it. Sizes include the 1200×630 share card, the X header, the LinkedIn cover and the YouTube banner.' },
   { q: 'Which sizes can I export?', a: 'Dribbble 1600×1200, X post 1600×900, LinkedIn post 1200×627, Product Hunt 1270×760, square 1080×1080 and story 1080×1920 for screenshots; share card, X header, LinkedIn cover, YouTube banner and square for social images.' },
   { q: 'Is there a watermark?', a: 'No. You can add a small "Made with Healing Studio" label if you like, but it is off unless you choose it.' },

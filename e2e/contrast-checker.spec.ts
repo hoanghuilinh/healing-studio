@@ -222,6 +222,19 @@ test('on a picture: the weakest layer that is enough, in the CSS and in the file
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('white');
 });
 
+test('on a picture: a drawing for a billboard is made as large as the browser can', async ({ page }) => {
+  await page.goto('/tools/contrast-checker#picture');
+  await page.locator('input[type=file]').setInputFiles({ name: 'billboard.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="40000" height="20000" viewBox="0 0 1000 500"><path fill="#00f" d="M0 0h1000v500H0z"/></svg>') });
+  await expect(page.getByText('billboard, 40000×20000.')).toBeVisible();
+  await page.getByRole('button', { name: 'None', exact: true }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
+  const made = await page.evaluate(async (b64) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${b64}`)).blob());
+    return [image.width, image.height];
+  }, (await readFile(await file.path())).toString('base64'));
+  expect(made).toEqual([6000, 3000]);
+});
+
 test('other tools open their colors in it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/tools/color-scale');

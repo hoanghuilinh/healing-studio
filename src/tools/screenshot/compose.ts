@@ -31,6 +31,10 @@ export interface Shot {
   badge: boolean;
   /** Screenshot mode: the title and line above the screenshot. Missing in settings saved before it existed. */
   heading?: boolean;
+  /** Of a picture longer than a screen: all of it, or one screen. Missing: one screen of a whole page (`isPage`). */
+  show?: 'whole' | 'screen';
+  /** How far down that screen is, 0 (the top of the page) to 100. */
+  down?: number;
 }
 
 export interface Size { id: string; label: string; w: number; h: number }
@@ -65,12 +69,25 @@ export function defaultShot(): Shot {
 const MODES: Mode[] = ['screenshot', 'social'];
 const FRAMES: Frame[] = ['none', 'browser', 'phone'];
 
-/** The frame for a picture that was just added: the screen of a phone goes into a phone, a wide picture out of one. */
-export function frameFor(frame: Frame, { width, height }: { width: number; height: number }): Frame {
+interface Sides { width: number; height: number }
+/** The screens of some phones that fold are 2.7 times as high as they are wide. */
+const TALLEST = 2.7;
+/** Whether a picture is no screen, but a whole page from top to bottom: all of it in a frame would be a thin strip. */
+export const isPage = ({ width, height }: Sides) => height / width > TALLEST;
+/** One screen of a page: how wide it is for its height. */
+export const SCREEN: Record<Frame, number> = { none: 1.6, browser: 1.6, phone: 9 / 19.5 };
+/** Pages of a phone are narrower than those of a computer, but for its largest ones. */
+const ofPhone = (width: number) => width < 1280 || [1284, 1290, 1320].includes(width);
+/** The frame for a picture that was just added: what a phone shows goes into a phone, a wide picture out of one. */
+export function frameFor(frame: Frame, { width, height }: Sides): Frame {
   const tall = height / width;
-  if (frame === 'browser' && tall > 1.6 && tall < 2.4) return 'phone';
+  if (frame === 'browser' && tall > 1.7 && (tall < 2.4 || ofPhone(width))) return 'phone';
   return frame === 'phone' && tall < 1.2 ? 'browser' : frame;
 }
+/** Whether a picture is so much longer than a screen that one can choose. */
+export const isLong = (frame: Frame, img: Sides) => isPage(img) || (frame !== 'phone' && img.height / img.width > 1.2);
+/** How much of a picture is shown: what was chosen, or else what suits it. */
+export const shownOf = (s: Pick<Shot, 'show'>, img: Sides) => s.show ?? (isPage(img) ? 'screen' : 'whole');
 const INKS: Ink[] = ['light', 'dark'];
 const pct = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 100;
 const text = (v: unknown) => typeof v === 'string' && v.length <= 200;
@@ -81,7 +98,8 @@ export function isShot(v: unknown): v is Shot {
   return !!s && typeof s === 'object' && MODES.includes(s.mode) && typeof s.size === 'string' && typeof s.bg === 'string'
     && pct(s.padding) && pct(s.radius) && pct(s.shadow) && FRAMES.includes(s.frame) && INKS.includes(s.chrome)
     && text(s.title) && text(s.subtitle) && (s.align === 'left' || s.align === 'center') && INKS.includes(s.ink) && typeof s.badge === 'boolean'
-    && (s.heading === undefined || typeof s.heading === 'boolean');
+    && (s.heading === undefined || typeof s.heading === 'boolean')
+    && (s.show === undefined || s.show === 'whole' || s.show === 'screen') && (s.down === undefined || pct(s.down));
 }
 
 export interface Art {
@@ -181,7 +199,7 @@ function drawScreenshot(ctx: CanvasRenderingContext2D, W: number, H: number, S: 
     return (y + f.fh / 2) / H;
   }
 
-  drawFramed(ctx, img, pad, top, boxW, boxH, S, s);
+  drawFramed(ctx, img, pad, top, boxW, boxH, S, s, isLong(s.frame, img) && shownOf(s, img) === 'screen' ? { aspect: SCREEN[s.frame], y: (s.down ?? 0) / 100 } : undefined);
 }
 
 export interface FrameStyle { frame: Frame; chrome: Ink; radius: number; shadow: number }
