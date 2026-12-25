@@ -117,6 +117,7 @@ export interface Draft {
   undo: () => void;
   redo: () => void;
   forget: () => void;
+  apart: () => void;
   canUndo: boolean;
   canRedo: boolean;
   key: string;

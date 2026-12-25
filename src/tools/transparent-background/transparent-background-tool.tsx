@@ -102,6 +102,7 @@ export function TransparentBackgroundTool() {
     const { near = 0 } = spot, inside = (b: Pick<Frame, 'x' | 'y' | 'width' | 'height'> | null) => !!b && spot.x > b.x - near && spot.x < b.x + b.width + near && spot.y > b.y - near && spot.y < b.y + b.height + near;
     // Around the logo there is nothing to bring back.
     if (!spot.away && kind === 'logo' && !inside(found.box) && !found.areas.some((a) => inside({ ...a, x: a.left, y: a.top }))) return;
+    hist.apart();
     change((m) => ({ spots: [...m.spots, { ...spot, x: (used.left + spot.x * used.width) / source.width, y: (used.top + spot.y * used.height) / source.height }].slice(-500) }));
     say(spot.away ? 'Taken out' : 'Brought back');
   };

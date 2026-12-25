@@ -120,6 +120,18 @@ test('transparent background: a press takes a part out and brings it back, by mo
   await expect(page.getByRole('button', { name: 'Fit' })).toBeDisabled();
 });
 
+test('transparent background: parts that are pressed one right after the other come back one by one', async ({ page }) => {
+  await open(page);
+  await bring(page, await drawn(page, 'two.png', 400, 200, "g.fillStyle='#C81E3C';g.fillRect(20,20,170,160);g.fillStyle='#143CC8';g.fillRect(210,20,170,160)"));
+  const { x, y, width, height } = (await page.locator(stage).boundingBox())!, undo = page.getByRole('banner').getByRole('button', { name: /^Undo/ });
+  for (const side of [-60, 60]) await page.mouse.click(x + width / 2 + side, y + height / 2);
+  await undo.click();
+  await expect(page.getByText('A PNG of 170×160 pixels.')).toBeVisible();
+  await undo.click();
+  await expect(page.getByText('A PNG of 360×160 pixels.')).toBeVisible();
+  await expect(undo).toBeDisabled();
+});
+
 test('transparent background: only a part of the picture is used', async ({ page }) => {
   await open(page);
   await bring(page, await drawn(page, 'two.png', 400, 200, "g.fillStyle='#C81E3C';g.fillRect(40,60,80,80);g.fillStyle='#143CC8';g.fillRect(260,50,100,100)"));

@@ -14,6 +14,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 - *Nhanh:* bản xem trước cỡ nhỏ ra trong 0,3 đến 0,5 giây, bản đủ cỡ tính tiếp trong worker rồi thay vào. Logo 5000 × 2543: 2,8 giây. `writePng` có thêm cách ghi vội (`hurry`): to hơn khoảng 2%, nhanh gấp ba.
 - *Đi tiếp:* sang Favicon and app icon, QR codes, Logo grid, Screenshot studio qua `handOffImage`; hai công cụ đầu giờ nhận ảnh bằng `useHanded` (`src/state/handed.ts`).
 - *Bài học:* thử thuật toán với ảnh vô nghĩa (nhiễu, bàn cờ, lưới) ngay từ đầu. Chế độ chữ ký từng chạy vài phút trên một ảnh nhiễu, vì nó so từng cặp trong hàng nghìn mẩu đường: giờ tối đa 200 mẩu, và ảnh có hơn 40% là mực thì không tìm đường kẻ. Test có một bộ ảnh như vậy, giới hạn 15 giây.
+- *Undo:* `useUndoable` gộp các thay đổi cách nhau dưới 0,4 giây thành một bước, đúng cho thanh trượt nhưng sai cho việc bấm từng phần: bấm nhanh ba lỗ chữ thì một lần Undo trả lại cả ba. Gọi `hist.apart()` trước một thay đổi là một bước riêng. CI nhanh hơn máy ở đây nên tìm ra trước.
 - *Chưa làm:* ảnh JPG của tấm thẻ trắng có bóng trên nền trắng (thẻ mất theo nền); san đều màu của logo JPG.
 - Test: `e2e/transparent-cut.spec.ts` (phần tính, hình vẽ có đáp án trong `e2e/painted.ts`), `e2e/transparent-background.spec.ts` (trang).
 
