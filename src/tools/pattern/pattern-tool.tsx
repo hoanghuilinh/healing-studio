@@ -19,7 +19,7 @@ import { useHidden } from '@/state/hidden';
 import { btn, btnPrimary, checkbox, chip, focusRing } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { canvasBlob, saveBlob } from '@/lib/save';
-import { PATTERNS, SIZE_MAX, SIZE_MIN, defaultPattern, fillCanvas, isPattern, patternById, tileCanvas, tileSvg, tileUrl, type PatternSettings } from './pattern';
+import { PATTERNS, SIZE_MAX, SIZE_MIN, defaultPattern, fillCanvas, isPattern, patternById, tileCanvas, tileFile, tileUrl, type PatternSettings } from './pattern';
 
 const DRAFT_KEY = toolKey('pattern', 'draft');
 const KINDS = [{ id: 'pattern', label: 'Patterns' }, { id: 'texture', label: 'Textures' }] as const;
@@ -63,7 +63,7 @@ export function PatternTool() {
     [set.ink, set.ground, hidden]);
 
   const makeFile = async () => {
-    if (out.id === 'svg') return { blob: new Blob([tileSvg(set).svg], { type: 'image/svg+xml' }), name: `${set.id}-tile.svg` };
+    if (out.id === 'svg') return { blob: new Blob([tileFile(set)], { type: 'image/svg+xml' }), name: `${set.id}-tile.svg` };
     const c = out.id === 'tile' ? await tileCanvas(set, 4) : out.id === '4k' ? await fillCanvas(set, 3840, 2160, 2) : await fillCanvas(set, 1920, 1080, 1);
     return { blob: await canvasBlob(c), name: out.id === 'tile' ? `${set.id}-tile.png` : `${set.id}-${c.width}x${c.height}.png` };
   };

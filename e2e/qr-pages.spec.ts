@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
 import { holdScripts } from './hold';
+import { give } from './paste';
 import { goOn, maker, open, press, save, stage, type } from './qr-maker';
 import { readFile } from './read-qr';
 import { settled } from './settled';
@@ -151,6 +152,9 @@ test('qr pages: a list becomes a ZIP with a file for each line, and pages of lab
   const input = maker(page).locator('input[type=file]');
   await input.setInputFiles({ name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from('INV-001\r\nINV-002\r\n') });
   await expect(list).toHaveValue('INV-001\r\nINV-002\r\n'.replace(/\r/g, ''));
+  // From Excel on a computer in Germany, dropped on the page: its letters are none of UTF-8.
+  await give(page, 'drop', [{ name: 'guests.csv', mimeType: 'text/csv', buffer: Buffer.from('J\xfcrgen Gro\xdf;https://example.com/j\r\n', 'latin1') }]);
+  await expect(list).toHaveValue('J\u00fcrgen Gro\u00df;https://example.com/j\n');
   await input.setInputFiles({ name: 'stock.xlsx', mimeType: 'application/zip', buffer: Buffer.from('PK\0\0') });
   await expect(maker(page).getByText('This is not a text file. Save the sheet as CSV first.')).toBeVisible();
   // What is too long for a code is named, and the others are made.

@@ -26,7 +26,8 @@ const STEPS = [
 
 const FAQ = [
   { q: 'What is a logo grid?', a: 'A set of construction lines, often circles sized by the golden ratio, that shows how a logo is built. Designers use it to refine a mark and to present it in a case study.' },
-  { q: 'Can I edit the grid in Figma or Illustrator?', a: 'Yes. The SVG keeps every circle and line as a vector, with your logo placed inside, so you can move, recolor or delete parts.' },
+  { q: 'Can I paste my logo from Figma?', a: 'Yes. Right-click it in Figma, choose Copy/Paste as, then Copy as SVG, and press Cmd/Ctrl+V here. The code that an icon site copies for you works the same way.' },
+  { q: 'Can I edit the grid in Figma or Illustrator?', a: 'Yes. The SVG keeps every circle and line as a vector, and an SVG logo as the shapes it is made of, so you can move, recolor or delete parts.' },
   { q: 'Is my logo uploaded?', a: 'No. It is read and drawn in your browser and never leaves your device. SVG files are cleaned of scripts and outside links first.' },
   { q: 'What are icon keylines?', a: 'Shapes that keep app icons balanced: a circle, a square and portrait and landscape rectangles inside a padded square. Fit your icon\u2019s main form to one of them.' },
   { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },

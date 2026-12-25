@@ -8,7 +8,7 @@ import { ShareButton } from '@/components/share-button';
 import { Chips, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { drawPicture } from '@/lib/draw-picture';
-import { useImageDrop } from '@/lib/drop';
+import { isSvg, useImageDrop } from '@/lib/drop';
 import { notOurs, whyFailed } from '@/lib/not-loaded';
 import { say } from '@/lib/say';
 import { useSample } from '@/lib/sample';
@@ -153,12 +153,13 @@ export function ContrastCheckerTool() {
     if (colour && view === 'pair') { onPart(part, colour); keep(colour); } else if (colour) onPicture({ text: { ...colour, a: 1 } });
     else if (view === 'pair' && coloursIn(text).length > 1) { takePalette(text, true); show('palette'); } else toast('There is no color in what you pasted.');
   };
-  const keysRef = useRef({ copy, paste });
-  useEffect(() => { keysRef.current = { copy, paste }; });
+  const keysRef = useRef({ copy, paste, view });
+  useEffect(() => { keysRef.current = { copy, paste, view }; });
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const text = e.clipboardData?.getData('text');
-      if (!text || isTyping(e.target)) return;
+      // A drawing goes under the words: useImageDrop takes it.
+      if (!text || isTyping(e.target) || (keysRef.current.view === 'picture' && isSvg(text))) return;
       e.preventDefault();
       keysRef.current.paste(text);
     };

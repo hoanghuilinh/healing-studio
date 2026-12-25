@@ -1,5 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { live } from './live';
+import { paste } from './paste';
 
 const pick = (page: Page, name: string, mimeType: string, text: string | Buffer) => page.locator('input[type=file]').first().setInputFiles({ name, mimeType, buffer: Buffer.from(text) });
 /** Drops a file on the page, with the type the system gave it. */
@@ -42,6 +44,10 @@ test('adding pictures: SVG icons open large, also without a namespace or a size'
   await pick(page, 'prefixed.svg', 'image/svg+xml', `<s:svg xmlns:s="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${disc('s:circle', !dark)}</s:svg>`);
   await expect(page.getByText('prefixed, 1024×1024.')).toBeVisible();
   await drawn(page, 'prefixed', !dark);
+  // Mirrored on a site with icons, which says so on the drawing itself, where Safari does not look: what was on the right is on the left.
+  await pick(page, 'mirrored.svg', 'image/svg+xml', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="800px" height="800px" transform="matrix(-1, 0, 0, 1, 0, 0)"><path d="M12 0h12v24H12z" fill="${dark ? '#111111' : '#EEEEEE'}"/></svg>`);
+  await expect(page.getByText('mirrored, 800×800.')).toBeVisible();
+  await drawn(page, 'mirrored', dark);
 });
 
 // As drawing programs write them. One word too many in a stylesheet once took all colors of a drawing with it, and it opened black.
@@ -109,4 +115,61 @@ test('adding pictures: a file that cannot be used says why', async ({ page }) =>
     await drop(page, name, type);
     await expect(page.locator('[data-sonner-toast]').filter({ hasText: message }), name).toBeVisible();
   }
+});
+
+// "Copy as SVG" in Figma and the copy button of an icon site hand over the code of the drawing, as words.
+test('adding pictures: the code of an SVG can be pasted', async ({ page }) => {
+  const code = (color: string) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\n<circle cx="12" cy="12" r="9" fill="${color}"/>\n</svg>\n`;
+  await page.goto('/tools/image-effects');
+  await live(page, 'aside button');
+  await paste(page, code('#111111'));
+  await expect(page.getByText('image, 1024×1024.')).toBeVisible();
+  await drawn(page, 'pasted', true);
+  await paste(page, `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Made by hand -->\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n${code('#EEEEEE')}`);
+  await drawn(page, 'with a head', false);
+  // Other words are none.
+  await paste(page, `See <svg></svg>, and ${code('#111111')}`);
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+  await drawn(page, 'words', false);
+
+  // Tools that read colors out of words go on doing so, but where a picture is asked for it is one.
+  await page.goto('/tools/contrast-checker#picture');
+  await live(page, 'aside button');
+  await paste(page, code('#111111'));
+  await expect(page.getByText('image, 1024×1024.')).toBeVisible();
+  await page.goto('/tools/color-converter');
+  await live(page, 'aside button');
+  await paste(page, code('#3366CC'));
+  await expect(page.getByRole('main')).toContainText('#3366CC');
+  await expect(page.getByText('image.svg')).toHaveCount(0);
+});
+
+// Firefox hands over the address of a picture that is dragged out of another page, and then opens it in place of this one.
+test('what is dragged in from another page does not take the place of the tool', async ({ page }) => {
+  /** Whether the page keeps the browser from doing its own. */
+  const kept = (type: string, words: string, on = 'body') => page.evaluate(([type, words, on]) => {
+    const dataTransfer = new DataTransfer(), at = document.querySelector(on)!;
+    dataTransfer.setData(type, words);
+    return ['dragover', 'drop'].map((name) => !at.dispatchEvent(new DragEvent(name, { dataTransfer, bubbles: true, cancelable: true })));
+  }, [type, words, on]);
+  const says = page.locator('[data-sonner-toast]'), LINK = 'That was only a link. Save the file first, then drop it here.';
+  for (const tool of ['logo-intro', 'image-compressor', 'color-converter', 'type-scale']) {
+    await page.goto(`/tools/${tool}`);
+    await live(page, 'aside button');
+    expect(await kept('text/plain', 'some words'), tool).toEqual([true, true]);
+    await expect(says).toHaveCount(0);
+    expect(await kept('text/uri-list', 'https://example.com/logo.png'), tool).toEqual([true, true]);
+    await expect(says.filter({ hasText: LINK }), tool).toBeVisible();
+  }
+  // Words may be dropped into a field, and what begins in this page is left to the browser.
+  expect(await kept('text/plain', 'some words', 'input:not([type=file], [type=range], [type=checkbox])')).toEqual([false, false]);
+  await page.evaluate(() => document.querySelector('a')!.dispatchEvent(new DragEvent('dragstart', { bubbles: true })));
+  expect(await kept('text/uri-list', 'https://example.com/')).toEqual([false, false]);
+  await page.evaluate(() => document.querySelector('a')!.dispatchEvent(new DragEvent('dragend', { bubbles: true })));
+  expect(await kept('text/uri-list', 'https://example.com/')).toEqual([true, true]);
+  // On a page that leads to a tool.
+  await page.goto('/tools/image-compressor/heic-to-jpg');
+  await live(page, 'main input[type=file]');
+  expect(await kept('text/uri-list', 'https://example.com/photo.heic')).toEqual([true, true]);
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(LINK);
 });

@@ -14,6 +14,7 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
+import { drawPicture, newCanvas } from '@/lib/draw-picture';
 import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useHanded } from '@/state/handed';
@@ -29,18 +30,6 @@ const DRAFT_KEY = toolKey('logo-grid', 'draft');
 type Format = 'svg' | 'png';
 const FORMATS: { id: Format; label: string }[] = [{ id: 'svg', label: 'SVG' }, { id: 'png', label: 'PNG' }];
 const PNG_SIZES = [1024, 2048, 4096];
-
-interface Logo extends LoadedImage {
-  /** The file as a data URL, so the exported SVG carries the logo inside it. */
-  dataUrl: string;
-}
-
-const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
-  const r = new FileReader();
-  r.onload = () => res(r.result as string);
-  r.onerror = () => rej(r.error);
-  r.readAsDataURL(b);
-});
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -69,7 +58,7 @@ export function LogoGridTool() {
     return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).set : readStored(DRAFT_KEY, isGrid) ?? defaultGrid();
   }, isGrid);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
-  const [logo, setLogo] = useState<Logo | null>(null);
+  const [logo, setLogo] = useState<LoadedImage | null>(null);
   const [format, setFormat] = useChosen(toolKey('logo-grid', 'format'), oneOf(FORMATS), 'svg');
   const [pngSize, setPngSize] = useState(2048);
   const [dragging, setDragging] = useState(false);
@@ -82,7 +71,7 @@ export function LogoGridTool() {
   const newest = useNewest();
   const takeFile = useCallback(async (file: File) => {
     try {
-      const loaded = await newest(loadImageFile(file).then(async (l) => ({ ...l, dataUrl: await blobToDataUrl(await (await fetch(l.url)).blob()) })));
+      const loaded = await newest(loadImageFile(file));
       if (!loaded) return;
       setLogo((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       say('Logo added');
@@ -103,22 +92,31 @@ export function LogoGridTool() {
   const lw = logo ? logo.width * lk : 0, lh = logo ? logo.height * lk : 0;
 
   const baseName = () => fileSlug(logo?.name ?? '', 'logo');
-  const svgText = () => {
-    const el = svgRef.current!.cloneNode(true) as SVGSVGElement;
-    el.removeAttribute('class');
-    el.removeAttribute('role');
-    el.removeAttribute('aria-label');
-    return `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(el)}`;
+  /** The picture on the page as a file, with `own` where the logo is; without that, the lines alone. Its parts have names for the list of layers, and none that a logo may have in use. */
+  const svgText = (own?: string) => {
+    const el = svgRef.current!.cloneNode(true) as SVGSVGElement, [sheet, image, lines] = ['rect', 'image', 'g'].map((tag) => el.querySelector(`:scope > ${tag}`));
+    for (const name of ['class', 'role', 'aria-label']) el.removeAttribute(name);
+    sheet?.setAttribute('id', 'grid-paper');
+    lines?.setAttribute('id', 'grid-guides');
+    image?.replaceWith(document.createComment('logo'));
+    if (own === undefined) sheet?.remove();
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(el).replace('<!--logo-->', () => own ?? '')}`;
+  };
+  const toSvg = async () => {
+    if (!logo) return svgText('');
+    const own = (await (await import('@/lib/inside-svg')).insideSvg(logo, 2048))({ x: (BOX - lw) / 2, y: (BOX - lh) / 2, w: lw, h: lh });
+    return svgText(`<g id="grid-logo"${grid.logoOpacity < 100 ? ` opacity="${grid.logoOpacity / 100}"` : ''}>${own}</g>`);
   };
   const toPng = async (size: number) => {
-    const url = URL.createObjectURL(new Blob([svgText()], { type: 'image/svg+xml' }));
+    const lines = new Image(), url = URL.createObjectURL(new Blob([svgText()], { type: 'image/svg+xml' })), c = newCanvas(size, size) as HTMLCanvasElement, g = c.getContext('2d'), k = size / BOX;
+    if (!g) throw new Error('This picture is too large for your browser.');
     try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = c.height = size;
-      c.getContext('2d')!.drawImage(img, 0, 0, size, size);
+      lines.src = url;
+      await lines.decode();
+      if (paper) { g.fillStyle = paper; g.fillRect(0, 0, size, size); }
+      // Not as a picture inside the SVG: Safari may draw one before that is there.
+      if (logo) { g.globalAlpha = grid.logoOpacity / 100; drawPicture(g, logo.image, ((BOX - lw) / 2) * k, ((BOX - lh) / 2) * k, lw * k, lh * k); g.globalAlpha = 1; }
+      g.drawImage(lines, 0, 0, size, size);
       return await canvasBlob(c);
     } finally {
       URL.revokeObjectURL(url);
@@ -129,7 +127,7 @@ export function LogoGridTool() {
     setBusy(true);
     try {
       if (format === 'svg') {
-        saveBlob(new Blob([svgText()], { type: 'image/svg+xml' }), `${baseName()}-grid.svg`);
+        saveBlob(new Blob([await toSvg()], { type: 'image/svg+xml' }), `${baseName()}-grid.svg`);
         toast('Downloaded SVG');
       } else {
         saveBlob(await toPng(pngSize), `${baseName()}-grid-${pngSize}.png`);
@@ -281,7 +279,7 @@ export function LogoGridTool() {
               >
                 {paper && <rect width={BOX} height={BOX} fill={paper} />}
                 {logo && (
-                  <image href={logo.dataUrl} x={(BOX - lw) / 2} y={(BOX - lh) / 2} width={lw} height={lh} opacity={grid.logoOpacity / 100} preserveAspectRatio="xMidYMid meet" />
+                  <image href={logo.url} x={(BOX - lw) / 2} y={(BOX - lh) / 2} width={lw} height={lh} opacity={grid.logoOpacity / 100} preserveAspectRatio="xMidYMid meet" />
                 )}
                 <Guides grid={grid} />
               </svg>

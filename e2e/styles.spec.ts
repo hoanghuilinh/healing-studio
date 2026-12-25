@@ -155,7 +155,7 @@ test('Code tab: CSS to copy, and HTML, React, JSON and SVG files', async ({ page
   await dialog.getByRole('tab', { name: 'Image' }).click();
   const svg = await grab('SVG', 'Download SVG');
   expect(svg.name).toMatch(/\.svg$/);
-  expect(svg.text).toContain('<image href="data:image/png;base64,');
+  expect(svg.text).toContain('<image xlink:href="data:image/png;base64,');
 });
 
 test('share link round-trips the design', async ({ page, context, browserName }) => {

@@ -32,7 +32,9 @@ test('patterns: SVG, PNG and whole pictures; textures wrap around; no background
   await expect(page.getByRole('region', { name: 'CSS code' })).toContainText('data:image/svg+xml');
   const svg = await save(page);
   expect(svg.name).toBe('honeycomb-tile.svg');
-  expect(svg.data.toString()).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="40" height="69"/);
+  // Its cells are copies of one: Inkscape and other programs know what they point to by the older name alone.
+  expect(svg.data.toString()).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink" width="40" height="69"[^>]*>.*<use xlink:href="#/);
+  expect(svg.data.toString()).not.toMatch(/ href=/);
   await as.getByRole('button', { name: 'PNG tile' }).click();
   const tile = await read(page, (await save(page)).data);
   expect([tile.w, tile.h]).toEqual([160, 276]);

@@ -7,8 +7,9 @@ import { Icon } from '@/components/icon';
 import { Chips, copyText, downloadText } from '@/components/tool-controls';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored } from '@/lib/storage';
+import { readText } from '@/lib/text-file';
 import { useTheme } from '@/lib/theme';
-import { useImageDrop } from '@/lib/drop';
+import { ONLY_LINK, isLink, useImageDrop } from '@/lib/drop';
 import { btnPrimary } from '@/lib/ui';
 import { barIcon } from '@/lib/ui-tool';
 import { isTyping, useDraft } from '@/state/draft';
@@ -79,8 +80,9 @@ export function ColorConverterTool() {
     return true;
   };
   const openFile = async (file: File) => {
+    if (isLink(file)) { toast(ONLY_LINK); return; }
     if (file.size > MAX_FILE) { toast('This file is too large. The limit is 5 MB.'); return; }
-    const text = await file.text();
+    const text = await readText(file).catch(() => '\0');
     if (text.includes('\0')) { toast('This is not a text file. Open a stylesheet, a theme, a script or an SVG.'); return; }
     setSource({ text, name: file.name });
     setView('file');
