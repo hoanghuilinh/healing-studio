@@ -31,6 +31,9 @@ export interface TemplatePageProps {
   others: { slug: string; title: string; media: ReactNode }[];
 }
 
+/** A name of two words (Open Graph, Product Hunt, Dynamic Type) stays on one line, where there is room for it. */
+const held = (title: string) => title.split(/\b([A-Z][a-z]+ [A-Z][a-z]+)\b/).map((part, i) => (i % 2 ? <span key={i} className="inline-block">{part}</span> : part));
+
 const cta = `inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95 ${focusRing}`;
 
 /**
@@ -47,7 +50,7 @@ export function TemplatePage(p: TemplatePageProps) {
         <Breadcrumb way={way} />
         <div className={`grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] ${p.tall ? 'lg:items-start' : 'lg:items-center'}`}>
           <div className={`flex flex-col gap-4 ${p.tall ? 'lg:pt-8 lg:[@media(min-height:40rem)]:sticky lg:[@media(min-height:40rem)]:top-0' : ''}`}>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.title}</h1>
+            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{held(p.title)}</h1>
             <p className="text-lg leading-relaxed text-muted-foreground">{p.intro}</p>
             <p className="text-sm text-muted-foreground"><strong className="font-semibold text-foreground">Good for:</strong> {p.uses}</p>
             <div className="mt-2 flex flex-wrap gap-3">

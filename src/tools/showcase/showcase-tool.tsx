@@ -302,7 +302,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     if (!location.search) return;
     const from = new URLSearchParams(location.search).get('from');
     history.replaceState(null, '', location.pathname);
-    if (template) toast(`${template.title} template ready`);
+    if (template) toast(`${template.title.replace(/ maker$/, '')} template ready`);
     // Another tool sent a picture (the mockup studio's "Send to Showcase video").
     if (from) takeHandOff().then(async (file) => { if (file) place([await loadImageFile(file)], false); }).catch(() => toast('The picture could not be opened'));
   }, [template, place]);

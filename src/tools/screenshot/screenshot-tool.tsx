@@ -66,7 +66,7 @@ export function ScreenshotTool() {
     if (!location.search) return;
     const from = new URLSearchParams(location.search).get('from');
     history.replaceState(null, '', location.pathname);
-    if (template) toast(`${template.title} template ready`);
+    if (template) toast(`${template.name} template ready`);
     // Another tool sent a picture ("Send to Screenshot studio" in the logo grid, image effects or transparent background).
     if (from) {
       takeHandOff().then(async (file) => {

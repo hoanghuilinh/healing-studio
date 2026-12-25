@@ -128,6 +128,7 @@ const W = {
   /* pictures */
   ogImage: way('screenshot/open-graph-image-maker', 'Open Graph image', 'The 1200×630 picture that a shared link shows.'),
   dribbble: way('screenshot/dribbble-shot-mockup', 'Dribbble shot', 'A screenshot in a browser frame on a gradient, at 1600×1200.'),
+  productHunt: way('screenshot/product-hunt-gallery-image', 'Product Hunt gallery image', 'A line above your screenshot, at 1270×760.'),
   appShot: way('screenshot/app-screenshot-mockup', 'App screenshot', 'A phone screen on a gradient, as a story or a square post.'),
   linkedin: way('screenshot/linkedin-banner-maker', 'LinkedIn banner', 'Your logo and headline on a gradient, at 1584×396.'),
   xHeader: way('screenshot/twitter-header-maker', 'X header', 'Your name and a line on a gradient, at 1500×500.'),
@@ -411,6 +412,7 @@ const LINKS: Record<string, Record<string, Way[]>> = {
   screenshot: {
     'open-graph-image-maker': to('favicon', 'browser', 'fitKb'),
     'dribbble-shot-mockup': to('laptopPhone', 'reel', 'smallPng'),
+    'product-hunt-gallery-image': to('launch', 'laptopPhone', 'smallPng'),
     'app-screenshot-mockup': to('phone', 'pngJpg', 'iosIcon'),
     'twitter-header-maker': to('studio', 'duotone', 'onImage'),
     'linkedin-banner-maker': to('businessCard', 'studio', 'qrContact'),
@@ -423,10 +425,10 @@ const LINKS: Record<string, Record<string, Way[]>> = {
     'tablet-mockup': to('appShot', 'ipadWall', 'launch'),
     'poster-mockup': to('halftone', 'qrCheck', 'qrSize'),
     'business-card-mockup': to('whiteLogo', 'goldenLogo', 'qrContact'),
-    'browser-mockup': to('ogImage', 'favicon', 'smallPng'),
+    'browser-mockup': to('productHunt', 'favicon', 'smallPng'),
   },
   'showcase-video': {
-    'product-launch-video': to('laptopPhone', 'ogImage', 'logoReveal'),
+    'product-launch-video': to('productHunt', 'laptopPhone', 'ogImage'),
     'app-walkthrough-video': to('phone', 'appShot', 'outro'),
     'portfolio-reel-maker': to('dribbble', 'poster', 'logoReveal'),
   },

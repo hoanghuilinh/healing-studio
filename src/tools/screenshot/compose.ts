@@ -40,6 +40,7 @@ export const SIZES: Record<Mode, Size[]> = {
     { id: 'dribbble', label: 'Dribbble', w: 1600, h: 1200 },
     { id: 'x-post', label: 'X post', w: 1600, h: 900 },
     { id: 'linkedin-post', label: 'LinkedIn post', w: 1200, h: 627 },
+    { id: 'product-hunt', label: 'Product Hunt', w: 1270, h: 760 },
     { id: 'square', label: 'Square', w: 1080, h: 1080 },
     { id: 'story', label: 'Story', w: 1080, h: 1920 },
   ],
