@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { Picture } from '@/components/picture';
 import { KIT_PAGES, kitImage, kitPageBySlug } from '@/data/kit-pages';
 import { PicturePage } from '@/components/picture-page';
 import { NOTHING, kitCode, kitOf, shownVars } from '@/tools/design-kit/files';
@@ -67,7 +67,7 @@ async function KitContent({ params }: { params: Promise<{ slug: string }> }) {
             <li key={l.label}>
               {/* A plain link: the tool starts in the browser and reads the address then. */}
               <a href={`${TOOL}?template=${p.slug}&look=${i + 1}`} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                <Image src={kitImage(p.slug, i + 1).src} alt="" width={640} height={360} sizes="(min-width: 640px) 320px, 100vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)]" />
+                <Picture {...kitImage(p.slug, i + 1)} sizes="(min-width: 640px) 320px, 100vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)]" />
                 <span className="text-sm font-medium underline-offset-2 group-hover:underline">{l.label}</span>
               </a>
             </li>

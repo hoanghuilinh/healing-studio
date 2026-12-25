@@ -1,6 +1,5 @@
 // The pages under /tools/qr-code about how a code looks: what they say besides their words (src/data/qr-pages.ts).
 // The numbers are measured: see src/data/qr-measured.ts.
-import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { Case, Cases, Sample } from '@/components/page-code';
 import { Out, Part, Table, link } from '@/components/page-parts';
@@ -12,6 +11,7 @@ import { LOOKS } from '@/tools/qr-code/looks';
 import { DEFAULTS, type Settings } from '@/tools/qr-code/settings';
 import { svgOf } from '@/tools/qr-code/svg';
 import { LookThumb } from '@/tools/qr-code/thumbs';
+import { Link } from './link';
 
 /** The tool itself starts in the browser: a plain link. */
 // eslint-disable-next-line @next/next/no-html-link-for-pages

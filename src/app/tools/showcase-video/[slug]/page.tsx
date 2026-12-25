@@ -36,9 +36,10 @@ export default async function ShowcaseTemplatePage({ params }: { params: Promise
   );
 }
 
+/** A picture of the video, 960 pixels long (scripts/capture-images.mjs). */
 const imageOf = (t: ShowcaseTemplate) => {
-  const z = VIDEO_SIZES[t.motion.size];
-  return { src: `/tools/showcase-${t.slug}.webp`, width: z.w, height: z.h };
+  const { w, h } = VIDEO_SIZES[t.motion.size], by = 960 / Math.max(w, h);
+  return { src: `/tools/showcase-${t.slug}.webp`, width: w * by, height: h * by };
 };
 
 async function TemplateContent({ params }: { params: Promise<{ slug: string }> }) {

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/link';
 import { ToolPage } from '@/components/tool-page';
 import { STYLES } from '@/data/styles';
 import { pageMetadata } from '@/lib/seo';

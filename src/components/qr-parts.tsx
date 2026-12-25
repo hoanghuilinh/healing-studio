@@ -1,5 +1,4 @@
 // What the pages under /tools/qr-code draw with: a code, a card, tips.
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { link } from '@/components/page-parts';
 import { PAGE, cardOf, codeOn, pageCard } from '@/tools/qr-code/card';
@@ -11,6 +10,7 @@ import { signOf } from '@/tools/qr-code/signs';
 import { svgOf, type Own } from '@/tools/qr-code/svg';
 import { ROOM, type Traced } from '@/tools/qr-code/traced';
 import { said } from '@/tools/qr-code/words';
+import { Link } from './link';
 
 export const INK = '#17141F', PINK = '#D6246C';
 /** With plain squares, which take the fewest letters in the page: for every code but the one of the maker. */

@@ -1,7 +1,7 @@
 // The page that makes PNG files out of JPG files. Its words are in src/data/compressor-pages.ts, and the question what for in src/tools/image-compressor/what-for.tsx.
-import Link from 'next/link';
 import { PurposeBring, Purposes, WhatFor } from '@/tools/image-compressor/what-for';
 import { Close, Edge, Media, Named, Note, type Own, Photo, size, Tag, Thumb, Unknown } from './compressor-pieces';
+import { Link } from './link';
 import { Case, Cases } from './page-code';
 import { link, Out, Part, Table } from './page-parts';
 

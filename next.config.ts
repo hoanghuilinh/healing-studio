@@ -35,8 +35,15 @@ const nextConfig: NextConfig = {
       // The one page that may ask for the camera, once somebody presses its button (src/tools/qr-code/camera.tsx). Later entries win.
       source: '/tools/qr-code/qr-code-scanner',
       headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' }],
+    }, {
+      // A picture keeps its name when it changes, so a browser may keep it for a day, not for good. Without this it asks for each one again on every page.
+      source: '/:dir(gradients|tools|compress|cut)/:file(.+\\.(?:webp|png|jpg|svg))',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
     }];
   },
+  // The pictures of the site come in the sizes they are shown in (src/components/picture.tsx). This closes the
+  // address of the image service, which would otherwise make pictures for anybody who asks, on our account.
+  images: { unoptimized: true },
   // The first production address keeps working but sends visitors (and search
   // engines) to the current one, so only one address gets indexed.
   async redirects() {

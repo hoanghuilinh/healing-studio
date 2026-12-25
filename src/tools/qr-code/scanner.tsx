@@ -3,9 +3,9 @@
 // The pages that read codes: from a picture, or in front of the camera. What a code does is said before anything of it is opened, or how well
 // others will read it. Reading is code of its own (scan.ts), and so is the camera: each comes when it is first asked for.
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { createContext, use, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { Icon } from '@/components/icon';
+import { Link } from '@/components/link';
 import { card } from '@/components/maker';
 import { useImageAccept, useImageDrop } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';

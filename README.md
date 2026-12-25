@@ -53,7 +53,7 @@ npm run dev            # http://localhost:3000
 |---|---|
 | `npm run check` | Lint, type check and production build |
 | `npm run test:e2e` | Playwright tests on the production build, in Chromium, WebKit and Firefox (run `npm run build` first; first time: `npx playwright install chromium webkit firefox`; in one browser: `npm run test:e2e -- --project=chromium`) |
-| `npm run images` | Redraws the style pictures, social cards and tool pictures with the real renderer (run `npm run dev` first; `npm run images -- tools` for the tool pictures only) |
+| `npm run images` | Redraws the style pictures, social cards and tool pictures with the real renderer (run `npm run dev` first; `npm run images -- tools` for the tool pictures only, `-- half` for the half-size copies that are missing) |
 
 ## How it is built
 

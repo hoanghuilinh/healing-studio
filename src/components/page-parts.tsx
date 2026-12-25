@@ -1,7 +1,7 @@
 // Parts that the pages with words share: where the page is, sections, tables, questions, and facts for search engines.
-import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { HOME, type Crumb, type Question } from '@/lib/seo';
+import { Link } from './link';
 
 const crumb = 'rounded-sm underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 

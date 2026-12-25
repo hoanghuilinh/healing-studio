@@ -2,6 +2,7 @@
 // Run `npm run dev` first, then `npm run images`. Writes:
 //   public/gradients/<slug>.webp            1600x900 main picture
 //   public/gradients/<slug>-<key>.webp      640x360 examples (3 per style)
+//   *.half.webp                             beside each of these and those below, half as wide, for small places
 //   public/og/<slug>.jpg                     1200x630 share card with the style name
 //   public/og/gradient-tool.jpg              1200x630 share card for the gradient tool
 //   public/og.jpg                            1200x630 share card for the home page
@@ -68,8 +69,13 @@
 //   public/og/showcase-<template>.jpg        1200x630 share card of each showcase template
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rm, writeFile as write } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
+
+/** What this run has written: those pictures get a new half at the end. */
+const written = new Set();
+const writeFile = (file, data) => { written.add(file); return write(file, data); };
 
 const BASE = process.env.CAPTURE_URL ?? 'http://localhost:3000';
 
@@ -1306,6 +1312,21 @@ if (!only.length || only.includes('tools') || only.includes('surfaces')) {
     }
   }
   await ctx.close();
+}
+
+// Beside each picture that pages show lies one half as wide (src/components/picture.tsx). Samples are for the tools.
+const halves = await browser.newPage();
+for (const dir of ['public/gradients', 'public/tools']) {
+  for (const name of await readdir(dir)) {
+    const file = `${dir}/${name}`, half = file.replace('.webp', '.half.webp');
+    if (!name.endsWith('.webp') || name.endsWith('.half.webp') || name.startsWith('sample-') || (existsSync(half) && !written.has(file))) continue;
+    await write(half, Buffer.from(await halves.evaluate(async (b64) => {
+      const img = new Image(); img.src = `data:image/webp;base64,${b64}`; await img.decode();
+      const c = document.createElement('canvas'); c.width = Math.round(img.width / 2); c.height = Math.round(img.height / 2);
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/webp', 0.8).split(',')[1];
+    }, (await readFile(file)).toString('base64')), 'base64'));
+  }
 }
 
 await browser.close();

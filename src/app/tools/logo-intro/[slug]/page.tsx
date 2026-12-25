@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { Picture } from '@/components/picture';
 import { LOGO_INTRO_PAGES, logoIntroPageBySlug, type LogoIntroPage } from '@/data/logo-intro-pages';
 import { PicturePage } from '@/components/picture-page';
 import { VIDEO_SIZES } from '@/lib/motion/model';
@@ -37,17 +37,19 @@ export default async function LogoIntroTemplatePage({ params }: { params: Promis
   );
 }
 
-const imageOf = (t: LogoIntroPage) => {
-  const z = VIDEO_SIZES[t.motion.size];
-  return { src: `/tools/logo-intro-${t.slug}.webp`, width: z.w, height: z.h, at: { w: z.w / 3, h: z.h / 3 } };
+/** The example is 960 pixels long, each frame 576 (scripts/capture-images.mjs). */
+const sizeOf = (t: LogoIntroPage, long: number) => {
+  const { w, h } = VIDEO_SIZES[t.motion.size], by = long / Math.max(w, h);
+  return { width: w * by, height: h * by };
 };
+const imageOf = (t: LogoIntroPage) => ({ src: `/tools/logo-intro-${t.slug}.webp`, ...sizeOf(t, 960) });
 
 async function TemplateContent({ params }: { params: Promise<{ slug: string }> }) {
   const t = logoIntroPageBySlug((await params).slug);
   if (!t) notFound();
   const m = t.motion;
   const size = VIDEO_SIZES[m.size];
-  const seconds = m.scenes.reduce((n, x) => n + (x.duration ?? 3), 0), { w, h } = imageOf(t).at;
+  const seconds = m.scenes.reduce((n, x) => n + (x.duration ?? 3), 0);
   const steps = [
     `Open the template: ${m.scenes.length === 1 ? 'one scene' : `${m.scenes.length} scenes`}, ${seconds} seconds, ${size.label} (${size.w}×${size.h}). It plays with a sample logo.`,
     'Add your own logo: drop it on the page, paste it, or press Add logo. An SVG works best.',
@@ -66,7 +68,7 @@ async function TemplateContent({ params }: { params: Promise<{ slug: string }> }
         <ol className="mt-5 grid grid-cols-3 gap-2 sm:gap-4">
           {t.frames.map((at, i) => (
             <li key={at} className="flex flex-col gap-2">
-              <Image src={`/tools/logo-intro-${t.slug}-${i + 1}.webp`} alt="" width={w} height={h} sizes="(min-width: 1024px) 320px, 33vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)]" />
+              <Picture src={`/tools/logo-intro-${t.slug}-${i + 1}.webp`} {...sizeOf(t, 576)} sizes="(min-width: 1024px) 320px, 33vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)]" />
               <span className="text-sm text-muted-foreground tabular-nums">{at} s</span>
             </li>
           ))}

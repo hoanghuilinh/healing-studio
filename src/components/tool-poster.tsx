@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { btn, focusRing } from '@/lib/ui';
+import { Link } from './link';
 
 /** The logo and name. It always goes home, to the list of tools. */
 export function Brand({ as: Tag = 'span', compact = false }: { as?: 'h1' | 'span'; compact?: boolean }) {

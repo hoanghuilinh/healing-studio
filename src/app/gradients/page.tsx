@@ -1,5 +1,5 @@
-import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/components/link';
+import { Picture } from '@/components/picture';
 import { FAMILIES } from '@/data/styles';
 import { STYLE_PAGES } from '@/data/style-pages';
 import { Facts } from '@/components/page-parts';
@@ -33,7 +33,7 @@ export default function GradientsPage() {
               {STYLE_PAGES.filter((p) => p.style.family === f.id).map((p) => (
                 <li key={p.slug}>
                   <Link href={`/gradients/${p.slug}`} className="group flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                    <Image src={`/gradients/${p.slug}.webp`} alt="" width={1600} height={900} sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 50vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)] transition-transform group-hover:scale-[1.02] motion-reduce:transition-none" />
+                    <Picture src={`/gradients/${p.slug}.webp`} width={1600} height={900} sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 50vw" className="h-auto w-full rounded-xl shadow-[0_0_0_1px_var(--border)] transition-transform group-hover:scale-[1.02] motion-reduce:transition-none" />
                     <span className="flex flex-col">
                       <span className="text-sm font-semibold">{p.style.name} gradient</span>
                       <span className="text-xs text-muted-foreground">{p.style.hint}</span>

@@ -1,8 +1,8 @@
 // The page that makes JPG files out of PNG files, with a color behind what was see-through. Its words are in src/data/compressor-pages.ts.
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Behind, GroundBring, Grounds } from '@/tools/image-compressor/behind';
 import { CLEAR, Edge, file, Media, Named, Note, type Own, Photo, size, Tag, Thumb } from './compressor-pieces';
+import { Link } from './link';
 import { Case, Cases } from './page-code';
 import { link, Out, Part, Table } from './page-parts';
 

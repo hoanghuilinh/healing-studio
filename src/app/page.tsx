@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/link';
 import { COLLECTIONS } from '@/data/collections';
 import { ALL_EXAMPLES } from '@/data/examples';
 import { TOOLS, TOOL_GROUPS } from '@/data/tools';

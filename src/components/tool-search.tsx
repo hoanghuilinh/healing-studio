@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useRef, useState, type ReactNode } from 'react';
 import { TOOLS, type ToolCard } from '@/data/tools';
 import { plain, useEarlyText } from '@/lib/fields';
+import { Link } from './link';
 import { ToolCards } from './tool-cards';
 
 /** One way of writing for words people write in two. */
@@ -46,7 +46,7 @@ export function ToolSearch({ examples, children }: { examples: { href: string; t
           {found.length > 0 && pages.length > 0 && <h3 className="mt-10 mb-4 text-xl font-semibold tracking-tight">Examples to start from</h3>}
           {pages.length > 0 && (
             <ul aria-label="Examples" className="flex flex-wrap gap-2">
-              {pages.slice(0, all ? undefined : MOST).map((e) => <li key={e.href}><Link href={e.href} prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-muted px-4 py-2 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{e.title}</Link></li>)}
+              {pages.slice(0, all ? undefined : MOST).map((e) => <li key={e.href}><Link href={e.href} className="inline-flex min-h-10 items-center rounded-full bg-muted px-4 py-2 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{e.title}</Link></li>)}
               {pages.length > MOST && <li><button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="inline-flex min-h-10 items-center rounded-full px-4 py-2 text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{all ? 'Show fewer' : `Show all ${pages.length}`}</button></li>}
             </ul>
           )}
