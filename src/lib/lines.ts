@@ -9,13 +9,19 @@ export const split = (text: string, by: 'word' | 'grapheme') => {
 
 /** Scripts written without spaces between words. */
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
-const OPENING = /[\p{Ps}\p{Pi}]$/u;
-const CLOSING = /^[\p{Pe}\p{Pf}\p{Po}\p{M}ー々ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/u;
+const OPENING = /[\p{Ps}\p{Pi}\u00a0\u202f]$/u;
+const CLOSING = /^[\p{Pe}\p{Pf}\p{Po}\p{M}\u00a0\u202fー々ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/u;
+
+/** Spaces that hold two words together: a number and its unit, or a French question mark and the word before it. */
+const HELD = /[\u00a0\u2007\u202f\ufeff]/;
+const FREE = /[^\S\u00a0\u2007\u202f\ufeff]+/;
 
 /** Where a line may break: at spaces, and between words in scripts without them. */
 export function pieces(words: string) {
   const out: { text: string; spaced: boolean }[] = [];
-  for (const word of words.split(/\s+/).filter(Boolean)) {
+  // A long text with nothing but such spaces came that way from another page: nobody meant them.
+  const meant = FREE.test(words.trim()) || words.trim().split(HELD).length < 4;
+  for (const word of words.split(meant ? FREE : /\s+/).filter((w) => w.trim())) {
     if (!UNSPACED.test(word)) { out.push({ text: word, spaced: true }); continue; }
     let first = true;
     for (const part of split(word, 'word')) {

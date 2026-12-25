@@ -6,7 +6,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 - **Sản phẩm:** 27 công cụ, 34 kiểu gradient, 267 trang trong sitemap. Miễn phí, MIT, repo Public.
 - **Đang chạy** trên https://healingstudio.vercel.app: commit `7654a8f` (tới PR #145), deploy 24/12: bản 3.3 trong What's new.
-- **Trên `main`, chưa deploy:** công cụ mới Transparent background và ba trang của nó, mười ba trang của Image compressor (có HEIC, AVIF, JFIF, PNG, WebP sang JPG và JPG, WebP sang PNG), ảnh AVIF cho màn hình HDR ra đúng độ sáng ở mọi trình duyệt, màu nền của JPG về đúng màu đã chọn, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`, nút Copy ở mọi khối mã trên các trang con, ảnh HEIC của iPhone mở được ở mọi công cụ (Chrome, Edge, không chỉ Safari), màu mạnh (Display P3) giữ nguyên khi nén, chọn được thông tin nào ở lại trong ảnh (ngày chụp, nơi chụp), mỗi cú bấm là một bước Undo, trang nhẹ hơn và không còn dùng bộ xử lý ảnh của Vercel: bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy). **Đã rà soát lần cuối ngày 25/12, sẵn sàng publish**: chỉ chờ Linh bảo deploy.
+- **Trên `main`, chưa deploy:** công cụ mới Transparent background và ba trang của nó, mười ba trang của Image compressor (có HEIC, AVIF, JFIF, PNG, WebP sang JPG và JPG, WebP sang PNG), ảnh AVIF cho màn hình HDR ra đúng độ sáng ở mọi trình duyệt, màu nền của JPG về đúng màu đã chọn, nén lần hai không mất thêm, một ảnh ra nhiều bề rộng kèm mã `srcset`, nút Copy ở mọi khối mã trên các trang con, ảnh HEIC của iPhone mở được ở mọi công cụ (Chrome, Edge, không chỉ Safari), màu mạnh (Display P3) giữ nguyên khi nén, chọn được thông tin nào ở lại trong ảnh (ngày chụp, nơi chụp), mỗi cú bấm là một bước Undo, trang nhẹ hơn và không còn dùng bộ xử lý ảnh của Vercel, công cụ mở từ link trong app LinkedIn, Facebook, Zalo nói trước là file có thể không lưu được: bản 3.4 trong What's new (ngày của bản này sửa thành ngày deploy). **Đã rà soát lần cuối ngày 25/12, sẵn sàng publish**: chỉ chờ Linh bảo deploy.
 - **Chế độ tự động** (Linh duyệt 22/12): Claude tự duyệt đề xuất và làm liên tục, mỗi đợt một PR. Vẫn hỏi trước khi: deploy, đổi stack, đổi cấu trúc dữ liệu, xoá tính năng, làm đổi ảnh người dùng đang làm dở, nối tới máy chủ khác.
 - **Tên miền riêng:** Linh để sau. Không nhắc lại cho tới khi Linh nói.
 
@@ -24,6 +24,8 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Ảnh HEIC trong Chrome và Edge thật (Windows, Mac, Android) và trên iPhone, kể cả dòng tự thử ở trang `heic-to-jpg`: ở đây mới thử bằng WebKit và bằng khung hình giả lập trong Chromium.
 - Image compressor: ảnh 48 MP, bộ nhớ của điện thoại khi nén nhiều ảnh lớn một lúc.
 - Transparent background: chữ ký thật chụp bằng điện thoại, logo JPG thật lấy từ email hay Zalo (mới đo bằng ảnh tự vẽ có đáp án).
+- Video MP4 xuất ra: đăng lên X, LinkedIn, Facebook và mở bằng trình phát của Windows. File dùng đủ dải sáng 0 đến 255 và có ghi rõ điều đó (đo trên Chromium ở đây); nơi nào bỏ qua ghi chú này thì hình đậm hơn một chút.
+- Trình duyệt nhúng trong app LinkedIn, Facebook, Zalo...: dòng nhắc ở đầu công cụ viết theo tài liệu và user agent giả; chưa mở trong app thật (mục 28 của danh sách trên).
 - Đoạn CSS theo Dynamic Type ở trang `/tools/type-scale/ios-font-sizes`: cần một chiếc iPhone đổi cỡ chữ trong Cài đặt.
 
 ## Việc tiếp theo

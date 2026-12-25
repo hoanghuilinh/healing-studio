@@ -4,6 +4,12 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Công cụ mở từ link trong app khác: nói trước là file có thể không lưu được** (25/12), chuẩn bị cho ngày đăng bài ra mắt.
+- *Vì sao:* người bấm link ngay trong app LinkedIn, Facebook, Instagram, Zalo sẽ thấy trang trong trình duyệt nhúng của app đó. Trình duyệt nhúng trên Android không lưu được file mà trang tự tạo ra (`blob:`), và cũng không có bảng chia sẻ; bảng thử của cộng đồng (`shalanah/inapp-debugger`, 2/2024) ghi Facebook, Instagram, TikTok đều hỏng, có app im lặng. Người ta bấm Download, không thấy gì, và nghĩ trang bị lỗi.
+- *Giờ:* một dòng ở trên đầu công cụ: "The LinkedIn app may not save files. Open this page in your browser first, from the app's menu", kèm nút Copy link và nút đóng. Nói từ lúc mở, vì ảnh đang làm trong app không mang sang trình duyệt khác được. Dòng này đẩy công cụ xuống, không che gì.
+- `appAround` (`src/lib/in-app.ts`) đọc tên app từ user agent; app lạ thì nhận ra nhờ `; wv)` của Android, hoặc iPhone mà thiếu chữ Safari, và ghi "This app". Opera Mini cũng có `; wv)` nhưng là trình duyệt thật. Ba công cụ có nút chính là Copy (CSS gradient, Color converter, Contrast checker) thì không hiện.
+- Không dùng link `intent://` (Android) hay `x-safari-https://` (iPhone) để mở thẳng trình duyệt: app nào không nhận thì trang của mình biến thành trang báo lỗi, mà ở đây không thử được từng app. `InApp` nằm trong `src/app/layout.tsx` chứ không trong `ToolPage`, vì trang QR codes chỉ còn 0,2 KB trước giới hạn.
+
 **Mỗi cú bấm là một bước Undo, ở mọi công cụ** (25/12), khi rà soát trước lúc publish.
 - *Trước:* bấm Shuffle nhanh ba lần rồi Undo thì về tận đầu, vì `useUndoable` gộp mọi thay đổi cách nhau dưới 0,4 giây. Đúng cho thanh trượt và gõ chữ, sai cho nút bấm. Giờ thay đổi sinh ra trong một sự kiện `click` luôn là một bước riêng (`src/state/history.ts`, nhìn `window.event`); hai thay đổi của cùng một cú bấm vẫn là một bước. Bấm đi bấm lại rồi về đúng chỗ cũ thì vẫn không tính là bước nào. `hist.apart()` còn dùng cho thứ không phải nút: chạm vào canvas, phím tắt.
 - Test: `e2e/history-share.spec.ts`, bốn công cụ, hai nút bấm cách nhau 60 ms (đỏ trên bản cũ).
@@ -521,6 +527,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **PR #36 (đã deploy 21/12; Lighthouse `/` Perf 90, `/gradients` và `/gradients/aurora-gradient` 100 cả bốn):** bước "How to make it" trên trang SEO lấy từ `howToSteps()` trong `src/data/style-pages.ts` (đúng số màu tối đa, nhóm dial và Finish của kiểu Pro, đủ định dạng xuất). Ảnh chia sẻ Rang, Melt, Kasane ghi "True 16-bit PNG".
 
 ## Lỗi đã gặp và cách làm rút ra
+
+**Dấu cách giữ hai chữ lại với nhau** (25/12): `\s` trong JavaScript gồm cả dấu cách không xuống dòng (U+00A0, U+202F), nên chữ trên ảnh, video và thẻ mã QR vẫn xuống dòng ngay chỗ đó: "Prêt ?" gõ bằng bàn phím Pháp thành dấu hỏi đứng một mình, "12 MB" tách làm hai. `pieces` (`src/lib/lines.ts`) giờ chỉ xuống dòng ở dấu cách thường. Đoạn chữ dài chép từ trang khác mà toàn dấu cách loại này thì coi như dấu cách thường, không thì cả câu thành một chữ.
 
 **Thông báo che mất nút trên máy tính** (25/12), cũng tìm ra từ một test đỏ hiếm (nút "As a PNG" của Image compressor bấm mà không ăn):
 - *Trước:* sau khi bấm Download, thông báo "Downloaded…" trượt lên nằm đúng trên nút "As a PNG: 40 KB" và ba nút phóng to, suốt bốn giây. Ở công cụ gradient, mỗi lần Save thì cả thanh Play, tốc độ và tỷ lệ khung bị che; ở CSS gradient là dải màu.
