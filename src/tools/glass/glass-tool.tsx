@@ -9,13 +9,15 @@ import { Chips, CodeBlock, ColourField, Group, InKit, Reads, copyText, downloadT
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { glassPageBySlug } from '@/data/glass-pages';
 import { useImageDrop } from '@/lib/drop';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary } from '@/lib/ui';
 import { barIcon, samplePair } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
-import { DRAFT_KEY, GLASS_FORMATS, PRESETS, RANGES, filterOf, glassCode, isGlass, readingOf, surfaceOf, type Dial, type GlassFormat, type GlassSettings } from './glass';
+import { useNewest } from '@/state/newest';
+import { DRAFT_KEY, GLASS_FORMATS, PRESETS, RANGES, filterOf, glassCode, isGlass, readingOf, surfaceOf, type Dial, type GlassSettings } from './glass';
 
 const DIALS: { id: Dial; label: string; text: (v: number) => string }[] = [
   { id: 'fill', label: 'Fill', text: (v) => `${v}%` },
@@ -69,18 +71,20 @@ export function GlassTool() {
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [behind, setBehind] = useState<Behind>('sunset');
   const [picture, setPicture] = useState<LoadedImage | null>(null);
-  const [format, setFormat] = useState<GlassFormat>('css');
+  const [format, setFormat] = useChosen(toolKey('glass', 'format'), oneOf(GLASS_FORMATS), 'css');
   const input = useRef<HTMLInputElement>(null);
   const update = (patch: Partial<GlassSettings>) => setSet((s) => ({ ...s, ...patch }));
 
   // Only ever shown on this page: the picture is read from its own address in the browser.
+  const newest = useNewest();
   const take = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await newest(loadImageFile(file));
+      if (!loaded) return;
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       setBehind('own');
     } catch (e) { toast((e as Error).message); }
-  }, []);
+  }, [newest]);
   useImageDrop(take);
 
   const f = GLASS_FORMATS.find((x) => x.id === format)!;

@@ -9,6 +9,7 @@ import { Looks, Range, card } from '@/components/maker';
 import { useImageAccept, useImageDrop } from '@/lib/drop';
 import { btn } from '@/lib/ui';
 import { useLessMotion } from '@/state/less-motion';
+import { useNewest } from '@/state/newest';
 import { BlobShape, blobBox } from './blob-shape';
 import { blobOutput } from './code-blob';
 import type { Photo } from './drawn';
@@ -21,12 +22,15 @@ const SAMPLE: Photo = { url: '/tools/sample-landscape.svg', w: 1600, h: 1000 };
 
 /** Somebody's own photo. It is only ever shown on this page, from its own address in the browser. */
 function usePhoto() {
-  const [own, setOwn] = useState<(Photo & { name: string }) | null>(null), [failed, setFailed] = useState('');
+  const [own, setOwn] = useState<(Photo & { name: string }) | null>(null), [failed, setFailed] = useState(''), newest = useNewest();
   const take = async (file: File) => {
     setFailed('');
     try {
-      const { url, width: w, height: h, name } = await (await import('@/lib/upload')).loadImageFile(file);
+      const loaded = await newest(import('@/lib/upload').then((m) => m.loadImageFile(file)));
+      if (!loaded) return;
+      const { url, width: w, height: h, name } = loaded;
       setOwn((old) => { if (old) URL.revokeObjectURL(old.url); return { url, w, h, name }; });
+      setFailed('');
     } catch (e) { setFailed((e as Error).message || 'That file could not be read.'); }
   };
   return { own, failed, take };

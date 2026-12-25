@@ -10,15 +10,16 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { wantsLightText } from '@/engine/color';
 import { warmGif } from '@/lib/gif';
 import { whyFailed } from '@/lib/not-loaded';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { barIcon } from '@/lib/ui-tool';
 import { saveBlob } from '@/lib/save';
 import { loaderPageBySlug } from '@/data/loader-pages';
 import { Live } from './live';
-import { DEFAULTS, DRAFT_KEY, LOADERS, LOADER_FORMATS, MS, SIZE, countOf, isLook, loaderById, loaderCode, loaderGif, type GifGround, type LoaderFormat, type Look } from './loaders';
+import { DEFAULTS, DRAFT_KEY, LOADERS, LOADER_FORMATS, MS, SIZE, countOf, isLook, loaderById, loaderCode, loaderGif, type GifGround, type Look } from './loaders';
 
 const GROUNDS = [{ id: 'clear', label: 'See-through' }, { id: 'white', label: 'White' }, { id: 'black', label: 'Black' }] as const;
 
@@ -30,7 +31,7 @@ export function LoaderTool() {
     return page ? (page.looks[Number(q.get('look'))] ?? page.looks[0]).look : readStored(DRAFT_KEY, isLook) ?? DEFAULTS;
   }, isLook, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
-  const [format, setFormat] = useState<LoaderFormat>('svg');
+  const [format, setFormat] = useChosen(toolKey('loader', 'format'), oneOf(LOADER_FORMATS), 'svg');
   const [ground, setGround] = useState<GifGround>('clear');
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);

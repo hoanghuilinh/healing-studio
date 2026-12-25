@@ -18,6 +18,7 @@ import { btn, btnPrimary } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { isTyping, useDraft } from '@/state/draft';
+import { useNewest } from '@/state/newest';
 import { addRecent, loadRecent } from '@/state/recent';
 import { readColour, toHex, type Colour } from '../color-converter/convert';
 import { readAny } from '../color-converter/settings';
@@ -99,16 +100,18 @@ export function ContrastCheckerTool() {
   const source = useMemo<Source | null>(() => (picture ? { image: picture.image, w: picture.width, h: picture.height, name: picture.name, own: true }
     : sample ? { image: sample, w: sample.naturalWidth, h: sample.naturalHeight, name: 'Sample', own: false } : null), [picture, sample]);
   const look = useOnPicture(set, view === 'picture' ? source : null);
+  const newest = useNewest();
   const takeFile = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await newest(loadImageFile(file));
+      if (!loaded) return;
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       setSet((s) => ({ ...s, view: 'picture' }));
       say('Picture added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, [setSet]);
+  }, [newest, setSet]);
   useImageDrop(takeFile, setDragging);
   const pictureCss = `.on-picture {\n  color: ${look.hex};\n  background: ${look.css ? `${look.css},\n    ` : ''}url("your-picture.jpg") center / cover;\n}`;
   /** The picture with the layer on it, without the words. */

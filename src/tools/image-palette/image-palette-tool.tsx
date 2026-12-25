@@ -24,6 +24,7 @@ import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
 import { MAX_SCALES } from '@/tools/color-scale/scale';
 import { paletteLink } from '@/tools/contrast-checker/link';
 import { MAX_COLOURS, MIN_COLOURS, defaultDesign, encodeShare, evenStops } from '@/state/design';
+import { useNewest } from '@/state/newest';
 import { palettePageBySlug } from '@/data/palette-pages';
 import { drawCard } from './card';
 import { READ_MAX, type Pick } from './extract';
@@ -137,15 +138,17 @@ export function ImagePaletteTool() {
     });
   };
 
+  const newest = useNewest();
   const takeFile = useCallback(async (file: File) => {
     try {
-      const loaded = await loadImageFile(file);
+      const loaded = await newest(loadImageFile(file));
+      if (!loaded) return;
       setPicture((old) => { if (old) URL.revokeObjectURL(old.url); return loaded; });
       say('Picture added');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That file could not be opened');
     }
-  }, []);
+  }, [newest]);
   useImageDrop(takeFile, setDragging);
 
   const format = FORMATS.find((f) => f.id === set.format)!;

@@ -16,7 +16,10 @@ export interface IconSettings {
   glass: boolean;
   /** Letters drawn when there is no logo. */
   letters: string;
+  /** What the app is called, in the web manifest and in the names of the files. */
+  app?: string;
 }
+export const APP_MAX = 40;
 
 export function defaultIcon(): IconSettings {
   return { bg: 'mesh-gradient', shape: 'squircle', logoSize: 55, tint: 'none', shadow: true, glass: false, letters: 'Hs' };
@@ -27,7 +30,8 @@ export function isIcon(v: unknown): v is IconSettings {
   const s = v as IconSettings;
   return !!s && typeof s === 'object' && typeof s.bg === 'string' && SHAPES.includes(s.shape) && typeof s.logoSize === 'number'
     && s.logoSize >= 0 && s.logoSize <= 100 && ['none', 'white', 'black'].includes(s.tint) && typeof s.shadow === 'boolean'
-    && typeof s.glass === 'boolean' && typeof s.letters === 'string' && s.letters.length <= 3;
+    && typeof s.glass === 'boolean' && typeof s.letters === 'string' && s.letters.length <= 3
+    && (s.app === undefined || (typeof s.app === 'string' && s.app.length <= APP_MAX));
 }
 
 /** The outline of a shape in a square at (x, y) of size s. Squircle: a superellipse, as on iOS and macOS. */

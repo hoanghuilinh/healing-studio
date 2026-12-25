@@ -10,10 +10,11 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { shadowPageBySlug } from '@/data/shadow-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { btnPrimary, focusRing } from '@/lib/ui';
 import { barIcon } from '@/lib/ui-tool';
-import { LEVELS, PRESETS, RANGES, SHADOW_FORMATS, isShadow, layersOf, shadowCode, shadowCss, type Dial, type ShadowFormat, type ShadowSettings } from './shadow';
+import { LEVELS, PRESETS, RANGES, SHADOW_FORMATS, isShadow, layersOf, shadowCode, shadowCss, type Dial, type ShadowSettings } from './shadow';
 
 const DRAFT_KEY = toolKey('shadow', 'draft');
 const LAYERS = [{ id: '1', label: '1' }, { id: '2', label: '2' }, { id: '3', label: '3' }, { id: '4', label: '4' }] as const;
@@ -69,7 +70,7 @@ export function ShadowTool() {
   }, isShadow, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [view, setView] = useState<'scale' | 'ui'>('scale');
-  const [format, setFormat] = useState<ShadowFormat>('css');
+  const [format, setFormat] = useChosen(toolKey('shadow', 'format'), oneOf(SHADOW_FORMATS), 'css');
   const update = (patch: Partial<ShadowSettings>) => setSet((s) => ({ ...s, ...patch }));
 
   const f = SHADOW_FORMATS.find((x) => x.id === format)!;

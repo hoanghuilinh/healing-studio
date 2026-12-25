@@ -40,6 +40,7 @@ test('app icon: one ZIP with every size; iOS icon has no alpha; favicon.ico hold
   // Settings come back next time.
   await page.reload();
   await expect(page.getByRole('textbox', { name: /Letters/ })).toHaveValue('Ab');
+  await expect(page.getByRole('textbox', { name: /App name/ })).toHaveValue('Acme Notes');
 });
 
 test('app icon: an Android adaptive icon in layers, themed only for letters', async ({ page }) => {

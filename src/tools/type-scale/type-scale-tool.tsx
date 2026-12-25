@@ -13,12 +13,13 @@ import { whyFailed } from '@/lib/not-loaded';
 import { dropPassedText, passedText } from '@/lib/pass-text';
 import { say } from '@/lib/say';
 import { canvasBlob, saveBlob } from '@/lib/save';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { canvasFamily, useCanvasFont } from '@/lib/text';
 import { useTheme } from '@/lib/theme';
 import { btnPrimary, chip } from '@/lib/ui';
 import { barIcon } from '@/lib/ui-tool';
 import { useImageDrop } from '@/lib/drop';
+import { oneOf, useChosen } from '@/state/chosen';
 import { isTyping, useDraft } from '@/state/draft';
 import { TYPE_FORMATS, typeCode, type TypeFormat } from './export';
 import { FileView } from './file-view';
@@ -38,6 +39,7 @@ const OWN = { id: 'css', label: 'Your CSS' } as const, MAX_FILE = 5 * 1024 * 102
 const YOURS = { id: 'file', label: 'Your file' } as const;
 const PICTURE = { id: 'picture', label: 'Picture', file: 'type-scale.png', mime: 'image/png', note: 'Every size with its name and your words, for a document, a review or a post.' } as const;
 type Format = TypeFormat | 'file' | 'picture';
+const isChoice = oneOf<Format>([...TYPE_FORMATS, PICTURE]);
 /** As much of a long file as is worth showing. */
 const SHOWN = 40_000;
 /** Where the name of a font of one's own is kept. */
@@ -63,7 +65,7 @@ export function TypeScaleTool() {
   // The text of a file is a file of the person: it is not kept. A page about type may have passed one on.
   const [source, setSource] = useState<{ text: string; name?: string }>(() => ({ text: passedText() ?? '' }));
   const [ownView, setOwnView] = useState(() => source.text !== '' || location.hash === '#css'), [names, setNames] = useState(true);
-  const [format, setFormat] = useState<Format>(() => (source.text ? 'file' : 'css')), [tone, setTone] = useState<Tone>('light');
+  const [chosen, choose] = useChosen<Format>(toolKey('type-scale', 'format'), isChoice, 'css'), [yours, setYours] = useState(source.text !== ''), [tone, setTone] = useState<Tone>('light');
   const update = (patch: Partial<Settings>) => setSet((s) => ({ ...s, ...patch }));
 
   useEffect(() => {
@@ -100,7 +102,7 @@ export function TypeScaleTool() {
   };
   const takeText = (text: string, name?: string) => {
     setSource(text ? { text, name } : { text });
-    setFormat((f) => (text ? (f === 'file' || !source.text ? 'file' : f) : f === 'file' ? 'css' : f));
+    setYours(text !== '' && (yours || !source.text));
     if (text) setOwnView(true);
   };
   const openFile = async (file: File) => {
@@ -129,7 +131,7 @@ export function TypeScaleTool() {
   const late = useDeferredValue(source.text), lateSet = useDeferredValue(set);
   const { reading, fit, json, called } = useMemo(() => { const found = readSizes(late); return { reading: found, fit: nearestScale(found), json: isJson(late), called: fileName(late) }; }, [late]);
   const isFit = !!fit && !set.fluid && set.whole && set.small.base === fit.base && set.small.ratio === fit.ratio && set.up === fit.up && set.down === fit.down;
-  const hasFile = reading.sizes.length > 0, as = format === 'file' && !hasFile ? 'css' : format;
+  const hasFile = reading.sizes.length > 0, as = yours && hasFile ? 'file' : chosen;
   const f = as === 'file' ? { ...YOURS, file: source.name ?? called, mime: 'text/plain', note: 'Your file with every size from the scale. Line heights stay as they are, and so do em and %.' } : as === 'picture' ? PICTURE : TYPE_FORMATS.find((x) => x.id === as)!;
   const code = useMemo(() => (as === 'picture' ? '' : as === 'file' ? onScale(late, lateSet, names) : typeCode(lateSet, as)), [as, late, lateSet, names]);
   /** Not a moment behind what is on the page, as the one on show may be. */
@@ -174,7 +176,7 @@ export function TypeScaleTool() {
     <div className="flex flex-col gap-4">
       <h2 className={HEADING}>Export</h2>
       <Group title="Format">
-        <Chips<Format> label="Format" value={as} options={[...(hasFile ? [YOURS] : []), ...TYPE_FORMATS, PICTURE]} onChange={setFormat} />
+        <Chips<Format> label="Format" value={as} options={[...(hasFile ? [YOURS] : []), ...TYPE_FORMATS, PICTURE]} onChange={(f) => { setYours(f === 'file'); if (f !== 'file') choose(f); }} />
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       {as === 'file' && !json && <Check checked={names} onChange={setNames} title="Names, not numbers">Write var(--text-lg) for a size, or the variable you have for it already.</Check>}

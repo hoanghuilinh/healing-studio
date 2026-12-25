@@ -10,11 +10,12 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { easingPageBySlug } from '@/data/easing-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary } from '@/lib/ui';
 import { barIcon } from '@/lib/ui-tool';
 import { CurveEditor } from './curve-editor';
-import { BOUNCE_MAX, CURVES, EASING_FORMATS, MS_MAX, MS_MIN, PRESETS, ROLES, Y_MAX, Y_MIN, easingCode, easingCss, isMotionSet, lengthOf, type Curve, type EasingFormat, type Motion, type MotionSet, type RoleId } from './easing';
+import { BOUNCE_MAX, CURVES, EASING_FORMATS, MS_MAX, MS_MIN, PRESETS, ROLES, Y_MAX, Y_MIN, easingCode, easingCss, isMotionSet, lengthOf, type Curve, type Motion, type MotionSet, type RoleId } from './easing';
 import { Samples } from './samples';
 
 const DRAFT_KEY = toolKey('easing', 'draft');
@@ -32,7 +33,7 @@ export function EasingTool() {
   }, isMotionSet, true);
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [role, setRole] = useState<RoleId>('enter');
-  const [format, setFormat] = useState<EasingFormat>('css');
+  const [format, setFormat] = useChosen(toolKey('easing', 'format'), oneOf(EASING_FORMATS), 'css');
   const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [speed, setSpeed] = useState<'1' | '0.25'>('1');
   const [open, setOpen] = useState(true);

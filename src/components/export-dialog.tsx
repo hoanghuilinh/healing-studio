@@ -3,6 +3,7 @@ import { renderThumb, type ImageType } from '@/engine/renderer';
 import { canWebp } from '@/lib/image-formats';
 import type { VideoFormat } from '@/lib/motion/export';
 import { passText } from '@/lib/pass-text';
+import { oneOf, useChosen } from '@/state/chosen';
 import type { Design } from '@/state/design';
 import { useStyleReady } from '@/state/style-ready';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -66,11 +67,11 @@ const VIDEO_LABEL: Record<VideoFormat, string> = { mp4: 'MP4', webm: 'WebM' };
 /** `svg` wraps the rendered PNG in an SVG file. */
 export type ImageFormat = ImageType | 'image/svg+xml';
 
-const FORMATS: { type: ImageFormat; label: string; ext: string }[] = [
-  { type: 'image/png', label: 'PNG', ext: 'png' },
-  { type: 'image/jpeg', label: 'JPG', ext: 'jpg' },
-  { type: 'image/webp', label: 'WebP', ext: 'webp' },
-  { type: 'image/svg+xml', label: 'SVG', ext: 'svg' },
+const FORMATS: { id: ImageFormat; label: string; ext: string }[] = [
+  { id: 'image/png', label: 'PNG', ext: 'png' },
+  { id: 'image/jpeg', label: 'JPG', ext: 'jpg' },
+  { id: 'image/webp', label: 'WebP', ext: 'webp' },
+  { id: 'image/svg+xml', label: 'SVG', ext: 'svg' },
 ];
 
 const CSS_TOOL = '/tools/css-gradient';
@@ -175,28 +176,28 @@ function Actions({ children }: { children: ReactNode }) {
 
 export function ExportDialog(p: Props) {
   const [tab, setTab] = useState<'image' | 'video' | 'code'>('image');
-  const [code, setCode] = useState(CODES[0]);
+  const [codeId, setCode] = useChosen('gs-code-format-v1', oneOf(CODES), 'css'), code = CODES.find((c) => c.id === codeId)!;
   const [codeName, setCodeName] = useState<string | null>(null);
   // A size picked here holds until the canvas gets another shape.
   const [picked, setPicked] = useState<{ shape: string; image?: ExportSize; video?: VideoSize }>({ shape: p.shape });
   const { image: size, video } = { ...sizesFor(p.shape), ...(picked.shape === p.shape && picked) };
   const pick = (s: { image: ExportSize } | { video: VideoSize }) => setPicked({ ...(picked.shape === p.shape && picked), shape: p.shape, ...s });
-  const [format, setFormat] = useState(FORMATS[0]);
+  const formats = FORMATS.filter((f) => f.id !== 'image/webp' || canWebp);
+  const [type, setFormat] = useChosen('gs-image-format-v1', oneOf(formats), 'image/png'), format = formats.find((f) => f.id === type)!;
   // null = follow the size; a string = the person typed their own name.
   const [imageName, setImageName] = useState<string | null>(null);
   const [videoName, setVideoName] = useState<string | null>(null);
-  const [videoType, setVideoType] = useState<VideoFormat>(p.videoFormats[0] ?? 'mp4');
+  const [videoType, setVideoType] = useChosen<VideoFormat>('gs-video-format-v1', (v): v is VideoFormat => p.videoFormats.some((f) => f === v), p.videoFormats[0] ?? 'mp4');
   const [loop, setLoop] = useState(true);
-  const [bits, setBits] = useState<8 | 16>(16);
+  const [bits, setBits] = useChosen<8 | 16>('gs-png-depth-v1', (v): v is 8 | 16 => v === 8 || v === 16, 16);
 
   const px = (s: ExportSize) => (s.w ? { w: s.w, h: s.h } : p.canvasPixels());
   const img = px(size);
   const defaultImageName = `${p.fileBase}-${img.w}x${img.h}`;
   const defaultVideoName = `${p.fileBase}-${video.w}x${video.h}`;
-  const formats = FORMATS.filter((f) => f.type !== 'image/webp' || canWebp);
-  const isPng = format.type === 'image/png';
+  const isPng = type === 'image/png';
   const depth = isPng && p.png16 === 'ready' ? bits : 8;
-  const job: ImageJob = { ...img, type: format.type, name: (imageName ?? defaultImageName).trim() || defaultImageName, bits: depth };
+  const job: ImageJob = { ...img, type, name: (imageName ?? defaultImageName).trim() || defaultImageName, bits: depth };
   const styleReady = useStyleReady(p.design.style);
 
   return (
@@ -224,8 +225,8 @@ export function ExportDialog(p: Props) {
                   <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Format</legend>
                   <div className="flex gap-1 rounded-full bg-muted p-[3px]">
                     {formats.map((f) => (
-                      <label key={f.type} className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-xs font-medium text-muted-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
-                        <input type="radio" name="format" className="sr-only" checked={format.type === f.type} onChange={() => setFormat(f)} />
+                      <label key={f.id} className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-xs font-medium text-muted-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
+                        <input type="radio" name="format" className="sr-only" checked={type === f.id} onChange={() => setFormat(f.id)} />
                         {f.label}
                       </label>
                     ))}
@@ -323,7 +324,7 @@ export function ExportDialog(p: Props) {
               <div className="flex gap-1 rounded-full bg-muted p-[3px]">
                 {CODES.map((c) => (
                   <label key={c.id} className="flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-xs font-medium text-muted-foreground has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring">
-                    <input type="radio" name="code" className="sr-only" checked={code.id === c.id} onChange={() => setCode(c)} />
+                    <input type="radio" name="code" className="sr-only" checked={code.id === c.id} onChange={() => setCode(c.id)} />
                     {c.label}
                   </label>
                 ))}

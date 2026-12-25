@@ -8,16 +8,19 @@ import { Check, Chips, CodeBlock, Group } from '@/components/tool-controls';
 import { IMAGE_ACCEPT } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';
 import { focusRing } from '@/lib/ui';
+import { useNewest } from '@/state/newest';
 import type { Drawing } from './drawing';
 import { TextField } from './field';
 import type { Settings } from './settings';
 import { FIELDS, KINDS, LOCKS, zoneAt, type Said } from './words';
 
 export function Content({ set, said, drawing, password, onPassword, onSet }: { set: Settings; said: Said; drawing: Drawing | null; password: string; onPassword: (v: string) => void; onSet: (patch: Partial<Settings>) => void }) {
-  const { kind, words } = set, word = (id: string, v: string) => onSet({ words: { ...words, [id]: v } }), inputRef = useRef<HTMLInputElement>(null);
+  const { kind, words } = set, word = (id: string, v: string) => onSet({ words: { ...words, [id]: v } }), inputRef = useRef<HTMLInputElement>(null), newest = useNewest();
   const read = async (file: File) => {
     try {
-      const { says, taken, password: passed } = await (await import('./from-picture')).fromPicture(file, words);
+      const found = await newest(import('./from-picture').then((m) => m.fromPicture(file, words)));
+      if (!found) return;
+      const { says, taken, password: passed } = found;
       if (taken) onSet(taken);
       if (passed !== undefined) onPassword(passed);
       toast(says);

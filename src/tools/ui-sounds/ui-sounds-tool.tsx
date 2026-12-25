@@ -9,14 +9,15 @@ import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
 import { soundPageBySlug } from '@/data/sound-pages';
-import { readStored } from '@/lib/storage';
+import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import { barIcon } from '@/lib/ui-tool';
 import { saveBlob } from '@/lib/save';
 import { playSounds, stopSounds } from './play';
-import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, lengthOf, notesOf, outline, soundCode, soundOf, wav, type SoundFormat, type SoundId, type SoundSettings } from './sounds';
+import { BASE, CHARACTERS, DEFAULTS, DRAFT_KEY, LENGTH, SHIFT, SOUNDS, SOUND_FORMATS, included, isSounds, lengthOf, notesOf, outline, soundCode, soundOf, wav, type SoundId, type SoundSettings } from './sounds';
 
 /** Sounds in a row, as a person would hear them. */
 const STORIES: { id: string; label: string; steps: [SoundId, number][] }[] = [
@@ -35,7 +36,7 @@ export function UiSoundsTool() {
   const [picked, setPicked] = useState<SoundId>(() => soundPageBySlug(new URLSearchParams(location.search).get('template'))?.sound ?? 'tap');
   useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); }, []);
   const [playing, setPlaying] = useState<SoundId | null>(null);
-  const [format, setFormat] = useState<SoundFormat>('script');
+  const [format, setFormat] = useChosen(toolKey('ui-sounds', 'format'), oneOf(SOUND_FORMATS), 'script');
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => { timers.current.forEach(clearTimeout); stopSounds(); }, []);
 

@@ -97,7 +97,10 @@ test('transparent background: only a part of the picture is used', async ({ page
   await page.getByRole('button', { name: 'Choose a part' }).click();
   const frame = page.getByRole('group', { name: /^The part to use/ }), all = (await frame.boundingBox())!;
   // Around the blue one.
-  await page.mouse.move(all.x + all.width * 0.55, all.y + all.height * 0.15); await page.mouse.down(); await page.mouse.move(all.x + all.width * 0.8, all.y + all.height / 2); await page.mouse.move(all.x + all.width - 1, all.y + all.height - 2); await page.mouse.up();
+  await page.mouse.move(all.x + all.width * 0.55, all.y + all.height * 0.15); await page.mouse.down(); await page.mouse.move(all.x + all.width * 0.8, all.y + all.height / 2);
+  // The last move and letting go at once, as from a quick hand.
+  await frame.evaluate((el, [clientX, clientY]) => { for (const type of ['pointermove', 'pointerup']) el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX, clientY })); }, [all.x + all.width - 1, all.y + all.height - 2]);
+  await page.mouse.up();
   await expect(frame).toHaveAccessibleName(/^The part to use: (54|55|56)% from the left/);
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('A PNG of 100×100 pixels.')).toBeVisible();

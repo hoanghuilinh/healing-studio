@@ -58,6 +58,13 @@ test('a browser that hides pictures: said above the tool, and no file of noise i
   await live(page, 'main input[type=file]');
   await page.locator('main input[type=file]').first().setInputFiles('public/tools/sample-desktop.webp');
   await expect(page.getByRole('main').getByRole('alert')).toHaveText(HIDDEN);
+
+  // Nor is a camera switched on that would never see anything.
+  await page.addInitScript(() => { MediaDevices.prototype.getUserMedia = async () => { throw new Error('The camera was asked for'); }; });
+  await page.goto('/tools/qr-code/qr-code-scanner');
+  await live(page, 'main button');
+  await page.getByRole('button', { name: 'Use the camera' }).click();
+  await expect(page.getByRole('region', { name: 'Scanner' }).getByRole('status').first()).toHaveText(HIDDEN);
   expect(errors).toEqual([]);
 });
 
