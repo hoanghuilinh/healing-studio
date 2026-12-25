@@ -14,6 +14,7 @@ import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useDraft } from '@/state/draft';
+import { useHanded } from '@/state/handed';
 import { btn, btnPrimary, checkbox, chip, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
@@ -85,6 +86,7 @@ export function LogoGridTool() {
     }
   }, []);
   useImageDrop(takeFile, setDragging);
+  useHanded(takeFile);
 
   const toggle = (id: GridSettings['guides'][number]) =>
     update({ guides: grid.guides.includes(id) ? grid.guides.filter((g) => g !== id) : [...grid.guides, id] });

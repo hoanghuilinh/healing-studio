@@ -56,6 +56,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'color-converter', why: 'Write the brand color the way each file wants it: HEX, RGB, HSL, OKLCH and Display P3.' },
       { tool: 'contrast-checker', why: 'Put a table in the guidelines that says which brand color may carry text on which.' },
       { tool: 'pattern', why: 'Make a brand pattern in the same colors for packaging, slides and social posts, as a vector tile.' },
+      { tool: 'transparent-background', why: 'All you were given is a JPG on white? Get the logo without the box, in color, in black and in white.' },
       { tool: 'app-icon', why: 'Turn the mark into a favicon and app icons on the brand gradient.' },
       { tool: 'qr-code', why: 'A code for the business card, the menu or the packaging, in the brand colors with the mark in the middle.' },
       { tool: 'screenshot', why: 'Present the work: the grid or the icon on a gradient, sized for Dribbble or a case study.' },
@@ -88,6 +89,7 @@ export const COLLECTIONS: Collection[] = [
       { tool: 'shimmer', why: 'Skeletons, and a light over the line that says an answer is on its way.' },
       { tool: 'loader', why: 'A spinner in your color as SVG, CSS or a React component, with no library.' },
       { tool: 'pattern', why: 'A background tile without a seam, as a small SVG or as CSS.' },
+      { tool: 'transparent-background', why: 'The logo came with a white box around it? Take it out, for the dark theme too.' },
       { tool: 'app-icon', why: 'favicon.ico, the touch icon, the web manifest and the lines for your head element, in one ZIP.' },
       { tool: 'image-compressor', why: 'The pictures of the page as small as they get before anybody sees it: the first thing to do for a page that loads slowly.' },
       { tool: 'screenshot', why: 'The share card of the page, so that a link to it looks like something.' },
@@ -108,6 +110,7 @@ export const COLLECTIONS: Collection[] = [
     steps: [
       { tool: 'screenshot', why: 'Share cards (1200×630), X headers, LinkedIn covers, YouTube banners and framed screenshots for posts.' },
       { tool: 'image-effects', why: 'One look for every picture you post: duotone, halftone or grain in your colors.' },
+      { tool: 'transparent-background', why: 'Put your logo on a post without the white box around it.' },
       { tool: 'image-compressor', why: 'Keep a picture under the limit of an upload form, and take the place it was shot at out of the file.' },
       { tool: 'showcase-video', why: 'Short videos for posts and stories from your screenshots, with titles and a moving gradient.' },
       { tool: 'gradient', why: 'A gradient for any background, or a short looping video for a story.' },

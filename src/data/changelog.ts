@@ -21,6 +21,7 @@ export const LATEST: Release = {
   date: '2026-12-24',
   title: 'Drop a picture, and it is done',
   items: [
+    { tag: 'new', about: 'transparent-background', text: 'Transparent background: drop a logo, a drawing or a signature, and what it stands on is gone, with clean edges and no white rim. Get it in its own colors, all black or all white. A JPG will do, and so will a photo of a signature: the shadow of your hand and the line you signed on go too.' },
     { tag: 'new', about: 'image-compressor', text: 'Twelve pages around the Image compressor: JPEG and PNG without visible loss, HEIC, AVIF, JFIF, PNG and WebP to JPG, WebP to PNG, up to 100 KB, EXIF data taken out, and pictures ready for a website. Choose or drop a picture right there, and the tool opens with it, set for the job.' },
     { tag: 'new', about: 'image-compressor', text: 'Several widths of a picture at once, for a website: a phone loads a small file and a large screen a large one. The widths are picked for the screens people have, and the HTML with srcset and sizes is written for you.' },
     { tag: 'new', text: 'Photos from an iPhone (HEIC) open in every tool that takes pictures, now in Chrome too and not only in Safari. Your own device opens them, and the photo stays there. The Image compressor makes JPG files of them, many at once.' },
