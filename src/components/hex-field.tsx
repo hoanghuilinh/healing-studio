@@ -20,7 +20,7 @@ async function readOther(text: string): Promise<string | null> {
 
 /** One color: the browser's own picker, and a field that takes hex or any other notation. */
 export function Hex({ label, hex, onHex }: { label: string; hex: string; onHex: (hex: string) => void }) {
-  const id = useId(), turnRef = useRef(0), fieldRef = useRef<HTMLInputElement>(null);
+  const id = useId(), turnRef = useRef(0), fieldRef = useRef<HTMLInputElement>(null), pickerRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState<{ text: string; of: string } | null>(null), [bad, setBad] = useState(false);
   // What was typed stays for as long as it is the color.
   const mine = typed?.of === hex ? typed.text : null;
@@ -33,13 +33,15 @@ export function Hex({ label, hex, onHex }: { label: string; hex: string; onHex: 
     setTyped({ text, of: next });
     onHex(next);
   };
+  const pick = (picked: string) => { setTyped(null); setBad(false); onHex(picked.toUpperCase()); };
   useEarlyText(fieldRef, (text) => void take(text));
+  useEarlyText(pickerRef, pick);
   const leave = async () => { const turn = turnRef.current; if (mine !== null && !sixOf(mine) && !await readOther(mine) && turn === turnRef.current) setBad(true); };
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className={`flex h-11 min-w-0 items-center gap-2 rounded-full bg-muted pr-3 pl-2 has-[[type=text]:focus-visible]:outline-2 has-[[type=text]:focus-visible]:outline-offset-2 has-[[type=text]:focus-visible]:outline-ring ${bad ? 'shadow-[inset_0_0_0_1.5px_var(--destructive)]' : ''}`}>
         <input
-          type="color" aria-label={`Pick the ${label}`} value={hex.toLowerCase()} onChange={(e) => { setTyped(null); setBad(false); onHex(e.target.value.toUpperCase()); }}
+          ref={pickerRef} type="color" autoComplete="off" aria-label={`Pick the ${label}`} value={hex.toLowerCase()} onChange={(e) => pick(e.target.value)}
           className={`size-7 flex-none cursor-pointer appearance-none overflow-clip rounded-full border-0 bg-transparent p-0 shadow-[0_0_0_1px_rgb(127_127_127/0.4)] [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 ${focusRing}`}
         />
         <input

@@ -1,15 +1,17 @@
 'use client';
 
 // A code as it is in a picture, and the same one drawn anew, one over the other.
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Icon } from '@/components/icon';
+import { useEarlyText } from '@/lib/fields';
 import type { Traced } from './traced';
 
 const NOTHING = 'repeating-conic-gradient(rgb(127 127 127 / 0.2) 0 25%, transparent 0 50%) 0 0 / 18px 18px #FFFFFF';
 
 /** The picture and the drawing in one place, with an edge between them to be pulled from side to side. `names`: of the two. `cut`: how far in from its edges the file ends, in 100. */
 export function Both({ flat, svg, names = ['Your picture', 'Drawn anew'], clear, cut = 0 }: { flat: Traced['flat']; svg: string; names?: [string, string]; clear?: boolean; cut?: number }) {
-  const [at, setAt] = useState(50);
+  const [at, setAt] = useState(50), ref = useRef<HTMLInputElement>(null);
+  useEarlyText(ref, (v) => setAt(Number(v)));
   const draw = useCallback((c: HTMLCanvasElement | null) => {
     if (!c || typeof flat === 'string') return;
     c.width = c.height = flat.side;
@@ -26,7 +28,7 @@ export function Both({ flat, svg, names = ['Your picture', 'Drawn anew'], clear,
       <span aria-hidden="true" className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[#2F5BFF]" style={{ left: `${at}%` }}><span className="absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full bg-[#2F5BFF] text-white shadow-lg"><Icon name="swap" /></span></span>
       {/* Its thumb is as high as the picture, as Safari on a phone only takes hold of that; and half of it is outside at either end, so that its middle is where the edge is. */}
       <input
-        type="range" aria-label="The edge between your picture and the drawing" aria-valuetext={`The drawing covers ${100 - at} of 100`} min={0} max={100} value={at} onChange={(e) => setAt(Number(e.target.value))}
+        ref={ref} type="range" autoComplete="off" aria-label="The edge between your picture and the drawing" aria-valuetext={`The drawing covers ${100 - at} of 100`} min={0} max={100} value={at} onChange={(e) => setAt(Number(e.target.value))}
         className="absolute inset-y-0 -left-5.5 h-full w-[calc(100%+2.75rem)] cursor-ew-resize touch-pan-y appearance-none opacity-0 [&::-moz-range-thumb]:h-full [&::-moz-range-thumb]:w-11 [&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-thumb]:h-full [&::-webkit-slider-thumb]:w-11 [&::-webkit-slider-thumb]:appearance-none"
       />
     </div>

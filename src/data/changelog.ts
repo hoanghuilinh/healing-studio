@@ -50,6 +50,7 @@ export const LATEST: Release = {
     { tag: 'improved', text: 'Every tool works with the keyboard alone, and with a screen reader. What you drag also moves with the arrow keys and says where it is, and after Undo, Download or Remove the keyboard stays where you are.' },
     { tag: 'improved', text: 'Zoom in as far as 400%, or make the window small, and every tool stays whole: nothing covers the controls, and a color picker fits, down to its last button.' },
     { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },
+    { tag: 'improved', about: 'site', text: 'Print a page, or save it as a PDF, and you get dark letters on white with every color, every answer and all of the code, from a dark screen too.' },
     { tag: 'improved', about: 'site', text: 'Let your browser translate a tool, and it goes on working: whatever you change is translated too, while codes and values stay as they are. Arabic, Hebrew and Persian read from the right.' },
     { tag: 'improved', text: 'Keyboard shortcuts work whatever language your keyboard is set to. Numbers, colors and phone numbers are understood in your own digits too: １６, ١٦ or १६.' },
     { tag: 'improved', text: 'Dark Reader no longer changes the colors in the tools. You get the dark look of the site instead, with every color as it is.' },

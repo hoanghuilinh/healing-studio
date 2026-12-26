@@ -18,7 +18,7 @@ export function Sides({ left, right, label, says, className = 'aspect-[4/3]' }: 
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[#2F5BFF]" style={{ left: `${at}%` }}><span className="absolute top-1/2 left-1/2 grid size-11 -translate-1/2 place-items-center rounded-full bg-[#2F5BFF] text-white shadow-lg"><Icon name="swap" /></span></span>
       {/* Its thumb is as high as the picture. Half of it is outside at either end, so that its middle is where the edge is. */}
       <input
-        ref={ref} type="range" aria-label={label} aria-valuetext={`${at} of 100 from the left`} min={0} max={100} value={at} onChange={(e) => setAt(Number(e.target.value))}
+        ref={ref} type="range" autoComplete="off" aria-label={label} aria-valuetext={`${at} of 100 from the left`} min={0} max={100} value={at} onChange={(e) => setAt(Number(e.target.value))}
         className="absolute inset-y-0 -left-5.5 h-full w-[calc(100%+2.75rem)] cursor-ew-resize touch-pan-y appearance-none opacity-0 [&::-moz-range-thumb]:h-full [&::-moz-range-thumb]:w-11 [&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-thumb]:h-full [&::-webkit-slider-thumb]:w-11 [&::-webkit-slider-thumb]:appearance-none"
       />
     </div>
