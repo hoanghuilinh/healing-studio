@@ -23,6 +23,10 @@ export const READ_MAX = 4 * SAMPLE_MAX;
 
 /** Colours closer than this look the same side by side, so a plain picture gives fewer. */
 const SAME = 0.05;
+/** For a ring that has to stand elsewhere the colour may differ by this much. */
+const SAME_STILL = 0.02;
+/** Room between two rings, of the picture's longest side: a ring is 26 px wide, a picture on a phone about 300 to 400. */
+const CLEAR = 0.1;
 
 // Lightness spans 0..1 but the two colour axes only about ±0.3: stretched, so that two hues
 // of one lightness count as further apart than two shades of one hue.
@@ -183,6 +187,22 @@ export function extractPalette(picture: ImageData, count: number, look: Look): P
     const score = Math.sqrt(near(lab, kept[owner[i]])) + away * 0.03;
     if (score < g.score) { g.score = score; g.best = i; }
   });
+  // Rings close together cover each other on a phone. The larger group then points at the same colour elsewhere: it has more pixels to choose from.
+  const taken: number[] = [];
+  const apart = (a: number, b: number) => Math.hypot((a % width) - (b % width), Math.floor(a / width) - Math.floor(b / width)) / Math.max(width, height);
+  const clear = (i: number) => taken.every((o) => apart(i, o) >= CLEAR);
+  for (const g of groups.filter((one) => one.n > 0).sort((a, b) => a.n - b.n)) {
+    if (!clear(g.best)) {
+      const from = g.best, own = groups.indexOf(g);
+      let least = SAME_STILL;
+      labs.forEach((lab, i) => {
+        if (!lab || owner[i] !== own) return;
+        const score = Math.sqrt(near(lab, labs[from]!)) + apart(i, from) * 0.01;
+        if (score < least && clear(i)) { least = score; g.best = i; }
+      });
+    }
+    taken.push(g.best);
+  }
   const picks = groups.filter((g) => g.n > 0).map((g): Pick => {
     const p = g.best * 4;
     return {

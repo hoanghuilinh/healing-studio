@@ -4,6 +4,11 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Image palette: các vòng lấy màu không đè lên nhau** (26/12), Lighthouse chỉ ra khi chấm trang này trên điện thoại.
+- *Vì sao:* mỗi màu được chỉ vào điểm ảnh gần tâm vùng màu của nó nhất, mà tâm của các vùng hay nằm cùng một chỗ giữa ảnh. Đo 45 ảnh, 810 bảng màu ở cỡ điện thoại: 798 cặp vòng đè nhau, tức trung bình bảng nào cũng có một cặp; ngay ảnh mẫu lúc mở công cụ cũng vậy.
+- *Giờ:* hai vòng gần nhau dưới một phần mười cạnh dài của ảnh thì vòng của vùng lớn hơn tìm một điểm khác cùng màu (`extract.ts`). Còn 24 cặp, đều là màu chỉ có ở một chỗ rất nhỏ. Màu lệch trung bình 0,0009 trong OKLab, nhiều nhất 0,017 (dưới 0,05 thì mắt không phân biệt); 16 mẫu của bốn trang con ra đúng mã màu cũ. Chậm thêm 2 đến 3 ms mỗi ảnh.
+- `e2e/axe.ts` bật luật `target-size` của axe (vùng bấm đủ lớn, không nằm dưới thứ khác; axe mặc định bỏ qua). Mọi công cụ và 241 trang còn lại không có lỗi nào.
+
 **Khung xem trước nét bằng màn hình, ảnh mẫu đúng khung** (26/12), khi xem các công cụ trên màn hình dày điểm ảnh (MacBook, laptop 4K).
 - *Vì sao:* khung xem trước của bảy công cụ có một cỡ cố định nên bị mờ trên màn hình 2x. Số điểm ảnh của canvas chia cho số điểm ảnh màn hình hiện nó (cửa sổ 1440×780): App icon 0,50; hai công cụ video 0,60; Mockup 0,62; Screenshot studio, Image effects và Image palette 0,75. File tải về vẫn nét, nhưng người ta chỉnh theo thứ họ thấy.
 - *Giờ:* `useSharp` (`src/state/sharp.ts`) cho canvas đủ điểm ảnh của màn hình đang xem, không quá cỡ của file, đổi theo bậc một phần tư để kéo cửa sổ không phải vẽ lại liên tục, và theo kịp khi cửa sổ sang màn hình khác. Màn hình thường và điện thoại giữ cỡ cũ. Video đang phát mà vẽ không kịp (10 trong 30 khung đầu trễ hơn 25 ms) thì về cỡ cũ, dừng lại thì nét.

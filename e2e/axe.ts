@@ -20,5 +20,6 @@ export async function axe(page: Page) {
     (x as HTMLElement).translate && !x.closest('code, kbd, .sr-only') && [...x.childNodes].some((n) => n instanceof Text && n.data.trim()))).map((e) => e.outerHTML.slice(0, 160))), 'says translate="no"').toEqual([]);
   expect(await page.evaluate(() => [...document.querySelectorAll('main :is(output, :is(p, div)[role=status]):not(.sr-only)')].filter((e) =>
     [...e.childNodes].some((n) => n instanceof Text && n.data.trim())).map((e) => e.outerHTML.slice(0, 160))), 'words in an element of their own').toEqual([]);
-  return new AxeBuilder({ page }).analyze();
+  // Large enough to press, and none on top of another (WCAG 2.2): axe leaves this one out unless asked.
+  return new AxeBuilder({ page }).options({ rules: { 'target-size': { enabled: true } } }).analyze();
 }
