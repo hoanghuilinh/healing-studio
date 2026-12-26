@@ -36,7 +36,8 @@ for (const part of [0, 1, 2]) {
       for (const [width, height] of SIZES) {
         await page.setViewportSize({ width, height });
         await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
-        expect(await unseen(page), `${href} at ${width} by ${height}`).toEqual([]);
+        // Asked again until it holds: a slow machine draws the new size a fifth of a second later, and a ring over the picture moves with that.
+        await expect.poll(() => unseen(page), `${href} at ${width} by ${height}`).toEqual([]);
       }
     }
   });

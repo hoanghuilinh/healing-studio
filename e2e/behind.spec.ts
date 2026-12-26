@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // A long export goes on while the person is in another tab. Every page of a test believes that it is in front, so what
 // browsers do to a tab behind another one is played here: nothing is drawn, and timers come once a second.
-type Behind = Window & { behind: (yes: boolean) => void; soon: (ms: number) => Promise<void> };
+type Behind = Window & { behind: (yes: boolean) => void; soon: (ms: number) => Promise<void>; waits: () => boolean };
 
 const canBeBehind = (page: Page) => page.addInitScript(() => {
   const later = window.setTimeout.bind(window), draw = window.requestAnimationFrame.bind(window), held: FrameRequestCallback[] = [];
@@ -13,6 +13,7 @@ const canBeBehind = (page: Page) => page.addInitScript(() => {
   window.requestAnimationFrame = (f) => (hidden ? held.push(f) : draw(f));
   Object.assign(window, {
     soon: (ms: number) => new Promise((on) => { later(on, ms); }),
+    waits: () => held.length > 0,
     behind: (yes: boolean) => {
       hidden = yes;
       document.dispatchEvent(new Event('visibilitychange'));
@@ -44,8 +45,10 @@ test('a video that is recorded as it plays waits until its tab is in front again
   await start(page);
   await expect(page.getByText(/^Recording [1-9]/).first()).toBeVisible({ timeout: 30_000 });
   const [before, after, back] = await page.evaluate(async () => {
-    const { behind, soon } = window as unknown as Behind, percent = () => Number(/Recording (\d+)%/.exec(document.body.innerText)![1]);
+    const { behind, soon, waits } = window as unknown as Behind, percent = () => Number(/Recording (\d+)%/.exec(document.body.innerText)![1]);
     behind(true);
+    // A frame that was asked for before still comes, on a slow machine only after a while.
+    while (!waits()) await soon(20);
     await soon(200);
     const seen = [percent()];
     await soon(3000);

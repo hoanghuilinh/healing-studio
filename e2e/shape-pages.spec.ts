@@ -339,7 +339,7 @@ test('shape pages: they move, stop when asked, and stand still for those who wan
     await expect(maker(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), slug).toBe(0);
   }
-  expect(await flows()).toBe(false);
+  await expect.poll(flows).toBe(false);
   // Somebody who presses Play wants to see it. The samples further down have a button each.
   await press(page, 'Play');
   await expect.poll(flows).toBe(true);
