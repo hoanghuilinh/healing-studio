@@ -1,5 +1,5 @@
-name: Idea or new style
-description: Suggest a feature, a palette or a new gradient style.
+name: Idea
+description: Suggest a feature, a new tool, or a gradient style.
 labels: [idea]
 body:
   - type: textarea

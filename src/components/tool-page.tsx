@@ -5,6 +5,7 @@ import { SiteFooter } from './site-header';
 import { examplesOf } from '@/data/examples';
 import { toolBySlug, type ToolSlug } from '@/data/tools';
 import { appFacts, faqFacts, wayFacts, type Question } from '@/lib/seo';
+import { WATCH_SCRIPT } from '@/lib/watch-script';
 import { Facts, Questions } from './page-parts';
 
 interface ToolPageProps {
@@ -33,6 +34,7 @@ export function ToolPage({ slug, name, description, poster = `/tools/${slug}.web
     <>
       {/* The tool renders in the browser only; keep the space so the text below never jumps. */}
       <div className="tool min-h-svh">{children}</div>
+      <script dangerouslySetInnerHTML={{ __html: WATCH_SCRIPT }} />
       <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
         <h2 id="about" className="text-2xl font-semibold tracking-tight">{about.title}</h2>
         <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">{about.text}</p>

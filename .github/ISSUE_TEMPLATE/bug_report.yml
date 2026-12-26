@@ -1,5 +1,5 @@
 name: Something is wrong
-description: A style draws wrong, an export fails, or something does not work as expected.
+description: A tool does something wrong, a file does not come out, or a page is not right.
 labels: [bug]
 body:
   - type: textarea
@@ -7,19 +7,19 @@ body:
     attributes:
       label: What happened?
       description: What did you do, what did you expect, and what did you see instead?
-      placeholder: I picked Aurora, pressed Play, and the canvas turned black.
+      placeholder: I dropped a PNG on the Image compressor, chose JPG, and the file came out black.
     validations:
       required: true
   - type: input
     id: link
     attributes:
-      label: Share link (optional)
-      description: In the Studio, press Share and paste the link here, so we can open your exact design.
+      label: The page, or a link to your work (optional)
+      description: The address of the tool or page. In most tools "Save and share" copies a link that opens your exact work.
   - type: input
     id: device
     attributes:
       label: Device and browser
-      placeholder: iPhone 15, Safari 18 / Windows 11, Chrome 131
+      placeholder: iPhone 16, Safari 26 / Windows 11, Chrome 145
     validations:
       required: true
   - type: textarea

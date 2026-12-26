@@ -35,7 +35,7 @@ test.describe('Windows contrast themes (forced colors)', () => {
     await ring.click();
     const menu = page.locator('[data-slot="popover-content"]');
     await expect(menu).toHaveCSS('border-top-width', '1px');
-    await expect(menu.locator('[data-slot="slider-track"]')).toHaveCSS('background-image', /linear-gradient/);
+    await expect(menu.locator('[data-slot="slider-track"]').first()).toHaveCSS('background-image', /linear-gradient/);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Export', exact: true }).first().click();
     const sizes = page.getByRole('dialog').locator('label:has(> input[type="radio"])');

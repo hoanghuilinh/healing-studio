@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { canWebp } from '@/lib/image-formats';
 import { useTheme } from '@/lib/theme';
 import { writeStored } from '@/lib/storage';
+import { useChosen } from '@/state/chosen';
 import { useKeptDraft } from '@/state/kept';
 import { usePanelPlaces, useViewPlaces } from '@/state/places';
 import { Brand } from './tool-poster';
@@ -43,7 +44,7 @@ import { ColorPicker } from './color-picker';
 import { ExportDialog, sizesFor, type CodeKind, type ExportSize, type ImageJob, type VideoSize } from './export-dialog';
 import { Icon } from './icon';
 import { LazyPopover } from './lazy-popover';
-import { AdjustSection, ColoursSection, EffectsSection } from './inspector';
+import { AdjustSection, ColoursSection, EffectsSection, PlaceSliders } from './inspector';
 import { Stage, type Ratio, type StageHandle } from './stage';
 import { StylePanel } from './style-panel';
 import { RangPanel } from './rang-panel';
@@ -169,6 +170,7 @@ export function App() {
   const stopVideo = useRef(false);
   const [copied, setCopied] = useState<ExportSize | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [byKey, setByKey] = useChosen('gs-ask-key-v1', (v): v is boolean => typeof v === 'boolean', true);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [ratioId, setRatioId] = useState(loadRatio);
   const [picker, setPicker] = useState<{ index: number; anchor: HTMLElement } | null>(null);
@@ -503,7 +505,7 @@ export function App() {
   // Studio shortcuts. Cmd/Ctrl+C copies the picture when no text is selected, using
   // the size last copied (Cmd/Ctrl+Shift+C opens the browser's inspector).
   // Inside text fields, dialogs and popovers the browser's own shortcuts win.
-  const now = { copy: copyImage, hist, copySize: copied ?? sizesFor(ratioId).image, update, motion: design.motion };
+  const now = { copy: copyImage, hist, copySize: copied ?? sizesFor(ratioId).image, update, motion: design.motion, byKey };
   const keys = useRef(now);
   useEffect(() => { keys.current = now; });
   useEffect(() => {
@@ -514,8 +516,8 @@ export function App() {
       if (isTyping(t)) return;
       const k = letterOf(e);
       const mod = e.metaKey || e.ctrlKey;
-      const { copy: copyNow, hist: h, copySize: size, update: patch, motion } = keys.current;
-      if (!mod && !e.altKey && e.key === '?') { e.preventDefault(); setKeysOpen(true); return; }
+      const { copy: copyNow, hist: h, copySize: size, update: patch, motion, byKey: opens } = keys.current;
+      if (opens && !mod && !e.altKey && e.key === '?') { e.preventDefault(); setKeysOpen(true); return; }
       if (!mod && !e.altKey && e.key === ' ' && !t?.closest('button, a')) { e.preventDefault(); patch({ motion: !motion }); return; }
       if (!mod || e.altKey) return;
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); h.undo(); }
@@ -813,7 +815,8 @@ export function App() {
       )}
 
       <Popover open={!!picker && !!pickerColour} onOpenChange={(open) => { if (!open) closePicker(); }}>
-        <PopoverContent anchor={shown?.at.anchor} side="left" align="start" sideOffset={12} className="w-auto rounded-2xl p-3.5" aria-label="Edit color">
+        <PopoverContent anchor={shown?.at.anchor} side="left" align="start" sideOffset={12} disableAnchorTracking className="w-auto rounded-2xl p-3.5" aria-label="Edit color">
+          {/* It stays where it opened: its sliders move the ring it opened from. */}
           {shown && (
             <ColorPicker
               key={shown.at.index}
@@ -821,7 +824,9 @@ export function App() {
               hex={shown.colour.hex}
               recent={recent}
               onChange={(hex) => setColour(shown.at.index, hex)}
-            />
+            >
+              <PlaceSliders design={design} index={shown.at.index} onChange={update} />
+            </ColorPicker>
           )}
         </PopoverContent>
       </Popover>
@@ -890,6 +895,8 @@ export function App() {
               </div>
             ))}
           </dl>
+          {/* A key by itself has to have a way to switch it off (WCAG 2.1.4): who dictates to the computer presses keys without meaning to. */}
+          <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 flex-none accent-foreground" checked={byKey} onChange={(e) => setByKey(e.target.checked)} />The ? key opens this list</label>
         </DialogContent>
       </Dialog>
 

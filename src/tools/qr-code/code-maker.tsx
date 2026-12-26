@@ -33,7 +33,7 @@ export function CodeMaker({ lead = [], sign, hellos, hints }: { lead?: (Card['si
     if (card) setLast(card);
     update({ card: undefined });
   };
-  const hint = hints?.find(([like]) => new RegExp(like).test((words.link ?? '').trim()))?.[1], fields = FIELDS[kind].filter((f) => f.id !== 'address').map((f) => <TextField key={f.id} label={f.label} example={f.example} value={words[f.id] ?? ''} most={f.most} type={f.type} lines={f.type === 'lines'} whole={kind === 'link'} onChange={(v) => word(f.id, v)} />);
+  const hint = hints?.find(([like]) => new RegExp(like).test((words.link ?? '').trim()))?.[1], fields = FIELDS[kind].filter((f) => f.id !== 'address').map((f) => <TextField key={f.id} {...f} value={words[f.id] ?? ''} whole={kind === 'link'} onChange={(v) => word(f.id, v)} />);
   // Next to the picture is room for about four things: what is in the code, and after that what the card is like.
   const beside = kind === 'link' || kind === 'wifi', choice = <Row label="Size"><Chips label="Size" value={card?.size ?? 'none'} options={order} onChange={size} /></Row>;
   const lines = card && (
