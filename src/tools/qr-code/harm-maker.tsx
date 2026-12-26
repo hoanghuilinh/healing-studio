@@ -4,6 +4,7 @@
 import { useDeferredValue, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { Chips } from '@/components/choices';
 import { Row, card, ring } from '@/components/maker';
+import { letGo } from '@/lib/movable';
 import { off } from '@/lib/off';
 import { focusRing } from '@/lib/ui';
 import { AsSeen } from './as-seen';
@@ -38,6 +39,7 @@ export function HarmMaker() {
     onPointerMove: (e: PointerEvent) => {
       const stroke = strokeRef.current;
       if (stroke?.id !== e.pointerId) return;
+      if (letGo(e)) { paint.onPointerCancel(); return; }
       const [x, y] = spotOf(e), [ax, ay] = stroke.points[stroke.points.length - 1];
       if (Math.hypot(x - ax, y - ay) < 0.015) return;
       stroke.points.push([x, y]);

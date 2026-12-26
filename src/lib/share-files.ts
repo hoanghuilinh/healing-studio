@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { isIos } from './device';
+import { toastWith } from './toast-with';
 
 /** A file made by a tool, before it goes anywhere. */
 export interface Made { blob: Blob; name: string }
@@ -29,11 +30,11 @@ async function open(files: File[], late?: () => void) {
   }
 }
 
-/** For a message: a button that shares what was just made. Nothing where there is no share sheet. */
-export const shareAction = (made: Made[]) => {
+/** Says that something was made. Where there is a share sheet, with a button for it. */
+export const sayMade = (words: string, ...made: Made[]) => {
   const files = asFiles(made);
-  return canShareFiles() && navigator.canShare({ files }) ? { duration: 30_000, action: { label: 'Share', onClick: () => void open(files) } } : undefined;
+  if (canShareFiles() && navigator.canShare({ files })) toastWith(words, 'Share', () => void open(files), 30_000); else toast(words);
 };
 
 /** Browsers open the sheet only shortly after a tap. When drawing took longer, the files wait in a message with a button. */
-export const shareFiles = (made: Made[]) => open(asFiles(made), () => toast('Ready to share', shareAction(made)));
+export const shareFiles = (made: Made[]) => open(asFiles(made), () => sayMade('Ready to share', ...made));

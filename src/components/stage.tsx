@@ -3,7 +3,7 @@ import { colourName } from '@/data/palettes';
 import { styleById } from '@/data/styles';
 import { Renderer } from '@/engine/renderer';
 import { whenLost } from '@/lib/context-loss';
-import { across, movable, wayOf } from '@/lib/movable';
+import { across, letGo, movable, wayOf } from '@/lib/movable';
 import { whyFailed } from '@/lib/not-loaded';
 import { centerOf, type Colour, type Design } from '@/state/design';
 
@@ -201,18 +201,21 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
             style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, ['--c' as string]: r.hex }}
             {...movable(r.index !== undefined ? `${r.label}: drag to move, Enter to edit` : r.label, across(r.x, r.y), r.x * 100, true)}
             onPointerDown={(e) => {
-              (e.target as HTMLElement).setPointerCapture(e.pointerId);
+              if (e.button) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
               moved.current = false;
               setDrag(r.key);
             }}
             onPointerMove={(e) => {
               if (drag !== r.key) return;
+              if (letGo(e)) { setDrag(null); return; }
               moved.current = true;
               pointTo(r, e);
             }}
             onClick={(e) => { if (!moved.current && r.index !== undefined) onEditColour(r.index, e.currentTarget); moved.current = false; }}
             aria-haspopup={r.index !== undefined ? 'dialog' : undefined}
             onPointerUp={() => setDrag(null)}
+            onPointerCancel={() => setDrag(null)}
             onKeyDown={(e) => {
               const step = e.shiftKey ? 0.05 : 0.01;
               const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
@@ -266,16 +269,15 @@ function RampBar({ colours, onColours }: { colours: Colour[]; onColours: (c: Col
           className={`ramp-handle ${drag === i ? 'is-drag' : ''}`}
           style={{ left: `${c.stop * 100}%`, ['--c' as string]: c.hex }}
           {...movable(`Position of ${colourName(c.hex) ?? c.hex}`, `${Math.round(c.stop * 100)}%`, c.stop * 100)}
-          onPointerDown={(e) => {
-            (e.target as HTMLElement).setPointerCapture(e.pointerId);
-            setDrag(i);
-          }}
+          onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(i); }}
           onPointerMove={(e) => {
             if (drag !== i) return;
+            if (letGo(e)) { setDrag(null); return; }
             const r = barRef.current!.getBoundingClientRect();
             setStop(i, (e.clientX - r.left) / r.width);
           }}
           onPointerUp={() => setDrag(null)}
+          onPointerCancel={() => setDrag(null)}
           onKeyDown={(e) => {
             const way = wayOf(e.key);
             if (way) { e.preventDefault(); setStop(i, c.stop + way * (e.shiftKey ? 0.05 : 0.01)); }
@@ -313,13 +315,15 @@ function BandBar({ colours, divs, onDivs }: { colours: Colour[]; divs?: number[]
           className={`band-handle ${drag === i ? 'is-drag' : ''}`}
           style={{ left: `${e * 100}%` }}
           {...movable(`Where color ${i + 1} ends and color ${i + 2} begins`, `${Math.round(e * 100)}%`, e * 100)}
-          onPointerDown={(ev) => { (ev.target as HTMLElement).setPointerCapture(ev.pointerId); setDrag(i); }}
+          onPointerDown={(ev) => { if (ev.button) return; ev.currentTarget.setPointerCapture(ev.pointerId); setDrag(i); }}
           onPointerMove={(ev) => {
             if (drag !== i) return;
+            if (letGo(ev)) { setDrag(null); return; }
             const r = barRef.current!.getBoundingClientRect();
             move(i, (ev.clientX - r.left) / r.width);
           }}
           onPointerUp={() => setDrag(null)}
+          onPointerCancel={() => setDrag(null)}
           onKeyDown={(ev) => {
             const way = wayOf(ev.key);
             if (way) { ev.preventDefault(); move(i, e + way * (ev.shiftKey ? 0.05 : 0.01)); }

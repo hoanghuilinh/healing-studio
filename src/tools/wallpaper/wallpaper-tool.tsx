@@ -11,6 +11,7 @@ import { wallpaperPageBySlug } from '@/data/wallpaper-pages';
 import { ShareButton } from '@/components/share-button';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { BACKGROUNDS, DRAFT_BG } from '@/lib/backgrounds';
+import { breathe } from '@/lib/breathe';
 import { whyFailed } from '@/lib/not-loaded';
 import { askedBackground, drawPreview, findBackground, isPatternBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { zip } from '@/lib/files';
@@ -96,7 +97,7 @@ export function WallpaperTool() {
     for (const [i, s] of chosen.entries()) {
       setBusy(chosen.length > 1 ? `Drawing ${i + 1} of ${chosen.length}` : 'Working…');
       made.push(await fileFor(s));
-      await new Promise((r) => setTimeout(r)); // lets the page show how far it is
+      await breathe();
     }
     return made;
   };

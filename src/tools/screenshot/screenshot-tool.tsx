@@ -28,6 +28,7 @@ import { BACKGROUNDS } from '@/lib/backgrounds';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { whyFailed } from '@/lib/not-loaded';
 import { off } from '@/lib/off';
+import { toastWith } from '@/lib/toast-with';
 import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { SIZES, compose, defaultShot, frameFor, isLong, isPage, isShot, shownOf, sizeOf, type Shot } from './compose';
@@ -166,7 +167,7 @@ export function ScreenshotTool() {
   const needsImage = shot.mode === 'screenshot' && !shotImage;
   const long = shot.mode === 'screenshot' && shotImage && isLong(shot.frame, shotImage) ? shotImage : null;
   const choose = () => fileRef.current?.click();
-  const askForImage = () => toast('Add a screenshot first', { action: { label: 'Choose', onClick: choose } });
+  const askForImage = () => toastWith('Add a screenshot first', 'Choose', choose);
 
   const fileType = IMAGE_FORMATS.find((x) => x.id === format)!;
   const makeFile = async () => ({ blob: await renderFull(format), name: `${fileName()}.${fileType.ext}` });

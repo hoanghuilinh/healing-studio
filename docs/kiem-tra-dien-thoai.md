@@ -19,7 +19,7 @@ Mở https://healingstudio.vercel.app trên điện thoại. Bản deploy 24/12 
 8. **Đưa ảnh vào:** Screenshot studio, bấm Add, chọn một ảnh trong Photos. Ảnh hiện trong khung, không bị xoay. Tải lại trang, chạm vào giữa khung trống: cũng mở bảng chọn ảnh.
 9. **Chia sẻ:** bấm nút hình hộp có mũi tên lên. Bảng chia sẻ của máy mở. iPhone: chọn Save Image, ảnh vào Photos. Mở lại rồi đóng bảng: không có lời báo lỗi.
 10. **Hình nền:** Wallpapers, tab Sizes chỉ chọn sẵn This device, số đo đúng bằng màn hình máy. Chia sẻ, Save Image, đặt làm hình nền: không bị kéo giãn, không phải phóng.
-11. **Video:** Showcase video, thêm hai ảnh chụp màn hình: mỗi ảnh hiện ngay khi thêm, có khung điện thoại. Export video. Xong có thông báo kèm nút Share; lưu vào Photos phát được.
+11. **Video:** Showcase video, thêm hai ảnh chụp màn hình: mỗi ảnh hiện ngay khi thêm, có khung điện thoại. Export video. Xong có thông báo kèm nút Share; lưu vào Photos phát được. Xuất thêm một lần, giữa chừng sang app khác vài giây rồi quay lại: số phần trăm đi tiếp và video xem được hết.
 12. **Mockup studio:** đổi lần lượt 10 cảnh. Thiết bị nghiêng vẽ đúng, không cảnh nào trống. Thêm một ảnh chụp màn hình của chính máy: chữ sát hai mép còn đủ, và ở cảnh Laptop and phone nó nằm trên điện thoại.
 13. **UI sounds:** bấm Tap, Success, Error (iPhone: tắt chế độ im lặng). Nghe rõ, không lụp bụp.
 14. **Contrast checker:** chọn On a picture, thêm một ảnh trong Photos, kéo dòng chữ bằng ngón tay. Chữ theo tay, trang không cuộn, con số đổi theo.

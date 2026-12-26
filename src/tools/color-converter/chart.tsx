@@ -112,7 +112,7 @@ export function Chart({ colour, limit, css, holds, onChange }: { colour: Colour;
 
   return (
     <div ref={areaRef} className="relative min-h-0 flex-1 cursor-crosshair touch-none"
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); point(e); areaRef.current?.querySelector('button')?.focus(); }}
+      onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); point(e); areaRef.current?.querySelector('button')?.focus(); }}
       onPointerMove={(e) => e.buttons === 1 && point(e)}>
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
       <button type="button" onKeyDown={key}

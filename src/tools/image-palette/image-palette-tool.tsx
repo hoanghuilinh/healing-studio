@@ -9,7 +9,7 @@ import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/too
 import { lightness, rgbToHex } from '@/engine/color';
 import { drawPicture } from '@/lib/draw-picture';
 import { useImageDrop } from '@/lib/drop';
-import { across, movable } from '@/lib/movable';
+import { across, letGo, movable } from '@/lib/movable';
 import { whyFailed } from '@/lib/not-loaded';
 import { HIDDEN } from '@/lib/reads';
 import { say } from '@/lib/say';
@@ -294,9 +294,10 @@ export function ImagePaletteTool() {
                   {picks.map((p, i) => (
                     <button key={p.id} className={`stage-ring ${drag === p.id ? 'is-drag' : ''}`} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, ['--c' as string]: p.hex }}
                       {...movable(`${names[i]}: drag or use the arrow keys to take another color`, `${p.hex}, ${across(p.x, p.y)}`, p.x * 100, true)}
-                      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(p.id); }}
+                      onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(p.id); }}
                       onPointerMove={(e) => {
                         if (drag !== p.id) return;
+                        if (letGo(e)) { setDrag(null); return; }
                         const box = canvasRef.current!.getBoundingClientRect();
                         movePick(p.id, clamp01((e.clientX - box.left) / box.width), clamp01((e.clientY - box.top) / box.height));
                       }}

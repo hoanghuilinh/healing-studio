@@ -11,17 +11,17 @@ import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
 import { NO_WEBGL, ToolPoster } from '@/components/tool-poster';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
-import { isProStyle, loadProPaint } from '@/engine/pro/load';
-import { Renderer, videoFormat, whenIdle, withDuration } from '@/engine/renderer';
+import { Renderer, videoFormat, whenIdle } from '@/engine/renderer';
 import { BACKGROUNDS, draftBackground } from '@/lib/backgrounds';
 import { typeOf, useImageDrop } from '@/lib/drop';
 import { drawMotionFrame, type MotionArt } from '@/lib/motion/draw';
 import { warmGif } from '@/lib/gif';
-import { encodableFormats, encodeGif, encodeVideo, warmEncoder, type VideoFormat } from '@/lib/motion/export';
+import { encodableFormats, encodeGif, encodeVideo, recordVideo, warmEncoder, type VideoFormat } from '@/lib/motion/export';
 import { strokeFrames } from '@/lib/motion/strokes';
 import { MAX_SCENES, TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, lookOf, newScene, pictureOf, sceneAt, startOf, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { off } from '@/lib/off';
+import { toastWith } from '@/lib/toast-with';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { logoIntroPageBySlug } from '@/data/logo-intro-pages';
@@ -35,9 +35,8 @@ import { barWords } from '@/lib/ui-tool';
 import { canvasFamily, loadCanvasFont, useCanvasFont } from '@/lib/text';
 import { IMAGE_ACCEPT, loadImageFile, takeHandOff, type LoadedImage } from '@/lib/upload';
 import { saveBlob } from '@/lib/save';
-import { mustRead } from '@/lib/reads';
 import { say } from '@/lib/say';
-import { shareAction } from '@/lib/share-files';
+import { sayMade } from '@/lib/share-files';
 import { frameFor } from '@/tools/screenshot/compose';
 import type { Design } from '@/state/design';
 
@@ -267,7 +266,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     if (motion.scenes.length <= 1) return;
     const before = motion;
     setScenes(motion.scenes.filter((_, j) => j !== i), Math.max(0, Math.min(i, motion.scenes.length - 2)));
-    toast('Scene removed', { action: { label: 'Undo', onClick: () => { setMotion(before); show(i, before.scenes); } } });
+    toastWith('Scene removed', 'Undo', () => { setMotion(before); show(i, before.scenes); });
   };
   const moveScene = (i: number, by: -1 | 1) => {
     const j = i + by;
@@ -349,7 +348,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const exportVideo = async () => {
     setPlaying(false);
     cancelRef.current = false;
-    const label = format === 'gif' ? 'Making GIF' : 'Exporting';
+    let label = format === 'gif' ? 'Making GIF' : 'Exporting';
     setBusy(`${label} 0%`);
     const job = {
       motion, design, width: size.w, height: size.h,
@@ -365,58 +364,17 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
         const formats = encodable ?? await encodableFormats(size.w, size.h);
         setChecked({ key: sizeKey, formats });
         if (formats.includes(format)) blob = await encodeVideo(job, format);
-        else if (VIDEO) { blob = await recordRealtime(VIDEO.mime); ext = VIDEO.ext; }
+        else if (VIDEO) { label = 'Recording'; ({ blob, ext } = await recordVideo(job)); }
         else { toast('This browser cannot record video. Try Chrome, Edge or Safari.'); return; }
       }
       const name = `${cfg.file}-${motion.size}.${ext}`;
       saveBlob(blob, name);
-      toast(`Downloaded ${ext.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`, shareAction([{ blob, name }]));
+      sayMade(`Downloaded ${ext.toUpperCase()}, ${total.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB`, { blob, name });
     } catch (e) {
       toast(e instanceof DOMException && e.name === 'AbortError' ? 'Export stopped' : whyFailed(e, 'Export failed. Try another format.'));
     } finally {
       setBusy(null);
     }
-  };
-
-  /** Fallback where WebCodecs is missing: records in real time with MediaRecorder (as long to make as to watch). */
-  const recordRealtime = async (mime: string): Promise<Blob> => {
-    mustRead();
-    setBusy('Recording 0%');
-    if (isProStyle(design.style)) await loadProPaint();
-    const W = size.w, H = size.h;
-    const out = document.createElement('canvas');
-    out.width = W; out.height = H;
-    const ctx = out.getContext('2d')!;
-    const glCanvas = document.createElement('canvas');
-    const gl = new Renderer(glCanvas, { preserve: true });
-    const background = (t: number) => { gl.render(design, Math.round(W / 3), Math.round(H / 3), gradientTime(design, t)); return glCanvas; };
-    const a = art(background);
-    drawMotionFrame(ctx, W, H, motion, 0, a);
-    const stream = out.captureStream(30);
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.round(W * H * 30 * 0.15) });
-    const chunks: Blob[] = [];
-    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    const stopped = new Promise<void>((res) => { rec.onstop = () => res(); });
-    rec.start(250);
-    const t0 = performance.now();
-    await new Promise<void>((res) => {
-      const tick = (now: number) => {
-        const el = (now - t0) / 1000;
-        drawMotionFrame(ctx, W, H, motion, Math.min(el, total), a);
-        setBusy(`Recording ${Math.round(Math.min(1, el / total) * 100)}%`);
-        if (el < total && !cancelRef.current && !gl.lost) requestAnimationFrame(tick); else res();
-      };
-      requestAnimationFrame(tick);
-    });
-    rec.stop();
-    await stopped;
-    stream.getTracks().forEach((t) => t.stop());
-    const { lost } = gl;
-    gl.dispose();
-    if (lost) throw new Error('The browser stopped drawing.');
-    if (cancelRef.current) throw new DOMException('Export stopped', 'AbortError');
-    const type = mime.split(';')[0], blob = new Blob(chunks, { type });
-    return type === 'video/webm' ? withDuration(blob, total) : blob;
   };
 
   const downloadButton = busy

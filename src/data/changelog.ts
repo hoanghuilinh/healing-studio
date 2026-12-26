@@ -44,6 +44,8 @@ export const LATEST: Release = {
     { tag: 'improved', about: 'qr-code', text: 'A list for many QR codes keeps its é, ł and ü when it comes as a CSV from Excel. Drop the file anywhere on the page.' },
     { tag: 'improved', about: 'app-icon', text: 'A site with these icons can be installed as an app, with an icon that Android cuts to its own shape. The iOS and macOS icons come as a folder that Xcode takes as it is.' },
     { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
+    { tag: 'improved', text: 'Look at another tab while a video or a GIF is made: it goes on just as fast. A GIF used to need minutes that way, where seconds are enough.' },
+    { tag: 'improved', text: 'Right-click a ring or a handle, and it stays where it is. On a Mac and on Linux it used to stick to the mouse from then on.' },
     { tag: 'improved', text: 'The kind of file you pick is there the next time you come: Tailwind stays Tailwind, and JPG stays JPG. App icon keeps the name of your app and the platforms you ticked.' },
     { tag: 'improved', text: 'Every tool works with the keyboard alone, and with a screen reader. What you drag also moves with the arrow keys and says where it is, and after Undo, Download or Remove the keyboard stays where you are.' },
     { tag: 'improved', text: 'Zoom in as far as 400%, or make the window small, and every tool stays whole: nothing covers the controls, and a color picker fits, down to its last button.' },

@@ -21,6 +21,7 @@ const eslintConfig = defineConfig([
   // Words people read have one spelling, that of CSS and Tailwind: color, gray, center. Names in the code
   // and single words that only the code reads ('colour') may stay. CSS and Material UI know a `grey` of their own.
   // And a button that is `disabled` while the keyboard is on it loses the keyboard: src/lib/off.ts.
+  // And what the button in a message does would be held as long as the page is open: src/lib/toast-with.ts.
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/engine/**", "src/tools/color-converter/names.ts", "src/tools/design-kit/react-themes.ts"],
@@ -28,7 +29,8 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": ["error", ...["Literal[value=/RE/]", "TemplateElement[value.raw=/RE/]", "JSXText[value=/RE/]"].map((selector) => ({
         selector: selector.replace("RE", String.raw`^(?![a-z]+$)[\s\S]*(?<![\w.#?&\x2f]|\x2f[\w-]+|keep-)([Cc]olour(s|ed|ful|less)?|[Rr]ecolour|[Gg]rey(s|er|ish)?|[Cc]entre[sd]?|[Ll]icence[sd]?|[Ff]avourites?|[Bb]ehaviours?)(?![\w=-])`),
         message: "Words people read are spelled as in CSS: color, gray, center.",
-      })), { selector: "JSXOpeningElement[name.name='button'] > JSXAttribute[name.name='disabled']", message: "Use {...off(when)} from src/lib/off.ts." }],
+      })), { selector: "JSXOpeningElement[name.name='button'] > JSXAttribute[name.name='disabled']", message: "Use {...off(when)} from src/lib/off.ts." },
+        { selector: "CallExpression[callee.name='toast'] Property[key.name='action']", message: "Use toastWith() from src/lib/toast-with.ts." }],
     },
   },
   // Override default ignores of eslint-config-next.

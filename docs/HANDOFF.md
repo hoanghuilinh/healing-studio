@@ -43,10 +43,11 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 
 **Dữ liệu và bản nháp**
 - Công cụ mới giữ cài đặt bằng `useDraft` (`src/state/draft.ts`): lưu nháp, undo, nhiều tab, link mở đè lên việc đang làm, bộ nhớ đầy đều đã lo ở đó. Đừng `useState` cộng `writeStored`. Lựa chọn không thuộc bản vẽ (kiểu file): `useChosen` (`src/state/chosen.ts`).
-- Kéo bằng chuột: lúc thả tay thì đọc chỗ cuối từ ref, không từ state. Lần di cuối có thể chưa được vẽ lại.
+- Kéo bằng chuột: lúc thả tay thì đọc chỗ cuối từ ref, không từ state. Lần di cuối có thể chưa được vẽ lại. Chỉ nút trái mới nắm (`e.button`), và lần di nào không còn nút thì buông (`letGo`, `src/lib/movable.ts`): menu chuột phải trên Mac và Linux nuốt mất `pointerup`. Test: `e2e/drag.spec.ts`.
 - Việc phải chờ (mở ảnh, máy ảnh, đọc file) xong thì hỏi lại kết quả còn cần không rồi mới cho hiện: việc bắt đầu trước có thể xong sau. Chỗ giữ một ảnh: `useNewest`; giữ nhiều ảnh: `useInTurn` (`src/state/newest.ts`).
 - Hàm kiểm tra dữ liệu ngoài: xét `typeof` trước regex; giá trị là khoá của một object thì `Object.hasOwn`, không `in`. Trường mới luôn tuỳ chọn để bản cũ đọc được.
 - Người dùng vừa làm gì thì kết quả phải ở trong màn hình, kể cả trên điện thoại (`e2e/newcomer.spec.ts`). Đã thấy rồi thì dùng `say()`, không dùng toast. Màn hoặc bảng thay nhau ở một chỗ: `src/state/places.ts`, mỗi màn cuộn riêng có `key` riêng.
+- Thông báo có nút (Undo, Open Saved, Share) đi qua `toastWith` (`src/lib/toast-with.ts`): Sonner giữ 100 thông báo cuối, và hàm của nút giữ theo cả ảnh của lúc đó (`e2e/memory.spec.ts` canh).
 - `Slider`: `steps` không mịn hơn mức công cụ làm tròn, nếu không phím mũi tên đứng yên.
 - Trình duyệt dịch trang thì lấy mẩu chữ của React ra khỏi trang: `src/lib/translated.ts` lo, test ở `e2e/translated.spec.ts`. Mã và giá trị có `translate="no"`. Vùng có nội dung đến sau thì đặt tên bằng `aria-labelledby`, không bằng `aria-label`, nếu không Chrome không dịch nội dung đó.
 - Thứ gì thêm vào `layout.tsx` cho mọi trang thì đặt trong `Extras` (`src/components/extras.tsx`): `error.tsx` chỉ lo phần trang, một lỗi ở khung ngoài làm mất cả trang.
@@ -67,6 +68,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Ảnh HEIC: `src/lib/heic/` mở bằng bộ giải mã phim của máy, luôn trong worker. Chỉ gọi `loadImageFile` (trên trang) hoặc `heicToPng` (trong worker). Nút chọn ảnh: `accept={IMAGE_ACCEPT}` trong công cụ, `useImageAccept()` trên trang tĩnh; đừng gõ tay danh sách loại file.
 - Mã tải khi cần có thể không tới (mạng yếu, tab mở từ trước lần deploy): `src/lib/not-loaded.ts`. Nền của một hình: `useStill` (`src/state/still.ts`), `undefined` là đang vẽ, `null` là không có.
 - Canvas mà ảnh của nó đi sang worker (`createImageBitmap`) phải xin context với `willReadFrequently: true`, không thì WebKit trên Linux sập (`e2e/downloads.spec.ts` canh).
+- Vòng lặp dài trên trang nghỉ bằng `breathe()` (`src/lib/breathe.ts`), không bằng `setTimeout`: tab bị tab khác che thì bộ hẹn giờ chỉ chạy mỗi giây một lần, và `requestAnimationFrame` đứng hẳn. Test: `e2e/behind.spec.ts`.
 - Việc vẽ nặng hơn khoảng 30 ms trên máy cloud thì cho vào worker, có đường lui vẽ trên trang (mẫu: `src/tools/image-effects/draw.ts`; ảnh nhỏ của gradient: `drawPictures` trong `src/engine/thumbs.ts`). `useEffect` sau một cú bấm chạy trước khi màn hình vẽ lại, nên không giúp gì.
 - Nhiều lớp SVG chồng nhau mà mép cùng nằm trên một hàng: màu lớp sau lộ ra thành vệt mảnh khi hàng đó rơi giữa một điểm ảnh. Lớp trước phải đi quá mép xa hơn lớp sau (`MORE` trong `src/tools/shape/layers.ts`). Nền của phần trang kế tiếp không che được SVG tràn ra từ phần trước.
 - Mã QR: khung xem trước và file cùng đi qua `svgOf` (`src/tools/qr-code/svg.ts`). Ngưỡng cảnh báo trong `check.ts` là số đo, bảng ở nhật ký; muốn đổi thì đo lại, đừng ước chừng. Con số viết trên các trang con lấy từ `src/data/qr-measured.ts`, đừng gõ tay vào câu chữ. Mật khẩu Wi-Fi ở `useState`, không bao giờ vào `Settings`. Tấm thẻ: mọi chỗ vẽ (khung xem trước, SVG, PNG, bản in) theo `cardOf` (`card.ts`), đừng tính vị trí ở nơi khác. In một thứ ra giấy đúng cỡ: mẫu ở `printCards` (`card-files.ts`).

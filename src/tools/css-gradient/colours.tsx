@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { Icon } from '@/components/icon';
 import { NumberField } from '@/components/number-field';
 import { Slider } from '@/components/slider-row';
-import { movable, wayOf } from '@/lib/movable';
+import { letGo, movable, wayOf } from '@/lib/movable';
 import { off } from '@/lib/off';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
 import { addRecent, loadRecent } from '@/state/recent';
@@ -40,7 +40,7 @@ export function ColourBar({ g, onStops, onEdit }: Props) {
   const full = g.stops.length >= MAX_STOPS;
   const placeOf = (e: PointerEvent) => { const r = barRef.current!.getBoundingClientRect(); return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 100); };
   const move = (i: number, at: number) => { if (g.stops[i].at !== at) onStops(g.stops.map((s, k) => (k === i ? { ...s, at } : s))); };
-  const follow = (e: PointerEvent) => { if (drag === null || !g.stops[drag]) return; const at = placeOf(e); if (at !== g.stops[drag].at) { movedRef.current = true; move(drag, at); } };
+  const follow = (e: PointerEvent) => { if (drag === null || !g.stops[drag]) return; if (letGo(e)) { setDrag(null); return; } const at = placeOf(e); if (at !== g.stops[drag].at) { movedRef.current = true; move(drag, at); } };
 
   return (
     <div
