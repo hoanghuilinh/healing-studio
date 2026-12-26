@@ -11,6 +11,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { ShareButton } from '@/components/share-button';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { dropPassedText, passedText } from '@/lib/pass-text';
 import { say } from '@/lib/say';
 import { canvasBlob, saveBlob } from '@/lib/save';
@@ -63,7 +64,7 @@ export function TypeScaleTool() {
   const [at, setAt] = useState<'small' | 'large' | number>(() => (matchMedia('(min-width: 1024px)').matches ? 'large' : 'small'));
   /** The files opened on this page, by the names they go by. None is closed: undo may bring it back. */
   const [opened, setOpened] = useState<ReadonlyMap<string, OpenedFont>>(new Map());
-  const [dragging, setDragging] = useState(false);
+  const [dragging, setDragging] = useState(false), [busy, setBusy] = useState(false);
   // The text of a file is a file of the person: it is not kept. A page about type may have passed one on.
   const [source, setSource] = useState<{ text: string; name?: string }>(() => ({ text: passedText() ?? '' }));
   const [ownView, setOwnView] = useState(() => source.text !== '' || location.hash === '#css'), [names, setNames] = useState(true);
@@ -157,22 +158,23 @@ export function TypeScaleTool() {
   const advice = useMemo(() => adviceOf(set, wordEm), [set, wordEm]);
 
   const what = as === 'picture' ? 'picture' : f.label, png = async () => canvasBlob((await makePicture(set, families, tone)).canvas);
-  const copy = () => (as === 'picture' ? copyPicture(png(), 'Picture copied') : copyText(whole(), `${f.label} copied`));
-  const download = async () => {
-    try {
-      if (as === 'picture') saveBlob(await png(), f.file); else downloadText(whole(), f.file, f.mime);
-      toast(`Downloaded ${f.file}`);
-    } catch (e) {
-      toast(whyFailed(e, NOT_DRAWN));
-    }
+  /** What draws the picture may still be on its way. */
+  const drawing = async (what: () => Promise<void>) => {
+    setBusy(true);
+    try { await what(); } catch (e) { toast(whyFailed(e, NOT_DRAWN)); } finally { setBusy(false); }
+  };
+  const copy = () => (as === 'picture' ? drawing(() => copyPicture(png(), 'Picture copied')) : copyText(whole(), `${f.label} copied`));
+  const download = () => {
+    const saved = () => toast(`Downloaded ${f.file}`);
+    if (as === 'picture') void drawing(async () => { saveBlob(await png(), f.file); saved(); }); else { downloadText(whole(), f.file, f.mime); saved(); }
   };
   const copyButton = (as !== 'picture' || canCopyPicture) && (
-    <button className={barIcon} onClick={copy} aria-label={`Copy ${what}`} title={`Copy ${what}`}>
+    <button className={barIcon} onClick={copy} {...off(busy)} aria-label={`Copy ${what}`} title={`Copy ${what}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const shareButton = as === 'picture' && <ShareButton label="Share picture" make={async () => [{ blob: await png(), name: f.file }]} />;
-  const downloadButton = <button className={btnPrimary} onClick={download}><Icon name="download" />Download</button>;
+  const shareButton = as === 'picture' && <ShareButton label="Share picture" disabled={busy} make={async () => [{ blob: await png(), name: f.file }]} />;
+  const downloadButton = <button className={btnPrimary} onClick={download} {...off(busy)}><Icon name="download" />{busy ? 'Drawing' : 'Download'}</button>;
 
   const { view } = set, Page = view === 'sizes' || ownView ? null : PAGES[view];
   const exportPanel = (

@@ -690,18 +690,25 @@ const MAKERS: Record<string, () => ReactNode> = {
   'css-blob': () => <RadiusMaker looks={RADIUS_LOOKS} />,
 };
 
+/**
+ * What moves on a page moves as soon as the page can be seen, and whoever wants less motion is only heard by its script,
+ * seconds later on a weak network. Until then this holds it still.
+ */
+const STILL = `if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('main svg').forEach(function (svg) {
+svg.pauseAnimations(); svg.querySelectorAll('g[style*="animation"]').forEach(function (g) { g.style.animationPlayState = 'paused'; }); })`;
+
 /** One row of them, beginning after this one, so that each is linked from as many. */
 const others = (p: PageCopy) => { const at = SHAPE_PAGES.indexOf(p); return [...SHAPE_PAGES.slice(at + 1), ...SHAPE_PAGES.slice(0, at)].slice(0, 4); };
 
 export function ShapePageView({ page: p }: { page: PageCopy }) {
-  const Parts = MORE[p.slug];
+  const Parts = MORE[p.slug], start = STARTS[p.slug];
   return (
-    <Maker start={STARTS[p.slug]}>
+    <Maker start={start}>
       <TemplatePage
         tool={{ name: 'Waves and blobs', href: TOOL }} words={{ use: 'Go on in the full tool', more: 'More shapes', how: 'How to make it' }}
         open={(className, words) => <ToolLink className={className}>{words}</ToolLink>}
         slug={p.slug} title={p.title} description={p.description} intro={p.intro} uses={p.uses} og={ogOf(p)} steps={p.steps} faq={p.faq}
-        media={MAKERS[p.slug]()} tall
+        media={<>{MAKERS[p.slug]()}{(start.divider.moves || start.blob.moves) && <script dangerouslySetInnerHTML={{ __html: STILL }} />}</>} tall
         others={others(p).map((o) => ({ slug: o.slug, title: shortTitle(o.title), media: <span aria-hidden="true" data-thumb={o.slug} className="block size-full">{THUMBS[o.slug]()}</span> }))}
       >
         <Parts />

@@ -48,6 +48,15 @@ test('on a small phone held on its side: the gradient tool has one header line a
     expect(full.x + full.width, `${width}`).toBeLessThanOrEqual(bar.x + bar.width);
     expect(bar.x + bar.width, `${width}`).toBeLessThanOrEqual(width / 2);
     expect((await page.getByRole('banner').boundingBox())!.height, `${width}`).toBeLessThan(70);
+
+    // With a bar of colors under it, too, the picture keeps some height: its name, Undo and Redo stand between the actions.
+    await page.goto('/tools/gradient?style=aurora');
+    const main = page.getByRole('main'), box = async (name: string | RegExp) => (await main.getByRole('button', { name }).boundingBox())!;
+    await expect(main.getByRole('button', { name: 'Export' })).toBeVisible();
+    const row = [await box('Share'), (await main.locator('.bar-title').boundingBox())!, await box(/^Undo/), await box(/^Redo/), await box('Export')], middles = row.map((b) => b.y + b.height / 2);
+    row.slice(1).forEach((b, i) => expect(b.x, `${width}: ${i + 1} beside the one before`).toBeGreaterThanOrEqual(row[i].x + row[i].width));
+    expect(Math.max(...middles) - Math.min(...middles), `${width}: one line`).toBeLessThan(3);
+    expect((await main.locator('canvas').first().boundingBox())!.height, `${width}`).toBeGreaterThan(90);
   }
 });
 

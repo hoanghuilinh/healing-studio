@@ -707,9 +707,10 @@ export function App() {
           {/* Canvas column. On phones it sticks to the top so the picture stays in view while editing. */}
           <section
             aria-labelledby="canvas-name"
-            className={layout.canvas}
+            className={`${layout.canvas} side:z-31`}
           >
-            <div className="flex items-center gap-2 max-lg:order-last">
+            {/* On a phone held on its side it stands in the bar of actions, between its buttons: the picture needs the height. */}
+            <div className="flex items-center gap-2 max-lg:order-last side:fixed side:right-32 side:bottom-2.5 side:left-29">
               <p className="bar-title flex min-w-0 flex-1 items-baseline gap-2">
                 <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{title}</strong>
                 <span className="truncate text-[0.8125rem] text-muted-foreground">{style.name} · {design.colours.length} colors</span>

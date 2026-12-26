@@ -52,7 +52,7 @@ export const LATEST: Release = {
     { tag: 'improved', text: 'The kind of file you pick is there the next time you come: Tailwind stays Tailwind, and JPG stays JPG. App icon keeps the name of your app and the platforms you ticked.' },
     { tag: 'improved', text: 'Every tool works with the keyboard alone, and with a screen reader. What you drag also moves with the arrow keys and says where it is, and after Undo, Download or Remove the keyboard stays where you are.' },
     { tag: 'improved', text: 'Nothing has to be dragged: in a gradient every color has sliders for its place, a ring or the words on a picture go where you press next, and two presses mark the part of a picture to keep.' },
-    { tag: 'improved', text: 'Zoom in as far as 400%, or make the window small, and every tool stays whole: nothing covers the controls, and a color picker fits, down to its last button.' },
+    { tag: 'improved', text: 'Zoom in as far as 400%, hold your phone on its side or make the window small, and every tool stays whole: the picture keeps its height, nothing covers the controls, and a color picker fits, down to its last button.' },
     { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },
     { tag: 'improved', about: 'site', text: 'Print a page, or save it as a PDF, and you get dark letters on white with every color, every answer and all of the code, from a dark screen too.' },
     { tag: 'improved', about: 'site', text: 'On a slow connection you can see that something is on its way: a tool that is still opening says so, and a line runs along the top while the next page is fetched.' },
