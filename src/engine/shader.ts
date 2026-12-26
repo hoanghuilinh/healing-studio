@@ -8,8 +8,17 @@
 //   t    animation time
 //   fc   gl_FragCoord.xy in device pixels
 //   u_p  the style's sliders, each 0..1
-//   u_center  the centre ring (Radial, Conic, Rings, Blocks, Forms)
-// Helpers: ramp, rampLin, spots, flowField, linearT, rot, hash, noise, fbm, fbm3.
+//   u_center  the centre ring (Radial, Conic, Rings, Blocks, Forms), 0..1, y down
+//   u_lab     colours in the user's order (for the rings), and u_pos where each ring is, 0..1, y down
+//   u_rlab    colours sorted by stop (for the ramp), and u_stop their stops
+//   u_dark, u_light  the darkest colour and the lightest
+// Helpers, beside rot, hash, noise, fbm and fbm3:
+//   ramp       smooth, through the sorted stops
+//   rampLin    straight lines, same maths as CSS gradients (used where we export exact CSS)
+//   spots      inverse-distance blend of the rings, softer with a lower power
+//   linearT    position along a direction, normalised so the corners land on 0 and 1 (like CSS)
+//   flowField  two rounds of smooth domain warping, then the ring blend: reads like drifting smoke
+// All of this stands here and not in the GLSL: comments in there go to everybody who opens the page.
 
 import type { StyleId } from '../data/styles';
 
@@ -21,13 +30,13 @@ precision highp float;
 uniform vec2 u_res;
 uniform float u_time;
 uniform int u_n;
-uniform vec3 u_lab[6];   // colours in the user's order (for rings)
-uniform vec2 u_pos[6];   // ring positions, 0..1, y down
-uniform vec3 u_rlab[6];  // colours sorted by stop (for the ramp)
+uniform vec3 u_lab[6];
+uniform vec2 u_pos[6];
+uniform vec3 u_rlab[6];
 uniform float u_stop[6];
-uniform vec3 u_dark;     // darkest colour
-uniform vec3 u_light;    // lightest colour
-uniform vec2 u_center;   // centre ring, 0..1, y down
+uniform vec3 u_dark;
+uniform vec3 u_light;
+uniform vec2 u_center;
 uniform vec4 u_p;
 uniform float u_grain;
 uniform float u_seed;
@@ -70,7 +79,6 @@ float fbm3(vec2 p){
   return v / 0.8;
 }
 
-// Smooth ramp through the sorted stops.
 vec3 ramp(float x){
   x = clamp(x, 0.0, 1.0);
   vec3 c = u_rlab[0];
@@ -83,7 +91,6 @@ vec3 ramp(float x){
   return c;
 }
 
-// Straight-line ramp, same maths as CSS gradients (used where we export exact CSS).
 vec3 rampLin(float x){
   x = clamp(x, 0.0, 1.0);
   vec3 c = u_rlab[0];
@@ -96,7 +103,6 @@ vec3 rampLin(float x){
   return c;
 }
 
-// Inverse-distance blend of the rings. Lower power = softer.
 vec3 spots(vec2 uv, float power, float asp){
   vec3 acc = vec3(0.0); float ws = 0.0;
   vec2 q = uv * vec2(asp, 1.0);
@@ -112,7 +118,6 @@ vec3 spots(vec2 uv, float power, float asp){
 
 vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c*p.x - s*p.y, s*p.x + c*p.y); }
 
-// Position along a direction, normalised so the corners land on 0 and 1 (like CSS).
 float linearT(vec2 uv, float ang, float asp){
   vec2 dir = vec2(sin(ang), -cos(ang));
   vec2 d = (uv - 0.5) * vec2(asp, 1.0);
@@ -120,7 +125,6 @@ float linearT(vec2 uv, float ang, float asp){
   return dot(d, dir) / (2.0 * half_) + 0.5;
 }
 
-// Two rounds of smooth domain warping, then the ring blend: reads like drifting smoke.
 vec3 flowField(vec2 uv, float asp, float t, float warp, float scale, float blend){
   float sc = mix(0.6, 3.0, scale);
   vec2 q = uv * vec2(asp, 1.0) * sc + u_seed * 10.0;
@@ -439,23 +443,24 @@ const BODIES: Record<StyleId, string> = {
     bg.x -= 0.08 * exp(-pow(length(f - vec2(0.06, 0.08)) / rad, 2.0) * 2.0);
     c = mix(bg, col, 1.0 - smoothstep(0.96, 1.0, d));`,
 
+  // By the first slider an arch that stands on the centre ring, a circle, a flower, or a diamond.
   forms: `
     vec2 d = (uv - u_center) * vec2(asp, 1.0);
     float R = mix(0.15, 0.6, u_p.y);
     float shape = floor(u_p.x * 3.99);
     float sd; float tt;
-    if (shape < 0.5) {            // arch, standing on the centre ring
+    if (shape < 0.5) {
       d.y -= R * 0.5;
       sd = max(abs(length(d) - R) - R * 0.32, d.y);
       tt = clamp((length(d) - R * 0.68) / (R * 0.64), 0.0, 1.0);
-    } else if (shape < 1.5) {     // circle
+    } else if (shape < 1.5) {
       sd = length(d) - R;
       tt = clamp(d.y / (2.0*R) + 0.5, 0.0, 1.0);
-    } else if (shape < 2.5) {     // flower
+    } else if (shape < 2.5) {
       float a = atan(d.y, d.x);
       sd = length(d) - R * (0.82 + 0.18 * cos(a * 6.0 + t*0.2));
       tt = clamp(length(d) / R, 0.0, 1.0);
-    } else {                      // diamond
+    } else {
       sd = (abs(d.x) + abs(d.y)) * 0.75 - R;
       tt = clamp(d.y / (2.0*R) + 0.5, 0.0, 1.0);
     }

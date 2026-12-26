@@ -9,6 +9,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { readStored } from '@/lib/storage';
 import { readText } from '@/lib/text-file';
 import { useTheme } from '@/lib/theme';
+import { letterOf } from '@/lib/typed';
 import { ONLY_LINK, isLink, useImageDrop } from '@/lib/drop';
 import { off } from '@/lib/off';
 import { btnPrimary } from '@/lib/ui';
@@ -116,7 +117,7 @@ export function ColorConverterTool() {
       keysRef.current.paste(text);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'c' || isTyping(e.target) || window.getSelection()?.toString()) return;
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || letterOf(e) !== 'c' || isTyping(e.target) || window.getSelection()?.toString()) return;
       e.preventDefault();
       keysRef.current.copy();
     };

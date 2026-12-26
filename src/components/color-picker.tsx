@@ -39,13 +39,13 @@ export function ColorPicker({ name, hex, recent, onChange, children }: Props) {
     onChange(out);
   };
 
-  /** A hex code, or a colour in any other notation, which becomes one. */
-  const setFromHex = (value: string) => {
+  /** A hex code, or a colour in any other notation, which becomes one. The text of a word that is still being written stays as it is. */
+  const setFromHex = (value: string, writing = false) => {
     const other = readColour(value), h = normaliseHex(value) ?? (other && toHex({ ...other, a: 1 }));
     if (!h) return false;
     const next = hexToHsv(h);
     setHsv(next.s === 0 ? { ...next, h: hsv.h } : next);
-    setText(h);
+    if (!writing) setText(h);
     setLastHex(h);
     onChange(h);
     return true;
@@ -110,7 +110,7 @@ export function ColorPicker({ name, hex, recent, onChange, children }: Props) {
             aria-label={`Hex code of ${name}`}
             onChange={(e) => {
               setText(e.target.value);
-              if (/^#?([0-9a-f]{6})$/i.test(e.target.value.trim())) setFromHex(e.target.value);
+              if (e.target.value.trim().length > 5 && normaliseHex(e.target.value)) setFromHex(e.target.value, (e.nativeEvent as InputEvent).isComposing);
             }}
             onBlur={() => { if (!setFromHex(text)) setText(hex); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !setFromHex(text)) setText(hex); }}

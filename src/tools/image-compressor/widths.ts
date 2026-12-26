@@ -1,4 +1,5 @@
 // One picture in several widths, for a website: a phone loads a small file, and a large screen a large one. Which widths there are to be, and the HTML for them.
+import { inLatin } from '../../lib/typed';
 
 /**
  * The screens people have: how wide in CSS pixels, how many pixels for each of those, and about how many of a thousand visitors have one like it. The most common
@@ -58,7 +59,7 @@ export function widthsFor(shown: number): number[] {
 }
 /** What somebody types: "640, 1280 and 1920px". Null when there is no width in it that can be used. */
 export function readWidths(text: string, { min, max }: { min: number; max: number }): number[] | null {
-  const all = [...new Set((text.match(/\d+/g) ?? []).map(Number))].filter((w) => w >= min && w <= max).sort((a, b) => a - b);
+  const all = [...new Set((inLatin(text).match(/\d+/g) ?? []).map(Number))].filter((w) => w >= min && w <= max).sort((a, b) => a - b);
   return all.length ? all.slice(-MANY) : null;
 }
 

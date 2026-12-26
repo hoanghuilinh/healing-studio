@@ -207,7 +207,7 @@ export function ColorScaleTool() {
                         onClick={() => { setPicked(i); copyText(colourText(x.hex, set.notation), `${s.name} ${x.step} copied: ${colourText(x.hex, set.notation)}`); }}>
                         <span className="sr-only">Copy {s.name}</span>
                         <span className={x.own ? 'underline decoration-2 underline-offset-2' : ''}>{x.step}</span>
-                        <span className="text-[0.625rem] font-normal max-xl:sr-only">{x.hex.slice(1)}</span>
+                        <span translate="no" className="text-[0.625rem] font-normal max-xl:sr-only">{x.hex.slice(1)}</span>
                       </button>
                     ))}
                   </div>

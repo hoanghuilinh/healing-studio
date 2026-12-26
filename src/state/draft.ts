@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { fromCode, linkedSettings } from '@/lib/share';
 import { readStored, writeStored } from '@/lib/storage';
+import { letterOf } from '@/lib/typed';
 import { same, useUndoable } from './history';
 import { useKeptDraft } from './kept';
 
@@ -80,7 +81,7 @@ export function useDraft<T>(key: string, init: () => T, check: (v: unknown) => v
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey || isTyping(e.target)) return;
-      const k = e.key.toLowerCase();
+      const k = letterOf(e);
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
       else if ((k === 'z' && e.shiftKey) || (k === 'y' && !e.shiftKey)) { e.preventDefault(); redo(); }
     };

@@ -1,5 +1,6 @@
 // Colours between the ways CSS and app code write them. OKLCH is the middle: it holds every one of them.
 import { fromLinear, labToLinear, linearToLab, toLinear } from '@/engine/color';
+import { inLatin } from '@/lib/typed';
 import { NAMES } from './names';
 
 /** Lightness 0 to 1, chroma from 0 (grey) up, hue in degrees, and how solid it is, 0 to 1. */
@@ -155,7 +156,7 @@ const BARE = /^\S+?(?:\s*,\s*|\s+)\S+?(?:\s*,\s*|\s+)\S+?(?:\s*\/\s*\S+)?$/;
  * is HSL, 0.57 0.23 268 is OKLCH.
  */
 export function read(typed: string): { colour: Colour; as: Notation | 'name' } | null {
-  const text = typed.trim().toLowerCase().replace(/^[-\w]+\s*:\s*/, '').replace(/\s*(!important)?\s*;?\s*$/, '').replace(/^(['"`])(.*)\1$/, '$2').trim();
+  const text = inLatin(typed).trim().toLowerCase().replace(/^[-\w]+\s*:\s*/, '').replace(/\s*(!important)?\s*;?\s*$/, '').replace(/^(['"`])(.*)\1$/, '$2').trim();
   const as = (colour: Colour | null, how: Notation | 'name') => colour && { colour, as: how };
   const call = FUNCTION.exec(text), called = call && readFunction(call[1], call[2]);
   if (called) {

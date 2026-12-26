@@ -75,7 +75,7 @@ for (const theme of ['light', 'dark'] as const) {
 test('dark theme: the parts the browser draws (scrollbars, checkboxes) are dark too, and change with it', async ({ page }) => {
   const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   await page.goto('/tools/logo-grid');
-  expect(await scheme()).toBe('light');
+  expect(await scheme()).toBe('light only'); // Chrome is not to darken it by itself (theme.spec.ts).
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect.poll(scheme).toBe('dark');
   await page.goto('/gradients');
