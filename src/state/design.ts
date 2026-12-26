@@ -1,5 +1,5 @@
 import { PALETTES, type Palette } from '../data/palettes';
-import { defaultParams, type StyleId, STYLES } from '../data/styles';
+import { defaultParams, styleById, type StyleId, STYLES } from '../data/styles';
 import { randomHex } from '../engine/color';
 import { rangNorm, type RangPalette, type RangParams } from '../engine/pro/rang';
 import { KASANE_MAX, kasaneNorm, type KasanePalette, type KasaneParams } from '../engine/pro/kasane';
@@ -212,5 +212,5 @@ export function decodeShare(s: string): Design | null {
 
 /** Sliders of the current style back to their defaults; colours stay where they are. */
 export function resetParams(d: Design): Design {
-  return { ...d, params: { ...d.params, [d.style]: undefined }, ...(d.style === 'rang' ? { rang: undefined } : {}), ...(d.style === 'melt' ? { melt: undefined } : {}), ...(d.style === 'kasane' ? { kasane: undefined } : {}) };
+  return { ...d, ...(styleById(d.style).placement === 'center' ? { center: { x: 0.5, y: 0.5 } } : {}), params: { ...d.params, [d.style]: undefined }, ...(d.style === 'rang' ? { rang: undefined } : {}), ...(d.style === 'melt' ? { melt: undefined } : {}), ...(d.style === 'kasane' ? { kasane: undefined } : {}) };
 }

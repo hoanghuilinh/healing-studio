@@ -74,7 +74,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 375, height: 800 });
     const res = await page.goto('/this-page-does-not-exist');
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole('link', { name: 'Back to the studio' })).toHaveAttribute('href', '/');
+    await expect(page.getByRole('link', { name: 'See all tools' })).toHaveAttribute('href', '/');
     const { violations } = await axe(page);
     expect(violations.map((v) => v.id)).toEqual([]);
   });

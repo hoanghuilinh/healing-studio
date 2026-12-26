@@ -1,5 +1,5 @@
 // The canvas and the panels for words on a picture.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { Icon } from '@/components/icon';
 import { RecentColours } from '@/components/colour-parts';
 import { Slider } from '@/components/slider-row';
@@ -102,6 +102,8 @@ function useLines(wordsRef: RefObject<HTMLElement | null>, stageRef: RefObject<H
 export function PictureCanvas({ set, look, marks, onSet }: { set: Settings; look: Look; marks: boolean; onSet: (patch: Partial<OnPicture>) => void }) {
   const { picture: p, goal } = set, { source, pixels, text, layer, box, result } = look;
   const stageRef = useRef<HTMLDivElement>(null), wordsRef = useRef<HTMLButtonElement>(null), marksRef = useRef<HTMLCanvasElement>(null), grabRef = useRef<{ x: number; y: number } | null>(null);
+  /** The words go where the picture is pressed next: for who cannot drag them there (WCAG 2.5.7). */
+  const [held, setHeld] = useState(false), movedRef = useRef(false);
   const width = useLines(wordsRef, stageRef, `${p.words} ${p.size} ${p.w} ${p.align} ${source?.w}/${source?.h}`, look.setOffsets);
   // Only a fade depends on where the words are.
   const place = layer.kind === 'fade' && box ? `${box.x} ${box.y} ${box.w} ${box.h}` : '';
@@ -115,6 +117,11 @@ export function PictureCanvas({ set, look, marks, onSet }: { set: Settings; look
     const left = own.x - p.x, top = own.y - p.y, within = (v: number, from: number, size: number) => Math.min(1 - size - from, Math.max(-from, v));
     onSet({ x: Math.max(0, within(x, left, own.w)), y: Math.max(0, within(y, top, own.h)) });
   };
+  const press = (e: MouseEvent) => {
+    const words = wordsRef.current!, own = words.getBoundingClientRect(), all = stageRef.current!.getBoundingClientRect(), on = e.target === words;
+    if (held && !on) move((e.clientX - all.left - own.width / 2) / all.width, (e.clientY - all.top - own.height / 2) / all.height);
+    setHeld(on && !held && !movedRef.current);
+  };
   const ok = !!result && isEnough(result.share);
   return (
     <>
@@ -125,15 +132,15 @@ export function PictureCanvas({ set, look, marks, onSet }: { set: Settings; look
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0 grid place-items-center [container-type:size]">
           {source && (
-            <div ref={stageRef} className="relative overflow-hidden rounded-lg forced-color-adjust-none shadow-[0_0_0_1px_var(--border)] [container-type:inline-size]" style={{ width: `min(100cqw, calc(100cqh * ${source.w / source.h}))`, aspectRatio: `${source.w} / ${source.h}` }}>
+            <div ref={stageRef} onClick={press} className={`relative overflow-hidden rounded-lg forced-color-adjust-none shadow-[0_0_0_1px_var(--border)] [container-type:inline-size] ${held ? 'cursor-crosshair' : ''}`} style={{ width: `min(100cqw, calc(100cqh * ${source.w / source.h}))`, aspectRatio: `${source.w} / ${source.h}` }}>
               <img src={source.image.src} alt={source.own ? 'Your picture' : 'A lake between hills, as a sample'} draggable={false} className="block size-full" />
               {look.css && <div aria-hidden="true" className="absolute inset-0" style={{ background: look.css }} />}
               {marks && <canvas ref={marksRef} role="img" aria-label="Hatched where the words could not be read" className="pointer-events-none absolute inset-0 size-full" />}
-              <button ref={wordsRef} dir="auto" className={`absolute block cursor-move touch-none leading-[1.15] font-semibold tracking-tight [overflow-wrap:anywhere] whitespace-pre-wrap select-none ${p.align === 'center' ? 'text-center' : 'text-left'} ${focusRing}`}
+              <button ref={wordsRef} dir="auto" className={`absolute block cursor-move touch-none leading-[1.15] font-semibold tracking-tight [overflow-wrap:anywhere] whitespace-pre-wrap select-none ${p.align === 'center' ? 'text-center' : 'text-left'} ${held ? 'outline-2 outline-offset-4 outline-current outline-dashed' : focusRing}`}
                 style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.w * 100}%`, fontSize: `${p.size * 100}cqw`, color: look.hex }}
                 {...movable(`${p.words || 'No words'}. Drag or use the arrow keys to move them`, across(p.x, p.y), p.x * 100, true)}
-                onPointerDown={(e) => { if (e.button) return; const at = e.currentTarget.getBoundingClientRect(); e.currentTarget.setPointerCapture(e.pointerId); grabRef.current = { x: e.clientX - at.left, y: e.clientY - at.top }; }}
-                onPointerMove={(e) => { if (letGo(e)) grabRef.current = null; const grab = grabRef.current, all = stageRef.current!.getBoundingClientRect(); if (grab) move((e.clientX - grab.x - all.left) / all.width, (e.clientY - grab.y - all.top) / all.height); }}
+                onPointerDown={(e) => { if (e.button) return; const at = e.currentTarget.getBoundingClientRect(); e.currentTarget.setPointerCapture(e.pointerId); movedRef.current = false; grabRef.current = { x: e.clientX - at.left, y: e.clientY - at.top }; }}
+                onPointerMove={(e) => { if (letGo(e)) grabRef.current = null; const grab = grabRef.current, all = stageRef.current!.getBoundingClientRect(); if (grab) { movedRef.current = true; move((e.clientX - grab.x - all.left) / all.width, (e.clientY - grab.y - all.top) / all.height); } }}
                 onPointerUp={() => { grabRef.current = null; }} onPointerCancel={() => { grabRef.current = null; }}
                 onKeyDown={(e) => {
                   const step = e.shiftKey ? 0.05 : 0.01, by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
@@ -143,7 +150,7 @@ export function PictureCanvas({ set, look, marks, onSet }: { set: Settings; look
           )}
         </div>
       </div>
-      <p className="text-xs text-muted-foreground max-lg:hidden">Drag the words to another place. Arrow keys move them too.</p>
+      <p className="text-xs text-muted-foreground max-lg:hidden">Drag the words to another place, or press them and then the place. Arrow keys move them too.</p>
     </>
   );
 }

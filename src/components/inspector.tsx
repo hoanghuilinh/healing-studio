@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { PALETTES, colourName } from '@/data/palettes';
 import { styleById } from '@/data/styles';
-import { MIN_COLOURS, maxColours, paramsOf, type Design } from '@/state/design';
+import { MIN_COLOURS, centerOf, maxColours, paramsOf, type Design } from '@/state/design';
 import { KASANE_PALETTES, RANG_PALETTES } from '@/engine/pro/sets';
 import { MELT_PALETTES } from '@/engine/pro/melt';
 import { Icon } from './icon';
 import { Slider } from './slider-row';
+import { endsOf, withEnd } from './stage';
 import { off } from '@/lib/off';
 import { focusRing, iconBtn } from '@/lib/ui';
 
@@ -133,6 +134,16 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
   );
 }
 
+/** Where colour i sits: what its ring or its handle does when it is dragged, for who cannot drag (WCAG 2.5.7), and exactly. */
+export function PlaceSliders({ design, index, onChange }: { design: Design; index: number; onChange: (patch: Partial<Design>) => void }) {
+  const { colours, style } = design, { placement } = styleById(style), c = colours[index], ends = endsOf(design);
+  const slider = (key: 'x' | 'y' | 'stop', label: string) => <Slider label={label} value={c[key]} onChange={(v) => onChange({ colours: colours.map((o, k) => (k === index ? { ...o, [key]: v } : o)) })} />;
+  if (!c) return null;
+  if (placement === 'spots') return <div className="grid grid-cols-2 gap-4">{slider('x', 'Across')}{slider('y', 'Down')}</div>;
+  if (placement === 'ramp' || placement === 'center') return slider('stop', 'Position');
+  return placement === 'bands' && index < ends.length ? <Slider label="Reaches to" value={ends[index]} onChange={(v) => onChange({ divs: withEnd(ends, index, v) })} /> : null;
+}
+
 /* ---------- Adjust and Effects ---------- */
 
 interface AdjustProps {
@@ -145,7 +156,7 @@ interface AdjustProps {
 
 export function AdjustSection({ design, className, onParam, onChange, onResetParams }: AdjustProps) {
   const style = styleById(design.style);
-  const values = paramsOf(design);
+  const values = paramsOf(design), center = centerOf(design);
   return (
     <Section
       title="Adjust"
@@ -159,6 +170,9 @@ export function AdjustSection({ design, className, onParam, onChange, onResetPar
       <div className="flex flex-col gap-4">
         {style.params.map((p, i) => (
           <Slider steps={200} key={`${style.id}-${p.key}`} label={p.label} value={values[i]} defaultValue={p.def} format={p.format} onChange={(v) => onParam(i, v)} />
+        ))}
+        {style.placement === 'center' && ([['x', 'Center, across'], ['y', 'Center, down']] as const).map(([side, label]) => (
+          <Slider key={side} label={label} value={center[side]} defaultValue={0.5} onChange={(v) => onChange({ center: { ...center, [side]: v } })} />
         ))}
         <Slider steps={200} label="Motion speed" value={design.speed} defaultValue={0.35} onChange={(v) => onChange({ speed: v })} />
       </div>

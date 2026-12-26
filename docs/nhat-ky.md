@@ -4,6 +4,15 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Ba tiêu chí WCAG 2.2 còn thiếu** (26/12): việc gì cũng làm được mà không cần kéo, không cần gõ lại tên mình, và phím `?` tắt được.
+- *Không cần kéo (2.5.7).* Người run tay, dùng con trỏ gắn trên đầu hay công tắc thì bấm được mà không giữ rồi kéo được. Rà mọi chỗ kéo trong 27 công cụ: bảy chỗ, ở bốn công cụ, chưa có cách khác. Giờ: bảng "Edit color" của công cụ gradient có thanh trượt vị trí ("Across" và "Down", "Position", hay "Reaches to" ở Rang và Kasane, `PlaceSliders` trong `inspector.tsx`), tâm của kiểu Radial, Conic… có hai thanh trượt ở Adjust; vòng ở Image palette và chữ ở Contrast checker: bấm nó, rồi bấm chỗ mới; khung "Choose a part" của Transparent background: bấm hai góc, bấm thêm thì góc gần nhất tới đó. Bảng "Edit color" đứng yên khi thanh trượt dời chính cái vòng nó mở ra từ đó (`disableAnchorTracking`). Còn lại một chỗ: kéo để xem phần khác của ảnh đang phóng to ở Transparent background (lăn chuột, hoặc thu nhỏ rồi bấm vẫn được).
+- *Trình duyệt điền giúp (1.3.5).* Tám ô của mã QR danh thiếp nói cho trình duyệt biết nó hỏi gì (`own` trong `words.ts`, thành `autocomplete`), nên một lần bấm là đủ tên, điện thoại, email, công ty, địa chỉ. Thử bằng tự điền thật của Chromium. Mật khẩu Wi-Fi vẫn không để trình duyệt nhớ.
+- *Phím một chữ (2.1.4).* Người đọc chính tả cho máy gõ có thể vô tình bấm `?`. Danh sách phím tắt có ô tắt nó đi (`gs-ask-key-v1`).
+- *Mọi công cụ nhẹ hơn 1,2 KB:* đoạn canh script không tới (`watch-script.ts`) giờ chỉ nằm trong HTML, không nằm thêm trong script của từng công cụ; nhờ vậy QR code có chỗ cho phần trên.
+- *Giãn chữ (1.4.12):* tăng khoảng cách chữ, từ và dòng theo đúng mức của WCAG trên cả 268 trang, ở 375 và 1280 px: chỉ một bảng bị cắt (mã màu Flutter; ở màn hình 320 px thì cắt cả khi không giãn). Giờ bảng đó cuộn ngang được.
+- *Thấy thêm khi chạy lại bộ test:* trên máy tính, thông báo như "Saved" che thanh Play và tỉ lệ dưới khung vẽ ở mọi kiểu có dải màu bên dưới (đợt sửa trước chỉ thử kiểu mở đầu). Giờ nó đứng trên thanh đó 14 đến 32 px ở cả sáu dạng, 1024 đến 1440 px. Trang 404 và mẫu báo lỗi trên GitHub vẫn nói như thời chỉ có công cụ gradient: đã viết lại.
+- Test: `phone.spec.ts` ("a message stands above…"), `drag.spec.ts` ("without dragging…"), `qr-code.spec.ts` ("the browser may fill in…"), `history.spec.ts` ("until it is switched off there").
+
 **Đang xuất video mà sang tab khác** (26/12): tên tab nói tới đâu ("45% · Showcase video maker…"), rồi "Done". Đóng tab giữa chừng thì trình duyệt hỏi lại, và màn hình không tự tắt cho tới khi có file (điện thoại tắt màn hình là lượt xuất dừng). Image compressor cũng vậy ở phần tên tab ("12 of 40"). Mã ở `src/lib/under-way.ts`, test `behind.spec.ts`. Đã thử bằng một tab nằm sau thật và khoá màn hình thật của Chromium; chưa thử trên điện thoại thật. Trình duyệt từ chối giữ màn hình (sắp hết pin) thì lượt xuất vẫn chạy.
 
 **Ctrl+S (⌘S) giữ lại bản đang làm** (26/12). Người quen dùng phần mềm thiết kế hay bấm phím này theo phản xạ, mà trình duyệt thì mở hộp thoại lưu trang web.

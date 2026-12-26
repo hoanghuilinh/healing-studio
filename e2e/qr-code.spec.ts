@@ -471,3 +471,15 @@ test('qr code tool: every kind and every panel passes axe, on a phone too', asyn
   }
   expect(off).toEqual([]);
 });
+
+// WCAG 1.3.5: what a field is for stands in the page, so that a browser, or a program for people who find typing hard, can fill it in.
+test('qr codes: the browser may fill in a contact with what it knows of the person, and no password', async ({ page }) => {
+  await page.goto('/tools/qr-code');
+  const kinds = page.getByRole('group', { name: 'Kind of content' }), known = () => page.locator('aside input[type=text]').evaluateAll((all) => all.map((e) => `${e.closest('label')!.firstChild!.textContent}: ${e.getAttribute('autocomplete')}`));
+  await kinds.getByRole('button', { name: 'Contact', exact: true }).click();
+  expect(await known()).toEqual(['First name: given-name', 'Last name: family-name', 'Phone: tel', 'Email: email', 'Company: organization', 'Job title: organization-title', 'Website: url', 'Address: address-line1']);
+  await kinds.getByRole('button', { name: 'Phone', exact: true }).click();
+  expect(await known()).toEqual(['Number: tel']);
+  await kinds.getByRole('button', { name: 'Wi-Fi', exact: true }).click();
+  expect(await known()).toEqual(['Name of the network: off', 'Password: off']);
+});

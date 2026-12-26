@@ -202,6 +202,9 @@ test('on a computer a message stands above what can be pressed at the lower edge
   const press = (name: string) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first().click();
   const speak = {
     '/tools/gradient': () => press('Save'),
+    // Under these there is a bar of colors as well, and more to say about it.
+    '/tools/gradient?style=aurora': () => press('Save'),
+    '/tools/gradient?style=rang': () => press('Save'),
     '/tools/css-gradient': () => press('Download CSS'),
     '/tools/image-compressor': async () => { await press('Try it with a sample'); await press('Download'); },
   };

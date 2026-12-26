@@ -278,7 +278,7 @@ export function TransparentBackgroundTool() {
             label={`${name} without its background`} onPress={press} onFrame={framing ? (frame) => change({ frame, spots: mark.spots }) : undefined}
             title={framing ? (
               <>
-                <p className="min-w-0 flex-1 text-sm">Draw a frame around the part to use.</p>
+                <p className="min-w-0 flex-1 text-sm">Draw a frame around the part to use, or press two corners.</p>
                 <button className={btn} onClick={() => setFraming(false)}>Done</button>
               </>
             ) : (

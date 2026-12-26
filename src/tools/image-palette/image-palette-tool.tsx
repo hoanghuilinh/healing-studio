@@ -124,6 +124,13 @@ export function ImagePaletteTool() {
   const names = nameAll(picks.map((p) => p.hex));
   const swatches = picks.map((p, i) => ({ name: names[i], hex: p.hex }));
 
+  /** The ring that goes where the picture is pressed next: for who cannot drag one there (WCAG 2.5.7). */
+  const [held, setHeld] = useState<number | null>(null), movedRef = useRef(false);
+  const pointTo = (id: number, e: { clientX: number; clientY: number }) => {
+    const box = canvasRef.current!.getBoundingClientRect();
+    movePick(id, clamp01((e.clientX - box.left) / box.width), clamp01((e.clientY - box.top) / box.height));
+  };
+
   /** Takes a colour from another spot: the average of 3 by 3 pixels, so noise does not decide it. */
   const movePick = (id: number, x: number, y: number) => {
     const c = canvasRef.current;
@@ -291,17 +298,19 @@ export function ImagePaletteTool() {
             <div className="relative min-h-0 flex-1">
               <div className="absolute inset-0 grid place-items-center [container-type:size]">
                 <div className="relative" style={{ width: `min(100cqw, calc(100cqh * ${wide / high}))`, aspectRatio: `${wide} / ${high}` }}>
-                  <canvas ref={canvasRef} width={OPENED.w} height={OPENED.h} role="img" aria-label="Your picture" className="block size-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+                  <canvas ref={canvasRef} width={OPENED.w} height={OPENED.h} role="img" aria-label="Your picture" className={`block size-full rounded-lg shadow-[0_0_0_1px_var(--border)] ${held === null ? '' : 'cursor-crosshair'}`}
+                    onClick={(e) => { if (held !== null) pointTo(held, e); setHeld(null); }} />
                   {picks.map((p, i) => (
-                    <button key={p.id} className={`stage-ring ${drag === p.id ? 'is-drag' : ''}`} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, ['--c' as string]: p.hex }}
+                    <button key={p.id} className={`stage-ring ${drag === p.id || held === p.id ? 'is-drag' : ''}`} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, ['--c' as string]: p.hex }}
                       {...movable(`${names[i]}: drag or use the arrow keys to take another color`, `${p.hex}, ${across(p.x, p.y)}`, p.x * 100, true)}
-                      onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(p.id); }}
+                      onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); movedRef.current = false; setDrag(p.id); }}
                       onPointerMove={(e) => {
                         if (drag !== p.id) return;
                         if (letGo(e)) { setDrag(null); return; }
-                        const box = canvasRef.current!.getBoundingClientRect();
-                        movePick(p.id, clamp01((e.clientX - box.left) / box.width), clamp01((e.clientY - box.top) / box.height));
+                        movedRef.current = true;
+                        pointTo(p.id, e);
                       }}
+                      onClick={() => setHeld(movedRef.current || held === p.id ? null : p.id)}
                       onPointerUp={() => setDrag(null)}
                       onPointerCancel={() => setDrag(null)}
                       onKeyDown={(e) => {
@@ -320,7 +329,7 @@ export function ImagePaletteTool() {
             <div className="flex h-10 flex-none overflow-hidden rounded-lg max-lg:hidden" aria-hidden="true">
               {picks.map((p) => <span key={p.id} className="flex-1" style={{ background: p.hex }} />)}
             </div>
-            <p className="hidden text-xs text-muted-foreground lg:block">Drag a ring to take a color from another spot. Arrow keys nudge a focused ring.</p>
+            <p className="hidden text-xs text-muted-foreground lg:block">Drag a ring to take a color from another spot, or press the ring and then the spot. Arrow keys nudge a focused ring.</p>
           </>
         }
         left={{ id: 'picture', label: 'Picture', node: picturePanel }}

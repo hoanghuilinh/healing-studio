@@ -43,7 +43,7 @@ function Pair({ page: p }: { page: PairPage }) {
   return (
     <>
       <Part title={`Common colors in ${from} and ${to}`} note="Press a value to select all of it.">
-        <div className="overflow-hidden rounded-2xl border border-border">
+        <div tabIndex={0} role="region" aria-label={`Common colors in ${from} and ${to}`} className="overflow-x-auto rounded-2xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted text-xs text-muted-foreground"><tr><th scope="col" className="px-4 py-2.5 font-medium">Color</th><th scope="col" className="py-2.5 pr-4 font-medium">{from}</th><th scope="col" className="py-2.5 pr-4 font-medium">{to}</th></tr></thead>
             <tbody className="divide-y divide-border">

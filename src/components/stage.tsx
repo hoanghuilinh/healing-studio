@@ -241,7 +241,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
         </div>
       )}
       <p className="m-0 hidden text-xs text-muted-foreground lg:block">
-        {style.placement === 'spots' && 'Drag a ring to move a color. Arrow keys nudge a focused ring.'}
+        {style.placement === 'spots' && 'Drag a ring, or press it for sliders. Arrow keys nudge a focused ring.'}
         {style.placement === 'ramp' && 'Drag the handles on the bar to set where each color sits.'}
         {style.placement === 'center' && 'Drag the ring to move the center, and the handles to set where each color sits.'}
         {style.placement === 'stack' && 'The first color is the front band, the last is the ground behind the stack. Reorder the colors to restack the bands.'}
@@ -290,20 +290,18 @@ function RampBar({ colours, onColours }: { colours: Colour[]; onColours: (c: Col
 
 /** Even band ends, as the original uses when none are set: (i + 1) / n. */
 export const evenDivs = (n: number) => Array.from({ length: Math.max(0, n - 1) }, (_, i) => (i + 1) / n);
+/** Where the band of each colour but the last ends. */
+export const endsOf = ({ colours, divs }: Pick<Design, 'colours' | 'divs'>) => (divs && divs.length === colours.length - 1 ? divs : evenDivs(colours.length));
+/** One line moved, between its neighbours and with a little room, so that no band disappears. */
+export const withEnd = (ends: number[], i: number, v: number) => ends.map((e, k) => (k === i ? Math.min((ends[i + 1] ?? 1) - 0.01, Math.max((ends[i - 1] ?? 0) + 0.01, v)) : e));
 
 /** Rang's colour bar: one band per colour in list order; the lines between them set where each ends. */
 function BandBar({ colours, divs, onDivs }: { colours: Colour[]; divs?: number[]; onDivs: (d: number[]) => void }) {
   const barRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<number | null>(null);
-  const ends = divs && divs.length === colours.length - 1 ? divs : evenDivs(colours.length);
+  const ends = endsOf({ colours, divs });
   const edges = [0, ...ends, 1];
-  // Keep each line between its neighbours, with a little room so no band disappears.
-  const move = (i: number, v: number) => {
-    const lo = edges[i] + 0.01, hi = edges[i + 2] - 0.01;
-    const next = [...ends];
-    next[i] = Math.min(hi, Math.max(lo, v));
-    onDivs(next);
-  };
+  const move = (i: number, v: number) => onDivs(withEnd(ends, i, v));
   return (
     <div className="ramp flex overflow-hidden" ref={barRef}>
       {colours.map((c, i) => (

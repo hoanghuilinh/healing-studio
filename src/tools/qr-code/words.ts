@@ -11,14 +11,18 @@ export const KINDS: { id: Kind; label: string }[] = [
 export type Lock = 'WPA' | 'WEP' | 'nopass';
 export const LOCKS: { id: Lock; label: string }[] = [{ id: 'WPA', label: 'WPA, WPA2, WPA3' }, { id: 'WEP', label: 'WEP' }, { id: 'nopass', label: 'No password' }];
 
-export interface Field { id: string; label: string; example: string; type?: 'url' | 'email' | 'tel' | 'datetime-local' | 'lines'; most?: number }
+export interface Field {
+  id: string; label: string; example: string; type?: 'url' | 'email' | 'tel' | 'datetime-local' | 'lines'; most?: number;
+  /** What a browser knows it as, to fill in the person's own. A phone number and an email address say that by their type. */
+  own?: string;
+}
 export const FIELDS: Record<Kind, Field[]> = {
   link: [{ id: 'link', label: 'Link', example: 'example.com/menu', type: 'url', most: 2000 }],
   wifi: [{ id: 'network', label: 'Name of the network', example: 'Café guests', most: 32 }],
   contact: [
-    { id: 'first', label: 'First name', example: 'Linh' }, { id: 'last', label: 'Last name', example: 'Hoang' }, { id: 'tel', label: 'Phone', example: '+84 90 123 45 67', type: 'tel' },
-    { id: 'mail', label: 'Email', example: 'linh@example.com', type: 'email' }, { id: 'company', label: 'Company', example: 'Healing Studio' }, { id: 'role', label: 'Job title', example: 'Designer' },
-    { id: 'site', label: 'Website', example: 'example.com', type: 'url' }, { id: 'address', label: 'Address', example: '12 Lake Street, Hanoi' },
+    { id: 'first', label: 'First name', example: 'Linh', own: 'given-name' }, { id: 'last', label: 'Last name', example: 'Hoang', own: 'family-name' }, { id: 'tel', label: 'Phone', example: '+84 90 123 45 67', type: 'tel' },
+    { id: 'mail', label: 'Email', example: 'linh@example.com', type: 'email' }, { id: 'company', label: 'Company', example: 'Healing Studio', own: 'organization' }, { id: 'role', label: 'Job title', example: 'Designer', own: 'organization-title' },
+    { id: 'site', label: 'Website', example: 'example.com', type: 'url', own: 'url' }, { id: 'address', label: 'Address', example: '12 Lake Street, Hanoi', own: 'address-line1' },
   ],
   text: [{ id: 'text', label: 'Text', example: 'What people read when they scan it', type: 'lines', most: 2000 }],
   email: [{ id: 'to', label: 'To', example: 'hello@example.com', type: 'email' }, { id: 'subject', label: 'Subject', example: 'About your workshop' }, { id: 'body', label: 'Message', example: 'Already written when it opens', type: 'lines', most: 1000 }],

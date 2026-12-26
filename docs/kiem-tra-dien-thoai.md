@@ -46,6 +46,7 @@ Mở https://healingstudio.vercel.app trên điện thoại. Bản deploy 24/12 
 28. (*) **Mở từ link trong app khác:** gửi cho chính mình link `https://healingstudio.vercel.app/tools/wallpaper` qua Zalo, rồi qua LinkedIn hoặc Messenger, và bấm link ngay trong app. Đầu trang có dòng "The Zalo app may not save files". Bấm Download xem file có ra không, bấm menu của app xem có mục mở bằng trình duyệt không, và ghi lại theo từng app.
 29. (*) **Dịch trang:** mở `/tools/gradient` bằng Chrome trên điện thoại, chọn Dịch sang tiếng Việt (menu ba chấm), rồi bấm lần lượt Melt, Rang, Silk, thêm một màu. Công cụ chạy tiếp, chữ mới cũng thành tiếng Việt, mã màu giữ nguyên. Trên iPhone làm như vậy bằng Safari (nút AA, Dịch).
 30. (*) **Cửa sổ riêng tư của Safari (iPhone hoặc Mac):** mở `/tools/image-compressor` trong một cửa sổ riêng tư, thêm một ảnh trong Photos, so trước và sau. Safari ở đó đổi mỗi điểm ảnh một chút nên trang không được hứa "không mất gì" khi đổi WebP sang PNG, mà phải nói "your browser changes pixels by a hair". Ảnh nhìn vẫn như cũ.
+31. (*) **Mã QR danh thiếp tự điền:** mở `/tools/qr-code`, chọn Contact, chạm vào ô First name. Bàn phím gợi ý thông tin của chính bạn (iPhone: AutoFill Contact; Android: tên hoặc địa chỉ đã lưu). Bấm vào gợi ý: tên, điện thoại, email vào đúng ô, mã QR đổi theo. Quét thử bằng máy khác.
 
 ## Kết quả
 

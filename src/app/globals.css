@@ -163,7 +163,10 @@
    it stops between them, not behind them. The same page zoomed in on a computer looks like this too. */
 :root { --toast-bottom: 1.5rem; }
 /* On a large screen above what can be pressed at the lower edge of the picture, where there is something. */
-@media (min-width: 64rem) { :root:has([data-low]) { --toast-bottom: 6.5rem; } }
+@media (min-width: 64rem) {
+  :root:has([data-low]) { --toast-bottom: 6.5rem; }
+  :root:has([data-low]:not(.ramp)):has(.ramp) { --toast-bottom: 10rem; } /* with a bar of colors under it, and two lines about it */
+}
 .tool-panel label { scroll-margin-block: 0.5rem; }
 @media (max-width: 63.998rem) {
   :root { --toast-bottom: 4.5rem; } /* above the actions */

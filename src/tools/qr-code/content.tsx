@@ -35,7 +35,7 @@ export function Content({ set, said, drawing, password, onPassword, onSet }: { s
       </div>
       <Chips label="Kind of content" value={kind} options={KINDS} onChange={(k) => onSet({ kind: k })} />
       <div key={kind} className="flex flex-col gap-3.5">
-        {FIELDS[kind].map((f) => <TextField key={f.id} label={f.label} example={f.example} value={words[f.id] ?? ''} most={f.most} type={f.type} lines={f.type === 'lines'} whole={kind === 'link'} onChange={(v) => word(f.id, v)} />)}
+        {FIELDS[kind].map((f) => <TextField key={f.id} {...f} value={words[f.id] ?? ''} whole={kind === 'link'} onChange={(v) => word(f.id, v)} />)}
         {kind === 'wifi' && (
           <>
             {set.lock !== 'nopass' && (
