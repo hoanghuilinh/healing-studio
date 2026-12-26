@@ -18,13 +18,15 @@ export const metadata = pageMetadata({
 
 interface Part { name: string; href?: string; items: Change[] }
 
+/** Its parts in the order in which the release tells of them, so that its news comes first; the pages around the tools come last. */
 function partsOf({ items }: Release): Part[] {
   if (items.every((i) => !i.about)) return [{ name: '', items }];
-  return [
-    { name: 'Across the tools', items: items.filter((i) => !i.about) },
-    ...TOOLS.map((t) => ({ name: t.name, href: t.href, items: items.filter((i) => i.about === t.slug) })),
-    { name: 'Around the tools', items: items.filter((i) => i.about === 'site') },
-  ].filter((p) => p.items.length > 0);
+  // Not undefined for several tools: sort() puts that last, whatever it is told.
+  const about = (i: Change) => i.about ?? '', all = [...new Set(items.map(about))].sort((a, b) => Number(a === 'site') - Number(b === 'site'));
+  return all.map((one) => {
+    const tool = TOOLS.find((t) => t.slug === one);
+    return { name: tool?.name ?? (one ? 'Around the tools' : 'Across the tools'), href: tool?.href, items: items.filter((i) => about(i) === one) };
+  });
 }
 
 const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

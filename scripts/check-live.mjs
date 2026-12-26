@@ -33,7 +33,7 @@ rule('each has the content security policy', bad((p) => !p.headers.get('content-
 const scans = '/tools/qr-code/qr-code-scanner', camera = (p) => /camera=\((.*?)\)/.exec(p.headers.get('permissions-policy') ?? '')?.[1];
 rule('the camera is allowed on the scanner page only', bad((p) => camera(p) !== (p.path === scans ? 'self' : '')));
 // 3. Names that are not there, and files that others ask for.
-const missing = ['/nope', '/tools/nope', '/gradients/nope-gradient', '/tools/qr-code/nope', '/tools/shape/nope'], said = await each(missing, 5, async (p) => (await get(p)).status);
+const missing = ['/nope', '/tools/nope', '/gradients/nope-gradient', '/gradients/nope-gradient.webp', '/tools/qr-code/nope', '/tools/shape/nope'], said = await each(missing, 6, async (p) => (await get(p)).status);
 rule('wrong names answer 404', missing.filter((_, i) => said[i] !== 404));
 const files = ['/robots.txt', '/favicon.ico', '/apple-touch-icon.png', '/og.jpg', '/licenses.txt', '/googlee20fee7ccd1d8107.html'], there = await each(files, 5, async (p) => (await get(p)).status);
 rule('icons, the share picture, the licenses and the file for Google are there', files.filter((_, i) => there[i] !== 200));

@@ -12,13 +12,14 @@ export interface Release {
   version: string;
   date: string;
   title: string;
+  /** Its news first: the page tells of the tools in the order in which they come up here. */
   items: Change[];
 }
 
 /** The newest release, by itself: the gradient tool shows it and leaves the rest of the list out of its script. */
 export const LATEST: Release = {
   version: VERSION,
-  date: '2026-12-25',
+  date: '2026-12-26',
   title: 'Drop a picture, and it is done',
   items: [
     { tag: 'new', about: 'transparent-background', text: 'Transparent background: drop a logo, a drawing or a signature, and what it stands on is gone, with clean edges and no white rim. Get it in its own colors, all black or all white. A JPG will do, and so will a photo of a signature: the shadow of your hand and the line you signed on go too.' },

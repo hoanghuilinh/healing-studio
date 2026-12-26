@@ -113,6 +113,25 @@ test('without dragging: a ring on a picture goes where the next press is', async
   expect(await stands()).toBe(dragged);
 });
 
+test('without dragging: the rest of a picture that is seen from near', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/transparent-background');
+  const more = (side: string) => page.getByRole('button', { name: `See more ${side}` }), nearer = page.getByRole('button', { name: 'Zoom in' });
+  await expect(page.locator('[data-stage]')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.getByRole('button', { name: /^See more/ })).toHaveCount(0);
+  for (let i = 0; i < 4; i++) await nearer.click();
+  await expect(more('on the left')).toBeVisible();
+  // A press at a time, until its edge is there. None of them is for the picture under the button.
+  for (const side of ['on the right', 'below']) {
+    for (let i = 0; i < 9 && await more(side).count(); i++) await more(side).click();
+    await expect(more(side)).toHaveCount(0);
+  }
+  await expect(more('on the left')).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: /^Undo/ })).toHaveAttribute('aria-disabled', 'true');
+  await page.getByRole('button', { name: 'Fit', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^See more/ })).toHaveCount(0);
+});
+
 test('without dragging: words on a picture, and the corners of a frame', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/contrast-checker#picture');

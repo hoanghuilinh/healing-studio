@@ -35,6 +35,12 @@ interface Props {
   onFrame?: (f: Frame) => void;
 }
 
+/** For whoever cannot drag: a button on each side on which the picture goes on beyond what can be seen. */
+const SIDES = [
+  ['on the left', -1, 0, 'left-2 top-1/2 -translate-y-1/2', 'rotate-90'], ['on the right', 1, 0, 'right-2 top-1/2 -translate-y-1/2', '-rotate-90'],
+  ['above', 0, -1, 'top-2 left-1/2 -translate-x-1/2', 'rotate-180'], ['below', 0, 1, 'bottom-2 left-1/2 -translate-x-1/2', ''],
+] as const;
+
 const clamp = (n: number, from: number, to: number) => Math.max(from, Math.min(to, n));
 let probe: ReturnType<typeof newCanvas> | undefined;
 /** Whether anything can be seen of the picture within `r` pixels of a place. */
@@ -75,6 +81,10 @@ export function Stage({ shown, busy, stuck, image, size, frame, out, ground, lab
     const a = was ?? v, k = clamp(a.k * by, least, Math.max(16, fit.k)), x = a.x + (at.x - box.w / 2) / a.k, y = a.y + (at.y - box.h / 2) / a.k;
     return { k, x: x - (at.x - box.w / 2) / k, y: y - (at.y - box.h / 2) / k };
   });
+  /** How far it goes on beyond what can be seen on that side, in pixels of the screen. */
+  const beyond = (dx: number, dy: number) => (dx ? (dx < 0 ? -X(file.x) : X(file.x + file.w) - box.w) : dy < 0 ? -Y(file.y) : Y(file.y + file.h) - box.h);
+  /** By half of what can be seen, and no further than its edge. */
+  const onward = (dx: number, dy: number) => { const far = Math.min(beyond(dx, dy) + 16, (dx ? box.w : box.h) / 2) / v.k; setView({ ...v, x: v.x + dx * far, y: v.y + dy * far }); };
   const wheelRef = useRef<(e: WheelEvent) => void>(() => {});
   useLayoutEffect(() => {
     wheelRef.current = (e) => {
@@ -183,6 +193,12 @@ export function Stage({ shown, busy, stuck, image, size, frame, out, ground, lab
             onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setCross(within(v.x, v.y)); }}>
             <canvas ref={canvasRef} role="img" aria-label={label} className="absolute inset-0 size-full" />
           </div>
+          {!whole && view && SIDES.map(([side, dx, dy, where, turn]) => beyond(dx, dy) > 1 && (dx ? box.w : box.h) > 96 && (
+            // The arrow keys move the picture: a stop for each of these would only be in their way.
+            <button key={side} tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => onward(dx, dy)} aria-label={`See more ${side}`} title={`See more ${side}`} className={`${iconBtn} absolute ${where} border border-border bg-background text-foreground shadow-sm`}>
+              <span className={turn}><Icon name="chevron-down" size={16} /></span>
+            </button>
+          ))}
           {onFrame && box.w > 0 && <FrameBox at={{ left: X(-used.left), top: Y(-used.top), width: size.width * v.k, height: size.height * v.k }} value={frame} onChange={onFrame} />}
           {!shown && !whole && <p className="pointer-events-none absolute inset-0 grid place-items-center px-3 text-center text-sm text-balance text-muted-foreground animate-in fade-in fill-mode-both delay-300">{stuck ? <span className="rounded-lg bg-background px-4 py-3">{stuck}</span> : 'Working…'}</p>}
         </div>
