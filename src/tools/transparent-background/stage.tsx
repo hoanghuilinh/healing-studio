@@ -4,7 +4,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/icon';
 import { drawPicture, newCanvas } from '@/lib/draw-picture';
-import { movable } from '@/lib/movable';
+import { letGo, movable } from '@/lib/movable';
 import { off } from '@/lib/off';
 import { chip, focusRing, iconBtn } from '@/lib/ui';
 import type { Shown } from './bench';
@@ -140,6 +140,7 @@ export function Stage({ shown, busy, stuck, image, size, frame, out, ground, lab
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current; if (!drag || !fingersRef.current.has(e.pointerId)) return;
+    if (letGo(e)) { up(e); return; }
     fingersRef.current.set(e.pointerId, place(e));
     const now = middle(), two = fingersRef.current.size > 1;
     if (Math.hypot(now.x - drag.x, now.y - drag.y) > (e.pointerType === 'mouse' ? 4 : 10)) drag.far = true;

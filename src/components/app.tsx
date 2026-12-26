@@ -29,11 +29,12 @@ import { REPORT_URL } from '@/lib/site';
 import { useHidden } from '@/state/hidden';
 import { addRecent, loadRecent } from '@/state/recent';
 import { off } from '@/lib/off';
+import { toastWith } from '@/lib/toast-with';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { layout } from '@/lib/ui-tool';
 import { saveBlob } from '@/lib/save';
 import { letterOf } from '@/lib/typed';
-import { shareAction, type Made } from '@/lib/share-files';
+import { sayMade, type Made } from '@/lib/share-files';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent } from '@/components/ui/popover';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -195,7 +196,7 @@ export function App() {
     const kept = mine && keepAside(mine, 'Before');
     if (mine && !kept) holdRef.current = next;
     const text = [said, mine && (kept ? 'What you had is under Saved.' : NO_ROOM)].filter(Boolean).join(' ');
-    if (text) toast(text, kept ? { action: { label: 'Open Saved', onClick: () => setSavedOpen(true) } } : undefined);
+    if (kept) toastWith(text, 'Open Saved', () => setSavedOpen(true)); else if (text) toast(text);
   }, [keepAside]);
   const started = useRef(false);
   useEffect(() => {
@@ -316,7 +317,7 @@ export function App() {
   const withUndo = (message: string, change: (d: Design) => Design) => {
     hist.apart();
     setDesign(change);
-    toast(message, { action: { label: 'Undo', onClick: () => hist.undo() } });
+    toastWith(message, 'Undo', hist.undo);
   };
 
   const galleryDesign = useCallback((it: GalleryItem): Design => {
@@ -371,10 +372,10 @@ export function App() {
   };
 
   // Failed exports offer a way to tell us, with the reason already in the message.
-  const sayFailed = (what: string, e: unknown) => toast(
-    whyFailed(e, `${what} failed: ${(e as Error).message}`),
-    notOurs(e) ? undefined : { action: { label: 'Report', onClick: () => window.open(REPORT_URL, '_blank', 'noreferrer') } },
-  );
+  const sayFailed = (what: string, e: unknown) => {
+    const why = whyFailed(e, `${what} failed: ${(e as Error).message}`);
+    if (notOurs(e)) toast(why); else toastWith(why, 'Report', () => window.open(REPORT_URL, '_blank', 'noreferrer'));
+  };
 
   const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
     const r = new FileReader();
@@ -453,7 +454,7 @@ export function App() {
         loop, onProgress: (f) => setBusy(`${verb}… ${Math.round(f * 100)}%`), cancelled: () => stopVideo.current,
       });
       saveBlob(blob, `${name}.${ext}`);
-      toast(`${ext === 'mp4' ? 'MP4' : 'WebM'} video downloaded`, shareAction([{ blob, name: `${name}.${ext}` }]));
+      sayMade(`${ext === 'mp4' ? 'MP4' : 'WebM'} video downloaded`, { blob, name: `${name}.${ext}` });
     } catch (e) {
       if ((e as Error).name === 'AbortError') { toast('Video stopped'); return; }
       sayFailed('Video', e);
@@ -476,7 +477,7 @@ export function App() {
     const next = [item, ...loadSaved()];
     if (!storeSaved(next)) { toast('This could not be saved. The storage of your browser is full or turned off.'); return; }
     setSaved(next);
-    toast('Saved', { action: { label: 'Open Saved', onClick: () => setSavedOpen(true) } });
+    toastWith('Saved', 'Open Saved', () => setSavedOpen(true));
   };
 
   const share = () => copyText(`${location.origin}${location.pathname}#d=${encodeShare(design)}`, 'Link copied');
@@ -691,7 +692,7 @@ export function App() {
           <PaletteView
             current={design.paletteName}
             onCopy={copyText}
-            onUse={(p) => { setDesign((d) => ({ ...d, ...fromPalette(p) })); setView('studio'); toast(`${p.name} in use`, { action: { label: 'Undo', onClick: () => hist.undo() } }); }}
+            onUse={(p) => { setDesign((d) => ({ ...d, ...fromPalette(p) })); setView('studio'); toastWith(`${p.name} in use`, 'Undo', hist.undo); }}
           />
         </main>
       ) : (
@@ -866,7 +867,7 @@ export function App() {
                 const now = loadSaved(), gone = now.find((x) => x.id === id);
                 const put = (next: SavedItem[]) => { setSaved(next); storeSaved(next); };
                 put(now.filter((x) => x.id !== id));
-                toast('Deleted', { action: { label: 'Undo', onClick: () => { if (gone) put([...loadSaved(), gone].sort((a, b) => b.savedAt - a.savedAt)); } } });
+                if (gone) toastWith('Deleted', 'Undo', () => put([...loadSaved(), gone].sort((a, b) => b.savedAt - a.savedAt)));
               }}
             />
           </div>

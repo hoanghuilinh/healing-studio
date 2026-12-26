@@ -1,4 +1,5 @@
 import type { PointerEvent } from 'react';
+import { letGo } from '@/lib/movable';
 import { Y_MAX, Y_MIN, pointsOf, type Curve, type Motion } from './easing';
 
 const W = 232, H = 220, PAD = 12;
@@ -11,8 +12,8 @@ export function CurveEditor({ motion, label, onCurve }: { motion: Motion; label:
   const d = pointsOf(motion).map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join('');
   const c = motion.curve;
   const drag = (i: 0 | 2) => (e: PointerEvent<SVGCircleElement>) => {
-    if (e.type === 'pointerdown') { e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); }
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    if (e.type === 'pointerdown' && !e.button) { e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); }
+    if (letGo(e) || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const box = e.currentTarget.ownerSVGElement!.getBoundingClientRect();
     const x = (((e.clientX - box.left) / box.width) * W - PAD) / (W - PAD * 2), y = Y_MAX - ((((e.clientY - box.top) / box.height) * H - PAD) / (H - PAD * 2)) * (Y_MAX - Y_MIN);
     const next = [...c] as Curve;

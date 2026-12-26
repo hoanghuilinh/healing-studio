@@ -59,9 +59,10 @@ Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục
 | Thời gian của video | `<input type="range">` với class `time` và biến `--at` (0 đến 1): thẻ gốc của trình duyệt vì phải chạy theo từng khung hình, dáng như `Slider` |
 | Mã màu | `ColourInput` (`src/tools/color-converter/colour-input.tsx`): nhận mọi cách viết |
 | Lưu file | `saveBlob`, `canvasBlob`, `fileSlug` trong `src/lib/save.ts` |
-| Chia sẻ file trên điện thoại | `ShareButton`; với video: `toast(..., shareAction([file]))` |
+| Chia sẻ file trên điện thoại | `ShareButton`; với video, GIF: `sayMade(lời, file)` (`src/lib/share-files.ts`) |
+| Thông báo có nút (Undo, Open Saved) | `toastWith(lời, tên nút, việc)` (`src/lib/toast-with.ts`), không viết `action` trong `toast`: ESLint chặn |
 | Tắt một nút | `<button {...off(khi)}>` (`src/lib/off.ts`), không dùng `disabled`: nút tự tắt sau cú bấm (Undo ở bước cuối, Download lúc đang làm file) sẽ làm bàn phím rơi về đầu trang. ESLint chặn. Màu khi tắt: `aria-disabled:` |
-| Thứ kéo bằng chuột và di bằng phím mũi tên (vòng màu, tay nắm, khung, điểm trên bảng màu) | `{...movable(tên, vị trí, 0..100, có cả lên xuống)}` (`src/lib/movable.ts`): một `slider`. Trình đọc màn hình giữ phím mũi tên lại khi đứng trên `button` hay `group`, chỉ trao cho `slider`, và tự đọc vị trí mới |
+| Thứ kéo bằng chuột và di bằng phím mũi tên (vòng màu, tay nắm, khung, điểm trên bảng màu) | `{...movable(tên, vị trí, 0..100, có cả lên xuống)}` (`src/lib/movable.ts`): một `slider`. Trình đọc màn hình giữ phím mũi tên lại khi đứng trên `button` hay `group`, chỉ trao cho `slider`, và tự đọc vị trí mới. Lúc bấm: `if (e.button) return`; lúc di: `letGo(e)` thì buông |
 | Lời của nút đang chạy ("Exporting 12%") | `<Doing text>` (`src/components/doing.tsx`): con số không nằm trong tên nút, trình đọc chỉ nghe mỗi 25% |
 | Ô đánh dấu | `checkbox` trong `src/lib/ui.ts`, hoặc `Check` (có chú thích) trong `choices.tsx` |
 | Ô số | `NumberField` (`src/components/number-field.tsx`): nhận dấu phẩy thập phân, phím mũi tên tăng giảm (Shift: gấp mười), giữ chữ đang gõ cho tới khi rời ô |

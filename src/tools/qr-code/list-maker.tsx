@@ -5,6 +5,7 @@ import { useDeferredValue, useMemo, useRef, useState, useSyncExternalStore } fro
 import { Chips } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { Row, card as box } from '@/components/maker';
+import { breathe } from '@/lib/breathe';
 import { ONLY_LINK, isLink, useImageDrop } from '@/lib/drop';
 import { useEarlyText } from '@/lib/fields';
 import { whyFailed } from '@/lib/not-loaded';
@@ -64,7 +65,7 @@ export function ListMaker() {
       const s = one(entries[i]), drawing = drawingOf(entries[i].text, s);
       if (drawing) out.push({ path: `${files[i]}.${format}`, data: await bytes(await makeFile({ set: s, password: '', drawing, own: null, says: entries[i].name }, format, px)) }); else long.push(entries[i].name);
       // The page stays awake, and says how far it is.
-      if (performance.now() - pause > 60) { setState({ done: i + 1 }); await new Promise((next) => { setTimeout(next); }); pause = performance.now(); }
+      if (performance.now() - pause > 60) { setState({ done: i + 1 }); await breathe(); pause = performance.now(); }
     }
     out.push({ path: 'list.csv', data: new TextEncoder().encode(tableOf(entries, files, format)) });
     saveBlob(zip(out), 'qr-codes.zip');

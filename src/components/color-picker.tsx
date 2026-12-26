@@ -73,6 +73,7 @@ export function ColorPicker({ name, hex, recent, onChange, children }: Props) {
         className="relative h-36 cursor-crosshair touch-none rounded-xl"
         style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${pure})` }}
         onPointerDown={(e) => {
+          if (e.button) return;
           (e.target as HTMLElement).setPointerCapture(e.pointerId);
           pointArea(e);
           areaRef.current?.querySelector<HTMLElement>('button')?.focus();

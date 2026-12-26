@@ -2,7 +2,7 @@
 
 // The part of a picture that is used: a frame over it, to draw, to move and to pull at its edges and corners.
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { movable } from '@/lib/movable';
+import { letGo, movable } from '@/lib/movable';
 import type { Frame } from './shape';
 
 const WHOLE: Frame = { x: 0, y: 0, width: 1, height: 1 };
@@ -31,6 +31,7 @@ export function FrameBox({ at, value, onChange }: { at: { left: number; top: num
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const hold = holdRef.current; if (!hold) return;
+    if (letGo(e)) { up(); return; }
     const { x, y } = place(e), { from, edge } = hold;
     if (edge === 'move') { show({ ...from, x: clamp(from.x + x - hold.x, 0, 1 - from.width), y: clamp(from.y + y - hold.y, 0, 1 - from.height) }); return; }
     // From the corner across, or the edges that stay.

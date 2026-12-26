@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { LazyPopover } from '@/components/lazy-popover';
 import { copyText } from '@/lib/copy';
 import { off } from '@/lib/off';
+import { toastWith } from '@/lib/toast-with';
 import { shareLink } from '@/lib/share';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
 import { MAX_SAVED, readSaved, writeSaved, type Draft, type Saved } from '@/state/draft';
@@ -34,7 +35,7 @@ export function SavedMenu({ draft, pictures }: { draft: Draft; pictures?: boolea
     if (change((all) => [{ id: crypto.randomUUID(), name: title, at: Date.now(), value: draft.value }, ...all])) { setName(''); toast(`${title} saved on this device`); }
   };
   const remove = (s: Saved) => {
-    if (change((now) => now.filter((x) => x.id !== s.id))) toast(`${s.name} deleted`, { action: { label: 'Undo', onClick: () => change((now) => [...now, s].sort((a, b) => b.at - a.at)) } });
+    if (change((now) => now.filter((x) => x.id !== s.id))) toastWith(`${s.name} deleted`, 'Undo', () => change((now) => [...now, s].sort((a, b) => b.at - a.at)));
   };
   return (
     <LazyPopover

@@ -10,6 +10,7 @@ import { InKit } from '@/components/tool-notes';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { contrast, normaliseHex, randomHex } from '@/engine/color';
 import { off } from '@/lib/off';
+import { toastWith } from '@/lib/toast-with';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { colourText } from '@/lib/tokens';
@@ -121,7 +122,7 @@ export function ColorScaleTool() {
                 const before = set.colours;
                 setPicked(0);
                 update({ colours: before.filter((_, j) => j !== i) });
-                toast('Color removed', { action: { label: 'Undo', onClick: () => update({ colours: before }) } });
+                toastWith('Color removed', 'Undo', () => update({ colours: before }));
               }}><Icon name="xmark" /></button>
             )}
           </li>

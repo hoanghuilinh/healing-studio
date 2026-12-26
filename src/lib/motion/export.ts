@@ -2,12 +2,14 @@
 // recording in real time on most machines, and never drops a frame on slow ones.
 // MP4 and WebM use WebCodecs through mediabunny; GIF uses gifenc. Both load only when exporting.
 import { isProStyle, loadProPaint } from '@/engine/pro/load';
-import { Renderer, gradientBitrate, gradientClip, recordGradient } from '@/engine/renderer';
+import { Renderer } from '@/engine/renderer';
+import { breathe } from '@/lib/breathe';
 import { loadGif } from '@/lib/gif';
 import { mustRead } from '@/lib/reads';
 import type { Design } from '@/state/design';
 import { drawMotionFrame, type MotionArt } from './draw';
 import { totalSeconds, type Motion } from './model';
+import { aborted, recordFrames, type FrameJob } from './record';
 
 export type VideoFormat = 'mp4' | 'webm';
 
@@ -25,17 +27,14 @@ export interface ExportJob {
 }
 
 const gradientTime = (d: Design, seconds: number) => seconds * (0.2 + d.speed * 2.3);
-const aborted = () => new DOMException('Export stopped', 'AbortError');
-/** Lets the page paint (progress) and stay responsive between frames. */
-const breathe = () => new Promise((res) => setTimeout(res, 0));
 
-/** A frame drawer at a size, with its own WebGL renderer for the moving gradient. */
-async function framer(job: ExportJob, w: number, h: number) {
+/** A frame drawer at a size, with its own WebGL renderer for the moving gradient. Files are made from what is read back; a recording is not. */
+async function framer(job: ExportJob, w: number, h: number, willReadFrequently = true) {
   if (isProStyle(job.design.style)) await loadProPaint();
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  const ctx = canvas.getContext('2d', { willReadFrequently })!;
   const glCanvas = document.createElement('canvas');
   const gl = new Renderer(glCanvas, { preserve: true });
   // The gradient is soft: a third of the size is enough and much faster.
@@ -61,17 +60,6 @@ export async function encodableFormats(width: number, height: number): Promise<V
   const out: VideoFormat[] = [];
   for (const f of ['mp4', 'webm'] as const) if (await can(f)) out.push(f);
   return out;
-}
-
-interface FrameJob {
-  canvas: HTMLCanvasElement;
-  /** Draws the canvas as it is `at` seconds in. */
-  draw: (at: number) => void;
-  seconds: number;
-  /** Bits a second; without it, a high quality for the size. */
-  bitrate?: number;
-  onProgress: (fraction: number) => void;
-  cancelled: () => boolean;
 }
 
 /** MP4 (H.264 where the browser has it) or WebM (VP9), 30 frames a second. */
@@ -106,6 +94,53 @@ export async function encodeVideo(job: ExportJob, format: VideoFormat): Promise<
   }
 }
 
+/** The same where the browser cannot encode it. */
+export async function recordVideo(job: ExportJob) {
+  const f = await framer(job, job.width, job.height, false);
+  try {
+    return await recordFrames({ canvas: f.canvas, draw: f.draw, seconds: totalSeconds(job.motion), bitrate: Math.round(job.width * job.height * 30 * 0.15), onProgress: job.onProgress, cancelled: job.cancelled });
+  } finally {
+    f.dispose();
+  }
+}
+
+/**
+ * Draws the moments of a gradient video on one canvas. Motion follows the design's Speed slider,
+ * starting from `startTime`. With `loop`, the last frame flows into the first, so the video
+ * repeats without a jump (for website backgrounds): each frame mixes the picture at t with
+ * the picture one video-length earlier, fading from the first to the second over the clip.
+ */
+async function gradientClip(d: Design, width: number, height: number, seconds: number, startTime: number, loop = false) {
+  if (isProStyle(d.style)) await loadProPaint();
+  const canvas = document.createElement('canvas');
+  const r = new Renderer(canvas, { preserve: true });
+  const k = r.room(width, height);
+  const w = Math.round(width * k / 2) * 2, h = Math.round(height * k / 2) * 2;
+  // Looping draws on a 2D canvas where the two moments are mixed; otherwise the WebGL one is used.
+  const out = loop ? document.createElement('canvas') : null;
+  const ctx = out?.getContext('2d') ?? null;
+  if (out) { out.width = w; out.height = h; }
+  const rate = 0.2 + d.speed * 2.3;
+  return {
+    canvas: out ?? canvas,
+    width: w,
+    height: h,
+    /** Draws the clip `at` seconds in. */
+    draw: (at: number) => {
+      const t = startTime + at * rate;
+      r.render(d, w, h, t);
+      r.check();
+      if (!ctx) return;
+      ctx.globalAlpha = 1;
+      ctx.drawImage(canvas, 0, 0);
+      r.render(d, w, h, t - seconds * rate);
+      ctx.globalAlpha = Math.min(1, at / seconds);
+      ctx.drawImage(canvas, 0, 0);
+    },
+    dispose: () => r.dispose(),
+  };
+}
+
 /**
  * The gradient tool's video. Frame by frame where the browser has WebCodecs, in the format asked
  * for or the other one; recorded in real time elsewhere, in the one format that browser records.
@@ -116,14 +151,11 @@ export async function exportGradientVideo(
 ): Promise<{ blob: Blob; ext: string }> {
   const formats = await encodableFormats(size.w, size.h);
   const ext = formats.includes(format) ? format : formats[0];
-  if (!ext) return recordGradient(d, size.w, size.h, size.seconds, startTime, opts);
   const clip = await gradientClip(d, size.w, size.h, size.seconds, startTime, opts.loop);
+  // Enough bits for a soft gradient with grain.
+  const job: FrameJob = { canvas: clip.canvas, draw: clip.draw, seconds: size.seconds, bitrate: Math.round(clip.width * clip.height * 30 * 0.12), onProgress: opts.onProgress, cancelled: opts.cancelled };
   try {
-    const blob = await encodeFrames({
-      canvas: clip.canvas, draw: clip.draw, seconds: size.seconds, bitrate: gradientBitrate(clip.width, clip.height),
-      onProgress: opts.onProgress, cancelled: opts.cancelled,
-    }, ext);
-    return { blob, ext };
+    return ext ? { blob: await encodeFrames(job, ext), ext } : await recordFrames(job);
   } finally {
     clip.dispose();
   }

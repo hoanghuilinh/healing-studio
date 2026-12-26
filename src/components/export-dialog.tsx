@@ -280,8 +280,8 @@ export function ExportDialog(p: Props) {
                 <SizeList legend="Size" sizes={VIDEO_SIZES} value={video.id} onChange={(v) => { pick({ video: v }); setVideoName(null); }} pixels={px} />
                 <p className="text-sm text-muted-foreground">
                   {p.videoRealtime
-                    ? `Records the gradient as it moves, as ${VIDEO_LABEL[videoType]}. Keep this tab open while it records.`
-                    : 'Drawn frame by frame, so no frame is dropped, even on a slow machine. Keep this tab open until it is done.'}
+                    ? `Records the gradient as it moves, as ${VIDEO_LABEL[videoType]}. It waits while you are in another tab.`
+                    : 'Drawn frame by frame, so no frame is dropped, even on a slow machine. It goes on while you are in another tab.'}
                 </p>
                 {p.videoFormats.length > 1 && (
                   <fieldset className="flex items-center justify-between gap-3 max-[20rem]:flex-col max-[20rem]:items-stretch">
