@@ -219,6 +219,38 @@ test('storage: tools open where the browser blocks it, and saving says it did no
   await expect(page.getByText('This could not be saved')).toBeVisible();
 });
 
+test('versions: Ctrl+S, by habit, keeps the work and not the web page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  // Called last: whether the browser may still do its own thing with the key.
+  await page.addInitScript(() => addEventListener('keydown', (e) => { document.documentElement.dataset.left = String(!e.defaultPrevented); }));
+  const press = async () => { await page.keyboard.press('ControlOrMeta+s'); expect(await page.locator('html').getAttribute('data-left')).toBe('false'); };
+  await page.goto('/tools/color-converter');
+  await page.getByRole('button', { name: 'Save and share' }).waitFor();
+  const menu = page.getByRole('dialog', { name: 'Save and share' });
+  await page.getByRole('main').getByRole('textbox').first().focus(); // from a text field too
+  await press();
+  await expect(menu.getByRole('textbox', { name: 'Name of this version' })).toBeFocused();
+  await press(); // and it does not close again
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Version 1 saved on this device')).toBeVisible();
+
+  await page.goto('/tools/gradient');
+  await page.getByRole('button', { name: 'Save', exact: true }).waitFor();
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('gs-saved-v1') ?? '[]').length);
+  const slider = page.locator('input[type=range]').filter({ visible: true }).first();
+  await slider.focus();
+  await press();
+  await expect.poll(kept).toBe(1);
+  await expect(slider).toBeFocused();
+  await press(); // nothing has changed since
+  await expect(page.getByRole('button', { name: 'Open Saved' })).toHaveCount(2); // both presses are answered
+  expect(await kept()).toBe(1);
+  await page.keyboard.press('ArrowRight');
+  await press();
+  await expect.poll(kept).toBe(2);
+});
+
 test('versions: names do not repeat, and a full list never drops one', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/tools/shadow');

@@ -9,5 +9,8 @@
  *
  * The keys of an input method (Japanese, Chinese, Korean, Vietnamese) are not for the page: Enter takes the word that is being
  * written. A field that took it for its own wrote its text anew in the middle of the word, and the search ran the first it had found.
+ *
+ * Ctrl+S or Cmd+S, by habit: the browser would save the web page as a file. In a tool it presses the button that keeps a version
+ * (`#save`), from a text field too. A menu opens only for the button that has the focus. It stands here because it costs the tools no script.
  */
-export const EARLY_SCRIPT = `addEventListener('input',function(e){e.target.early=e.target.value},true);addEventListener('beforeinput',function(){},true);addEventListener('keydown',function(e){if(e.keyCode===229)e.stopImmediatePropagation()},true)`;
+export const EARLY_SCRIPT = `addEventListener('input',function(e){e.target.early=e.target.value},true);addEventListener('beforeinput',function(){},true);addEventListener('keydown',function(e){if(e.keyCode===229)e.stopImmediatePropagation()},true);addEventListener('keydown',function(e){var b=document.getElementById('save');if(!b||!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey||(/^[a-z]$/i.test(e.key)?e.key.toLowerCase()!=='s':e.keyCode!==83&&e.code!=='KeyS'))return;e.preventDefault();if(e.repeat||e.target.closest('[role=dialog]'))return;if(b.getAttribute('aria-haspopup'))b.focus();b.click()},true)`;

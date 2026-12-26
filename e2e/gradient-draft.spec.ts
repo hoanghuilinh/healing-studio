@@ -30,7 +30,8 @@ test('gradient: Saved says so when the storage is full, and keeps what another t
   await open(page, '/tools/gradient');
   const other = await context.newPage();
   await open(other, '/tools/gradient');
-  const save = (p: Page) => p.getByRole('button', { name: 'Save', exact: true }).first().click();
+  // Something else each time: the same gradient is kept only once.
+  const save = async (p: Page) => { await p.getByRole('button', { name: /Shuffle/ }).first().click(); await p.getByRole('button', { name: 'Save', exact: true }).first().click(); };
   await save(other);
   await expect.poll(async () => (await saved(page)).length).toBe(1);
   await save(page);

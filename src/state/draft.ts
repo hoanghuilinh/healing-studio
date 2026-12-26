@@ -12,6 +12,7 @@ export const isTyping = (t: EventTarget | null) =>
 
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 export const UNDO_KEYS = mac ? '⌘Z' : 'Ctrl+Z';
+export const SAVE_KEYS = mac ? '⌘S' : 'Ctrl+S';
 export const REDO_KEYS = mac ? '⇧⌘Z' : 'Ctrl+Shift+Z';
 
 const day = (at: number) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

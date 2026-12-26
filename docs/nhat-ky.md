@@ -4,6 +4,10 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Ctrl+S (⌘S) giữ lại bản đang làm** (26/12). Người quen dùng phần mềm thiết kế hay bấm phím này theo phản xạ, mà trình duyệt thì mở hộp thoại lưu trang web.
+- *Giờ:* ở mọi công cụ phím này mở "Save and share" với tên bản đã điền sẵn, bấm Enter là lưu; ở công cụ gradient thì lưu luôn như nút Save, và bấm nhiều lần khi chưa đổi gì chỉ lưu một bản. Chạy cả khi con trỏ đang ở trong ô chữ.
+- Nút lưu mang `id="save"`; phần bắt phím nằm trong `src/lib/early-script.ts` (chạy trong `<head>`) nên không tốn thêm script của công cụ nào.
+
 **Image palette: các vòng lấy màu không đè lên nhau** (26/12), Lighthouse chỉ ra khi chấm trang này trên điện thoại.
 - *Vì sao:* mỗi màu được chỉ vào điểm ảnh gần tâm vùng màu của nó nhất, mà tâm của các vùng hay nằm cùng một chỗ giữa ảnh. Đo 45 ảnh, 810 bảng màu ở cỡ điện thoại: 798 cặp vòng đè nhau, tức trung bình bảng nào cũng có một cặp; ngay ảnh mẫu lúc mở công cụ cũng vậy.
 - *Giờ:* hai vòng gần nhau dưới một phần mười cạnh dài của ảnh thì vòng của vùng lớn hơn tìm một điểm khác cùng màu (`extract.ts`). Còn 24 cặp, đều là màu chỉ có ở một chỗ rất nhỏ. Màu lệch trung bình 0,0009 trong OKLab, nhiều nhất 0,017 (dưới 0,05 thì mắt không phân biệt); 16 mẫu của bốn trang con ra đúng mã màu cũ. Chậm thêm 2 đến 3 ms mỗi ảnh.
@@ -938,7 +942,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 **Vercel, cách đọc hạn mức:** danh sách deployment không đếm được số lần đã dùng (bản bị xoá biến khỏi danh sách nhưng vẫn tính). `healing-ui` có 82 commit vào `main` trong 24 giờ, mỗi commit một lần deploy.
 
-**CI:** job `browsers` chạy 6 phần song song, mỗi trình duyệt chia đôi; job `e2e` gộp kết quả, giữ đúng tên mà ruleset `main` bắt buộc. Đừng đổi tên job `e2e`. WebKit chia đôi từ 26/12: 846 test trong một job mất 15 đến 25 phút tuỳ máy của GitHub, và ở PR #170 thì quá giờ khi còn ba test.
+**CI:** job `browsers` chạy 7 phần song song, WebKit và Firefox chia đôi, Chromium chia ba; job `e2e` gộp kết quả, giữ đúng tên mà ruleset `main` bắt buộc. Đừng đổi tên job `e2e`. WebKit chia đôi từ 26/12: 846 test trong một job mất 15 đến 25 phút tuỳ máy của GitHub, và ở PR #170 thì quá giờ khi còn ba test. Chromium chia ba cùng ngày: test bàn phím, phóng to và tương phản chỉ chạy ở đây, nên nửa sau mất 13 đến 20 trong 25 phút cho phép.
 
 **Gói Pro của Gradient Builder đã lên production (deploy 21/12, sau PR #27):** Rang, Melt, Kasane, Export mở rộng và link Report an issue. Lighthouse: `/` SEO 100, A11y 100, Best 100, Perf 88; `/gradients` 100 cả bốn; `/gradients/aurora-gradient` SEO 100, A11y 100, Best 100, Perf 99. Đã kiểm tra trên bản thật: canonical, sitemap 36 địa chỉ, tên kiểu sai trả 404, địa chỉ cũ chuyển 308, 3 kiểu Pro vẽ đúng, không lỗi console.
 
