@@ -26,7 +26,8 @@ export function useCanvasFont(weights: string, words: string) {
   const [font, setFont] = useState<{ family: string } | null>(null);
   useEffect(() => {
     let live = true;
-    const ready = weights.split(' ').every((w) => document.fonts.check(mainFont(w), words || ' '));
+    // Safari calls a font ready that is still on its way. The field the words are typed in has asked for it a moment ago.
+    const ready = document.fonts.status === 'loaded' && weights.split(' ').every((w) => document.fonts.check(mainFont(w), words || ' '));
     loadCanvasFont(weights, words).then(() => { if (live) setFont((old) => (old && ready ? old : { family: canvasFamily() })); });
     return () => { live = false; };
   }, [weights, words]);
