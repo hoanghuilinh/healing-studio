@@ -45,7 +45,7 @@ export const LATEST: Release = {
     { tag: 'improved', about: 'app-icon', text: 'A site with these icons can be installed as an app, with an icon that Android cuts to its own shape. The iOS and macOS icons come as a folder that Xcode takes as it is.' },
     { tag: 'improved', about: 'image-palette', text: 'On a phone the rings on your picture no longer cover each other. One of them moves to another spot of the same color, and the colors stay as they were.' },
     { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
-    { tag: 'improved', text: 'Look at another tab while a video or a GIF is made: it goes on just as fast. A GIF used to need minutes that way, where seconds are enough.' },
+    { tag: 'improved', text: 'Look at another tab while a video or a GIF is made: it goes on just as fast, and the title of its tab says how far it is. Close it by mistake, and the browser asks first. A phone stays awake until the file is there.' },
     { tag: 'improved', text: 'Right-click a ring or a handle, and it stays where it is. On a Mac and on Linux it used to stick to the mouse from then on.' },
     { tag: 'improved', text: 'Press a button just as a message such as “Downloaded” slides in, and the button gets the press. The message used to take it.' },
     { tag: 'improved', text: 'The kind of file you pick is there the next time you come: Tailwind stays Tailwind, and JPG stays JPG. App icon keeps the name of your app and the platforms you ticked.' },

@@ -6,6 +6,7 @@ import { Renderer } from '@/engine/renderer';
 import { breathe } from '@/lib/breathe';
 import { loadGif } from '@/lib/gif';
 import { mustRead } from '@/lib/reads';
+import { underWay } from '@/lib/under-way';
 import type { Design } from '@/state/design';
 import { drawMotionFrame, type MotionArt } from './draw';
 import { totalSeconds, type Motion } from './model';
@@ -88,7 +89,7 @@ async function encodeFrames(job: FrameJob, format: VideoFormat): Promise<Blob> {
 export async function encodeVideo(job: ExportJob, format: VideoFormat): Promise<Blob> {
   const f = await framer(job, job.width, job.height);
   try {
-    return await encodeFrames({ canvas: f.canvas, draw: f.draw, seconds: totalSeconds(job.motion), onProgress: job.onProgress, cancelled: job.cancelled }, format);
+    return await underWay(job.onProgress, false, (onProgress) => encodeFrames({ canvas: f.canvas, draw: f.draw, seconds: totalSeconds(job.motion), onProgress, cancelled: job.cancelled }, format));
   } finally {
     f.dispose();
   }
@@ -98,7 +99,7 @@ export async function encodeVideo(job: ExportJob, format: VideoFormat): Promise<
 export async function recordVideo(job: ExportJob) {
   const f = await framer(job, job.width, job.height, false);
   try {
-    return await recordFrames({ canvas: f.canvas, draw: f.draw, seconds: totalSeconds(job.motion), bitrate: Math.round(job.width * job.height * 30 * 0.15), onProgress: job.onProgress, cancelled: job.cancelled });
+    return await underWay(job.onProgress, true, (onProgress) => recordFrames({ canvas: f.canvas, draw: f.draw, seconds: totalSeconds(job.motion), bitrate: Math.round(job.width * job.height * 30 * 0.15), onProgress, cancelled: job.cancelled }));
   } finally {
     f.dispose();
   }
@@ -153,9 +154,11 @@ export async function exportGradientVideo(
   const ext = formats.includes(format) ? format : formats[0];
   const clip = await gradientClip(d, size.w, size.h, size.seconds, startTime, opts.loop);
   // Enough bits for a soft gradient with grain.
-  const job: FrameJob = { canvas: clip.canvas, draw: clip.draw, seconds: size.seconds, bitrate: Math.round(clip.width * clip.height * 30 * 0.12), onProgress: opts.onProgress, cancelled: opts.cancelled };
   try {
-    return ext ? { blob: await encodeFrames(job, ext), ext } : await recordFrames(job);
+    return await underWay(opts.onProgress, !ext, async (onProgress) => {
+      const job: FrameJob = { canvas: clip.canvas, draw: clip.draw, seconds: size.seconds, bitrate: Math.round(clip.width * clip.height * 30 * 0.12), onProgress, cancelled: opts.cancelled };
+      return ext ? { blob: await encodeFrames(job, ext), ext } : recordFrames(job);
+    });
   } finally {
     clip.dispose();
   }
@@ -194,18 +197,20 @@ export async function encodeGif(job: ExportJob, maxSide = 720): Promise<Blob> {
   const f = await framer(job, w, h);
   const gif = GIFEncoder();
   try {
-    for (let i = 0; i < frames; i++) {
-      if (job.cancelled()) throw aborted();
-      f.draw(i / fps);
-      const { data } = f.ctx.getImageData(0, 0, w, h);
-      const palette = quantize(data, 256);
-      dither(data, w);
-      // GIF counts in hundredths of a second: frames of 6 and 7 of them, so the whole keeps its length.
-      const until = (n: number) => Math.round((n * 100) / fps);
-      gif.writeFrame(applyPalette(data, palette), w, h, { palette, delay: (until(i + 1) - until(i)) * 10, repeat: 0 });
-      job.onProgress((i + 1) / frames);
-      await breathe();
-    }
+    await underWay(job.onProgress, false, async (onProgress) => {
+      for (let i = 0; i < frames; i++) {
+        if (job.cancelled()) throw aborted();
+        f.draw(i / fps);
+        const { data } = f.ctx.getImageData(0, 0, w, h);
+        const palette = quantize(data, 256);
+        dither(data, w);
+        // GIF counts in hundredths of a second: frames of 6 and 7 of them, so the whole keeps its length.
+        const until = (n: number) => Math.round((n * 100) / fps);
+        gif.writeFrame(applyPalette(data, palette), w, h, { palette, delay: (until(i + 1) - until(i)) * 10, repeat: 0 });
+        onProgress((i + 1) / frames);
+        await breathe();
+      }
+    });
   } finally {
     f.dispose();
   }

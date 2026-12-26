@@ -4,6 +4,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Đang xuất video mà sang tab khác** (26/12): tên tab nói tới đâu ("45% · Showcase video maker…"), rồi "Done". Đóng tab giữa chừng thì trình duyệt hỏi lại, và màn hình không tự tắt cho tới khi có file (điện thoại tắt màn hình là lượt xuất dừng). Image compressor cũng vậy ở phần tên tab ("12 of 40"). Mã ở `src/lib/under-way.ts`, test `behind.spec.ts`. Đã thử bằng một tab nằm sau thật và khoá màn hình thật của Chromium; chưa thử trên điện thoại thật. Trình duyệt từ chối giữ màn hình (sắp hết pin) thì lượt xuất vẫn chạy.
+
 **Ctrl+S (⌘S) giữ lại bản đang làm** (26/12). Người quen dùng phần mềm thiết kế hay bấm phím này theo phản xạ, mà trình duyệt thì mở hộp thoại lưu trang web.
 - *Giờ:* ở mọi công cụ phím này mở "Save and share" với tên bản đã điền sẵn, bấm Enter là lưu; ở công cụ gradient thì lưu luôn như nút Save, và bấm nhiều lần khi chưa đổi gì chỉ lưu một bản. Chạy cả khi con trỏ đang ở trong ô chữ.
 - Nút lưu mang `id="save"`; phần bắt phím nằm trong `src/lib/early-script.ts` (chạy trong `<head>`) nên không tốn thêm script của công cụ nào.
