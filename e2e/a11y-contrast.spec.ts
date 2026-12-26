@@ -30,7 +30,7 @@ test.describe('Windows contrast themes (forced colors)', () => {
 
   test('gradient: menus have an edge, the hue slider its colors, and a chosen size stands out', async ({ page }) => {
     await page.goto('/tools/gradient');
-    const ring = page.getByRole('button', { name: /^Moon white/ }).first();
+    const ring = page.getByRole('slider', { name: /^Moon white/ }).first();
     await expect(ring).toHaveCSS('background-color', 'rgb(234, 244, 252)');
     await ring.click();
     const menu = page.locator('[data-slot="popover-content"]');
@@ -49,7 +49,7 @@ test.describe('Windows contrast themes (forced colors)', () => {
 
   test('words on a picture keep their color, and the name of the page is no chosen button', async ({ page }) => {
     await page.goto('/tools/contrast-checker#picture');
-    const words = page.getByRole('button', { name: /Drag or use the arrow keys/ });
+    const words = page.getByRole('slider', { name: /Drag or use the arrow keys/ });
     await expect(words).toHaveCSS('color', 'rgb(255, 255, 255)');
     await expect(words).toHaveCSS('forced-color-adjust', 'none');
     await page.goto('/tools/contrast-checker/wcag-contrast-checker');

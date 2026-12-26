@@ -4,6 +4,7 @@
 import { createContext, use, useState, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/icon';
 import { makingOf } from '@/components/maker';
+import { off } from '@/lib/off';
 import { passText } from '@/lib/pass-text';
 import { btn } from '@/lib/ui';
 import type { LoadedImage } from '@/lib/upload';
@@ -63,8 +64,8 @@ export function Take({ code: { said, look, photo, drawing, wrong }, password, px
   return (
     <div className="flex flex-wrap items-center gap-2">
       {children?.(run, !!busy)}
-      <button type="button" className={btn} disabled={busy} onClick={() => save('png')}><Icon name="download" />Download PNG</button>
-      <button type="button" className={btn} disabled={busy} onClick={() => save('svg')}><Icon name="download" />Download SVG</button>
+      <button type="button" className={btn} {...off(busy)} onClick={() => save('png')}><Icon name="download" />Download PNG</button>
+      <button type="button" className={btn} {...off(busy)} onClick={() => save('svg')}><Icon name="download" />Download SVG</button>
       <span role="status" className="text-xs text-muted-foreground empty:hidden">{says}</span>
     </div>
   );

@@ -70,7 +70,7 @@ function OwnFont({ kind, name, opened, onName, onFiles }: { kind: Kind; name: st
       <input className={FIELD} value={name} maxLength={NAME_MAX} aria-label={`Name of the font for ${kind === 'text' ? 'text' : 'headings'}`} aria-describedby={noteId} placeholder="Name of the font" autoComplete="off" spellCheck={false} onChange={(e) => onName(e.target.value)} />
       <button className={`${btn} self-start`} onClick={() => fileRef.current?.click()}><Icon name="plus" />Open a font file</button>
       <input ref={fileRef} type="file" accept={FONT_ACCEPT} multiple hidden aria-label={`Font files for ${kind === 'text' ? 'text' : 'headings'}`} onChange={(e) => { onFiles([...e.target.files ?? []]); e.target.value = ''; }} />
-      <p id={noteId} role="status" className="text-xs text-muted-foreground">{opened ? 'Shown in the file you opened. It stays in this browser.' : !wanted ? 'Type the name of a font on this device, or open its file.' : here ? 'Shown in the font on this device.' : 'This font is not on this device, so another one stands in. Open its file to see it here.'}</p>
+      <p id={noteId} role="status" className="text-xs text-muted-foreground"><span className="block">{opened ? 'Shown in the file you opened. It stays in this browser.' : !wanted ? 'Type the name of a font on this device, or open its file.' : here ? 'Shown in the font on this device.' : 'This font is not on this device, so another one stands in. Open its file to see it here.'}</span></p>
     </div>
   );
 }
@@ -92,7 +92,7 @@ export function TextPanel({ set, opened, onSet, onName, onFiles }: { set: Settin
       </Group>
       <div className="flex flex-col gap-1.5">
         <Range label="Weight of the headings" value={set.weight} range={[100, 900]} step={100} format={String} onChange={(weight) => onSet({ weight })} />
-        {inFile && isFaked(inFile, set.weight) && <p role="status" className="text-xs text-muted-foreground">The file you opened has no bold letters, so the browser thickens them. Open the file for weight {set.weight} as well.</p>}
+        {inFile && isFaked(inFile, set.weight) && <p role="status" className="text-xs text-muted-foreground"><span className="block">The file you opened has no bold letters, so the browser thickens them. Open the file for weight {set.weight} as well.</span></p>}
       </div>
       <Range label="Line height of the text" value={set.leading} range={LIMITS.leading} step={0.05} format={(v) => v.toFixed(2)} onChange={(leading) => onSet({ leading })} />
       <Range label="Line height of the largest size" value={set.tight} range={LIMITS.tight} step={0.05} format={(v) => v.toFixed(2)} onChange={(tight) => onSet({ tight })} />

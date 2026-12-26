@@ -590,6 +590,17 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**Nghe bằng trình đọc màn hình thật, và chỉ dùng bàn phím** (26/12), trước khi publish. Orca 46 với Firefox 155, đi hết 27 công cụ và các việc chính (chọn ảnh, tải về, copy, xuất video, quét mã, lưu bản). axe không thấy lỗi nào trong số này.
+- *31 thanh trượt ở 16 công cụ bị đọc là "invalid entry":* thanh trượt chạy từ 0 tới 1 với bước như 1/370, một số không viết đúng được bằng số thập phân, nên Firefox làm tròn giá trị rồi thấy nó không nằm trên bước nào. `slider-row.tsx` giờ đếm bằng số nguyên. Bước 0.01 hay 0.05 thì không sao (đã đo).
+- *7 trong 11 loại thứ di bằng phím mũi tên thì không di được:* điểm màu, mép dải, chữ trên ảnh, bảng Lightness và chroma, vòng của Image palette, dấu ngắm và khung của Transparent background. Trình đọc giữ phím mũi tên để đọc tiếp khi đứng trên một `button`; trên `slider` thì trao lại. Giờ cả 11 loại là `slider` qua `movable`, nói vị trí mới sau mỗi phím. Vòng màu của công cụ gradient trước đây di được nhưng không nói gì.
+- *Bàn phím rơi về đầu trang:* ở Undo và Redo khi tới bước cuối (cả 27 công cụ), Download và Copy lúc đang làm file, và khoảng 40 nút khác mà bấm xong thì nút tắt hoặc biến mất. Trình duyệt bỏ bàn phím khỏi nút vừa bị `disabled`. Giờ mọi nút tắt bằng `off` (`aria-disabled` và nuốt cú bấm), còn thứ biến mất thì `keepPlace` trao cho thứ kế bên. Người dùng chuột không thấy gì khác.
+- *Lúc xuất video:* từng phần trăm một được đọc lên, và không có câu nào nói bấm lần nữa là dừng. Giờ nghe 25%, 50%, 75% (`Doing`), tên nút có "Press to stop".
+- *Undo bằng phím không nói gì:* giờ nói "Undone", "Redone".
+- *Nghe cả trang thì thiếu kết quả:* màu đã đổi, cỡ chữ tính ra, "White words reach 4.5:1…" chỉ được đọc là "status bar". Orca bỏ qua chữ đứng thẳng trong `<output>` hay `role="status"`, và nếu có tên thì chỉ đọc tên. Giờ chữ đứng trong một phần tử con, `<output>` không đặt tên; `e2e/axe.ts` canh.
+- *Lộ ra cùng lúc:* bảng chọn màu và bảng tìm lệnh mất ruột trước khi khung mờ hết (chớp trắng 0,1 giây): giữ nguyên ruột cho tới khi đóng xong.
+- *Cách nghe lại:* Orca chạy được không cần màn hình (Xvfb, dbus, at-spi, openbox). Tắt braille, thay giọng nói bằng một lớp ghi chữ ra file; mỗi Orca một không gian tiến trình riêng (`unshare --pid`), vì `--replace` tắt mọi Orca khác. NVDA, JAWS, VoiceOver, TalkBack thì chưa.
+- Test: `e2e/keys.spec.ts`; ô nhập nào trình duyệt coi là sai thì `history-share.spec.ts` đỏ.
+
 **Mọi file làm ra và mọi đoạn mã trên trang, qua phần mềm kiểm độc lập** (26/12), trước khi publish. Không phải sửa gì ngoài App icon (mục ở phần Công cụ).
 - *Đã làm:* tải mọi định dạng của 27 công cụ (188 file khác nhau, kể cả trong ZIP), đọc bằng `pngcheck`, `jpeginfo`, `djpeg`, `webpinfo`, `gifsicle`, `ffmpeg`, `soxi`, `icotool`, `qpdf`, `mutool`, `xmllint`, `7z`; HTML, CSS, SVG qua Nu HTML Checker (`vnu-jar`) và Lightning CSS; TSX qua `tsc --strict`; file Tokens qua Style Dictionary 5 và Terrazzo 2 (đúng chuẩn DTCG, ra đúng biến). 195 đoạn mã của 268 trang cũng qua các bộ này.
 - *Báo sai mà không phải lỗi:* Nu chưa biết `linear-gradient(#000 0 0)`, `in oklab`, `@theme`, `@utility`; bản mới của nó chê `<style>` trong `<body>`, trình duyệt vẫn đọc.

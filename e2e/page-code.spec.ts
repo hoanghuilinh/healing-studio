@@ -35,12 +35,13 @@ test('one press copies the code as it stands there, and says so for a moment', a
     await live(page, 'button[aria-label^="Copy the code"]');
     const button = page.getByRole('button', { name: `Copy the code: ${name}` }).first(), box = button.locator('xpath=ancestor::div[pre][1]'), code = box.getByRole('region');
     await button.click();
-    await expect(box.getByRole('status')).toHaveText('Copied');
+    await expect(box.getByText('Copied', { exact: true })).toBeVisible();
+    await expect(page.locator('body > [role=status]')).toHaveText('Copied');
     const text = await code.evaluate((pre) => pre.textContent);
     expect(text!.length).toBeGreaterThan(30);
     expect(await copied(page)).toEqual([text]);
   }
-  await expect(page.getByRole('main').getByRole('status').filter({ hasText: 'Copied' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByText('Copied', { exact: true })).toHaveCount(0);
 });
 
 test('where the browser refuses, the code is marked and one key is left to press', async ({ page }) => {

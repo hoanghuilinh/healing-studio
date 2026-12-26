@@ -11,6 +11,7 @@ import { framesOf } from '@/tools/shimmer/shimmer';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
 import { keepTrying } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { KIT_LOOKS } from '@/data/kit-looks';
@@ -94,11 +95,11 @@ export function DesignKitTool() {
     toast(`Downloaded the kit: ${files.length} files`);
   };
   const copyButton = (
-    <button className={barIcon} disabled={!write} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
+    <button className={barIcon} {...off(!write)} onClick={() => copyText(code, `${f.label} copied`)} aria-label={`Copy ${f.label}`} title={`Copy ${f.label}`}>
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const downloadButton = <button className={btnPrimary} disabled={!write} onClick={downloadAll}><Icon name="download" />Download all</button>;
+  const downloadButton = <button className={btnPrimary} {...off(!write)} onClick={downloadAll}><Icon name="download" />Download all</button>;
 
   const partsPanel = (
     <div className="flex flex-col gap-6">
@@ -129,7 +130,7 @@ export function DesignKitTool() {
         <p className="text-xs text-muted-foreground">{f.note}</p>
       </Group>
       {write ? <CodeBlock label={f.label} code={code} /> : <div className="h-64 rounded-lg bg-muted" />}
-      <button className={`${btn} self-start`} disabled={!write} onClick={() => { downloadText(code, f.file, f.mime); toast(`Downloaded ${f.file}`); }}><Icon name="download" />{f.file}</button>
+      <button className={`${btn} self-start`} {...off(!write)} onClick={() => { downloadText(code, f.file, f.mime); toast(`Downloaded ${f.file}`); }}><Icon name="download" />{f.file}</button>
     </div>
   );
 

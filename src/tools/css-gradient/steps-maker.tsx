@@ -37,7 +37,7 @@ export function StepsMaker() {
       <Colours />
       <Range label="Steps, with both ends" value={n} within={[3, 21]} onChange={setN} />
       <Row label="Blend"><Chips label="Blend" value={g.blend} options={BLENDS.map((x) => ({ id: x.id, label: `${x.label}, ${x.space}` }))} onChange={(id: Blend) => pick({ ...g, blend: id })} /></Row>
-      <p role="status" className="-mt-2 text-xs text-muted-foreground">{said.of === of ? said.text : NOTES[g.blend]}</p>
+      <p role="status" className="-mt-2 text-xs text-muted-foreground"><span className="block">{said.of === of ? said.text : NOTES[g.blend]}</span></p>
       <Output pieces={[
         { id: 'list', label: 'HEX', code: `${all.join('\n')}\n` },
         { id: 'css', label: 'CSS', code: `:root {\n${all.map((c, i) => `  --step-${i + 1}: ${c.toLowerCase()};\n`).join('')}}\n` },

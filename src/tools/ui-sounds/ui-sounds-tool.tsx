@@ -5,9 +5,11 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
+import { Check, Chips, CodeBlock, Group, copyText, downloadText } from '@/components/tool-controls';
+import { InKit } from '@/components/tool-notes';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { zip } from '@/lib/files';
+import { off } from '@/lib/off';
 import { soundPageBySlug } from '@/data/sound-pages';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -70,7 +72,7 @@ export function UiSoundsTool() {
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const downloadButton = <button className={btnPrimary} onClick={downloadAll} disabled={!kept.length}><Icon name="download" />Download all</button>;
+  const downloadButton = <button className={btnPrimary} onClick={downloadAll} {...off(!kept.length)}><Icon name="download" />Download all</button>;
 
   const span = (v: number, [a, b]: readonly [number, number]) => (v - a) / (b - a);
   const characterPanel = (

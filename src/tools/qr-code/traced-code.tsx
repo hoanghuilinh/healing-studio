@@ -47,7 +47,7 @@ export function TracedCode({ code: { size, level, traced, inverted, least, meani
           <Row label="Background"><Chips label="Background" value={look.clear ? 'none' : 'white'} options={[{ id: 'white', label: 'White' }, { id: 'none', label: 'None' }]} onChange={(id) => setLook((now) => ({ ...now, clear: id === 'none' }))} /></Row>
           <Row label="Room around it"><Chips label="Room around it" value={String(look.margin)} options={[{ id: '4', label: '4 squares' }, { id: '0', label: 'None' }]} onChange={(id) => setLook((now) => ({ ...now, margin: Number(id) }))} /></Row>
         </div>
-        <p role="status" className="text-sm empty:hidden">{worst && <><strong className="font-medium">{worst.grade === 2 ? 'Hard to scan.' : 'Some may miss it.'}</strong> <span className="text-muted-foreground">{worst.says}</span></>}</p>
+        <p role="status" className="text-sm empty:hidden">{worst && <span className="block"><strong className="font-medium">{worst.grade === 2 ? 'Hard to scan.' : 'Some may miss it.'}</strong> <span className="text-muted-foreground">{worst.says}</span></span>}</p>
       </div>
       {least && again && (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-muted px-3 py-2 text-sm leading-relaxed">

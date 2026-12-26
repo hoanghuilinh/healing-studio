@@ -20,7 +20,7 @@ test('color picker edits a color, and undo brings it back', async ({ page }) => 
 
 test('clicking a ring on the canvas opens the picker for that color, and so does Enter after a drag', async ({ page }) => {
   await page.goto('/tools/gradient');
-  const ring = page.getByRole('button', { name: /^Lapis: drag to move/ }), hex = page.getByRole('textbox', { name: 'Hex code of Lapis' });
+  const ring = page.getByRole('slider', { name: /^Lapis: drag to move/ }), hex = page.getByRole('textbox', { name: 'Hex code of Lapis' });
   await ring.click();
   await expect(hex).toHaveValue('#1E50A2');
   await page.keyboard.press('Escape');
@@ -35,7 +35,7 @@ test('clicking a ring on the canvas opens the picker for that color, and so does
 
 test('shuffle shows a toast whose Undo puts the rings back', async ({ page }) => {
   await page.goto('/tools/gradient');
-  const ring = page.getByRole('button', { name: /^Lapis: drag to move/ });
+  const ring = page.getByRole('slider', { name: /^Lapis: drag to move/ });
   const before = await ring.getAttribute('style');
   await page.getByRole('button', { name: 'Shuffle' }).click();
   await expect.poll(() => ring.getAttribute('style')).not.toBe(before);

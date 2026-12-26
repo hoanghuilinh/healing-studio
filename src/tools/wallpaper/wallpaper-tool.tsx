@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
+import { Doing } from '@/components/doing';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
@@ -13,6 +14,7 @@ import { BACKGROUNDS, DRAFT_BG } from '@/lib/backgrounds';
 import { whyFailed } from '@/lib/not-loaded';
 import { askedBackground, drawPreview, findBackground, isPatternBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { zip } from '@/lib/files';
+import { off } from '@/lib/off';
 import { downloadsToFiles, type Made } from '@/lib/share-files';
 import { readStored, toolKey } from '@/lib/storage';
 import { useCanvasFont } from '@/lib/text';
@@ -112,8 +114,8 @@ export function WallpaperTool() {
       make={async () => { try { return await drawChosen(); } finally { setBusy(null); } }} />
   );
   const downloadButton = (
-    <button className={`${btnPrimary} whitespace-nowrap`} onClick={downloadAll} disabled={!!busy || !chosen.length}>
-      <Icon name="download" />{busy ?? (chosen.length === 1 ? 'Download' : `Download ${chosen.length}`)}
+    <button className={`${btnPrimary} whitespace-nowrap`} onClick={downloadAll} {...off(!!busy || !chosen.length)}>
+      <Icon name="download" />{busy ? <Doing text={busy} /> : chosen.length === 1 ? 'Download' : `Download ${chosen.length}`}
     </button>
   );
   const shuffleButton = (
@@ -170,7 +172,7 @@ export function WallpaperTool() {
                   <span className="min-w-0 flex-1">{s.label}{s === same && <span className="text-xs text-muted-foreground"> (this device)</span>}</span>
                   <span className="text-xs text-muted-foreground tabular-nums">{s.w}×{s.h}</span>
                 </label>
-                <button className={iconBtn} onClick={() => downloadOne(s)} disabled={!!busy} aria-label={`Download ${s.label}`} title={`Download ${s.label}`}><Icon name="download" /></button>
+                <button className={iconBtn} onClick={() => downloadOne(s)} {...off(busy)} aria-label={`Download ${s.label}`} title={`Download ${s.label}`}><Icon name="download" /></button>
               </li>
             ))}
           </ul>

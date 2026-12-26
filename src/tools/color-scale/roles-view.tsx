@@ -26,9 +26,9 @@ export function RolesView({ palette }: { palette: Palette }) {
   return (
     <div tabIndex={0} role="region" aria-label="Colors by role" className={`min-h-0 flex-1 overflow-auto rounded-xl border border-border bg-card px-4 ${focusRing} focus-visible:-outline-offset-2`}>
       <p className="py-3 text-sm" role="status">
-        {low.length
+        <span className="block">{low.length
           ? <><strong className="font-semibold">Hard to read:</strong> {low.join('; ')}. Turn off Keep my color to fix it.</>
-          : <><strong className="font-semibold">Every role can be read.</strong> The number is the lowest contrast with what the role sits on.</>}
+          : <><strong className="font-semibold">Every role can be read.</strong> The number is the lowest contrast with what the role sits on.</>}</span>
       </p>
       <table className="w-full text-sm">
         <caption className="sr-only">Colors by role, light and dark</caption>

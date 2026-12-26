@@ -13,7 +13,9 @@ export function Slider({ label, value, onChange, format, defaultValue, steps = 1
   /** A CSS gradient of what each place on it stands for. */
   track?: string;
 }) {
-  const text = format ? format(value) : `${Math.round(value * 100)}%`;
+  // Counted in whole units. With a step like 1/370 Firefox rounds the value, no longer finds it on a step,
+  // and tells screen readers that it is not valid.
+  const text = format ? format(value) : `${Math.round(value * 100)}%`, units = Math.round(steps);
   return (
     <div className="flex flex-col gap-2.5" onDoubleClick={() => defaultValue !== undefined && onChange(defaultValue)} title={defaultValue !== undefined ? "Double-click to reset" : undefined}>
       <span className="flex justify-between text-[0.8125rem]">
@@ -24,13 +26,13 @@ export function Slider({ label, value, onChange, format, defaultValue, steps = 1
         className={track && 'hue [&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:h-3! [&_[data-slot=slider-track]]:bg-[image:var(--track)]'}
         style={track ? { '--track': track } as CSSProperties : undefined}
         min={0}
-        max={1}
-        step={1 / steps}
-        largeStep={Math.max(1, Math.round(steps / 10)) / steps}
-        value={[value]}
+        max={units}
+        step={1}
+        largeStep={Math.max(1, Math.round(units / 10))}
+        value={[+(value * units).toFixed(3)]}
         thumbLabel={label}
         valueText={text}
-        onValueChange={(v) => onChange(Array.isArray(v) ? v[0] : (v as number))}
+        onValueChange={(v) => onChange((Array.isArray(v) ? v[0] : (v as number)) / units)}
       />
     </div>
   );

@@ -18,6 +18,7 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { effectPageBySlug } from '@/data/effect-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
+import { off } from '@/lib/off';
 import { useSample } from '@/lib/sample';
 import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
@@ -165,13 +166,13 @@ export function ImageEffectsTool() {
     </button>
   );
   const copyButton = canCopyPicture && (
-    <button className={barIcon} onClick={copyImage} disabled={busy || !source} aria-label="Copy image" title="Copy image">
+    <button className={barIcon} onClick={copyImage} {...off(busy || !source)} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
   const shareButton = <ShareButton label="Share picture" disabled={busy || !source} make={async () => [await makeFile()]} />;
   const downloadButton = (
-    <button className={btnPrimary} onClick={download} disabled={busy || !source}>
+    <button className={btnPrimary} onClick={download} {...off(busy || !source)}>
       <Icon name="download" />{busy ? 'Working…' : 'Download'}
     </button>
   );
@@ -238,7 +239,7 @@ export function ImageEffectsTool() {
           {fx.ownMap.map((h, i, all) => (
             <div key={i} className="flex items-center gap-1 [&>button:first-child]:flex-1">
               <ColourField label={`Color ${i + 1}`} hex={h} onChange={(v) => update({ ownMap: all.map((x, k) => (k === i ? v : x)) })} />
-              <button className={iconBtn} disabled={all.length <= 2} onClick={(e) => {
+              <button className={iconBtn} {...off(all.length <= 2)} onClick={(e) => {
                 // The button goes with its colour: the focus moves on to the one that adds a colour.
                 const add = e.currentTarget.parentElement?.parentElement?.querySelector<HTMLElement>('[data-add]');
                 update({ ownMap: all.filter((_, k) => k !== i) });
@@ -246,7 +247,7 @@ export function ImageEffectsTool() {
               }} aria-label={`Remove color ${i + 1}`} title="Remove"><Icon name="xmark" /></button>
             </div>
           ))}
-          <button data-add className={`${btn} self-start`} disabled={fx.ownMap.length >= MAX_MAP} onClick={() => update({ ownMap: [...fx.ownMap!, '#FFFFFF'] })}><Icon name="plus" />Add a color</button>
+          <button data-add className={`${btn} self-start`} {...off(fx.ownMap.length >= MAX_MAP)} onClick={() => update({ ownMap: [...fx.ownMap!, '#FFFFFF'] })}><Icon name="plus" />Add a color</button>
           <p className="text-xs text-muted-foreground">Darker colors go to the shadows, lighter ones to the highlights, in any order you add them.</p>
         </div>
       )}
@@ -281,7 +282,7 @@ export function ImageEffectsTool() {
       <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={IMAGE_FORMATS} /></Group>
       <Group title="Longest side"><Chips label="Longest side" value={maxSize} onChange={setMaxSize} options={SIZES} /></Group>
       <Group title="Post it">
-        <button className={`${btn} self-start`} onClick={sendToScreenshot} disabled={busy || !source}>
+        <button className={`${btn} self-start`} onClick={sendToScreenshot} {...off(busy || !source)}>
           <Icon name="image" />Send to Screenshot studio
         </button>
         <p className="text-xs text-muted-foreground">Opens the picture on a gradient, with a frame and a title if you like.</p>

@@ -10,6 +10,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { drawPicture } from '@/lib/draw-picture';
 import { isSvg, useImageDrop } from '@/lib/drop';
 import { notOurs, whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { say } from '@/lib/say';
 import { useSample } from '@/lib/sample';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
@@ -184,15 +185,15 @@ export function ContrastCheckerTool() {
     );
     if (view === 'palette') return (
       <>
-        <button className={words} disabled={empty} onClick={() => { downloadText(asCsv(tones, set.goal), 'contrast.csv', 'text/csv'); toast('Downloaded every pair as CSV'); }}><Icon name="download" /><span>CSV</span></button>
-        <button className={btnPrimary} disabled={empty} onClick={copyTable}><Icon name="copy" />Copy table</button>
+        <button className={words} {...off(empty)} onClick={() => { downloadText(asCsv(tones, set.goal), 'contrast.csv', 'text/csv'); toast('Downloaded every pair as CSV'); }}><Icon name="download" /><span>CSV</span></button>
+        <button className={btnPrimary} {...off(empty)} onClick={copyTable}><Icon name="copy" />Copy table</button>
       </>
     );
     return (
       <>
         <ShareButton label="Share the picture with its layer" disabled={!source} make={async () => [await makePicture()]} />
         <button className={barIcon} onClick={() => copyText(pictureCss, 'CSS copied')} aria-label="Copy CSS" title="Copy CSS"><Icon name={bar ? 'copy' : 'code'} /><span className="max-sm:sr-only">Copy CSS</span></button>
-        <button className={btnPrimary} disabled={!source} onClick={downloadPicture}><Icon name="download" />Download</button>
+        <button className={btnPrimary} {...off(!source)} onClick={downloadPicture}><Icon name="download" />Download</button>
       </>
     );
   };

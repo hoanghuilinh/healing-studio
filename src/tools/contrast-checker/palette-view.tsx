@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
 import { ColourField, Group } from '@/components/tool-controls';
+import { off } from '@/lib/off';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
 import { digits, scoreText, type Goal } from './contrast';
 import { MAX_COLOURS, type Named } from './link';
@@ -84,7 +85,7 @@ export function PalettePanel({ palette, tones, onPalette, onText }: { palette: N
             <input className="w-full min-w-0 bg-transparent font-mono text-sm outline-none" value={text} placeholder="#3B5BFF, navy" spellCheck={false} autoCapitalize="none" autoCorrect="off" autoComplete="off" onChange={(e) => setText(e.target.value)}
               onPaste={(e) => { if (!text && onText(e.clipboardData.getData('text'), true)) e.preventDefault(); }} />
           </label>
-          <button className={`${iconBtn} border border-border`} aria-label="Add" title="Add" disabled={!text.trim() || palette.length >= MAX_COLOURS}><Icon name="plus" /></button>
+          <button className={`${iconBtn} border border-border`} aria-label="Add" title="Add" {...off(!text.trim() || palette.length >= MAX_COLOURS)}><Icon name="plus" /></button>
         </form>
         <p className="text-xs text-muted-foreground">Or paste a list, CSS variables, a Tailwind theme or design tokens: the first {MAX_COLOURS} colors are read out of it.</p>
       </div>

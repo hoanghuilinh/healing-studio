@@ -68,7 +68,7 @@ test('transparent background: a press takes a part out and brings it back, by mo
   // Enter shows the crosshair in the middle, or presses where it stands.
   await app.focus();
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight');
-  await expect(page.getByText(/A part of the picture, 50% from the left, 50% from the top/)).toBeAttached();
+  await expect(app).toHaveAttribute('aria-valuetext', 'A part of the picture, 50% from the left, 50% from the top');
   await page.keyboard.press('Enter');
   expect(await middle()).toBe(0);
   // Nearer, and back.
@@ -95,20 +95,20 @@ test('transparent background: only a part of the picture is used', async ({ page
   await bring(page, await drawn(page, 'two.png', 400, 200, "g.fillStyle='#C81E3C';g.fillRect(40,60,80,80);g.fillStyle='#143CC8';g.fillRect(260,50,100,100)"));
   await expect(page.getByText('A PNG of 320×100 pixels.')).toBeVisible();
   await page.getByRole('button', { name: 'Choose a part' }).click();
-  const frame = page.getByRole('group', { name: /^The part to use/ }), all = (await frame.boundingBox())!;
+  const frame = page.getByRole('slider', { name: /^The part to use/ }), all = (await frame.boundingBox())!;
   // Around the blue one.
   await page.mouse.move(all.x + all.width * 0.55, all.y + all.height * 0.15); await page.mouse.down(); await page.mouse.move(all.x + all.width * 0.8, all.y + all.height / 2);
   // The last move and letting go at once, as from a quick hand.
   await frame.evaluate((el, [clientX, clientY]) => { for (const type of ['pointermove', 'pointerup']) el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX, clientY })); }, [all.x + all.width - 1, all.y + all.height - 2]);
   await page.mouse.up();
-  await expect(frame).toHaveAccessibleName(/^The part to use: (54|55|56)% from the left/);
+  await expect(frame).toHaveAttribute('aria-valuetext', /^(54|55|56)% from the left/);
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('A PNG of 100×100 pixels.')).toBeVisible();
   // By key.
   await page.getByRole('button', { name: 'Choose a part' }).click();
   await frame.focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(frame).toHaveAccessibleName(/^The part to use: (53|54|55)% from the left/);
+  await expect(frame).toHaveAttribute('aria-valuetext', /^(53|54|55)% from the left/);
   await page.getByRole('button', { name: 'Whole picture' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('A PNG of 320×100 pixels.')).toBeVisible();

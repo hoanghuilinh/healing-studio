@@ -1,10 +1,8 @@
 'use client';
 
 // Small controls the code tools share: Colour scales, Shadows, Easing.
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { LazyPopover } from '@/components/lazy-popover';
-import { Icon } from '@/components/icon';
-import { ratioText } from '@/engine/color';
 import { copyText } from '@/lib/copy';
 import { saveBlob } from '@/lib/save';
 import { focusRing } from '@/lib/ui';
@@ -34,37 +32,8 @@ export function ColourField({ label, hex, onChange, disabled }: { label: string;
   );
 }
 
-/** What the design kit does with something of this tool. `query` is what it opens with. */
-export function ToKit({ query, children }: { query?: string; children: ReactNode }) {
-  return (
-    <p className="text-xs text-muted-foreground">
-      {/* A plain link: the tool there reads this one's draft as it opens. */}
-      <a href={`/tools/design-kit${query ? `?${query}` : ''}`} className={`rounded text-foreground underline underline-offset-2 ${focusRing}`}>Design kit</a> {children}
-    </p>
-  );
-}
-
-/** Under Export, in the tools whose work the design kit takes. */
-export function InKit({ part, what, rest = 'colors, type, shadows and motion' }: { part?: string; what: string; rest?: string }) {
-  return <ToKit query={part && `yours=${part}`}>puts {what} in one file with your {rest}.</ToKit>;
-}
-
 export function CodeBlock({ label, code }: { label: string; code: string }) {
   return <pre translate="no" tabIndex={0} role="region" aria-label={`${label} code`} className={`max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed ${focusRing}`}>{code}</pre>;
-}
-
-/** Whether text on something reads, by the lowest contrast it can have. Large words need 3. */
-export function Reads({ label, ratio, need = 4.5, children }: { label: string; ratio: number; need?: number; children?: ReactNode }) {
-  const ok = ratio >= need;
-  return (
-    <div className="flex items-start gap-2 text-sm">
-      <span className="mt-0.5"><Icon name={ok ? 'check' : 'xmark'} /></span>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-        <p><span className="font-medium">{label}: {ok ? 'reads' : 'may not read'}</span> <span className="text-muted-foreground tabular-nums">{ratioText(ratio)} at worst</span></p>
-        {!ok && children}
-      </div>
-    </div>
-  );
 }
 
 export { copyText };

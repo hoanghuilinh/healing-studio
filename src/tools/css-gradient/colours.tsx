@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { Icon } from '@/components/icon';
 import { NumberField } from '@/components/number-field';
 import { Slider } from '@/components/slider-row';
+import { movable, wayOf } from '@/lib/movable';
+import { off } from '@/lib/off';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
 import { addRecent, loadRecent } from '@/state/recent';
 import { colourCss, imagesOf } from './code';
@@ -62,14 +64,14 @@ export function ColourBar({ g, onStops, onEdit }: Props) {
     >
       {g.stops.map((s, i) => (
         <button
-          key={i} type="button" data-stop={i} aria-haspopup="dialog" aria-label={`${said(s)} at ${s.at}%`}
+          key={i} type="button" data-stop={i} aria-haspopup="dialog" {...movable(said(s), `${s.at}%`, s.at)}
           className={`ramp-handle ${drag === i ? 'is-drag z-1' : ''}`} style={{ left: `${s.at}%`, background: paint(s) }}
           onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); movedRef.current = false; setDrag(i); }}
           onPointerMove={(e) => { if (drag === i) follow(e); }}
           onPointerUp={() => setDrag(null)}
           onClick={(e) => { if (!movedRef.current) onEdit({ index: i, anchor: e.currentTarget, side: 'top' }); movedRef.current = false; }}
           onKeyDown={(e) => {
-            const way = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+            const way = wayOf(e.key);
             if (way) { e.preventDefault(); move(i, Math.min(100, Math.max(0, Math.round(s.at) + way * (e.shiftKey ? 10 : 1)))); }
             if ((e.key === 'Delete' || e.key === 'Backspace') && g.stops.length > MIN_STOPS) { e.preventDefault(); onStops(g.stops.filter((_, k) => k !== i)); }
           }}
@@ -93,12 +95,12 @@ export function ColourList({ g, onStops, onEdit }: Props) {
               <span translate="no" className="truncate">{s.hex}{s.alpha < 100 && <span className="text-muted-foreground"> {Math.round(s.alpha)}%</span>}</span>
             </button>
             <NumberField bare label={`Place of ${s.hex}`} unit="%" value={s.at} min={0} max={100} places={1} onChange={(at) => onStops(g.stops.map((x, k) => (k === i ? { ...x, at } : x)))} />
-            <button type="button" className={iconBtn} aria-label={`Remove ${s.hex}`} title="Remove" disabled={g.stops.length <= MIN_STOPS} onClick={() => { onEdit(null); onStops(g.stops.filter((_, k) => k !== i)); }}><Icon name="xmark" /></button>
+            <button type="button" className={iconBtn} aria-label={`Remove ${s.hex}`} title="Remove" {...off(g.stops.length <= MIN_STOPS)} onClick={() => { onEdit(null); onStops(g.stops.filter((_, k) => k !== i)); }}><Icon name="xmark" /></button>
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={btn} disabled={g.stops.length >= MAX_STOPS} onClick={() => onStops(withStop(g, widestGap(g)))}><Icon name="plus" />Add a color</button>
+        <button type="button" className={btn} {...off(g.stops.length >= MAX_STOPS)} onClick={() => onStops(withStop(g, widestGap(g)))}><Icon name="plus" />Add a color</button>
         <button type="button" className={btn} onClick={() => onStops(turned(g))}><Icon name="swap" />Reverse</button>
       </div>
     </div>
@@ -112,6 +114,9 @@ type Parts = Awaited<ReturnType<typeof bring>>;
 export function EditColour({ editing, g, onStops, onEdit }: Props & { editing: Editing | null }) {
   const [parts, setParts] = useState<Parts | null>(null);
   const [recent, setRecent] = useState<string[]>(loadRecent);
+  // What it shows, while it closes too.
+  const [shown, setShown] = useState<{ at: Editing; stop: Stop } | null>(null), now = editing ? g.stops[editing.index] : undefined;
+  if (editing && now && (shown?.at !== editing || shown.stop !== now)) setShown({ at: editing, stop: now });
   const wanted = !!editing && !parts;
   useEffect(() => { const t = setTimeout(() => { bring().then(setParts, () => {}); }, 4000); return () => clearTimeout(t); }, []);
   useEffect(() => {
@@ -122,18 +127,18 @@ export function EditColour({ editing, g, onStops, onEdit }: Props & { editing: E
   }, [wanted, onEdit]);
   if (!parts) return null;
 
-  const [{ Popover, PopoverContent }, { ColorPicker }] = parts, i = editing?.index ?? -1, stop = g.stops[i];
+  const [{ Popover, PopoverContent }, { ColorPicker }] = parts, { at, stop } = shown ?? {}, i = at?.index ?? -1;
   const change = (patch: Partial<Stop>) => onStops(g.stops.map((s, k) => (k === i ? { ...s, ...patch } : s)));
   const close = () => { if (stop) setRecent((r) => addRecent(r, stop.hex)); onEdit(null); };
   return (
-    <Popover open={!!stop} onOpenChange={(open) => { if (!open) close(); }}>
-      <PopoverContent anchor={editing?.anchor} side={editing?.side} align={editing?.side === 'left' ? 'start' : 'center'} sideOffset={12} collisionAvoidance={editing?.side === 'bottom' ? { side: 'none' } : undefined} className="max-h-(--available-height) w-auto overflow-y-auto rounded-2xl p-3.5" aria-label="Edit color">
+    <Popover open={!!now} onOpenChange={(open) => { if (!open) close(); }}>
+      <PopoverContent anchor={at?.anchor} side={at?.side} align={at?.side === 'left' ? 'start' : 'center'} sideOffset={12} collisionAvoidance={at?.side === 'bottom' ? { side: 'none' } : undefined} className="max-h-(--available-height) w-auto overflow-y-auto rounded-2xl p-3.5" aria-label="Edit color">
         {stop && (
           <>
             <ColorPicker key={i} name={`the color at ${stop.at}%`} hex={stop.hex} recent={recent} onChange={(hex) => change({ hex })}>
               <Slider label="Opacity" value={stop.alpha / 100} defaultValue={1} onChange={(v) => change({ alpha: Math.round(v * 100) })} />
             </ColorPicker>
-            <button type="button" className={`${btn} self-start`} disabled={g.stops.length <= MIN_STOPS} onClick={() => { onEdit(null); onStops(g.stops.filter((_, k) => k !== i)); }}><Icon name="trash" />Remove this color</button>
+            <button type="button" className={`${btn} self-start`} {...off(g.stops.length <= MIN_STOPS)} onClick={() => { onEdit(null); onStops(g.stops.filter((_, k) => k !== i)); }}><Icon name="trash" />Remove this color</button>
           </>
         )}
       </PopoverContent>

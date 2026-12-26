@@ -31,7 +31,7 @@ export function ScaleMaker({ base = 16, ratio, ratios, up, down }: { base?: numb
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button type="button" className={btnPrimary} onClick={copy}><Icon name="copy" />Copy as CSS</button>
         <a href={`/tools/type-scale${linkFor({ base: Math.min(28, Math.max(12, size)), ratio: by }, { up, down })}`} className={`rounded-sm text-sm font-medium underline underline-offset-2 ${focusRing}`}>See it on a page</a>
-        <p role="status" className="text-xs text-muted-foreground">{said}</p>
+        <p role="status" className="text-xs text-muted-foreground"><span className="block">{said}</span></p>
       </div>
     </div>
   );

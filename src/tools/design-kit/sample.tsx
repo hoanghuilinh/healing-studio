@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@/components/icon';
 import { Live } from '@/tools/loader/live';
 import { filterOf } from '@/tools/glass/glass';
@@ -23,7 +23,7 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
     return { fontSize: v(`text-${name}`), lineHeight: v(`leading-${name}`), letterSpacing: v(`tracking-${name}`) };
   };
   const heading = (role: Role): CSSProperties => (type ? { ...text(role), fontFamily: v('font-heading'), fontWeight: type.weight } : {});
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState(false), optionsRef = useRef<HTMLButtonElement>(null);
   const [weekly, setWeekly] = useState(true);
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -55,11 +55,11 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
           <span className="size-5 flex-none" style={{ background: v('primary'), borderRadius: v('radius-sm') }} />
           <span className="text-sm font-semibold" style={text('body')}>Overview</span>
           <span style={{ color: glass ? undefined : v('ink-quiet') }}>{title}</span>
-          <button className={`ml-auto inline-flex h-8 items-center gap-1 bg-[var(--fill)] px-3 font-medium text-[var(--ink)] ${ring}`} style={button} aria-expanded={menu} onClick={() => { play(menu ? 'close' : 'open'); setMenu(!menu); }}>Options<Icon name="chevron-down" size={14} /></button>
+          <button ref={optionsRef} className={`ml-auto inline-flex h-8 items-center gap-1 bg-[var(--fill)] px-3 font-medium text-[var(--ink)] ${ring}`} style={button} aria-expanded={menu} onClick={() => { play(menu ? 'close' : 'open'); setMenu(!menu); }}>Options<Icon name="chevron-down" size={14} /></button>
         </div>
         <ul inert={!menu} aria-label="Options" className={`absolute ${glass ? 'top-15 right-3' : 'top-10 right-0'} z-10 flex w-40 origin-top-right flex-col p-1.5 motion-reduce:!transition-none`}
           style={{ background: v('surface'), boxShadow: v('shadow-lg'), borderRadius: v('radius-lg'), opacity: menu ? 1 : 0, transform: menu ? 'none' : 'translateY(-8px) scale(0.94)', ...move('opacity, transform', menu ? 'enter' : 'exit') }}>
-          {['Rename', 'Duplicate', 'Archive'].map((x) => <li key={x}><button className={`w-full px-2.5 py-1.5 text-left hover:bg-[var(--fill)] ${ring}`} style={{ borderRadius: v('radius-sm') }} onClick={() => { play('close'); setMenu(false); }}>{x}</button></li>)}
+          {['Rename', 'Duplicate', 'Archive'].map((x) => <li key={x}><button className={`w-full px-2.5 py-1.5 text-left hover:bg-[var(--fill)] ${ring}`} style={{ borderRadius: v('radius-sm') }} onClick={() => { play('close'); setMenu(false); optionsRef.current?.focus(); }}>{x}</button></li>)}
         </ul>
       </div>
       {type && <div className="flex flex-col gap-1"><p className="text-balance" style={heading('h1')}>Good morning, Sam</p><p style={{ ...text('body'), color: v('ink-quiet') }}>Three reports are waiting for you.</p></div>}
@@ -93,7 +93,7 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
       <div className="flex h-11 flex-none items-end overflow-hidden">
         <p role="status" className="flex h-10 w-full items-center gap-2 px-3 font-medium motion-reduce:!transition-none"
           style={{ background: v('success-soft'), color: v('on-success-soft'), borderRadius: v('radius-md'), opacity: sent ? 1 : 0, visibility: sent ? 'visible' : 'hidden', transform: sent ? 'none' : 'translateY(24px)', ...move('opacity, transform, visibility', sent ? 'enter' : 'exit') }}>
-          {sent && <><Icon name="check" size={16} />Report sent</>}
+          {sent && <><Icon name="check" size={16} /><span>Report sent</span></>}
         </p>
       </div>
       </div>

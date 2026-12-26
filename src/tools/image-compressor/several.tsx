@@ -6,6 +6,7 @@ import { Icon } from '@/components/icon';
 import { NumberField } from '@/components/number-field';
 import { Chips, CodeBlock, copyText, Group } from '@/components/tool-controls';
 import { selectsAll } from '@/lib/fields';
+import { off } from '@/lib/off';
 import { btn } from '@/lib/ui';
 import { SHOWN, SIDE } from './settings';
 import { readWidths, widthsFor } from './widths';
@@ -41,7 +42,7 @@ export function Several({ widths, shown, html, ready, onChange }: { widths: numb
       {html && (
         <Group title="HTML">
           <CodeBlock label="HTML" code={html.code} />
-          <button className={`${btn} self-start`} disabled={!ready} onClick={() => copyText(html.code, `HTML for ${html.of} copied`)}><Icon name="copy" />Copy HTML</button>
+          <button className={`${btn} self-start`} {...off(!ready)} onClick={() => copyText(html.code, `HTML for ${html.of} copied`)}><Icon name="copy" />Copy HTML</button>
           <p className={NOTE}>The ZIP has it for every picture. At the top of a page, write fetchpriority=&quot;high&quot; in place of loading=&quot;lazy&quot;: people wait for that one.</p>
         </Group>
       )}

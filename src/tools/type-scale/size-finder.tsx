@@ -39,7 +39,7 @@ export function SizeFinder({ tool }: { tool: string }) {
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <a className={btnPrimary} href={tool} onClick={(e) => { if (!passText(text)) { e.preventDefault(); setSaid('This file is too long to pass on. Open it in the tool instead.'); } }}>Put them on a scale</a>
-        <p role="status" className="min-w-0 flex-1 basis-40 text-xs text-muted-foreground">{said || (fit && `${fit.up + fit.down + 1} sizes from ${fit.base}px × ${fit.ratio}${ratioName(fit.ratio) ? `, ${ratioName(fit.ratio)},` : ''} come nearest.`)}</p>
+        <p role="status" className="min-w-0 flex-1 basis-40 text-xs text-muted-foreground"><span className="block">{said || (fit && `${fit.up + fit.down + 1} sizes from ${fit.base}px × ${fit.ratio}${ratioName(fit.ratio) ? `, ${ratioName(fit.ratio)},` : ''} come nearest.`)}</span></p>
       </div>
     </div>
   );

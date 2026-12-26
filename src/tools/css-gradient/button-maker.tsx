@@ -30,7 +30,7 @@ export function ButtonMaker({ looks }: { looks: Ready[] }) {
       <Looks looks={looks} on={g} draw={(x) => ({ background: imagesOf(x).now })} onPick={pick} />
       <Colours />
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-        <span role="status" className="flex-1 basis-48">{words.colour === WORDS.white ? 'White' : 'Dark'} words on it: {ratioText(reads)} at worst.{reads < 4.5 && ' A label needs 4.5:1.'}</span>
+        <span role="status" className="flex-1 basis-48"><span className="block">{words.colour === WORDS.white ? 'White' : 'Dark'} words on it: {ratioText(reads)} at worst.{reads < 4.5 && ' A label needs 4.5:1.'}</span></span>
         {reads < 4.5 && <button type="button" className={btn} onClick={() => pick(fit(g, words.colour, 4.5))}>{words.colour === WORDS.white ? 'Darken it enough' : 'Lighten it enough'}</button>}
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-3">

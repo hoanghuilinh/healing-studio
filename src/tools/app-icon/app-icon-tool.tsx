@@ -12,6 +12,7 @@ import { useImageDrop } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';
 import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds, type StillBackground } from '@/lib/pattern-backgrounds';
 import { ico, pngRgb, zip, type ZipEntry } from '@/lib/files';
+import { off } from '@/lib/off';
 import { say } from '@/lib/say';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -211,7 +212,7 @@ export function AppIconTool() {
     </button>
   );
   const downloadButton = (
-    <button className={btnPrimary} onClick={downloadZip} disabled={busy}>
+    <button className={btnPrimary} onClick={downloadZip} {...off(busy)}>
       <Icon name="download" />{busy ? 'Working…' : 'Download all'}
     </button>
   );
@@ -276,8 +277,8 @@ export function AppIconTool() {
       </Group>
       {(platforms.includes('android') || platforms.includes('web')) && font && <PhoneShapes set={set} art={ready ? art : null} />}
       <div className="flex flex-wrap gap-2">
-        <button className={btn} onClick={downloadIco} disabled={busy}>favicon.ico</button>
-        <button className={btn} onClick={downloadPng} disabled={busy}>PNG 1024</button>
+        <button className={btn} onClick={downloadIco} {...off(busy)}>favicon.ico</button>
+        <button className={btn} onClick={downloadPng} {...off(busy)}>PNG 1024</button>
       </div>
     </div>
   );

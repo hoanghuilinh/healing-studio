@@ -2,6 +2,7 @@
 
 // The gradient where it is used: a banner, words, a card, a photo with words on it.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { across, movable } from '@/lib/movable';
 import { samplePair } from '@/lib/ui-tool';
 import { PAGE, imagesOf } from './code';
 import { CHECKER } from './colours';
@@ -42,7 +43,7 @@ function Ring({ g, onChange }: { g: Gradient; onChange: (patch: Partial<Gradient
           {linear && <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 h-0.5 origin-left -translate-y-1/2 rounded-full bg-white/70 shadow-[0_0_0_0.5px_rgb(0_0_0/0.25)]" style={{ width: far, rotate: `${g.angle - 90}deg` }} />}
           <button
             type="button" className={`stage-ring is-center before:absolute before:-inset-3 before:content-[''] ${drag ? 'is-drag' : ''}`} style={{ left: at.x, top: at.y }}
-            aria-label={linear ? `Direction, ${g.angle}°. Arrow keys turn it.` : `Center, ${g.x}% across and ${g.y}% down. Arrow keys move it.`}
+            {...(linear ? movable('Direction', `${g.angle}°`, g.angle / 3.6) : movable('Center', across(g.x / 100, g.y / 100), g.x, true))}
             onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(true); }}
             onPointerMove={(e) => { if (drag) follow(e); }}
             onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)} onKeyDown={onKeyDown}

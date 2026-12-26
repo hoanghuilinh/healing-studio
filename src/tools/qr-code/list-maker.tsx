@@ -8,6 +8,7 @@ import { Row, card as box } from '@/components/maker';
 import { ONLY_LINK, isLink, useImageDrop } from '@/lib/drop';
 import { useEarlyText } from '@/lib/fields';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { readText } from '@/lib/text-file';
 import { btn, focusRing } from '@/lib/ui';
 import { CardLooks } from './card-looks';
@@ -99,8 +100,8 @@ export function ListMaker() {
       </div>
       <CardLooks card={labels} now={{ ink: set.ink, second: set.second, ground: set.ground, paint: label.paint }} onPick={({ paint, ...paints }) => update({ ...paints, card: labels ? { ...label, paint } : undefined })} />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={btn} disabled={busy} onClick={() => void save()}><Icon name="download" />Download {sayCodes(entries.length)}</button>
-        {labels && <button type="button" className={btn} disabled={busy} onClick={() => void print()}><Icon name="print" />Print the labels</button>}
+        <button type="button" className={btn} {...off(busy)} onClick={() => void save()}><Icon name="download" />Download {sayCodes(entries.length)}</button>
+        {labels && <button type="button" className={btn} {...off(busy)} onClick={() => void print()}><Icon name="print" />Print the labels</button>}
         <span role="status" className="text-xs text-muted-foreground empty:hidden">{busy ? `${state.done!.toLocaleString('en-US')} of ${entries.length.toLocaleString('en-US')}` : state.says}</span>
       </div>
     </div>

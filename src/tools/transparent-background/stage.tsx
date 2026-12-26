@@ -4,7 +4,8 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/icon';
 import { drawPicture, newCanvas } from '@/lib/draw-picture';
-import { say } from '@/lib/say';
+import { movable } from '@/lib/movable';
+import { off } from '@/lib/off';
 import { chip, focusRing, iconBtn } from '@/lib/ui';
 import type { Shown } from './bench';
 import type { Spot } from './cut';
@@ -54,8 +55,8 @@ export function Stage({ shown, busy, stuck, image, size, frame, out, ground, lab
   const [part, setPart] = useState(frame);
   if (part !== frame) { setPart(frame); setView(null); setStill(null); }
   const [original, setOriginal] = useState(false);
-  /** For the keyboard: the place that Enter presses, in pixels of the picture. */
-  const [cross, setCross] = useState<{ x: number; y: number } | null>(null);
+  /** For the keyboard: the place that Enter presses, in pixels of the picture, and whether something is `there`. */
+  const [cross, setCross] = useState<{ x: number; y: number; there?: boolean } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<{ x: number; y: number; view: View; far: boolean; wide: number } | null>(null);
   const fingersRef = useRef(new Map<number, { x: number; y: number }>());
@@ -118,12 +119,14 @@ export function Stage({ shown, busy, stuck, image, size, frame, out, ground, lab
     if (cross && !whole) twice(() => { const a = X(cross.x), b = Y(cross.y); for (const [dx, dy] of [[0, 1], [1, 0]]) { g.moveTo(a - dx * 14, b - dy * 14); g.lineTo(a - dx * 4, b - dy * 4); g.moveTo(a + dx * 4, b + dy * 4); g.lineTo(a + dx * 14, b + dy * 14); } });
   });
 
+  /** A press of `r` pixels of the screen, as a share of the picture. */
+  const nearBy = (r: number) => r / v.k / Math.max(used.width, used.height);
+  /** Whether it is on something. Lines of ink are thin: beside one is meant for it. In a logo, beside a line may be a hole. */
+  const on = ({ pixels, found }: Shown, x: number, y: number, r: number) => seen(pixels, x / used.width, y / used.height, found.kind === 'ink' ? Math.min(24, Math.round(nearBy(r) * Math.max(pixels.width, pixels.height))) : 0);
   const press = (x: number, y: number, r: number) => {
-    const sx = x / used.width, sy = y / used.height, long = Math.max(used.width, used.height); if (!shown || sx < 0 || sy < 0 || sx >= 1 || sy >= 1) return;
-    const near = r / v.k / long, { pixels, found } = shown;
+    const sx = x / used.width, sy = y / used.height; if (!shown || sx < 0 || sy < 0 || sx >= 1 || sy >= 1) return;
     if (!view) setStill(v);
-    // Lines of ink are thin: beside one is meant for it. In a logo, beside a line may be a hole.
-    onPress({ x: sx, y: sy, near: Math.min(0.2, near), away: seen(pixels, sx, sy, found.kind === 'ink' ? Math.min(24, Math.round(near * Math.max(pixels.width, pixels.height))) : 0) });
+    onPress({ x: sx, y: sy, near: Math.min(0.2, nearBy(r)), away: on(shown, x, y, r) });
   };
   const fitted = () => { setView(null); setStill(null); };
   const place = (e: PointerEvent) => { const b = e.currentTarget.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
@@ -160,19 +163,20 @@ export function Stage({ shown, busy, stuck, image, size, frame, out, ground, lab
     const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], at = cross ?? within(v.x, v.y), far = (e.shiftKey ? 48 : 8) / v.k;
     if (by) {
       const next = within(at.x + by[0] * far, at.y + by[1] * far);
-      setCross(next);
-      if (shown) say(`${seen(shown.pixels, next.x / used.width, next.y / used.height, 1) ? 'A part of the picture' : 'Nothing there'}, ${Math.round((next.x / used.width) * 100)}% from the left, ${Math.round((next.y / used.height) * 100)}% from the top`);
+      setCross({ ...next, there: shown ? on(shown, next.x, next.y, 6) : undefined });
       // It takes the picture along at the edge of what can be seen.
       if (view && (Math.abs(next.x - v.x) * v.k > box.w / 2 - 20 || Math.abs(next.y - v.y) * v.k > box.h / 2 - 20)) setView({ ...v, x: v.x + by[0] * far, y: v.y + by[1] * far });
-    } else if (e.key === 'Enter' || e.key === ' ') { if (cross) press(cross.x, cross.y, 6); else setCross(at); } else if (e.key === '+' || e.key === '=') zoom(1.5); else if (e.key === '-') zoom(1 / 1.5); else if (e.key === '0') fitted(); else return;
+    } else if (e.key === 'Enter' || e.key === ' ') { if (cross) { press(cross.x, cross.y, 6); setCross({ x: cross.x, y: cross.y }); } else setCross(at); } else if (e.key === '+' || e.key === '=') zoom(1.5); else if (e.key === '-') zoom(1 / 1.5); else if (e.key === '0') fitted(); else return;
     e.preventDefault();
   };
 
+  const at = cross ?? within(v.x, v.y), left = (at.x / used.width) * 100;
   return (
     <>
       <div className="relative min-h-0 flex-1">
         <div ref={measure} className="absolute inset-0">
-          <div role="application" aria-busy={busy} tabIndex={whole ? -1 : 0} aria-label={`${label}. Arrow keys move a crosshair, Enter takes out what is under it or brings it back.`}
+          <div data-stage aria-busy={busy} tabIndex={whole ? -1 : 0}
+            {...movable(`${label}. Arrow keys move a crosshair, Enter takes out what is under it or brings it back`, `${cross?.there === undefined ? '' : cross.there ? 'A part of the picture, ' : 'Nothing there, '}${Math.round(left)}% from the left, ${Math.round((at.y / used.height) * 100)}% from the top`, left, true)}
             className={`absolute inset-0 overflow-hidden rounded-lg select-none ${view ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y cursor-crosshair'} ${focusRing}`}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onBlur={() => setCross(null)}
             onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setCross(within(v.x, v.y)); }}>
@@ -189,7 +193,7 @@ export function Stage({ shown, busy, stuck, image, size, frame, out, ground, lab
             <button className={`${chip(original)} mr-1`} aria-pressed={original} onClick={() => setOriginal(!original)}>Before</button>
             <button className={iconBtn} onClick={() => zoom(1 / 1.5)} aria-label="Zoom out" title="Zoom out"><Icon name="minus" /></button>
             <button className={iconBtn} onClick={() => zoom(1.5)} aria-label="Zoom in" title="Zoom in"><Icon name="plus" /></button>
-            <button className={iconBtn} onClick={fitted} disabled={!view && Math.abs(v.k / fit.k - 1) < 0.01} aria-label="Fit" title="Fit"><Icon name="expand" /></button>
+            <button className={iconBtn} onClick={fitted} {...off(!view && Math.abs(v.k / fit.k - 1) < 0.01)} aria-label="Fit" title="Fit"><Icon name="expand" /></button>
           </div>
         )}
       </div>

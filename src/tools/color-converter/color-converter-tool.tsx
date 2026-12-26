@@ -10,6 +10,7 @@ import { readStored } from '@/lib/storage';
 import { readText } from '@/lib/text-file';
 import { useTheme } from '@/lib/theme';
 import { ONLY_LINK, isLink, useImageDrop } from '@/lib/drop';
+import { off } from '@/lib/off';
 import { btnPrimary } from '@/lib/ui';
 import { barIcon } from '@/lib/ui-tool';
 import { isTyping, useDraft } from '@/state/draft';
@@ -128,8 +129,8 @@ export function ColorConverterTool() {
     <button className={btnPrimary} onClick={copy}><Icon name="copy" />Copy {labelOf(set.to)}</button>
   ) : (
     <>
-      <button className={barIcon} onClick={copy} disabled={!source.text} aria-label="Copy the file" title="Copy the file"><Icon name="copy" /><span className="max-sm:sr-only">Copy</span></button>
-      <button className={btnPrimary} disabled={!source.text} onClick={() => { downloadText(whole(), source.name ?? fileName(source.text), 'text/plain'); toast(`Downloaded the file in ${labelOf(to)}`); }}><Icon name="download" />Download</button>
+      <button className={barIcon} onClick={copy} {...off(!source.text)} aria-label="Copy the file" title="Copy the file"><Icon name="copy" /><span className="max-sm:sr-only">Copy</span></button>
+      <button className={btnPrimary} {...off(!source.text)} onClick={() => { downloadText(whole(), source.name ?? fileName(source.text), 'text/plain'); toast(`Downloaded the file in ${labelOf(to)}`); }}><Icon name="download" />Download</button>
     </>
   );
 

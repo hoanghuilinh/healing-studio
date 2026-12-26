@@ -5,6 +5,7 @@ import { createContext, use, useState, type CSSProperties, type ReactNode } from
 import { Chips } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { saveBlob } from '@/lib/save';
 import { btn, focusRing } from '@/lib/ui';
 import { ColourInput } from '../color-converter/colour-input';
@@ -96,7 +97,7 @@ export function KitPreview() {
           <span className="flex min-h-11 items-center"><Chips label="Corners" value={`${radius}`} options={CORNERS} onChange={(id) => change({ radius: Number(id) })} /></span>
         </div>
       </div>
-      <p role="status" className="text-xs text-muted-foreground">{failed || buttonNote(main, light, dark)}</p>
+      <p role="status" className="text-xs text-muted-foreground"><span className="block">{failed || buttonNote(main, light, dark)}</span></p>
       <div role="img" aria-label="A small interface in this color, in light and in dark" className="overflow-clip rounded-xl border border-border">
         <div aria-hidden="true" className="grid grid-cols-2"><Small vars={light} title="Light" /><Small vars={dark} title="Dark" /></div>
       </div>
@@ -167,8 +168,8 @@ export function KitFile() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <button type="button" className={btn} disabled={old} onClick={copy}><Icon name="copy" />Copy</button>
-        <button type="button" className={btn} disabled={old} onClick={() => { saveBlob(new Blob([code], { type: mime }), file); setSaid({ of: code, text: `Downloaded ${file}` }); }}><Icon name="download" />{file}</button>
+        <button type="button" className={btn} {...off(old)} onClick={copy}><Icon name="copy" />Copy</button>
+        <button type="button" className={btn} {...off(old)} onClick={() => { saveBlob(new Blob([code], { type: mime }), file); setSaid({ of: code, text: `Downloaded ${file}` }); }}><Icon name="download" />{file}</button>
         <span role="status" className="text-sm text-muted-foreground">{said?.of === code && said.text}</span>
       </div>
       <pre translate="no" tabIndex={0} role="region" aria-label={file} className={`max-h-[28rem] overflow-auto rounded-xl bg-muted p-4 font-mono text-[0.8125rem] leading-relaxed ${focusRing}`}>{code}</pre>

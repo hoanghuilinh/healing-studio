@@ -4,6 +4,7 @@
 import type { Piece } from '@/components/code-output';
 import { Icon } from '@/components/icon';
 import { makingOf } from '@/components/maker';
+import { off } from '@/lib/off';
 import { saveBlob } from '@/lib/save';
 import { btn } from '@/lib/ui';
 import { useRun } from '@/state/run';
@@ -26,7 +27,7 @@ export function SavePng({ set, name, photo = '', words = 'Download PNG' }: { set
   const save = async () => saveBlob(await (await import('./draw')).pngOf(set, 1, photo), `${name}.png`);
   return (
     <>
-      <button type="button" className={btn} disabled={busy} onClick={() => run(save, 'The picture could not be made. Check your connection and try again.')}><Icon name="download" />{words}</button>
+      <button type="button" className={btn} {...off(busy)} onClick={() => run(save, 'The picture could not be made. Check your connection and try again.')}><Icon name="download" />{words}</button>
       <span role="status" className="text-xs text-muted-foreground empty:hidden">{says}</span>
     </>
   );

@@ -11,6 +11,7 @@ import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/too
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useImageDrop } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { passedFiles, takePassedFiles } from '@/lib/pass-files';
 import { useSample } from '@/lib/sample';
 import { fileSlug, saveBlob } from '@/lib/save';
@@ -164,9 +165,9 @@ export function TransparentBackgroundTool() {
       <Icon name="image" /><span>{picture ? 'Replace' : short ? 'Add' : 'Choose picture'}</span>
     </button>
   );
-  const copyButton = canCopyPicture && <button className={barIcon} onClick={copy} disabled={none} aria-label="Copy image" title="Copy image"><Icon name="copy" /><span className="max-sm:sr-only">Copy</span></button>;
+  const copyButton = canCopyPicture && <button className={barIcon} onClick={copy} {...off(none)} aria-label="Copy image" title="Copy image"><Icon name="copy" /><span className="max-sm:sr-only">Copy</span></button>;
   const shareButton = <ShareButton label="Share picture" disabled={none} make={async () => [await makeFile()]} />;
-  const downloadButton = <button className={btnPrimary} onClick={download} disabled={none}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
+  const downloadButton = <button className={btnPrimary} onClick={download} {...off(none)}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
 
   /* ---------- panels ---------- */
 
@@ -179,7 +180,7 @@ export function TransparentBackgroundTool() {
 
   const backgroundPanel = (
     <Panel title="Background">
-      <p role="status" className={`flex gap-2 rounded-xl bg-muted p-3 text-xs ${warning ? '' : 'sr-only'}`}>{warning && <><Icon name={found?.box && !found.photo ? 'circle-info' : 'triangle-warning'} />{warning}</>}</p>
+      <p role="status" className={`flex gap-2 rounded-xl bg-muted p-3 text-xs ${warning ? '' : 'sr-only'}`}>{warning && <><Icon name={found?.box && !found.photo ? 'circle-info' : 'triangle-warning'} /><span>{warning}</span></>}</p>
       <Note>{hint}</Note>
       <Group title="What it is"><Chips label="What it is" value={kind} options={KINDS} onChange={(kind) => change({ kind, spots: [] })} /></Group>
       <Slider label="Tolerance" value={mark.reach / 100} defaultValue={0.5} onChange={(v) => change({ reach: Math.round(v * 100) })}
@@ -206,7 +207,7 @@ export function TransparentBackgroundTool() {
           {found?.shadow && <Check checked={mark.shadow} onChange={(shadow) => change({ shadow })} title="Keep the shadow">Soft and see-through, on any color.</Check>}
         </>
       )}
-      <button className={`${btn} self-start`} disabled={JSON.stringify(mark) === JSON.stringify(markOf(of))} onClick={() => { change(markOf(of)); setFraming(false); }}>Start over</button>
+      <button className={`${btn} self-start`} {...off(JSON.stringify(mark) === JSON.stringify(markOf(of)))} onClick={() => { change(markOf(of)); setFraming(false); }}>Start over</button>
     </Panel>
   );
 
@@ -250,12 +251,12 @@ export function TransparentBackgroundTool() {
       <Group title="Longest side"><Chips label="Longest side" value={toLong(look.long)} options={LONGS.map((n) => ({ id: toLong(n), label: toLong(n) }))} onChange={(v) => update({ long: LONGS.find((n) => toLong(n) === v)! })} /></Group>
       {out && found?.box && <Note>A PNG of {out.width}×{out.height} pixels.</Note>}
       <Group title="Every version">
-        <button className={`${btn} self-start`} onClick={downloadAll} disabled={none}><Icon name="download" />Download a ZIP</button>
+        <button className={`${btn} self-start`} onClick={downloadAll} {...off(none)}><Icon name="download" />Download a ZIP</button>
         <Note>In its own colors, all black and all white.</Note>
       </Group>
       {kind === 'logo' && (
         <Group title="Go on with it">
-          <div className="flex flex-wrap gap-1.5">{NEXT.map((n) => <button key={n.id} className={chip(false)} disabled={none} onClick={() => goOn(n.id)}>{n.label}</button>)}</div>
+          <div className="flex flex-wrap gap-1.5">{NEXT.map((n) => <button key={n.id} className={chip(false)} {...off(none)} onClick={() => goOn(n.id)}>{n.label}</button>)}</div>
         </Group>
       )}
     </Panel>

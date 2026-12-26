@@ -29,6 +29,7 @@ import { REPORT_URL } from '@/lib/site';
 import { useHidden } from '@/state/hidden';
 import { addRecent, loadRecent } from '@/state/recent';
 import { wholeInView } from '@/lib/fields';
+import { off } from '@/lib/off';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { layout } from '@/lib/ui-tool';
 import { saveBlob } from '@/lib/save';
@@ -346,6 +347,9 @@ export function App() {
     setPicker(null);
   };
   const pickerColour = picker ? design.colours[picker.index] : undefined;
+  // What the picker shows, while it closes too.
+  const [shown, setShown] = useState<{ at: NonNullable<typeof picker>; colour: Colour } | null>(null);
+  if (picker && pickerColour && (shown?.at !== picker || shown.colour !== pickerColour)) setShown({ at: picker, colour: pickerColour });
 
   /* ---------- actions ---------- */
   const title = design.paletteName === 'Custom' ? 'Custom colors' : design.paletteName;
@@ -480,8 +484,14 @@ export function App() {
   const fullScreen = () => {
     const el = stageRef.current?.element();
     if (!el) return;
-    if (document.fullscreenElement) document.exitFullscreen();
-    else el.requestFullscreen?.().catch(() => toast('Full screen is not available here'));
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    const from = document.activeElement as HTMLElement | null;
+    const back = () => {
+      if (document.fullscreenElement) return;
+      document.removeEventListener('fullscreenchange', back);
+      if (document.activeElement === document.body) from?.focus();
+    };
+    el.requestFullscreen?.().then(() => document.addEventListener('fullscreenchange', back), () => toast('Full screen is not available here'));
   };
 
   // Studio shortcuts. Cmd/Ctrl+C copies the picture when no text is selected, using
@@ -696,10 +706,10 @@ export function App() {
                 <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{title}</strong>
                 <span className="truncate text-[0.8125rem] text-muted-foreground">{style.name} · {design.colours.length} colors</span>
               </p>
-              <button className={iconBtn} onClick={hist.undo} disabled={!hist.canUndo} aria-label={`Undo (${UNDO_KEY})`} title={`Undo (${UNDO_KEY})`}>
+              <button className={iconBtn} onClick={hist.undo} {...off(!hist.canUndo)} aria-label={`Undo (${UNDO_KEY})`} title={`Undo (${UNDO_KEY})`}>
                 <Icon name="undo" />
               </button>
-              <button className={iconBtn} onClick={hist.redo} disabled={!hist.canRedo} aria-label={`Redo (${REDO_KEY})`} title={`Redo (${REDO_KEY})`}>
+              <button className={iconBtn} onClick={hist.redo} {...off(!hist.canRedo)} aria-label={`Redo (${REDO_KEY})`} title={`Redo (${REDO_KEY})`}>
                 <Icon name="redo" />
               </button>
               <button className={`${iconBtn} max-lg:hidden`} onClick={() => setKeysOpen(true)} aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">
@@ -797,14 +807,14 @@ export function App() {
       )}
 
       <Popover open={!!picker && !!pickerColour} onOpenChange={(open) => { if (!open) closePicker(); }}>
-        <PopoverContent anchor={picker?.anchor} side="left" align="start" sideOffset={12} className="w-auto rounded-2xl p-3.5" aria-label="Edit color">
-          {picker && pickerColour && (
+        <PopoverContent anchor={shown?.at.anchor} side="left" align="start" sideOffset={12} className="w-auto rounded-2xl p-3.5" aria-label="Edit color">
+          {shown && (
             <ColorPicker
-              key={picker.index}
-              name={colourName(pickerColour.hex) ?? `Color ${picker.index + 1}`}
-              hex={pickerColour.hex}
+              key={shown.at.index}
+              name={colourName(shown.colour.hex) ?? `Color ${shown.at.index + 1}`}
+              hex={shown.colour.hex}
               recent={recent}
-              onChange={(hex) => setColour(picker.index, hex)}
+              onChange={(hex) => setColour(shown.at.index, hex)}
             />
           )}
         </PopoverContent>

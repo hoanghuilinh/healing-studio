@@ -21,6 +21,7 @@ import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
 import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, inOrder, isMockup, pictureFor, placeOf, sceneById, withPicture, type MockupSettings } from '@/lib/mockup/scene';
+import { off } from '@/lib/off';
 import { say } from '@/lib/say';
 import { openPicture } from '@/lib/sample';
 import { readStored, toolKey } from '@/lib/storage';
@@ -198,12 +199,12 @@ export function MockupTool() {
     </button>
   );
   const copyButton = canCopyPicture && (
-    <button className={barIcon} onClick={copyImage} disabled={waiting} aria-label="Copy image" title="Copy image">
+    <button className={barIcon} onClick={copyImage} {...off(waiting)} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
   const shareButton = <ShareButton label="Share picture" disabled={waiting} make={async () => [await makeFile()]} />;
-  const downloadButton = <button className={btnPrimary} onClick={download} disabled={waiting}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
+  const downloadButton = <button className={btnPrimary} onClick={download} {...off(waiting)}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
 
   const scenesPanel = (
     <div className="flex flex-col gap-3">
@@ -270,7 +271,7 @@ export function MockupTool() {
       <p className="text-xs text-muted-foreground tabular-nums">{size.w}×{size.h} px</p>
       <Group title="Format"><Chips label="Format" value={format} onChange={setFormat} options={IMAGE_FORMATS} /></Group>
       <Group title="Post it">
-        <button className={`${btn} self-start`} onClick={sendToShowcase} disabled={waiting}><Icon name="video" />Send to Showcase video</button>
+        <button className={`${btn} self-start`} onClick={sendToShowcase} {...off(waiting)}><Icon name="video" />Send to Showcase video</button>
       </Group>
     </div>
   );

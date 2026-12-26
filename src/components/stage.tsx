@@ -3,6 +3,7 @@ import { colourName } from '@/data/palettes';
 import { styleById } from '@/data/styles';
 import { Renderer } from '@/engine/renderer';
 import { whenLost } from '@/lib/context-loss';
+import { across, movable, wayOf } from '@/lib/movable';
 import { whyFailed } from '@/lib/not-loaded';
 import { centerOf, type Colour, type Design } from '@/state/design';
 
@@ -198,7 +199,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
             key={r.key}
             className={`stage-ring ${drag === r.key ? 'is-drag' : ''} ${r.key === 'center' ? 'is-center' : ''}`}
             style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, ['--c' as string]: r.hex }}
-            aria-label={r.index !== undefined ? `${r.label}: drag to move, Enter to edit` : `Move ${r.label}`}
+            {...movable(r.index !== undefined ? `${r.label}: drag to move, Enter to edit` : r.label, across(r.x, r.y), r.x * 100, true)}
             onPointerDown={(e) => {
               (e.target as HTMLElement).setPointerCapture(e.pointerId);
               moved.current = false;
@@ -264,7 +265,7 @@ function RampBar({ colours, onColours }: { colours: Colour[]; onColours: (c: Col
           key={i}
           className={`ramp-handle ${drag === i ? 'is-drag' : ''}`}
           style={{ left: `${c.stop * 100}%`, ['--c' as string]: c.hex }}
-          aria-label={`Position of ${colourName(c.hex) ?? c.hex}: ${Math.round(c.stop * 100)}%`}
+          {...movable(`Position of ${colourName(c.hex) ?? c.hex}`, `${Math.round(c.stop * 100)}%`, c.stop * 100)}
           onPointerDown={(e) => {
             (e.target as HTMLElement).setPointerCapture(e.pointerId);
             setDrag(i);
@@ -276,9 +277,8 @@ function RampBar({ colours, onColours }: { colours: Colour[]; onColours: (c: Col
           }}
           onPointerUp={() => setDrag(null)}
           onKeyDown={(e) => {
-            const step = e.shiftKey ? 0.05 : 0.01;
-            if (e.key === 'ArrowLeft') { e.preventDefault(); setStop(i, c.stop - step); }
-            if (e.key === 'ArrowRight') { e.preventDefault(); setStop(i, c.stop + step); }
+            const way = wayOf(e.key);
+            if (way) { e.preventDefault(); setStop(i, c.stop + way * (e.shiftKey ? 0.05 : 0.01)); }
           }}
         />
       ))}
@@ -312,7 +312,7 @@ function BandBar({ colours, divs, onDivs }: { colours: Colour[]; divs?: number[]
           key={i}
           className={`band-handle ${drag === i ? 'is-drag' : ''}`}
           style={{ left: `${e * 100}%` }}
-          aria-label={`Where color ${i + 1} ends and color ${i + 2} begins: ${Math.round(e * 100)}%`}
+          {...movable(`Where color ${i + 1} ends and color ${i + 2} begins`, `${Math.round(e * 100)}%`, e * 100)}
           onPointerDown={(ev) => { (ev.target as HTMLElement).setPointerCapture(ev.pointerId); setDrag(i); }}
           onPointerMove={(ev) => {
             if (drag !== i) return;
@@ -321,9 +321,8 @@ function BandBar({ colours, divs, onDivs }: { colours: Colour[]; divs?: number[]
           }}
           onPointerUp={() => setDrag(null)}
           onKeyDown={(ev) => {
-            const step = ev.shiftKey ? 0.05 : 0.01;
-            if (ev.key === 'ArrowLeft') { ev.preventDefault(); move(i, e - step); }
-            if (ev.key === 'ArrowRight') { ev.preventDefault(); move(i, e + step); }
+            const way = wayOf(ev.key);
+            if (way) { ev.preventDefault(); move(i, e + way * (ev.shiftKey ? 0.05 : 0.01)); }
           }}
         />
       ))}

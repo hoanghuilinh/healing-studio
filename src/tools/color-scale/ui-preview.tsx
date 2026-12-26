@@ -76,9 +76,9 @@ export function UiPreview({ scales, current, hasGrey }: { scales: Scale[]; curre
   return (
     <div tabIndex={0} role="region" aria-label="Colors in an interface" className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto ${focusRing} focus-visible:-outline-offset-2`}>
       <p className="text-sm" role="status">
-        {low.length
+        <span className="block">{low.length
           ? <><strong className="font-semibold">Hard to read:</strong> {low.map((p) => `${p.what}, ${p.where} (${ratioText(p.ratio)})`).join('; ')}. Turn off Keep my color to fix it.</>
-          : <><strong className="font-semibold">All text here can be read.</strong> The {all.length} pairs of text and background pass 4.5:1.</>}
+          : <><strong className="font-semibold">All text here can be read.</strong> The {all.length} pairs of text and background pass 4.5:1.</>}</span>
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Sample r={light} badges={badges(false)} title="Light" />

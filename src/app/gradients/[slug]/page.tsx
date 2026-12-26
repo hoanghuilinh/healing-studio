@@ -107,7 +107,7 @@ async function StyleContent({ params }: { params: Promise<{ slug: string }> }) {
         </section>
 
         <section className="mt-14">
-          <h2 className="text-2xl font-semibold tracking-tight">Other {p.familyLabel.toLowerCase()} styles</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Other {p.familyLabel.toLowerCase().replace(/s$/, '')} styles</h2>
           <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {related.map((o) => (
               <li key={o.slug}>

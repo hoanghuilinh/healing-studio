@@ -28,6 +28,7 @@ The same runs on GitHub for every pull request. `npm run test:e2e -- --project=c
 - **Files stay with the person.** Pictures, logos, fonts and text are read and drawn in the browser. The Content Security Policy in `next.config.ts` lets a page connect to its own address only: please add no script, font or API from elsewhere.
 - **Settings of a tool are never lost.** They are kept with `useDraft` (`src/state/draft.ts`). When their shape changes, the old one still has to open.
 - **Light, dark, phone, keyboard.** Look at 375 and 1280 pixels, in both themes. The tests check contrast, names for screen readers, large text and the weight of every page.
+- **Buttons are never `disabled`.** A browser takes the keyboard away from a button that turns itself off with a press. Use `<button {...off(when)}>` (`src/lib/off.ts`). What moves with the arrow keys is a slider: `movable` (`src/lib/movable.ts`).
 - **Icons** come from [HL] Icons only, through `src/sprite.ts`. If you need one that is not there, say so in the pull request.
 - **Words** are plain and in American spelling. No long dashes.
 - **`src/engine/pro/`** holds original code of Gradient Builder. Please leave the files with `original` in their name as they are.

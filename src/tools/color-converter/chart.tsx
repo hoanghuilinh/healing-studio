@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { movable } from '@/lib/movable';
 import { channels, mostChroma, type Colour, type Gamut } from './convert';
 
 /** The strongest chroma any screen has, with a little room to spare. */
@@ -117,7 +118,7 @@ export function Chart({ colour, limit, css, holds, onChange }: { colour: Colour;
       <button type="button" onKeyDown={key}
         className="absolute size-5 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         style={{ left: `${(c / MOST) * 100}%`, top: `${(1 - l) * 100}%`, background: css }}
-        aria-label={`Lightness ${Math.round(l * 100)}%, chroma ${c.toFixed(3)}. Arrow keys change it.`} />
+        {...movable('Lightness and chroma', `Lightness ${Math.round(l * 100)}%, chroma ${c.toFixed(3)}`, (c / MOST) * 100, true)} />
     </div>
   );
 }

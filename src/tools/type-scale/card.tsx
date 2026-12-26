@@ -21,12 +21,13 @@ export function Result({ label, code, note }: { label: string; code: string; not
   const copy = () => navigator.clipboard.writeText(code).then(() => setSaid({ of: code, text: 'Copied' }), () => setSaid({ of: code, text: 'Copy failed. Your browser blocked the clipboard.' }));
   return (
     <div className="flex flex-col gap-1.5">
-      <span id="result" className="text-sm font-medium">{label}</span>
+      <span className="text-sm font-medium">{label}</span>
       <div className="flex flex-wrap items-center gap-3">
-        <output aria-labelledby="result" translate="no" className="min-w-0 flex-1 basis-52 rounded-2xl bg-muted px-4 py-3 font-mono text-sm break-words whitespace-pre-line select-all pointer-coarse:text-base">{code}</output>
+        {/* No name, and a block inside: else Orca passes over the words when it reads the page. */}
+        <output translate="no" className="min-w-0 flex-1 basis-52 rounded-2xl bg-muted px-4 py-3 font-mono text-sm break-words whitespace-pre-line select-all pointer-coarse:text-base"><span className="block">{code}</span></output>
         <button type="button" className={btnPrimary} onClick={copy}><Icon name="copy" />Copy</button>
       </div>
-      <p role="status" className="min-h-4 text-xs text-muted-foreground">{(said?.of === code && said.text) || note}</p>
+      <p role="status" className="min-h-4 text-xs text-muted-foreground"><span className="block">{(said?.of === code && said.text) || note}</span></p>
     </div>
   );
 }

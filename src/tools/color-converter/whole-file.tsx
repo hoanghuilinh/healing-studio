@@ -71,7 +71,7 @@ export function ChangesPanel({ empty, to, result: { changed, left, cut, whole } 
     <div className="flex flex-col gap-4">
       <h2 className={HEADING}>Changes</h2>
       <p className="text-sm" role="status">
-        {empty ? 'Nothing yet. Paste a stylesheet or open one.' : changed.length ? `${many(changed.length)} changed.` : `Nothing to change. Every color it finds is in ${labelOf(to)} already.`}
+        <span className="block">{empty ? 'Nothing yet. Paste a stylesheet or open one.' : changed.length ? `${many(changed.length)} changed.` : `Nothing to change. Every color it finds is in ${labelOf(to)} already.`}</span>
       </p>
       {left > 0 && <p className={NOTE}>{many(left)} {left === 1 ? 'is' : 'are'} worked out from variables, and {left === 1 ? 'stays' : 'stay'} as before.</p>}
       {cut > 0 && <p className={NOTE}>{many(cut)} {cut === 1 ? 'is' : 'are'} stronger than {labelOf(to)} can say, and became what {to === 'p3' ? 'a wide color' : 'an ordinary'} screen makes of {cut === 1 ? 'it' : 'them'}.</p>}

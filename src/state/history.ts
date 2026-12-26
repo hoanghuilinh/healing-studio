@@ -1,4 +1,5 @@
 import { useCallback, useState, type SetStateAction } from 'react';
+import { say } from '@/lib/say';
 
 const LIMIT = 100;
 /** Changes closer together than this (a drag, a slider, typing) count as one step. */
@@ -35,12 +36,19 @@ export function useUndoable<T>(init: () => T, before?: () => T | null) {
     });
   }, []);
 
-  const undo = useCallback(() => setS((st) => (st.past.length
-    ? { present: st.past[st.past.length - 1], past: st.past.slice(0, -1), future: [st.present, ...st.future], last: 0, press: 0 }
-    : st)), []);
-  const redo = useCallback(() => setS((st) => (st.future.length
-    ? { present: st.future[0], past: [...st.past, st.present], future: st.future.slice(1), last: 0, press: 0 }
-    : st)), []);
+  const canUndo = s.past.length > 0, canRedo = s.future.length > 0;
+  const undo = useCallback(() => {
+    if (canUndo) say('Undone');
+    setS((st) => (st.past.length
+      ? { present: st.past[st.past.length - 1], past: st.past.slice(0, -1), future: [st.present, ...st.future], last: 0, press: 0 }
+      : st));
+  }, [canUndo]);
+  const redo = useCallback(() => {
+    if (canRedo) say('Redone');
+    setS((st) => (st.future.length
+      ? { present: st.future[0], past: [...st.past, st.present], future: st.future.slice(1), last: 0, press: 0 }
+      : st));
+  }, [canRedo]);
 
   /** Forgets the steps, for changes that cannot be taken back. */
   const forget = useCallback(() => setS((st) => ({ ...st, past: [], future: [], last: 0, press: 0 })), []);
@@ -48,5 +56,5 @@ export function useUndoable<T>(init: () => T, before?: () => T | null) {
   /** What comes next is a step of its own, however soon it comes. For what is no press of a button: a tap on a canvas, a key. */
   const apart = useCallback(() => setS((st) => (st.last ? { ...st, last: 0 } : st)), []);
 
-  return [s.present, set, { undo, redo, forget, apart, canUndo: s.past.length > 0, canRedo: s.future.length > 0 }] as const;
+  return [s.present, set, { undo, redo, forget, apart, canUndo, canRedo }] as const;
 }
