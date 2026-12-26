@@ -60,6 +60,12 @@ const nextConfig: NextConfig = {
       permanent: true,
     }];
   },
+  // The pictures of the styles live beside their pages, and src/proxy.ts leaves names with a dot alone. One that is not
+  // there, such as a picture of last year, would be taken for a style then, and get a 200 the first time. This comes
+  // after the files, so only for those; what Next asks for (.rsc, .segments, .prefetch) goes through.
+  async rewrites() {
+    return [{ source: '/gradients/:file([^/]+\\.(?!rsc|segments|prefetch)[^/]+)', destination: '/not-found-page' }];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

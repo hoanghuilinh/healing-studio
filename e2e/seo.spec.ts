@@ -27,6 +27,8 @@ test('every style has a page with its own title, picture, share card and FAQ dat
     expect((await request.get(`/og/${slug}.jpg`)).status(), slug).toBe(200);
   }
   expect((await request.get('/gradients/not-a-style')).status(), 'unknown style').toBe(404);
+  // From the first time on: a name nobody asked for before.
+  for (const kind of ['webp', 'php']) expect((await request.get(`/gradients/not-a-picture-${Date.now()}.${kind}`)).status(), kind).toBe(404);
   expect((await request.get('/capture')).status(), 'capture is dev only').toBe(404);
   expect(await (await request.get('/robots.txt')).text()).toContain('sitemap.xml');
 });
@@ -318,6 +320,10 @@ test("what's new: every release, by tool, one step from every footer", async ({ 
       expect(tools.has(about), `${r.version}: ${about}`).toBe(true);
       await expect(part.getByRole('link', { name: tools.get(about)!.name, exact: true })).toHaveAttribute('href', tools.get(about)!.href);
     }
+    // Its news first, as the list tells it, and what is around the tools last.
+    const names = await part.getByRole('heading', { level: 3 }).allTextContents(), first = r.items[0].about;
+    if (first) expect(names[0], r.version).toBe(tools.get(first)?.name);
+    if (names.includes('Around the tools')) expect(names.at(-1), r.version).toBe('Around the tools');
   }
   expect(CHANGELOG.map((r) => r.date)).toEqual(CHANGELOG.map((r) => r.date).sort().reverse());
 });
