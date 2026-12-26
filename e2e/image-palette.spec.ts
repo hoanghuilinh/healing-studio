@@ -79,6 +79,20 @@ test('image palette: what stands below the colors does not jump, neither at the 
   expect(Math.max(...seen) - Math.min(...seen)).toBeLessThan(20);
 });
 
+test('image palette: on a phone no ring stands on top of another', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/tools/image-palette');
+  const ring = page.getByRole('slider', { name: /drag or use the arrow keys/ });
+  for (const count of [6, 8]) {
+    await page.getByRole('group', { name: 'Number of colors' }).getByRole('button', { name: `${count}`, exact: true }).click();
+    await expect(ring).toHaveCount(count);
+    const at = await ring.evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return { name: e.getAttribute('aria-label')!, x: r.x, y: r.y, w: r.width }; }));
+    for (const [i, a] of at.entries()) for (const b of at.slice(i + 1)) {
+      expect(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)), `${count} colors, ${a.name} and ${b.name}`).toBeGreaterThanOrEqual(a.w - 1);
+    }
+  }
+});
+
 test('image palette: moving a ring takes another color, and the palette opens as a gradient', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/image-palette');
