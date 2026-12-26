@@ -4,6 +4,7 @@
 import { useDeferredValue, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { Chips } from '@/components/choices';
 import { Row, card, ring } from '@/components/maker';
+import { off } from '@/lib/off';
 import { focusRing } from '@/lib/ui';
 import { AsSeen } from './as-seen';
 import { Covers } from './covers';
@@ -68,7 +69,7 @@ export function HarmMaker() {
         <ul aria-labelledby="levels-name" className="grid grid-cols-4 content-start gap-2 @md:grid-cols-2 @md:gap-3">
           {all.map(({ id, code, harm, drawing }) => (
             <li key={id} className="min-w-0">
-              <button type="button" aria-pressed={id === level} disabled={!code} onClick={() => update({ repair: id })} className={`flex w-full flex-col gap-1.5 rounded-lg text-left ${focusRing}`}>
+              <button type="button" aria-pressed={id === level} {...off(!code)} onClick={() => update({ repair: id })} className={`flex w-full flex-col gap-1.5 rounded-lg text-left ${focusRing}`}>
                 <span className={`relative block aspect-square w-full overflow-clip rounded-lg bg-white ${id === level ? 'outline-2 outline-offset-2 outline-foreground' : ''}`}>{drawing && <AsSeen drawing={drawing} className="block size-full" />}{id !== level && <span className={`absolute inset-0 rounded-lg ${ring}`} />}</span>
                 <span className="flex w-full flex-col text-xs leading-tight"><span className="font-semibold"><span className="@max-md:sr-only">Level </span>{id}, {REPAIRS[id]}%</span><span className="text-muted-foreground">{harm ? SHORT[harm.grade] : 'Too long'}</span></span>
               </button>

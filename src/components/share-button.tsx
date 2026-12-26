@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { canShareFiles, shareFiles, type Made } from '@/lib/share-files';
 import { btn } from '@/lib/ui';
 import { Icon } from './icon';
@@ -27,7 +28,7 @@ export function ShareButton({ label, make, disabled, children }: { label: string
     }
   };
   return (
-    <button className={children ? btn : `${btn} w-11 justify-center px-0 max-[20rem]:w-9`} onClick={share} disabled={disabled || busy} aria-label={label}>
+    <button className={children ? btn : `${btn} w-11 justify-center px-0 max-[20rem]:w-9`} onClick={share} {...off(disabled || busy)} aria-label={label}>
       <Icon name="share" />{children}
     </button>
   );

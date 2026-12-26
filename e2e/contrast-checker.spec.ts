@@ -184,7 +184,7 @@ test('a palette: paste it, open a pair, put it back changed, copy the table; the
 test('on a picture: the weakest layer that is enough, in the CSS and in the file', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/tools/contrast-checker#picture');
-  const words = page.getByRole('button', { name: /Drag or use the arrow keys/ }), share = async () => Number((await score(page).textContent())!.match(/(\d+)% of the place/)?.[1] ?? 0);
+  const words = page.getByRole('slider', { name: /Drag or use the arrow keys/ }), share = async () => Number((await score(page).textContent())!.match(/(\d+)% of the place/)?.[1] ?? 0);
   await expect(score(page)).toContainText('of the place is below 4.5:1');
   const before = await share(), left = async () => (await words.boundingBox())!.x;
   const x = await left();

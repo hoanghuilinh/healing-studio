@@ -113,7 +113,7 @@ export function Scanner() {
       <span id="scanner-name" hidden>Scanner</span>
       {camera ? <Camera onFound={show} onEnd={closeCamera} /> : !(itself && found?.length === 1) && <Picture shown={shown} key={src} ratio={width / height} />}
       <div className="flex flex-col gap-1">
-        <p role="status" className="text-sm font-medium">{failed || (camera ? 'Hold a QR code in front of the camera' : !found ? 'Reading the picture' : sample ? says : many(found.length))}</p>
+        <p role="status" className="text-sm font-medium"><span className="block">{failed || (camera ? 'Hold a QR code in front of the camera' : !found ? 'Reading the picture' : sample ? says : many(found.length))}</span></p>
         {!camera && <p className="text-xs text-muted-foreground"><span className="pointer-coarse:hidden">Drop a picture anywhere on this page, or paste one with Cmd/Ctrl+V. </span>It is read on your device and goes nowhere.</p>}
       </div>
       {!camera && !!found?.length && (

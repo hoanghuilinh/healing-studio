@@ -14,7 +14,7 @@ function control(page: Page, tool: string) {
     return { read: async () => { await chips.first().waitFor({ state: 'attached' }); return (await chips.evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed')))).join(); }, change: () => main.locator('button[aria-pressed=false]:visible').first().click() };
   }
   // The first slider of the video tools is the time, and that of the type scale the width on show: neither is a setting.
-  const name = tool === 'showcase-video' || tool === 'logo-intro' ? 'Length' : tool === 'type-scale' ? 'Ratio' : undefined, slider = main.getByRole('slider', { name }).first();
+  const name = tool === 'showcase-video' || tool === 'logo-intro' ? 'Length' : tool === 'type-scale' ? 'Ratio' : undefined, slider = main.getByRole('slider', { name }).and(page.locator('input')).first();
   return { read: () => slider.inputValue(), change: async () => { await slider.focus(); await page.keyboard.press(Number(await slider.inputValue()) > 0.5 ? 'Home' : 'End'); } };
 }
 
@@ -112,6 +112,8 @@ for (const tool of TOOLS) {
       await page.keyboard.press(back);
       await expect.poll(value, `${name} ${back}`).not.toBe(next);
     }
+    // Firefox calls a value wrong that it does not find on a step, and screen readers then say so after every value.
+    expect(await page.locator('input:invalid').evaluateAll((all) => all.map((e) => e.ariaLabel ?? e.outerHTML))).toEqual([]);
   });
 }
 

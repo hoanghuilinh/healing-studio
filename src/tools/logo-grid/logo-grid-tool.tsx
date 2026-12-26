@@ -15,6 +15,7 @@ import { useTheme } from '@/lib/theme';
 import { gridPageBySlug } from '@/data/grid-pages';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { drawPicture, newCanvas } from '@/lib/draw-picture';
+import { off } from '@/lib/off';
 import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useHanded } from '@/state/handed';
@@ -166,13 +167,13 @@ export function LogoGridTool() {
     </button>
   );
   const copyButton = canCopyPicture && (
-    <button className={barIcon} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image (PNG)">
+    <button className={barIcon} onClick={copyImage} {...off(busy)} aria-label="Copy image" title="Copy image (PNG)">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
   const shareButton = <ShareButton label="Share picture" disabled={busy} make={async () => [{ blob: await toPng(pngSize), name: `${baseName()}-grid-${pngSize}.png` }]} />;
   const downloadButton = (
-    <button className={btnPrimary} onClick={download} disabled={busy}>
+    <button className={btnPrimary} onClick={download} {...off(busy)}>
       <Icon name="download" />{busy ? 'Working…' : 'Download'}
     </button>
   );
@@ -243,7 +244,7 @@ export function LogoGridTool() {
         </Group>
       ) : <p className="text-xs text-muted-foreground">SVG keeps every guide as a vector, with your logo inside, ready for Figma or Illustrator.</p>}
       <Group title="Post it">
-        <button className={`${btn} self-start`} onClick={sendToScreenshot} disabled={busy}>
+        <button className={`${btn} self-start`} onClick={sendToScreenshot} {...off(busy)}>
           <Icon name="image" />Send to Screenshot studio
         </button>
         <p className="text-xs text-muted-foreground">Opens the picture on a gradient, ready for Dribbble or a case study.</p>

@@ -12,6 +12,7 @@ import { along, mixed } from '@/lib/blend';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { useImageDrop } from '@/lib/drop';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { saveBlob } from '@/lib/save';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
@@ -117,7 +118,7 @@ export function ShapeTool() {
   const shuffleButton = <button className={barWords} onClick={shuffle}><Icon name="shuffle" /><span>Shuffle</span></button>;
   const shareButton = <ShareButton label={`Share ${label}`} disabled={busy} make={async () => [await makeFile()]} />;
   const copyButton = (out.code !== undefined || canCopyPicture) && <button className={barIcon} onClick={copy} aria-label={`Copy ${label}`} title={`Copy ${label}`}><Icon name="copy" /><span className="max-sm:sr-only">Copy</span></button>;
-  const downloadButton = <button className={btnPrimary} onClick={download} disabled={busy}><Icon name="download" />{busy ? 'Drawing' : 'Download'}</button>;
+  const downloadButton = <button className={btnPrimary} onClick={download} {...off(busy)}><Icon name="download" />{busy ? 'Drawing' : 'Download'}</button>;
 
   /* ---------- panels ---------- */
 

@@ -5,9 +5,11 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { LazyPopover } from '@/components/lazy-popover';
 import { Icon } from '@/components/icon';
-import { Check, Chips, CodeBlock, Group, InKit, copyText, downloadText, picker } from '@/components/tool-controls';
+import { Check, Chips, CodeBlock, Group, copyText, downloadText, picker } from '@/components/tool-controls';
+import { InKit } from '@/components/tool-notes';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { contrast, normaliseHex, randomHex } from '@/engine/color';
+import { off } from '@/lib/off';
 import { useTheme } from '@/lib/theme';
 import { useDraft } from '@/state/draft';
 import { colourText } from '@/lib/tokens';
@@ -84,7 +86,7 @@ export function ColorScaleTool() {
     update({ colours: [...set.colours, { hex: randomHex() }] });
   };
   const addButton = (short: boolean) => (
-    <button className={short ? barWords : `${btn} self-start`} onClick={addColour} disabled={set.colours.length >= MAX_SCALES}><Icon name="plus" /><span>{short ? 'Add' : 'Add color'}</span></button>
+    <button className={short ? barWords : `${btn} self-start`} onClick={addColour} {...off(set.colours.length >= MAX_SCALES)}><Icon name="plus" /><span>{short ? 'Add' : 'Add color'}</span></button>
   );
   const copyButton = (
     <button className={barIcon} onClick={() => copyText(code, `${format.label} copied`)} aria-label={`Copy ${format.label}`} title={`Copy ${format.label}`}>

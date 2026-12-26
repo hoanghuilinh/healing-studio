@@ -11,6 +11,7 @@ import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/too
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { IMAGE_ACCEPT, useImageDrop } from '@/lib/drop';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { dropPassedText, passedText } from '@/lib/pass-text';
 import { saveBlob } from '@/lib/save';
 import { readStored, toolKey } from '@/lib/storage';
@@ -142,7 +143,7 @@ export function QrCodeTool() {
   const shuffleButton = <button className={barWords} onClick={shuffle}><Icon name="shuffle" /><span>Shuffle</span></button>;
   const shareButton = <ShareButton label="Share the QR code" disabled={busy} make={async () => { if (wrong) { toast(wrong); return null; } return [await makeFile()]; }} />;
   const copyButton = (format === 'svg' || (canCopyPicture && format === 'png')) && <button className={barIcon} onClick={() => orSay(copy)} aria-label={`Copy ${format.toUpperCase()}`} title={`Copy ${format.toUpperCase()}`}><Icon name="copy" /><span className="max-sm:sr-only">Copy</span></button>;
-  const downloadButton = <button className={btnPrimary} onClick={() => orSay(download)} disabled={busy}><Icon name="download" />{busy ? 'Drawing' : 'Download'}</button>;
+  const downloadButton = <button className={btnPrimary} onClick={() => orSay(download)} {...off(busy)}><Icon name="download" />{busy ? 'Drawing' : 'Download'}</button>;
 
   /* ---------- panels ---------- */
 

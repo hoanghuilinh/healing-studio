@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Icon } from '@/components/icon';
 import { Check, Chips, Group } from '@/components/choices';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { btn } from '@/lib/ui';
 import { printCards } from './card-files';
 import { usePaper, useCard, type Printing, type Shown } from './card-stage';
@@ -48,7 +49,7 @@ export function CardPanel({ onCard, title, missing, printing, onPrinting, ...sho
         <>
           <Group title="Paper in the printer"><Chips label="Paper in the printer" value={paper} options={papers} onChange={(paper) => onPrinting({ ...printing, paper })} /></Group>
           {count > 1 && <Check checked={!printing.one} onChange={(on) => onPrinting({ ...printing, one: !on })} title="Fill the page">{`${count} of them, with lines to cut along.`}</Check>}
-          <button type="button" className={`${btn} self-start`} onClick={print} disabled={busy}><Icon name="print" />Print</button>
+          <button type="button" className={`${btn} self-start`} onClick={print} {...off(busy)}><Icon name="print" />Print</button>
           <p className="text-xs text-muted-foreground">{says} The same window saves a PDF. Leave its scale at 100%.</p>
         </>
       )}

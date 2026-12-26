@@ -43,6 +43,7 @@ export const LATEST: Release = {
     { tag: 'improved', about: 'app-icon', text: 'A site with these icons can be installed as an app, with an icon that Android cuts to its own shape. The iOS and macOS icons come as a folder that Xcode takes as it is.' },
     { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
     { tag: 'improved', text: 'The kind of file you pick is there the next time you come: Tailwind stays Tailwind, and JPG stays JPG. App icon keeps the name of your app and the platforms you ticked.' },
+    { tag: 'improved', text: 'Every tool works with the keyboard alone, and with a screen reader. What you drag also moves with the arrow keys and says where it is, and after Undo, Download or Remove the keyboard stays where you are.' },
     { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },
     { tag: 'improved', about: 'site', text: 'Let your browser translate a tool, and it goes on working: whatever you change is translated too, while codes and values stay as they are.' },
     { tag: 'improved', text: 'LibreWolf, Tor Browser and Firefox set to resist fingerprinting hide from a page what it has drawn. The tools now say so, and how to allow it, where they used to save a file of stripes. Once allowed, pictures have their full size there too.' },

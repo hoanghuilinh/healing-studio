@@ -32,7 +32,7 @@ export function OverlayMaker({ looks }: { looks: Ready[] }) {
           <span className="text-xs sm:text-sm">And a line of small words.</span>
         </span>
       </div>
-      <p role="status" className="text-xs text-muted-foreground">White words reach {ratioText(at.ratio)} where they stand, on any photo{at.ratio < Number(need) - 0.01 ? '. This color is too light for more' : ''}.</p>
+      <p role="status" className="text-xs text-muted-foreground"><span className="block">White words reach {ratioText(at.ratio)} where they stand, on any photo{at.ratio < Number(need) - 0.01 ? '. This color is too light for more' : ''}.</span></p>
       <Row label="The words are"><Chips label="The words are" value={looks.find((l) => sides(l.set) === sides(g))?.name ?? null} options={looks.map((l) => ({ id: l.name, label: l.name }))} onChange={(name) => make(looks.find((l) => l.name === name)!.set)} /></Row>
       <Row label="Strong enough for"><Chips label="Strong enough for" value={need} options={NEEDS} onChange={(v) => { setNeed(v); make(g, undefined, v); }} /></Row>
       <div className="grid grid-cols-1 items-end gap-x-6 gap-y-3 min-[22rem]:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">

@@ -5,6 +5,7 @@ import { Chips, Group } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { NumberField } from '@/components/number-field';
 import { selectsAll, useEarlyText } from '@/lib/fields';
+import { off } from '@/lib/off';
 import { btnPrimary, focusRing } from '@/lib/ui';
 import { convertUnits, type Part } from './css-units';
 
@@ -67,9 +68,9 @@ export function CssConverter({ to }: { to: 'rem' | 'px' }) {
         {to === 'rem' && <Group title="What goes into rem"><Chips label="What goes into rem" value={part} options={PARTS} onChange={setPart} /></Group>}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button type="button" className={btnPrimary} disabled={!text} onClick={copy}><Icon name="copy" />Copy the file</button>
+        <button type="button" className={btnPrimary} {...off(!text)} onClick={copy}><Icon name="copy" />Copy the file</button>
         <p role="status" className="min-w-0 flex-1 basis-56 text-xs text-muted-foreground">
-          {(said?.of === out && said.text) || `${count} ${count === 1 ? 'value' : 'values'} changed. ${to === 'rem' ? `${PARTS.find((p) => p.id === part)!.note} Media queries stay as they are.` : 'In media queries 1rem is 16px, whatever your page sets.'}`}
+          <span className="block">{(said?.of === out && said.text) || `${count} ${count === 1 ? 'value' : 'values'} changed. ${to === 'rem' ? `${PARTS.find((p) => p.id === part)!.note} Media queries stay as they are.` : 'In media queries 1rem is 16px, whatever your page sets.'}`}</span>
         </p>
       </div>
     </div>

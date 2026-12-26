@@ -5,6 +5,8 @@ import { RecentColours } from '@/components/colour-parts';
 import { Slider } from '@/components/slider-row';
 import { Check, Chips, CodeBlock, Group } from '@/components/tool-controls';
 import { drawPicture } from '@/lib/draw-picture';
+import { across, movable } from '@/lib/movable';
+import { off } from '@/lib/off';
 import { HIDDEN } from '@/lib/reads';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
 import { useHidden } from '@/state/hidden';
@@ -129,7 +131,7 @@ export function PictureCanvas({ set, look, marks, onSet }: { set: Settings; look
               {marks && <canvas ref={marksRef} role="img" aria-label="Hatched where the words could not be read" className="pointer-events-none absolute inset-0 size-full" />}
               <button ref={wordsRef} className={`absolute block cursor-move touch-none leading-[1.15] font-semibold tracking-tight [overflow-wrap:anywhere] whitespace-pre-wrap select-none ${p.align === 'center' ? 'text-center' : 'text-left'} ${focusRing}`}
                 style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.w * 100}%`, fontSize: `${p.size * 100}cqw`, color: look.hex }}
-                aria-label={`${p.words || 'No words'}. Drag or use the arrow keys to move them`}
+                {...movable(`${p.words || 'No words'}. Drag or use the arrow keys to move them`, across(p.x, p.y), p.x * 100, true)}
                 onPointerDown={(e) => { const at = e.currentTarget.getBoundingClientRect(); e.currentTarget.setPointerCapture(e.pointerId); grabRef.current = { x: e.clientX - at.left, y: e.clientY - at.top }; }}
                 onPointerMove={(e) => { const grab = grabRef.current, all = stageRef.current!.getBoundingClientRect(); if (grab) move((e.clientX - grab.x - all.left) / all.width, (e.clientY - grab.y - all.top) / all.height); }}
                 onPointerUp={() => { grabRef.current = null; }} onPointerCancel={() => { grabRef.current = null; }}
@@ -179,7 +181,7 @@ export function PlacePanel({ set, look, marks, onMarks, onGoal, onSet }: { set: 
       <h2 className={HEADING}>Place</h2>
       <GoalPicker goal={set.goal} onGoal={onGoal} />
       <div className="flex flex-col items-start gap-2">
-        <button className={btn} disabled={!look.box} onClick={() => { const best = look.best(); if (best) onSet(best); }}><Icon name="magic-wand" />Find the best place</button>
+        <button className={btn} {...off(!look.box)} onClick={() => { const best = look.best(); if (best) onSet(best); }}><Icon name="magic-wand" />Find the best place</button>
         <p className="text-xs text-muted-foreground">Moves the words to where the picture alone carries them best.</p>
       </div>
       <Check checked={marks} onChange={onMarks} title="Mark where it fails">Hatched: this color cannot be read there.</Check>

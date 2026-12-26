@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import { live } from './live';
 import { give } from './paste';
 
-export const HREF = '/tools/transparent-background', stage = '[role=application]';
+export const HREF = '/tools/transparent-background', stage = '[data-stage]';
 /** A picture drawn in the page: `draw` is code that has a 2D context `g`, on white unless it is to be see-through. */
 export async function drawn(page: Page, name: string, width: number, height: number, draw: string, { type = 'image/png', clear = false } = {}) {
   const b64 = await page.evaluate(async ([width, height, draw, type, clear]) => {

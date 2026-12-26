@@ -152,10 +152,10 @@ test('one color: type or paste it, copy any format; the draft and the recent col
 test('one color: chart and sliders stay within the screens chosen; stronger colors say what others see', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/color-converter');
-  const point = page.getByRole('button', { name: /^Lightness \d+%, chroma/ }), chroma = async () => Number((await point.getAttribute('aria-label'))!.match(/chroma (\d\.\d+)/)![1]);
+  const point = page.getByRole('slider', { name: 'Lightness and chroma' }), chroma = async () => Number((await point.getAttribute('aria-valuetext'))!.match(/chroma (\d\.\d+)/)![1]);
   await point.focus();
   await page.keyboard.press('ArrowUp');
-  await expect(point).toHaveAccessibleName(/^Lightness 57%/);
+  await expect(point).toHaveAttribute('aria-valuetext', /^Lightness 57%/);
   for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowRight');
   const { l, h } = readColour(await row(page, 'OKLCH').locator('span').last().innerText())!;
   expect(await chroma()).toBeCloseTo(mostChroma(l, h), 2);
@@ -166,7 +166,7 @@ test('one color: chart and sliders stay within the screens chosen; stronger colo
   await expect(page.getByText('As HEX', { exact: true })).toBeVisible();
   await expect(page.getByText(/^This is stronger than HEX/)).toBeVisible();
   await expect(row(page, 'SwiftUI')).toContainText('.displayP3');
-  await page.getByRole('slider', { name: 'Chroma' }).focus();
+  await page.getByRole('slider', { name: 'Chroma', exact: true }).focus();
   await page.keyboard.press('Home');
   await expect(row(page, 'OKLCH')).toContainText(/oklch\([\d.]+% 0 0\)/);
 

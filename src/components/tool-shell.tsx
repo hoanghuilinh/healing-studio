@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode, type Ref } from 'react';
 import { wholeInView } from '@/lib/fields';
+import { off } from '@/lib/off';
 import { focusRing, iconBtn } from '@/lib/ui';
 import { layout } from '@/lib/ui-tool';
 import type { Theme } from '@/lib/theme';
@@ -36,8 +37,8 @@ export function ToolHeader({ name, history, pictures, theme, children }: { name:
       <h1 className="min-w-0 truncate text-[0.9375rem] font-medium max-[20rem]:flex-1">{name}</h1>
       <div className="flex-1 max-[20rem]:hidden" />
       <div className="flex flex-none items-center max-[20rem]:w-full max-[20rem]:justify-between">
-        <button className={iconBtn} onClick={history.undo} disabled={!history.canUndo} aria-label={`Undo (${UNDO_KEYS})`} title={`Undo (${UNDO_KEYS})`}><Icon name="undo" /></button>
-        <button className={iconBtn} onClick={history.redo} disabled={!history.canRedo} aria-label={`Redo (${REDO_KEYS})`} title={`Redo (${REDO_KEYS})`}><Icon name="redo" /></button>
+        <button className={iconBtn} onClick={history.undo} {...off(!history.canUndo)} aria-label={`Undo (${UNDO_KEYS})`} title={`Undo (${UNDO_KEYS})`}><Icon name="undo" /></button>
+        <button className={iconBtn} onClick={history.redo} {...off(!history.canRedo)} aria-label={`Redo (${REDO_KEYS})`} title={`Redo (${REDO_KEYS})`}><Icon name="redo" /></button>
         <SavedMenu draft={history} pictures={pictures} />
         {theme}
       </div>
@@ -105,6 +106,7 @@ export function ToolLayout({ canvas, left, right, actions, start = left.id }: { 
         {canvas}
       </section>
       <span id="canvas-name" hidden>Canvas</span>
+      <span id="settings-name" hidden>Settings</span>
 
       <div className={layout.tabs} role="group" aria-label="Panels">
         {panels.map((p) => (
@@ -124,7 +126,8 @@ export function ToolLayout({ canvas, left, right, actions, start = left.id }: { 
         {left.node}
       </aside>
 
-      <div className={`${layout.right} ${tab === left.id ? 'max-lg:hidden' : ''}`}>
+      {/* Firefox stops at a column that scrolls when the Tab key goes through the page. */}
+      <div role="group" aria-labelledby="settings-name" className={`${layout.right} ${tab === left.id ? 'max-lg:hidden' : ''}`}>
         {right.map((p) => (
           <section key={p.id} aria-labelledby={`tab-${p.id}`} className={`border-b border-border p-4 ${shown(p.id)}`}>
             {p.node}

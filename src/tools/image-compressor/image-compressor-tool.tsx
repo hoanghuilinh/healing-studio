@@ -13,6 +13,7 @@ import { newCanvas, drawPicture } from '@/lib/draw-picture';
 import { IMAGE_ACCEPT, IMAGE_TYPES, ONLY_LINK, isLink, typeOf, useImageDrop } from '@/lib/drop';
 import type { ZipEntry } from '@/lib/files';
 import { canWebp } from '@/lib/image-formats';
+import { off } from '@/lib/off';
 import { saveBlob } from '@/lib/save';
 import { passedFiles, takePassedFiles } from '@/lib/pass-files';
 import { say } from '@/lib/say';
@@ -119,7 +120,7 @@ export function ImageCompressorTool() {
 
   const waits = working.length > 0 || !done.length;
   const downloadButton = all.length > 0 && (
-    <button className={btnPrimary} onClick={() => save(done, all.length - done.length)} disabled={waits || saving.busy}>
+    <button className={btnPrimary} onClick={() => save(done, all.length - done.length)} {...off(waits || saving.busy)}>
       <Icon name="download" /><span className="tabular-nums">{working.length ? (many ? `${all.length - working.length} of ${all.length}…` : 'Working…') : many ? 'Download all' : 'Download'}</span>
     </button>
   );
@@ -208,7 +209,7 @@ export function ImageCompressorTool() {
           <strong className="truncate text-base font-semibold tracking-tight lg:text-lg">{now.file.name}</strong>
           {seen && <span className="flex-none text-[0.8125rem] text-muted-foreground tabular-nums">{seen.width}×{seen.height}</span>}
         </p>
-        {many && <button className={`${btn} max-sm:w-9 max-sm:justify-center max-sm:px-0`} disabled={!result || saving.busy} onClick={() => save([now])} aria-label={`Download ${now.file.name}`}><Icon name="download" /><span className="max-sm:sr-only">Download</span></button>}
+        {many && <button className={`${btn} max-sm:w-9 max-sm:justify-center max-sm:px-0`} {...off(!result || saving.busy)} onClick={() => save([now])} aria-label={`Download ${now.file.name}`}><Icon name="download" /><span className="max-sm:sr-only">Download</span></button>}
       </div>
       {now.last && now.last.files.length > 1 && (
         <div role="group" aria-label="Width of the file" className="flex flex-wrap gap-1.5">
@@ -217,10 +218,10 @@ export function ImageCompressorTool() {
       )}
       {!before || (why && !seen) ? (
         <div className="grid min-h-0 flex-1 place-items-center rounded-2xl bg-muted p-4 text-center">
-          <p role="status" className="flex max-w-prose flex-col items-center gap-3 text-sm text-balance">{why ? <><Icon name="triangle-warning" />{why}</> : 'Opening the photo…'}</p>
+          <p role="status" className="flex max-w-prose flex-col items-center gap-3 text-sm text-balance">{why && <Icon name="triangle-warning" />}<span>{why || 'Opening the photo…'}</span></p>
         </div>
       ) : <Compare key={now.id} before={before} after={seen?.url} size={seen} bytes={[sizeText(now.file.size), result ? sizeText(result.blob.size) : '…']} onOdd={() => bench.odd(now.id)}>
-        <p role="status">{result ? <><strong className="font-medium text-foreground">{capital(changeText(now.file.size, result.blob.size))}.</strong> {resultText(result, set.how, now.file, !!now.png)}</> : why ?? 'Trying how small it can be…'}</p>
+        <p role="status"><span className="block">{result ? <><strong className="font-medium text-foreground">{capital(changeText(now.file.size, result.blob.size))}.</strong> {resultText(result, set.how, now.file, !!now.png)}</> : why ?? 'Trying how small it can be…'}</span></p>
         {result?.photo && !now.as && <button className={btn} onClick={() => bench.as(now.id, 'jpg')}><Icon name="magic-wand" /><span>{result.shrunk ? 'Make it a JPG' : `As a JPG: ${sizeText(result.photo)}`}</span></button>}
         {result && now.png && <button className={btn} onClick={() => bench.as(now.id, 'png')}><Icon name="magic-wand" /><span>As a PNG: {sizeText(now.png.blob.size)}</span></button>}
         {now.as && <button className={btn} onClick={() => bench.as(now.id, undefined)}><Icon name="undo" />Back to {now.as === 'jpg' ? 'PNG' : 'JPG'}</button>}
@@ -232,7 +233,7 @@ export function ImageCompressorTool() {
       <div className="pointer-events-none relative flex flex-col items-center gap-3 *:pointer-events-auto">
         <button className={btnPrimary} onClick={choose}><Icon name="image" />Choose pictures</button>
         <p className="max-w-prose text-sm text-balance text-muted-foreground"><span className="pointer-coarse:hidden">Or drop them anywhere, or paste with Cmd/Ctrl+V. </span>JPG, PNG, HEIC, WebP, AVIF, GIF and SVG. They never leave your device.</p>
-        <button className={btn} onClick={trySample} disabled={saving.busy}>{saving.busy ? 'One moment…' : 'Try it with a sample'}</button>
+        <button className={btn} onClick={trySample} {...off(saving.busy)}>{saving.busy ? 'One moment…' : 'Try it with a sample'}</button>
       </div>
     </div>
   );

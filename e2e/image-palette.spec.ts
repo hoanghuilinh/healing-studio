@@ -71,7 +71,7 @@ test('image palette: moving a ring takes another color, and the palette opens as
 
   // Drag the red ring onto the green band, then put it back.
   const box = (await page.getByRole('img', { name: 'Your picture' }).boundingBox())!;
-  const ring = (await page.getByRole('button', { name: /^Red: drag/ }).boundingBox())!;
+  const ring = (await page.getByRole('slider', { name: /^Red: drag/ }).boundingBox())!;
   await page.mouse.move(ring.x + ring.width / 2, ring.y + ring.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.3, { steps: 4 });
@@ -82,7 +82,7 @@ test('image palette: moving a ring takes another color, and the palette opens as
   expect(await hexes(page)).toEqual(['#D02020', '#20A040', '#2040C0']);
 
   // Big steps right by keyboard: from the middle of the green band into the blue one.
-  await page.getByRole('button', { name: /^Green: drag/ }).focus();
+  await page.getByRole('slider', { name: /^Green: drag/ }).focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+ArrowRight');
   expect(await hexes(page)).toEqual(['#D02020', '#2040C0', '#2040C0']);
   await page.getByRole('button', { name: 'Reset moved colors' }).click();

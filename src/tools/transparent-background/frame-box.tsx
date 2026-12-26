@@ -2,7 +2,7 @@
 
 // The part of a picture that is used: a frame over it, to draw, to move and to pull at its edges and corners.
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { say } from '@/lib/say';
+import { movable } from '@/lib/movable';
 import type { Frame } from './shape';
 
 const WHOLE: Frame = { x: 0, y: 0, width: 1, height: 1 };
@@ -47,13 +47,13 @@ export function FrameBox({ at, value, onChange }: { at: { left: number; top: num
     const by = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[e.key]; if (!by) return;
     e.preventDefault();
     const [x, y] = by, next = e.shiftKey ? { ...f, width: clamp(f.width + x, least.x, 1 - f.x), height: clamp(f.height + y, least.y, 1 - f.y) } : { ...f, x: clamp(f.x + x, 0, 1 - f.width), y: clamp(f.y + y, 0, 1 - f.height) };
-    onChange(next); say(words(next));
+    onChange(next);
   };
 
   return (
     <div className="absolute cursor-crosshair touch-none select-none" style={at} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div className="absolute inset-0 overflow-hidden"><div className="absolute shadow-[0_0_0_100vmax_rgb(0_0_0/0.55)]" style={place4} /></div>
-      <div tabIndex={0} role="group" aria-label={`The part to use: ${words(f)}. Arrow keys move it, with Shift they change its size.`} onKeyDown={key}
+      <div tabIndex={0} {...movable('The part to use. Arrow keys move it, with Shift they change its size', words(f), f.x * 100, true)} onKeyDown={key}
         className="absolute cursor-move shadow-[inset_0_0_0_1px_rgb(0_0_0/0.6)] outline-2 outline-white focus-visible:outline-4" style={place4}>
         {EDGES.map(([edge, where]) => (
           <span key={edge} data-edge={edge} className={`absolute grid size-6 -translate-1/2 place-items-center pointer-coarse:size-9 ${where}`}><span className="size-2.5 rounded-[2px] bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.6)]" /></span>

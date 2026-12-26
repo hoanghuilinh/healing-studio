@@ -9,6 +9,7 @@ import { AboutFile, ThemeButton, ToolHeader, ToolLayout } from '@/components/too
 import { lightness, rgbToHex } from '@/engine/color';
 import { drawPicture } from '@/lib/draw-picture';
 import { useImageDrop } from '@/lib/drop';
+import { across, movable } from '@/lib/movable';
 import { whyFailed } from '@/lib/not-loaded';
 import { HIDDEN } from '@/lib/reads';
 import { say } from '@/lib/say';
@@ -32,6 +33,7 @@ import { findColours } from './find';
 import { COUNTS, DEFAULTS, LOOKS, ORDERS, isSettings, type Settings } from './settings';
 import { FORMATS, colourText, toCode } from '@/lib/tokens';
 import { nameAll } from '@/lib/colour-names';
+import { off } from '@/lib/off';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 
 const DRAFT_KEY = toolKey('image-palette', 'draft');
@@ -180,13 +182,13 @@ export function ImagePaletteTool() {
     </button>
   );
   const copyButton = (
-    <button className={barIcon} onClick={() => copyText(swatches.map((s) => colourText(s.hex, set.notation)).join('\n'), 'Colors copied')} disabled={!swatches.length} aria-label="Copy all colors" title="Copy all colors">
+    <button className={barIcon} onClick={() => copyText(swatches.map((s) => colourText(s.hex, set.notation)).join('\n'), 'Colors copied')} {...off(!swatches.length)} aria-label="Copy all colors" title="Copy all colors">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
   const shareButton = <ShareButton label="Share the picture with its colors" disabled={!source || !swatches.length} make={async () => [{ blob: await card(), name: `${baseName}.png` }]} />;
   const downloadButton = (
-    <button className={btnPrimary} onClick={download} disabled={!swatches.length}><Icon name="download" />Download</button>
+    <button className={btnPrimary} onClick={download} {...off(!swatches.length)}><Icon name="download" />Download</button>
   );
 
   const picturePanel = (
@@ -290,7 +292,7 @@ export function ImagePaletteTool() {
                   <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Your picture" className="block size-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
                   {picks.map((p, i) => (
                     <button key={p.id} className={`stage-ring ${drag === p.id ? 'is-drag' : ''}`} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, ['--c' as string]: p.hex }}
-                      aria-label={`${names[i]}: drag or use the arrow keys to take another color`}
+                      {...movable(`${names[i]}: drag or use the arrow keys to take another color`, `${p.hex}, ${across(p.x, p.y)}`, p.x * 100, true)}
                       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(p.id); }}
                       onPointerMove={(e) => {
                         if (drag !== p.id) return;

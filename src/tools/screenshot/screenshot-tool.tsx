@@ -26,6 +26,7 @@ import { IMAGE_ACCEPT, loadImageFile, takeHandOff, type LoadedImage } from '@/li
 import { BACKGROUNDS } from '@/lib/backgrounds';
 import { canCopyPicture, copyPicture } from '@/lib/copy';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { askedBackground, drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { SIZES, compose, defaultShot, frameFor, isLong, isPage, isShot, shownOf, sizeOf, type Shot } from './compose';
@@ -199,7 +200,7 @@ export function ScreenshotTool() {
     </button>
   );
   const copyButton = canCopyPicture && (
-    <button className={barIcon} onClick={copyImage} disabled={busy} aria-label="Copy image" title="Copy image">
+    <button className={barIcon} onClick={copyImage} {...off(busy)} aria-label="Copy image" title="Copy image">
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
@@ -210,7 +211,7 @@ export function ScreenshotTool() {
     }} />
   );
   const downloadButton = (
-    <button className={btnPrimary} onClick={download} disabled={busy}>
+    <button className={btnPrimary} onClick={download} {...off(busy)}>
       <Icon name="download" />{busy ? 'Working…' : 'Download'}
     </button>
   );

@@ -46,7 +46,7 @@ Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục
 | Việc | Dùng |
 |---|---|
 | Hành động chính (Export) | `btnPrimary` |
-| Dẫn từ một công cụ tới Design kit | `InKit` (`tool-controls.tsx`), dòng cuối dưới mục Export; câu khác thì `ToKit` |
+| Dẫn từ một công cụ tới Design kit | `InKit` (`tool-notes.tsx`), dòng cuối dưới mục Export; câu khác thì `ToKit` |
 | Hành động phụ (Save, Share, Saved) | `btn` |
 | Nút chỉ có icon | `iconBtn` + `aria-label` |
 | Lọc nhóm, tab điện thoại | `chip(on)` + `aria-pressed` |
@@ -60,6 +60,9 @@ Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục
 | Mã màu | `ColourInput` (`src/tools/color-converter/colour-input.tsx`): nhận mọi cách viết |
 | Lưu file | `saveBlob`, `canvasBlob`, `fileSlug` trong `src/lib/save.ts` |
 | Chia sẻ file trên điện thoại | `ShareButton`; với video: `toast(..., shareAction([file]))` |
+| Tắt một nút | `<button {...off(khi)}>` (`src/lib/off.ts`), không dùng `disabled`: nút tự tắt sau cú bấm (Undo ở bước cuối, Download lúc đang làm file) sẽ làm bàn phím rơi về đầu trang. ESLint chặn. Màu khi tắt: `aria-disabled:` |
+| Thứ kéo bằng chuột và di bằng phím mũi tên (vòng màu, tay nắm, khung, điểm trên bảng màu) | `{...movable(tên, vị trí, 0..100, có cả lên xuống)}` (`src/lib/movable.ts`): một `slider`. Trình đọc màn hình giữ phím mũi tên lại khi đứng trên `button` hay `group`, chỉ trao cho `slider`, và tự đọc vị trí mới |
+| Lời của nút đang chạy ("Exporting 12%") | `<Doing text>` (`src/components/doing.tsx`): con số không nằm trong tên nút, trình đọc chỉ nghe mỗi 25% |
 | Ô đánh dấu | `checkbox` trong `src/lib/ui.ts`, hoặc `Check` (có chú thích) trong `choices.tsx` |
 | Ô số | `NumberField` (`src/components/number-field.tsx`): nhận dấu phẩy thập phân, phím mũi tên tăng giảm (Shift: gấp mười), giữ chữ đang gõ cho tới khi rời ô |
 | Icon | `<Icon name>` từ `src/components/icon.tsx` (sprite [HL] Icons) |
@@ -68,7 +71,10 @@ Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục
 
 - Mọi phần tử bấm được là `button` hoặc `a`, có chữ hoặc `aria-label`. Kích thước chạm tối thiểu 36px trên máy tính, 44px cho thanh hành động điện thoại.
 - Trang được dịch: mã và giá trị (`font-mono`, `select-all`, `pre`) có `translate="no"` (`e2e/axe.ts` canh). Vùng, danh sách hay nhóm có nội dung đến sau thì lấy tên qua `aria-labelledby` từ tiêu đề có sẵn hoặc `<span id hidden>`: Chrome đã dịch một `aria-label` thì không đọc lại bên trong nó nữa.
-- Vòng màu và tay nắm thanh dải di chuyển được bằng phím mũi tên (Shift để bước lớn).
+- Vòng màu và tay nắm thanh dải di chuyển được bằng phím mũi tên (Shift để bước lớn), cả khi trình đọc màn hình đang bật (`movable`).
+- Bàn phím không bao giờ rơi về đầu trang: thứ đang đứng mà biến mất (xoá một màu, đổi kiểu xem) thì `keepPlace` (`src/lib/keep-place.ts`) đưa sang thứ cùng tên hoặc thứ kế bên. Khung cuộn được phải có tên, vì Firefox dừng phím Tab ở đó.
+- Chữ trong `<output>` hay `role="status"` đứng trong một phần tử con (`<span className="block">`), và `<output>` không đặt tên: không thì Orca đọc cả trang mà chỉ nói "status bar" ở đó (`e2e/axe.ts` canh).
+- Thanh trượt đếm bằng số nguyên (`slider-row.tsx`). Bước như 1/370 không viết đúng được bằng số thập phân: Firefox coi giá trị là sai, và trình đọc nói "invalid entry" sau mỗi số. Bước 0.01 hay 0.05 thì không sao.
 - Cỡ chữ lớn đặt trong trình duyệt (24px): mọi chữ lớn theo, không có gì bị cắt hay tràn ngang ở 375px (`e2e/a11y-text-size.spec.ts`, mọi công cụ và mọi trang con). Chữ mẫu để xem một cỡ cũng viết bằng rem, như CSS xuất ra. Lưới một cột trên điện thoại ghi rõ `grid-cols-1`, nếu không một từ dài sẽ kéo cả trang rộng ra. Màn rất hẹp dùng `max-[20rem]`.
 - Tôn trọng `prefers-reduced-motion`: tắt chuyển động trang trí (mờ dần khi đổi kiểu, thẻ chạy khi rê chuột). Canvas chỉ chuyển động khi người dùng bật Motion.
 - Chuyển động: đổi kiểu thì canvas mờ dần 200ms; rê chuột vào thẻ kiểu (Studio) hoặc thẻ Gallery thì thẻ chạy, dùng chung một canvas WebGL cho cả trang (`live-preview.tsx`).
@@ -77,4 +83,5 @@ Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục
 
 - Chụp 375px và 1280px, sáng và tối, cả 3 trang, ngăn kéo Saved và popover What's new; ở 375px xem cả 3 tab của Studio.
 - Điện thoại xoay ngang (740x360, variant `side` trong `globals.css`): ảnh bên trái, tab và bảng bên phải. Bố cục dùng chung ở `layout` trong `src/lib/ui-tool.ts`. `e2e/phone.spec.ts` mở từng tab của mọi công cụ ở 375px và kiểm tra núm thanh trượt.
+- Bàn phím và tên gọi: `e2e/keys.spec.ts`. Nghe thật bằng Orca và Firefox: xem mục "Nghe bằng trình đọc màn hình" trong `docs/nhat-ky.md`.
 - axe-core trên 3 trang, ngăn kéo Saved và popover What's new ở 4 tổ hợp trên, từng tab Studio ở 375px, bảng chọn màu và 3 tab Export: 0 lỗi. Đã tự động trong `e2e/a11y.spec.ts`, chạy ở CI (job `e2e`).

@@ -5,11 +5,13 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
-import { Chips, CodeBlock, ColourField, Group, InKit, copyText, downloadText } from '@/components/tool-controls';
+import { Chips, CodeBlock, ColourField, Group, copyText, downloadText } from '@/components/tool-controls';
+import { InKit } from '@/components/tool-notes';
 import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { wantsLightText } from '@/engine/color';
 import { warmGif } from '@/lib/gif';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { oneOf, useChosen } from '@/state/chosen';
@@ -64,7 +66,7 @@ export function LoaderTool() {
       <Icon name="copy" /><span className="max-sm:sr-only">Copy</span>
     </button>
   );
-  const downloadButton = <button className={btnPrimary} onClick={download} disabled={busy}><Icon name="download" />{busy ? 'Drawing' : 'Download'}</button>;
+  const downloadButton = <button className={btnPrimary} onClick={download} {...off(busy)}><Icon name="download" />{busy ? 'Drawing' : 'Download'}</button>;
 
   const loadersPanel = (
     <div className="flex flex-col gap-4">

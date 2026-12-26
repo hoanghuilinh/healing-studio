@@ -3,6 +3,7 @@
 // The files of a code that was drawn anew: as shapes for a printer, or as a picture.
 import { Icon } from '@/components/icon';
 import { Row } from '@/components/maker';
+import { off } from '@/lib/off';
 import { btn } from '@/lib/ui';
 import { useRun } from '@/state/run';
 import type { Drawn } from './drawing';
@@ -17,7 +18,7 @@ export function DrawnFiles({ label = 'Download', files = ['svg', 'pdf', 'eps', '
   return (
     <Row label={label}>
       <div className="grid grid-cols-2 gap-2 @sm:grid-cols-4">
-        {files.map((format) => <button key={format} type="button" aria-label={`Download ${format.toUpperCase()}`} className={`${btn} justify-center`} disabled={busy} onClick={() => save(format)}><Icon name="download" />{format.toUpperCase()}</button>)}
+        {files.map((format) => <button key={format} type="button" aria-label={`Download ${format.toUpperCase()}`} className={`${btn} justify-center`} {...off(busy)} onClick={() => save(format)}><Icon name="download" />{format.toUpperCase()}</button>)}
       </div>
       <span role="status" className="text-xs text-muted-foreground empty:hidden">{failed}</span>
     </Row>

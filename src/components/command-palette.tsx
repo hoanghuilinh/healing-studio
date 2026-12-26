@@ -25,6 +25,9 @@ const match = (c: Command, q: string) => {
 export function CommandPalette({ open, onOpenChange, commands }: { open: boolean; onOpenChange: (open: boolean) => void; commands: Command[] }) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  // Anew each time it opens. Not as it closes: the list would change once more while it goes.
+  const [was, setWas] = useState(open);
+  if (open !== was) { setWas(open); if (open) { setQuery(''); setActive(0); } }
   const q = plain(query.trim());
   const shown = useMemo(() => (q ? commands.filter((c) => match(c, q)) : commands), [commands, q]);
   const current = Math.min(active, Math.max(shown.length - 1, 0));
@@ -38,11 +41,7 @@ export function CommandPalette({ open, onOpenChange, commands }: { open: boolean
     return out;
   }, [shown]);
 
-  const close = (next: boolean) => {
-    onOpenChange(next);
-    if (!next) { setQuery(''); setActive(0); }
-  };
-  const run = (c: Command) => { close(false); c.run(); };
+  const run = (c: Command) => { onOpenChange(false); c.run(); };
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -59,7 +58,7 @@ export function CommandPalette({ open, onOpenChange, commands }: { open: boolean
   };
 
   return (
-    <Dialog open={open} onOpenChange={close}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent id="cmdk" className="top-[12svh] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-lg" showCloseButton={false}>
         <DialogTitle className="sr-only">Search styles, palettes and actions</DialogTitle>
         <div className="flex items-center gap-2.5 border-b border-border px-4">

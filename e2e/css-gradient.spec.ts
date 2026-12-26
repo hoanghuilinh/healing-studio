@@ -199,20 +199,20 @@ test('css gradient: colors by mouse and by keys, on the bar and in the list', as
   const box = (await bar(page).boundingBox())!, at = (share: number) => [box.x + box.width * share, box.y + box.height / 2] as const;
   // A press between two colours puts one there and opens it.
   await page.mouse.click(...at(0.4));
-  await expect(bar(page).getByRole('button')).toHaveCount(3);
+  await expect(bar(page).getByRole('slider')).toHaveCount(3);
   await expect(picker(page)).toBeVisible();
   await picker(page).getByRole('textbox').fill('#22C55E');
   expect(await code(page)).toContain('#7920f1 0%, #22c55e 40%, #da1191 100%');
   await page.keyboard.press('Escape');
   await expect(picker(page)).toBeHidden();
-  const middle = bar(page).getByRole('button', { name: /^#22C55E at/ });
+  const middle = bar(page).getByRole('slider', { name: '#22C55E' });
   await middle.focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Shift+ArrowRight');
-  await expect(middle).toHaveAccessibleName('#22C55E at 51%');
+  await expect(middle).toHaveAttribute('aria-valuetext', '51%');
   // Pulling moves it and opens nothing.
   await page.mouse.move(...at(0.51)); await page.mouse.down(); await page.mouse.move(...at(0.6), { steps: 4 }); await page.mouse.move(...at(0.7), { steps: 4 }); await page.mouse.up();
-  await expect(middle).toHaveAccessibleName('#22C55E at 70%');
+  await expect(middle).toHaveAttribute('aria-valuetext', '70%');
   await expect(picker(page)).toBeHidden();
   // After that Enter opens it, and how solid it is can be set there.
   await middle.focus();
@@ -229,7 +229,7 @@ test('css gradient: colors by mouse and by keys, on the bar and in the list', as
   await list.getByRole('spinbutton', { name: 'Place of #22C55E' }).fill('25');
   expect(await code(page)).toContain('rgb(34 197 94 / 70%) 25%');
   await list.getByRole('button', { name: 'Remove #22C55E' }).click();
-  await expect(bar(page).getByRole('button')).toHaveCount(2);
+  await expect(bar(page).getByRole('slider')).toHaveCount(2);
   await expect(list.getByRole('button', { name: /^Remove/ }).first()).toBeDisabled(); // two is the least
   await page.waitForTimeout(450); // a step of its own for Undo
   await list.getByRole('button', { name: 'Reverse' }).click();
@@ -240,28 +240,28 @@ test('css gradient: colors by mouse and by keys, on the bar and in the list', as
   for (let i = 0; i < 6; i++) await list.getByRole('button', { name: 'Add a color' }).click();
   await expect(list.getByRole('button', { name: 'Add a color' })).toBeDisabled();
   await page.mouse.click(...at(0.33));
-  await expect(bar(page).getByRole('button')).toHaveCount(8);
+  await expect(bar(page).getByRole('slider')).toHaveCount(8);
   expect(errors).toEqual([]);
 });
 
 test('css gradient: direction and center are pulled on the picture, and by keys', async ({ page }) => {
   await open(page);
-  const ring = page.getByRole('button', { name: /^Direction/ }), stage = (await page.locator('[data-gradient]').boundingBox())!, middle = [stage.x + stage.width / 2, stage.y + stage.height / 2];
+  const ring = page.getByRole('slider', { name: 'Direction', exact: true }), stage = (await page.locator('[data-gradient]').boundingBox())!, middle = [stage.x + stage.width / 2, stage.y + stage.height / 2];
   const from = (await ring.boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await page.mouse.down();
   await page.mouse.move(middle[0] + 150, middle[1] + 4, { steps: 5 }); await page.mouse.up(); // about to the right: exactly to the right
-  await expect(ring).toHaveAccessibleName(/^Direction, 90°/);
+  await expect(ring).toHaveAttribute('aria-valuetext', '90°');
   expect(await code(page)).toContain('linear-gradient(90deg in oklch');
   await ring.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(ring).toHaveAccessibleName(/^Direction, 91°/);
+  await expect(ring).toHaveAttribute('aria-valuetext', '91°');
   await page.getByRole('group', { name: 'Direction' }).getByRole('button', { name: 'Down', exact: true }).click();
   expect(await code(page)).toContain('linear-gradient(180deg in oklch');
   await page.getByRole('group', { name: 'Shape' }).getByRole('button', { name: 'Radial' }).click();
-  const centre = page.getByRole('button', { name: /^Center/ }), box = (await centre.boundingBox())!;
+  const centre = page.getByRole('slider', { name: 'Center', exact: true }), box = (await centre.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
   await page.mouse.move(stage.x + stage.width * 0.25, stage.y + stage.height * 0.2, { steps: 5 }); await page.mouse.up();
-  await expect(centre).toHaveAccessibleName(/^Center, 25% across and 20% down/);
+  await expect(centre).toHaveAttribute('aria-valuetext', '25% across, 20% down');
   expect(await code(page)).toContain('radial-gradient(at 25% 20% in oklch, #7920f1, #da1191)');
   // SVG has no conic gradients: it is not offered for one.
   await expect(page.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'SVG' })).toBeVisible();
@@ -388,7 +388,7 @@ test('css gradient: on a phone the color opens under the bar and leaves the grad
   for (const size of [{ width: 390, height: 664 }, { width: 320, height: 568 }]) {
     await page.setViewportSize(size);
     await open(page, false);
-    await bar(page).getByRole('button').first().click();
+    await bar(page).getByRole('slider').first().click();
     await expect(picker(page)).toBeVisible();
     // Measured once it has opened: it grows a little on the way.
     const inside = () => expect(async () => {
@@ -443,7 +443,7 @@ for (const theme of ['light', 'dark'] as const) {
     };
     await open(page);
     for (const name of ['Background', 'Text', 'Border', 'Overlay']) { await use(page, name); await check(name); }
-    await bar(page).getByRole('button').first().click();
+    await bar(page).getByRole('slider').first().click();
     await expect(picker(page)).toBeVisible();
     await check('a color');
     await page.keyboard.press('Escape');

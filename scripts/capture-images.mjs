@@ -483,7 +483,7 @@ if (!only.length || only.includes('tools') || only.includes('transparent-backgro
   await shot.goto(`${BASE}/tools/transparent-background`);
   const save = async (color) => {
     await shot.getByRole('group', { name: 'Color of the logo or the ink' }).getByRole('button', { name: color }).click();
-    await shot.locator('[role=application][aria-busy=false]').waitFor();
+    await shot.locator('[data-stage][aria-busy=false]').waitFor();
     const [dl] = await Promise.all([shot.waitForEvent('download'), shot.getByRole('banner').getByRole('button', { name: 'Download' }).click()]);
     return (await readFile(await dl.path())).toString('base64');
   };

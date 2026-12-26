@@ -7,6 +7,7 @@ import { Output, type Piece } from '@/components/code-output';
 import { Hex } from '@/components/hex-field';
 import { Icon } from '@/components/icon';
 import { Row, card } from '@/components/maker';
+import { off } from '@/lib/off';
 import { svgUrl } from '@/lib/svg-url';
 import { btn } from '@/lib/ui';
 import { useRun } from '@/state/run';
@@ -66,7 +67,7 @@ export function SvgMaker() {
           <p className="text-xs text-muted-foreground">This file has {(new TextEncoder().encode(svg).length / 1000).toFixed(1)} KB, in {shapes}.</p>
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <p className="min-w-0 flex-1 basis-56 text-xs leading-relaxed text-muted-foreground"><strong className="block text-sm font-medium text-foreground">For a print shop</strong>The same shapes, {cm} cm wide. Squares in #000000 are black ink alone.</p>
-            <span className="flex flex-wrap gap-2">{(['pdf', 'eps'] as const).map((format) => <button key={format} type="button" className={btn} disabled={busy} onClick={() => run(async () => (await import('./make-file')).saveFile({ set: look, password: '', drawing: shown, own: null, says: said.says }, format, 0, cm), 'The file could not be made. Try again.')}><Icon name="download" />Download {format.toUpperCase()}</button>)}</span>
+            <span className="flex flex-wrap gap-2">{(['pdf', 'eps'] as const).map((format) => <button key={format} type="button" className={btn} {...off(busy)} onClick={() => run(async () => (await import('./make-file')).saveFile({ set: look, password: '', drawing: shown, own: null, says: said.says }, format, 0, cm), 'The file could not be made. Try again.')}><Icon name="download" />Download {format.toUpperCase()}</button>)}</span>
             <span role="status" className="text-xs text-muted-foreground empty:hidden">{says}</span>
           </div>
         </>

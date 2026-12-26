@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Check, Chips } from '@/components/choices';
 import { Icon } from '@/components/icon';
 import { Row, card as box } from '@/components/maker';
+import { off } from '@/lib/off';
 import { btn } from '@/lib/ui';
 import { CardLooks } from './card-looks';
 import { CardStage, usePaper, useCard, type Printing } from './card-stage';
@@ -87,7 +88,7 @@ function Print({ code: { said, look, shown }, card, sign, password, printing, on
       <Row label="Paper in the printer"><Chips label="Paper in the printer" value={paper} options={papers} onChange={(next) => onPrinting({ ...printing, paper: next })} /></Row>
       {count > 1 && <Check checked={!printing.one} onChange={(on) => onPrinting({ ...printing, one: !on })} title={`${count} on a page`}>With lines to cut along.</Check>}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button type="button" className={btn} disabled={busy} onClick={() => run(async () => (await import('./card-files')).printCards({ ...subject, title: `QR code. ${said.says}` }, paper, !printing.one), 'The card could not be printed. Download it instead.')}><Icon name="print" />Print</button>
+        <button type="button" className={btn} {...off(busy)} onClick={() => run(async () => (await import('./card-files')).printCards({ ...subject, title: `QR code. ${said.says}` }, paper, !printing.one), 'The card could not be printed. Download it instead.')}><Icon name="print" />Print</button>
         <p className="min-w-0 flex-1 basis-60 text-xs text-muted-foreground">{says} The window of the printer saves a PDF too.</p>
       </div>
     </div>

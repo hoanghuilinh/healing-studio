@@ -6,6 +6,7 @@ import { KASANE_PALETTES, RANG_PALETTES } from '@/engine/pro/sets';
 import { MELT_PALETTES } from '@/engine/pro/melt';
 import { Icon } from './icon';
 import { Slider } from './slider-row';
+import { off } from '@/lib/off';
 import { focusRing, iconBtn } from '@/lib/ui';
 
 export function Section({ title, actions, className = '', children }: { title: string; actions?: ReactNode; className?: string; children: ReactNode }) {
@@ -84,9 +85,9 @@ export function ColoursSection({ design, className, onEdit, editing, onAdd, onRe
       </ul>
       <div className="flex gap-2">
         <button
-          className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-dashed border-border text-[0.8125rem] font-medium hover:bg-muted disabled:opacity-50 ${focusRing}`}
+          className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-dashed border-border text-[0.8125rem] font-medium hover:bg-muted aria-disabled:opacity-50 ${focusRing}`}
           onClick={onAdd}
-          disabled={colours.length >= maxColours(design)}
+          {...off(colours.length >= maxColours(design))}
         >
           <Icon name="plus" size={14} /> Add color
         </button>

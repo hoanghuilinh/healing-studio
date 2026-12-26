@@ -11,6 +11,7 @@ import { ThemeButton, ToolHeader, ToolLayout } from '@/components/tool-shell';
 import { randomHex } from '@/engine/color';
 import { patternPageBySlug } from '@/data/pattern-pages';
 import { whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { oneOf, useChosen } from '@/state/chosen';
@@ -88,7 +89,7 @@ export function PatternTool() {
   const shuffleButton = <button className={barWords} onClick={shuffle}><Icon name="shuffle" /><span>Shuffle</span></button>;
   const cssButton = <button className={barIcon} onClick={copyCss} aria-label="Copy CSS" title="Copy CSS"><Icon name="copy" /><span className="max-sm:sr-only">Copy CSS</span></button>;
   const shareButton = <ShareButton label="Share pattern" disabled={busy} make={async () => [await makeFile()]} />;
-  const downloadButton = <button className={btnPrimary} onClick={download} disabled={busy}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
+  const downloadButton = <button className={btnPrimary} onClick={download} {...off(busy)}><Icon name="download" />{busy ? 'Working…' : 'Download'}</button>;
 
   const listPanel = (
     <div className="flex flex-col gap-5">
@@ -119,7 +120,7 @@ export function PatternTool() {
         <ColourField label="Background" hex={set.ground} onChange={(ground) => update({ ground })} disabled={set.clear} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button className={btn} onClick={() => update({ ink: set.ground, ground: set.ink })} disabled={set.clear}>Swap colors</button>
+        <button className={btn} onClick={() => update({ ink: set.ground, ground: set.ink })} {...off(set.clear)}>Swap colors</button>
         {def.random && <button className={btn} onClick={() => update({ seed: (set.seed * 7 + 13) % 1_000_000 })}><Icon name="shuffle" />New arrangement</button>}
       </div>
       <label className="flex items-center gap-2.5 text-[0.8125rem]">

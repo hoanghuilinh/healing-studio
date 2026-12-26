@@ -1,7 +1,8 @@
 // The canvas and the panels for one colour.
 import { Icon } from '@/components/icon';
 import { RecentColours } from '@/components/colour-parts';
-import { Check, Chips, Group, ToKit, copyText } from '@/components/tool-controls';
+import { Check, Chips, Group, copyText } from '@/components/tool-controls';
+import { ToKit } from '@/components/tool-notes';
 import { contrast, ratioText } from '@/engine/color';
 import { hueWord } from '@/lib/colour-names';
 import { btn, focusRing } from '@/lib/ui';

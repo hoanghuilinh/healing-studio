@@ -2,6 +2,7 @@ import { useId, useMemo, useState, type ReactNode } from 'react';
 import { renderThumb, type ImageType } from '@/engine/renderer';
 import { canWebp } from '@/lib/image-formats';
 import type { VideoFormat } from '@/lib/motion/export';
+import { off } from '@/lib/off';
 import { passText } from '@/lib/pass-text';
 import { oneOf, useChosen } from '@/state/chosen';
 import type { Design } from '@/state/design';
@@ -10,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { btn, btnPrimary, focusRing } from '@/lib/ui';
 import type { Made } from '@/lib/share-files';
+import { Doing } from './doing';
 import { Icon } from './icon';
 import { ShareButton } from './share-button';
 
@@ -259,15 +261,15 @@ export function ExportDialog(p: Props) {
             )}
             <NameField value={imageName ?? defaultImageName} ext={format.ext} onChange={setImageName} />
             <Actions>
-              <button className={`${btn} sm:mr-auto`} disabled={!!p.busy} onClick={p.onWallpapers} title="This gradient for your phone, tablet and computer, in one ZIP"><Icon name="image" /> Make wallpapers</button>
+              <button className={`${btn} sm:mr-auto`} {...off(p.busy)} onClick={p.onWallpapers} title="This gradient for your phone, tablet and computer, in one ZIP"><Icon name="image" /> Make wallpapers</button>
               {p.canCopyImage && (
-                <button className={btn} disabled={!!p.busy} onClick={() => p.onCopyImage(size)} title={`Copies a PNG${depth === 16 ? ' (8-bit: the clipboard keeps 8 bits per channel; download for 16-bit)' : ''}. ${p.copyShortcut} copies this size again later.`}>
+                <button className={btn} {...off(p.busy)} onClick={() => p.onCopyImage(size)} title={`Copies a PNG${depth === 16 ? ' (8-bit: the clipboard keeps 8 bits per channel; download for 16-bit)' : ''}. ${p.copyShortcut} copies this size again later.`}>
                   <Icon name="copy" /> Copy image
                 </button>
               )}
               <ShareButton label="Share image" disabled={!!p.busy} make={() => p.imageToShare(job)}>Share</ShareButton>
-              <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onImage(job)}>
-                <Icon name="download" /> {p.busy ?? `Download ${depth === 16 ? '16-bit ' : ''}${format.label}`}
+              <button className={btnPrimary} {...off(p.busy)} onClick={() => p.onImage(job)}>
+                <Icon name="download" /> {p.busy ? <Doing text={p.busy} /> : `Download ${depth === 16 ? '16-bit ' : ''}${format.label}`}
               </button>
             </Actions>
           </TabsContent>
@@ -308,8 +310,8 @@ export function ExportDialog(p: Props) {
                 <NameField value={videoName ?? defaultVideoName} ext={videoType} onChange={setVideoName} />
                 <Actions>
                   {p.busy && <button className={btn} onClick={p.onStopVideo}><Icon name="xmark" /> Stop</button>}
-                  <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onVideo(video, (videoName ?? defaultVideoName).trim() || defaultVideoName, loop, videoType)}>
-                    <Icon name="download" /> {p.busy ?? (p.videoRealtime ? 'Record video' : `Download ${VIDEO_LABEL[videoType]}`)}
+                  <button className={btnPrimary} {...off(p.busy)} onClick={() => p.onVideo(video, (videoName ?? defaultVideoName).trim() || defaultVideoName, loop, videoType)}>
+                    <Icon name="download" /> {p.busy ? <Doing text={p.busy} /> : p.videoRealtime ? 'Record video' : `Download ${VIDEO_LABEL[videoType]}`}
                   </button>
                 </Actions>
               </>
@@ -349,8 +351,8 @@ export function ExportDialog(p: Props) {
               <p className="text-sm text-muted-foreground">{code.text}</p>
               <NameField value={codeName ?? p.fileBase} ext={code.ext} onChange={setCodeName} />
               <Actions>
-                <button className={btnPrimary} disabled={!!p.busy} onClick={() => p.onCode(code.id as Exclude<CodeKind, 'css'>, (codeName ?? p.fileBase).trim() || p.fileBase)}>
-                  <Icon name="download" /> {p.busy ?? `Download ${code.label}`}
+                <button className={btnPrimary} {...off(p.busy)} onClick={() => p.onCode(code.id as Exclude<CodeKind, 'css'>, (codeName ?? p.fileBase).trim() || p.fileBase)}>
+                  <Icon name="download" /> {p.busy ? <Doing text={p.busy} /> : `Download ${code.label}`}
                 </button>
               </Actions>
             </>)}

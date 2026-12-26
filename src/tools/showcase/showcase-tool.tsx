@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { motionOf, showcaseTemplateBySlug } from '@/data/showcase-templates';
+import { Doing } from '@/components/doing';
 import { Icon } from '@/components/icon';
 import { Slider } from '@/components/slider-row';
 import { BackgroundPicker } from '@/components/background-picker';
@@ -20,6 +21,7 @@ import { encodableFormats, encodeGif, encodeVideo, warmEncoder, type VideoFormat
 import { strokeFrames } from '@/lib/motion/strokes';
 import { MAX_SCENES, TEMPLATES, TRANSITIONS, VIDEO_SIZES, defaultLogoIntro, defaultMotion, isMotion, lookOf, newScene, pictureOf, sceneAt, startOf, totalSeconds, type Motion, type Scene } from '@/lib/motion/model';
 import { keepTrying, whyFailed } from '@/lib/not-loaded';
+import { off } from '@/lib/off';
 import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { logoIntroPageBySlug } from '@/data/logo-intro-pages';
@@ -401,10 +403,10 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   };
 
   const downloadButton = busy
-    ? <button className={btn} onClick={() => { cancelRef.current = true; }}><Icon name="xmark" />{busy}</button>
+    ? <button className={btn} onClick={() => { cancelRef.current = true; }} title="Stop"><Icon name="xmark" /><Doing text={busy} /><span className="sr-only">. Press to stop</span></button>
     : <button className={btnPrimary} onClick={exportVideo}><Icon name="video" />Export video</button>;
   const chooseButton = (short: boolean) => (
-    <button className={short ? barWords : btn} onClick={() => choose(!short)} disabled={uploads.length >= MAX_PICTURES} aria-label={short ? (variant === 'logo' ? 'Add a logo' : 'Add a picture') : undefined}>
+    <button className={short ? barWords : btn} onClick={() => choose(!short)} {...off(uploads.length >= MAX_PICTURES)} aria-label={short ? (variant === 'logo' ? 'Add a logo' : 'Add a picture') : undefined}>
       <Icon name="image" /><span>{short ? 'Add' : variant === 'logo' ? 'Add logo' : 'Add picture'}</span>
     </button>
   );
@@ -417,7 +419,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     <div className="flex flex-col gap-3">
       <div className="flex min-h-9 items-center justify-between">
         <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Scenes</h2>
-        <button className={iconBtn} onClick={addScene} aria-label="Add a scene after this one" title="Add scene" disabled={motion.scenes.length >= MAX_SCENES}><Icon name="plus" /></button>
+        <button className={iconBtn} onClick={addScene} aria-label="Add a scene after this one" title="Add scene" {...off(motion.scenes.length >= MAX_SCENES)}><Icon name="plus" /></button>
       </div>
       <ol className="flex flex-col gap-1.5">
         {motion.scenes.map((s, i) => (
@@ -428,9 +430,9 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
             </button>
             {i === selected && (
               <span className="flex flex-none pr-1">
-                <button className={iconBtn} onClick={() => moveScene(i, -1)} disabled={i === 0} aria-label="Move scene earlier" title="Earlier"><span className="rotate-180"><Icon name="chevron-down" /></span></button>
-                <button className={iconBtn} onClick={() => moveScene(i, 1)} disabled={i === motion.scenes.length - 1} aria-label="Move scene later" title="Later"><Icon name="chevron-down" /></button>
-                <button className={iconBtn} onClick={() => removeScene(i)} disabled={motion.scenes.length <= 1} aria-label="Remove scene" title="Remove"><Icon name="trash" /></button>
+                <button className={iconBtn} onClick={() => moveScene(i, -1)} {...off(i === 0)} aria-label="Move scene earlier" title="Earlier"><span className="rotate-180"><Icon name="chevron-down" /></span></button>
+                <button className={iconBtn} onClick={() => moveScene(i, 1)} {...off(i === motion.scenes.length - 1)} aria-label="Move scene later" title="Later"><Icon name="chevron-down" /></button>
+                <button className={iconBtn} onClick={() => removeScene(i)} {...off(motion.scenes.length <= 1)} aria-label="Remove scene" title="Remove"><Icon name="trash" /></button>
               </span>
             )}
           </li>
@@ -525,7 +527,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
         canvas={
           <>
             <div className="flex items-center gap-3 max-lg:order-last">
-              <button className={iconBtn} onClick={play} disabled={!!busy} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause' : 'Play'}>
+              <button className={iconBtn} onClick={play} {...off(busy)} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause' : 'Play'}>
                 <Icon name={playing ? 'media-pause' : 'media-play'} />
               </button>
               <input type="range" min={0} max={total} step={0.01} value={Math.min(time, total)} aria-label="Time" disabled={!!busy}

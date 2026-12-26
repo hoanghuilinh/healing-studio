@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { LazyPopover } from '@/components/lazy-popover';
 import { copyText } from '@/lib/copy';
+import { off } from '@/lib/off';
 import { shareLink } from '@/lib/share';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
 import { MAX_SAVED, readSaved, writeSaved, type Draft, type Saved } from '@/state/draft';
@@ -44,7 +45,7 @@ export function SavedMenu({ draft, pictures }: { draft: Draft; pictures?: boolea
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!full) save(); }}>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-label="Name of this version" placeholder={nextName(list)} autoComplete="off"
           className={`h-9 min-w-0 flex-1 rounded-full bg-muted px-3.5 text-sm placeholder:text-muted-foreground ${focusRing}`} />
-        <button className={btn} disabled={full}>Save</button>
+        <button className={btn} {...off(full)}>Save</button>
       </form>
       {list.length > 0 && (
         <ul aria-label="Saved versions" className="-mx-1 flex max-h-64 flex-col overflow-y-auto px-1">

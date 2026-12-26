@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { hexToHsv, hsvToHex, normaliseHex, type Hsv } from '@/engine/color';
+import { movable } from '@/lib/movable';
 import { readColour, toHex } from '@/tools/color-converter/convert';
 import { Slider } from '@/components/ui/slider';
 import { EyeDropperButton, RecentColours } from './colour-parts';
@@ -82,7 +83,7 @@ export function ColorPicker({ name, hex, recent, onChange, children }: Props) {
           type="button"
           className="absolute size-4 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }}
-          aria-label={`Saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%. Arrow keys change it.`}
+          {...movable('Saturation and brightness', `Saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`, hsv.s * 100, true)}
           onKeyDown={keyArea}
         />
       </div>
