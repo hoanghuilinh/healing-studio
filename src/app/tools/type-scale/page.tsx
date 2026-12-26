@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'Can I use my own font?', a: 'Yes. Type the name of a font that is on your device, or open a TTF, OTF, WOFF or WOFF2 file. The file is read in your browser and never sent anywhere.' },
   { q: 'Can it start from the sizes my site has?', a: 'Yes. Open Your CSS and paste a stylesheet, a component with Tailwind classes or design tokens. You see every size in it, the scale that comes nearest, and your own file with the sizes of that scale.' },
   { q: 'Can I show the scale to others?', a: 'Yes. Under Export, choose Picture: every size with its name and your words in your font, light or dark. Copy it straight into a document or a chat, or save it as a PNG, or as an SVG whose text can still be changed.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function TypeScalePage() {

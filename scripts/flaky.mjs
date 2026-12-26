@@ -20,7 +20,8 @@ const red = await each(jobs, async (job) => {
     return { test: test.replace(/:\d+:\d+/, ''), how, why: /^\s*((?:\w*Error|Test timeout)[: ].*)$/m.exec(about)?.[1] ?? '', at: job.at, url: job.url };
   }));
 });
-const tests = Map.groupBy(red.sort((a, b) => b.at.localeCompare(a.at)), (r) => r.test);
+const tests = new Map();
+for (const r of red.sort((a, b) => b.at.localeCompare(a.at))) tests.set(r.test, [...(tests.get(r.test) ?? []), r]);
 for (const [test, all] of [...tests].sort((a, b) => b[1].length - a[1].length)) {
   console.log(`\n${all.length} × ${test}`);
   for (const { how, why, at, url } of all.slice(0, 3)) console.log(`    ${at.slice(0, 16).replace('T', ' ')}  ${how.padEnd(6)}  ${why.slice(0, 110)}\n    ${url}`);

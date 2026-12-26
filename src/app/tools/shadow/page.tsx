@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'What happens in dark mode?', a: 'Shadows barely show on a dark page, so the dark set is about three times stronger and always black. With the hairline edge on, a faint light line marks each surface. Make raised surfaces lighter than the page too.' },
   { q: 'Does it work with Tailwind?', a: 'Yes. The export is a Tailwind 4 theme: shadow-xs, shadow-sm, shadow-md, shadow-lg and shadow-xl use your shadows, and change by themselves in dark mode.' },
   { q: 'What is the AI guide?', a: 'A short Markdown file with the values and the rules for using them. Give it to Claude, Cursor or another coding assistant, so it uses your shadows and does not make up new ones.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ShadowPage() {

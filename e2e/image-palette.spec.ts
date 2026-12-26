@@ -63,6 +63,22 @@ test('image palette: the true colors of a picture, by how much they cover; every
   await expect(page.getByText('Showing a sample.')).toBeVisible();
 });
 
+test('image palette: what stands below the colors does not jump, neither at the start nor while a new picture is read', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => {
+    const seen: number[] = []; Object.assign(window, { seen });
+    (function look() { const below = [...document.querySelectorAll('h2')].find((h) => h.textContent === 'Export'); if (below) seen.push(below.getBoundingClientRect().top); requestAnimationFrame(look); })();
+  });
+  await page.route('**/tools/sample-*', async (route) => { await new Promise((r) => setTimeout(r, 400)); await route.continue(); });
+  await page.goto('/tools/image-palette');
+  await expect(colours(page)).toHaveCount(6);
+  await page.locator('input[type=file]').setInputFiles('public/tools/sample-desktop.webp');
+  await expect(page.getByText('sample-desktop, 1440×900.')).toBeVisible();
+  await expect(colours(page)).toHaveCount(6);
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  expect(Math.max(...seen) - Math.min(...seen)).toBeLessThan(20);
+});
+
 test('image palette: moving a ring takes another color, and the palette opens as a gradient', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/tools/image-palette');

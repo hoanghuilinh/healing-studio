@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'How long should an animation take?', a: 'Most interface motion feels right between 100 and 300 ms. Large things, such as a full-screen sheet, can take longer. Exits should be shorter than entrances.' },
   { q: 'What about people who prefer less motion?', a: 'The CSS export has a prefers-reduced-motion rule that makes every animation end at once. In this tool the samples wait for you to press Play.' },
   { q: 'Which springs does the export use?', a: 'Motion and SwiftUI get a real spring, as stiffness, damping and mass, so it can be interrupted midway. CSS and Tailwind get the same shape as linear().' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function EasingPage() {

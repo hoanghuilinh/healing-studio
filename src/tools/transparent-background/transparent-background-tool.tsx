@@ -233,13 +233,14 @@ export function TransparentBackgroundTool() {
       <Group title="Of the logo or the ink">
         <Chips label="Color of the logo or the ink" value={look.color} options={COLORS} onChange={(color) => update({ color })} />
         {look.color === 'one' && <ColourField label="Your own" hex={look.hex} onChange={(hex) => update({ hex })} />}
-        {found && found.shades !== null && <Check checked={found.shades} onChange={(shades) => change({ shades })} title="Keep lighter parts lighter">Two colors that touch would grow together.</Check>}
       </Group>
       <Group title="See it on">
         <Chips label="See it on" value={look.behind} options={GROUNDS} onChange={(behind) => update({ behind })} />
         {look.behind === 'one' && <ColourField label="Behind it" hex={look.behindHex} onChange={(behindHex) => update({ behindHex })} />}
         <Note>Only here, not in the file.</Note>
       </Group>
+      {/* It comes with the answer, a moment after a color is picked. Above, it would push away what is pressed next. */}
+      {found && found.shades !== null && <Check checked={found.shades} onChange={(shades) => change({ shades })} title="Keep lighter parts lighter">Two colors that touch would grow together.</Check>}
     </Panel>
   );
 

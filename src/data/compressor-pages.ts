@@ -3,7 +3,7 @@
 import type { PageCopy } from './page-copy';
 
 const STAYS = { q: 'Are my pictures uploaded?', a: 'No. Everything is worked out in your browser, and your pictures never leave your device. That is also why there is nothing to wait for on a slow connection.' };
-const FREE = { q: 'Is it free?', a: 'Yes, with no sign-up, no watermark and no limit per day. Healing Studio is open source under the MIT license.' };
+const FREE = { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up, no watermark and no limit per day. Healing Studio is open source under the MIT license.' };
 const CHOOSE = 'Choose your pictures, drop them anywhere on this page, or paste one with Cmd/Ctrl+V. Up to 200 at a time.';
 const SAVE = 'Download them under the names they had. Several come as one ZIP.';
 const SAME = 'Not so that you could see it, not even side by side at 100%. A JPG always leaves something out, and the tool measures for each picture how far that may go.';

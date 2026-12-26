@@ -27,7 +27,7 @@ const FAQ = [
   { q: 'What does a gradient map do?', a: 'It maps the picture\u2019s light and dark to the colors of a palette, from its darkest to its lightest color.' },
   { q: 'Is my picture uploaded?', a: 'No. Every effect is drawn in your browser and your picture never leaves your device.' },
   { q: 'How large can the picture be?', a: 'Up to 40 MB. Exports keep the original size up to 6000 pixels on the longest side, or choose 2048 or 1080.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ImageEffectsPage() {

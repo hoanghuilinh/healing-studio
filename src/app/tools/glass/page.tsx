@@ -29,7 +29,7 @@ const FAQ = [
   { q: 'Which browsers support it?', a: 'All current ones. The export also has a solid surface for browsers without the filter, and for people who asked their device for less transparency.' },
   { q: 'Is frosted glass slow?', a: 'A few surfaces are fine. Many at once, very large blurs, or an animated blur can make phones stutter.' },
   { q: 'Is my picture uploaded?', a: 'No. It is only shown in your browser and is gone when you close the page.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function GlassPage() {

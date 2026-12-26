@@ -35,7 +35,7 @@ const footLink = 'whitespace-nowrap rounded-sm underline underline-offset-2 hove
 export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-border px-4 py-8 text-center text-sm text-muted-foreground">
-      Healing Studio is free and open source under the MIT license.{' '}
+      Healing Studio is free and open source under the <a className={footLink} href="/licenses.txt">MIT license</a>.{' '}
       <a className={footLink} href="https://github.com/hoanghuilinh/healing-studio">Source on GitHub</a>
       {' · '}
       <Link className={footLink} href="/whats-new">What&apos;s new</Link>

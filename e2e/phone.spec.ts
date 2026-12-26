@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { TOOLS } from '../src/data/tools';
+import { live } from './live';
 import { settled } from './settled';
 
 // Every tool; /gradients is a list of pages.
@@ -170,6 +171,31 @@ test('a message never covers the actions at the bottom, and its button is easy t
     await expect.poll(async () => { const b = (await toast.boundingBox())!; return b.y + b.height; }, `${width}`).toBeLessThanOrEqual(actions.y - 8);
     expect(Math.round((await toast.getByRole('button', { name: 'Open Saved' }).boundingBox())!.height), `${width}`).toBeGreaterThanOrEqual(36);
   }
+});
+
+test('a message that comes in while something is being pressed does not take that press', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto('/tools/transparent-background');
+  await live(page, '[data-stage]');
+  const download = page.getByRole('button', { name: 'Download', exact: true }).filter({ visible: true }), chip = page.getByRole('group', { name: 'See it on' }).getByRole('button', { name: 'Black' });
+  await expect(download).not.toHaveAttribute('aria-disabled', 'true');
+  await tabs(page).filter({ hasText: 'Color' }).click();
+  // Pressed first, let go once the message is in its place, however long this machine takes: the time in which it is coming is held.
+  await page.evaluate(() => new MutationObserver((_, me) => {
+    const li = document.querySelector('[data-sonner-toast]'); if (!li) return;
+    me.disconnect(); requestAnimationFrame(() => { for (const a of li.getAnimations()) if (a instanceof CSSTransition) a.finish(); else a.pause(); li.setAttribute('data-held', ''); });
+  }).observe(document.body, { childList: true, subtree: true }));
+  await chip.scrollIntoViewIfNeeded();
+  const b = (await chip.boundingBox())!, [x, y] = [b.x + b.width / 2, b.y + b.height / 2], message = page.locator('[data-sonner-toast]');
+  await page.mouse.move(x, y); await page.mouse.down();
+  await download.evaluate((button: HTMLElement) => button.click());
+  await expect(page.locator('[data-held]')).toContainText('Downloaded');
+  await page.mouse.up();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  // Once it stands there, it can be pressed and swiped away.
+  await message.evaluate((li) => { for (const a of li.getAnimations()) a.finish(); });
+  const to = (await message.boundingBox())!;
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[data-sonner-toast]'), [to.x + to.width / 2, to.y + to.height / 2])).toBe(true);
 });
 
 test('on a computer a message stands above what can be pressed at the lower edge of the picture', async ({ page }) => {

@@ -30,7 +30,7 @@ const FAQ = [
   { q: 'Are the buttons exactly my brand color?', a: 'Yes, when white text reads on it, or when it is so bright that black text does. For the colors between, buttons take a darker shade of it, so that their white text reads. The line under the field says which it is.' },
   { q: 'What is Yours?', a: 'Your last work in Color scales, Type scale, Shadows, Easing and the others, kept in this browser. It is there once you have made something in that tool. Nothing is sent anywhere.' },
   { q: 'Are my fonts in it?', a: 'Their names are, in --font-text and --font-heading. Load the fonts on your site the way you do now, with next/font or @font-face: the kit holds no font files.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function DesignKitPage() {

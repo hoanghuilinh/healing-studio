@@ -4,7 +4,7 @@ Thank you for looking under the hood. Ideas and bug reports are as welcome as co
 
 ## Set up
 
-Needs Node.js 20 or newer.
+Needs Node.js 22 or newer.
 
 ```bash
 npm ci

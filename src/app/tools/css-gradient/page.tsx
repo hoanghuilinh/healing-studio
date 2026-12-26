@@ -26,7 +26,7 @@ const FAQ = [
   { q: 'How do I put a gradient on text in CSS?', a: 'With background-clip: text and color: transparent. The code here adds what most snippets forget: on paper and in high contrast mode there are no backgrounds, and the words would be gone.' },
   { q: 'Can a border have a gradient and rounded corners?', a: 'Not with border-image, which ignores border-radius. This uses two backgrounds, one for the inside and one under the border, or a mask when what is behind should show through.' },
   { q: 'Does it work with Tailwind?', a: 'Yes, with version 4. Up to three colors come as classes such as bg-linear-90/oklch from-[#7c3aed] to-[#f59e0b]. For more colors, soft ends and borders you get a utility class of your own.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function CssGradientPage() {

@@ -46,6 +46,7 @@ export const LATEST: Release = {
     { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
     { tag: 'improved', text: 'Look at another tab while a video or a GIF is made: it goes on just as fast. A GIF used to need minutes that way, where seconds are enough.' },
     { tag: 'improved', text: 'Right-click a ring or a handle, and it stays where it is. On a Mac and on Linux it used to stick to the mouse from then on.' },
+    { tag: 'improved', text: 'Press a button just as a message such as “Downloaded” slides in, and the button gets the press. The message used to take it.' },
     { tag: 'improved', text: 'The kind of file you pick is there the next time you come: Tailwind stays Tailwind, and JPG stays JPG. App icon keeps the name of your app and the platforms you ticked.' },
     { tag: 'improved', text: 'Every tool works with the keyboard alone, and with a screen reader. What you drag also moves with the arrow keys and says where it is, and after Undo, Download or Remove the keyboard stays where you are.' },
     { tag: 'improved', text: 'Zoom in as far as 400%, or make the window small, and every tool stays whole: nothing covers the controls, and a color picker fits, down to its last button.' },

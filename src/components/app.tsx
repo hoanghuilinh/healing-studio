@@ -58,7 +58,7 @@ import { GalleryView, PaletteView, SavedList } from './views';
 import { CommandPalette, type Command } from './command-palette';
 import { GALLERY } from '@/data/gallery';
 
-const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const MOD = IS_MAC ? '⌘' : 'Ctrl+';
 const UNDO_KEY = `${MOD}Z`;
 const REDO_KEY = IS_MAC ? '⌘⇧Z' : 'Ctrl+Y';
