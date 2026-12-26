@@ -852,6 +852,10 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Tốc độ
 
+**Trên mạng rất yếu** (26/12), thử bằng Chromium với 400 kbit/s, độ trễ 400 ms và máy chậm bốn lần: chữ hiện sau 2,3 đến 2,9 giây, công cụ dùng được sau 7 đến 12 giây, không có gì nhảy chỗ. Bấm thử 2.700 lần ở 27 công cụ và 77 trang con: nút nào phải tải thêm mã cũng trả lời ngay. Hai chỗ im lặng đã sửa, đều bằng CSS nên không công cụ nào nặng thêm:
+- Công cụ còn đang tới thì chỉ có tên và ảnh của nó. Giờ sau 1,5 giây có thêm dòng "Opening…" (`#poster` trong `globals.css`).
+- Link trong site đổi trang tại chỗ nên trình duyệt không hiện vòng tải: 1 đến 3 giây không có dấu hiệu gì. Giờ sau 0,3 giây có một vạch mảnh chạy ở mép trên (`OnItsWay` trong `src/components/link.tsx`).
+
 **Đứng được trong ngày ra mắt với gói Vercel miễn phí** (25/12): gói này cho mỗi tháng 5.000 ảnh qua bộ xử lý ảnh (https://vercel.com/docs/image-optimization/limits-and-pricing), một triệu lượt yêu cầu và một triệu lần chạy hàm (https://vercel.com/docs/plans/hobby), tính chung mọi dự án của tài khoản. 374 ảnh của trang đi qua `next/image`, mỗi ảnh vài bề rộng và vài loại trình duyệt, nên một tháng đông khách là hết: sau đó ảnh mới trả lời 402 và **để trống**. Quá các mức còn lại thì Vercel có thể tạm dừng cả tài khoản.
 - Ảnh: mỗi ảnh có sẵn hai file, bản gốc và một bản nửa bề rộng `*.half.webp` (`npm run images` ghi cả hai), đi qua `Picture` (`src/components/picture.tsx`). Bản gốc ghi lại nhẹ nhất mà SSIMULACRA2 còn từ 82 (12,3 còn 9,5 MB), trừ 13 ảnh gradient mà Image palette và Image effects mở làm mẫu (bảng màu in trên trang tính từ đúng file đó); bản nửa từ 78, riêng gradient giữ chất lượng 85 vì màu tối và mềm lộ ô vuông mà điểm số không thấy. `images.unoptimized` đóng luôn địa chỉ `/_next/image`, để không ai xin ảnh bằng tài khoản của mình.
 - `sizes` ghi theo số đo thật: Chrome lấy file nhỏ nhất đủ số điểm của màn hình, nên nói rộng hơn thật vài điểm ảnh là nó lấy bản lớn. Ảnh 1600 chiếm hết bề ngang điện thoại thì ghi 55vw (`ACROSS`): bản 800 đã có hơn hai điểm cho mỗi điểm của bố cục.

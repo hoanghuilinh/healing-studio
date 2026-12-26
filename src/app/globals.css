@@ -179,6 +179,15 @@
    for as long as the message is on its way, presses go through it. (Sonner stops every animation for those who want less motion; nothing moves by this one.) */
 @keyframes arriving { from, to { pointer-events: none; } }
 [data-sonner-toaster] .cn-toast[data-sonner-toast]:not([data-swipe-out="true"]) { animation: arriving 0.4s !important; }
+/* Before a tool is there, its name and a picture of it stand on the page. On a weak network that takes seconds, and then it says that it is on its way.
+   One that comes at once never says it. */
+@keyframes awaited { from, to { visibility: hidden; } }
+#poster[aria-busy="true"] > div::after { content: "Opening…"; color: var(--muted-foreground); font-size: 0.875rem; animation: awaited 1.5s; }
+@media (scripting: none) { #poster > div::after { display: none; } }
+/* The same for a link to another page of the site (`Link`): seen from 0.3 seconds after the press on, ever slower and never at its end before the page is there. */
+@keyframes on-its-way { from { transform: scaleX(0); } }
+.on-its-way { position: fixed; z-index: 100; inset: 0 0 auto; height: 3px; background: var(--foreground); transform: scaleX(0.95); transform-origin: left; animation: on-its-way 12s 0.3s cubic-bezier(0.05, 0.75, 0.2, 1) backwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .on-its-way { animation: awaited 0.3s; } }
 /* On a phone a message is as wide as its words: across the screen it covers what is being set. */
 @media (max-width: 600px) {
   [data-sonner-toaster] .cn-toast[data-sonner-toast] { right: calc(var(--mobile-offset-left) * 2); width: fit-content; max-width: calc(100% - var(--mobile-offset-left) * 2); margin-inline: auto; padding: 0.625rem 1rem; }

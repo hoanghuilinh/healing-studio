@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { GALLERY } from '../src/data/gallery';
 import { pageErrors } from './errors';
+import { holdScripts } from './hold';
+import { live } from './live';
 
 // Code that comes only when it is needed, and does not come: the network is away, or the site was
 // updated while the page stayed open and its files are gone.
@@ -60,12 +62,43 @@ for (const styles of ['at once', 'late'] as const) {
   });
 }
 
+/** "Opening…", which stands below the picture of a tool that is not there yet. */
+const opening = (page: Page, what: 'content' | 'display' | 'visibility') => page.locator('#poster > div').evaluate((e, w) => getComputedStyle(e, '::after')[w], what);
+test('a tool that is long in coming says that it is on its way, one that comes at once does not', async ({ page }) => {
+  const go = await holdScripts(page);
+  await page.goto('/tools/loader', { waitUntil: 'commit' });
+  await page.locator('#poster img').waitFor();
+  expect(await opening(page, 'content')).toBe('"Opening…"');
+  expect(await opening(page, 'visibility')).toBe('hidden');
+  await expect.poll(() => opening(page, 'visibility')).toBe('visible');
+  go();
+  await expect(page.getByRole('banner').getByRole('button').first()).toBeVisible();
+  await expect(page.locator('#poster')).toHaveCount(0);
+});
+
+test('a link to a page that is long in coming says that it is on its way', async ({ page }) => {
+  let go = () => {};
+  const gate = new Promise<void>((resolve) => { go = resolve; }), line = page.locator('.on-its-way');
+  await page.goto('/privacy');
+  await live(page, 'header a[href="/"]');
+  await page.route('**/*', async (r) => { if (r.request().headers().rsc) await gate; await r.continue(); });
+  await page.locator('header a[href="/"]').first().click();
+  await expect(line).toHaveCount(1);
+  await expect.poll(async () => (await line.boundingBox())?.width).toBeGreaterThan(100);
+  expect((await line.boundingBox())!.y).toBe(0);
+  await expect(page).toHaveURL('/privacy');
+  go();
+  await expect(page).toHaveURL('/');
+  await expect(line).toHaveCount(0);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('a tool says that it needs it', async ({ page }) => {
     await page.goto('/tools/mockup');
     await expect(page.locator('noscript p').filter({ hasText: 'JavaScript, which is switched off' })).toBeVisible();
     await expect(page.locator('#not-started')).toBeHidden();
+    expect(await opening(page, 'display')).toBe('none');
   });
 });
 
