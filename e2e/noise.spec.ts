@@ -9,6 +9,9 @@ import { readPng } from '../src/tools/image-compressor/png-read';
 // Browser and Firefox with this setting: nothing but noise, until the person allows it. Safari in private windows, and Brave: a little.
 test.use({ launchOptions: { firefoxUserPrefs: { 'gfx.color_management.mode': 2, 'webgl.force-enabled': true, 'privacy.resistFingerprinting': true } } });
 
+// A script can still be on its way when a test is over. Nobody waits for it then.
+test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
+
 /** Firefox does it by itself here. In the others the first line of every script does, in workers too, until `allow` below. */
 async function changed(page: Page, how: 'noise' | 'nearly') {
   const lines = `(() => {

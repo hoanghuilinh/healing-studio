@@ -40,7 +40,7 @@ function Interface({ g, css }: { g: Ground; css: (level: number) => string }) {
       <div className="flex flex-col gap-2.5 rounded-xl p-4" style={{ ...card, boxShadow: css(1) }}>
         <span className="font-semibold">Weekly report</span>
         <span style={{ color: g.quiet }}>12 pages, ready to read</span>
-        <span className="flex gap-2 pt-1">
+        <span className="flex flex-wrap gap-2 pt-1">
           <span className="rounded-md px-3 py-1.5 font-medium" style={{ ...card, boxShadow: css(0) }}>Open</span>
           <span className="rounded-md px-3 py-1.5 font-medium" style={{ ...card, boxShadow: css(0) }}>Share</span>
         </span>
@@ -148,9 +148,9 @@ export function ShadowTool() {
                 <section key={g.id} aria-label={`${g.title} mode`} className="flex flex-1 flex-col gap-2 rounded-xl p-4 lg:p-6" style={{ background: g.page, color: g.text }}>
                   <p className="text-xs" style={{ color: g.quiet }}>{g.title}</p>
                   {view === 'ui' ? <Interface g={g} css={(i) => shadowCss(set, i, g.dark)} /> : (
-                    <div className="grid flex-1 grid-cols-5 items-center gap-3 sm:gap-6 lg:gap-8">
+                    <div className="grid flex-1 grid-cols-5 items-center gap-3 sm:gap-6 side:gap-3 lg:gap-8">
                       {LEVELS.map((l, i) => (
-                        <button key={l.id} className={`flex aspect-square max-h-36 w-full items-end justify-center rounded-xl pb-2 text-sm font-medium sm:pb-3 ${focusRing}`} style={{ background: g.card, boxShadow: shadowCss(set, i, g.dark) }}
+                        <button key={l.id} className={`flex aspect-square max-h-36 w-full items-end justify-center rounded-xl pb-2 text-sm font-medium sm:pb-3 side:pb-2 ${focusRing}`} style={{ background: g.card, boxShadow: shadowCss(set, i, g.dark) }}
                           title={`Copy shadow ${l.id}`} onClick={() => copyText(`box-shadow: ${shadowCss(set, i, g.dark)};`, `Shadow ${l.id}, ${g.title.toLowerCase()}, copied`)}>
                           <span className="sr-only">Copy the {g.title.toLowerCase()} shadow </span>{l.id}
                         </button>

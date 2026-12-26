@@ -44,6 +44,7 @@ export const LATEST: Release = {
     { tag: 'improved', text: 'Undo takes back one press at a time, however quickly you press: Shuffle three times, and Undo shows the second again. In every tool.' },
     { tag: 'improved', text: 'The kind of file you pick is there the next time you come: Tailwind stays Tailwind, and JPG stays JPG. App icon keeps the name of your app and the platforms you ticked.' },
     { tag: 'improved', text: 'Every tool works with the keyboard alone, and with a screen reader. What you drag also moves with the arrow keys and says where it is, and after Undo, Download or Remove the keyboard stays where you are.' },
+    { tag: 'improved', text: 'Zoom in as far as 400%, or make the window small, and every tool stays whole: nothing covers the controls, and a color picker fits, down to its last button.' },
     { tag: 'improved', about: 'site', text: 'Every piece of code on the pages has a button that copies it, and is whole: paste it, and it works.' },
     { tag: 'improved', about: 'site', text: 'Let your browser translate a tool, and it goes on working: whatever you change is translated too, while codes and values stay as they are. Arabic, Hebrew and Persian read from the right.' },
     { tag: 'improved', text: 'Keyboard shortcuts work whatever language your keyboard is set to. Numbers, colors and phone numbers are understood in your own digits too: １６, ١٦ or १६.' },

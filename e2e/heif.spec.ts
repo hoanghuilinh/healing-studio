@@ -211,12 +211,13 @@ test('the frames of other devices: two planes, more bits, more color, or only to
   test.skip(browserName !== 'chromium', 'Only Chromium can put frames of each of these shapes together');
   const files: Record<string, Buffer> = {};
   for (const as of ['', 'NV12', 'I420P10', 'I422', 'I444', 'drawn']) {
-    await page.unrouteAll();
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
     if (as) await page.route(/turbopack-worker/, async (r) => { const answer = await r.fetch(); await r.fulfill({ response: answer, body: `(${anotherDevice})(${JSON.stringify(as)});\n${await answer.text()}` }); });
     await open(page, { as: 'png', how: 'exact' });
     await bring(page, [heic('av01', `${as || 'own'}.heic`)]);
     files[as] = (await save(page)).data;
   }
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
   for (const as of ['NV12', 'I420P10']) expect(await between(page, files[''], files[as]), as).toMatchObject({ same: true, worst: 0 });
   // Here each number of color was only written down twice or four times: at the edges it lies a bit differently.
   for (const as of ['I422', 'I444', 'drawn']) { const { same, mean } = await between(page, files[''], files[as]); expect([same, mean < 0.6], `${as} ${mean}`).toEqual([true, true]); }
@@ -232,6 +233,7 @@ test('a browser that mixes up the rows of a photo: it says that it cannot, and h
     await open(page);
     await bring(page, [heic('av01')]);
     if (as === 'torn') await expect(says(page)).toHaveText(no); else { await expect(says(page)).not.toHaveText(no); expect(starts((await save(page)).data)).toBe('jpg'); }
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
     await page.context().close();
   }
 });

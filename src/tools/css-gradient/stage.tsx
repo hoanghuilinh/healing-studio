@@ -59,9 +59,9 @@ function Ring({ g, onChange }: { g: Gradient; onChange: (patch: Partial<Gradient
 const PLACE = { x: ['justify-items-start text-left', 'justify-items-center text-center', 'justify-items-end text-right'], y: ['content-start', 'content-center', 'content-end'] };
 function Banner({ words, colour, x = 0, y = 2 }: { words: string; colour: string; x?: number; y?: number }) {
   return (
-    <div className={`pointer-events-none absolute inset-0 grid gap-1 p-5 lg:gap-2 lg:p-8 ${PLACE.x[x]} ${PLACE.y[y]}`} style={{ color: colour }}>
+    <div className={`pointer-events-none absolute inset-0 grid gap-1 p-5 lg:gap-2 lg:p-8 [@container_(max-height:5.5rem)]:py-3 [@container_(max-height:3.5rem)]:content-center [@container_(max-height:3.5rem)]:py-0 ${PLACE.x[x]} ${PLACE.y[y]}`} style={{ color: colour }}>
       <p dir="auto" className="max-w-full text-2xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-3xl lg:text-4xl">{words}</p>
-      <p className="text-xs sm:text-sm">And a line of small words.</p>
+      <p className="text-xs sm:text-sm [@container_(max-height:5.5rem)]:hidden">And a line of small words.</p>
     </div>
   );
 }
@@ -72,7 +72,7 @@ function Picture({ set, g, photo, onChange }: { set: Settings; g: Gradient; phot
   const over = set.use === 'overlay', at = over ? standing(g) : null;
   return (
     <div className="relative min-h-0 flex-1">
-      <div className="absolute inset-0 overflow-hidden rounded-2xl shadow-[0_0_0_1px_var(--border)]" style={{ background: over ? undefined : CHECKER }}>
+      <div className="absolute inset-0 overflow-hidden rounded-2xl [container-type:size] shadow-[0_0_0_1px_var(--border)]" style={{ background: over ? undefined : CHECKER }}>
         {over && <img src={photo} alt="" className="absolute inset-0 size-full object-cover" />}
         <div role="img" aria-label={`${describe(g)}${over ? ' over a photo' : ''}`} data-gradient className="absolute inset-0" style={{ backgroundImage: imagesOf(g).now }} />
         {set.words && <Banner words={set.words} colour={at ? WORDS.white : bestWords(g).colour} x={at?.x} y={at?.y} />}

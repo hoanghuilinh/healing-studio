@@ -44,7 +44,7 @@ export function PairCanvas({ set, onPart, onDone, onSwap }: PairProps & { onSwap
       </p>
       {/* As much of a page as there is room for. */}
       <div role="img" aria-label={`Text, a button and an icon in ${ink} on ${paper}`} className={`flex min-h-0 flex-1 flex-col justify-center-safe overflow-hidden rounded-xl [container-type:size] ${EDGE}`} style={{ background: paper, color: ink }}>
-        <div aria-hidden="true" className="flex flex-col gap-2 px-5 py-3 sm:gap-4 lg:px-10">
+        <div aria-hidden="true" className="flex flex-col gap-2 px-5 py-3 sm:gap-4 lg:px-10 [@container_(max-height:3.5rem)]:py-0">
           <Drawn say="Can everyone read this?" className="text-2xl leading-tight font-semibold tracking-tight lg:text-4xl" />
           <Drawn say="Most text has about this size. Look at it on a phone outside, or with the screen turned down, where weak colors give up first." className="max-w-prose text-sm leading-relaxed lg:text-base [@container_(max-height:8.5rem)]:hidden" />
           <Drawn say="Small print, such as a caption or a price note, is the hardest of all." className="text-xs [@container_(max-height:16rem)]:hidden" />

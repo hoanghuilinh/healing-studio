@@ -34,7 +34,7 @@ function Sample({ set, dark, paused }: { set: ShimmerSettings; dark: boolean; pa
   };
   const shape = (className: string) => <span className={`block ${className}`} style={light} />;
   return (
-    <section aria-label={dark ? 'Dark mode' : 'Light mode'} data-mode={mode} className="flex min-h-56 min-w-0 flex-col items-center justify-center rounded-xl border border-border p-5" style={{ background: PAGE[mode] }}>
+    <section aria-label={dark ? 'Dark mode' : 'Light mode'} data-mode={mode} className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-border p-5" style={{ background: PAGE[mode] }}>
       {set.kind === 'skeleton' ? (
         <div role="img" aria-label="A card while it loads" className="flex w-full max-w-md flex-col gap-4">
           <div className="flex items-center gap-3">{shape('size-11 shrink-0 rounded-full')}<div className="flex flex-1 flex-col gap-2">{shape('h-3.5 w-2/5 rounded')}{shape('h-3 w-1/4 rounded')}</div></div>

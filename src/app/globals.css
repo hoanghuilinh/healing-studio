@@ -6,7 +6,12 @@
 /* A phone held on its side: wide, but too low for a picture above its controls. The limits are in
    rem, as every breakpoint and text size here: with a larger text size set in the browser, a window
    gets low sooner. */
-@custom-variant side (@media (min-width: 560px) and (max-width: 63.998rem) and (max-height: 31.25rem));
+@custom-variant side (@media (min-width: 35rem) and (max-width: 63.998rem) and (min-height: 17rem) and (max-height: 31.25rem));
+/* Too small for that too: a page that somebody zoomed to 300 or 400% to see it better, or a quarter of the screen of a
+   phone. Nothing stays in its place there: the picture, the tabs and the actions together left no room for the controls.
+   Without a mouse only in a really low window: in some apps the keyboard of a phone makes the page lower,
+   and the picture stays in view while one types. */
+@custom-variant tiny (@media (max-width: 63.998rem) and ((max-height: 16.998rem) or ((max-width: 34.998rem) and ((max-height: 18.75rem) or ((max-height: 26.25rem) and (hover: hover))))));
 
 @theme inline {
   --color-background: var(--background);
@@ -138,6 +143,10 @@
     scrollbar-width: thin;
   }
 }
+@layer components {
+  /* What opens out of a button is never higher than the window: zoomed in, a color picker was. */
+  [data-slot="popover-content"] { max-height: calc(100svh - 10px); overflow-y: auto; }
+}
 @keyframes drift {
   to { transform: rotate(12deg) scale(1.08) translate(2%, -2%); }
 }
@@ -148,16 +157,34 @@
 :root { --toast-bottom: 1.5rem; }
 /* On a large screen above what can be pressed at the lower edge of the picture, where there is something. */
 @media (min-width: 64rem) { :root:has([data-low]) { --toast-bottom: 6.5rem; } }
+.tool-panel label { scroll-margin-block: 0.5rem; }
 @media (max-width: 63.998rem) {
   :root { --toast-bottom: 4.5rem; } /* above the actions */
-  .tool-panel :is(a, button, input, textarea, select, [tabindex]) { scroll-margin-block: calc(46svh + 4.5rem) 5rem; }
+  .tool-panel :is(a, button, input, textarea, select, summary, label, [tabindex]) { scroll-margin-block: calc(46svh + 4.5rem) 5rem; }
+  .tool ~ :is(section, footer) :is(a, button, summary) { scroll-margin-bottom: 5rem; } /* the words below the tool */
+}
+/* Very large letters on a small screen: the way around the gradient tool is swiped. */
+@media (max-width: 16rem) {
+  header nav { overflow-x: auto; scrollbar-width: none; }
+  header nav > * { padding-inline: 0.5rem; }
 }
 /* On a phone a message is as wide as its words: across the screen it covers what is being set. */
 @media (max-width: 600px) {
   [data-sonner-toaster] .cn-toast[data-sonner-toast] { right: calc(var(--mobile-offset-left) * 2); width: fit-content; max-width: calc(100% - var(--mobile-offset-left) * 2); margin-inline: auto; padding: 0.625rem 1rem; }
 }
-@media (min-width: 560px) and (max-width: 63.998rem) and (max-height: 31.25rem) {
-  .tool-panel :is(a, button, input, textarea, select, [tabindex]) { scroll-margin-block: 4.5rem 5rem; }
+@variant side {
+  .tool-panel :is(a, button, input, textarea, select, summary, label, [tabindex]) { scroll-margin-block: 4.5rem 5rem; }
+  /* Choices above the picture stay in one line, to swipe: the picture needs the height. */
+  .tool main > section:first-child > .flex-wrap[role="group"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -0.25rem; padding: 0.25rem; }
+  .tool main > section:first-child > .flex-wrap[role="group"] > * { flex: none; }
+}
+@variant tiny {
+  :root { --toast-bottom: 1rem; }
+  .tool-panel :is(a, button, input, textarea, select, summary, label, [tabindex]) { scroll-margin-block: 1rem; }
+  /* What opens out of a button has no room beside it: it lies at the foot of the window and scrolls by itself.
+     The strip left above it is there to press on, to close it. */
+  :has(> [data-slot="popover-content"]) { position: fixed !important; inset: auto 0.125rem 0.5rem !important; display: flex; justify-content: center; transform: none !important; }
+  [data-slot="popover-content"] { max-width: 100%; max-height: calc(100svh - 2.5rem); overflow-y: auto; }
 }
 
 /* ---------- Studio canvas: rings and ramp handles sit on user colours ---------- */
@@ -173,9 +200,9 @@
 }
 .stage-ring.is-center { background: rgb(255 255 255 / 0.25); backdrop-filter: blur(2px); }
 .stage-ring.is-center::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
-.stage-ring:hover, .stage-ring:focus-visible { transform: scale(1.12); }
+.stage-ring:hover, .stage-ring:focus-visible { transform: scale(1.12); z-index: 1; } /* above those close to it */
 .stage-ring:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.stage-ring.is-drag { cursor: grabbing; transform: scale(1.2); }
+.stage-ring.is-drag { cursor: grabbing; transform: scale(1.2); z-index: 1; }
 .stage-ring-label {
   position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
   white-space: nowrap; pointer-events: none;
@@ -198,6 +225,7 @@
 /* A finger is wider than it: 30 by 42px answer. No wider, or it would cover a colour beside it. */
 .ramp-handle::after { content: ''; position: absolute; inset: -13px -7px; }
 .ramp-handle:hover, .ramp-handle.is-drag { transform: scale(1.15); }
+.ramp-handle:focus-visible, .ramp-handle.is-drag { z-index: 1; } /* above one at the same place */
 .band-handle {
   position: absolute; top: 0; bottom: 0; width: 14px; margin-left: -7px; padding: 0; border: 0; background: transparent;
   cursor: ew-resize; touch-action: none;

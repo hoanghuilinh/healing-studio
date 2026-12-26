@@ -228,11 +228,11 @@ export function ImageCompressorTool() {
       </Compare>}
     </>
   ) : (
-    <div className="relative grid min-h-0 flex-1 place-items-center rounded-2xl border-2 border-dashed border-border p-4 text-center">
+    <div className="relative grid min-h-0 flex-1 place-items-center rounded-2xl border-2 border-dashed border-border p-4 text-center [container-type:size]">
       <button className={`absolute inset-0 rounded-2xl hover:bg-muted/50 ${focusRing}`} onClick={choose} tabIndex={-1} aria-hidden="true" />
       <div className="pointer-events-none relative flex flex-col items-center gap-3 *:pointer-events-auto">
         <button className={btnPrimary} onClick={choose}><Icon name="image" />Choose pictures</button>
-        <p className="max-w-prose text-sm text-balance text-muted-foreground"><span className="pointer-coarse:hidden">Or drop them anywhere, or paste with Cmd/Ctrl+V. </span>JPG, PNG, HEIC, WebP, AVIF, GIF and SVG. They never leave your device.</p>
+        <p className="max-w-prose text-sm text-balance text-muted-foreground [@container_(max-height:10rem)]:hidden"><span className="pointer-coarse:hidden">Or drop them anywhere, or paste with Cmd/Ctrl+V. </span>JPG, PNG, HEIC, WebP, AVIF, GIF and SVG. They never leave your device.</p>
         <button className={btn} onClick={trySample} {...off(saving.busy)}>{saving.busy ? 'One moment…' : 'Try it with a sample'}</button>
       </div>
     </div>

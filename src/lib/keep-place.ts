@@ -4,6 +4,13 @@
  * Those who press with a mouse or a finger notice nothing of it.
  */
 const CONTROLS = 'a[href], button, input, select, textarea, [tabindex]';
+/**
+ * Below 1024px, or zoomed in, the picture and the actions of a tool lie over its panels, and the actions over the words below
+ * it. Browsers leave a control where it is when some of it shows: Firefox always, all of them in a row that scrolls sideways.
+ * One reached with the keyboard comes into full view, up to its scroll margin (globals.css), and a box to tick with its words.
+ * Not what opens over the page.
+ */
+const COVERED = ':is(.tool main, .tool ~ :is(section, footer)) :is(a, button, summary, [type=checkbox]):focus-visible';
 const usable = (e: HTMLElement) => e.tabIndex >= 0 && !e.matches(':disabled, [aria-hidden=true]') && !e.closest('[inert]') && e.getClientRects().length > 0;
 const within = (n: Node | null) => (n instanceof Element ? [n, ...n.querySelectorAll(CONTROLS)].filter((e): e is HTMLElement => e instanceof HTMLElement && e.matches(CONTROLS)) : []);
 const same = (a: Element, b: Element) => a.tagName === b.tagName && a.textContent === b.textContent && a.getAttribute('aria-label') === b.getAttribute('aria-label');
@@ -33,7 +40,7 @@ export function keepPlace() {
   const see = new MutationObserver((records) => {
     if (keys && on && !on.isConnected && document.activeElement === document.body) nextTo(on, records)?.focus();
   });
-  document.addEventListener('focusin', (e) => { on = e.target as HTMLElement; }, true);
+  document.addEventListener('focusin', (e) => { on = e.target as HTMLElement; if (on.matches(COVERED)) (on.closest('label') ?? on).scrollIntoView({ block: 'nearest' }); }, true);
   document.addEventListener('pointerdown', () => { keys = false; }, true);
   document.addEventListener('keydown', () => {
     keys = true;

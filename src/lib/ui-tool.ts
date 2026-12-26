@@ -23,15 +23,16 @@ export const samplePair = `grid min-h-0 flex-1 gap-3 overflow-auto rounded-xl ma
  * The tool layout below 1024px, shared by ToolLayout and the gradient tool. A phone held upright:
  * the picture sticks to the top, the tabs under it, then the open panel. A phone on its side
  * (`side`, defined in globals.css): the picture on the left, the tabs and the panel on the right.
+ * Zoomed in to 300 or 400% (`tiny`): one under the other, and nothing sticks.
  *
  * Narrow, `max-[20rem]`: a small phone, or any phone with a large text size set in the browser
  * (24px instead of 16 makes a 375px screen 15.6rem wide).
  */
 export const layout = {
-  main: 'flex flex-1 flex-col pb-20 side:grid side:grid-cols-2 side:grid-rows-[auto_1fr] lg:grid lg:min-h-0 lg:grid-cols-[16.5rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)] lg:pb-0',
-  canvas: 'z-20 flex flex-col gap-3 bg-background p-3 max-lg:overflow-x-clip max-lg:sticky max-lg:top-0 max-lg:h-[46svh] side:col-start-1 side:row-span-2 side:h-[calc(100svh-7.25rem)] side:gap-2 lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4',
-  actions: 'fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 overflow-x-auto border-t border-border bg-card/95 px-3 py-2.5 backdrop-blur [scrollbar-width:none] max-[22.5rem]:gap-1.5 max-[20.5rem]:gap-1 max-[20.5rem]:px-2 lg:hidden',
-  tabs: 'sticky top-[46svh] z-20 flex gap-1 overflow-x-auto border-y border-border bg-background px-3 py-2.5 [scrollbar-width:none] side:top-0 side:col-start-2 side:row-start-1 side:border-l side:border-t-0 lg:hidden',
+  main: 'flex flex-1 flex-col pb-20 tiny:pb-0 side:grid side:grid-cols-2 side:grid-rows-[auto_1fr] lg:grid lg:min-h-0 lg:grid-cols-[16.5rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)] lg:pb-0',
+  canvas: 'z-20 flex flex-col gap-3 bg-background p-3 max-lg:overflow-x-clip max-lg:sticky max-lg:top-0 max-lg:h-[46svh] tiny:static tiny:h-64 side:col-start-1 side:row-span-2 side:h-[calc(100svh-7.25rem)] max-lg:[@media(max-height:31.25rem)]:gap-2 lg:col-start-2 lg:row-start-1 lg:px-5 lg:py-4',
+  actions: 'fixed inset-x-0 bottom-0 tiny:static z-30 flex items-center gap-2 overflow-x-auto border-t border-border bg-card/95 px-3 py-2.5 backdrop-blur [scrollbar-width:none] max-[22.5rem]:gap-1.5 max-[20.5rem]:gap-1 max-[20.5rem]:px-2 lg:hidden',
+  tabs: 'sticky top-[46svh] tiny:static z-20 flex gap-1 overflow-x-auto border-y border-border bg-background px-3 py-2.5 [scrollbar-width:none] side:top-0 side:col-start-2 side:row-start-1 side:border-l side:border-t-0 lg:hidden',
   left: 'tool-panel bg-card p-4 side:col-start-2 side:row-start-2 side:border-l side:border-border lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-border',
   right: 'tool-panel bg-card side:col-start-2 side:row-start-2 side:border-l side:border-border lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l lg:border-border',
 };

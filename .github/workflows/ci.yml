@@ -22,7 +22,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
 
-  # Side by side. Chromium and Firefox take about twice as long as WebKit, so they are halved.
+  # Side by side, each browser in two halves. WebKit in one piece took 15 to 25 minutes, depending on the
+  # machine, and once ran into the limit below with three tests to go.
   browsers:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -32,7 +33,8 @@ jobs:
         include:
           - { name: chromium-1, browser: chromium, shard: 1/2 }
           - { name: chromium-2, browser: chromium, shard: 2/2 }
-          - { name: webkit, browser: webkit, shard: 1/1 }
+          - { name: webkit-1, browser: webkit, shard: 1/2 }
+          - { name: webkit-2, browser: webkit, shard: 2/2 }
           - { name: firefox-1, browser: firefox, shard: 1/2 }
           - { name: firefox-2, browser: firefox, shard: 2/2 }
     name: e2e ${{ matrix.name }}

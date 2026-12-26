@@ -27,7 +27,7 @@ interface Props { g: Gradient; onStops: (stops: Stop[]) => void; onEdit: (e: Edi
  * the colour would hide the gradient, which is what one looks at then: there it opens under the bar.
  */
 export function placed(e: Editing | null): Editing | null {
-  const stacked = !matchMedia('(min-width: 64rem)').matches && !matchMedia('(min-width: 560px) and (max-height: 31.25rem)').matches;
+  const stacked = !matchMedia('(min-width: 64rem)').matches && !matchMedia('(min-width: 35rem) and (max-height: 31.25rem)').matches;
   const bar = stacked && document.querySelector<HTMLElement>('[data-bar]');
   return e && bar ? { ...e, anchor: bar, side: 'bottom' } : e;
 }
@@ -65,7 +65,7 @@ export function ColourBar({ g, onStops, onEdit }: Props) {
       {g.stops.map((s, i) => (
         <button
           key={i} type="button" data-stop={i} aria-haspopup="dialog" {...movable(said(s), `${s.at}%`, s.at)}
-          className={`ramp-handle ${drag === i ? 'is-drag z-1' : ''}`} style={{ left: `${s.at}%`, background: paint(s) }}
+          className={`ramp-handle ${drag === i ? 'is-drag' : ''}`} style={{ left: `${s.at}%`, background: paint(s) }}
           onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); movedRef.current = false; setDrag(i); }}
           onPointerMove={(e) => { if (drag === i) follow(e); }}
           onPointerUp={() => setDrag(null)}

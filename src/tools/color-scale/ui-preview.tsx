@@ -47,7 +47,7 @@ function Sample({ r, badges, title }: { r: Roles; badges: { name: string; back: 
       </div>
       <div className="flex flex-col gap-2.5 rounded-lg border p-3" style={card}>
         <span className="font-semibold">Invite a teammate</span>
-        <span className="flex h-9 items-center rounded-md border-2 px-2.5" style={{ borderColor: r.solid, color: r.quiet }}>name@example.com</span>
+        <span className="flex h-9 items-center rounded-md border-2 px-2.5" style={{ borderColor: r.solid, color: r.quiet }}><span className="truncate">name@example.com</span></span>
         <span className="flex items-center gap-2">
           <span className="grid size-4 place-items-center rounded-sm [&_svg]:size-3" style={{ background: r.solid, color: r.onSolid }}><Icon name="check" /></span>
           Can edit

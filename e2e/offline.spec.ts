@@ -6,6 +6,9 @@ import { pageErrors } from './errors';
 // Code that comes only when it is needed, and does not come: the network is away, or the site was
 // updated while the page stayed open and its files are gone.
 
+// A script can still be on its way when a test is over. Nobody waits for it then.
+test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
+
 /** Makes every script asked for from now on fail, until it is called with false. */
 async function cut(page: Page) {
   let away = false;
