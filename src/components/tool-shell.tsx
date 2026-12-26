@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState, type ReactNode, type Ref } from 'react';
-import { wholeInView } from '@/lib/fields';
 import { off } from '@/lib/off';
 import { focusRing, iconBtn } from '@/lib/ui';
 import { layout } from '@/lib/ui-tool';
@@ -57,7 +56,7 @@ export function ChoosePicture({ w, h, what, at = 0.5, wordsRef, onChoose }: { w:
     <button className={`group absolute inset-0 m-auto w-full cursor-pointer rounded-lg ${focusRing}`} style={{ aspectRatio: `${w} / ${h}`, maxWidth: w, maxHeight: `min(100%, ${h}px)` }} onClick={onChoose}>
       <span ref={wordsRef} style={{ top: `${at * 100}%` }}
         className="absolute left-1/2 flex w-max max-w-[calc(100%-1.5rem)] -translate-1/2 items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground shadow-lg ring-1 ring-black/10 group-hover:bg-muted">
-        <Icon name="image" /><span>Choose<span className="pointer-coarse:hidden">, drop or paste</span> {what}</span>
+        <Icon name="image" /><span>Choose<span className="pointer-coarse:hidden [@media(max-height:31.25rem)]:hidden">, drop or paste</span> {what}</span>
       </span>
     </button>
   );
@@ -101,7 +100,7 @@ export function ToolLayout({ canvas, left, right, actions, start = left.id }: { 
   const mainRef = useRef<HTMLElement>(null);
   usePanelPlaces(tab, mainRef);
   return (
-    <main ref={mainRef} className={layout.main} onFocus={wholeInView}>
+    <main ref={mainRef} className={layout.main}>
       <section aria-labelledby="canvas-name" className={layout.canvas}>
         {canvas}
       </section>
@@ -113,7 +112,7 @@ export function ToolLayout({ canvas, left, right, actions, start = left.id }: { 
           <button
             key={p.id}
             id={`tab-${p.id}`}
-            className={`h-9 flex-auto rounded-full font-medium ${panels.length > 4 ? 'px-1.5 text-[0.8125rem]' : 'px-2 text-sm'} ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
+            className={`h-9 flex-auto rounded-full font-medium whitespace-nowrap ${panels.length > 4 ? 'px-1.5 text-[0.8125rem]' : 'px-2 text-sm'} ${tab === p.id ? 'bg-foreground text-background' : 'bg-muted text-foreground'} ${focusRing}`}
             onClick={(e) => { setTab(p.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
             aria-pressed={tab === p.id}
           >

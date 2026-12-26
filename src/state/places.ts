@@ -28,7 +28,8 @@ function useTurns<T>(id: string, read: () => T, open: (left?: T) => void) {
 export function usePanelPlaces(panel: string, mainRef: RefObject<HTMLElement | null>) {
   useTurns(panel, () => window.scrollY, (left = 0) => {
     const main = mainRef.current;
-    if (!main || !panel || matchMedia('(min-width: 1024px)').matches) return;
+    // Nothing stays above the panels on a large screen, nor zoomed in to 300 or 400% (`tiny` in globals.css).
+    if (!main || !panel || getComputedStyle(main.firstElementChild!).position !== 'sticky') return;
     const box = main.getBoundingClientRect(), start = box.top + window.scrollY;
     // Nothing is under the tabs yet, and nothing was.
     if (window.scrollY <= start && left <= start) return;

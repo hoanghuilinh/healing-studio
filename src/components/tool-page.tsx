@@ -32,7 +32,7 @@ export function ToolPage({ slug, name, description, poster = `/tools/${slug}.web
   return (
     <>
       {/* The tool renders in the browser only; keep the space so the text below never jumps. */}
-      <div className="min-h-svh">{children}</div>
+      <div className="tool min-h-svh">{children}</div>
       <section aria-labelledby="about" className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6">
         <h2 id="about" className="text-2xl font-semibold tracking-tight">{about.title}</h2>
         <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">{about.text}</p>
@@ -60,7 +60,7 @@ export function ToolPage({ slug, name, description, poster = `/tools/${slug}.web
       </section>
       <SiteFooter />
       {/* On phones the tool's action bar stays fixed at the bottom: keep the footer clear of it. */}
-      <div aria-hidden="true" className="h-20 lg:hidden" />
+      <div aria-hidden="true" className="h-20 lg:hidden tiny:hidden" />
       <Facts of={[
         appFacts({ name, path, description, image: `/og/${slug}-tool.jpg` }),
         wayFacts([{ name: tool.name, path }]),

@@ -590,6 +590,14 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Lỗi đã gặp và cách làm rút ra
 
+**Phóng to 300 đến 400%, cửa sổ thấp, và thứ nằm dưới thanh dính** (26/12), trước khi publish. Phóng to trong trình duyệt làm cửa sổ nhỏ đi: laptop Windows (1280x585) ở 200% còn 640x292, ở 300% còn 427x195. WCAG 1.4.10 đòi dùng được ở 320x256.
+- *Bị che gần hết:* ảnh, hàng tab và thanh hành động đều dính, nên ở 320x256 mỗi công cụ có 8 đến 46 nút nằm dưới chúng. Variant `tiny` (`globals.css`): cửa sổ nhỏ cả hai chiều thì không gì dính nữa. Không có chuột thì chỉ khi thật thấp (dưới 300px): bàn phím điện thoại trong vài app làm trang thấp đi, và lúc gõ vẫn cần thấy ảnh.
+- *Bảng chọn màu cao hơn cửa sổ:* phần dưới không bấm tới được, ở 200% cũng đã cụt 15px. Giờ mọi popover không cao hơn cửa sổ; ở `tiny` nó nằm sát đáy và tự cuộn, chỉ bằng CSS.
+- *Câu hỏi và link dưới công cụ* đi bằng Tab thì nằm sau thanh hành động, từ 150% trở lên và ở cả ba trình duyệt. `keepPlace` (`src/lib/keep-place.ts`) cuộn thứ vừa tới cho hiện hết, chừa `scroll-margin` trong `globals.css`; một ô đánh dấu thì hiện cùng lời của nó, một nút trong hàng vuốt ngang thì không nằm dưới nút bên cạnh. Hàm `wholeInView` cũ đã gộp vào đây.
+- *Cỡ chữ lớn đặt trong trình duyệt* làm mọi thứ chật sớm hơn, nên các mốc tính bằng rem, cả bề rộng.
+- *Quy tắc chung bắt nhầm:* "mọi `role=group` trong khung vẽ nằm một dòng" cắt luôn hai núm ở đầu dải màu của CSS gradient. Chỉ thấy khi so ảnh với bản cũ ở 844x340.
+- Test `e2e/a11y-zoom.spec.ts` đặt bàn phím lên từng nút của mọi công cụ ở năm cỡ cửa sổ và hỏi có thấy nó không. Thử ở đây là đặt cỡ cửa sổ, chưa phải Ctrl + trong trình duyệt thật.
+
 **Bàn phím của mọi nước, và trang dịch sang tiếng viết từ phải** (26/12), trước khi publish. Bấm phím thật trong trình duyệt có cửa sổ (`setxkbmap`, `xdotool`), và dịch trang bằng script thật của Google.
 - *Phím tắt chết:* với bàn phím Nga, Ukraina, Hy Lạp, Ả Rập, Do Thái hay Thái thì Ctrl+Z tới trang là "я", "ζ", "ئ", "ז", nên Undo, Redo, Ctrl+C, Ctrl+K không chạy ở công cụ nào. `letterOf` (`src/lib/typed.ts`) đọc `keyCode`, và `code` khi Firefox không cho `keyCode` (máy chỉ có một bàn phím không phải Latin). Đừng đọc `code` trước: trên bàn phím Đức phím Z nằm ở chỗ của Y.
 - *Mất chữ số không một lời:* số điện thoại gõ bằng chữ số Ả Rập, Ba Tư, Hindi hay chữ số rộng của Nhật thì mã QR danh bạ, gọi, SMS chỉ còn dấu cộng. Số và màu trong mọi ô cũng vậy ("１６．５", "＃ＦＦ００００"). `inLatin` đổi cả 77 bộ chữ số của Unicode. Tên Wi-Fi, mật khẩu và đoạn chữ thì để nguyên.
@@ -720,7 +728,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Chạy cả bộ test trên Firefox** (23/12): trước đó Firefox chỉ chạy hai file. 410 test xanh ngay, 25 đỏ; phần lớn là test viết cho Chromium, còn lại là lỗi thật, đã sửa cùng hai lỗi trên:
 - *SVG copy từ trang web* có thuộc tính của khung giao diện (`@click`, `:class`), thiếu namespace hay thẻ đóng thì Firefox và Safari không mở. `readSvg` (`upload.ts`) đọc lại nó như một trang HTML, bỏ những thứ chỉ trang web hiểu, rồi viết ra SVG đúng.
 - *Hộp thoại ở trang `modal-animation`*: lúc đóng, Safari bỏ vị trí của `dialog` trước khi hiệu ứng xong nên hộp nhảy chỗ. CSS cho sẵn giờ ghi rõ `position: fixed; inset: 0; margin: auto`. Firefox (tới bản 162) và WebKit mới (26.6) đóng ngay, không hiệu ứng; WebKit 2.52 thì có: trang nói đúng như vậy.
-- *Phím Tab tới một nút bị che một phần*: Firefox để nguyên chỗ đó. `wholeInView` (`fields.ts`) cuộn cho nó hiện cả.
+- *Phím Tab tới một nút bị che một phần*: Firefox để nguyên chỗ đó. `keepPlace` (`keep-place.ts`) cuộn cho nó hiện cả.
 
 **Hình đứng im khi mã vẽ của nền không tải được** (23/12): chọn Melt lúc mạng yếu thì có lời báo, nhưng từ đó Mockup không vẽ gì nữa: nó chờ nền xong mới vẽ, mà nền không bao giờ xong. `drawPreview` giờ báo `null` khi thất bại, và `useStill` (`src/state/still.ts`, dùng ở Mockup, Screenshot, App icon) phân biệt "đang vẽ" (`undefined`: giữ hình cũ) với "không có" (`null`: vẽ tiếp, không nền). Nhờ vậy đổi khung hay đổi nền cũng chỉ vẽ một lần thay vì hai, và khung không chớp trống. Công cụ nào chờ một thứ tải về rồi mới vẽ thì phải thử cả lúc thứ đó không tới.
 

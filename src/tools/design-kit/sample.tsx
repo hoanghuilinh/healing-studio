@@ -75,7 +75,7 @@ export function Sample({ title, vars, kit }: { title: string; vars: Record<strin
       </div>
       <div className="flex flex-col gap-3 p-4" style={card}>
         <span className="font-semibold" style={heading('h4')}>Send a report</span>
-        <span className="flex h-9 items-center border px-3" style={{ borderColor: v('line-strong'), borderRadius: v('radius-md'), color: v('ink-quiet') }}>name@example.com</span>
+        <span className="flex h-9 items-center border px-3" style={{ borderColor: v('line-strong'), borderRadius: v('radius-md'), color: v('ink-quiet') }}><span className="truncate">name@example.com</span></span>
         <button role="switch" aria-checked={weekly} className={`flex items-center justify-between rounded ${ring}`} onClick={() => { play(weekly ? 'toggle-off' : 'toggle-on'); setWeekly(!weekly); }}>
           Every week
           <span className="flex h-6 w-10 rounded-full p-0.5" style={{ background: weekly ? v('primary') : v('line-strong'), ...move('background-color', 'move') }}>

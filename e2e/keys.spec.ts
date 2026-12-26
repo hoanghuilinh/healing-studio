@@ -86,3 +86,18 @@ test('a button that counts up to 100% is not read again at every percent', async
   await expect(page.getByText('Export stopped')).toBeVisible();
   expect(await on(page)).toBe('Export video');
 });
+
+test('below a tool, what the keyboard comes to is not left behind its actions', async ({ page }) => {
+  // They stay at the foot of a narrow window, as a browser zoomed in has it, and Firefox leaves a control where it is when some of it shows.
+  await page.setViewportSize({ width: 853, height: 390 });
+  await page.goto('/tools/shimmer');
+  await expect(page.locator('#poster')).toHaveCount(0);
+  await page.locator('section summary').first().focus();
+  for (let n = 0; n < 12; n++) {
+    await expect.poll(() => page.evaluate(() => {
+      const e = document.activeElement!, foot = e.getBoundingClientRect().bottom, bar = [...document.querySelectorAll('main > div')].at(-1)!.getBoundingClientRect().top;
+      return e.matches('summary, a') && foot <= bar ? 'seen' : `${e.textContent!.trim().slice(0, 40)}: ${foot} of ${bar}`;
+    }), `press ${n}`).toBe('seen');
+    await page.keyboard.press('Tab');
+  }
+});
