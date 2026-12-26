@@ -1,10 +1,11 @@
-# Looks at the public site every hour. When it is not there, the run is red, and GitHub sends an
-# email about it. To be left in peace: the tab Actions, live, Disable workflow.
+# Looks at the public site. When it is not there, the run is red, and GitHub sends an email about it.
+# To be left in peace: the tab Actions, live, Disable workflow. GitHub leaves out most runs of a
+# schedule when it is busy: asked for once an hour, it came twice in twelve. So it is asked more often.
 name: live
 
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '8,23,38,53 * * * *'
   workflow_dispatch:
 
 permissions: {}
