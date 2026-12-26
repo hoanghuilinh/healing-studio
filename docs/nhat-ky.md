@@ -891,7 +891,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 **Vercel, cách đọc hạn mức:** danh sách deployment không đếm được số lần đã dùng (bản bị xoá biến khỏi danh sách nhưng vẫn tính). `healing-ui` có 82 commit vào `main` trong 24 giờ, mỗi commit một lần deploy.
 
-**CI:** job `browsers` chạy 3 phần song song (Chromium chia đôi, WebKit); job `e2e` gộp kết quả, giữ đúng tên mà ruleset `main` bắt buộc. Đừng đổi tên job `e2e`.
+**CI:** job `browsers` chạy 6 phần song song, mỗi trình duyệt chia đôi; job `e2e` gộp kết quả, giữ đúng tên mà ruleset `main` bắt buộc. Đừng đổi tên job `e2e`. WebKit chia đôi từ 26/12: 846 test trong một job mất 15 đến 25 phút tuỳ máy của GitHub, và ở PR #170 thì quá giờ khi còn ba test.
 
 **Gói Pro của Gradient Builder đã lên production (deploy 21/12, sau PR #27):** Rang, Melt, Kasane, Export mở rộng và link Report an issue. Lighthouse: `/` SEO 100, A11y 100, Best 100, Perf 88; `/gradients` 100 cả bốn; `/gradients/aurora-gradient` SEO 100, A11y 100, Best 100, Perf 99. Đã kiểm tra trên bản thật: canonical, sitemap 36 địa chỉ, tên kiểu sai trả 404, địa chỉ cũ chuyển 308, 3 kiểu Pro vẽ đúng, không lỗi console.
 
