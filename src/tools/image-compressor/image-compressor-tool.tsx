@@ -21,6 +21,7 @@ import { readStored, toolKey } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barWords } from '@/lib/ui-tool';
+import { tabSays } from '@/lib/under-way';
 import { loadImageFile } from '@/lib/upload';
 import { useDraft } from '@/state/draft';
 import { useRun } from '@/state/run';
@@ -117,6 +118,11 @@ export function ImageCompressorTool() {
     saveBlob(zip(parts), some.length === 1 ? `${namesFor(some[0])[0].replace(/-\d+\.\w+$/, '')}.zip` : 'pictures.zip');
     toast(`Downloaded ${set.widths ? `${made.length} files and their HTML` : `${made.length} pictures`}${failed ? `. ${failed} could not be made smaller and ${failed === 1 ? 'is' : 'are'} not in it` : ''}`);
   }, 'The file could not be made. Try fewer pictures at a time.');
+
+  // Many photos take a while: in another tab, the title of this one says how many are done.
+  const at = working.length ? `${all.length - working.length} of ${all.length}` : '', saysRef = useRef<ReturnType<typeof tabSays> | null>(null);
+  useEffect(() => { if (at) (saysRef.current ??= tabSays(at))(at); else { saysRef.current?.('Done', true); saysRef.current = null; } }, [at]);
+  useEffect(() => () => { saysRef.current?.('', true); saysRef.current = null; }, []);
 
   const waits = working.length > 0 || !done.length;
   const downloadButton = all.length > 0 && (

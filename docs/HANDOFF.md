@@ -89,6 +89,7 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 - Lỗi chỉ thấy trên CI mà không rõ vì sao: dựng lại đúng máy của CI (Ubuntu 26.04 và ba trình duyệt của nó, cả Chromium) rồi chạy nhiều lần, `node scripts/ci-machine.mjs --project=webkit <file> --repeat-each 8`, với bản build ở cổng 4173. Bản WebKit cho Ubuntu 24.04 ở phiên cloud không có mọi lỗi của bản đó.
 - Test đọc trạng thái ngay sau một cú bấm, một lần kéo hay một lần đổi cỡ cửa sổ thì qua `expect.poll` (Chromium của CI có lúc 0,3 giây sau mới vẽ khung kế tiếp); bấm vào trang tĩnh thì chờ `live(page, …)` trước.
 - Vercel Hobby, mỗi tháng cho **cả tài khoản**, kể cả dự án khác: một triệu lượt yêu cầu, một triệu lần chạy hàm (`src/proxy.ts`), 5.000 ảnh qua bộ xử lý ảnh, 50.000 lượt đếm; quá mức thì phần đó ngừng, hoặc cả tài khoản bị tạm dừng. Vì vậy ảnh của trang đi qua `Picture`, link qua `Link` (`src/components/`), và `e2e/requests.spec.ts` đếm số yêu cầu. Xem đã dùng bao nhiêu: https://vercel.com/hoanghuilinhs-projects/~/usage.
+- Điều khoản của Vercel (bản 19/10/2026, mục 4 và phần Your Content): Hobby chỉ cho việc cá nhân hoặc phi thương mại, nên trước khi site kiếm tiền (quảng cáo, bán hàng) phải lên Pro. Nội dung của tài khoản Hobby được dùng để huấn luyện AI, trừ khi tắt trong cài đặt của Team: đáng tắt nếu cùng tài khoản có dự án riêng tư.
 - Vercel Hobby: 100 lần deploy mỗi ngày cho **cả tài khoản**, kể cả dự án khác. Hobby chỉ nhận commit do Linh làm tác giả (email noreply). Web Analytics gói này chỉ đếm lượt xem trang.
 
 ## Khi deploy
