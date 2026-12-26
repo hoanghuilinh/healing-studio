@@ -85,5 +85,6 @@ Class dùng chung ở `src/lib/ui.ts`, phần chỉ công cụ cần (bố cục
 - Chụp 375px và 1280px, sáng và tối, cả 3 trang, ngăn kéo Saved và popover What's new; ở 375px xem cả 3 tab của Studio.
 - Điện thoại xoay ngang (740x360, variant `side` trong `globals.css`): ảnh bên trái, tab và bảng bên phải. Bố cục dùng chung ở `layout` trong `src/lib/ui-tool.ts`. `e2e/phone.spec.ts` mở từng tab của mọi công cụ ở 375px và kiểm tra núm thanh trượt.
 - Phóng to 200 đến 400% (640x292, 427x195, 320x256): nhỏ cả hai chiều thì variant `tiny`, không gì dính, popover nằm sát đáy và tự cuộn. Thứ gì mới mà dính vào mép thì không được che nút đang có bàn phím: `e2e/a11y-zoom.spec.ts`. Khung vẽ thấp thì bớt dòng phụ bằng container query (`[@container_(max-height:5rem)]:hidden`), không đặt `min-h` cho hình mẫu.
+- Màn hình dày điểm ảnh: canvas xem trước nét ở `deviceScaleFactor` 2 (`e2e/sharp.spec.ts`), ảnh trên trang đủ gấp đôi bề rộng nó hiện.
 - Bàn phím và tên gọi: `e2e/keys.spec.ts`. Nghe thật bằng Orca và Firefox: xem mục "Nghe bằng trình đọc màn hình" trong `docs/nhat-ky.md`.
 - axe-core trên 3 trang, ngăn kéo Saved và popover What's new ở 4 tổ hợp trên, từng tab Studio ở 375px, bảng chọn màu và 3 tab Export: 0 lỗi. Đã tự động trong `e2e/a11y.spec.ts`, chạy ở CI (job `e2e`).

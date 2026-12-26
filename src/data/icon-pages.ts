@@ -76,4 +76,4 @@ export const ICON_PAGES: IconPage[] = [
 ];
 
 export const iconPageBySlug = (slug: string | null) => ICON_PAGES.find((p) => p.slug === slug);
-export const iconImage = (slug: string, at = 0) => ({ src: `/tools/icon-${slug}${at ? `-${at + 1}` : ''}.webp`, width: at ? 480 : 960, height: at ? 360 : 720 });
+export const iconImage = (slug: string, at = 0) => ({ src: `/tools/icon-${slug}${at ? `-${at + 1}` : ''}.webp`, width: at ? 640 : 960, height: at ? 480 : 720 });

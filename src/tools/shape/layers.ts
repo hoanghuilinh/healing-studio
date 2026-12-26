@@ -22,15 +22,15 @@ export const inkOf = (d: Divider) => (d.hangs ? d.above : d.below), groundOf = (
 /** A color of its own for the layer furthest behind. The front one is always of the section it belongs to. */
 export const behindOf = (d: Divider) => (d.layers > 1 ? d.behind : undefined);
 
-/** The layers, the one behind first. `long`: two pages of each, for one that moves. `more`: they go on that far into the section they belong to, the front one furthest, as edges on one line would show. */
+/** The layers, the one behind first. `long`: two pages of each, for one that moves. `more`: the front one goes on that far into the section they belong to, those behind it half as far. */
 export function dividerLayers(d: Divider, long = false, more = 0): Layer[] {
   const own = behindOf(d);
   return linesOf(d, WIDTH, d.height).map((line, i) => ({
-    d: under(long ? twice(line, WIDTH) : line, d.height, d.hangs, (more * (i + 1)) / d.layers),
+    d: under(long ? twice(line, WIDTH) : line, d.height, d.hangs, i < d.layers - 1 ? more / 2 : more),
     ...(own ? { colour: mixed(own, inkOf(d), i / (d.layers - 1)), opacity: 1 } : d.clear ? { colour: inkOf(d), opacity: 1 / (d.layers - i) } : { colour: mixed(groundOf(d), inkOf(d), (i + 1) / d.layers), opacity: 1 }),
   }));
 }
-/** Each layer goes on that much further than the one behind it: where two of them end on one line in the middle of a pixel, all their colors show there. */
+/** Where layers end on one line in the middle of a pixel, all their colors show there: the front one goes on past it. On a phone this is 2.4px. */
 export const MORE = 6;
 /** Seconds for one pass: what is nearer goes faster. */
 export const passOf = (d: Divider, i: number) => Math.round(d.seconds * (1 + 0.5 * (d.layers - 1 - i)) * 10) / 10;

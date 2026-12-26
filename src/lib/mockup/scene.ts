@@ -97,11 +97,17 @@ export function placeOf(scene: MockupScene, slot: number) {
   return `On the ${other?.device === it.device ? `${it.x < other.x ? 'left' : 'right'} ` : ''}${name}`;
 }
 
-/** Which picture a device shows: added pictures in turn, or a sample of the right shape. */
-export function pictureFor(it: SceneItem, added: Picture[], samples: { desktop: Picture | null; phone: Picture | null }) {
-  if (added.length) return added[it.slot % added.length];
-  return it.device === 'phone' || it.device === 'tablet' || it.device === 'card' ? samples.phone : samples.desktop;
+/** What a device shows before there are pictures, made for it: names of files, `/tools/<name>.webp`. */
+const SAMPLES: Record<DeviceKind, string[]> = {
+  phone: ['sample-phone'], laptop: ['sample-desktop'], browser: ['sample-desktop'], tablet: ['sample-tablet'], poster: ['sample-poster'], card: ['sample-card-back', 'sample-card'],
+};
+export function sampleOn({ device, slot }: SceneItem) {
+  const own = SAMPLES[device];
+  return own[slot % own.length];
 }
+
+/** Which picture a device shows: added pictures in turn, or its sample. */
+export const pictureFor = (it: SceneItem, added: Picture[], samples: Record<string, Picture>) => (added.length ? added[it.slot % added.length] : samples[sampleOn(it)]) ?? null;
 
 /**
  * Sizes go by the shorter side of a picture, so in a square or a tall one a laptop would run out at the

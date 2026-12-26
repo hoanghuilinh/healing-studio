@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { SHOWCASE_TEMPLATES, showcaseTemplateBySlug, type ShowcaseTemplate } from '@/data/showcase-templates';
+import { SHOWCASE_TEMPLATES, showcaseTemplateBySlug, videoImage } from '@/data/showcase-templates';
 import { PicturePage } from '@/components/picture-page';
 import { VIDEO_SIZES } from '@/lib/motion/model';
 import { pageMetadata } from '@/lib/seo';
@@ -36,12 +36,6 @@ export default async function ShowcaseTemplatePage({ params }: { params: Promise
   );
 }
 
-/** A picture of the video, 960 pixels long (scripts/capture-images.mjs). */
-const imageOf = (t: ShowcaseTemplate) => {
-  const { w, h } = VIDEO_SIZES[t.motion.size], by = 960 / Math.max(w, h);
-  return { src: `/tools/showcase-${t.slug}.webp`, width: w * by, height: h * by };
-};
-
 async function TemplateContent({ params }: { params: Promise<{ slug: string }> }) {
   const t = showcaseTemplateBySlug((await params).slug);
   if (!t) notFound();
@@ -57,8 +51,8 @@ async function TemplateContent({ params }: { params: Promise<{ slug: string }> }
     <PicturePage
       tool={{ name: 'Showcase video', href: TOOL }}
       slug={t.slug} title={t.title} description={t.description} intro={t.intro} uses={t.uses} faq={t.faq} steps={steps}
-      image={imageOf(t)} og={`/og/showcase-${t.slug}.jpg`}
-      others={SHOWCASE_TEMPLATES.filter((o) => o.slug !== t.slug).map((o) => ({ slug: o.slug, title: o.title, image: imageOf(o) }))}
+      image={videoImage('showcase', t)} og={`/og/showcase-${t.slug}.jpg`}
+      others={SHOWCASE_TEMPLATES.filter((o) => o.slug !== t.slug).map((o) => ({ slug: o.slug, title: o.title, image: videoImage('showcase', o) }))}
     />
   );
 }

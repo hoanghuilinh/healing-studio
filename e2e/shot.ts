@@ -3,8 +3,9 @@ import type { Page } from '@playwright/test';
 /** What is on screen, in pixels of the device: `k` of them to one of the page. */
 export interface Shot { w: number; h: number; k: number; at: (x: number, y: number) => number[] }
 
-export async function shot(page: Page, scale: 'css' | 'device' = 'css'): Promise<Shot> {
-  const png = (await page.screenshot({ scale })).toString('base64'), wide = page.viewportSize()!.width;
+/** `wide`: only that much of it, from the left. */
+export async function shot(page: Page, scale: 'css' | 'device' = 'css', wide = page.viewportSize()!.width): Promise<Shot> {
+  const png = (await page.screenshot({ scale, clip: { x: 0, y: 0, width: wide, height: page.viewportSize()!.height } })).toString('base64');
   const [w, h, bytes] = await page.evaluate(async (src) => {
     const i = new Image(); i.src = `data:image/png;base64,${src}`; await i.decode();
     const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;

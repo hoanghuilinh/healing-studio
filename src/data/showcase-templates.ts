@@ -1,6 +1,6 @@
 // Ready starting points for the showcase video, each with its own page at
 // /tools/showcase-video/<slug>. The page opens the tool with ?template=<slug>.
-import { newScene, type Motion, type Scene } from '@/lib/motion/model';
+import { VIDEO_SIZES, newScene, type Motion, type Scene } from '@/lib/motion/model';
 
 export interface ShowcaseTemplate {
   slug: string;
@@ -82,6 +82,12 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
     ],
   },
 ];
+
+/** A picture of its video, twice as wide as the page shows it: the example, or one of the frames of a logo intro, from 1 on (scripts/capture-images.mjs). */
+export function videoImage(tool: 'showcase' | 'logo-intro', t: ShowcaseTemplate, frame = 0) {
+  const { w, h } = VIDEO_SIZES[t.motion.size], width = frame ? 640 : t.motion.size === 'story' ? 720 : 960;
+  return { src: `/tools/${tool}-${t.slug}${frame ? `-${frame}` : ''}.webp`, width, height: Math.round((h * width) / w) };
+}
 
 /** The template's video, with fresh scene ids (browser only). */
 export const motionOf = (t: ShowcaseTemplate): Motion => ({ ...t.motion, scenes: t.motion.scenes.map((x) => newScene(x)) });

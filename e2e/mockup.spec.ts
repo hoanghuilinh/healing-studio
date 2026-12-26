@@ -62,6 +62,35 @@ test('mockup studio: Send to Showcase video adds the picture there', async ({ pa
   await expect(page.getByRole('group', { name: 'Picture', exact: true }).locator('[aria-pressed=true]')).toHaveAccessibleName(/^mockup-/);
 });
 
+test('mockup studio: each device shows a sample made for it, and stands there without one that does not come', async ({ page }) => {
+  const asked: string[] = [];
+  let away = false;
+  await page.route('**/tools/sample-*.webp', (r) => { asked.push(r.request().url().match(/sample-([\w-]+)/)![1]); return away ? r.abort() : r.continue(); });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/mockup');
+  const scene = (name: string) => page.getByRole('complementary', { name: 'Scene' }).getByRole('button', { name }), download = page.getByRole('banner').getByRole('button', { name: 'Download' });
+  await expect(download).toBeEnabled();
+  expect(asked.splice(0)).toEqual(['phone']);
+  for (const [name, files] of [['Laptop and phone', ['desktop']], ['Tablet', ['tablet']], ['Business cards', ['card', 'card-back']], ['Browser window', []]] as const) {
+    const before = await hash(page);
+    await scene(name).click();
+    await expect.poll(() => hash(page), name).not.toBe(before);
+    await expect(download).toBeEnabled();
+    expect(asked.splice(0).sort(), name).toEqual(files);
+  }
+
+  away = true;
+  const before = await hash(page);
+  await scene('Poster').click();
+  await expect.poll(() => hash(page)).not.toBe(before);
+  await expect(download).toBeDisabled();
+  const empty = await hash(page);
+  away = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(() => hash(page)).not.toBe(empty);
+  await expect(download).toBeEnabled();
+});
+
 // The 3D renderer starts when the browser is idle. A press before that used to fail.
 test('mockup studio: the export buttons wait for the renderer and the pictures', async ({ page }) => {
   await page.addInitScript(() => {

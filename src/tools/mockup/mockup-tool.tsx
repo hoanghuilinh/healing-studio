@@ -20,7 +20,7 @@ import { keepTrying, whyFailed } from '@/lib/not-loaded';
 import { drawStill, findBackground, pickerProps, stillBackgrounds } from '@/lib/pattern-backgrounds';
 import { DEVICE_COLOURS, type Picture } from '@/lib/mockup/devices';
 import { Perspective } from '@/lib/mockup/perspective';
-import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, inOrder, isMockup, pictureFor, placeOf, sceneById, withPicture, type MockupSettings } from '@/lib/mockup/scene';
+import { OUTPUT_SIZES, SCENES, defaultMockup, drawMockup, inOrder, isMockup, pictureFor, placeOf, sampleOn, sceneById, withPicture, type MockupSettings } from '@/lib/mockup/scene';
 import { off } from '@/lib/off';
 import { say } from '@/lib/say';
 import { openPicture } from '@/lib/sample';
@@ -29,6 +29,7 @@ import { useTheme } from '@/lib/theme';
 import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useInTurn } from '@/state/newest';
+import { useSharp } from '@/state/sharp';
 import { useStill } from '@/state/still';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
@@ -36,8 +37,8 @@ import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/l
 import { canvasBlob, saveBlob } from '@/lib/save';
 
 const DRAFT_KEY = toolKey('mockup', 'draft');
-// The preview shows at most about 650 css px wide: 1000 stays sharp on 2x screens and opens faster.
-const PREVIEW_MAX = 1000;
+/** Pixels on the longer side of the preview: up to twice as many on a dense screen (`useSharp`). */
+const PREVIEW = 1000;
 
 async function sample(src: string): Promise<Picture> {
   const img = await openPicture(src);
@@ -75,18 +76,17 @@ export function MockupTool() {
   const [uploads, setUploads] = useState<LoadedImage[]>([]);
   /** The picture somebody wants on the first device of a scene, where that is not the one that would go there. */
   const [first, setFirst] = useState<{ scene: string; picture: LoadedImage } | null>(null);
-  const [samples, setSamples] = useState<{ desktop: Picture | null; phone: Picture | null }>({ desktop: null, phone: null });
+  const [samples, setSamples] = useState<Record<string, Picture>>({});
   const [format, setFormat] = useChosen(toolKey('mockup', 'format'), oneOf(IMAGE_FORMATS), 'image/png');
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [offer] = useState(() => stillBackgrounds(BACKGROUNDS));
   const bg = findBackground(offer, m.bg) ?? BACKGROUNDS[0];
   const size = OUTPUT_SIZES[m.size];
-  const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
-  const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { w: pw, h: ph, ready: measured, shown } = useSharp(canvasRef, size, PREVIEW);
   // Set once here, then with each drawing: the last picture stays until the next one is there.
   const [opened] = useState({ width: pw, height: ph });
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const glRef = useRef<Perspective | null>(null);
 
@@ -109,24 +109,26 @@ export function MockupTool() {
     });
     return () => { cancel(); stop(); gl?.dispose(); glRef.current = null; };
   }, [round]);
-  const sampled = !!samples.desktop;
-  useEffect(() => {
-    if (!ready || sampled) return;
-    let live = true;
-    keepTrying(() => Promise.all([sample('/tools/sample-desktop.webp'), sample('/tools/sample-phone.webp')]), () => live)
-      .then((both) => { if (live && both) setSamples({ desktop: both[0], phone: both[1] }); });
-    return () => { live = false; };
-  }, [ready, sampled]);
-  const background = useStill(`${bg.id}|${pw}x${ph}`, () => drawStill(bg, pw, ph, { soft: 0.5 }), ready);
-
   const scene = sceneById(m.scene), alone = scene.items.length === 1;
+  /** The samples this scene waits for, and the ones that take so long that its devices are drawn without them. */
+  const missing = uploads.length ? '' : scene.items.map(sampleOn).filter((name) => !samples[name]).join(' '), [late, setLate] = useState('');
+  useEffect(() => {
+    if (!ready || !missing) return;
+    let live = true;
+    const names = missing.split(' '), timer = setTimeout(() => setLate(missing), 1000);
+    keepTrying(() => Promise.all(names.map((name) => sample(`/tools/${name}.webp`))), () => live)
+      .then((all) => { if (live && all) setSamples((had) => ({ ...had, ...Object.fromEntries(names.map((name, i) => [name, all[i]])) })); });
+    return () => { live = false; clearTimeout(timer); };
+  }, [ready, missing]);
+  const background = useStill(`${bg.id}|${pw}x${ph}`, () => drawStill(bg, pw, ph, { soft: 0.5 }), ready && measured);
+
   const added = useMemo(() => {
     const fitting = inOrder(scene, uploads);
     return first && first.scene === scene.id && first.picture === fitting[1] ? [fitting[1], fitting[0]] : fitting;
   }, [scene, uploads, first]);
-  const picturesReady = added.length > 0 || !!(samples.desktop && samples.phone);
+  const picturesReady = !missing || late === missing;
   /** Nothing to export until the 3D renderer runs and there is a picture for the screens. */
-  const waiting = busy || !ready || !picturesReady;
+  const waiting = busy || !ready || !!missing;
   useEffect(() => {
     const c = canvasRef.current, gl = glRef.current;
     // Draw once everything is here (the gradient, and the samples unless pictures were added):
@@ -293,7 +295,7 @@ export function MockupTool() {
             </p>
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} {...opened} role="img" aria-label="Mockup preview"
-                className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+                className="absolute inset-0 m-auto rounded-lg shadow-[0_0_0_1px_var(--border)]" style={shown} />
             </div>
           </>
         }

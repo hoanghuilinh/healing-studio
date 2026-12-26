@@ -11,6 +11,8 @@ export interface MotionArt {
   background: (time: number) => CanvasImageSource | null;
   /** Pictures added this visit, by index; SVG logos also carry their draw-on frames. */
   images: ((NonNullable<Art['image']> & { strokes?: CanvasImageSource[] }) | null)[];
+  /** What a scene in a phone shows instead: samples are made for computers, but for this one (null until it is there). */
+  inPhone?: MotionArt['images'][number];
   font: string;
 }
 
@@ -26,7 +28,7 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, m: Motio
   const S = Math.min(W, H);
   const pad = S * 0.08;
   const shot = shotOf(m, sc);
-  const img = art.images[pictureOf(sc, art.images.length)] ?? null;
+  const at = pictureOf(sc, art.images.length), img = (at >= 0 && sc.frame === 'phone' && art.inPhone !== undefined ? art.inPhone : art.images[at]) ?? null;
 
   if (sc.template === 'title' || !img) {
     // Words alone, centred: the title rises in, then the line under it.

@@ -41,7 +41,7 @@ function SamplePage({ d, layers, w, h, photo, plays }: { d: Divider; layers: Lay
 
 /** On a computer, and in front of it on a phone: what is calm on one may be steep on the other. */
 export function DividerStage({ d, photo, plays, label }: { d: Divider; photo: Photo; plays: boolean; label: string }) {
-  const layers = useMemo(() => dividerLayers(d, isMoving(d), MORE * d.layers), [d]), k = 0.72, hand = { w: HAND.w * k, h: HAND.h * k }, x = DESK.w + 40 - hand.w, y = DESK.h + 40 - hand.h;
+  const layers = useMemo(() => dividerLayers(d, isMoving(d), MORE), [d]), k = 0.72, hand = { w: HAND.w * k, h: HAND.h * k }, x = DESK.w + 40 - hand.w, y = DESK.h + 40 - hand.h;
   return (
     <div className="keep-colours relative min-h-0 flex-1">
       <style>{`@keyframes shape-drift { to { transform: translateX(-${WIDTH}px); } }`}</style>

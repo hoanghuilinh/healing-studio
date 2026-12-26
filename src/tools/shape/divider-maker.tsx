@@ -30,7 +30,7 @@ function Alone({ d, label }: { d: Divider; label: string }) {
     <div className={`keep-colours relative overflow-clip rounded-xl ${ring}`} style={{ background: d.clear ? seeThrough : groundOf(d) }}>
       <svg role="img" aria-label={label} viewBox={`0 0 ${WIDTH} ${tall}`} className="block w-full">
         <rect y={d.hangs ? 0 : end - 1} width={WIDTH} height={rest + 1} fill={ink} />
-        <svg y={y} width={WIDTH} height={d.height} viewBox={`0 0 ${WIDTH} ${d.height}`} overflow="visible"><Paths layers={dividerLayers(d, false, MORE * d.layers)} /></svg>
+        <svg y={y} width={WIDTH} height={d.height} viewBox={`0 0 ${WIDTH} ${d.height}`} overflow="visible"><Paths layers={dividerLayers(d, false, MORE)} /></svg>
         <line x2={WIDTH} y1={end} y2={end} stroke={wantsLightText(ink) ? '#FFFFFF' : '#17141F'} strokeOpacity="0.55" strokeWidth="3" strokeDasharray="14 12" />
       </svg>
       <span className={`absolute inset-x-3 flex items-center gap-1 text-xs ${d.hangs ? 'top-0' : 'bottom-0'}`} style={{ height: `${(rest / tall) * 100}%`, color: wantsLightText(ink) ? '#FFFFFF' : '#17141F' }}><span className="max-sm:hidden">{nameOf(d)}.svg, {WIDTH}×{d.height}.</span>Your section goes on here.</span>

@@ -21,6 +21,7 @@ import { useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useHanded } from '@/state/handed';
 import { useNewest } from '@/state/newest';
+import { useSharp } from '@/state/sharp';
 import { useStill } from '@/state/still';
 import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barWords } from '@/lib/ui-tool';
@@ -30,11 +31,12 @@ import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { APP_MAX, MASKS, PLATFORMS, defaultIcon, drawIcon, drawInstalled, drawLayer, drawMacIcon, drawMasked, filesFor, isIcon, notesFor, type IconArt, type IconFile, type IconSettings, type Platform } from './icon';
 
 const DRAFT_KEY = toolKey('app-icon', 'draft');
-const PREVIEW = 512;
-/** Drawn at twice the size it shows at. */
-const MASKED = 128;
-const SMALL = [180, 64, 32, 16];
-
+/** The largest file, and how large the preview shows at most. */
+const FILE = { w: 1024, h: 1024 }, PREVIEW = 512;
+/** Drawn at three times the size it shows at, for phones. */
+const MASKED = 192;
+/** Each at the size of its name, the first at half of it. */
+const SMALL = [180, 64, 32, 16], shownAt = (s: number) => Math.min(s, 90);
 
 /** Icons are seen small: patterns are drawn three times as large, so their shapes stay clear. */
 const drawBackground = (bg: StillBackground) => drawStill(bg, 1024, 1024, { zoom: 3 });
@@ -106,7 +108,7 @@ export function AppIconTool() {
   const bg = findBackground(offer, set.bg) ?? BACKGROUNDS[0];
   const background = useStill(bg.id, () => drawBackground(bg));
   const font = useCanvasFont('700', set.letters);
-  const mainRef = useRef<HTMLCanvasElement>(null);
+  const mainRef = useRef<HTMLCanvasElement>(null), { w: side, wide, ready: measured, shown } = useSharp(mainRef, FILE, PREVIEW);
   const smallRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -117,7 +119,7 @@ export function AppIconTool() {
     logo: logo ? { image: logo.image, width: logo.width, height: logo.height } : null,
     font: font?.family ?? canvasFamily(),
   }), [background, logo, font]);
-  const ready = background !== undefined && !!font;
+  const ready = background !== undefined && !!font && measured;
 
   useEffect(() => {
     if (!ready) return;
@@ -125,12 +127,13 @@ export function AppIconTool() {
       if (!c) return;
       const ctx = c.getContext('2d');
       if (!ctx) return;
-      ctx.clearRect(0, 0, size, size);
+      // Cleared with it.
+      c.width = c.height = size;
       drawIcon(ctx, 0, 0, size, set, art());
     };
-    draw(mainRef.current, PREVIEW);
-    SMALL.forEach((s, i) => draw(smallRefs.current[i], s));
-  }, [set, art, ready]);
+    draw(mainRef.current, side);
+    SMALL.forEach((s, i) => draw(smallRefs.current[i], Math.round(Math.max(s, (shownAt(s) * side) / wide))));
+  }, [set, art, ready, side, wide]);
 
   const newest = useNewest();
   const takeFile = useCallback(async (file: File) => {
@@ -298,13 +301,12 @@ export function AppIconTool() {
               <span className="text-[0.8125rem] text-muted-foreground">{bg.name}</span>
             </p>
             <div className="relative min-h-0 flex-1">
-              <canvas ref={mainRef} width={PREVIEW} height={PREVIEW} role="img" aria-label="Icon preview"
-                className="absolute inset-0 m-auto max-h-full max-w-full" />
+              <canvas ref={mainRef} width={PREVIEW} height={PREVIEW} role="img" aria-label="Icon preview" className="absolute inset-0 m-auto" style={shown} />
             </div>
             <ul className="flex items-end justify-center gap-5 max-lg:hidden" aria-label="Icon at small sizes">
               {SMALL.map((s, i) => (
                 <li key={s} className="flex flex-col items-center gap-1.5">
-                  <canvas ref={(el) => { smallRefs.current[i] = el; }} width={s} height={s} style={{ width: Math.min(s, 90), height: Math.min(s, 90) }} />
+                  <canvas ref={(el) => { smallRefs.current[i] = el; }} width={s} height={s} style={{ width: shownAt(s), height: shownAt(s) }} />
                   <span className="text-xs text-muted-foreground tabular-nums">{s}px</span>
                 </li>
               ))}

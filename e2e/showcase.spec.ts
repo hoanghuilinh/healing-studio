@@ -70,6 +70,40 @@ test('showcase video: of a whole page the frame shows one screen, and a scroll b
   await expect.poll(async () => (await middle())[1] !== '255 0 0' || page.getByRole('slider', { name: 'Time' }).inputValue()).toBe(true);
 });
 
+test('showcase video: before there are pictures, a phone shows a page on a phone, and Scroll scrolls it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/tools/showcase-video?template=app-walkthrough-video');
+  const time = page.getByRole('slider', { name: 'Time' }), picture = page.getByRole('group', { name: 'Picture' }), frame = page.getByRole('group', { name: 'Frame', exact: true });
+  /** A line down the middle of the left half of the screen, and how much of it is white: the page's ground. */
+  const line = () => page.getByRole('img', { name: 'Video preview' }).evaluate((c) => {
+    const { width, height } = c as HTMLCanvasElement, d = (c as HTMLCanvasElement).getContext('2d')!.getImageData(Math.round(width * 0.3), Math.round(height * 0.2), 1, Math.round(height * 0.7)).data, light = [...d].filter((_, i) => i % 4 === 1);
+    return { light, white: light.filter((g) => g > 248).length / light.length };
+  });
+  await time.fill('1.6');
+  await expect.poll(async () => (await line()).white).toBeGreaterThan(0.4); // a phone that lies on its side leaves most of it to the gradient
+  await time.fill('4');
+  const top = (await line()).light;
+  await time.fill('6.5');
+  await expect.poll(async () => { const now = (await line()).light; return now.filter((g, i) => Math.abs(g - top[i]) > 20).length / now.length; }).toBeGreaterThan(0.2);
+
+  // The sample follows the frame, and a new scene has the frame of the one before it.
+  const names = () => picture.getByRole('button').evaluateAll((all) => all.map((b) => b.getAttribute('title')));
+  expect(await names()).toEqual(['No picture', 'Sample page']);
+  await frame.getByRole('button', { name: 'Browser' }).click();
+  expect(await names()).toEqual(['No picture', 'Sample 1', 'Sample 2', 'Sample 3']);
+  await expect(picture.getByRole('button', { name: 'Sample 2' })).toHaveAttribute('aria-pressed', 'true');
+  await frame.getByRole('button', { name: 'Phone' }).click();
+  await expect(picture.getByRole('button', { name: 'Sample page' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Add a scene after this one' }).click();
+  await expect(frame.getByRole('button', { name: 'Phone' })).toHaveAttribute('aria-pressed', 'true');
+
+  // Pictures of one's own go where they fit.
+  const wide = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 800; c.getContext('2d')!.fillRect(0, 0, 1200, 800); return c.toDataURL('image/png').split(',')[1]; });
+  await page.locator('input[type=file]').setInputFiles({ name: 'wide.png', mimeType: 'image/png', buffer: Buffer.from(wide, 'base64') });
+  await expect(picture.getByRole('button', { name: 'wide', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(frame.getByRole('button', { name: 'Browser' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('showcase video: exports MP4 and GIF frame by frame', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 800 });

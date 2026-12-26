@@ -126,8 +126,8 @@ test('app icon: an Android adaptive icon in layers, themed only for letters', as
   expect(await pixels('monochrome')).toMatchObject({ size: 432, outside: 0, colours: 1 });
 
   // The preview of what phones show: corners cut, the teardrop's bottom right one kept.
-  const corner = (name: string, x: number, y: number) => page.getByRole('img', { name: `Icon cut to a ${name}` }).evaluate((c, [px, py]) => (c as HTMLCanvasElement).getContext('2d')!.getImageData(px, py, 1, 1).data[3], [x, y]);
-  expect([await corner('circle', 6, 6), await corner('circle', 122, 122), await corner('teardrop', 6, 6), await corner('teardrop', 122, 122), await corner('squircle', 64, 64)]).toEqual([0, 0, 0, 255, 255]);
+  const corner = (name: string, x: number, y: number) => page.getByRole('img', { name: `Icon cut to a ${name}` }).evaluate((c, [px, py]) => (c as HTMLCanvasElement).getContext('2d')!.getImageData(px * (c as HTMLCanvasElement).width, py * (c as HTMLCanvasElement).width, 1, 1).data[3], [x, y]);
+  expect([await corner('circle', 0.05, 0.05), await corner('circle', 0.95, 0.95), await corner('teardrop', 0.05, 0.05), await corner('teardrop', 0.95, 0.95), await corner('squircle', 0.5, 0.5)]).toEqual([0, 0, 0, 255, 255]);
 
   // Nothing on the icon: no themed layer either, it would be blank.
   const letters = page.getByLabel(/^Letters/);
