@@ -161,6 +161,8 @@ test('design kit: the sample is there before what writes the files, which is ask
   await expect(all).toBeDisabled();
   await expect(code(page, 'CSS')).toContainText('--primary: ');
   await expect(all).toBeEnabled();
+  // A script can still be on its way.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('design kit pages: what is not a color changes nothing, and a lost connection is said', async ({ page }) => {
