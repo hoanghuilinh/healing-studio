@@ -53,7 +53,7 @@
 }
 
 :root {
-  color-scheme: light; /* the browser's own parts: scrollbars, checkboxes, the text cursor */
+  color-scheme: only light; /* the browser's own parts: scrollbars, checkboxes, the text cursor. `only`: Chrome does not darken the page by itself, which would change the colors in the tools */
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -228,6 +228,16 @@
 @media (pointer: coarse) {
   :is(input:not([type='range'], [type='checkbox'], [type='radio']), textarea) { font-size: max(1rem, 16px); }
 }
+
+/* ---------- Languages that are written from the right ---------- */
+/* What somebody types goes the way of its own first letter. Numbers and code among Arabic or Hebrew words keep their
+   signs where they belong: #3B5BFF, not 3B5BFF#. */
+:is(input, textarea, button, code, kbd, .font-mono, .tabular-nums) { unicode-bidi: plaintext; }
+/* Google's translator puts its words into <font> and leaves the direction as it was: a full stop stood in front. */
+.translated-rtl :is(:has(> font), :is(p, h1, h2, h3, h4, td, th, figcaption, summary):has(font)) { direction: rtl; }
+/* Other translators turn whatever has words, sliders included. What is measured from the left stays as it is, or it
+   goes the other way than the finger on it. */
+:is(input[type='range'], [data-slot='slider'], canvas, svg, pre, textarea.font-mono) { direction: ltr; }
 
 /* ---------- More contrast, asked for in the settings of the device ---------- */
 @media (prefers-contrast: more) {

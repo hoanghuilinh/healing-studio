@@ -1,5 +1,6 @@
 // What a code says: the fields for each kind, and the text that phones understand as a link, a network, a person...
 // Nothing of it is ever sent anywhere, and nothing is added to it.
+import { inLatin } from '../../lib/typed';
 
 export type Kind = 'link' | 'wifi' | 'contact' | 'text' | 'email' | 'phone' | 'sms' | 'chat' | 'event' | 'place';
 export const KINDS: { id: Kind; label: string }[] = [
@@ -42,9 +43,16 @@ export interface Said {
 const missing = (says: string): Said => ({ text: '', says });
 
 const ascii = (s: string) => /^[\x21-\x7e]*$/.test(s);
+/**
+ * A link or an address without what cannot be seen in it: copied out of a chat or a document it may end in a space of
+ * no width, and lead nowhere. Between two letters the joiners stay, Persian and Hindi words are written with them.
+ */
+const seen = (s: string) => s.replace(/[\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g, '').replace(/^[\s\u200c\u200d]+|[\s\u200c\u200d]+$/g, '');
+/** An email address, "ｍａｉ＠ｅｘａｍｐｌｅ．ｃｏｍ" from a Japanese keyboard too. */
+const mailTo = (s: string) => seen(s.normalize('NFKC'));
 /** The address in a link as somebody typed it, complete: https:// in front, and in letters that every phone reads. Null while it is not one yet. */
 export function linkOf(typed: string): { href: string; says: string } | null {
-  const text = typed.trim(), whole = /^[a-z][a-z\d+.-]*:\/\/|^(mailto|tel|sms|smsto|geo|whatsapp|tg):/i.test(text) ? text : `https://${text.replace(/^\/+/, '')}`;
+  const text = seen(typed), whole = /^[a-z][a-z\d+.-]*:\/\/|^(mailto|tel|sms|smsto|geo|whatsapp|tg):/i.test(text) ? text : `https://${text.replace(/^\/+/, '')}`;
   let url: URL;
   try { url = new URL(whole); } catch { return null; }
   if (/^https?:$/.test(url.protocol) && !/^localhost$|\.[^.]{2,}$|^[\d.]+$|^\[/.test(url.hostname)) return null;
@@ -57,7 +65,7 @@ export function linkOf(typed: string): { href: string; says: string } | null {
 const guarded = (s: string, signs: RegExp) => s.trim().replace(signs, '\\$&').replace(/\r?\n/g, '\\n');
 const card = (s: string) => guarded(s, /[\\;,]/g);
 const lines = (rows: (string | undefined)[]) => rows.filter(Boolean).join('\r\n');
-const dialled = (s: string) => s.replace(/[^\d+*#,]/g, '');
+const dialled = (s: string) => inLatin(s).replace(/[^\d+*#,]/g, '');
 /** A time as a calendar file has it. Without a zone nine o'clock is nine o'clock wherever it is read; as a moment each calendar turns it into its own time. */
 const stamp = (s: string, moment?: boolean) => (moment && !Number.isNaN(+new Date(s)) ? new Date(s).toISOString().replace(/[-:]|\.\d+/g, '') : s.replace(/[-:]/g, '').slice(0, 13).padEnd(15, '0'));
 /** The zone that a typed time is taken to be in, such as GMT+7. Said beside a moment: some browsers do not tell a page where they are, and count as if it were Greenwich. */
@@ -72,7 +80,7 @@ const COUNTRY = /^(1|7|2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58]|\d{
 const WITH_ZERO = ['39', '225', '226', '229', '241', '242', '378', '992'];
 /** The number of a chat, as wa.me wants it: digits only, country code first. Null for one that would reach nobody, or somebody else. */
 export function chatNumber(typed: string): string | null {
-  const text = typed.trim().replace(/^(https?:\/\/)?(wa\.me|api\.whatsapp\.com\/send\/?\?phone=)\/?(?=\d)/i, '+').replace(/^00/, '+'), [, country, own] = COUNTRY.exec(text.replace(/\D/g, '')) ?? [];
+  const text = inLatin(typed).trim().replace(/^(https?:\/\/)?(wa\.me|api\.whatsapp\.com\/send\/?\?phone=)\/?(?=\d)/i, '+').replace(/^00/, '+'), [, country, own] = COUNTRY.exec(text.replace(/\D/g, '')) ?? [];
   if (!country || !text.startsWith('+')) return null;
   // Everywhere else a 0 in front is for calls within the country, in Hungary 06. In Argentina a mobile number is called with a 15 in its middle there, and with a 9 in front from abroad.
   const bare = WITH_ZERO.includes(country) ? own : own.replace(country === '36' ? /^06(?=\d{8,9}$)|^0+/ : /^0+/, ''), digits = country + (country === '54' && bare.length === 12 ? bare.replace(/^(\d{2,4}?)15(\d+)$/, '9$1$2') : bare);
@@ -103,15 +111,16 @@ export function said({ kind, words, lock, hidden, moment }: Words, password: str
       return {
         text: lines([
           'BEGIN:VCARD', 'VERSION:3.0', `N:${card(w('last'))};${card(w('first'))};;;`, `FN:${card(name)}`, w('company') && `ORG:${card(w('company'))}`, w('role') && `TITLE:${card(w('role'))}`,
-          w('tel') && `TEL;TYPE=CELL:${dialled(w('tel'))}`, w('mail') && `EMAIL:${w('mail')}`, site && `URL:${site}`, w('address') && `ADR;TYPE=WORK:;;${card(w('address'))};;;;`, 'END:VCARD',
+          w('tel') && `TEL;TYPE=CELL:${dialled(w('tel'))}`, w('mail') && `EMAIL:${mailTo(w('mail'))}`, site && `URL:${site}`, w('address') && `ADR;TYPE=WORK:;;${card(w('address'))};;;;`, 'END:VCARD',
         ]),
         says: `Saves ${name} as a contact`,
       };
     }
     case 'email': {
-      if (!/^\S+@\S+\.\S+$/.test(w('to'))) return missing(w('to') ? 'This is not a whole email address yet.' : 'Type the address that people write to.');
+      const to = mailTo(w('to'));
+      if (!/^\S+@\S+\.\S+$/.test(to)) return missing(to ? 'This is not a whole email address yet.' : 'Type the address that people write to.');
       const more = [['subject', w('subject')], ['body', w('body').replace(/\r?\n/g, '\r\n')]].filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-      return { text: `mailto:${encodeURI(w('to'))}${more && `?${more}`}`, says: `Starts an email to ${w('to')}` };
+      return { text: `mailto:${encodeURI(to)}${more && `?${more}`}`, says: `Starts an email to ${to}` };
     }
     case 'phone': return dialled(w('number')).length > 2 ? { text: `tel:${dialled(w('number'))}`, says: `Calls ${w('number')}` } : missing('Type the number that people call.');
     case 'sms': return dialled(w('smsto')).length > 2 ? { text: `SMSTO:${dialled(w('smsto'))}:${w('sms')}`, says: `Starts a message to ${w('smsto')}` } : missing('Type the number that people write to.');

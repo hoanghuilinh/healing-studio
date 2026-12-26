@@ -24,7 +24,7 @@ export function TextMaker({ looks }: { looks: Ready[] }) {
           <div key={p.name} className="flex min-h-28 flex-col px-3 py-2" style={{ background: p.page, color: p.ink }}>
             <span className="flex justify-between gap-3 text-xs"><span>{p.name}</span><span className="tabular-nums">{ratioText(p.ratio)}{p.ratio < 3 ? ', hard to read' : ''}</span></span>
             <span className="grid flex-1 place-items-center py-1">
-              <span className="max-w-full text-center text-3xl leading-tight font-bold tracking-tight wrap-anywhere sm:text-4xl"><span data-gradient style={textStyle(imagesOf(g).now)}>{set.words || 'Your words'}</span></span>
+              <span className="max-w-full text-center text-3xl leading-tight font-bold tracking-tight wrap-anywhere sm:text-4xl"><span data-gradient dir="auto" style={textStyle(imagesOf(g).now)}>{set.words || 'Your words'}</span></span>
             </span>
           </div>
         ))}

@@ -60,7 +60,7 @@ const PLACE = { x: ['justify-items-start text-left', 'justify-items-center text-
 function Banner({ words, colour, x = 0, y = 2 }: { words: string; colour: string; x?: number; y?: number }) {
   return (
     <div className={`pointer-events-none absolute inset-0 grid gap-1 p-5 lg:gap-2 lg:p-8 ${PLACE.x[x]} ${PLACE.y[y]}`} style={{ color: colour }}>
-      <p className="max-w-full text-2xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-3xl lg:text-4xl">{words}</p>
+      <p dir="auto" className="max-w-full text-2xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-3xl lg:text-4xl">{words}</p>
       <p className="text-xs sm:text-sm">And a line of small words.</p>
     </div>
   );
@@ -104,7 +104,7 @@ export function Stage({ set, g, photo, onChange }: { set: Settings; g: Gradient;
       <Pages>
         {() => (
           <p className="max-w-full text-center text-4xl leading-tight font-bold tracking-tight wrap-anywhere sm:text-5xl lg:text-6xl">
-            <span data-gradient style={textStyle(image)}>{words}</span>
+            <span data-gradient dir="auto" style={textStyle(image)}>{words}</span>
           </p>
         )}
       </Pages>
@@ -121,7 +121,7 @@ export function Stage({ set, g, photo, onChange }: { set: Settings; g: Gradient;
               {ring && <span aria-hidden="true" className="absolute inset-0 -z-10 rounded-lg" style={{ background: `radial-gradient(${dark ? '#52525B' : '#D4D4D8'} 1.5px, transparent 2px) 0 0 / 14px 14px` }} />}
               <div data-gradient className="relative flex w-full max-w-80 flex-col gap-1.5 p-5 lg:p-6" style={box}>
                 {ring && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]" style={ring} />}
-                <p className="text-lg font-semibold tracking-tight wrap-anywhere">{words}</p>
+                <p dir="auto" className="text-lg font-semibold tracking-tight wrap-anywhere">{words}</p>
                 <p className="text-sm" style={{ color: dark ? '#D4D4D8' : '#52525B' }}>A card, a button or a field.</p>
               </div>
             </>

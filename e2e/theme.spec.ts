@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { shot } from './shot';
 
 const dark = (page: Page) => page.evaluate(() => document.documentElement.classList.contains('dark'));
 const chosen = (page: Page) => page.evaluate(() => localStorage.getItem('gs-theme'));
@@ -51,4 +52,44 @@ test('a page without a tool changes with the device while it is open', async ({ 
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => dark(page)).toBe(true);
   expect(await bar(page)).toBe('#171717');
+});
+
+const tags = (page: Page) => page.evaluate(() => document.querySelectorAll('meta[name=darkreader-lock]').length);
+const look = async (page: Page) => [await tags(page), await dark(page), await bar(page)];
+
+test('who has Dark Reader gets the dark look of the site, with every color as it is', async ({ page }) => {
+  // The mark it sets when it begins. It lets go of a page with the tag: tried with its own script, 4.9.135.
+  const begins = (way: string) => page.evaluate((way) => document.documentElement.setAttribute('data-darkreader-mode', way), way);
+  await page.goto('/tools/shadow');
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+  await begins('filter');
+  expect(await look(page)).toEqual([0, false, '#ffffff']);
+  await begins('dynamic');
+  await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
+  expect(await look(page)).toEqual([1, true, '#171717']);
+  expect(await chosen(page)).toBe(null);
+
+  // Light is there for whoever asks for it. On the next page the extension is at work before the page is.
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect.poll(() => bar(page)).toBe('#ffffff');
+  await page.addInitScript(() => {
+    const begin = () => document.documentElement.setAttribute('data-darkreader-mode', 'dynamic');
+    if (document.documentElement) begin();
+    else new MutationObserver((_, it) => { if (document.documentElement) { it.disconnect(); begin(); } }).observe(document, { childList: true });
+  });
+  await page.goto('/gradients');
+  expect(await look(page)).toEqual([1, false, '#ffffff']);
+  await page.evaluate(() => localStorage.removeItem('gs-theme'));
+  await page.reload();
+  expect(await look(page)).toEqual([1, true, '#171717']);
+});
+
+test('Chrome does not darken the light look by itself', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium darkens pages');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('gs-theme', 'light'));
+  await (await page.context().newCDPSession(page)).send('Emulation.setAutoDarkModeOverride', { enabled: true });
+  await page.goto('/privacy');
+  expect(await dark(page)).toBe(false);
+  expect((await shot(page)).at(4, 400)).toEqual([255, 255, 255]);
 });

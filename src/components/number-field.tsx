@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { selectsAll, useEarlyText } from '@/lib/fields';
+import { inLatin } from '@/lib/typed';
 
-/** "1,5", " 24px" and "1.200,5" as numbers. */
+/** "1,5", " 24px" and "1.200,5" as numbers, and "١٦" too. */
 export function readNumber(text: string): number | null {
-  const plain = text.replace(/[\s']/g, '').replace('−', '-'), last = Math.max(plain.lastIndexOf(','), plain.lastIndexOf('.'));
+  const plain = inLatin(text).replace(/[\s']/g, ''), last = Math.max(plain.lastIndexOf(','), plain.lastIndexOf('.'));
   // The last of the two marks is the decimal one, unless it comes up more than once.
   const mark = plain[last], one = plain.split(mark).length === 2;
   const v = Number.parseFloat(last < 0 ? plain : one ? `${plain.slice(0, last).replace(/[.,]/g, '')}.${plain.slice(last + 1)}` : plain.replace(/[.,]/g, ''));

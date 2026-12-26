@@ -1,5 +1,6 @@
 // Colour maths. Gradients are mixed in OKLab so blends stay bright and even
 // (no muddy grey in the middle the way plain sRGB mixing gives).
+import { inLatin } from '../lib/typed';
 
 export type Lab = [number, number, number];
 
@@ -122,7 +123,7 @@ export function hsvToHex({ h, s, v }: Hsv): string {
 
 /** "#abc", "abc", "#AABBCC" or "aabbcc" as "#AABBCC"; anything else gives null. */
 export function normaliseHex(text: string): string | null {
-  const t = text.trim().replace(/^#/, '');
+  const t = inLatin(text).trim().replace(/^#/, '');
   if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(t)) return null;
   const six = t.length === 3 ? t.split('').map((c) => c + c).join('') : t;
   return `#${six.toUpperCase()}`;

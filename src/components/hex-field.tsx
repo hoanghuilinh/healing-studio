@@ -3,10 +3,11 @@
 // A field for one color on the pages of a tool, light enough for them. The tools have a picker of their own (tool-controls.tsx).
 import { useId, useRef, useState } from 'react';
 import { selectsAll, useEarlyText } from '@/lib/fields';
+import { inLatin } from '@/lib/typed';
 import { focusRing } from '@/lib/ui';
 
 const HEX = /^#?([\da-f]{3}|[\da-f]{6})$/i;
-const sixOf = (text: string) => { const m = HEX.exec(text.trim())?.[1]; return m ? `#${(m.length === 3 ? [...m].map((c) => c + c).join('') : m).toUpperCase()}` : null; };
+const sixOf = (text: string) => { const m = HEX.exec(inLatin(text).trim())?.[1]; return m ? `#${(m.length === 3 ? [...m].map((c) => c + c).join('') : m).toUpperCase()}` : null; };
 
 /** The other notations are read by what the color converter reads them with. It comes with the first one typed. */
 async function readOther(text: string): Promise<string | null> {

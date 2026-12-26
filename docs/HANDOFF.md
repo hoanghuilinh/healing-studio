@@ -18,15 +18,15 @@ Tình trạng hiện nay và việc tiếp theo. Chuyện đã làm và vì sao 
 ## Chưa thử thật
 
 - Điện thoại, máy tính bảng, Safari trên iPhone: danh sách 15 phút ở `docs/kiem-tra-dien-thoai.md`.
-- Trình đọc màn hình: đã nghe hết bằng Orca với Firefox; chưa thử NVDA, JAWS, VoiceOver, TalkBack. Giao diện tương phản của Windows thật, chữ viết từ phải sang trái.
+- Trình đọc màn hình: đã nghe hết bằng Orca với Firefox; chưa thử NVDA, JAWS, VoiceOver, TalkBack. Giao diện tương phản của Windows thật. Bàn phím Nga, Ả Rập, Nhật... đã bấm thật trên Linux; chưa thử bộ gõ thật của Windows, macOS và điện thoại.
 - Icon trong Xcode (`AppIcon.appiconset` viết theo mẫu của Capacitor và Flutter) và Android Studio (đã qua `aapt2`, công cụ build của nó), mã SwiftUI của Easing, nghe âm thanh của UI sounds bằng tai.
 - Mã QR: máy ảnh của iPhone và Android (mới đo bằng sáu bộ đọc mã nguồn mở), Wi-Fi, danh bạ và lịch trên máy thật, SVG trong Illustrator; tấm thẻ in ra giấy, in từ iPhone; trang quét mã bằng máy ảnh thật (mới thử bằng máy ảnh giả của Chromium và đoạn phim vẽ trên canvas); bề rộng của trang cỡ in từ khoảng cách thật, trang kiểm tra mã với mã tự in; PDF và EPS trong Illustrator, InDesign và ở nhà in; mã rách, bẩn thật chụp bằng điện thoại.
 - Ảnh HEIC trong Chrome và Edge thật (Windows, Mac, Android) và trên iPhone, kể cả dòng tự thử ở trang `heic-to-jpg`: ở đây mới thử bằng WebKit và bằng khung hình giả lập trong Chromium.
 - Image compressor: ảnh 48 MP, bộ nhớ của điện thoại khi nén nhiều ảnh lớn một lúc.
 - Transparent background: chữ ký thật chụp bằng điện thoại, logo JPG thật lấy từ email hay Zalo (mới đo bằng ảnh tự vẽ có đáp án).
 - Video MP4 xuất ra: đăng lên X, LinkedIn, Facebook và mở bằng trình phát của Windows. File dùng đủ dải sáng 0 đến 255 và có ghi rõ điều đó (đo trên Chromium ở đây); nơi nào bỏ qua ghi chú này thì hình đậm hơn một chút.
-- Nút Dịch của Chrome, Edge, Safari và Firefox thật: mới thử bằng script dịch của Google và ba cách dịch viết lại theo mã nguồn (mục 29 của danh sách trên).
-- LibreWolf, Tor Browser, Brave và cửa sổ riêng tư của Safari thật: mới thử bằng Firefox bật cùng cài đặt, và bằng nhiễu giả lập theo mã nguồn (mục 30 của danh sách trên).
+- Nút Dịch của Chrome, Edge, Safari và Firefox thật: mới thử bằng script dịch của Google (cả sang tiếng viết từ phải) và ba cách dịch viết lại theo mã nguồn (mục 29 của danh sách trên).
+- LibreWolf, Tor Browser, Brave và cửa sổ riêng tư của Safari thật: mới thử bằng Firefox bật cùng cài đặt, và bằng nhiễu giả lập theo mã nguồn (mục 30 của danh sách trên). Tiện ích Dark Reader thật: mới thử bằng thư viện của nó.
 - Trình duyệt nhúng trong app LinkedIn, Facebook, Zalo...: dòng nhắc ở đầu công cụ viết theo tài liệu và user agent giả; chưa mở trong app thật (mục 28 của danh sách trên).
 - Đoạn CSS theo Dynamic Type ở trang `/tools/type-scale/ios-font-sizes`: cần một chiếc iPhone đổi cỡ chữ trong Cài đặt.
 

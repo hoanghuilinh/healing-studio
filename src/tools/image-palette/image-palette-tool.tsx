@@ -308,7 +308,7 @@ export function ImagePaletteTool() {
                         e.preventDefault();
                         movePick(p.id, clamp01(p.x + d[0]), clamp01(p.y + d[1]));
                       }}>
-                      <span className="stage-ring-label">{names[i]} <em>{p.hex}</em></span>
+                      <span className="stage-ring-label">{names[i]} <em translate="no">{p.hex}</em></span>
                     </button>
                   ))}
                 </div>

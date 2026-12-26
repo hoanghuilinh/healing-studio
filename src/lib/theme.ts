@@ -7,13 +7,13 @@ export type Theme = 'light' | 'dark';
 
 const DARK = '(prefers-color-scheme: dark)';
 
-/** What the person chose; until they do, what their device is set to. */
+/** What the person chose; until they do, what their device is set to. Or dark for those with Dark Reader (THEME_SCRIPT). */
 const wanted = (): Theme => {
   try {
     const chosen = localStorage.getItem('gs-theme');
     if (chosen === 'dark' || chosen === 'light') return chosen;
   } catch { /* blocked */ }
-  return typeof matchMedia !== 'undefined' && matchMedia(DARK).matches ? 'dark' : 'light';
+  return typeof matchMedia !== 'undefined' && (matchMedia(DARK).matches || document.getElementById('dark-reader')) ? 'dark' : 'light';
 };
 
 /** Light or dark, shared by every tool (gs-theme). The first paint is set by THEME_SCRIPT, with the same rule. */

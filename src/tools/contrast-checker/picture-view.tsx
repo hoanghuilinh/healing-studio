@@ -129,7 +129,7 @@ export function PictureCanvas({ set, look, marks, onSet }: { set: Settings; look
               <img src={source.image.src} alt={source.own ? 'Your picture' : 'A lake between hills, as a sample'} draggable={false} className="block size-full" />
               {look.css && <div aria-hidden="true" className="absolute inset-0" style={{ background: look.css }} />}
               {marks && <canvas ref={marksRef} role="img" aria-label="Hatched where the words could not be read" className="pointer-events-none absolute inset-0 size-full" />}
-              <button ref={wordsRef} className={`absolute block cursor-move touch-none leading-[1.15] font-semibold tracking-tight [overflow-wrap:anywhere] whitespace-pre-wrap select-none ${p.align === 'center' ? 'text-center' : 'text-left'} ${focusRing}`}
+              <button ref={wordsRef} dir="auto" className={`absolute block cursor-move touch-none leading-[1.15] font-semibold tracking-tight [overflow-wrap:anywhere] whitespace-pre-wrap select-none ${p.align === 'center' ? 'text-center' : 'text-left'} ${focusRing}`}
                 style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.w * 100}%`, fontSize: `${p.size * 100}cqw`, color: look.hex }}
                 {...movable(`${p.words || 'No words'}. Drag or use the arrow keys to move them`, across(p.x, p.y), p.x * 100, true)}
                 onPointerDown={(e) => { const at = e.currentTarget.getBoundingClientRect(); e.currentTarget.setPointerCapture(e.pointerId); grabRef.current = { x: e.clientX - at.left, y: e.clientY - at.top }; }}

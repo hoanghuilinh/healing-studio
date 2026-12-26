@@ -33,6 +33,7 @@ import { off } from '@/lib/off';
 import { btn, btnPrimary, focusRing, iconBtn } from '@/lib/ui';
 import { layout } from '@/lib/ui-tool';
 import { saveBlob } from '@/lib/save';
+import { letterOf } from '@/lib/typed';
 import { shareAction, type Made } from '@/lib/share-files';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent } from '@/components/ui/popover';
@@ -503,10 +504,10 @@ export function App() {
   useEffect(() => {
     if (view !== 'studio') return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') return; // handled below
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && letterOf(e) === 'k') return; // handled below
       const t = e.target as HTMLElement | null;
       if (isTyping(t)) return;
-      const k = e.key.toLowerCase();
+      const k = letterOf(e);
       const mod = e.metaKey || e.ctrlKey;
       const { copy: copyNow, hist: h, copySize: size, update: patch, motion } = keys.current;
       if (!mod && !e.altKey && e.key === '?') { e.preventDefault(); setKeysOpen(true); return; }
@@ -525,7 +526,7 @@ export function App() {
 
   useEffect(() => {
     const onK = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 'k') return;
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || letterOf(e) !== 'k') return;
       if ((e.target as HTMLElement | null)?.closest('[role=dialog]:not(#cmdk)')) return;
       e.preventDefault();
       setCmdOpen((o) => !o);

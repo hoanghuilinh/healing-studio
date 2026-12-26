@@ -222,7 +222,7 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ design, rat
             }}
           >
             <span className="stage-ring-label">
-              {r.label} {r.hexLabel && <em>{r.hexLabel}</em>}
+              {r.label} {r.hexLabel && <em translate="no">{r.hexLabel}</em>}
             </span>
           </button>
         ))}

@@ -16,6 +16,7 @@ import { useSample } from '@/lib/sample';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { readStored } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
+import { letterOf } from '@/lib/typed';
 import { btn, btnPrimary } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, loadImageFile, type LoadedImage } from '@/lib/upload';
@@ -165,7 +166,7 @@ export function ContrastCheckerTool() {
       keysRef.current.paste(text);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'c' || isTyping(e.target) || window.getSelection()?.toString()) return;
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || letterOf(e) !== 'c' || isTyping(e.target) || window.getSelection()?.toString()) return;
       e.preventDefault();
       keysRef.current.copy();
     };
