@@ -87,6 +87,7 @@ test('a link to a page that is long in coming says that it is on its way', async
   await expect.poll(async () => (await line.boundingBox())?.width).toBeGreaterThan(100);
   expect((await line.boundingBox())!.y).toBe(0);
   await expect(page).toHaveURL('/privacy');
+  await expect(page.getByRole('status').filter({ hasText: 'Opening the page…' }), 'said to those who cannot see it').toHaveCount(1);
   go();
   await expect(page).toHaveURL('/');
   await expect(line).toHaveCount(0);

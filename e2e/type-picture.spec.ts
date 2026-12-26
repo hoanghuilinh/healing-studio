@@ -5,6 +5,7 @@ import { LIMITS, stepsOf } from '../src/tools/type-scale/scale';
 import { DEFAULTS, DRAFT_KEY, type Settings } from '../src/tools/type-scale/settings';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
+import { holdScripts } from './hold';
 import { shareSheet, shared } from './share-sheet';
 
 // The picture of a type scale: every size with its name and the person's words, as PNG and SVG.
@@ -148,6 +149,23 @@ test('type picture: it can be copied, to paste into a document', async ({ page, 
   await page.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'CSS' }).click();
   await page.getByRole('banner').getByRole('button', { name: 'Copy CSS' }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('--text-base');
+});
+
+test('type picture: pressed before what draws it is there, the button says that it is at it, and saves once', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto('/tools/type-scale');
+  const format = page.getByRole('group', { name: 'Format' }), banner = page.getByRole('banner');
+  await expect(format).toBeVisible();
+  const go = await holdScripts(page), saved: string[] = [];
+  page.on('download', (d) => saved.push(d.suggestedFilename()));
+  await format.getByRole('button', { name: 'Picture' }).click();
+  await banner.getByRole('button', { name: 'Download' }).click();
+  await banner.getByRole('button', { name: 'Drawing' }).click({ force: true });
+  await expect(banner.getByRole('button', { name: 'Copy picture' })).toHaveAttribute('aria-disabled', 'true');
+  go();
+  await expect(page.getByText('Downloaded type-scale.png')).toBeVisible();
+  await expect(banner.getByRole('button', { name: 'Download' })).not.toHaveAttribute('aria-disabled');
+  expect(saved).toEqual(['type-scale.png']);
 });
 
 test('type picture: what draws it did not arrive: that is said, and it works once the network is back', async ({ page }) => {

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'tailwindcss';
 import { axe } from './axe';
 import { pageErrors, refusals } from './errors';
+import { holdScripts } from './hold';
 import { live } from './live';
 import { settled } from './settled';
 import { asUrl, far, shot, type Shot } from './shot';
@@ -349,6 +350,24 @@ test('shape pages: they move, stop when asked, and stand still for those who wan
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect.poll(() => moving(page.getByRole('main'))).toBeGreaterThan(0);
   await expect.poll(() => moving(page.getByRole('main')), { timeout: 8000 }).toBe(0); // once, and it is over
+});
+
+test('shape pages: for those who want less motion they stand still before their script is there, too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const slug of ['wave-animation', 'animated-blob']) {
+    const go = await holdScripts(page), picture = maker(page).getByRole('img').first();
+    await page.goto(at(slug), { waitUntil: 'commit' });
+    await expect(maker(page).getByRole('button', { name: 'Pause', exact: true }), `${slug}: no script yet`).toBeVisible();
+    // SVG has a clock of its own, which CSS knows nothing of.
+    const still = () => picture.evaluate((svg: SVGSVGElement) => svg.animationsPaused() && svg.getAnimations({ subtree: true }).every((a) => a.playState === 'paused'));
+    await expect.poll(still, slug).toBe(true);
+    go();
+    await expect(maker(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+    expect(await still(), slug).toBe(true);
+    await press(page, 'Play');
+    await expect.poll(still, slug).toBe(false);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
 });
 
 test('shape pages: a photo of your own is cut on the page, and stays there', async ({ page }) => {

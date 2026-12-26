@@ -1,11 +1,22 @@
 'use client';
 
 import NextLink, { useLinkStatus } from 'next/link';
-import { useState, type ComponentProps } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { createPortal } from 'react-dom';
+import { say } from '@/lib/say';
 
-/** The page changes in place, and a browser shows nothing while it is fetched. On a weak network that takes seconds: a line then runs along the top. */
-const OnItsWay = () => useLinkStatus().pending && createPortal(<span aria-hidden="true" className="on-its-way" />, document.body);
+/**
+ * The page changes in place, and a browser neither shows nor says anything while it is fetched. On a weak network that
+ * takes seconds: a line then runs along the top, and a screen reader hears that it is coming. Next itself says its title.
+ */
+function OnItsWay() {
+  const { pending } = useLinkStatus();
+  useEffect(() => {
+    const later = pending ? setTimeout(() => say('Opening the page…'), 1000) : 0;
+    return () => clearTimeout(later);
+  }, [pending]);
+  return pending && createPortal(<span aria-hidden="true" className="on-its-way" />, document.body);
+}
 
 /**
  * A link inside the site. Its page is fetched once somebody is about to press it, not as soon as the link can
