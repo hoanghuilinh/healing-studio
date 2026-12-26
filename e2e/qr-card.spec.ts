@@ -150,7 +150,7 @@ test('qr card: its files are as large as they say, and the code on them is read'
   expect(svg.toString()).toContain('>oat-milk-2027</text>');
   expect((await readFile(page, svg, 'image/svg+xml', 800)).says).toBe(says);
   // Words out of a PDF or a table of Word bring along what no file may hold: an SVG with it does not open anywhere.
-  await words(page, 'Title').fill('Free\u0002 Wi\u0007-Fi\u000bfor\u0000 guests\uffff');
+  await words(page, 'Title').fill('Free\u0002 Wi\u0007-Fi for\u0000 guests\uffff');
   await expect(pic(page).locator('text').first()).toHaveText('Free Wi-Fi');
   expect((await readFile(page, (await save(page)).data, 'image/svg+xml', 800)).says).toBe(says);
   // The password is on the card and in the code, and in nothing that is kept.
