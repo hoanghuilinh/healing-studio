@@ -21,6 +21,9 @@ export const selectsAll = {
  * What was typed into a field of a finished page before its script arrived: the page shows it and
  * knows nothing of it. Hands it over once, when the field comes to life. By then a <textarea> has
  * lost it again: src/lib/early-script.ts, which is in every page, wrote it down.
+ *
+ * What the browser would put back by itself, when it loads the page anew or opens a closed tab again, is another matter:
+ * a page has autoComplete="off" on its settings, or some of them come back and the others do not.
  */
 export function useEarlyText(fieldRef: RefObject<Field | null>, take: (text: string) => void) {
   const handOver = useEffectEvent(() => { const field: (Field & { early?: string }) | null = fieldRef.current, text = field && (field.early ?? field.value); if (field && text !== null && text !== field.defaultValue) take(text); });

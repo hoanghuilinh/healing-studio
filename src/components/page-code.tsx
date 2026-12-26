@@ -49,5 +49,5 @@ export function Sample({ title, text, code, className = 'h-40 bg-white text-[#17
     </li>
   );
 }
-export const Cases = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</ul>;
+export const Cases = ({ children }: { children: ReactNode }) => <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 print:grid-cols-2">{children}</ul>;
 

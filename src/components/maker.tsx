@@ -68,7 +68,7 @@ export function Range({ label, value, within: [least, most], step = 1, unit = ''
   return (
     <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
       <span className="flex justify-between gap-2"><span>{label}</span><span className="text-foreground tabular-nums">{words}</span></span>
-      <input ref={ref} type="range" aria-label={label} aria-valuetext={words} min={least} max={most} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className={`h-6 w-full cursor-pointer accent-foreground ${focusRing}`} />
+      <input ref={ref} type="range" autoComplete="off" aria-label={label} aria-valuetext={words} min={least} max={most} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className={`h-6 w-full cursor-pointer accent-foreground ${focusRing}`} />
     </label>
   );
 }

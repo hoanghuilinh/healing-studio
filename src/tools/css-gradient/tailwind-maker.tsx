@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Check, Chips } from '@/components/choices';
 import { Output } from '@/components/code-output';
 import { Icon } from '@/components/icon';
@@ -17,13 +17,17 @@ const field = `h-9 min-w-0 rounded-lg bg-muted px-2 text-sm ${focusRing}`;
 
 /** One color by its family and its shade. */
 function Pick({ label, name, onName, onRemove }: { label: string; name: string; onName: (name: string) => void; onRemove?: () => void }) {
-  const [family, shade = ''] = name.split('-');
+  const [family, shade = ''] = name.split('-'), familyRef = useRef<HTMLSelectElement>(null), shadeRef = useRef<HTMLSelectElement>(null);
+  const named = (family: string, shade: string) => (['white', 'black'].includes(family) ? family : `${family}-${shade || 500}`);
+  // What somebody chose before the script of the page was there: useEarlyText in fields.ts does this for the other fields.
+  const handOver = useEffectEvent(() => { const shown = named(familyRef.current!.value, shadeRef.current!.value); if (shown !== name) onName(shown); });
+  useEffect(() => { handOver(); }, []);
   return (
     <div role="group" aria-label={`${label} color`} className="flex items-center gap-2">
       <span translate="no" className="w-9 flex-none font-mono text-xs">{label}</span>
       <span aria-hidden="true" className={`size-7 flex-none rounded-full ${ring}`} style={{ background: cssOfName(name) }} />
-      <select className={`${field} flex-1`} aria-label={`${label}: color`} value={family} onChange={(e) => onName(['white', 'black'].includes(e.target.value) ? e.target.value : `${e.target.value}-${shade || 500}`)}>{FAMILY_NAMES.map((f) => <option key={f}>{f}</option>)}</select>
-      <select className={`${field} w-18 flex-none tabular-nums`} aria-label={`${label}: shade`} value={shade} disabled={!shade} onChange={(e) => onName(`${family}-${e.target.value}`)}>{!shade && <option value="" />}{SHADES.map((s) => <option key={s}>{s}</option>)}</select>
+      <select ref={familyRef} autoComplete="off" className={`${field} flex-1`} aria-label={`${label}: color`} value={family} onChange={(e) => onName(named(e.target.value, shade))}>{FAMILY_NAMES.map((f) => <option key={f}>{f}</option>)}</select>
+      <select ref={shadeRef} autoComplete="off" className={`${field} w-18 flex-none tabular-nums`} aria-label={`${label}: shade`} value={shade} disabled={!shade} onChange={(e) => onName(named(family, e.target.value))}>{!shade && <option value="" />}{SHADES.map((s) => <option key={s}>{s}</option>)}</select>
       {onRemove && <button type="button" className={`grid size-9 flex-none place-items-center rounded-full hover:bg-muted ${focusRing}`} aria-label="Remove the via color" title="Remove the via color" onClick={onRemove}><Icon name="xmark" /></button>}
     </div>
   );
@@ -31,10 +35,11 @@ function Pick({ label, name, onName, onRemove }: { label: string; name: string; 
 
 export function TailwindMaker({ looks }: { looks: { name: string; set: Named }[] }) {
   const { update } = useMaking();
-  const [named, setNamed] = useState(looks[0].set);
-  const change = (patch: Partial<Named>) => { const next = { ...named, ...patch }; setNamed(next); update({ use: next.text ? 'text' : 'background', main: toolGradient(next) }); };
+  const [named, setNamed] = useState(looks[0].set), latestRef = useRef(named);
+  /** From the latest there is: several fields may speak up at once. */
+  const change = (patch: Partial<Named>) => { const next = latestRef.current = { ...latestRef.current, ...patch }; setNamed(next); update({ use: next.text ? 'text' : 'background', main: toolGradient(next) }); };
   const { shape, side, colours, mode, text } = named, last = colours.length - 1, words = bestWords(toolGradient(named));
-  const put = (i: number) => (name: string) => change({ colours: colours.map((c, k) => (k === i ? name : c)) });
+  const put = (i: number, name: string) => change({ colours: latestRef.current.colours.map((c, k) => (k === i ? name : c)) });
   return (
     <div className={card}>
       <div className={`relative grid h-36 place-items-center overflow-clip rounded-xl px-4 ${text ? ring : ''}`} style={text ? { background: '#FFFFFF' } : { background: imageOf(named) }}>
@@ -47,10 +52,10 @@ export function TailwindMaker({ looks }: { looks: { name: string; set: Named }[]
         ))}
       </ul>
       <div className="flex flex-col gap-2">
-        <Pick label="from" name={colours[0]} onName={put(0)} />
-        {last > 1 ? <Pick label="via" name={colours[1]} onName={put(1)} onRemove={() => change({ colours: [colours[0], colours[2]] })} />
+        <Pick label="from" name={colours[0]} onName={(name) => put(0, name)} />
+        {last > 1 ? <Pick label="via" name={colours[1]} onName={(name) => put(1, name)} onRemove={() => change({ colours: [colours[0], colours[2]] })} />
           : <button type="button" className={`${btn} self-start`} onClick={() => change({ colours: [colours[0], 'fuchsia-500', colours[1]] })}><Icon name="plus" />Add a via color</button>}
-        <Pick label="to" name={colours[last]} onName={put(last)} />
+        <Pick label="to" name={colours[last]} onName={(name) => put(last, name)} />
       </div>
       <Row label="Shape"><Chips label="Shape" value={shape} options={SHAPES} onChange={(s) => change({ shape: s })} /></Row>
       {shape === 'linear' && (

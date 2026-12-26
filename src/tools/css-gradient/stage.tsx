@@ -1,7 +1,7 @@
 'use client';
 
 // The gradient where it is used: a banner, words, a card, a photo with words on it.
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { across, letGo, movable } from '@/lib/movable';
 import { samplePair } from '@/lib/ui-tool';
 import { PAGE, imagesOf } from './code';
@@ -14,18 +14,15 @@ const RAD = Math.PI / 180;
 /** Where a pull sets the direction: straight ways are easy to hit. */
 const near = (angle: number) => { const a = Math.round((angle + 360) % 360), way = Math.round(a / 45) * 45; return (Math.abs(a - way) <= 3 ? way : a) % 360; };
 
-/** The ring that sets where a gradient goes, or where its centre is. */
+/** How far the ring that sets a direction is from the middle: 36 in 100 of the shorter side. */
+const FAR = 36;
+
+/** The ring that sets where a gradient goes, or where its centre is. CSS puts it in its place, so it is never a step behind a window that changes. */
 function Ring({ g, onChange }: { g: Gradient; onChange: (patch: Partial<Gradient>) => void }) {
   const layerRef = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState({ w: 0, h: 0 });
   const [drag, setDrag] = useState(false);
-  useEffect(() => {
-    const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(layerRef.current!);
-    return () => ro.disconnect();
-  }, []);
-  const linear = g.shape === 'linear', far = Math.min(box.w, box.h) * 0.36;
-  const at = linear ? { x: box.w / 2 + Math.sin(g.angle * RAD) * far, y: box.h / 2 - Math.cos(g.angle * RAD) * far } : { x: (g.x / 100) * box.w, y: (g.y / 100) * box.h };
+  const linear = g.shape === 'linear', off = (v: number) => `calc(50% + ${(v * FAR).toFixed(3)}cqmin)`;
+  const at = linear ? { left: off(Math.sin(g.angle * RAD)), top: off(-Math.cos(g.angle * RAD)) } : { left: `${g.x}%`, top: `${g.y}%` };
   const follow = (e: PointerEvent) => {
     const r = layerRef.current!.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, share = (v: number, of: number) => Math.round(Math.min(1, Math.max(0, v / of)) * 100);
     onChange(linear ? { angle: near(Math.atan2(x - r.width / 2, r.height / 2 - y) / RAD) } : { x: share(x, r.width), y: share(y, r.height) });
@@ -37,21 +34,17 @@ function Ring({ g, onChange }: { g: Gradient; onChange: (patch: Partial<Gradient
     onChange(linear ? { angle: (g.angle + (d[0] - d[1]) * (e.shiftKey ? 1.5 : 1) + 360) % 360 } : { x: within(g.x + d[0]), y: within(g.y + d[1]) });
   };
   return (
-    <div ref={layerRef} className="absolute inset-0">
-      {box.w > 0 && (
-        <>
-          {linear && <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 h-0.5 origin-left -translate-y-1/2 rounded-full bg-white/70 shadow-[0_0_0_0.5px_rgb(0_0_0/0.25)]" style={{ width: far, rotate: `${g.angle - 90}deg` }} />}
-          <button
-            type="button" className={`stage-ring is-center before:absolute before:-inset-3 before:content-[''] ${drag ? 'is-drag' : ''}`} style={{ left: at.x, top: at.y }}
-            {...(linear ? movable('Direction', `${g.angle}°`, g.angle / 3.6) : movable('Center', across(g.x / 100, g.y / 100), g.x, true))}
-            onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(true); }}
-            onPointerMove={(e) => { if (!drag) return; if (letGo(e)) setDrag(false); else follow(e); }}
-            onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)} onKeyDown={onKeyDown}
-          >
-            <span className="stage-ring-label">{linear ? `${g.angle}°` : 'Center'}</span>
-          </button>
-        </>
-      )}
+    <div ref={layerRef} className="absolute inset-0 [container-type:size]">
+      {linear && <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 h-0.5 origin-left -translate-y-1/2 rounded-full bg-white/70 shadow-[0_0_0_0.5px_rgb(0_0_0/0.25)]" style={{ width: `${FAR}cqmin`, rotate: `${g.angle - 90}deg` }} />}
+      <button
+        type="button" className={`stage-ring is-center before:absolute before:-inset-3 before:content-[''] ${drag ? 'is-drag' : ''}`} style={at}
+        {...(linear ? movable('Direction', `${g.angle}°`, g.angle / 3.6) : movable('Center', across(g.x / 100, g.y / 100), g.x, true))}
+        onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(true); }}
+        onPointerMove={(e) => { if (!drag) return; if (letGo(e)) setDrag(false); else follow(e); }}
+        onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)} onKeyDown={onKeyDown}
+      >
+        <span className="stage-ring-label">{linear ? `${g.angle}°` : 'Center'}</span>
+      </button>
     </div>
   );
 }

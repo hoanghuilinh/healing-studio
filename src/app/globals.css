@@ -2,7 +2,12 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Not on paper: see "On paper" below. */
+@custom-variant dark {
+  @media not print {
+    &:is(.dark *) { @slot; }
+  }
+}
 /* A phone held on its side: wide, but too low for a picture above its controls. The limits are in
    rem, as every breakpoint and text size here: with a larger text size set in the browser, a window
    gets low sooner. */
@@ -93,6 +98,7 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+@media not print {
 .dark {
   color-scheme: dark;
   --background: oklch(0.145 0 0);
@@ -126,6 +132,7 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
 }
 
 @layer base {
@@ -270,10 +277,24 @@
 /* ---------- More contrast, asked for in the settings of the device ---------- */
 @media (prefers-contrast: more) {
   :root { --muted-foreground: oklch(0.35 0 0); --border: oklch(0.55 0 0); --input: oklch(0.55 0 0); --ring: oklch(0.145 0 0); --primary-foreground: oklch(0.2 0.04 57.708); }
-  .dark { --muted-foreground: oklch(0.9 0 0); --border: oklch(0.65 0 0); --input: oklch(0.65 0 0); --ring: oklch(0.985 0 0); --primary-foreground: oklch(0.2 0.04 57.708); }
+  @media not print { .dark { --muted-foreground: oklch(0.9 0 0); --border: oklch(0.65 0 0); --input: oklch(0.65 0 0); --ring: oklch(0.985 0 0); --primary-foreground: oklch(0.2 0.04 57.708); } }
   [data-slot='slider-thumb'] { border: 2px solid var(--foreground); }
   .time::-webkit-slider-thumb { border: 2px solid var(--foreground); }
   .time::-moz-range-thumb { border: 2px solid var(--foreground); }
+}
+
+/* ---------- On paper, and in a PDF ---------- */
+/* Always the light look: browsers leave backgrounds out there, and the letters of the dark one came out pale gray. The
+   colors stay as they are, since they are what these pages are about. And all of it is there: code is not cut where it
+   would scroll, and every answer is open. The bar of a tool with its buttons would stand on every sheet. */
+@media print {
+  :root { print-color-adjust: exact; }
+  pre, :has(> pre) { max-height: none; }
+  pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+  details::details-content { content-visibility: visible; }
+  .tool .fixed { display: none; }
+  :is(li, tr, details, figure, img, canvas) { break-inside: avoid; }
+  :is(h1, h2, h3) { break-after: avoid; }
 }
 
 /* ---------- Forced colours (Windows contrast themes) ---------- */

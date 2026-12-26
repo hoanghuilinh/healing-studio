@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { holdScripts } from './hold';
 import { PAGES } from '../src/data/examples';
 
@@ -82,6 +82,63 @@ test('whatever is typed into the fields of a page before its script is there cou
   }
   expect(off).toEqual([]);
   expect(pages).toBeGreaterThan(50);
+});
+
+/** Things to tick, to choose from and to pick a color with. Not what stops the samples of a page: CSS does that by itself. */
+const CHOICES = 'select, input:is([type=checkbox], [type=color]):not([data-pause])';
+/** Another choice than the one there is. */
+async function choose(field: Locator, i: number) {
+  const kind = await field.evaluate((e) => (e as HTMLInputElement).type);
+  if (kind === 'checkbox') { await field.setChecked(!await field.isChecked()); return; }
+  if (kind === 'color') { await field.fill(`#a1b2c${i}`); return; }
+  await field.selectOption({ index: await field.evaluate((e: HTMLSelectElement) => (e.selectedIndex + 1) % e.options.length) });
+}
+/** What a field shows, and what the page knows of it. */
+const both = (e: Element) => {
+  const field = e as HTMLInputElement, key = Object.keys(field).find((k) => k.startsWith('__reactProps')), props = key && (field as unknown as Record<string, { value?: unknown; checked?: unknown }>)[key];
+  return field.type === 'checkbox' ? [String(field.checked), props ? String(props.checked) : 'asleep'] : [field.value, props ? String(props.value) : 'asleep'];
+};
+
+test('whatever is ticked, chosen or picked on a page before its script is there counts, all of it', async ({ page, request, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Nothing in it depends on the browser.');
+  test.setTimeout(240_000);
+  const off: string[] = [];
+  let pages = 0;
+  for (const [tool, list] of Object.entries(PAGES)) for (const { slug } of list) {
+    const path = `/tools/${tool}/${slug}`, html = await (await request.get(path)).text();
+    if (!/<main[\s\S]*(<select|<input (?![^>]*data-pause)[^>]*type="(checkbox|color)")[\s\S]*<\/main>/.test(html)) continue;
+    pages++;
+    const go = await holdScripts(page);
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.getByRole('contentinfo')).toBeAttached();
+    const fields = page.getByRole('main').locator(CHOICES), count = await fields.count(), all = await fields.elementHandles();
+    for (let i = 0; i < count; i++) await choose(fields.nth(i), i);
+    const said = await Promise.all(all.map(async (field) => (await field.evaluate(both))[0]));
+    go();
+    // A choice may take another one off the page.
+    const now = () => Promise.all(all.map((field, i) => field.evaluate((e) => e.isConnected).then(async (there) => (there ? (await field.evaluate(both)).join() : `${said[i]},${said[i]}`))));
+    await expect.poll(now, path).toEqual(said.map((one) => `${one},${one}`)).catch(async () => { off.push(`${path}: ${(await now()).join(' ')}, not ${said.join(' ')}`); });
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
+  expect(off).toEqual([]);
+  expect(pages).toBeGreaterThan(20);
+});
+
+test('a page that the browser loads anew is what its fields say', async ({ page, browserName }) => {
+  // Firefox puts old values back into the fields when a page is loaded anew, Chrome when it goes back to a page it has not kept.
+  // They came back in a part of the fields, and the page went on without them. Now all of it is new. WebKit still fills in what
+  // was chosen from a list, and the page takes that over.
+  for (const path of ['/tools/css-gradient/tailwind-gradient', '/tools/css-gradient/gradient-border', '/tools/qr-code/colored-qr-code', '/tools/shape/slanted-section', '/tools/type-scale/line-height-calculator']) {
+    await page.goto(path);
+    const fields = page.getByRole('main').locator(`${CHOICES}, input[type=range]`), now = () => fields.evaluateAll((all, read) => all.map((e) => (new Function(`return ${read}`)() as (e: Element) => string[])(e)), both.toString());
+    await expect.poll(async () => (await now()).flat().includes('asleep'), path).toBe(false);
+    const first = await now(), choices = page.getByRole('main').locator(CHOICES);
+    for (let i = 0; i < await choices.count(); i++) await choose(choices.nth(i), i);
+    expect(await now(), path).not.toEqual(first);
+    if (browserName === 'firefox') await page.reload(); else { await page.goto('/robots.txt'); await page.goBack(); }
+    if (browserName === 'webkit') await expect.poll(async () => (await now()).filter(([shown, known]) => shown !== known), path).toEqual([]);
+    else await expect.poll(now, path).toEqual(first);
+  }
 });
 
 test('no letter is lost when a picture gets ready at the very moment it comes in', async ({ page }) => {
