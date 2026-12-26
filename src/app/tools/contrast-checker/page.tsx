@@ -26,7 +26,7 @@ const FAQ = [
   { q: 'Why does 4.49:1 fail?', a: 'The rule says at least 4.5, and rounding up is not allowed. The checker rounds down, so a ratio that looks like a pass always is one.' },
   { q: 'How does it find a color that passes?', a: 'It keeps the hue and moves only the lightness, as little as needed, in OKLCH. The color stays the one of your brand, a little lighter or darker.' },
   { q: 'Can I check text on a photo?', a: 'Yes. It counts every pixel behind the words, marks the ones where they cannot be read, and works out the weakest layer of black or white that is enough. The photo stays on your device.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ContrastCheckerPage() {

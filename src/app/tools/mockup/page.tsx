@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'Which screenshots fit best?', a: 'Phone screenshots for the phone and tablet scenes, desktop screenshots for the laptop and browser. Pictures are cropped to fill the screen from the top.' },
   { q: 'Are my designs uploaded?', a: 'No. Everything is drawn in your browser and your pictures never leave your device.' },
   { q: 'How large is the export?', a: 'Up to 2000 by 1500 pixels for 4:3, with 16:9, square and 4:5 for posts.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function MockupPage() {

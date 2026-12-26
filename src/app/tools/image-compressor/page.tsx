@@ -32,7 +32,7 @@ const FAQ = [
   { q: 'Does it take the HEIC photos of an iPhone?', a: 'Yes, and makes JPG files of them, which open everywhere. It is your device that opens them, not a website: that works in Safari, and in Chrome on nearly every phone, Mac and Windows computer. Edge on Windows needs the HEVC extension of the Microsoft Store, and Firefox cannot do it yet. Where it does not work, the tool says so.' },
   { q: 'Which kind of file is the smallest?', a: 'WebP, in most cases. Without that: JPG for photos, and PNG for screenshots, logos and drawings. A photo saved as a PNG is often ten times as large as it has to be, and the tool tells you.' },
   { q: 'Can it make several sizes for a website?', a: 'Yes. Tick “Several widths, for a website” and say how wide the picture gets on your page. You get a file for each kind of screen, and the HTML with srcset and sizes that lets the browser take the right one.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ImageCompressorPage() {

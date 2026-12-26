@@ -51,6 +51,14 @@ test('transparent background: in one color, square, smaller, and all versions in
   expect(colors[1].slice(0, 3)).toEqual([0, 0, 0]); expect(colors[2].slice(0, 3)).toEqual([255, 255, 255]); expect(colors[0][0]).toBeGreaterThan(190);
 });
 
+test('transparent background: a choice that comes with the answer does not push away what is pressed next', async ({ page }) => {
+  await open(page);
+  const next = page.getByRole('group', { name: 'See it on' }), { y } = (await next.boundingBox())!;
+  await chip(page, 'Color of the logo or the ink', 'White').click();
+  await expect(page.getByRole('checkbox', { name: 'Keep lighter parts lighter' })).toBeVisible();
+  expect((await next.boundingBox())!.y).toBe(y);
+});
+
 test('transparent background: a press takes a part out and brings it back, by mouse, by key, and undo knows it', async ({ page }) => {
   await open(page);
   await bring(page, await drawn(page, 'star.png', 400, 300, STAR));

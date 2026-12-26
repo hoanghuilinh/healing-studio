@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'Is my picture uploaded?', a: 'No. The colors are read in your browser and your picture never leaves your device.' },
   { q: 'Which token format is it?', a: 'JSON in the Design Tokens Community Group format, with every color as sRGB components and a hex value. There are also CSS variables and a Tailwind 4 theme, in hex or OKLCH.' },
   { q: 'Why did I get fewer colors than I asked for?', a: 'The picture does not have that many clearly different colors. A two-color logo gives two, not two and four near copies.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ImagePalettePage() {

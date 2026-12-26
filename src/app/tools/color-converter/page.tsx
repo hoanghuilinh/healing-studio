@@ -26,7 +26,7 @@ const FAQ = [
   { q: 'What does it do to a whole file?', a: 'It rewrites every color in the format you choose, also the bare HSL values of older shadcn/ui themes together with the hsl() around them. Comments, links, selectors and everything else stay letter for letter.' },
   { q: 'Is my file sent anywhere?', a: 'No. Your browser does the work on your device, and the file is not kept. Only the last color and your choices are remembered, on this device.' },
   { q: 'Does it do CMYK?', a: 'No. What ink does depends on the paper and the press, so a formula alone would mislead you. Ask your printer for a color profile and convert with that.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ColorConverterPage() {

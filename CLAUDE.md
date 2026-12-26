@@ -24,6 +24,7 @@ v3 (studio nhiều công cụ, `docs/ke-hoach-v3.md`) đã xong; giờ làm từ
 | `npm run test:e2e` | Playwright trên bản build: 34 kiểu vẽ được, xuất ảnh, link chia sẻ, 34 trang SEO, axe 0 lỗi (cần `npm run build` trước) |
 | `npm run check:live` | Sau khi deploy: đi hết sitemap của bản thật, mở từng công cụ, xem header và bộ đếm (40 giây) |
 | `npm run check:flaky` | Test từng đỏ trong 50 lượt CI gần nhất, kể cả cái chạy lại thì xanh (GitHub không báo). Đôi khi sau đó là lỗi thật (20 giây, cần `gh`) |
+| `npm run licenses` | Viết lại `public/licenses.txt` sau khi thêm, bỏ hay nâng một thư viện |
 | `npm run images` | Vẽ lại ảnh trang SEO, ảnh chia sẻ và ảnh công cụ (`public/gradients`, `public/og`, `public/og.jpg`, `public/tools`) bằng chính renderer. `npm run images -- tools` chỉ vẽ ảnh công cụ, `-- half` chỉ làm bản nửa bề rộng còn thiếu. Chạy `npm run dev` trước |
 
 ## Quy tắc lâu dài
@@ -38,7 +39,7 @@ v3 (studio nhiều công cụ, `docs/ke-hoach-v3.md`) đã xong; giờ làm từ
 - **File người dùng** (ảnh, logo) chỉ đọc và vẽ trong trình duyệt, không gửi đi, không lưu vào localStorage. Luôn qua `loadImageFile` (`src/lib/upload.ts`): SVG được làm sạch (bỏ script, foreignObject, thuộc tính `on*`, link ra ngoài) trước khi vẽ. Chuyển ảnh giữa hai công cụ (ví dụ Logo grid sang Screenshot studio) chỉ qua `handOffImage` / `takeHandOff`: sessionStorage của tab, xoá ngay khi đọc; công cụ nhận ảnh thì gọi `useHanded(takeFile)` (`src/state/handed.ts`). Đoạn chữ dán ở một trang con mà công cụ mở tiếp thì qua `passText` (`src/lib/pass-text.ts`), cùng cách; các file chọn ở trang con thì qua `passFiles` (`src/lib/pass-files.ts`), chỉ trong bộ nhớ của tab.
 - **Không nối tới máy chủ khác:** CSP trong `next.config.ts` chỉ cho trang nối tới chính nó, để giữ lời hứa "file ở lại máy bạn" (trang `/privacy`, test `e2e/privacy.spec.ts`). Tính năng cần nguồn ngoài (API, font, script, ảnh) thì hỏi Linh trước, rồi sửa cả CSP lẫn `/privacy`. Đổi thứ được lưu hoặc được đếm cũng phải sửa `/privacy`. Máy ảnh, micro và vị trí bị chặn cho cả site (`Permissions-Policy`); chỉ trang quét mã QR được xin máy ảnh, khi người dùng bấm nút.
 - **Dữ liệu ngoài** (link chia sẻ, localStorage) luôn qua hàm kiểm tra (`isDesign`, `isShot`...) trước khi dùng.
-- **Thư viện mới:** chỉ thêm khi thật cần, ghi lý do vào bảng "Quyết định đã chốt" trong HANDOFF.
+- **Thư viện mới:** chỉ thêm khi thật cần, ghi lý do vào bảng "Quyết định đã chốt" trong HANDOFF. Thêm, bỏ hay nâng một thư viện thì chạy `npm run licenses` (tên mới thì ghi vào `LIBRARIES` trong `scripts/licenses.mjs`): file `public/licenses.txt`, có link ở chân mọi trang, mang giấy phép của mọi thứ trình duyệt nhận từ site.
 
 ## Quy trình
 

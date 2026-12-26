@@ -30,7 +30,7 @@ const FAQ = [
   { q: 'My logo is a JPG. Does that work?', a: 'Yes. A JPG has faint specks around its edges. They are measured first, so that they go with the background and the logo keeps its shape. The file you download is a PNG, as a JPG cannot be transparent.' },
   { q: 'Is my picture uploaded?', a: 'No. All of it is worked out in your browser, and your picture never leaves your device.' },
   { q: 'How large can the picture be?', a: 'Up to 40 MB. A computer works on 12 million pixels, a phone on 6 million. A larger picture is made smaller first.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function TransparentBackgroundPage() {

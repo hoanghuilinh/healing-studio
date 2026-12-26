@@ -14,7 +14,8 @@
     "test:e2e": "playwright test --trace off",
     "check:live": "node scripts/check-live.mjs",
     "check:flaky": "node scripts/flaky.mjs",
-    "images": "node scripts/capture-images.mjs"
+    "images": "node scripts/capture-images.mjs",
+    "licenses": "node scripts/licenses.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

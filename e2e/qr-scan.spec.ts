@@ -153,7 +153,7 @@ test('qr scanner: the camera goes on when asked, and off as soon as a code is re
   await expect(status(page)).toHaveText('1 QR code in this picture', { timeout: 20_000 });
   await reads(page, 'Opens garden-cafe.example');
   await expect(page.locator('video')).toHaveCount(0);
-  expect(await tracks(page)).toEqual(['ended']);
+  await expect.poll(() => tracks(page)).toEqual(['ended']);
   expect(await page.evaluate(() => (window as unknown as { asked: MediaStreamConstraints[] }).asked[0])).toMatchObject({ video: { facingMode: { ideal: 'environment' } } });
   // Stopped by hand; by another window in front; by a picture that is dropped meanwhile.
   const on = async () => { await page.getByRole('button', { name: 'Use the camera' }).click(); await expect.poll(async () => (await tracks(page)).at(-1)).toBe('live'); };

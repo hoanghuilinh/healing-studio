@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'Does it need JavaScript or a library?', a: 'No. The movement is CSS inside the file, so it keeps going even while your page is busy with scripts.' },
   { q: 'What about people who prefer less motion?', a: 'The parts hold still and the loader fades gently instead, by the prefers-reduced-motion setting. It still says that something is happening.' },
   { q: 'When should I show a loader?', a: 'When a wait is likely to pass about half a second. For anything longer than ten seconds, show progress or say what is happening, because an endless loop looks stuck.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function LoaderPage() {

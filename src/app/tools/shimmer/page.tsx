@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'Does it respect reduced motion?', a: 'Yes. For people who asked their device for less motion the light does not move, and the shapes, text and button stay visible.' },
   { q: 'Does it need JavaScript?', a: 'No. It is one background and one animation in CSS, with no extra elements in your page.' },
   { q: 'Is it heavy?', a: 'The browser repaints the element while the light moves. That is fine for a screen of skeletons that is soon gone. Take the class off when loading is done.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ShimmerPage() {

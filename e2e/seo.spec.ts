@@ -3,6 +3,8 @@ import { CHANGELOG } from '../src/data/changelog';
 import { ALL_EXAMPLES } from '../src/data/examples';
 import { axe } from './axe';
 import { expect, test } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { STYLES, styleSlug } from '../src/data/styles';
 import { TOOLS } from '../src/data/tools';
 import { maxColours } from '../src/state/design';
@@ -318,6 +320,17 @@ test("what's new: every release, by tool, one step from every footer", async ({ 
     }
   }
   expect(CHANGELOG.map((r) => r.date)).toEqual(CHANGELOG.map((r) => r.date).sort().reverse());
+});
+
+test('what others have made comes with its license, one step from every footer', async ({ page, request }) => {
+  await page.goto('/tools/easing');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'MIT license' })).toHaveAttribute('href', '/licenses.txt');
+  const r = await request.get('/licenses.txt'), text = await r.text();
+  expect([r.status(), r.headers()['content-type']]).toEqual([200, expect.stringContaining('text/plain')]);
+  // Of the versions that are installed. After a library is added or updated: npm run licenses
+  expect(text).toBe(execFileSync(process.execPath, ['scripts/licenses.mjs', '--print'], { encoding: 'utf8' }));
+  const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8')) as { dependencies: Record<string, string> };
+  expect(Object.keys(dependencies).filter((name) => !text.includes(`\n  ${name} `))).toEqual([]);
 });
 
 test('collection pages list the tools for one job; unknown ones are 404', async ({ page, request }) => {

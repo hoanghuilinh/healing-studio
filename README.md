@@ -42,7 +42,7 @@ The tools work together. A gradient you made is a background in the screenshot a
 
 ## Run it locally
 
-Needs Node.js 20 or newer (CI uses 22).
+Needs Node.js 22 or newer.
 
 ```bash
 npm ci
@@ -120,4 +120,4 @@ Ideas, bug reports and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The libraries above keep their own licenses.
+MIT. See [LICENSE](LICENSE). The libraries and typefaces keep their own licenses: all of them are in [public/licenses.txt](public/licenses.txt), which every page links to. After adding or updating a library, `npm run licenses` writes it anew.

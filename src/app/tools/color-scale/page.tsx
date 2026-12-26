@@ -29,7 +29,7 @@ const FAQ = [
   { q: 'Does it work with Tailwind?', a: 'Yes. The Tailwind export is a version 4 theme, so classes such as bg-blue-600 and text-blue-700 use your colors.' },
   { q: 'What are roles?', a: 'Names for the job a color does: page, surface, ink, line, primary, danger and so on. Each one points to a step in light and another in dark, and is checked against what it sits on, so your code never picks a step by hand.' },
   { q: 'What is OKLCH?', a: 'A way to write colors by lightness, chroma and hue as people see them. Steps keep one hue in OKLCH, so a blue does not turn purple as it gets lighter.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function ColorScalePage() {

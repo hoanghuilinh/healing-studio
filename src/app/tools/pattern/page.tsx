@@ -28,7 +28,7 @@ const FAQ = [
   { q: 'How do I use a pattern in CSS?', a: 'Copy CSS. For patterns the SVG is inside the code, so there is no file to host. For textures, put the PNG tile beside your CSS file.' },
   { q: 'Can I open the patterns in Figma?', a: 'Yes. Import the SVG tile, or use the PNG tile as an image fill set to Tile.' },
   { q: 'Why is there no SVG for grain and paper?', a: 'They are made of thousands of single dots. A PNG tile is far smaller and looks the same in every browser.' },
-  { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
+  { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark. Healing Studio is open source under the MIT license.' },
 ];
 
 export default function PatternPage() {

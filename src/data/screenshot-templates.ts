@@ -78,7 +78,7 @@ export const SCREENSHOT_TEMPLATES: ScreenshotTemplate[] = [
     faq: [
       { q: 'Which screenshots work best?', a: 'A screenshot taken on a phone, taller than it is wide. Wide screenshots work too, the phone simply turns sideways.' },
       { q: 'Can I make a square post instead?', a: 'Yes. Choose Square under Size for 1080×1080, or X post for 1600×900.' },
-      { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark.' },
+      { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark.' },
     ],
   },
   {

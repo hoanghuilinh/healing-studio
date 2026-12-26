@@ -56,7 +56,7 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplate[] = [
     faq: [
       { q: 'How do I show a long screen?', a: 'Use the Scroll motion with a tall screenshot: it scrolls from the top to the bottom inside the phone over the scene\u2019s length.' },
       { q: 'Can I make a GIF for my README?', a: 'Yes. Choose GIF under Export as: it loops forever and stays at most 720 pixels on the longest side to keep the file small.' },
-      { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark.' },
+      { q: 'Is it free?', a: 'Yes, also for commercial work, with no sign-up and no watermark.' },
     ],
   },
   {

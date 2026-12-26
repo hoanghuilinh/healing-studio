@@ -214,7 +214,8 @@ export function ImagePaletteTool() {
   );
 
   const palettePanel = (
-    <div className="flex flex-col gap-4">
+    // While colors are looked for the panel keeps the height it is about to have, so what stands below it does not jump.
+    <div className="flex flex-col gap-4" style={pixels && !shown ? { minHeight: `${set.count * 3.5 + 17.2}rem` } : undefined}>
       <h2 className="text-[0.8125rem] font-semibold tracking-[0.02em]">Palette</h2>
       {source && (!pixels || (shown && !picks.length)) && <p className="text-xs text-muted-foreground">{pixels ? 'This picture is fully see-through, so it has no colors to take.' : HIDDEN}</p>}
       <span id="colors-name" hidden>Colors</span>
