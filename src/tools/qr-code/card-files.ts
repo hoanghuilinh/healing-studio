@@ -74,7 +74,10 @@ function printPages(pages: string[], { w, h }: Pick<Sheet, 'w' | 'h'>, behind = 
   // A page is a whole number of points: without a color behind it a card as large as its paper ends in a thin white line, and one as high as the page would begin another.
   sheet.innerHTML = `<style>@media screen { #print { display: none } }
 @page { size: ${w}mm ${h}mm; margin: 0 }
-@media print { html, body { margin: 0; height: auto; min-height: 0; background: none } ${behind && `html { background: ${behind}; -webkit-print-color-adjust: exact; print-color-adjust: exact } `}body > :not(#print) { display: none !important } #print > div { position: relative; height: ${h - 2}mm } #print > div + div { break-before: page } #print svg { position: absolute; top: 0; left: 0; width: ${w}mm; height: ${h}mm; -webkit-print-color-adjust: exact; print-color-adjust: exact } }</style>${pages.map((page) => `<div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${page}</svg></div>`).join('')}`;
+@media print { html, body { margin: 0; height: auto; min-height: 0; background: none } ${behind && `html { background: ${behind}; -webkit-print-color-adjust: exact; print-color-adjust: exact } `}body > :not(#print) { display: none !important } #print > div { position: relative; height: ${h - 2}mm } #print > div + div { break-before: page } #print svg { position: absolute; top: 0; left: 0; width: ${w}mm; height: ${h}mm; -webkit-print-color-adjust: exact; print-color-adjust: exact } }</style>`;
+  // Read as the files are, not as a page: a logo of somebody else's has a part in it.
+  const read = (page: string) => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${page}</svg>`, 'image/svg+xml').documentElement;
+  for (const page of pages) { const div = document.createElement('div'); div.append(document.importNode(read(page), true)); sheet.append(div); }
   document.getElementById('print')?.remove();
   document.body.append(sheet);
   // A phone goes on while its window is open, and draws the pages when they are looked at. The next touch or key on this page

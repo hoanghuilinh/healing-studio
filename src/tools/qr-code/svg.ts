@@ -17,7 +17,8 @@ export function placesOf({ code, space }: Drawn, { badge, sign }: Settings, rati
   return { ...(badge && { plate: at(w, h) }), thing: at(tall * ratio, tall) };
 }
 
-export const escaped = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Without what no file may hold: a text out of a PDF or a table can have some of it, and an SVG that has does not open. */
+export const escaped = (s: string) => s.replace(/[^\t\n\r\P{Cc}]|\p{Cs}|[\ufffe\uffff]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const short = (v: number) => String(Math.round(v * 1000) / 1000);
 
 /** A picture of somebody's own: how wide it is for its height, and how it is written where it goes. */

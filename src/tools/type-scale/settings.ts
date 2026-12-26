@@ -66,7 +66,7 @@ export const DEFAULTS: Settings = { ...PRESETS[0].set, view: 'sizes', text: 'int
 export const scaleOf = ({ small, large, fluid, by, up, down, whole, leading, tight, tracking }: Scale): Scale => ({ small, large, fluid, by, up, down, whole, leading, tight, tracking });
 
 /** What may stand between quotes in a stylesheet. */
-export const cleanName = (name: string) => name.replace(/["'\\<>{};]/g, '').replace(/\s+/g, ' ').trim();
+export const cleanName = (name: string) => name.replace(/["'\\<>{};]|(?!\s)\p{Cc}/gu, '').replace(/\s+/g, ' ').trim();
 export const fontOf = (s: Settings, kind: Kind): { id: FontId; name: string } => {
   const id = kind === 'heading' && s.heading !== 'same' ? s.heading : s.text;
   return { id, name: cleanName(kind === 'heading' && s.heading !== 'same' ? s.headingName : s.textName) };

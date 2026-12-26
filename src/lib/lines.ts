@@ -15,13 +15,15 @@ const CLOSING = /^[\p{Pe}\p{Pf}\p{Po}\p{M}\u00a0\u202fー々ぁぃぅぇぉっ�
 /** Spaces that hold two words together: a number and its unit, or a French question mark and the word before it. */
 const HELD = /[\u00a0\u2007\u202f\ufeff]/;
 const FREE = /[^\S\u00a0\u2007\u202f\ufeff]+/;
+/** What is no letter and comes along when a text is copied out of a PDF, for a word that went on in the next line. A picture would show a box. */
+const NO_LETTER = /(?!\s)\p{Cc}|\p{Cs}|[\ufffe\uffff]/gu;
 
 /** Where a line may break: at spaces, and between words in scripts without them. */
 export function pieces(words: string) {
   const out: { text: string; spaced: boolean }[] = [];
   // A long text with nothing but such spaces came that way from another page: nobody meant them.
   const meant = FREE.test(words.trim()) || words.trim().split(HELD).length < 4;
-  for (const word of words.split(meant ? FREE : /\s+/).filter((w) => w.trim())) {
+  for (const word of words.replace(NO_LETTER, '').split(meant ? FREE : /\s+/).filter((w) => w.trim())) {
     if (!UNSPACED.test(word)) { out.push({ text: word, spaced: true }); continue; }
     let first = true;
     for (const part of split(word, 'word')) {

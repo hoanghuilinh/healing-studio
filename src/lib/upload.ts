@@ -42,7 +42,7 @@ async function wordsOf(file: Blob): Promise<string> {
  * font that it asks Google for. Of a drawing with a light and a dark look (a favicon) it is always the light one: a
  * picture is not to change with the device it is opened on.
  */
-const ownCss = (css: string) => css
+export const ownCss = (css: string) => css
   .replace(/(prefers-)?color-scheme\s*:([^;{})]+)/gi, (_, asks, what) => (!asks ? 'color-scheme:light' : /dark/i.test(what) ? 'max-width:0' : 'min-width:0'))
   .replace(/@import\s*(?:url\((?:\s*"[^"]*"\s*|\s*'[^']*'\s*|[^)"']*)\)|"[^"]*"|'[^']*')[^;{}]*;?/gi, '')
   .replace(/url\((?!\s*["']?\s*(?:#|data:))(?:\s*"[^"]*"\s*|\s*'[^']*'\s*|[^)"']*)\)/gi, 'none');
@@ -89,27 +89,37 @@ const LOST = {
 };
 
 /**
+ * Whether it is no part of a drawing: a script, a piece of a web page, a note of a drawing program, or a name that the
+ * browser does not know in an SVG. None of them is drawn. IFRAME is such a name, and yet an iframe once a page has it.
+ */
+const isStranger = (el: Element) => el.namespaceURI !== SVG || Object.getPrototypeOf(el) === SVGElement.prototype || /^(script|foreignObject)$/.test(el.localName);
+
+/**
  * Makes an SVG safe to draw: drops scripts, foreign HTML, event handlers and links to anything
  * outside the file. Browsers already ignore scripts in an SVG shown as an image, but foreign
- * HTML or outside links can still taint the canvas and stop the export, and a clean file is
- * safer if it is ever shown another way. Also gives the SVG a size when it only has a viewBox, and
- * a larger one when it is as small as an icon.
+ * HTML or outside links can still taint the canvas and stop the export. And a logo goes on inside
+ * other files (inside-svg.ts), which people put into pages of their own: nothing of it may come alive there.
+ * Also gives the SVG a size when it only has a viewBox, and a larger one when it is as small as an icon.
  */
 function sanitizeSvg(text: string): { svg: string; lost: keyof typeof LOST | '' } | null {
   const doc = readSvg(text), svg = doc?.documentElement as SVGSVGElement | undefined;
   if (!doc || !svg) return null;
   // Mermaid writes its words as HTML. Other programs have plain ones beside them, for a program that cannot show a page.
   let lost: keyof typeof LOST | '' = Array.from(doc.querySelectorAll('foreignObject')).some((el) => el.textContent?.trim() && !el.closest('switch')) ? 'words' : '';
-  doc.querySelectorAll('script, foreignObject, iframe, object, embed, audio, video, handler, listener').forEach((el) => el.remove());
+  // Notes go first. They end elsewhere in a page than in a file, and what stands in them is a part of the page then.
+  const notes = doc.createNodeIterator(svg, NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_PROCESSING_INSTRUCTION | NodeFilter.SHOW_CDATA_SECTION);
+  for (let note = notes.nextNode() as CharacterData | null; note; note = notes.nextNode() as CharacterData | null) note.replaceWith(note.nodeType === Node.CDATA_SECTION_NODE ? note.data : '');
   for (const el of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
+    if (isStranger(el)) { el.remove(); continue; }
     // Fonts and pictures from outside do not come, and the rest of the sheet is not to go with them.
     if (el.localName === 'style') el.textContent = ownCss(el.textContent ?? '');
     for (const attr of Array.from(el.attributes)) {
-      const name = attr.name.toLowerCase();
+      const name = attr.localName.toLowerCase();
       const value = attr.value.trim().toLowerCase();
       if (name.startsWith('on')) el.removeAttribute(attr.name);
       else if (name === 'style' || value.includes('url(')) attr.value = ownCss(attr.value);
-      else if (/^(xlink:)?href$|^src$/.test(name) && !/^(#|data:image\/)/.test(value)) {
+      else if (name === 'attributename' && value.endsWith('href')) el.remove(); // A link that changes by itself.
+      else if (/^(href|src)$/.test(name) && !(/image$/i.test(el.localName) ? /^(#|data:image\/)/ : /^#/).test(value)) {
         if (value && el.localName === 'image') lost ||= 'picture';
         el.removeAttribute(attr.name);
       }

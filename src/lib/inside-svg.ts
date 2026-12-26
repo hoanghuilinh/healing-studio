@@ -5,7 +5,7 @@
 // - An SVG inside an SVG is left out by some programs. It becomes a group, moved and scaled to its place.
 import { drawPicture, newCanvas } from './draw-picture';
 import { canvasBlob } from './save';
-import type { LoadedImage } from './upload';
+import { ownCss, type LoadedImage } from './upload';
 
 const NS = 'http://www.w3.org/2000/svg', XLINK = 'http://www.w3.org/1999/xlink', XML = 'http://www.w3.org/XML/1998/namespace';
 
@@ -14,14 +14,14 @@ export interface Box { x: number; y: number; w: number; h: number }
 /** How strong a selector is, as CSS counts: ids, then classes and the like, then names. */
 const strength = (s: string) => [/#[\w-]+/g, /\.[\w-]+|\[[^\]]*\]|:[\w-]+/g, /(^|[\s>+~])[a-z]/gi].reduce((n, r) => n * 100 + (s.match(r)?.length ?? 0), 0);
 
-/** Writes the rules of its stylesheets into its parts. */
+/** Writes the rules of its stylesheets into its parts. What goes out is looked at once more: an address may be spelled so that only a browser knows it (`\75rl(...)`). */
 function tellParts(svg: SVGSVGElement, parts: SVGElement[]) {
   const says: { one: string; style: string; at: number }[] = [], rest: string[] = [];
   const read = (rules: CSSRuleList) => {
     for (const rule of Array.from(rules)) {
       if (rule instanceof CSSStyleRule) for (const one of rule.selectorText.split(/,(?![^(]*\))/)) says.push({ one, style: rule.style.cssText, at: strength(one) });
       else if (rule instanceof CSSGroupingRule) { if (!(rule instanceof CSSMediaRule) || matchMedia(rule.media.mediaText).matches) read(rule.cssRules); }
-      else rest.push(rule.cssText); // Fonts and movements have names of their own.
+      else rest.push(ownCss(rule.cssText)); // Fonts and movements have names of their own.
     }
   };
   for (const el of parts.filter((p) => p.localName === 'style')) {
@@ -36,7 +36,7 @@ function tellParts(svg: SVGSVGElement, parts: SVGElement[]) {
   // By itself a drawing is seen, as large as it is asked to be, and ends where its picture ends, whatever its style says.
   svg.removeAttribute('overflow');
   for (const p of ['width', 'height', 'display', 'overflow']) svg.style.removeProperty(p);
-  for (const el of parts) if (el.hasAttribute('style')) { if (el.style.length) el.setAttribute('style', el.style.cssText.replace(/"(#[^"]+)"/g, '$1')); else el.removeAttribute('style'); }
+  for (const el of parts) if (el.hasAttribute('style')) { if (el.style.length) el.setAttribute('style', ownCss(el.style.cssText).replace(/"(#[^"]+)"/g, '$1')); else el.removeAttribute('style'); }
   parts.filter((p) => p.localName === 'style').forEach((el) => el.remove());
   if (rest.length) svg.prepend(Object.assign(svg.ownerDocument.createElementNS(NS, 'style'), { textContent: rest.join('') }));
 }
@@ -94,8 +94,8 @@ const round = (v: number) => String(+v.toFixed(3));
 /** `text`: an SVG as `loadImageFile` gives it, `width` and `height` as large as that says it is. */
 function nested(text: string, width: number, height: number): (at: Box) => string {
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml'), svg = doc.documentElement as unknown as SVGSVGElement;
-  // Notes that drawing programs leave for themselves: the whole file once more, or the folder it was in.
-  for (const el of Array.from(svg.querySelectorAll('*'))) if (el.namespaceURI !== NS || el.localName === 'metadata') el.remove();
+  // What it is called, and notes of drawing programs. A page reads what stands in a title or a description as its own.
+  svg.querySelectorAll('title, desc, metadata').forEach((el) => el.remove());
   const parts = [svg, ...Array.from(svg.querySelectorAll<SVGElement>('*'))];
   for (const el of parts) for (const { name, namespaceURI } of Array.from(el.attributes)) if (namespaceURI && ![XLINK, XML].includes(namespaceURI)) el.removeAttribute(name);
   tellParts(svg, parts);

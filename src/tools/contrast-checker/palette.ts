@@ -31,7 +31,7 @@ export function nearMisses(rows: (Cell | null)[][], goal: Goal, most = 5): Cell[
 
 /** A table to paste into a pull request or a document. */
 export function asMarkdown(tones: Tone[], rows: (Cell | null)[][], goal: Goal): string {
-  const line = (cells: string[]) => `| ${cells.join(' | ')} |`, name = (t: Tone) => `${t.name.replace(/\|/g, '/')} ${t.hex}`;
+  const line = (cells: string[]) => `| ${cells.join(' | ')} |`, name = (t: Tone) => `${t.name.replace(/\|/g, '/').replace(/\s+/g, ' ')} ${t.hex}`;
   return [
     line(['Text, on:', ...tones.map(name)]), line(['---', ...tones.map(() => '---')]),
     ...rows.map((row, i) => line([name(tones[i]), ...row.map((c) => (c ? `${scoreText(c.score, goal.rule)} ${c.ok ? 'pass' : 'fail'}` : ''))])),

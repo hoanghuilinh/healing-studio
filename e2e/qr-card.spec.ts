@@ -149,6 +149,10 @@ test('qr card: its files are as large as they say, and the code on them is read'
   expect(svg.toString()).toContain('<title>QR code. Joins the Wi-Fi Cafe guests</title>');
   expect(svg.toString()).toContain('>oat-milk-2027</text>');
   expect((await readFile(page, svg, 'image/svg+xml', 800)).says).toBe(says);
+  // Words out of a PDF or a table of Word bring along what no file may hold: an SVG with it does not open anywhere.
+  await words(page, 'Title').fill('Free\u0002 Wi\u0007-Fi for\u0000 guests\uffff');
+  await expect(pic(page).locator('text').first()).toHaveText('Free Wi-Fi');
+  expect((await readFile(page, (await save(page)).data, 'image/svg+xml', 800)).says).toBe(says);
   // The password is on the card and in the code, and in nothing that is kept.
   await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), DRAFT_KEY)).toContain('"size":"a5"');
   expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, document.cookie]))).not.toContain('oat-milk');
@@ -225,6 +229,31 @@ test('qr card: the printer gets the cards and nothing else, as large as they say
   await expect(page.locator('[data-sonner-toast]').filter({ hasText: 'Type the link that the code opens.' })).toBeVisible();
   await press(page, 'Size of the card', 'Slide');
   await expect(page.getByRole('button', { name: 'Print', exact: true })).toHaveCount(0);
+});
+
+// To a page IFRAME is an iframe, and a note ends sooner than in a file, so that what stands in it is a part of the page. An
+// SVG knows none of that, and nor did what cleans one: read as a page on its way to the printer, such a logo ran a script here.
+test('qr card: a web page hidden in a logo does nothing, on paper or where its file is put into a page', async ({ page }) => {
+  await page.addInitScript(() => { const w = window as unknown as { asked: number }; w.asked = 0; window.print = () => { w.asked++; }; });
+  await open(page, { words: { link: 'example.com/menu' }, sign: 'own' });
+  const run = '<script>parent.ran = true</script>', away = '<meta http-equiv="refresh" content="0;url=/robots.txt">', live = `<iframe srcdoc="${run}"></iframe>${away}`, box = '<rect width="100" height="100" fill="#3B5BFF"/>';
+  const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><desc><IFRAME srcdoc="${run.replaceAll('<', '&lt;')}"/>${away.replace('meta', 'META').replace('>', '/>')}`
+    + `<title><!-- </title>${live} --></title><XMP><!-- </XMP>${live} --></XMP><?note >${live}?></desc><!--> ${live} --><style>rect{mask-image:\\75rl(https://example.com/seen.png)}</style><P><Base href="https://example.com/"/></P><SCRIPT>window.ran = true</SCRIPT><a><set attributeName="href" to="javascript:window.ran = true"/>${box}</a></svg>`;
+  await page.getByLabel('Logo to use').setInputFiles({ name: 'mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(logo) });
+  await expect(pic(page).locator('image')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Print', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { asked: number }).asked)).toBe(1);
+  // The picture is there, once, and nothing else.
+  await expect(page.locator('#print rect[fill="#3B5BFF"]')).toHaveCount(1);
+  const parts = 'iframe, meta, base, script, set, desc';
+  await expect(page.locator('#print').locator(parts)).toHaveCount(0);
+  await press(page, 'Format', 'SVG');
+  const file = (await save(page)).data.toString(), other = await page.context().newPage();
+  expect(file).not.toContain('example.com/seen');
+  await other.setContent(`<!doctype html><title>A page of somebody's own</title><body>${file}</body>`);
+  await expect(other.locator('rect[fill="#3B5BFF"]')).toHaveCount(1);
+  await expect(other.locator('body').locator(parts)).toHaveCount(0);
+  for (const where of [page, other]) expect(await where.evaluate(() => (window as unknown as { ran?: boolean }).ran)).toBeUndefined();
 });
 
 test('qr card: settings from outside are looked at', () => {

@@ -66,6 +66,7 @@ test('type scale: links, names and what is stored are checked before use', () =>
   for (const none of ['', '#', '#s=abc', '#base=16']) expect(askedFor(none)).toBeNull();
   // A name cannot get out of its quotes.
   expect(cleanName(' My"; } body { color: red ')).toBe('My body color: red');
+  expect(cleanName('My\u0002 Own\u0007\u000bSans')).toBe('My Own Sans');
   expect(familyOf({ ...DEFAULTS, text: 'own', textName: 'Söhne' }, 'text')).toBe('"Söhne", system-ui, sans-serif');
   for (const [file, name] of [['GeneralSans-SemiboldItalic.woff2', 'General Sans'], ['Inter-VariableFont_opsz,wght.ttf', 'Inter'], ['Inter[opsz,wght].ttf', 'Inter'], ['SF-Pro-Display-Regular.otf', 'SF Pro Display'], ['PlusJakartaSans-Bold.ttf', 'Plus Jakarta Sans'], ['roboto-v30-latin-700.woff2', 'roboto'], ['Bold.ttf', 'Bold']]) expect(fontName(file), file).toBe(name);
   expect(isVariable(new ArrayBuffer(3))).toBe(false);

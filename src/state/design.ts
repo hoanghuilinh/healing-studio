@@ -1,6 +1,6 @@
 import { PALETTES, type Palette } from '../data/palettes';
 import { defaultParams, styleById, type StyleId, STYLES } from '../data/styles';
-import { randomHex } from '../engine/color';
+import { hexToRgb, randomHex, rgbToHex } from '../engine/color';
 import { rangNorm, type RangPalette, type RangParams } from '../engine/pro/rang';
 import { KASANE_MAX, kasaneNorm, type KasanePalette, type KasaneParams } from '../engine/pro/kasane';
 import { MELT_MAX, meltNorm, type MeltPalette, type MeltParams } from '../engine/pro/melt';
@@ -140,16 +140,20 @@ const isShare = (x: unknown) => typeof x === 'number' && x >= 0 && x <= 1;
 export const isDesign = (v: unknown): v is Design => {
   const d = v as Design;
   if (!(!!d && typeof d === 'object' && STYLES.some((s) => s.id === d.style) && Array.isArray(d.colours)
-    && d.colours.length >= MIN_COLOURS && d.colours.length <= RANG_MAX_COLOURS && d.colours.every((c) => typeof c.hex === 'string'))) return false;
+    && d.colours.length >= MIN_COLOURS && d.colours.length <= RANG_MAX_COLOURS && d.colours.every((c) => typeof c?.hex === 'string'))) return false;
   // The rest is filled in where it is missing or broken, rather than losing the whole design.
   const { params, grain, speed, seed } = defaultDesign();
   if (!d.params || typeof d.params !== 'object' || Array.isArray(d.params)) d.params = params;
-  const own = d.params[d.style] as unknown;
-  if (own !== undefined) d.params[d.style] = defaultParams(d.style).map((def, i) => (Array.isArray(own) && isShare(own[i]) ? own[i] : def));
-  if (typeof d.paletteName !== 'string') d.paletteName = 'Custom';
+  for (const { id } of STYLES) {
+    const own = d.params[id] as unknown;
+    if (own !== undefined) d.params[id] = defaultParams(id).map((def, i) => (Array.isArray(own) && isShare(own[i]) ? own[i] : def));
+  }
+  // Both end up in code that people copy into their own work. From a link they can say anything: a colour is only a colour, a name one short line.
+  d.colours.forEach((c) => { if (!/^#[\dA-F]{6}$/i.test(c.hex)) c.hex = rgbToHex(hexToRgb(c.hex)); });
+  d.paletteName = (typeof d.paletteName === 'string' && d.paletteName.replace(/[\s\p{Cc}]+/gu, ' ').trim().slice(0, 60)) || 'Custom';
   if (!isShare(d.grain)) d.grain = grain;
   if (!isShare(d.speed)) d.speed = speed;
-  if (typeof d.seed !== 'number') d.seed = seed;
+  if (!isShare(d.seed)) d.seed = seed;
   if (d.center !== undefined && !(d.center && isShare(d.center.x) && isShare(d.center.y))) d.center = undefined;
   const tidy = coloursFromHex(d.colours.map((c) => c.hex));
   d.colours.forEach((c, i) => { for (const k of ['x', 'y', 'stop'] as const) if (!isShare(c[k])) c[k] = tidy[i][k]; });
