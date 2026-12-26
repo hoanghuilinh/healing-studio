@@ -6,7 +6,7 @@ import { sizeOf, type Divider, type Picture } from './settings';
 
 /** The bend of a divider in a small picture, a flat one higher than it would be. */
 export function DividerThumb({ d }: { d: Divider }) {
-  const layers = useMemo(() => dividerLayers(d, false, MORE * d.layers), [d]), w = WIDTH, h = 810, tall = 150 + d.height * 1.3, y = d.hangs ? 190 : h - 190 - tall;
+  const layers = useMemo(() => dividerLayers(d, false, MORE), [d]), w = WIDTH, h = 810, tall = 150 + d.height * 1.3, y = d.hangs ? 190 : h - 190 - tall;
   return (
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" className="block size-full">
       <rect width={w} height={h} fill={groundOf(d)} />

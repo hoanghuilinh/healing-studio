@@ -4,6 +4,15 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 ## Công cụ
 
+**Khung xem trước nét bằng màn hình, ảnh mẫu đúng khung** (26/12), khi xem các công cụ trên màn hình dày điểm ảnh (MacBook, laptop 4K).
+- *Vì sao:* khung xem trước của bảy công cụ có một cỡ cố định nên bị mờ trên màn hình 2x. Số điểm ảnh của canvas chia cho số điểm ảnh màn hình hiện nó (cửa sổ 1440×780): App icon 0,50; hai công cụ video 0,60; Mockup 0,62; Screenshot studio, Image effects và Image palette 0,75. File tải về vẫn nét, nhưng người ta chỉnh theo thứ họ thấy.
+- *Giờ:* `useSharp` (`src/state/sharp.ts`) cho canvas đủ điểm ảnh của màn hình đang xem, không quá cỡ của file, đổi theo bậc một phần tư để kéo cửa sổ không phải vẽ lại liên tục, và theo kịp khi cửa sổ sang màn hình khác. Màn hình thường và điện thoại giữ cỡ cũ. Video đang phát mà vẽ không kịp (10 trong 30 khung đầu trễ hơn 25 ms) thì về cỡ cũ, dừng lại thì nét.
+- *Có chậm đi không* (2x, máy cloud, vẽ bằng phần mềm): một bước của thanh trượt ở Screenshot studio 8 thành 9 ms, Mockup 33 thành 69 ms, Image effects vẫn 8 ms; video vẫn 17 ms mỗi khung. Ở 1x không điểm ảnh nào khác bản cũ.
+- *Ảnh mẫu của Showcase video* là một mockup, nên khung trình duyệt nằm trong khung trình duyệt; mẫu "App walkthrough" mở ra một chiếc điện thoại nằm ngang. Giờ ảnh mẫu là màn hình trơn, và cảnh nào ở trong điện thoại thì hiện một trang dài trên điện thoại (`sample-phone-page.webp`, chỉ tải khi cần), nên Scroll cuộn thật. Cảnh mới lấy khung của cảnh đang mở.
+- *Ảnh mẫu của Mockup studio:* danh thiếp và poster in giao diện của một app, máy tính bảng hiện màn hình điện thoại. Giờ mỗi thiết bị có ảnh mẫu của nó (`SAMPLES` trong `src/lib/mockup/scene.ts`): hai mặt danh thiếp, một tấm poster, màn hình máy tính bảng. Chỉ tải ảnh của cảnh đang mở (lúc mở công cụ còn 40 KB thay vì 88 KB); ảnh chưa tới sau một giây thì thiết bị vẫn hiện, màn hình để trống. Vẽ lại: `npm run images -- mockup`.
+- *Ảnh trên trang và ảnh chia sẻ:* vẽ lại ảnh của hai công cụ video, các trang con của chúng và trang icon cho đủ nét (`npm run images -- video`, `-- icon-pages`). Ảnh chia sẻ trước đây lót nền bằng chính ảnh đó làm mờ: hai mép tối, mảng trắng nhoè. Giờ ảnh gần đúng tỉ lệ thì phủ kín, ảnh khác tỉ lệ thì nằm gọn trên nền sáng (`ogFrom`).
+- Test: `e2e/sharp.spec.ts`, `e2e/showcase.spec.ts` ("before there are pictures…"), `e2e/mockup.spec.ts` ("each device shows a sample made for it…").
+
 **Dán được mã SVG, và ảnh kéo từ trang khác không còn thế chỗ công cụ** (25/12), khi soát lần cuối trước lúc publish.
 - *Dán:* "Copy as SVG" của Figma và nút copy ở các trang icon đưa vào clipboard mã của hình, dạng chữ. Trước đây dán vào công cụ thì không có gì xảy ra. Giờ `useImageDrop` nhận ra (`isSvg` trong `src/lib/drop.ts`) và coi như một file `image.svg`. Color converter và Type scale vẫn đọc màu và cỡ chữ từ đoạn dán như cũ; Contrast checker chỉ coi là ảnh khi đang ở "On a picture".
 - *Kéo thả:* thử bằng chuột thật (hai cửa sổ, xdotool). Chrome đưa cả file ảnh sang nên vẫn chạy. Firefox chỉ đưa địa chỉ, rồi tự mở địa chỉ đó thay chỗ công cụ: ảnh đang làm mất hết. Kéo một link, hay chỉ vài chữ, cũng vậy. Giờ trang giữ lại, và nói "That was only a link. Save the file first, then drop it here." Thả chữ vào một ô nhập thì vẫn như thường; thứ kéo từ chính trang này thì để trình duyệt lo.
@@ -302,7 +311,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 **Công cụ thứ 24: Waves and blobs** (23/12): `/tools/shape`, mã ở `src/tools/shape/`. Ba việc trong một công cụ, mỗi việc giữ cài đặt riêng: đường chia giữa hai phần của trang (sóng, vòm, đỉnh, chéo, bậc, sơn chảy, giấy rách), nền nhiều lớp, và hình giọt mềm (một màu, gradient, ảnh, viền). Làm vì đây là thứ người làm web hay tìm, mà các trang có sẵn chỉ cho một file SVG: méo trên điện thoại, hở vệt mảnh, muốn đổi màu phải sửa file.
 - *Hình học* tách khỏi giao diện: `path.ts` (đường gồm đoạn thẳng và cong), `wave.ts` (`linesOf`), `blob.ts` (`blobsOf`). Mọi đường, trừ chéo và bậc, kết thúc đúng độ cao lúc bắt đầu, nên hai bản nối nhau trôi được mãi. `code.ts` viết mọi định dạng và khung xem trước vẽ từ cùng những lớp đó (`layers.ts`), nên mã là thứ đang nhìn thấy.
-- *Vệt mảnh ở mép:* khi chiều cao rơi vào giữa một điểm ảnh, mép của mọi lớp cùng nằm trên một hàng và màu của lớp sau lộ ra. Mỗi lớp đi quá mép thêm 6 đơn vị so với lớp sau nó (`MORE`), còn thẻ bọc lấn 1px sang hai bên. Test dò từng hàng điểm ảnh ở cả ba trình duyệt, bỏ `MORE` đi là đỏ.
+- *Vệt mảnh ở mép:* khi chiều cao rơi vào giữa một điểm ảnh, mép của mọi lớp cùng nằm trên một hàng và màu của lớp sau lộ ra. Lớp trước cùng đi quá mép 6 đơn vị (`MORE`), các lớp sau nó 3, còn thẻ bọc lấn 1px sang hai bên. Bản chuyển động chỉ cắt ở hai bên (`overflow: clip visible`), vì cắt cả trên dưới thì mép cắt lại lộ vệt. Test dò từng hàng điểm ảnh ở cả ba trình duyệt, bỏ `MORE` đi là đỏ.
 - *Điện thoại:* chiều cao là `clamp(40%, tỉ lệ theo bề ngang, 100%)`; khung xem trước có cả máy tính lẫn điện thoại để thấy ngay.
 - *CSS* là một class cho chính phần của trang (mask): nền của phần đó lấy hình, nên dùng được cả gradient và ảnh. Mask cắt mọi thứ thò ra khỏi phần đó, kể cả menu.
 - *Chuyển động:* sóng là các SVG rộng gấp đôi trôi ngang, lớp trước nhanh nhất. Giọt trong SVG dùng `<animate>` (chạy cả trong thẻ img), trong CSS dùng `clip-path: shape()` (Chrome 135, Safari 18.4, Firefox 148; máy cũ hơn thấy hình bo tròn đứng yên). Bốn hình của một vòng có điểm nằm cùng hướng, không thì chúng băng qua tâm và tự xoắn. CSS không dừng được `<animate>`, nên file có thêm một bản đứng yên cho người chọn giảm chuyển động (thử thật bằng cờ của Chromium và cài đặt của Firefox).
@@ -576,7 +585,7 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 
 **Trang Image palette** (`/tools/image-palette/<slug>`, 4 trang): dữ liệu ở `src/data/palette-pages.ts`; `colours` là màu công cụ lấy từ mẫu đầu, e2e so lại, `npm run images -- palette-pages` in ra khi đổi mẫu. Chưa deploy.
 
-**Trang Logo intro** (`/tools/logo-intro/<slug>`, 4 trang): dữ liệu ở `src/data/logo-intro-pages.ts`, cùng kiểu với mẫu Showcase. Ảnh: `npm run images -- intro-pages`. Chưa deploy.
+**Trang Logo intro** (`/tools/logo-intro/<slug>`, 4 trang): dữ liệu ở `src/data/logo-intro-pages.ts`, cùng kiểu với mẫu Showcase. Ảnh: `npm run images -- video`. Chưa deploy.
 
 **Trang Design kit** (`/tools/design-kit/<slug>`, 3 trang theo file): dữ liệu ở `src/data/kit-pages.ts`, mã trên trang do chính `kitCode` viết. Ảnh: `npm run images -- kit-pages`. App icon có thêm xem trước Android theo 3 hình cắt (`drawMasked`). Giờ mọi công cụ đều có trang mẫu. Chưa deploy.
 
@@ -795,6 +804,8 @@ Chuyện đã làm và vì sao, xếp theo chủ đề, chuyển nguyên văn t�
 **Rà soát máy tính bảng (22/12, 820x1180):** ảnh nền và hoạ tiết xếp 4 cột, mẫu Shimmer hiện đủ, khung đường cong Easing có cỡ tối đa. Các công cụ khác ổn.
 
 **Rà soát điện thoại (22/12):** sửa thanh trượt mất núm ở tab thứ hai (bảng phải giờ gắn lại ở mỗi tab, và khi xoay máy tính bảng), tab Export của Mockup bị cắt, bố cục riêng khi xoay ngang, đầu trang gradient gọn một dòng. Chưa thử trên điện thoại thật.
+
+**`deviceScaleFactor` của Playwright không vẽ như máy thật ở 125%** (26/12). Nó dàn trang theo pixel CSS rồi phóng cả hình lên, nên mép hộp rơi vào giữa hai điểm ảnh và lộ vệt mảnh; máy thật (Windows đặt 125%, zoom của trình duyệt) đưa mép hộp về đúng điểm ảnh. Hình phóng kiểu đó chỉ có trong device mode của DevTools và khi phóng bằng hai ngón tay. Muốn thử như laptop Windows: Chromium với `--force-device-scale-factor=1.25` và không đặt `deviceScaleFactor` (Playwright luôn gửi số 1 khi có `viewport`, nên phải sửa một bản chép của `playwright-core`). Đã chạy cả bộ test như vậy, cửa sổ 1536×730 có thanh cuộn chiếm chỗ: 802 đạt, 68 đỏ, và cả 68 đều vì bài test (59 bài so bề rộng trang với cửa sổ mà quên 15px của thanh cuộn), không phải vì trang.
 
 **Test sửa script trên đường tới trang** (`page.route` có `r.fetch()`): trang có thể còn xin một tệp đúng lúc test vừa xong. Lỗi khi đó không thuộc test nào, nhưng cả job vẫn đỏ dù mọi test đạt (PR #170: 367 đạt, một lỗi "Response has been disposed"). Test nào có `r.fetch()` thì gọi `page.unrouteAll({ behavior: 'ignoreErrors' })` ở cuối: `noise` và `offline` làm trong `afterEach`, `heif` và `kit-brand` ở đúng test đó. `r.continue()`, `r.fulfill()` và `r.abort()` không bị (đã thử từng cái).
 

@@ -49,24 +49,22 @@
 //   public/tools/effect-<page>.webp          pictures of each effect page, and public/og/ (`npm run images -- effect-pages`)
 //   public/tools/icon-<page>.webp            pictures of each platform page, public/og/icon- and grid- (`npm run images -- icon-pages`)
 //   public/tools/palette-<page>.webp         cards of each image palette page, and public/og/ (`npm run images -- palette-pages`)
-//   public/tools/logo-intro-<page>.webp      frames of each logo intro page, and public/og/ (`npm run images -- intro-pages`)
 //   public/tools/kit-<page>.webp             the sample in each design kit page, and public/og/ (`npm run images -- kit-pages`)
 //   public/tools/pattern.webp                1600x900 six patterns (`npm run images -- pattern`)
 //   public/og/pattern-tool.jpg               1200x630 share card for the patterns
-//   public/tools/showcase-video.webp         1600x900 a frame of the showcase video (home page card)
-//   public/og/showcase-video-tool.jpg        1200x630 share card for the showcase video
-//   public/tools/logo-intro.webp             1600x900 a frame of the logo intro (home page card)
-//   public/og/logo-intro-tool.jpg            1200x630 share card for the logo intro
+//   public/tools/{showcase-video,logo-intro}.webp 1600x900 a frame of each video tool's sample, share cards in public/og (`npm run images -- video`)
+//   public/tools/logo-intro-<page>.webp      frames of each logo intro page, and public/og/
+//   public/tools/showcase-<template>.webp    a frame of each showcase video template, and public/og/
 //   public/tools/pattern-<page>.webp         1200x900 picture of each pattern page, -2 to -4 its other colours (640x480)
 //   public/og/pattern-<page>.jpg             1200x630 share card of each pattern page
 //   public/tools/sample-desktop.webp         samples shown in the mockup studio before pictures are added
 //   public/tools/sample-phone.webp
+//   public/tools/sample-{tablet,poster,card,card-back}.webp  what stands on its other devices (`npm run images -- mockup`)
+//   public/tools/sample-phone-page.webp      a page on a phone, long enough to scroll: what the video tool shows in phones (`npm run images -- video`)
 //   public/tools/mockup.webp                 1600x900 picture of the mockup studio (`npm run images -- mockup`)
 //   public/og/mockup-tool.jpg                1200x630 share card for the mockup studio
 //   public/tools/mockup-<scene page>.webp    1200x900 picture of each mockup scene page
 //   public/og/mockup-<scene page>.jpg        1200x630 share card of each scene page
-//   public/tools/showcase-<template>.webp    a frame of each showcase video template
-//   public/og/showcase-<template>.jpg        1200x630 share card of each showcase template
 //   public/tools/screenshot-<template>.webp  example of each screenshot template, at its size
 //   public/og/screenshot-<template>.jpg      1200x630 share card of each template
 import { existsSync } from 'node:fs';
@@ -164,9 +162,13 @@ async function thumbCards(p, tool) {
   }
 }
 
+/** Room for a status bar, as on a real phone: the camera of the frame covers the top. */
+const STATUS_BAR = 'body { padding-top: 54px } body::before { content: "9:41"; position: fixed; top: 0; left: 0; right: 0; height: 54px; padding: 16px 0 0 48px; background: var(--card); font-size: 16px; font-weight: 600; z-index: 50 }';
+const hideDevBadge = (p) => p.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
+
 /** A page to work a tool in, and what saves its picture and makes a share card of it. */
-async function toolPage() {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
+async function toolPage(deviceScaleFactor = 1) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor, acceptDownloads: true });
   const shot = await ctx.newPage();
   const save = async (format, file) => {
     await shot.getByRole('group', { name: 'Format' }).getByRole('button', { name: format }).click();
@@ -181,31 +183,35 @@ async function toolPage() {
     await rm(png);
     return b64;
   };
-  // Share card from the picture: blurred to fill, the whole picture on top, 1200x630.
-  const ogFrom = async (file) => {
+  // Share card from the picture, 1200x630: all over it when that cuts off next to nothing, else the whole picture on a light ground.
+  const ogFrom = async (file, b64) => {
     const jpg = await shot.evaluate(async (src) => {
       const img = new Image();
       img.src = `data:image/png;base64,${src}`;
       await img.decode();
       const c = document.createElement('canvas');
       c.width = 1200; c.height = 630;
-      const g = c.getContext('2d');
-      const cover = Math.max(1200 / img.width, 630 / img.height);
-      g.filter = 'blur(40px)';
-      g.drawImage(img, (1200 - img.width * cover) / 2, (630 - img.height * cover) / 2, img.width * cover, img.height * cover);
-      g.filter = 'none';
-      const fit = Math.min(1200 / img.width, 630 / img.height);
-      g.drawImage(img, (1200 - img.width * fit) / 2, (630 - img.height * fit) / 2, img.width * fit, img.height * fit);
+      const g = c.getContext('2d'), over = Math.abs((img.width * 630) / (img.height * 1200) - 1) < 0.08;
+      const k = over ? Math.max(1200 / img.width, 630 / img.height) : Math.min(1072 / img.width, 534 / img.height), w = img.width * k, h = img.height * k, box = [(1200 - w) / 2, (630 - h) / 2, w, h];
+      g.imageSmoothingQuality = 'high';
+      if (!over) {
+        g.fillStyle = '#F4F4F6'; g.fillRect(0, 0, 1200, 630);
+        g.beginPath(); g.roundRect(...box, 20);
+        g.shadowColor = 'rgba(0,0,0,0.2)'; g.shadowBlur = 48; g.shadowOffsetY = 16; g.fill();
+        g.shadowColor = 'transparent'; g.clip();
+      }
+      g.drawImage(img, ...box);
       return c.toDataURL('image/jpeg', 0.86).split(',')[1];
-    }, await made());
+    }, b64 ?? await made());
     await writeFile(file, Buffer.from(jpg, 'base64'));
   };
   // A PNG cut to another shape.
   const cut = async (b64, w, h, type, file) => writeFile(file, Buffer.from(await shot.evaluate(async ([src, ww, hh, tt]) => {
     const img = new Image(); img.src = `data:image/png;base64,${src}`; await img.decode();
     const c = document.createElement('canvas'); c.width = ww; c.height = hh;
-    const k = Math.max(ww / img.width, hh / img.height);
-    c.getContext('2d').drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
+    const g = c.getContext('2d'), k = Math.max(ww / img.width, hh / img.height);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
     return c.toDataURL(tt, 0.86).split(',')[1];
   }, [b64, w, h, type]), 'base64'));
   return { ctx, shot, save, made, ogFrom, cut };
@@ -215,7 +221,6 @@ async function toolPage() {
 if (!only.length || only.includes('tools')) {
   // The screenshot studio, showing what it does with the gradient tool's own screenshot.
   await mkdir('public/tools', { recursive: true });
-  const hideDevBadge = (p) => p.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   const studioShot = async (viewport, scale, css) => {
     const c = await browser.newContext({ viewport, deviceScaleFactor: scale });
     const p = await c.newPage();
@@ -229,8 +234,7 @@ if (!only.length || only.includes('tools')) {
     return png;
   };
   const desktop = await studioShot({ width: 1440, height: 900 }, 1);
-  // With room for a status bar, as on a real phone: the camera of the frame covers the top.
-  const phone = await studioShot({ width: 390, height: 844 }, 2, 'body { padding-top: 54px } body::before { content: "9:41"; position: fixed; top: 0; left: 0; right: 0; height: 54px; padding: 16px 0 0 48px; background: var(--card); font-size: 16px; font-weight: 600; z-index: 50 }');
+  const phone = await studioShot({ width: 390, height: 844 }, 2, STATUS_BAR);
   // The mockup studio's samples: the same screenshots, as WebP.
   for (const [png, file] of [[desktop, 'public/tools/sample-desktop.webp'], [phone, 'public/tools/sample-phone.webp']]) {
     const webp = await page.evaluate(async (b64) => {
@@ -336,91 +340,6 @@ if (!only.length || only.includes('tools')) {
     }, [icons, w, h, type]);
     await writeFile(file, Buffer.from(out, 'base64'));
   }
-
-  // Showcase video: a frame from its sample video (scene 2, the picture risen into place).
-  await shot.evaluate(() => localStorage.clear());
-  await shot.goto(`${BASE}/tools/showcase-video`);
-  await shot.getByRole('button', { name: 'Play' }).waitFor(); // the tools open paused
-  await shot.getByRole('slider', { name: 'Time' }).fill('4.6');
-  await shot.waitForTimeout(1500);
-  const frame64 = await shot.evaluate(() => {
-    const src = document.querySelector('canvas[aria-label="Video preview"]');
-    return src.toDataURL('image/png').split(',')[1];
-  });
-  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/showcase-video.webp'], [1200, 630, 'image/jpeg', 'public/og/showcase-video-tool.jpg']]) {
-    const out = await shot.evaluate(async ([src, ww, hh, tt]) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${src}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = ww; c.height = hh;
-      const k = Math.max(ww / img.width, hh / img.height);
-      c.getContext('2d').drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
-      return c.toDataURL(tt, 0.86).split(',')[1];
-    }, [frame64, w, h, type]);
-    await writeFile(file, Buffer.from(out, 'base64'));
-  }
-
-  // Logo intro: its sample (the Healing Studio logo) with the name risen in under it.
-  await shot.evaluate(() => localStorage.clear());
-  await shot.goto(`${BASE}/tools/logo-intro`);
-  await shot.getByRole('button', { name: 'Play' }).waitFor(); // the tools open paused
-  await shot.getByRole('textbox', { name: 'Title', exact: true }).fill('Healing Studio');
-  await shot.getByRole('textbox', { name: 'Line under the title' }).fill('Free design tools in your browser');
-  await shot.getByRole('slider', { name: 'Time' }).fill('2.4');
-  await shot.waitForTimeout(1500);
-  const intro64 = await shot.evaluate(() => document.querySelector('canvas[aria-label="Video preview"]').toDataURL('image/png').split(',')[1]);
-  for (const [w, h, type, file] of [[1600, 900, 'image/webp', 'public/tools/logo-intro.webp'], [1200, 630, 'image/jpeg', 'public/og/logo-intro-tool.jpg']]) {
-    const out = await shot.evaluate(async ([src, ww, hh, tt]) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${src}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = ww; c.height = hh;
-      const k = Math.max(ww / img.width, hh / img.height);
-      c.getContext('2d').drawImage(img, (ww - img.width * k) / 2, (hh - img.height * k) / 2, img.width * k, img.height * k);
-      return c.toDataURL(tt, 0.86).split(',')[1];
-    }, [intro64, w, h, type]);
-    await writeFile(file, Buffer.from(out, 'base64'));
-  }
-
-  // Showcase templates: each opened the way its page opens it, with real pictures from the tools.
-  const showcase = await page.evaluate(() => window.captureShowcase);
-  const appIconCard = await readFile('public/tools/app-icon.webp');
-  const gridCard = await readFile('public/tools/logo-grid.webp');
-  for (const t of showcase) {
-    await shot.evaluate(() => localStorage.clear());
-    await shot.goto(`${BASE}/tools/showcase-video?template=${t.slug}`);
-    await shot.getByRole('button', { name: 'Play' }).waitFor(); // the tools open paused
-    const files = t.phone
-      ? [phone, phone, phone].map((buffer, i) => ({ name: `screen-${i + 1}.png`, mimeType: 'image/png', buffer }))
-      : [{ name: 'studio.png', mimeType: 'image/png', buffer: desktop }, { name: 'grid.webp', mimeType: 'image/webp', buffer: gridCard }, { name: 'icons.webp', mimeType: 'image/webp', buffer: appIconCard }];
-    for (const f of files) {
-      await shot.locator('input[type=file]').setInputFiles(f);
-      await shot.waitForTimeout(300);
-    }
-    await shot.getByRole('slider', { name: 'Time' }).fill(String(t.still));
-    await shot.waitForTimeout(1500);
-    const still = await shot.evaluate(() => document.querySelector('canvas[aria-label="Video preview"]').toDataURL('image/webp', 0.86).split(',')[1]);
-    await writeFile(`public/tools/showcase-${t.slug}.webp`, Buffer.from(still, 'base64'));
-    const jpg = await shot.evaluate(async (src) => {
-      const img = new Image();
-      img.src = `data:image/webp;base64,${src}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = 1200; c.height = 630;
-      const g = c.getContext('2d');
-      const cover = Math.max(1200 / img.width, 630 / img.height);
-      g.filter = 'blur(40px)';
-      g.drawImage(img, (1200 - img.width * cover) / 2, (630 - img.height * cover) / 2, img.width * cover, img.height * cover);
-      g.filter = 'none';
-      const fit = Math.min(1200 / img.width, 630 / img.height);
-      g.drawImage(img, (1200 - img.width * fit) / 2, (630 - img.height * fit) / 2, img.width * fit, img.height * fit);
-      return c.toDataURL('image/jpeg', 0.86).split(',')[1];
-    }, still);
-    await writeFile(`public/og/showcase-${t.slug}.jpg`, Buffer.from(jpg, 'base64'));
-    process.stdout.write(`${t.slug} `);
-  }
   await ctx.close();
 }
 
@@ -515,6 +434,42 @@ if (!only.length || only.includes('tools') || only.includes('transparent-backgro
 if (!only.length || only.includes('tools') || only.includes('mockup')) {
   const { ctx, shot, made, cut } = await toolPage();
   const mockups = await page.evaluate(() => window.captureMockups);
+
+  // What stands on the devices before there are pictures: a screen for the tablet, a poster, and the two sides of a card.
+  const tablet = await browser.newContext({ viewport: { width: 834, height: 1112 }, deviceScaleFactor: 1.2 }), screen = await tablet.newPage();
+  await screen.goto(`${BASE}/tools/gradient`);
+  await screen.locator('.bar-title').waitFor();
+  await hideDevBadge(screen);
+  await screen.addStyleTag({ content: 'body { padding-top: 26px } body::before { content: "9:41"; position: fixed; top: 0; left: 0; right: 0; height: 26px; padding: 7px 0 0 22px; background: var(--card); font-size: 13px; font-weight: 600; z-index: 50 }' });
+  await screen.waitForTimeout(4000); // thumbnails and the canvas settle
+  await cut((await screen.screenshot()).toString('base64'), 960, 1280, 'image/webp', 'public/tools/sample-tablet.webp');
+  await tablet.close();
+
+  const gradient = async (...args) => `url(data:image/webp;base64,${await page.evaluate((a) => window.captureImage(...a), args)}) center / cover`;
+  const print = async (name, width, height, html) => {
+    const sheet = await browser.newPage({ viewport: { width, height } });
+    await sheet.goto(`${BASE}/capture`);
+    await sheet.waitForFunction(() => document.body.dataset.ready === '1');
+    await hideDevBadge(sheet);
+    await sheet.addStyleTag({ content: '#print { position: fixed; inset: 0; z-index: 9; color: #17161B } #print > * { position: absolute } #print b { font-weight: 600; letter-spacing: -0.03em }' });
+    await sheet.evaluate((inside) => { const el = document.createElement('div'); el.id = 'print'; el.innerHTML = inside; document.body.append(el); }, html);
+    await sheet.waitForTimeout(500);
+    await cut((await sheet.screenshot()).toString('base64'), width, height, 'image/webp', `public/tools/${name}.webp`);
+    await sheet.close();
+  };
+  const row = 'left: 60px; right: 60px; display: flex; justify-content: space-between; font-size: 25px';
+  await print('sample-poster', 900, 1350, `<div style="inset: 0; background: #F4EFE6"></div>
+    <div style="left: 90px; top: 210px; width: 720px; height: 720px; border-radius: 50%; background: ${await gradient('silk', 'lagoon', 720, 720)}"></div>
+    <div style="${row}; top: 56px"><span>Healing Studio</span><span>Color prints</span></div>
+    <b style="left: 52px; bottom: 130px; font-size: 176px; line-height: 0.9; letter-spacing: -0.055em">Slow light</b>
+    <div style="${row}; bottom: 56px"><span>One gradient, two words</span><span>50 × 75 cm</span></div>`);
+  const mark = (fill) => `<svg width="92" height="92" viewBox="0 0 32 32"><defs><radialGradient id="a" cx="30%" cy="25%" r="90%"><stop stop-color="#EAF4FC"/><stop offset=".45" stop-color="#F09199"/><stop offset=".8" stop-color="#895B8A"/><stop offset="1" stop-color="#1E50A2"/></radialGradient></defs><rect width="32" height="32" rx="9" fill="${fill}"/></svg>`;
+  await print('sample-card', 1054, 682, `<div style="inset: 0; background: #fff"></div><div style="left: 70px; top: 66px">${mark('url(#a)')}</div>
+    <div style="left: 70px; bottom: 66px; font-size: 32px; line-height: 1.5"><b style="font-size: 62px; line-height: 1.1">Your name</b><br>Product designer</div>
+    <div style="right: 70px; bottom: 66px; text-align: right; font-size: 29px; line-height: 1.5">you@yourbrand.com<br>yourbrand.com</div>`);
+  await print('sample-card-back', 1054, 682, `<div style="inset: 0; background: ${await gradient('mesh', 'lagoon', 1054, 682)}; transform: scaleY(-1)"></div>
+    <b style="left: 70px; top: 66px; display: flex; align-items: center; gap: 28px; color: #fff; font-size: 62px">${mark('#fff')}Your brand</b>`);
+
   const at = async (shape) => {
     await shot.getByRole('group', { name: 'Picture shape' }).getByRole('button', { name: shape }).click();
     return made();
@@ -1014,7 +969,7 @@ if (!only.length || only.includes('tools') || only.includes('icon-pages')) {
       await p.getByRole('img', { name: 'Icon preview' }).waitFor();
       await p.waitForTimeout(1500); // the background is drawn a moment after the page
       pics.push(await p.getByRole('img', { name: 'Icon preview' }).evaluate((c) => c.toDataURL()));
-      await card([pics[at]], at ? 480 : 960, at ? 360 : 720, 'webp', `public/tools/icon-${slug}${at ? `-${at + 1}` : ''}.webp`);
+      await card([pics[at]], at ? 640 : 960, at ? 480 : 720, 'webp', `public/tools/icon-${slug}${at ? `-${at + 1}` : ''}.webp`);
     }
     await card(pics.slice(0, 3), 1200, 630, 'jpeg', `public/og/icon-${slug}.jpg`);
   }
@@ -1055,34 +1010,64 @@ if (!only.length || only.includes('tools') || only.includes('palette-pages')) {
   await ctx.close();
 }
 
-// Logo intro pages: a large frame, three small ones, and a share card, with the tool's own sample logo.
-if (!only.length || only.includes('tools') || only.includes('intro-pages')) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const p = await ctx.newPage();
-  await p.goto(`${BASE}/capture`);
-  await p.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
-  for (const t of await p.evaluate(() => window.captureIntros)) {
-    await p.goto(`${BASE}/tools/logo-intro?template=${t.slug}`);
-    await p.getByRole('button', { name: 'Play' }).waitFor();
-    await p.waitForTimeout(3500); // the lines of the logo are found a moment after the page opens
-    const frame = async (at, to, k, og) => {
-      await p.getByRole('slider', { name: 'Time' }).fill(String(at));
-      await p.waitForTimeout(600);
-      const out = await p.evaluate(([kk, share]) => {
-        const src = document.querySelector('canvas[aria-label="Video preview"]');
-        const c = document.createElement('canvas');
-        [c.width, c.height] = share ? [1200, 630] : [Math.round(src.width * kk), Math.round(src.height * kk)];
-        const g = c.getContext('2d'), put = (s) => g.drawImage(src, (c.width - src.width * s) / 2, (c.height - src.height * s) / 2, src.width * s, src.height * s);
-        g.imageSmoothingQuality = 'high';
-        if (share) { g.filter = 'blur(40px)'; put(Math.max(c.width / src.width, c.height / src.height) * 1.1); g.filter = 'none'; }
-        put(share ? Math.min(c.width / src.width, c.height / src.height) : kk);
-        return c.toDataURL(share ? 'image/jpeg' : 'image/webp', 0.86).split(',')[1];
-      }, [k, og]);
-      await writeFile(to, Buffer.from(out, 'base64'));
-    };
-    await frame(t.still, `public/tools/logo-intro-${t.slug}.webp`, 1, false);
-    await frame(t.still, `public/og/logo-intro-${t.slug}.jpg`, 1, true);
-    for (const [i, at] of t.frames.entries()) await frame(at, `public/tools/logo-intro-${t.slug}-${i + 1}.webp`, 0.6, false);
+// The two video tools and their pages: frames of each video, opened the way its page opens it. On a dense screen the preview has enough pixels for all of them.
+if (!only.length || only.includes('tools') || only.includes('video')) {
+  const { ctx, shot, ogFrom, cut } = await toolPage(2);
+  await shot.goto(`${BASE}/capture`);
+  await shot.waitForSelector('body[data-ready="1"]', { state: 'attached', timeout: 60_000 });
+  const { showcases, intros } = await shot.evaluate(() => window.captureVideos);
+
+  // The page of all styles on a phone, three screens of it.
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.6 }), page = await phone.newPage(), high = 844 * 3;
+  await page.goto(`${BASE}/gradients`);
+  await hideDevBadge(page);
+  await page.addStyleTag({ content: STATUS_BAR });
+  for (let y = 0; y < high; y += 400) { await page.evaluate((to) => scrollTo(0, to), y); await page.waitForTimeout(150); } // pictures load as they come into view
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  const tall = (await page.screenshot({ fullPage: true, clip: { x: 0, y: 0, width: 390, height: high } })).toString('base64');
+  await cut(tall, 624, Math.round(high * 1.6), 'image/webp', 'public/tools/sample-phone-page.webp');
+  await phone.close();
+
+  const open = async (path) => {
+    await shot.evaluate(() => localStorage.clear());
+    await shot.goto(`${BASE}/tools/${path}`);
+    await shot.getByRole('button', { name: 'Play' }).waitFor(); // the tools open paused
+  };
+  /** What the preview shows at that second, as PNG in base64. */
+  const frame = async (at) => {
+    await shot.getByRole('slider', { name: 'Time' }).fill(String(at));
+    await shot.waitForTimeout(1500);
+    return shot.evaluate(() => document.querySelector('canvas[aria-label="Video preview"]').toDataURL('image/png').split(',')[1]);
+  };
+  const cards = async (tool, at) => {
+    const b64 = await frame(at);
+    await cut(b64, 1600, 900, 'image/webp', `public/tools/${tool}.webp`);
+    await cut(b64, 1200, 630, 'image/jpeg', `public/og/${tool}-tool.jpg`);
+  };
+  // The second scene of its sample, the picture risen into place. Then the sample logo with a name under it.
+  await open('showcase-video');
+  await cards('showcase-video', 4.6);
+  await open('logo-intro');
+  await shot.getByRole('textbox', { name: 'Title', exact: true }).fill('Healing Studio');
+  await shot.getByRole('textbox', { name: 'Line under the title' }).fill('Free design tools in your browser');
+  await cards('logo-intro', 2.4);
+
+  for (const t of showcases) {
+    await open(`showcase-video?template=${t.slug}`);
+    await shot.waitForTimeout(1500); // its samples come after it
+    const b64 = await frame(t.still);
+    await cut(b64, t.image.width, t.image.height, 'image/webp', `public${t.image.src}`);
+    await ogFrom(`public/og/showcase-${t.slug}.jpg`, b64);
+  }
+  for (const t of intros) {
+    await open(`logo-intro?template=${t.slug}`);
+    await shot.waitForTimeout(3500); // the lines of the logo are found a moment after the page opens
+    for (const [i, { src, width, height }] of t.images.entries()) {
+      const b64 = await frame(i ? t.frames[i - 1] : t.still);
+      await cut(b64, width, height, 'image/webp', `public${src}`);
+      if (!i) await ogFrom(`public/og/logo-intro-${t.slug}.jpg`, b64);
+    }
   }
   await ctx.close();
 }

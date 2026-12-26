@@ -28,6 +28,7 @@ import { logoIntroPageBySlug } from '@/data/logo-intro-pages';
 import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useInTurn } from '@/state/newest';
+import { useSharp } from '@/state/sharp';
 import { useWorkingStyle } from '@/state/style-ready';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barWords } from '@/lib/ui-tool';
@@ -40,16 +41,24 @@ import { shareAction } from '@/lib/share-files';
 import { frameFor } from '@/tools/screenshot/compose';
 import type { Design } from '@/state/design';
 
-
-const PREVIEW_MAX = 960;
+/** Pixels on the longer side of the preview: up to twice as many on a dense screen (`useSharp`). */
+const PREVIEW = 960;
+/** Playing: of this many frames, this many may come later than this many ms after the one before. */
+const FRAMES = 30, LATE = 10, LATE_MS = 25;
 const MAX_PICTURES = 10;
+/** Through loadImageFile, so that a sample SVG gets a size like any SVG the person adds. */
+const sampleOf = async (src: string): Promise<Picture> => {
+  const blob = await (await fetch(src)).blob();
+  const loaded = await loadImageFile(new File([blob], src.split('/').pop() ?? 'sample', { type: blob.type }));
+  return { image: loaded.image, width: loaded.width, height: loaded.height, name: 'sample', url: src, svg: loaded.svg };
+};
 export type ShowcaseVariant = 'showcase' | 'logo';
 /** One tool, two jobs: a showcase video from screenshots, or a short intro from a logo. */
 const VARIANTS = {
   showcase: {
     name: 'Showcase video', poster: '/tools/showcase-video.webp', key: toolKey('showcase', 'draft'), file: 'showcase', kind: 'showcase', defaults: defaultMotion, picture: 'picture',
-    /** Shown until the person adds pictures: what the other tools make. */
-    samples: ['/tools/screenshot.webp', '/tools/logo-grid.webp', '/tools/app-icon.webp'],
+    /** Shown until the person adds pictures: a screen of this site, and what two of its tools make. */
+    samples: ['/tools/sample-desktop.webp', '/tools/logo-grid.webp', '/tools/app-icon.webp'],
   },
   logo: {
     name: 'Logo intro', poster: '/tools/logo-intro.webp', key: toolKey('logo-intro', 'draft'), file: 'logo-intro', kind: 'logo', defaults: defaultLogoIntro, picture: 'logo',
@@ -147,28 +156,33 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const cancelRef = useRef(false);
 
   const size = VIDEO_SIZES[motion.size];
-  const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
-  const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
+  /** Set when playing did not keep up with the most pixels: smooth comes before sharp then. A still frame is sharp either way. */
+  const [slow, setSlow] = useState(false);
+  const { w: pw, h: ph, wide, high, ready, shown } = useSharp(canvasRef, size, PREVIEW, playing && slow ? 1 : 2);
+  const [opened] = useState({ width: pw, height: ph });
   const total = totalSeconds(motion);
   // Undo or a saved version can leave fewer scenes than there were.
   const selected = Math.min(asked, motion.scenes.length - 1), scene = motion.scenes[selected];
   const [noWebgl, setNoWebgl] = useState(false);
-  const gradient = useGradient(design, Math.round(pw / 2), Math.round(ph / 2), useCallback(() => setNoWebgl(true), []));
+  const gradient = useGradient(design, Math.round(wide / 2), Math.round(high / 2), useCallback(() => setNoWebgl(true), []));
 
   // Which formats WebCodecs can encode is asked when exporting (per size): the check costs half a
   // second of work on slow machines, too much while the page is opening.
   const sizeKey = `${size.w}x${size.h}`;
   const encodable = checked?.key === sizeKey ? checked.formats : null;
   useEffect(() => {
-    // Through loadImageFile, so a sample SVG gets a size like any SVG the person adds.
     let live = true;
-    keepTrying(() => Promise.all(cfg.samples.map(async (src) => {
-      const blob = await (await fetch(src)).blob();
-      const loaded = await loadImageFile(new File([blob], src.split('/').pop() ?? 'sample', { type: blob.type }));
-      return { image: loaded.image, width: loaded.width, height: loaded.height, name: 'sample', url: src, svg: loaded.svg };
-    })), () => live).then((all) => { if (live && all) setSamples(all); });
+    keepTrying(() => Promise.all(cfg.samples.map(sampleOf)), () => live).then((all) => { if (live && all) setSamples(all); });
     return () => { live = false; };
   }, [cfg.samples]);
+  /** In a phone every sample is a page on a phone, long enough to scroll. */
+  const [phonePage, setPhonePage] = useState<Picture | null>(null), inPhone = !uploads.length && motion.scenes.some((s) => s.frame === 'phone');
+  useEffect(() => {
+    if (!inPhone || phonePage) return;
+    let live = true;
+    keepTrying(() => sampleOf('/tools/sample-phone-page.webp'), () => live).then((page) => { if (live && page) setPhonePage(page); });
+    return () => { live = false; };
+  }, [inPhone, phonePage]);
   // Making the video is what the tool is for: its code comes once the tool has settled.
   useEffect(() => { const t = setTimeout(warmEncoder, 5000); return () => clearTimeout(t); }, []);
 
@@ -190,9 +204,10 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     }
   }, [variant, pictures, inkColour, strokes]);
   const images = useMemo(() => pictures.map((p) => ({ image: p.image, width: p.width, height: p.height, strokes: strokes[`${p.url}|${inkColour}`] })), [pictures, strokes, inkColour]);
+  const drawn = useMemo(() => ({ images, inPhone: uploads.length ? undefined : phonePage }), [images, uploads.length, phonePage]);
   const art = useCallback((background: MotionArt['background']): MotionArt => ({
-    background, images, font: font?.family ?? canvasFamily(),
-  }), [images, font]);
+    background, ...drawn, font: font?.family ?? canvasFamily(),
+  }), [drawn, font]);
 
   // Preview: the frame at `time`. While playing, the loop draws straight onto the canvas and only
   // tells React the time a few times a second (the time label and slider), instead of rendering
@@ -200,20 +215,22 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   const draw = useRef<(t: number) => void>(() => {});
   useEffect(() => {
     const c = canvasRef.current;
-    if (!c || !font) return;
+    if (!c || !font || !ready) return;
     const ctx = c.getContext('2d')!;
+    if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
     draw.current = (t: number) => drawMotionFrame(ctx, pw, ph, motion, Math.min(t, total), art(gradient));
     draw.current(time);
-  }, [motion, time, total, art, gradient, pw, ph, font]);
+  }, [motion, time, total, art, gradient, pw, ph, font, ready]);
   useEffect(() => {
     if (!playing || busy) return;
-    let raf = 0, last = performance.now(), t = time, shown = performance.now();
+    let raf = 0, last = performance.now(), t = time, told = last, frames = 0, late = 0;
     const tick = (now: number) => {
+      if (frames++ < FRAMES && now - last > LATE_MS && ++late === LATE) setSlow(true);
       t += (now - last) / 1000;
       if (t >= total) t = 0;
       last = now;
       draw.current(t);
-      if (now - shown > 120) { shown = now; setTime(t); }
+      if (now - told > 120) { told = now; setTime(t); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -227,8 +244,8 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   /** The scene to edit is the one on show. */
   const show = useCallback((i: number, scenes: Scene[]) => { setPlaying(false); setSelected(i); setTime(lookOf({ scenes }, i)); }, []);
   const setScenes = (scenes: Scene[], i: number) => { update({ scenes }); show(i, scenes); followRef.current = true; };
-  /** A scene with one of the pictures, in a frame that fits it. */
-  const withImage = (s: Scene, image: number, from = pictures): Scene => {
+  /** A scene with one of the pictures, in a frame that fits it. Samples fit the frame instead. */
+  const withImage = (s: Scene, image: number, from = uploads): Scene => {
     const picture = from[pictureOf({ image }, from.length)];
     return { ...s, image, frame: picture && variant !== 'logo' ? frameFor(s.frame, picture) : s.frame };
   };
@@ -243,7 +260,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     if (motion.scenes.length >= MAX_SCENES) return;
     const next = variant === 'logo'
       ? newScene({ template: 'logo-blur', image: Math.max(0, scene.image), frame: 'none' })
-      : withImage(newScene(), pictures.length ? (scene.image + 1) % pictures.length : -1);
+      : withImage(newScene({ frame: scene.frame }), pictures.length ? (scene.image + 1) % pictures.length : -1);
     setScenes([...motion.scenes.slice(0, selected + 1), next, ...motion.scenes.slice(selected + 1)], selected + 1);
   };
   const removeScene = (i: number) => {
@@ -323,7 +340,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     const left = uploads.filter((_, j) => j !== i);
     setUploads(left);
     // The scenes that had it show the next one.
-    setMotion((m) => ({ ...m, scenes: m.scenes.map((s) => (s.image < i ? s : withImage(s, s.image > i ? s.image - 1 : i, left.length ? left : samples))) }));
+    setMotion((m) => ({ ...m, scenes: m.scenes.map((s) => (s.image < i ? s : withImage(s, s.image > i ? s.image - 1 : i, left))) }));
     // Steps from before point at pictures by number, and the numbers have moved.
     hist.forget();
   };
@@ -336,7 +353,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
     setBusy(`${label} 0%`);
     const job = {
       motion, design, width: size.w, height: size.h,
-      art: { images, font: canvasFamily() },
+      art: { ...drawn, font: canvasFamily() },
       onProgress: (f: number) => setBusy(`${label} ${Math.round(f * 100)}%`),
       cancelled: () => cancelRef.current,
     };
@@ -412,8 +429,8 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
   );
 
   /** Which picture the open scene shows, and what a picture is called. */
-  const at = pictureOf(scene, pictures.length);
-  const nameOf = (i: number) => (i < 0 ? `No ${cfg.picture}` : uploads.length ? uploads[i].name : variant === 'logo' ? 'Sample logo' : `Sample ${i + 1}`);
+  const at = pictureOf(scene, pictures.length), onPhone = scene.frame === 'phone' ? drawn.inPhone : undefined;
+  const nameOf = (i: number, { frame } = scene) => (i < 0 ? `No ${cfg.picture}` : uploads.length ? uploads[i].name : variant === 'logo' ? 'Sample logo' : frame === 'phone' ? 'Sample page' : `Sample ${i + 1}`);
 
   const scenesPanel = (
     <div className="flex flex-col gap-3">
@@ -426,7 +443,7 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
           <li key={s.id} className={`flex items-center gap-1 rounded-xl ${i === selected ? 'bg-muted' : ''}`}>
             <button ref={i === selected ? openRef : undefined} className={`flex min-w-0 flex-1 flex-col items-start rounded-xl px-3 py-2 text-left ${focusRing}`} aria-pressed={i === selected} onClick={() => show(i, motion.scenes)}>
               <span className="text-sm font-medium">{i + 1}. {TEMPLATES.find((t) => t.id === s.template)!.label}</span>
-              <span className="w-full truncate text-xs text-muted-foreground">{s.title.trim() || (s.template === 'title' ? s.subtitle.trim() || 'No words yet' : nameOf(pictureOf(s, pictures.length)))} · {s.duration.toFixed(1)} s</span>
+              <span className="w-full truncate text-xs text-muted-foreground">{s.title.trim() || (s.template === 'title' ? s.subtitle.trim() || 'No words yet' : nameOf(pictureOf(s, pictures.length), s))} · {s.duration.toFixed(1)} s</span>
             </button>
             {i === selected && (
               <span className="flex flex-none pr-1">
@@ -452,10 +469,10 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
       {scene.template !== 'title' && (
         <Group title={variant === 'logo' ? 'Logo' : 'Picture'}>
           <div className="flex flex-wrap gap-2" role="group" aria-label={variant === 'logo' ? 'Logo' : 'Picture'}>
-            {[-1, ...pictures.keys()].map((i) => (
+            {[-1, ...(onPhone ? [Math.max(at, 0)] : pictures.keys())].map((i) => (
               <button key={i} aria-pressed={i === at} aria-label={i < 0 ? undefined : nameOf(i)} title={nameOf(i)} onClick={() => updateScene(withImage(scene, i))}
                 className={`grid size-12 place-items-center overflow-hidden rounded-lg text-xs ${i === at ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : 'ring-1 ring-border hover:ring-foreground'} ${variant === 'logo' && i >= 0 ? 'bg-neutral-400 p-1.5' : 'bg-muted'} ${focusRing}`}>
-                {i < 0 ? 'None' : <img src={pictures[i].url} alt="" className={`size-full ${variant === 'logo' ? 'object-contain' : 'object-cover'}`} />}
+                {i < 0 ? 'None' : <img src={(onPhone ?? pictures[i]).url} alt="" className={`size-full ${variant === 'logo' ? 'object-contain' : 'object-cover'}`} />}
               </button>
             ))}
           </div>
@@ -536,8 +553,8 @@ export function ShowcaseTool({ variant = 'showcase' }: { variant?: ShowcaseVaria
               <span translate="no" className="w-20 text-right text-[0.8125rem] text-muted-foreground tabular-nums">{Math.min(time, total).toFixed(1)} / {total.toFixed(1)} s</span>
             </div>
             <div className="relative min-h-0 flex-1">
-              <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Video preview"
-                className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+              <canvas ref={canvasRef} {...opened} role="img" aria-label="Video preview"
+                className="absolute inset-0 m-auto rounded-lg shadow-[0_0_0_1px_var(--border)]" style={shown} />
             </div>
           </>
         }

@@ -24,6 +24,7 @@ import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useHidden } from '@/state/hidden';
 import { useNewest } from '@/state/newest';
+import { useSharp } from '@/state/sharp';
 import { btn, btnPrimary, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
 import { IMAGE_ACCEPT, handOffImage, loadImageFile, type LoadedImage } from '@/lib/upload';
@@ -32,7 +33,8 @@ import { fileOf, pictureAt, preview } from './draw';
 import { DUOTONES, MAX_MAP, OWN, defaultEffects, duoOf, isEffects, mapOf, type Effects } from './effects';
 
 const DRAFT_KEY = toolKey('image-effects', 'draft');
-const PREVIEW_MAX = 1200;
+/** Pixels on the longer side of the preview: up to twice as many on a dense screen (`useSharp`). */
+const PREVIEW = 1200, OPENED = { w: 1200, h: 750 };
 /** An example page opens the tool with ?template=<slug>&look=<n>: its effect, on its picture. */
 const askedLook = () => {
   const q = new URLSearchParams(location.search), page = effectPageBySlug(q.get('template'));
@@ -94,11 +96,8 @@ export function ImageEffectsTool() {
 
   const source = useMemo(() => (picture ? { image: picture.image as CanvasImageSource, w: picture.width, h: picture.height }
     : sample ? { image: sample as CanvasImageSource, w: sample.naturalWidth, h: sample.naturalHeight } : null), [picture, sample]);
-  const small = useMemo(() => {
-    if (!source) return null;
-    const k = Math.min(1, PREVIEW_MAX / Math.max(source.w, source.h));
-    return pictureAt(source.image, Math.max(1, Math.round(source.w * k)), Math.max(1, Math.round(source.h * k)));
-  }, [source]);
+  const { w, h, ready, shown } = useSharp(canvasRef, source ?? OPENED, PREVIEW);
+  const small = useMemo(() => (source && ready ? pictureAt(source.image, w, h) : null), [source, ready, w, h]);
   const hidden = useHidden();
   useEffect(() => { if (small && canvasRef.current) void preview(canvasRef.current, small, fx); }, [fx, small, hidden]);
 
@@ -305,8 +304,8 @@ export function ImageEffectsTool() {
               {source && <span className="text-[0.8125rem] text-muted-foreground tabular-nums">{source.w}×{source.h}</span>}
             </p>
             <div className="relative min-h-0 flex-1">
-              <canvas ref={canvasRef} width={800} height={500} role="img" aria-label="Preview with effects"
-                className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+              <canvas ref={canvasRef} width={OPENED.w} height={OPENED.h} role="img" aria-label="Preview with effects"
+                className="absolute inset-0 m-auto rounded-lg shadow-[0_0_0_1px_var(--border)]" style={shown} />
             </div>
           </>
         }

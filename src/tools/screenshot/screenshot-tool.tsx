@@ -18,6 +18,7 @@ import { useTheme } from '@/lib/theme';
 import { oneOf, useChosen } from '@/state/chosen';
 import { useDraft } from '@/state/draft';
 import { useNewest } from '@/state/newest';
+import { useSharp } from '@/state/sharp';
 import { useStill } from '@/state/still';
 import { btn, btnPrimary, checkbox, chip, focusRing, iconBtn } from '@/lib/ui';
 import { barIcon, barWords } from '@/lib/ui-tool';
@@ -32,8 +33,8 @@ import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 import { SIZES, compose, defaultShot, frameFor, isLong, isPage, isShot, shownOf, sizeOf, type Shot } from './compose';
 
 const DRAFT_KEY = toolKey('screenshot', 'draft');
-// The preview shows at most about 650 css px wide: 1200 stays sharp on 2x screens and draws faster on opening.
-const PREVIEW_MAX = 1200;
+/** Pixels on the longer side of the preview: up to twice as many on a dense screen (`useSharp`). */
+const PREVIEW = 1200;
 
 const WEIGHTS = '500 600 700';
 
@@ -98,11 +99,10 @@ export function ScreenshotTool() {
 
   const update = (patch: Partial<Shot>) => setShot((s) => ({ ...s, ...patch }));
 
-  const k = Math.min(1, PREVIEW_MAX / Math.max(size.w, size.h));
-  const pw = Math.round(size.w * k), ph = Math.round(size.h * k);
+  const { w: pw, h: ph, wide, high, ready, shown } = useSharp(canvasRef, size, PREVIEW);
   // Set once here, then with each drawing: the last picture stays until the next one is there.
   const [opened] = useState({ width: pw, height: ph });
-  const background = useStill(`${bg.id}|${pw}x${ph}`, () => drawStill(bg, pw, ph));
+  const background = useStill(`${bg.id}|${pw}x${ph}`, () => drawStill(bg, pw, ph), ready);
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -312,8 +312,8 @@ export function ScreenshotTool() {
             {/* Absolute with auto margins: the canvas keeps its shape and fits both ways. */}
             <div className="relative min-h-0 flex-1">
               <canvas ref={canvasRef} {...opened} role="img" aria-label={`Preview, ${size.w} by ${size.h}`}
-                className="absolute inset-0 m-auto max-h-full max-w-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
-              {needsImage && <ChoosePicture w={pw} h={ph} what="a screenshot" wordsRef={wordsRef} onChoose={choose} />}
+                className="absolute inset-0 m-auto rounded-lg shadow-[0_0_0_1px_var(--border)]" style={shown} />
+              {needsImage && <ChoosePicture w={wide} h={high} what="a screenshot" wordsRef={wordsRef} onChoose={choose} />}
             </div>
           </>
         }

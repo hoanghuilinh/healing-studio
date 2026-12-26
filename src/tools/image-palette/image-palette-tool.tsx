@@ -26,6 +26,7 @@ import { MAX_SCALES } from '@/tools/color-scale/scale';
 import { paletteLink } from '@/tools/contrast-checker/link';
 import { MAX_COLOURS, MIN_COLOURS, defaultDesign, encodeShare, evenStops } from '@/state/design';
 import { useNewest } from '@/state/newest';
+import { useSharp } from '@/state/sharp';
 import { palettePageBySlug } from '@/data/palette-pages';
 import { drawCard } from './card';
 import { READ_MAX, type Pick } from './extract';
@@ -37,7 +38,8 @@ import { off } from '@/lib/off';
 import { canvasBlob, fileSlug, saveBlob } from '@/lib/save';
 
 const DRAFT_KEY = toolKey('image-palette', 'draft');
-const PREVIEW_MAX = 1200;
+/** Pixels on the longer side of the preview: up to twice as many on a dense screen (`useSharp`). */
+const PREVIEW = 1200, OPENED = { w: 1200, h: 750 };
 const SAMPLE = '/tools/sample-landscape.svg';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -83,16 +85,15 @@ export function ImagePaletteTool() {
 
   const source = useMemo(() => (picture ? { image: picture.image, w: picture.width, h: picture.height, id: picture.url }
     : sample ? { image: sample, w: sample.naturalWidth, h: sample.naturalHeight, id: 'sample' } : null), [picture, sample]);
-  const k = source ? Math.min(1, PREVIEW_MAX / Math.max(source.w, source.h)) : 1;
-  const pw = source ? Math.max(1, Math.round(source.w * k)) : 1200, ph = source ? Math.max(1, Math.round(source.h * k)) : 750;
+  const { w: pw, h: ph, wide, high, ready } = useSharp(canvasRef, source ?? OPENED, PREVIEW);
 
   useEffect(() => {
     const c = canvasRef.current;
-    if (!c || !source) return;
+    if (!c || !source || !ready) return;
     c.width = pw;
     c.height = ph;
     drawPicture(c.getContext('2d', { willReadFrequently: true })!, source.image, 0, 0, pw, ph);
-  }, [source, pw, ph]);
+  }, [source, pw, ph, ready]);
 
   const hidden = useHidden();
   const pixels = useMemo(() => {
@@ -288,8 +289,8 @@ export function ImagePaletteTool() {
             </p>
             <div className="relative min-h-0 flex-1">
               <div className="absolute inset-0 grid place-items-center [container-type:size]">
-                <div className="relative" style={{ width: `min(100cqw, calc(100cqh * ${pw / ph}))`, aspectRatio: `${pw} / ${ph}` }}>
-                  <canvas ref={canvasRef} width={pw} height={ph} role="img" aria-label="Your picture" className="block size-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
+                <div className="relative" style={{ width: `min(100cqw, calc(100cqh * ${wide / high}))`, aspectRatio: `${wide} / ${high}` }}>
+                  <canvas ref={canvasRef} width={OPENED.w} height={OPENED.h} role="img" aria-label="Your picture" className="block size-full rounded-lg shadow-[0_0_0_1px_var(--border)]" />
                   {picks.map((p, i) => (
                     <button key={p.id} className={`stage-ring ${drag === p.id ? 'is-drag' : ''}`} style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, ['--c' as string]: p.hex }}
                       {...movable(`${names[i]}: drag or use the arrow keys to take another color`, `${p.hex}, ${across(p.x, p.y)}`, p.x * 100, true)}

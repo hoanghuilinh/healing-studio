@@ -50,7 +50,7 @@ function Narrow({ d, high, w = 390, h = 288 }: { d: Divider; high: number; w?: n
   return (
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full">
       <rect width={w} height={h} fill={d.hangs ? d.below : d.above} />{d.hangs ? <rect width={w} height={y + 1} fill={d.above} /> : <rect y={y + high - 1} width={w} height={h} fill={d.below} />}
-      <svg y={y} width={w} height={high} viewBox={`0 0 ${WIDTH} ${d.height}`} preserveAspectRatio="none" overflow="visible"><Paths layers={dividerLayers(d, false, REACH * d.layers)} /></svg>
+      <svg y={y} width={w} height={high} viewBox={`0 0 ${WIDTH} ${d.height}`} preserveAspectRatio="none" overflow="visible"><Paths layers={dividerLayers(d, false, REACH)} /></svg>
     </svg>
   );
 }

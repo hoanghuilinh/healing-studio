@@ -84,12 +84,12 @@ const rgb = (hex: string) => hexToRgb(hex).map((v) => v * 255);
 
 const PAPER = '#FFF4E6', NIGHT = '#1D1147', TALL = 240;
 /** Two sections with every ready divider between them, one page under the other. `way`: which code draws it. */
-async function sections(page: Page, way: 'html' | 'moving' | 'css' | 'tailwind' | 'svg', start = 60) {
+async function sections(page: Page, way: 'html' | 'moving' | 'running' | 'css' | 'tailwind' | 'svg', start = 60) {
   const css: string[] = [], cases = await Promise.all(DIVIDERS.map(async ({ set }, i) => {
-    const s = divider({ ...set, above: PAPER, below: NIGHT, moves: way === 'moving' });
+    const s = divider({ ...set, above: PAPER, below: NIGHT, moves: way === 'moving' || way === 'running' });
     let body: string, name = '';
     if (way === 'svg') body = `<div style="height:${start}px;background:${PAPER}"></div><img style="display:block;width:100%;height:clamp(${set.height * 0.4}px,${set.height / 14.4}vw,${set.height}px)" src="${asUrl(codeOf(s, 'svg'))}"><div style="height:${TALL}px;background:${NIGHT}"></div>`;
-    else if (way === 'html' || way === 'moving') {
+    else if (way === 'html' || way === 'moving' || way === 'running') {
       const code = codeOf(s, 'html'), style = code.match(/<style>([\s\S]*)<\/style>/)![1];
       name = code.match(/class="([\w-]+)"/)![1];
       css.push(style.replaceAll(name, `c${i}`));
@@ -104,7 +104,7 @@ async function sections(page: Page, way: 'html' | 'moving' | 'css' | 'tailwind' 
     return `<div style="position:absolute;left:0;right:0;top:${i * TALL}px;height:${TALL}px;overflow:hidden">${body}</div>`;
   }));
   await page.setViewportSize({ width: 720, height: TALL * DIVIDERS.length });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: way === 'running' ? 'no-preference' : 'reduce' });
   await page.setContent(`<!doctype html><style>body{margin:0;background:#0f0}${css.join('\n')}</style><body>${cases.join('')}`);
   await expect.poll(() => page.evaluate(() => [...document.images].every((i) => i.complete))).toBe(true);
 }
@@ -122,18 +122,21 @@ test('section dividers: HTML, moving HTML, a CSS class, Tailwind and SVG draw th
 });
 
 // Where a height ends between two pixels, a thin line in the wrong colour used to be the mark of such dividers.
-test('section dividers: no thin line between the sections, wherever their edges fall', async ({ page }) => {
-  const off: string[] = [], hidden = (c: number[]) => far(c, [0, 255, 0]) < 90; // the page behind the sections
-  for (const way of ['html', 'moving', 'css'] as const) for (const start of [60.4, 47.7]) {
+// A browser moves the edges of boxes onto whole pixels of its screen, whatever Windows' scaling or its own zoom. Only what is made
+// larger afterwards stays between two of them: a page in the device mode of the developer tools, or zoomed in with two fingers.
+test('section dividers: no thin line between the sections, wherever their edges fall', async ({ browser }) => {
+  const off: string[] = [], pages: Record<number, Page> = {}, hidden = (c: number[]) => far(c, [0, 255, 0]) < 90; // the page behind the sections
+  for (const [deviceScaleFactor, ...starts] of [[1, 60.4, 47.7], [1.25, 60.4], [2.625, 47.7]]) for (const way of ['html', 'moving', 'running', 'css'] as const) for (const start of starts) {
+    const page = pages[deviceScaleFactor] ??= await browser.newPage({ deviceScaleFactor });
     await sections(page, way, start);
-    const s = await shot(page, 'device');
+    const s = await shot(page, 'device', 160);
     for (const [i, { name, set }] of DIVIDERS.entries()) {
       const want = rgb(set.hangs ? PAPER : NIGHT), edge = Math.max(set.height * 0.4, set.height / 2), at = (i * TALL + start + (set.hangs ? 0 : edge - (way === 'css' ? 0 : 2))) * s.k, on = set.hangs ? -1 : 1;
       let line = '';
       for (let x = 1; x < s.w - 1 && !line; x += 3) for (let k = -4; k <= 6; k++) {
         const y = Math.round(at) + k * on, c = s.at(x, y), same = (n: number) => far(s.at(x, n), want) < 8;
         // Its own colour on both sides of it, or inside the section: another one there is a line.
-        if (hidden(c) || (far(c, want) > 24 && same(y - on) && same(y - 2 * on) && same(y + 3 * on))) { line = `${name} as ${way}, from ${start}: ${c} at ${x},${y - i * TALL * s.k}`; break; }
+        if (hidden(c) || (far(c, want) > 24 && same(y - on) && same(y - 2 * on) && same(y + 3 * on))) { line = `${name} as ${way}, from ${start}, ${deviceScaleFactor}: ${c} at ${x},${y - i * TALL * s.k}`; break; }
       }
       if (line) off.push(line);
     }

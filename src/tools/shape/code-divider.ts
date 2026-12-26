@@ -42,7 +42,11 @@ export function dividerCss(d: Divider): string {
   return `.${name} {
 ${d.clear ? `  --${ink}: ${inkOf(d)};\n` : `  --above: ${d.above};\n  --below: ${d.below};\n`}${own ? `  --behind: ${own};\n` : ''}  /* Lower on small screens, so that it keeps its shape. */
   --height: ${heightCss(d)};
-${over}${moves ? '  overflow: hidden;\n  height: var(--height);\n' : ''}}
+${over}${moves ? `  /* Cut off at the sides only, or a thin line may show ${d.hangs ? 'above' : 'below'} it. */
+  overflow: hidden;
+  overflow: clip visible;
+  height: var(--height);
+` : ''}}
 .${name} svg {
 ${moves ? `  position: absolute;
   top: 0;
@@ -68,7 +72,7 @@ ${behind.join('')}${moves ? `@keyframes ${name} {
 }
 
 function dividerMarkup(d: Divider, pad: string): string {
-  const moves = isMoving(d), paths = dividerLayers(d, moves, MORE * d.layers).map((l) => `<path d="${l.d}"/>`);
+  const moves = isMoving(d), paths = dividerLayers(d, moves, MORE).map((l) => `<path d="${l.d}"/>`);
   return moves ? paths.map((p) => `${pad}<svg ${viewBox(WIDTH * 2, d.height)}>${p}</svg>\n`).join('') : `${pad}<svg ${viewBox(WIDTH, d.height)}>\n${paths.map((p) => `${pad}  ${p}\n`).join('')}${pad}</svg>\n`;
 }
 export const dividerHtml = (d: Divider) => `<!-- Between the two sections -->\n<div class="${nameOf(d)}" aria-hidden="true">\n${dividerMarkup(d, '  ')}</div>\n`;
@@ -96,7 +100,7 @@ ${dividerMarkup(d, '      ')}    </div>
 function maskRule(d: Divider): { name: string; rule: Rule } {
   const side = d.hangs ? 'bottom' : 'top', solid = d.hangs ? 'top' : 'bottom';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${viewBox(WIDTH, d.height)}>${dividerLayers({ ...d, clear: true }).map((l) => (l.opacity < 1 ? pathTag(`fill-opacity="${round(l.opacity)}"`, l.d) : `<path d="${l.d}"/>`)).join('')}</svg>`;
-  const mask = `var(--shape) ${side} / 100% var(--edge) no-repeat, linear-gradient(#000 0 0) ${solid} / 100% calc(100% - var(--edge) + 1px) no-repeat`;
+  const mask = `var(--shape) ${side} / 100% var(--edge) no-repeat, linear-gradient(#000 0 0) ${solid} / 100% calc(100% - var(--edge) + 2px) no-repeat`;
   return {
     name: `${edgeById(d.edge).name}-${side}`,
     rule: {

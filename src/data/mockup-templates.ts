@@ -50,7 +50,7 @@ export const MOCKUP_TEMPLATES: MockupTemplate[] = [
   t('business-card-mockup', 'business-cards', 'Business card mockup', 'two business cards',
     'Two business cards lying at an angle, front and back, with soft shadows on a gradient.',
     'Brand identity presentations, print previews and stationery.',
-    { q: 'How do I show the front and the back?', a: 'Add two pictures: the first is the front card, the second the back. Cards are 85 by 55 mm in shape.' }),
+    { q: 'How do I show the front and the back?', a: 'Add two pictures, one of each side: the first goes on the left card, the second on the right one, which lies on top. Press Swap them for the other way round. Cards are 85 by 55 mm in shape.' }),
   t('browser-mockup', 'browser', 'Browser mockup generator', 'your website in a browser window',
     'Your website in a clean browser window, tilted in 3D with a soft shadow on a gradient.',
     'Website showcases, landing pages, blog posts and changelogs.',

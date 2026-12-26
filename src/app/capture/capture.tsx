@@ -7,7 +7,7 @@ import { loadProPaint } from '@/engine/pro/load';
 import { designFor, isStyleId } from '@/lib/design-for';
 import { STYLE_PAGES } from '@/data/style-pages';
 import { SCREENSHOT_TEMPLATES } from '@/data/screenshot-templates';
-import { SHOWCASE_TEMPLATES } from '@/data/showcase-templates';
+import { SHOWCASE_TEMPLATES, videoImage } from '@/data/showcase-templates';
 import { WALLPAPER_PAGES, wallpaperImage } from '@/data/wallpaper-pages';
 import { SIZES } from '@/tools/wallpaper/wallpaper';
 import { EFFECT_PAGES } from '@/data/effect-pages';
@@ -21,6 +21,9 @@ import { MOCKUP_TEMPLATES } from '@/data/mockup-templates';
 
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400' });
 
+/** A picture to be drawn, and its size. */
+interface Drawn { src: string; width: number; height: number }
+
 declare global {
   interface Window {
     /** Renders a style and palette off-screen; resolves to a base64 WebP. */
@@ -32,10 +35,9 @@ declare global {
     capturePatterns?: string[];
     captureIcons?: { icons: string[]; grids: string[]; palettes: string[]; kits: string[] };
     captureEffects?: { slug: string; looks: number }[];
-    captureWallpapers?: { slug: string; kind: string; label: string; images: { src: string; width: number; height: number }[] }[];
-    /** Showcase video templates: slug, the moment of the example picture, and whether it wants phone screens. */
-    captureIntros?: { slug: string; still: number; frames: number[] }[];
-    captureShowcase?: { slug: string; still: number; phone: boolean }[];
+    captureWallpapers?: { slug: string; kind: string; label: string; images: Drawn[] }[];
+    /** Templates of the two video tools: slug, and the moment of the example picture. */
+    captureVideos?: { showcases: { slug: string; still: number; image: Drawn }[]; intros: { slug: string; still: number; frames: number[]; images: Drawn[] }[] };
     captureTemplates?: { slug: string; sample: 'screenshot' | 'logo'; phone: boolean }[];
     capturePages?: { slug: string; style: string; title: string; heroPalette: string; variants: { key: string; palette: string; soften?: number }[] }[];
   }
@@ -59,8 +61,10 @@ export function Capture() {
     window.captureIcons = { icons: ICON_PAGES.map((p) => p.slug), grids: GRID_PAGES.map((p) => p.slug), palettes: PALETTE_PAGES.map((p) => p.slug), kits: KIT_PAGES.map((p) => p.slug) };
     window.capturePatterns = PATTERN_PAGES.map((p) => p.slug);
     window.captureMockups = MOCKUP_TEMPLATES.map((t) => t.slug);
-    window.captureIntros = LOGO_INTRO_PAGES.map((t) => ({ slug: t.slug, still: t.still, frames: t.frames }));
-    window.captureShowcase = SHOWCASE_TEMPLATES.map((t) => ({ slug: t.slug, still: t.still, phone: t.motion.scenes.some((x) => x.frame === 'phone') }));
+    window.captureVideos = {
+      showcases: SHOWCASE_TEMPLATES.map((t) => ({ slug: t.slug, still: t.still, image: videoImage('showcase', t) })),
+      intros: LOGO_INTRO_PAGES.map((t) => ({ slug: t.slug, still: t.still, frames: t.frames, images: [0, 1, 2, 3].map((i) => videoImage('logo-intro', t, i)) })),
+    };
     window.captureTemplates = SCREENSHOT_TEMPLATES.map((t) => ({ slug: t.slug, sample: t.sample, phone: t.shot.frame === 'phone' }));
     window.capturePages = STYLE_PAGES.map((p) => ({ slug: p.slug, style: p.style.id, title: p.title, heroPalette: p.heroPalette, variants: p.variants }));
     window.captureImage = async (style, palette, w, h, soften) => {
