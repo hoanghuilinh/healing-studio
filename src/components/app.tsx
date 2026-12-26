@@ -63,10 +63,12 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl+';
 const UNDO_KEY = `${MOD}Z`;
 const REDO_KEY = IS_MAC ? '⌘⇧Z' : 'Ctrl+Y';
 const COPY_KEY = `${MOD}C`;
+const SAVE_KEY = `${MOD}S`;
 const SHORTCUTS: [string, string][] = [
   [UNDO_KEY, 'Undo'],
   [REDO_KEY, 'Redo'],
   [COPY_KEY, 'Copy the image (size last copied in Export)'],
+  [SAVE_KEY, 'Save this gradient'],
   ['Space', 'Play or pause the motion'],
   ['Arrow keys', 'Nudge the focused ring, stop or slider'],
   ['Shift + arrow keys', 'Nudge further'],
@@ -471,13 +473,16 @@ export function App() {
   };
 
   const save = async () => {
+    const done = () => toastWith('Saved', 'Open Saved', () => setSavedOpen(true));
+    // Pressed again, by habit: once is enough.
+    if (JSON.stringify(loadSaved()[0]?.design) === JSON.stringify(design)) return done();
     const thumb = await thumbOf(design);
     const item: SavedItem = { id: crypto.randomUUID(), name: `${title} · ${style.name}`, design, thumb, savedAt: Date.now() };
     // Another tab may have saved something since.
     const next = [item, ...loadSaved()];
     if (!storeSaved(next)) { toast('This could not be saved. The storage of your browser is full or turned off.'); return; }
     setSaved(next);
-    toastWith('Saved', 'Open Saved', () => setSavedOpen(true));
+    done();
   };
 
   const share = () => copyText(`${location.origin}${location.pathname}#d=${encodeShare(design)}`, 'Link copied');
@@ -541,7 +546,7 @@ export function App() {
   const commands: Command[] = [
     ...(inStudio ? [
       { id: 'export', group: 'Actions', label: 'Export image, video or CSS', keywords: 'download png jpg webp', icon: 'download' as const, run: openExport },
-      { id: 'save', group: 'Actions', label: 'Save this gradient', keywords: 'bookmark', icon: 'bookmark' as const, run: save },
+      { id: 'save', group: 'Actions', label: 'Save this gradient', keywords: 'bookmark', icon: 'bookmark' as const, shortcut: SAVE_KEY, run: save },
       { id: 'share', group: 'Actions', label: 'Copy share link', keywords: 'url link', icon: 'link' as const, run: share },
       { id: 'play', group: 'Actions', label: design.motion ? 'Pause motion' : 'Play motion', keywords: 'animate move', icon: (design.motion ? 'media-pause' : 'media-play') as 'media-pause' | 'media-play', shortcut: 'Space', run: () => update({ motion: !design.motion }) },
       { id: 'shuffle', group: 'Actions', label: 'Shuffle colors', keywords: 'random', icon: 'shuffle' as const, run: () => withUndo('Shuffled', shuffle) },
@@ -718,7 +723,7 @@ export function App() {
               </button>
               <div className="flex gap-2 max-lg:hidden">
                 {/* Icon only from 1024 to 1279px, where the title needs the room. */}
-                <button className={`${btn} max-xl:w-9 max-xl:justify-center max-xl:px-0`} onClick={save} title="Save"><Icon name="bookmark" /><span className="max-xl:sr-only">Save</span></button>
+                <button className={`${btn} max-xl:w-9 max-xl:justify-center max-xl:px-0`} id="save" onClick={save} title={`Save (${SAVE_KEY})`}><Icon name="bookmark" /><span className="max-xl:sr-only">Save</span></button>
                 <button className={`${btn} max-xl:w-9 max-xl:justify-center max-xl:px-0`} onClick={share} title="Share"><Icon name="link" /><span className="max-xl:sr-only">Share</span></button>
               </div>
             </div>

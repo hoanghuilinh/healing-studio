@@ -8,7 +8,7 @@ import { off } from '@/lib/off';
 import { toastWith } from '@/lib/toast-with';
 import { shareLink } from '@/lib/share';
 import { btn, focusRing, iconBtn } from '@/lib/ui';
-import { MAX_SAVED, readSaved, writeSaved, type Draft, type Saved } from '@/state/draft';
+import { MAX_SAVED, readSaved, SAVE_KEYS, writeSaved, type Draft, type Saved } from '@/state/draft';
 import { Icon } from './icon';
 
 const day = (at: number) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -40,7 +40,7 @@ export function SavedMenu({ draft, pictures }: { draft: Draft; pictures?: boolea
   return (
     <LazyPopover
       open={open} onOpenChange={(o) => { setOpen(o); if (o) setList(readSaved(draft)); }}
-      trigger={{ className: iconBtn, 'aria-label': 'Save and share', title: 'Save and share', children: <Icon name="bookmark" /> }}
+      trigger={{ id: 'save', className: iconBtn, 'aria-label': `Save and share (${SAVE_KEYS})`, title: `Save and share (${SAVE_KEYS})`, children: <Icon name="bookmark" /> }}
       align="end" className="w-80 max-w-[calc(100vw-24px)] rounded-2xl" aria-label="Save and share"
     >
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!full) save(); }}>
